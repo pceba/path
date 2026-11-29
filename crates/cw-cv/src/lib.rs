@@ -169,6 +169,201 @@ fn education_lines(text: &str, lexicon: &Lexicon) -> Vec<String> {
     lines
 }
 
+/// A CV split by its headings, as plain text. Every field is the section body without its
+/// heading line; text that belongs to no recognised section (the contact block, projects,
+/// volunteering...) goes to `other`. A section the CV does not have is an empty string.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct CvSections {
+    pub education: String,
+    pub experience: String,
+    pub skills: String,
+    pub languages: String,
+    pub other: String,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Section {
+    Education,
+    Experience,
+    Skills,
+    Languages,
+    Other,
+}
+
+/// Lowercase, accents removed, so `FORMACIÓN`, `Formacion` and `formación` compare equal.
+fn fold(text: &str) -> String {
+    text.chars()
+        .flat_map(char::to_lowercase)
+        .map(|c| match c {
+            'á' | 'à' | 'ä' => 'a',
+            'é' | 'è' | 'ë' => 'e',
+            'í' | 'ì' | 'ï' => 'i',
+            'ó' | 'ò' | 'ö' => 'o',
+            'ú' | 'ù' | 'ü' => 'u',
+            other => other,
+        })
+        .collect()
+}
+
+/// Headings we recognise (folded), in Spanish and English.
+fn known_heading(folded: &str) -> Option<Section> {
+    const EDUCATION: &[&str] = &[
+        "formacion",
+        "formacion academica",
+        "educacion",
+        "estudios",
+        "education",
+        "academic background",
+    ];
+    const EXPERIENCE: &[&str] = &[
+        "experiencia",
+        "experiencia profesional",
+        "experiencia laboral",
+        "experiencia previa",
+        "practicas",
+        "practicas profesionales",
+        "trayectoria profesional",
+        "experience",
+        "work experience",
+        "professional experience",
+        "internships",
+    ];
+    const SKILLS: &[&str] = &[
+        "habilidades",
+        "competencias",
+        "competencias tecnicas",
+        "habilidades tecnicas",
+        "conocimientos",
+        "conocimientos informaticos",
+        "herramientas",
+        "tecnologias",
+        "skills",
+        "technical skills",
+        "tools",
+    ];
+    const LANGUAGES: &[&str] = &["idiomas", "lenguas", "languages"];
+    const OTHER: &[&str] = &[
+        "perfil",
+        "resumen",
+        "objetivo",
+        "datos personales",
+        "datos de contacto",
+        "contacto",
+        "proyectos",
+        "voluntariado",
+        "certificaciones",
+        "cursos",
+        "premios",
+        "publicaciones",
+        "intereses",
+        "aficiones",
+        "extracurriculares",
+        "otros",
+        "otros datos",
+        "informacion adicional",
+        "referencias",
+        "summary",
+        "profile",
+        "projects",
+        "volunteering",
+        "certifications",
+        "awards",
+        "interests",
+        "additional information",
+    ];
+    if EDUCATION.contains(&folded) {
+        Some(Section::Education)
+    } else if EXPERIENCE.contains(&folded) {
+        Some(Section::Experience)
+    } else if SKILLS.contains(&folded) {
+        Some(Section::Skills)
+    } else if LANGUAGES.contains(&folded) {
+        Some(Section::Languages)
+    } else if OTHER.contains(&folded) {
+        Some(Section::Other)
+    } else {
+        None
+    }
+}
+
+/// A heading is a short line of letters only (no digits or sentence punctuation):
+/// `FORMACION`, `Idiomas:`, `## Experiencia profesional`. Returns it without decoration.
+fn heading_text(line: &str) -> Option<&str> {
+    let text = line
+        .trim()
+        .trim_matches(|c: char| matches!(c, '#' | '*' | '_' | '=' | '-' | ':' | '•' | ' '));
+    let plain = text
+        .chars()
+        .all(|c| c.is_alphabetic() || matches!(c, ' ' | '/' | '&'));
+    let short = text.split_whitespace().count() <= 4 && text.chars().count() <= 40;
+    (!text.is_empty() && plain && short).then_some(text)
+}
+
+/// An unknown title counts as a heading only when it is ALL CAPS and at least two words long:
+/// a lone `SQL` or `DCF` inside a skills list is content, not a section.
+fn is_all_caps(text: &str) -> bool {
+    let letters: Vec<char> = text.chars().filter(|c| c.is_alphabetic()).collect();
+    letters.len() >= 8
+        && text.split_whitespace().count() >= 2
+        && letters.iter().all(|c| c.is_uppercase())
+}
+
+/// Split CV text by its headings. Known headings are matched by name; an unknown ALL-CAPS
+/// heading after the first one (`PROYECTOS ACADEMICOS`) starts `other` and keeps its title line,
+/// so its lines are never glued to the previous section. The name line at the top has no heading
+/// before it, so it stays in `other` too.
+pub fn cv_sections(text: &str) -> CvSections {
+    let mut buckets: [Vec<&str>; 5] = Default::default();
+    let slot = |s: Section| match s {
+        Section::Education => 0,
+        Section::Experience => 1,
+        Section::Skills => 2,
+        Section::Languages => 3,
+        Section::Other => 4,
+    };
+    let mut current = Section::Other;
+    let mut seen_heading = false;
+    for line in text.lines() {
+        if let Some(title) = heading_text(line) {
+            if let Some(section) = known_heading(&fold(title)) {
+                current = section;
+                seen_heading = true;
+                if section == Section::Other {
+                    buckets[slot(Section::Other)].push(title);
+                }
+                continue;
+            }
+            if seen_heading && is_all_caps(title) {
+                current = Section::Other;
+                buckets[slot(Section::Other)].push(title);
+                continue;
+            }
+        }
+        buckets[slot(current)].push(line);
+    }
+    let join = |lines: &[&str]| {
+        lines
+            .iter()
+            .map(|l| l.trim_end())
+            .collect::<Vec<_>>()
+            .join("\n")
+            .trim()
+            .to_owned()
+    };
+    CvSections {
+        education: join(&buckets[0]),
+        experience: join(&buckets[1]),
+        skills: join(&buckets[2]),
+        languages: join(&buckets[3]),
+        other: join(&buckets[4]),
+    }
+}
+
+/// Convenience: bytes to sections.
+pub fn parse_cv_sections(bytes: &[u8], kind: CvKind) -> Result<CvSections, CvError> {
+    Ok(cv_sections(&extract_text(bytes, kind)?))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -297,6 +492,52 @@ mod tests {
         let mut out = Vec::new();
         doc.save_to(&mut out).unwrap();
         out
+    }
+
+    #[test]
+    fn splits_the_fictional_cv_into_sections() {
+        let s = cv_sections(LUCIA);
+        assert!(s.education.starts_with("Grado en Economia"), "{s:?}");
+        assert!(s.education.contains("Master en Finanzas"));
+        assert!(s.experience.starts_with("Becaria de analisis"), "{s:?}");
+        assert!(s.experience.contains("Power BI"));
+        assert!(s.languages.starts_with("Ingles (C1"), "{s:?}");
+        assert!(s.skills.is_empty(), "this CV has no skills section");
+        // The contact block comes before any heading: it is "other", never mixed into a section.
+        assert!(s.other.contains("LUCIA FICTICIA MARTIN") && s.other.contains("example.com"));
+        assert!(!s.education.contains("example.com"));
+    }
+
+    #[test]
+    fn headings_match_without_accents_case_or_decoration() {
+        let text = "Nombre\n## Formación académica\nGrado\n**IDIOMAS:**\nInglés\nSKILLS\nSQL\nPROYECTOS ACADEMICOS\nTFG de finanzas\nExperiencia Profesional\nBecario";
+        let s = cv_sections(text);
+        assert_eq!(s.education, "Grado");
+        assert_eq!(s.languages, "Inglés");
+        assert_eq!(s.skills, "SQL");
+        assert_eq!(s.experience, "Becario");
+        assert!(s.other.contains("PROYECTOS ACADEMICOS") && s.other.contains("TFG de finanzas"));
+    }
+
+    #[test]
+    fn sentences_and_unknown_titles_are_not_headings() {
+        // A sentence with a heading word stays in its section; no heading at all means all `other`.
+        let s =
+            cv_sections("Experiencia\nTrabajé en experiencia de cliente.\nSkills de venta, SQL");
+        assert_eq!(
+            s.experience,
+            "Trabajé en experiencia de cliente.\nSkills de venta, SQL"
+        );
+        let none = cv_sections("Solo un párrafo.\nOtra línea.");
+        assert_eq!(none.other, "Solo un párrafo.\nOtra línea.");
+        assert_eq!(cv_sections(""), CvSections::default());
+    }
+
+    #[test]
+    fn docx_gives_the_same_sections_as_txt() {
+        let lines: Vec<&str> = LUCIA.lines().collect();
+        let from_docx = parse_cv_sections(&docx_from(&lines), CvKind::Docx).unwrap();
+        assert_eq!(from_docx, cv_sections(LUCIA));
     }
 
     #[test]

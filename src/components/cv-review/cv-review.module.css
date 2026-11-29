@@ -1,0 +1,295 @@
+/* CV review. Tokens only; primitives (Panel, Chip, Segmented, Tag...) are never restyled here. */
+.stack {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+.muted {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  max-width: 62ch;
+}
+.privacy {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-inline-start: 3px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-soft);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+
+/* --- CV read -------------------------------------------------------------------------------- */
+.found {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+.foundTitle {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.pasteBox {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  margin-block-start: var(--space-3);
+}
+.pasteBox > div {
+  width: 100%;
+}
+.textarea {
+  width: 100%;
+  min-height: 8rem;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: max(16px, var(--text-base));
+  line-height: 1.5;
+  resize: vertical;
+}
+.textarea:disabled {
+  opacity: 0.6;
+}
+
+/* --- Key ------------------------------------------------------------------------------------ */
+.keyForm,
+.keyOk {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+.keyForm > div {
+  width: 100%;
+}
+.keyLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.keyLine code,
+.sendTo code {
+  padding: 0.1rem var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-sunken);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+.dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--color-success);
+}
+.how {
+  font-size: var(--text-sm);
+}
+.how summary {
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--color-accent);
+  font-weight: 600;
+}
+.how ol {
+  margin: var(--space-3) 0;
+  padding-inline-start: var(--space-5);
+  display: grid;
+  gap: var(--space-2);
+}
+.how p {
+  margin: 0;
+}
+.cost {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-accent-soft);
+  color: var(--color-text-body);
+  font-size: var(--text-xs);
+  line-height: 1.55;
+}
+
+/* --- What is sent --------------------------------------------------------------------------- */
+.fieldset {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.legend {
+  padding: 0;
+  margin-block-end: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.previewLabel {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.preview {
+  max-height: 18rem;
+  overflow: auto;
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text-body);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.preview:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.sendTo {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* --- Result --------------------------------------------------------------------------------- */
+.resultPanel {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-6) var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+.resultTitle {
+  margin: 0;
+  font-size: var(--text-2xl);
+  line-height: 1.15;
+}
+.resultTitle:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 4px;
+}
+.result {
+  display: grid;
+  gap: var(--space-5);
+}
+.summary {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--color-text);
+  line-height: 1.6;
+}
+.cards {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 48rem) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.card {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  min-width: 0;
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg);
+}
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.cardTitle {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: 1.3;
+}
+.cardText {
+  margin: 0;
+  color: var(--color-text-body);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.fixes {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+.guideLink {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.guideLink a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+.steps {
+  display: grid;
+  gap: var(--space-2);
+}
+.steps ol {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+.raw {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}

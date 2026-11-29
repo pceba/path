@@ -26,8 +26,9 @@ const BYOK_HOSTS = [
  * script-src, so this CSP does not stop injected inline scripts. It does stop everything else
  * that matters here: any key or form data going to a host that is not listed (connect-src,
  * form-action), framing (frame-ancestors), plugins and <base> hijacking.
- * `wasm` is on only where the Rust engine can be instantiated: /encaje, and the home, whose
- * "Prueba Encaje aquí" imports the engine after a click (never on load; see e2e/home-tour.spec.ts).
+ * `wasm` is on only where the Rust engine can be instantiated: /encaje, /cv (reads the CV after a
+ * file is chosen), and the home, whose "Prueba Encaje aquí" imports the engine after a click
+ * (never on load; see e2e/home-tour.spec.ts).
  */
 function csp({ wasm }) {
   const directives = [
@@ -77,7 +78,7 @@ const nextConfig = {
     // and the stricter one would block the WASM engine).
     return [
       {
-        source: "/((?!encaje(?:/|$)|alertas/baja(?:/|$)).+)",
+        source: "/((?!encaje(?:/|$)|cv(?:/|$)|alertas/baja(?:/|$)).+)",
         headers: [
           ...commonHeaders(),
           { key: "Content-Security-Policy", value: csp({ wasm: false }) },
@@ -92,6 +93,14 @@ const nextConfig = {
       },
       {
         source: "/",
+        headers: [
+          ...commonHeaders(),
+          { key: "Content-Security-Policy", value: csp({ wasm: true }) },
+        ],
+      },
+      {
+        // /cv reads the CV with the same WASM engine (after a file is chosen, never on load).
+        source: "/cv",
         headers: [
           ...commonHeaders(),
           { key: "Content-Security-Policy", value: csp({ wasm: true }) },

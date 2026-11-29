@@ -1,0 +1,131 @@
+/**
+ * The model's answer, validated. The prompt asks for JSON only; models sometimes add a code
+ * fence or a sentence, so the first `{...}` block is taken. Anything missing or out of shape is
+ * dropped, never invented, and `guia` is kept only if it is one of the pages we offered.
+ */
+import { SECTION_KEYS, type SectionId } from "./sections";
+
+export type Level = "good" | "improve" | "missing";
+
+export type ReviewSection = {
+  id: SectionId;
+  level: Level | null;
+  comment: string;
+  fixes: string[];
+  /** Slug of a guide page we offered, or null. The UI turns it into a link. */
+  guide: string | null;
+};
+
+export type Review = {
+  summary: string;
+  sections: ReviewSection[];
+  nextSteps: string[];
+};
+
+export const LEVEL_LABELS: Record<Level, string> = {
+  good: "Bien",
+  improve: "Mejorable",
+  missing: "Falta o poco claro",
+};
+
+const LEVEL_KEYS: Record<string, Level> = { bien: "good", mejorable: "improve", falta: "missing" };
+const SLUG = /^[a-z0-9-]{1,40}$/;
+
+const MAX_COMMENT = 700;
+const MAX_FIX = 300;
+const MAX_FIXES = 4;
+const MAX_STEPS = 3;
+
+function text(value: unknown, max: number): string {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+
+function strings(value: unknown, max: number, count: number): string[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((v) => text(v, max))
+    .filter(Boolean)
+    .slice(0, count);
+}
+
+function extractJson(raw: string): unknown {
+  const start = raw.indexOf("{");
+  const end = raw.lastIndexOf("}");
+  if (start < 0 || end <= start) throw new Error("no json");
+  return JSON.parse(raw.slice(start, end + 1));
+}
+
+/**
+ * Validates the model's reply. `asked` are the sections we sent: an answer about a section we did
+ * not send is dropped, and a repeated section keeps its first entry. Returns null when nothing
+ * usable came back (the UI then shows the raw text).
+ */
+export function parseReview(
+  raw: string,
+  asked: readonly SectionId[],
+  allowedGuides: ReadonlySet<string>,
+): Review | null {
+  let parsed: unknown;
+  try {
+    parsed = extractJson(raw);
+  } catch {
+    return null;
+  }
+  const o = (typeof parsed === "object" && parsed !== null ? parsed : {}) as Record<
+    string,
+    unknown
+  >;
+  const list = Array.isArray(o.secciones) ? (o.secciones as unknown[]) : [];
+
+  const sections: ReviewSection[] = [];
+  for (const item of list) {
+    const s = (typeof item === "object" && item !== null ? item : {}) as Record<string, unknown>;
+    const id = typeof s.id === "string" ? SECTION_KEYS[s.id.trim().toLowerCase()] : undefined;
+    if (!id || !asked.includes(id) || sections.some((x) => x.id === id)) continue;
+    const guide = typeof s.guia === "string" ? s.guia.trim() : "";
+    const comment = text(s.comentario, MAX_COMMENT);
+    const fixes = strings(s.mejoras, MAX_FIX, MAX_FIXES);
+    if (!comment && fixes.length === 0) continue;
+    sections.push({
+      id,
+      level:
+        typeof s.nivel === "string" ? (LEVEL_KEYS[s.nivel.trim().toLowerCase()] ?? null) : null,
+      comment,
+      fixes,
+      guide: allowedGuides.has(guide) ? guide : null,
+    });
+  }
+  if (sections.length === 0) return null;
+  // Show them in the order we sent them, whatever order the model used.
+  sections.sort((a, b) => asked.indexOf(a.id) - asked.indexOf(b.id));
+  return {
+    summary: text(o.resumen, MAX_COMMENT),
+    sections,
+    nextSteps: strings(o.siguientes_pasos, MAX_FIX, MAX_STEPS),
+  };
+}
+
+/** Re-validates a review read back from storage (our own shape, not the model's). */
+export function sanitizeReview(value: unknown): Review | null {
+  if (typeof value !== "object" || value === null) return null;
+  const o = value as Record<string, unknown>;
+  const ids = new Set<string>(Object.values(SECTION_KEYS));
+  const sections: ReviewSection[] = [];
+  for (const item of Array.isArray(o.sections) ? o.sections : []) {
+    const s = (typeof item === "object" && item !== null ? item : {}) as Record<string, unknown>;
+    if (typeof s.id !== "string" || !ids.has(s.id)) continue;
+    const level =
+      typeof s.level === "string" && s.level in LEVEL_LABELS ? (s.level as Level) : null;
+    const guide = typeof s.guide === "string" && SLUG.test(s.guide) ? s.guide : null;
+    const comment = text(s.comment, MAX_COMMENT);
+    const fixes = strings(s.fixes, MAX_FIX, MAX_FIXES);
+    if (!comment && fixes.length === 0) continue;
+    sections.push({ id: s.id as SectionId, level, comment, fixes, guide });
+  }
+  if (sections.length === 0) return null;
+  return {
+    summary: text(o.summary, MAX_COMMENT),
+    sections,
+    nextSteps: strings(o.nextSteps, MAX_FIX, MAX_STEPS),
+  };
+}

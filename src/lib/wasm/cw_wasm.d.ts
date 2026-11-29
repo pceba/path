@@ -2,6 +2,13 @@
 /* eslint-disable */
 
 /**
+ * Split a CV into plain-text sections. `kind` is as in `parse_cv`. Returns JSON
+ * `{"education","experience","skills","languages","other"}` (each a string, empty when the CV
+ * has no such section); throws a `string` error if the file cannot be read.
+ */
+export function cv_sections(bytes: Uint8Array | number[], kind: string): string;
+
+/**
  * Draft a profile from a CV. `kind` is `"txt"`, `"docx"` or `"pdf"`. Returns the `Profile` as
  * JSON; throws a `string` error if the file cannot be read.
  */
@@ -17,6 +24,7 @@ export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembl
 
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
+    readonly cv_sections: (a: number, b: number, c: number, d: number) => [number, number, number, number];
     readonly parse_cv: (a: number, b: number, c: number, d: number) => [number, number, number, number];
     readonly rank: (a: number, b: number, c: number, d: number) => [number, number, number, number];
     readonly __wbindgen_exn_store: (a: number) => void;
