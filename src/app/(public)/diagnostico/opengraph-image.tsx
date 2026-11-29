@@ -8,7 +8,12 @@ export const contentType = "image/png";
 
 export default function Image() {
   return new ImageResponse(
-    <OgCard kicker="Diagnóstico" title="¿Qué industria encaja contigo?" siteName={SITE.name} />,
+    <OgCard
+      kicker="Diagnóstico"
+      title="¿Qué industria encaja contigo?"
+      siteName={SITE.name}
+      art={{ tool: "diagnostic" }}
+    />,
     size,
   );
 }

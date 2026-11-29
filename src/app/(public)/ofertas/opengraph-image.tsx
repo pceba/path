@@ -8,7 +8,12 @@ export const contentType = "image/png";
 
 export default function Image() {
   return new ImageResponse(
-    <OgCard kicker="Ofertas" title="Ofertas de prácticas y primer empleo" siteName={SITE.name} />,
+    <OgCard
+      kicker="Ofertas"
+      title="Ofertas de prácticas y primer empleo"
+      siteName={SITE.name}
+      art={{ tool: "offers" }}
+    />,
     size,
   );
 }

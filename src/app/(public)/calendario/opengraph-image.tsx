@@ -8,7 +8,12 @@ export const contentType = "image/png";
 
 export default function Image() {
   return new ImageResponse(
-    <OgCard kicker="Calendario" title="Calendario de procesos de selección" siteName={SITE.name} />,
+    <OgCard
+      kicker="Calendario"
+      title="Calendario de procesos de selección"
+      siteName={SITE.name}
+      art={{ tool: "calendar" }}
+    />,
     size,
   );
 }
