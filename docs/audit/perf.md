@@ -66,3 +66,42 @@ is used in CSS but the face stops at 600, so it renders as 600 (visual, left alo
 ## Images
 
 No `<img>` in `src/`, `next/image` unused, no MDX images in `content/`. All art is inline SVG.
+
+## Wave 5b (I1): what changed and what it measured
+
+Method: Lighthouse 12, mobile, simulated 4x CPU / slow 4G, `next start`, median of 3 runs, Chrome 158
+on the same Windows machine that runs five other sessions, so **absolute scores move ±6 points
+between identical runs** (the same page gave 68-86 in one batch). Only the deterministic rows below
+are claims; score deltas inside the noise are reported as noise. Lighthouse needs a proxy that drops
+`Cross-Origin-Opener-Policy` locally (otherwise `NO_NAVSTART`, which is also why U8 could not run LHCI
+on Windows): a 12-line node proxy in front of `next start` (not committed).
+
+Changes kept:
+
+| Change                                                                                                                                                  | Evidence                                                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `/candidaturas`: server renders the storage note and a skeleton with the empty-state box (24.6 rem phone / 21.5 rem from 768 px) instead of "Cargando…" | CLS 0.264 -> 0.002 (3-run medians, quiet machine); the LCP element is now server text, not the hydrated empty state |
+| Home hero: title and lead no longer fade in (`rise` only on buttons and mono line)                                                                      | LCP element is the `h1`, painted with the first frame                                                               |
+| Home: `content-visibility: auto` on the tour and "Prueba Encaje aquí" roots                                                                             | TBT 430 -> 180-190 ms on a quiet run; a loaded A/B showed no difference (noise)                                     |
+| `e2e/perf.spec.ts`: CLS < 0.1 on every route (exception removed), skeleton-in-HTML test                                                                 | green                                                                                                               |
+
+Tried and rejected (measured):
+
+- `experimental.inlineCss`: removes the 8 render-blocking stylesheets but Next also writes the CSS
+  into the RSC payload three times: `/preparacion` HTML 12.7 kB -> 684 kB (111 kB gzip), home 790 kB.
+  FCP did not improve (1437 vs 1451 ms) and home TBT went 430 -> 1045 ms (score 79 -> 65). Off.
+- `browserslist` (default list, then chrome 120 / safari 17.2): the framework chunk is byte-identical.
+  The "13 kB of legacy JS" is Next's own `polyfill-module` (`x in String.prototype || ...` guards,
+  ~1.3 kB real, none runs on a modern browser). Nothing to remove from here; left out of `package.json`.
+- `content-visibility: auto` on every home `.block`: faster, but an IntersectionObserver inside a
+  skipped subtree never fires, so four `Reveal` sections stayed `opacity: 0` after a full scroll. Never
+  put it on, or above, a `Reveal`.
+
+Last full run (quiet machine, 10 routes): perf 91 / 94 / 90 / 94 / 93 / 95 / 97 / 93 / 93 / 95
+(`/`, `/empezar`, `/industrias`, big-law, `/preparacion`, `/diagnostico`, `/encaje`, `/ofertas`,
+`/candidaturas`, `/calendario`); a11y and best-practices >= 98 everywhere; CLS <= 0.092. The gate
+stays `warn`: seven routes are 90-94. What holds them: LCP ~2.9-3.1 s with FCP ~1.4 s. In the lab
+that is the HTTP/1.1 localhost server with 8 render-blocking CSS requests plus the 122 kB gzip React +
+Next runtime (the floor on every route, 48 + 73 kB). Next levers, none in this stream's files:
+fewer/smaller CSS chunks (unused CSS 13 kB), lazy `CommandPalette` (shell chunk 18 kB gzip, I2), and
+`Geist Mono` as `display: "optional"` in `layout.tsx` (the home's only layout shift, 0.017, I2).
