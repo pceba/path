@@ -23,8 +23,11 @@ export function Dialog({
   onClose: () => void;
   title: string;
   hideTitle?: boolean;
-  /** `top` sits near the top edge (palette); `center` is the default. */
-  placement?: "center" | "top";
+  /**
+   * `top` sits near the top edge (palette); `center` is the default; `bottom` is a sheet on
+   * phones (see `Sheet`) and centred from 40 rem up.
+   */
+  placement?: "center" | "top" | "bottom";
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -41,7 +44,7 @@ export function Dialog({
     <dialog
       ref={ref}
       aria-labelledby={titleId}
-      className={`${styles.dialog} ${placement === "top" ? styles.top : ""}`}
+      className={`${styles.dialog} ${placement === "top" ? styles.top : ""} ${placement === "bottom" ? styles.bottom : ""}`}
       onClose={onClose}
       // Clicks on the backdrop land on the <dialog> itself; the panel inside fills it.
       onClick={(e) => {

@@ -1,0 +1,65 @@
+.barWrap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.track {
+  flex: 1;
+  display: block;
+  block-size: 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-sunken);
+  overflow: hidden;
+}
+.fill {
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--color-accent);
+}
+.value {
+  font: 500 var(--text-xs) / 1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+.ring {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+}
+.ring svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  rotate: -90deg;
+}
+.ringTrack,
+.ringFill {
+  fill: none;
+  stroke-width: 4;
+}
+.ringTrack {
+  stroke: var(--color-sunken);
+}
+.ringFill {
+  stroke: var(--color-accent);
+  stroke-linecap: round;
+}
+.ringText {
+  font: 600 var(--text-xs) / 1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fill {
+    transition: inline-size var(--dur) var(--ease-out);
+  }
+  .ringFill {
+    transition: stroke-dashoffset var(--dur) var(--ease-out);
+  }
+}

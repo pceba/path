@@ -171,13 +171,12 @@ export function Encaje({
           del perfil que ves abajo, y puedes borrarlos cuando quieras.
         </p>
         <Field id={fileId} label="Archivo PDF, DOCX o TXT" hint="Máximo 5 MB.">
-          <input
+          <Input
             id={fileId}
             ref={fileInput}
             type="file"
             accept=".pdf,.docx,.txt"
             aria-describedby={`${fileId}-hint`}
-            className={styles.file}
             onChange={(e) => void onFile(e.target.files?.[0])}
           />
         </Field>

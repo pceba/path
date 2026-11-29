@@ -1,0 +1,76 @@
+.header {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  /* One top-padding rule for every page, whatever the size. */
+  padding-block: var(--page-top) var(--space-10);
+}
+.center {
+  justify-items: center;
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0;
+  font: 500 var(--text-eyebrow) / 1.4 var(--font-mono);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  color: var(--color-text);
+  text-wrap: balance;
+}
+.title em {
+  font-style: italic;
+}
+.hero .title {
+  max-width: 16ch;
+  font-size: var(--text-h1-hero);
+  line-height: var(--leading-hero);
+  letter-spacing: var(--tracking-hero);
+}
+.page .title {
+  max-width: 22ch;
+  font-size: var(--text-h1-page);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display-lg);
+}
+.tool .title {
+  max-width: 26ch;
+  font-size: var(--text-h1-tool);
+  line-height: 1.06;
+  letter-spacing: var(--tracking-display-lg);
+}
+
+.lead {
+  margin: 0;
+  max-width: 56ch;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.hero .lead,
+.page .lead {
+  font-size: clamp(1.125rem, 1.07rem + 0.25vw, 1.25rem);
+}
+.tool .lead {
+  font-size: var(--text-base);
+}
+.center .lead {
+  text-wrap: balance;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block-start: var(--space-2);
+}
+.center .actions {
+  justify-content: center;
+}

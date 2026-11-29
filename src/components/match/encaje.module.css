@@ -15,13 +15,6 @@
   color: var(--color-text-muted);
   max-width: 62ch;
 }
-.file {
-  max-width: 100%;
-  min-height: 2.75rem;
-  font: inherit;
-  color: var(--color-text);
-}
-.file:focus-visible,
 .radio input:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;

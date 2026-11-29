@@ -13,6 +13,66 @@
   background: transparent;
   border-style: dashed;
 }
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.action {
+  position: relative;
+  z-index: 1;
+  flex: none;
+}
+.heading {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+.value {
+  margin: 0;
+  font: 600 clamp(2.25rem, 1.8rem + 2vw, 3.25rem) / 1 var(--font-display);
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.meta {
+  margin: 0;
+  font: 500 var(--text-xs) / 1.4 var(--font-mono);
+  letter-spacing: 0.02em;
+  color: var(--color-text-muted);
+}
+/* Variants: same surface, different rhythm. */
+.link .heading::after {
+  content: "→";
+  margin-inline-start: auto;
+  color: var(--color-text-muted);
+}
+.tool {
+  padding: var(--space-6);
+}
+.stat {
+  gap: var(--space-2);
+}
+.posting {
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+}
+.posting .title {
+  font-size: var(--text-base);
+}
+.resource .body {
+  flex: 1;
+}
 .title {
   margin: 0;
   font: 600 var(--text-base) / 1.35 var(--font-sans);
