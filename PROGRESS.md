@@ -28,10 +28,17 @@ gallery `/dev/ui`, `/encaje` overflow fixed. Handover `docs/handover/u1-primitiv
 Not migrated yet (feed U7): cards in compare, consulting firms/resources, tracker kanban,
 account-ui, marketing (industry-card, bento, showcase); firms chips; announcement tag.
 
+U2 + U4 merged (271 unit, 488 e2e): tokens 2.0 (fluid type, 4-pt space, elevation, z-index,
+motion with reduced-motion collapse, `light-dark()` pairs, AA proofs in `contrast.test.ts` and
+`docs/design/tokens.md`, literal sweep); seeded SVG covers per industry (`src/components/art/`),
+19-icon set (`src/components/icons/`), `EmptyArt` illustrations, OG cards with art, `/dev/art`.
+Handovers `docs/handover/u2-tokens.md`, `u4-art.md`. U4 leftovers: home OG has no art, OG dark
+only, bento/library/header SVGs not on `Icon` yet.
+
 ## Next task
 
-U2 (tokens 2.0) + U4 (illustration/icon system) in parallel, then U3, U5-U8. R2 (live
-signed-in check) when Pablo says "Track 0 hecho".
+Track 0 done by Pablo on 2026-11-29 (Resend domain still verifying). Next: R2 live check
+(brief `docs/briefs/w4_r2_live.md`) + wave 5 rest (U3, U5-U8).
 
 ## Open threads
 
