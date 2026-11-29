@@ -10,3 +10,12 @@ export async function openFilters(page: Page) {
     await toggle.click();
   }
 }
+
+/**
+ * Below 40 rem the filters are a modal sheet: it makes the rest of the page inert. Call this after
+ * the last chip and before touching anything outside the sheet. No-op on desktop.
+ */
+export async function closeFilters(page: Page) {
+  const done = page.getByRole("button", { name: "Ver resultados" });
+  if (await done.isVisible()) await done.click();
+}

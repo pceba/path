@@ -12,6 +12,7 @@ import {
 } from "react";
 import { INDUSTRIES, industryHref, PREP_GUIDES, prepHref } from "../../../content/catalog";
 import { CommandPalette } from "../nav/CommandPalette";
+import { OPEN_PALETTE_EVENT } from "../nav/palette-events";
 import { ROUTES, TOOLS } from "./site-data";
 import { Tag } from "./Tag";
 import { ThemeToggle } from "./ThemeToggle";
@@ -118,8 +119,17 @@ export function Header() {
         setOpen(null);
       }
     }
+    // The phone bottom bar opens the same palette through a window event.
+    function onRequest() {
+      setPalette(true);
+      setOpen(null);
+    }
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener(OPEN_PALETTE_EVENT, onRequest);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener(OPEN_PALETTE_EVENT, onRequest);
+    };
   }, []);
 
   function openPalette() {

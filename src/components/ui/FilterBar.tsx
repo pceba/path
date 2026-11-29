@@ -1,7 +1,28 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
+import { Button } from "./Button";
+import { Sheet } from "./Sheet";
 import styles from "./filter-bar.module.css";
+
+/** Container width (rem) under which the chip groups move into a sheet. Matches the CSS. */
+const NARROW_REM = 40;
+
+/** True while the element is narrower than `NARROW_REM`. False on the server and first render. */
+function useNarrow(ref: RefObject<HTMLElement | null>) {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const measure = () => setNarrow(el.getBoundingClientRect().width < NARROW_REM * rem);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref]);
+  return narrow;
+}
 
 /** One labelled row of chips inside a `FilterBar`. */
 export function FilterGroup({ label, children }: { label: string; children: ReactNode }) {
@@ -21,7 +42,7 @@ export function FilterGroup({ label, children }: { label: string; children: Reac
 /**
  * Toolbar for filtering a list: an always-visible row (`search`, `sort`) and the chip groups
  * (`children`, usually `FilterGroup`s). Below 40 rem the groups collapse behind a "Filtros"
- * disclosure; from 40 rem up they are always shown.
+ * button that opens a bottom sheet (thumb reach); from 40 rem up they are always shown.
  *
  * Keep filter state in the URL with `useFilterParams` (or links, see `Chip href`).
  * Not for a single toggle (use `Chip`) or for form fields (use `Field`).
@@ -48,10 +69,11 @@ export function FilterBar({
   children?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
-  const bodyId = useId();
+  const barRef = useRef<HTMLElement>(null);
+  const narrow = useNarrow(barRef);
   const Landmark = landmark === "navigation" ? "nav" : "section";
   return (
-    <Landmark aria-label={label} className={styles.bar}>
+    <Landmark aria-label={label} className={styles.bar} ref={barRef}>
       {search || sort || extras || children ? (
         <div className={styles.top}>
           {search ? <div className={styles.search}>{search}</div> : null}
@@ -61,30 +83,33 @@ export function FilterBar({
             <button
               type="button"
               className={styles.toggle}
-              aria-expanded={open}
-              aria-controls={bodyId}
-              onClick={() => setOpen((v) => !v)}
+              aria-haspopup="dialog"
+              aria-expanded={open && narrow}
+              onClick={() => setOpen(true)}
             >
-              {label}
-              {activeCount > 0 ? <span className={styles.badge}>{activeCount}</span> : null}
-              <svg viewBox="0 0 24 24" aria-hidden="true" className={styles.chevron}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" className={styles.icon}>
                 <path
-                  d="M6 9l6 6 6-6"
+                  d="M4 7h16M7 12h10M10 17h4"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2"
                   strokeLinecap="round"
-                  strokeLinejoin="round"
                 />
               </svg>
+              {label}
+              {activeCount > 0 ? <span className={styles.badge}>{activeCount}</span> : null}
             </button>
           ) : null}
         </div>
       ) : null}
-      {children ? (
-        <div id={bodyId} className={styles.body} data-open={open}>
-          {children}
-        </div>
+      {children && !narrow ? <div className={styles.body}>{children}</div> : null}
+      {children && narrow ? (
+        <Sheet open={open} onClose={() => setOpen(false)} title={label}>
+          <div className={styles.sheetBody}>{children}</div>
+          <div className={styles.sheetFoot}>
+            <Button onClick={() => setOpen(false)}>Ver resultados</Button>
+          </div>
+        </Sheet>
       ) : null}
     </Landmark>
   );

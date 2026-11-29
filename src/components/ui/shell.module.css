@@ -23,6 +23,43 @@
   padding: var(--space-8) var(--gutter) 0;
 }
 
+/* Phone bar clearance at the very end of the page. */
+.barSpace {
+  flex: none;
+  block-size: calc(var(--bottom-bar-h) + env(safe-area-inset-bottom));
+}
+@media (min-width: 48rem) {
+  .barSpace {
+    display: none;
+  }
+}
+
+/* The primary action of a page, stuck to the bottom edge above the phone bar. */
+.sticky {
+  position: sticky;
+  inset-block-end: var(--bottom-inset);
+  z-index: var(--z-sticky);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-block-start: var(--space-6);
+  padding: var(--space-3) var(--gutter);
+  border-block-start: 1px solid var(--color-border);
+  background: var(--color-glass);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .sticky {
+    backdrop-filter: saturate(1.4) blur(14px);
+  }
+}
+@media (max-width: 47.99rem) {
+  .sticky > * {
+    flex: 1 1 auto;
+  }
+}
+
 /* Narrow column for forms and account pages. */
 .narrow {
   max-width: 40rem;

@@ -22,7 +22,7 @@ export { Checkbox, Field, Fieldset, Input, Notice, Panel } from "./Form";
 export { Footer } from "./Footer";
 export { Header } from "./Header";
 export { uiMdxComponents } from "./mdx";
-export { Page, Shell } from "./Shell";
+export { Page, Shell, StickyActions } from "./Shell";
 export { FOOTER_GROUPS, NAV_LINKS, REPO_URL, ROUTES, TOOLS } from "./site-data";
 export { ThemeToggle } from "./ThemeToggle";
 export { Wordmark } from "./Wordmark";

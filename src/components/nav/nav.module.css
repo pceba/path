@@ -31,7 +31,7 @@
 .crumbs a {
   display: inline-flex;
   align-items: center;
-  min-height: 2rem;
+  min-height: var(--tap);
   color: var(--color-text-muted);
   text-decoration: none;
   border-radius: var(--radius-sm);
@@ -65,7 +65,7 @@
 .sectionList a {
   display: flex;
   align-items: center;
-  min-height: 2.5rem;
+  min-height: var(--tap);
   padding-inline: var(--space-3);
   border-inline-start: 2px solid transparent;
   color: var(--color-text-muted);
@@ -194,6 +194,9 @@
   display: grid;
 }
 .related a {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
   color: var(--color-text);
   font-weight: 500;
   text-decoration-color: var(--color-rule);

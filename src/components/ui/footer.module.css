@@ -19,6 +19,9 @@
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
   justify-self: start;
   text-decoration: none;
   border-radius: var(--radius-sm);
@@ -62,7 +65,7 @@
 .link {
   display: inline-flex;
   align-items: center;
-  min-height: 2.25rem;
+  min-height: var(--tap);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
   text-decoration: none;

@@ -109,6 +109,26 @@ a {
   margin: 0 0 var(--space-4);
 }
 
+/*
+ * Phone bottom bar (src/components/ui/BottomBar.tsx). `--bottom-inset` is the space the fixed bar
+ * (plus the home indicator) takes at the bottom edge: sticky actions and toasts sit above it.
+ * BottomBar sets data-bottom-bar="hidden" on <html> while it is scrolled away or a field is
+ * focused, and the inset shrinks to the safe area alone.
+ */
+:root {
+  --bottom-bar-h: 3.5rem;
+  --bottom-inset: 0px;
+}
+@media (max-width: 47.99rem) {
+  :root {
+    --bottom-inset: calc(var(--bottom-bar-h) + env(safe-area-inset-bottom));
+    scroll-padding-block-end: calc(var(--bottom-inset) + var(--space-4));
+  }
+  :root[data-bottom-bar="hidden"] {
+    --bottom-inset: env(safe-area-inset-bottom);
+  }
+}
+
 /* A modal dialog locks page scroll. */
 html:has(dialog[open]) {
   overflow: hidden;

@@ -74,7 +74,7 @@ describe("FilterBar", () => {
       </FilterBar>,
     );
     expect(out).toContain('aria-expanded="false"');
-    expect(out).toContain('aria-controls="');
+    expect(out).toContain('aria-haspopup="dialog"');
     expect(out).toContain('role="group"');
     expect(out).toContain(">2<");
   });
