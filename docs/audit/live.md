@@ -1,59 +1,70 @@
 # R2: live verification (2026-11-29)
 
-Target: `https://path-ten-theta.vercel.app`. Spec: `e2e/live.spec.ts` (skipped unless `LIVE_URL` is
+Target: `https://pathcareers.app`. Spec: `e2e/live.spec.ts` (skipped unless `LIVE_URL` is
 set). Run it with:
 
 ```powershell
-$env:LIVE_URL = "https://path-ten-theta.vercel.app"; npx playwright test e2e/live.spec.ts
+$env:LIVE_URL = "https://pathcareers.app"; $env:BASE_URL = $env:LIVE_URL; npx playwright test e2e/live.spec.ts
 ```
 
 ## Part A: automated results
 
-**Blocked: production does not answer.** Every path on `path-ten-theta.vercel.app` returns
-`404` with header `x-vercel-error: DEPLOYMENT_NOT_FOUND` (checked `/`, `/cuenta`, `/auth/callback`,
-`/robots.txt`, `/no-existe`, repeatedly). That is Vercel saying the alias points at no deployment:
-the project was renamed or deleted, or the production deployment/alias was removed, or the
-generated domain changed. Nothing in the repo can cause it. **Pablo: open the Vercel project,
-copy the current production domain, and rerun the command above with it.**
+Production moved to **`https://pathcareers.app`** (also served at `https://www.pathcareers.app`,
+same site, HTTP 200, no redirect). The old `path-ten-theta.vercel.app` alias returns
+`404 DEPLOYMENT_NOT_FOUND` on every path: a Pablo-side change (alias removed in Vercel), not an
+app bug. Run with:
 
-| #   | Check                                             | Production | Same spec on a local `next start` (:4600, no DB) |
-| --- | ------------------------------------------------- | ---------- | ------------------------------------------------ |
-| 1   | Sitemap routes 200, 404 page 404, no console/CSP  | FAIL (404) | pass                                             |
-| 2   | Security headers + CSP shape                      | FAIL (404) | pass                                             |
-| 3   | `robots.txt` disallow all, `noindex` meta         | FAIL (404) | pass                                             |
-| 4   | `/ofertas` shows posting cards, filters work      | FAIL (404) | fails: local has no Supabase (expected)          |
-| 5   | `/entrar` tabs, `/cuenta*` redirect, bad callback | FAIL (404) | pass                                             |
-| 6   | `/alertas/baja` bogus token calm, no writes       | FAIL (404) | pass                                             |
-| 7   | `/encaje` WASM loads, fictional CV scored         | FAIL (404) | fails at ranked list only: no postings locally   |
+```powershell
+$env:LIVE_URL = "https://pathcareers.app"; npx playwright test e2e/live.spec.ts
+```
 
-The production column is a deployment failure, not an app failure. The local column proves the
-spec itself works; the two local failures need postings from the database, which is exactly what
-production should provide. After the URL is fixed, rerun; any remaining failure goes in the bug
-list below.
+Result against `pathcareers.app` (desktop project; the sitemap check skips mobile by design):
+**16 passed, 2 failed** (the 404 check passed after a spec fix).
+
+| #   | Check                                                    | Result                                                                                  |
+| --- | -------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| 1   | Sitemap routes 200, no console errors, no CSP violations | PASS                                                                                    |
+| 1b  | 404 page returns 404 inside the site shell               | PASS (after the spec stopped waiting for `networkidle`, see note)                       |
+| 2   | Security headers + CSP shape (5 pages)                   | PASS                                                                                    |
+| 3   | `robots.txt` is `Disallow: /`, pages carry `noindex`     | PASS                                                                                    |
+| 4   | `/ofertas` shows posting cards, filters work             | **FAIL**: table is empty, page shows "Aún no hay ofertas" (calm, no error)              |
+| 5   | `/entrar` tabs, `/cuenta*` redirect, bad callback        | PASS (all four `/cuenta*` paths, callback without code and with a bogus code)           |
+| 6   | `/alertas/baja` bogus token calm, no writes              | PASS                                                                                    |
+| 7   | `/encaje` WASM loads, fictional CV read and detected     | PASS up to the WASM request; **FAIL** at the ranked list, because there are no postings |
+
+Reading the failures: 4 and 7 have the same cause. The database answers (the empty state renders,
+no error), but `postings` has no rows: the ingest workflow (`.github/workflows/postings.yml`, daily
+05:17 UTC, also `workflow_dispatch`) has not produced data yet or its secrets are not set. Run it
+once by hand, then rerun the spec. The 404 timeout is a test artefact: the 404 page prefetches
+about 78 links (`?_rsc=` requests) so the network never goes idle; the spec now waits for `load`.
 
 Notes on what the spec asserts, so a later failure is easy to read:
 
 - Check 2 mirrors `e2e/security.spec.ts`, except `connect-src`: in production it may also list the
   Supabase project host, so the spec accepts `*.supabase.co` plus the three BYOK API hosts and
   forbids `*`.
-- `/cuenta*` signed-out: the middleware (`src/middleware.ts`) answers 307 to
-  `/entrar?next=…`; `/auth/callback` without a code redirects to `/entrar?error=servicio`.
-- Signed-out `/cuenta` can also land on `/entrar?error=config` when the Supabase env vars are
-  missing in Production. If check 5 shows that, Track 0's env vars are not applied (redeploy after
-  setting them).
+- Signed-out `/cuenta*`: the middleware (`src/middleware.ts`) answers 307 to `/entrar?next=…`;
+  `/auth/callback` without a code redirects to `/entrar?error=servicio`. A redirect to
+  `/entrar?error=config` would mean the Supabase env vars are missing in Production.
 
 ## Bugs
 
-| Sev    | Route     | What                                                                                                                                                                                        | Fix (owner)                                                                                         |
-| ------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| **P0** | all       | Production domain returns `DEPLOYMENT_NOT_FOUND`                                                                                                                                            | Vercel dashboard: restore the alias or update the URL (Pablo)                                       |
-| P2     | `/cuenta` | "Eliminar mi cuenta" copy lists account, profile, consents, saved items, but deletion also removes applications and the alert subscription (all `on delete cascade`)                        | Mention candidaturas and avisos in the panel text (`src/app/(account)/cuenta/page.tsx`, WS-account) |
-| P2     | docs      | If the production domain changed, `NEXT_PUBLIC_SITE_URL`, the Supabase Site URL and redirect (`<domain>/auth/callback`), and the defaults in `src/app/robots.ts` / `sitemap.ts` must follow | Pablo (Supabase, Vercel); code default only if the generated domain is the new canonical            |
+| Sev    | Route                 | What                                                                                                                                                                             | Fix (owner)                                                                                         |
+| ------ | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| **P1** | `/ofertas`, `/encaje` | Production `postings` table is empty: no cards, nothing to rank. Not a code bug                                                                                                  | Run the `postings` workflow once (Actions → Run workflow); check its secrets (Pablo)                |
+| P2     | `/cuenta`             | "Eliminar mi cuenta" copy lists account, profile, consents, saved items, but deletion also removes applications and the alert subscription (all `on delete cascade`)             | Mention candidaturas and avisos in the panel text (`src/app/(account)/cuenta/page.tsx`, WS-account) |
+| P2     | www                   | `www.pathcareers.app` serves the site with 200 instead of redirecting to the apex, so two hosts carry the same pages                                                             | Redirect `www` to the apex in Vercel Domains (Pablo); harmless while noindex                        |
+| Info   | domain                | Old `path-ten-theta.vercel.app` is gone; `NEXT_PUBLIC_SITE_URL`, Supabase Site URL/redirect and the fallback in `src/app/robots.ts` / `sitemap.ts` should name `pathcareers.app` | Pablo (Vercel, Supabase); code default only if desired                                              |
 
 ## Part B: signed-in checklist (about 15 minutes)
 
 Use your own external email (not the Resend account address if possible, so you see a real
-delivery). Two browsers or one normal plus one private window. Do this after Part A is green.
+delivery). Context: custom SMTP is Supabase → Resend (EU), sender `no-responder@mail.pathcareers.app`;
+the Spanish templates are the ones pasted from `docs/supabase-email-templates.md`. The Resend
+domain `mail.pathcareers.app` may still be pending verification: if it is, step 3 fails by design
+until Resend → Domains says Verified. Alerts: all five GitHub secrets are set, so alert mail goes
+live on the next 06:17 UTC run of `alerts.yml` (do not expect a mail before that; the dry run
+note on `/cuenta/alertas` may still show until `ALERTS_LIVE` is `true` on the web host). Two browsers or one normal plus one private window. Do this after Part A is green.
 
 For each step: **Look** at what, **Good** looks like, **If it fails** where to look. Log
 locations: Supabase dashboard → Authentication → Logs; Vercel → project → Logs (filter Production,
@@ -67,16 +78,16 @@ route); Resend → Emails (status per message) and Domains (must be Verified).
    Good: "enlace enviado" screen with tips (spam, validez, mismo navegador).
    Fails: `?error=servicio` → Supabase Auth logs (SMTP error, rate limit) and Resend → Emails.
 3. **Mail arrives (under 2 min).** Check inbox and spam.
-   Good: sender is your Resend domain address (not `noreply@mail.app.supabase.io`), a clear
-   Spanish subject, one button/link.
+   Good: sender `no-responder@mail.pathcareers.app` (not `noreply@mail.app.supabase.io`), the
+   Spanish subject and body from `docs/supabase-email-templates.md`, one button/link.
    Fails: nothing arrives → Resend Domains (verification pending/failed: DNS SPF, DKIM), Resend
    Emails (bounced/blocked), Supabase → Auth → SMTP settings (host, user, port, sender).
    Landing in spam → note it; check DKIM/SPF/DMARC pass on the message headers.
 4. **Link target.** Hover the link before clicking.
-   Good: host is `path-ten-theta.vercel.app` (or your new domain), path
-   `/auth/callback`, or a `supabase.co/auth/v1/verify` URL that redirects there.
+   Good: host is `pathcareers.app`, path
+   `/auth/callback` (full target `https://pathcareers.app/auth/callback`), or a `supabase.co/auth/v1/verify` URL that redirects there.
    Fails: `localhost` or a different host → Supabase → Authentication → URL Configuration (Site
-   URL, redirect allow-list).
+   URL `https://pathcareers.app`, redirect `https://pathcareers.app/auth/callback`).
 5. **Click the link in the same browser.** Good: lands on `/cuenta` (or `/cuenta/bienvenida`
    first time) signed in. Fails: back on `/entrar?error=servicio` → link expired/used or opened in
    another browser; request a new one. Persistent → Vercel logs for `/auth/callback`.

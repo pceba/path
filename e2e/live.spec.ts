@@ -65,7 +65,7 @@ test("the 404 page returns 404 and stays in the site shell", async ({ page }) =>
   const res = await page.goto("/esto-no-existe");
   expect(res?.status()).toBe(404);
   await expect(page.getByRole("banner")).toBeVisible();
-  await page.waitForLoadState("networkidle");
+  await page.waitForLoadState("load");
   // The browser logs the 404 itself as a console error; anything else is a real problem.
   expect(problems.filter((p) => !p.includes("404"))).toEqual([]);
 });
