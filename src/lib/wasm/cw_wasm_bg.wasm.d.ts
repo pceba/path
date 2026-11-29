@@ -1,6 +1,7 @@
 /* tslint:disable */
 /* eslint-disable */
 export const memory: WebAssembly.Memory;
+export const cv_sections: (a: number, b: number, c: number, d: number) => [number, number, number, number];
 export const parse_cv: (a: number, b: number, c: number, d: number) => [number, number, number, number];
 export const rank: (a: number, b: number, c: number, d: number) => [number, number, number, number];
 export const __wbindgen_exn_store: (a: number) => void;

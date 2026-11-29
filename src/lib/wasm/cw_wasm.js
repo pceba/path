@@ -1,6 +1,44 @@
 /* @ts-self-types="./cw_wasm.d.ts" */
 
 /**
+ * Split a CV into plain-text sections. `kind` is as in `parse_cv`. Returns JSON
+ * `{"education","experience","skills","languages","other"}` (each a string, empty when the CV
+ * has no such section); throws a `string` error if the file cannot be read.
+ * @param {Uint8Array | number[]} bytes
+ * @param {string} kind
+ * @returns {string}
+ */
+export function cv_sections(bytes, kind) {
+    let deferred4_0;
+    let deferred4_1;
+    try {
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(kind, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        const ret = wasm.cv_sections(ptr0, len0, ptr1, len1);
+        var ptr3 = ret[0];
+        var len3 = ret[1];
+        if (ret[3]) {
+            ptr3 = 0; len3 = 0;
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        deferred4_0 = ptr3;
+        deferred4_1 = len3;
+        return getStringFromWasm0(ptr3, len3);
+    } finally {
+        wasm.__wbindgen_free(deferred4_0, deferred4_1, 1);
+    }
+}
+
+/**
  * Draft a profile from a CV. `kind` is `"txt"`, `"docx"` or `"pdf"`. Returns the `Profile` as
  * JSON; throws a `string` error if the file cannot be read.
  * @param {Uint8Array | number[]} bytes
