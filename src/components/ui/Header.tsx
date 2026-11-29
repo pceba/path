@@ -7,11 +7,12 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type ComponentType,
   type KeyboardEvent,
   type ReactNode,
 } from "react";
 import { INDUSTRIES, industryHref, PREP_GUIDES, prepHref } from "../../../content/catalog";
-import { CommandPalette } from "../nav/CommandPalette";
+import { Icon } from "../icons";
 import { OPEN_PALETTE_EVENT } from "../nav/palette-events";
 import { ROUTES, TOOLS } from "./site-data";
 import { Tag } from "./Tag";
@@ -87,12 +88,35 @@ function useIsMac() {
   );
 }
 
-const SearchIcon = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true" className={styles.searchIcon}>
-    <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
-    <path d="M16 16l4.5 4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-  </svg>
-);
+// The palette (18 kB gzip with its catalog) loads on the first open, not with the shell. The
+// search buttons warm it on hover/focus so the first tap or Ctrl/⌘K does not wait for the network.
+const loadPalette = () => import("../nav/CommandPalette").then((m) => m.CommandPalette);
+
+type PaletteProps = { open: boolean; onClose: () => void };
+
+/**
+ * Loads the palette chunk, mounts it closed and opens it a frame later, so the dialog always goes
+ * through the same closed -> open transition as before it was lazy (its entrance motion, and
+ * focus landing after the bar's own button click rather than during mount).
+ */
+function PaletteHost({ open, onClose }: PaletteProps) {
+  const [Palette, setPalette] = useState<ComponentType<PaletteProps> | null>(null);
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void loadPalette().then((C) => {
+      if (!live) return;
+      setPalette(() => C);
+      requestAnimationFrame(() => live && setArmed(true));
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  return Palette ? <Palette open={open && armed} onClose={onClose} /> : null;
+}
+
+const SearchIcon = () => <Icon name="search" className={styles.searchIcon} />;
 
 /**
  * Sticky site header. Desktop: three dropdown menus (disclosure pattern: a button with
@@ -105,6 +129,8 @@ export function Header() {
   const mac = useIsMac();
   const [open, setOpen] = useState<string | null>(null);
   const [palette, setPalette] = useState(false);
+  const [paletteUsed, setPaletteUsed] = useState(false);
+  if (palette && !paletteUsed) setPaletteUsed(true);
   const sheet = useRef<HTMLDivElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -219,9 +245,7 @@ export function Header() {
           onClick={() => setOpen(isOpen ? null : menu.id)}
         >
           {menu.label}
-          <svg viewBox="0 0 12 12" aria-hidden="true" className={styles.chevron}>
-            <path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-          </svg>
+          <Icon name="chevron-down" className={styles.chevron} />
         </button>
         {isOpen ? (
           <div id={`panel-${menu.id}`} className={styles.panel} data-cols={menu.cols ?? 1}>
@@ -251,6 +275,8 @@ export function Header() {
             type="button"
             className={styles.searchPill}
             onClick={openPalette}
+            onPointerEnter={() => void loadPalette()}
+            onFocus={() => void loadPalette()}
             aria-keyshortcuts="Control+K Meta+K"
           >
             <SearchIcon />
@@ -263,6 +289,8 @@ export function Header() {
             type="button"
             className={styles.searchIconButton}
             onClick={openPalette}
+            onPointerEnter={() => void loadPalette()}
+            onFocus={() => void loadPalette()}
             aria-label="Buscar"
           >
             <SearchIcon />
@@ -277,14 +305,7 @@ export function Header() {
             Probar Encaje
           </Link>
           <button type="button" className={styles.menuButton} popoverTarget="menu-movil">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M4 8h16M4 16h16"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            </svg>
+            <Icon name="menu" />
             <span>Menú</span>
           </button>
         </div>
@@ -307,14 +328,7 @@ export function Header() {
             popoverTargetAction="hide"
             aria-label="Cerrar menú"
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M6 6l12 12M18 6L6 18"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            </svg>
+            <Icon name="close" />
           </button>
         </div>
         <nav aria-label="Principal (móvil)" className={styles.sheetNav}>
@@ -356,7 +370,7 @@ export function Header() {
         </div>
       </div>
 
-      <CommandPalette open={palette} onClose={() => setPalette(false)} />
+      {paletteUsed ? <PaletteHost open={palette} onClose={() => setPalette(false)} /> : null}
     </header>
   );
 }

@@ -7,8 +7,9 @@ export type PageHeaderSize = "hero" | "page" | "tool";
  * The one page header. `size` decides the h1 step (hero 96, page 68, tool 46 px at 1280, fluid
  * down to 375):
  * - `hero`: `/` and `/industrias` only.
- * - `page`: guides, library, `/ofertas`, account, legal.
- * - `tool`: interactive tools (`/empezar`, `/diagnostico`, `/encaje`, `/candidaturas`...) and 404.
+ * - `page`: reading pages: one guide (`preparacion/[guia]`), legal.
+ * - `tool`: tools and listings (`/empezar`, `/encaje`, `/candidaturas`, `/ofertas`, `/recursos`,
+ *   `/preparacion`, `/calendario`), account pages and 404.
  * Padding is one rule for all sizes, so content does not jump between sibling pages.
  */
 export function PageHeader({

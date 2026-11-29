@@ -25,7 +25,7 @@ export default async function OffersPage({ searchParams }: { searchParams: Searc
   return (
     <Page>
       <PageHeader
-        size="page"
+        size="tool"
         eyebrow="Ofertas"
         title={
           <>

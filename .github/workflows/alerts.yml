@@ -1,6 +1,6 @@
 name: alerts
 
-# Daily digest of new postings by email (crates/cw-alerts), one hour after the postings job.
+# Daily digest of new postings by email (crates/cw-alerts), after the postings job.
 # Needs SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY, ALERTS_FROM (a sender on a
 # domain verified in Resend) and SITE_URL (for the unsubscribe link).
 # Without the Supabase pair the job runs on fictional demo data; without the Resend ones it only counts what it would send. The log holds counts only: never addresses.
@@ -10,9 +10,13 @@ name: alerts
 # sending domain as Verified. Until then every run, scheduled or manual, is a dry run. A manual run
 # with dry_run=true is always a dry run, even when ALERTS_LIVE is "true". To stop sending, delete
 # the variable or set it to anything else.
+#
+# TRIGGER: it runs after a successful `postings` run (workflow_run), so the digest never goes out
+# before that day's postings are in the database; no cron of its own. A manual dispatch still works.
 on:
-  schedule:
-    - cron: "17 6 * * *"
+  workflow_run:
+    workflows: [postings]
+    types: [completed]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -29,6 +33,11 @@ concurrency:
 
 jobs:
   digest:
+    # Only a successful scheduled postings run triggers a digest: a failed run, or a manual dry run
+    # of postings, must not send anything.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'schedule')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:

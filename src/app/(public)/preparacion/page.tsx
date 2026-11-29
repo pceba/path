@@ -33,7 +33,7 @@ export default function PreparationIndex() {
         ]}
       />
       <PageHeader
-        size="page"
+        size="tool"
         title="Preparación"
         lead="Lo que se prepara una vez y sirve en varias industrias. Cada guía dice dónde se usa."
       />

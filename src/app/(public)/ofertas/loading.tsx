@@ -5,7 +5,7 @@ export default function Loading() {
   return (
     <Page>
       <PageHeader
-        size="page"
+        size="tool"
         eyebrow="Ofertas"
         title={
           <>

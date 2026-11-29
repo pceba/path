@@ -117,8 +117,13 @@ test.describe("layout rules", () => {
 
 const H1_SIZES = {
   hero: ["/", "/industrias"],
-  page: ["/preparacion", "/recursos", "/ofertas", "/legal/privacidad", "/entrar"],
+  // P1: `page` is for reading pages; listings, tools and account pages are `tool`.
+  page: ["/legal/privacidad", "/preparacion/entrevistas-de-caso"],
   tool: [
+    "/preparacion",
+    "/recursos",
+    "/ofertas",
+    "/entrar",
     "/empezar",
     "/diagnostico",
     "/encaje",
@@ -144,6 +149,8 @@ test.describe("page header sizes (1280 px)", () => {
         const fontSize = await h1.evaluate((el) => getComputedStyle(el).fontSize);
         const expected = { hero: "96px", page: "68px", tool: "46px" }[size];
         expect(fontSize, path).toBe(expected);
+        // Pages with breadcrumbs sit one line lower by design; the rest share one offset.
+        if (path === "/preparacion" || path === "/recursos") continue;
         tops[size]!.push(
           await h1.evaluate((el) => Math.round(el.getBoundingClientRect().top + window.scrollY)),
         );

@@ -11,6 +11,14 @@ test("calendario: honest empty dates, filter, add to tracker", async ({ page }) 
   await expect(page.getByText("Fechas aún no publicadas")).toHaveCount(0);
   await expect(page.getByText("Sin fechas", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Añadir al calendario" })).toHaveCount(0);
+  // P2-5: programmes are grouped by industry, one compact row each with one official link.
+  const followed = page.locator('section[aria-labelledby="cal-sin-fechas"]');
+  const groups = followed.getByRole("heading", { level: 3 });
+  expect(await groups.count()).toBeGreaterThan(1);
+  await expect(groups.first()).toContainText("·");
+  const rows = followed.getByRole("heading", { level: 4 });
+  const links = followed.getByRole("link", { name: /^Web oficial/ });
+  expect(await links.count()).toBe(await rows.count());
   const officialLinks = page.getByRole("link", { name: /^Web oficial/ });
   expect(await officialLinks.count()).toBeGreaterThan(5);
   await expect(officialLinks.first()).toHaveAttribute("href", /^https:\/\//);
@@ -18,8 +26,8 @@ test("calendario: honest empty dates, filter, add to tracker", async ({ page }) 
   await openFilters(page);
   const filter = page.getByRole("group", { name: "Industria" });
   await filter.getByRole("button", { name: "Big Law" }).click();
-  await expect(page.getByRole("heading", { level: 3, name: "Cuatrecasas" })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 3, name: "Alantra" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 4, name: "Cuatrecasas" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 4, name: "Alantra" })).toHaveCount(0);
   await closeFilters(page);
 
   await page

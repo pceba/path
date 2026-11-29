@@ -34,6 +34,15 @@ export const ICON_NAMES = [
   "close",
   "menu",
   "theme",
+  "chevron-down",
+  "type-guide",
+  "type-web",
+  "type-cases",
+  "type-book",
+  "type-course",
+  "type-podcast",
+  "type-newsletter",
+  "type-community",
 ] as const;
 export type IconName = (typeof ICON_NAMES)[number];
 
@@ -58,6 +67,15 @@ export const ICON_LABELS: Record<IconName, string> = {
   close: "Cerrar",
   menu: "Menú",
   theme: "Tema",
+  "chevron-down": "Desplegar",
+  "type-guide": "Guía",
+  "type-web": "Web oficial",
+  "type-cases": "Casos",
+  "type-book": "Libro",
+  "type-course": "Curso",
+  "type-podcast": "Podcast",
+  "type-newsletter": "Newsletter",
+  "type-community": "Comunidad",
 };
 
 export const ICON_SHAPES: Record<IconName, IconShape[]> = {
@@ -104,4 +122,26 @@ export const ICON_SHAPES: Record<IconName, IconShape[]> = {
   close: [line("M6 6l12 12M18 6L6 18")],
   menu: [line("M4 7h16M4 12h16M4 17h16")],
   theme: [line(circle(12, 12, 8.5)), { d: "M12 3.5a8.5 8.5 0 0 1 0 17z", fill: true }],
+  "chevron-down": [line("M6 9.5l6 6 6-6")],
+  "type-guide": [line("M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"), line("M9 9h6M9 13h6")],
+  "type-web": [line(circle(12, 12, 9)), line("M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18")],
+  "type-cases": [
+    line("M4 7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"),
+    line("M8 12l3 3 5-6"),
+  ],
+  "type-book": [line("M5 5a2 2 0 0 1 2-2h12v16H7a2 2 0 0 0-2 2z"), line("M5 21V5")],
+  "type-course": [line("M3 9l9-5 9 5-9 5z"), line("M7 11.5V16c3 2 7 2 10 0v-4.5")],
+  "type-podcast": [
+    line("M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0z"),
+    line("M5 11a7 7 0 0 0 14 0M12 18v3"),
+  ],
+  "type-newsletter": [
+    line("M3 8a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z"),
+    line("M3 8l9 6 9-6"),
+  ],
+  "type-community": [
+    line(circle(9, 9, 3)),
+    line(circle(17, 10, 2.3)),
+    line("M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5M15.5 15c3 0 5.5 1.2 5.5 4"),
+  ],
 };

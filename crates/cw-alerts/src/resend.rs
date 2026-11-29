@@ -16,6 +16,12 @@ pub struct Resend {
     from: String,
 }
 
+/// RFC 8058: the URL in `List-Unsubscribe` must accept a POST, so it points at the one-click route
+/// (`/alertas/baja/unsubscribe`) instead of the human confirm page that the email body links to.
+fn one_click_url(page_url: &str) -> String {
+    page_url.replacen("/alertas/baja?", "/alertas/baja/unsubscribe?", 1)
+}
+
 impl std::fmt::Debug for Resend {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Resend")
@@ -44,7 +50,10 @@ impl Resend {
             "subject": email.subject,
             "text": email.text,
             "html": email.html,
-            "headers": { "List-Unsubscribe": format!("<{}>", email.unsubscribe_url) },
+            "headers": {
+                "List-Unsubscribe": format!("<{}>", one_click_url(&email.unsubscribe_url)),
+                "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+            },
         });
         let response = self
             .client
@@ -62,5 +71,18 @@ impl Resend {
             bail!("Resend answered HTTP {status}: {text}");
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::one_click_url;
+
+    #[test]
+    fn one_click_url_targets_the_post_route_and_keeps_the_token() {
+        assert_eq!(
+            one_click_url("https://site.example/alertas/baja?token=abc"),
+            "https://site.example/alertas/baja/unsubscribe?token=abc"
+        );
     }
 }

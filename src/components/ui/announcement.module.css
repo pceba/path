@@ -1,9 +1,23 @@
+/* `.inverse` (global, tokens.css) gives this bar the lifted panel colours in both themes, so in
+   dark it is a distinct step above the page instead of the same near-black. */
 .bar {
+  position: relative;
   display: flex;
   justify-content: center;
-  padding-inline: var(--gutter);
-  background: var(--color-text);
-  color: var(--color-bg);
+  padding-inline: max(var(--gutter), var(--tap));
+  background: var(--color-bg);
+  color: var(--color-text);
+  border-block-end: 1px solid var(--color-border);
+}
+/* Dismissed (inline script sets the attribute before paint). */
+:global(:root[data-announcement="off"]) .bar {
+  display: none;
+}
+/* Tool pages: no bar on a phone, so the h1 starts where it always does. */
+@media (max-width: 39.99rem) {
+  .bar:not([data-landing]) {
+    display: none;
+  }
 }
 
 .link {
@@ -20,7 +34,8 @@
 .tag {
   padding: 0.2rem var(--space-2);
   border-radius: var(--radius-full);
-  background: color-mix(in oklch, var(--color-bg) 22%, transparent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
 }
 .arrow {
   display: inline-block;
@@ -45,7 +60,25 @@
   }
 }
 
-.link:focus-visible {
-  outline-color: var(--color-bg);
+.close {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--space-2);
+  display: inline-grid;
+  place-items: center;
+  width: var(--tap);
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  .close:hover {
+    color: var(--color-text);
+  }
+}
+.link:focus-visible,
+.close:focus-visible {
+  outline-color: var(--color-focus);
   outline-offset: -3px;
 }

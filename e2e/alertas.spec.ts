@@ -72,3 +72,31 @@ test("/cuenta/alertas sends a signed-out visitor to sign-in", async ({ page }) =
   await page.goto("/cuenta/alertas");
   await expect(page).toHaveURL(/\/entrar\?next=%2Fcuenta%2Falertas/);
 });
+
+test.describe("RFC 8058 one-click unsubscribe (POST /alertas/baja/unsubscribe)", () => {
+  const URL = "/alertas/baja/unsubscribe";
+
+  test("a bad or missing token is a 400 and never reaches the RPC", async ({ request }) => {
+    for (const path of [URL, `${URL}?token=bogus`]) {
+      const res = await request.post(path, { form: { "List-Unsubscribe": "One-Click" } });
+      expect(res.status()).toBe(400);
+      expect(res.headers()["cache-control"]).toContain("no-store");
+    }
+  });
+
+  test("a well-formed token in the query (how mail clients send it) is accepted", async ({
+    request,
+  }) => {
+    const res = await request.post(`${URL}?token=${TOKEN}`, {
+      form: { "List-Unsubscribe": "One-Click" },
+    });
+    // 200 with Supabase; 503 in CI where there is none. Both are the route's own answers.
+    expect([200, 503]).toContain(res.status());
+    expect(await res.text()).not.toContain(TOKEN);
+  });
+
+  test("GET does nothing: a link pre-fetcher cannot unsubscribe anyone", async ({ request }) => {
+    const res = await request.get(`${URL}?token=${TOKEN}`);
+    expect(res.status()).toBe(405);
+  });
+});
