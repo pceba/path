@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useSyncExternalStore } from "react";
-import { ButtonLink, Tag } from "@/components/ui";
+import { ButtonLink, Card, Tag } from "@/components/ui";
 import { loadProfile } from "@/components/match/profile-store";
 import { INDUSTRY_LABELS } from "@/lib/postings/types";
 import styles from "./account-ui.module.css";
@@ -18,10 +18,17 @@ export function EncajeCard() {
   const profile = useMemo(() => (hydrated ? loadProfile() : null), [hydrated]);
 
   return (
-    <section className={styles.card} aria-labelledby="hub-encaje">
-      <h2 id="hub-encaje" className={styles.cardTitle}>
-        Encaje
-      </h2>
+    <Card
+      headingLevel="h2"
+      title="Encaje"
+      footer={
+        <div>
+          <ButtonLink href="/encaje" variant="secondary">
+            {profile ? "Ver mis ofertas" : "Crear mi perfil"}
+          </ButtonLink>
+        </div>
+      }
+    >
       {profile ? (
         <>
           <p>Tu perfil guardado en este navegador:</p>
@@ -35,25 +42,13 @@ export function EncajeCard() {
           <p className={styles.muted}>
             {profile.skills.length} habilidades · {profile.locations.length} ciudades
           </p>
-          <div>
-            <ButtonLink href="/encaje" variant="secondary">
-              Ver mis ofertas
-            </ButtonLink>
-          </div>
         </>
       ) : (
-        <>
-          <p>
-            Sube tu CV (se lee en tu navegador, no sale de él) y te ordenamos las ofertas según lo
-            que encaja contigo.
-          </p>
-          <div>
-            <ButtonLink href="/encaje" variant="secondary">
-              Crear mi perfil
-            </ButtonLink>
-          </div>
-        </>
+        <p>
+          Sube tu CV (se lee en tu navegador, no sale de él) y te ordenamos las ofertas según lo que
+          encaja contigo.
+        </p>
       )}
-    </section>
+    </Card>
   );
 }

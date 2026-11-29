@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import {
   Button,
   ButtonLink,
+  Card,
   Field,
   Input,
   Notice,
@@ -13,6 +14,7 @@ import {
   Tag,
 } from "@/components/ui";
 import { EncajeCard } from "@/components/account/EncajeCard";
+import { OnboardingCard } from "@/components/account/OnboardingCard";
 import { groupByStage, localDate, upcomingSteps } from "@/lib/tracker/derive";
 import { STAGES, type Application } from "@/lib/tracker/types";
 import ui from "@/components/account/account-ui.module.css";
@@ -72,55 +74,68 @@ export default async function CuentaPage({
       {error && MESSAGES[error] ? <Notice tone="alert">{MESSAGES[error]}</Notice> : null}
 
       <div className={ui.grid}>
-        <section className={`${ui.card} ${ui.wide}`} aria-labelledby="hub-cand">
-          <h2 id="hub-cand" className={ui.cardTitle}>
-            Candidaturas
-          </h2>
-          {apps.length === 0 ? (
-            <>
+        <div className={ui.wide}>
+          <OnboardingCard remoteApplications={apps.length} />
+        </div>
+
+        <div className={ui.wide}>
+          <Card
+            headingLevel="h2"
+            title="Candidaturas"
+            footer={
+              <div>
+                <ButtonLink
+                  href="/candidaturas"
+                  variant={apps.length === 0 ? "primary" : "secondary"}
+                >
+                  {apps.length === 0 ? "Añadir la primera" : "Abrir mi tablero"}
+                </ButtonLink>
+              </div>
+            }
+          >
+            {apps.length === 0 ? (
               <p>
                 Aún no has añadido ninguna. Apunta a qué empresas te presentas y qué toca hacer cada
                 semana.
               </p>
-              <div>
-                <ButtonLink href="/candidaturas">Añadir la primera</ButtonLink>
-              </div>
-            </>
-          ) : (
-            <>
-              <ul className={ui.counts}>
-                {STAGES.map((s) => (
-                  <li key={s.slug}>
-                    <strong>{byStage[s.slug].length}</strong>
-                    {s.label}
-                  </li>
-                ))}
-              </ul>
-              {upcoming.length > 0 ? (
-                <ul className={ui.list} aria-label="Próximos 14 días">
-                  {upcoming.slice(0, 4).map((a) => (
-                    <li key={a.id}>
-                      <span className={ui.mono}>{a.next_step_on}</span> <strong>{a.firm}</strong>:{" "}
-                      {a.next_step ?? "Próximo paso"}
+            ) : (
+              <>
+                <ul className={ui.counts}>
+                  {STAGES.map((s) => (
+                    <li key={s.slug}>
+                      <strong>{byStage[s.slug].length}</strong>
+                      {s.label}
                     </li>
                   ))}
                 </ul>
-              ) : (
-                <p className={ui.muted}>Sin pasos fechados en los próximos 14 días.</p>
-              )}
-              <div>
-                <ButtonLink href="/candidaturas" variant="secondary">
-                  Abrir mi tablero
-                </ButtonLink>
-              </div>
-            </>
-          )}
-        </section>
+                {upcoming.length > 0 ? (
+                  <ul className={ui.list} aria-label="Próximos 14 días">
+                    {upcoming.slice(0, 4).map((a) => (
+                      <li key={a.id}>
+                        <span className={ui.mono}>{a.next_step_on}</span> <strong>{a.firm}</strong>:{" "}
+                        {a.next_step ?? "Próximo paso"}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className={ui.muted}>Sin pasos fechados en los próximos 14 días.</p>
+                )}
+              </>
+            )}
+          </Card>
+        </div>
 
-        <section className={ui.card} aria-labelledby="hub-alertas">
-          <h2 id="hub-alertas" className={ui.cardTitle}>
-            Alertas
-          </h2>
+        <Card
+          headingLevel="h2"
+          title="Alertas"
+          footer={
+            <div>
+              <ButtonLink href="/cuenta/alertas" variant="secondary">
+                {alerts ? "Gestionar alertas" : "Activar alertas"}
+              </ButtonLink>
+            </div>
+          }
+        >
           {alerts ? (
             <p>
               <Tag tone={alerts.active ? "success" : "muted"}>
@@ -130,55 +145,58 @@ export default async function CuentaPage({
           ) : (
             <p>Recibe un email al día como máximo, solo con ofertas nuevas que encajan contigo.</p>
           )}
-          <div>
-            <ButtonLink href="/cuenta/alertas" variant="secondary">
-              {alerts ? "Gestionar alertas" : "Activar alertas"}
-            </ButtonLink>
-          </div>
-        </section>
+        </Card>
 
         <EncajeCard />
 
-        <section className={ui.card} aria-labelledby="hub-diag">
-          <h2 id="hub-diag" className={ui.cardTitle}>
-            Diagnóstico
-          </h2>
+        <Card
+          headingLevel="h2"
+          title="Diagnóstico"
+          footer={
+            <div>
+              <ButtonLink href="/diagnostico" variant="secondary">
+                Hacer el diagnóstico
+              </ButtonLink>
+            </div>
+          }
+        >
           <p>Ocho preguntas para ver qué industria encaja mejor contigo.</p>
-          <div>
-            <ButtonLink href="/diagnostico" variant="secondary">
-              Hacer el diagnóstico
-            </ButtonLink>
-          </div>
-        </section>
+        </Card>
 
-        <section className={ui.card} aria-labelledby="hub-cal">
-          <h2 id="hub-cal" className={ui.cardTitle}>
-            Calendario
-          </h2>
+        <Card
+          headingLevel="h2"
+          title="Calendario"
+          footer={
+            <div>
+              <ButtonLink href="/calendario" variant="secondary">
+                Ver el calendario
+              </ButtonLink>
+            </div>
+          }
+        >
           <p>Cuándo abren y cierran los programas de las empresas.</p>
-          <div>
-            <ButtonLink href="/calendario" variant="secondary">
-              Ver el calendario
-            </ButtonLink>
-          </div>
-        </section>
+        </Card>
 
-        <section className={`${ui.card} ${ui.wide}`} aria-labelledby="hub-datos">
-          <h2 id="hub-datos" className={ui.cardTitle}>
-            Tus datos
-          </h2>
-          <p>Descarga una copia de todo lo que guardamos sobre ti, o cierra la sesión.</p>
-          <div className={ui.row}>
-            <a href="/cuenta/exportar" className={styles.download}>
-              Descargar mis datos (JSON)
-            </a>
-            <form action={signOut}>
-              <Button type="submit" variant="secondary">
-                Cerrar sesión
-              </Button>
-            </form>
-          </div>
-        </section>
+        <div className={ui.wide}>
+          <Card
+            headingLevel="h2"
+            title="Tus datos"
+            footer={
+              <div className={ui.row}>
+                <a href="/cuenta/exportar" className={styles.download}>
+                  Descargar mis datos (JSON)
+                </a>
+                <form action={signOut}>
+                  <Button type="submit" variant="secondary">
+                    Cerrar sesión
+                  </Button>
+                </form>
+              </div>
+            }
+          >
+            <p>Descarga una copia de todo lo que guardamos sobre ti, o cierra la sesión.</p>
+          </Card>
+        </div>
       </div>
 
       <div className={styles.stack}>
