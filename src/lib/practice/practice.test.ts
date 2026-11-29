@@ -1,18 +1,49 @@
 import { describe, expect, it } from "vitest";
 import { feedbackRequest, parseFeedback } from "./feedback";
-import { getMode, MODES, START_MESSAGE } from "./modes";
+import { DEMO } from "./demo";
+import { getMode, MODES, modesOf, START_MESSAGE } from "./modes";
 import { transcriptText } from "./transcript";
 
 const mode = getMode("consultoria");
 
 describe("modes", () => {
-  it("has three modes, each with a Spanish prompt, a rubric of four and the start convention", () => {
-    expect(MODES.map((m) => m.id)).toEqual(["consultoria", "tecnicas", "comportamiento"]);
+  it("has six modes, each with a Spanish prompt, a rubric of four and the start convention", () => {
+    expect(MODES.map((m) => m.id)).toEqual([
+      "consultoria",
+      "mercado",
+      "rentabilidad",
+      "fusiones",
+      "tecnicas",
+      "comportamiento",
+    ]);
     for (const m of MODES) {
       expect(m.rubric).toHaveLength(4);
+      expect(new Set(m.rubric.map((c) => c.id)).size).toBe(4);
+      expect(m.guide.href).toMatch(/^\/industrias\//);
+      expect(m.short.length).toBeLessThanOrEqual(14);
       expect(m.system).toContain(START_MESSAGE);
       expect(m.system).toContain("No inventes datos reales");
       expect(m.promptVersion).toMatch(/\.v\d+$/);
+    }
+  });
+});
+
+describe("case family", () => {
+  it("groups the four case types under one family and keeps the others single", () => {
+    expect(modesOf("caso").map((m) => m.id)).toEqual([
+      "consultoria",
+      "mercado",
+      "rentabilidad",
+      "fusiones",
+    ]);
+    expect(modesOf("tecnicas")).toHaveLength(1);
+    expect(modesOf("comportamiento")).toHaveLength(1);
+  });
+
+  it("has a demo for every mode and keeps invented-data rules in the new prompts", () => {
+    for (const m of MODES) {
+      expect(DEMO[m.id].length).toBeGreaterThanOrEqual(3);
+      expect(m.system).toContain("ficticio");
     }
   });
 });
