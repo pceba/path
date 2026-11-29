@@ -111,12 +111,14 @@ test("proceso lists the 2026 online tests with their sources", async ({ page }) 
   ).toBeVisible();
   await expect(page.getByText(/Sova o TestGorilla/)).toBeVisible();
   const sources = page.getByRole("region", { name: "Fuentes" });
-  // On phones the list starts collapsed in a <details>; open it like a reader would.
-  const summary = sources.locator("summary");
-  if (await summary.isVisible()) {
-    const details = sources.locator("details");
-    if ((await details.getAttribute("open")) === null) await summary.click();
-  }
+  // SourcesDisclosure renders <details> closed on the server and only opens it on desktop widths
+  // (>= 40rem) once hydrated. Branch on the viewport instead of sniffing the attribute: reading
+  // `open` before hydration and then clicking races with the effect that opens it, which closed
+  // the list again (the old flake).
+  const details = sources.locator("details");
+  const isDesktop = (page.viewportSize()?.width ?? 0) >= 640;
+  if (isDesktop) await expect(details).toHaveAttribute("open", "");
+  else await sources.locator("summary").click();
   await expect(sources.getByRole("link", { name: /Digital assessment/ })).toBeVisible();
 });
 
