@@ -1,3786 +1,3778 @@
 {
- "home_1280_light": {
-  "path": "/",
-  "status": 200,
-  "finalUrl": "/",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 7568,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Empieza tu carrera sabiendo lo que te espera.",
-   "size": "96px",
-   "weight": "600",
-   "top": 164
-  },
-  "mainPadTop": "0px"
- },
- "industrias_1280_light": {
-  "path": "/industrias",
-  "status": 200,
-  "finalUrl": "/industrias",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 3595,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Seis industrias, cada una con su guía.",
-   "size": "96px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "industrias-banca-de-inversion_1280_light": {
-  "path": "/industrias/banca-de-inversion",
-  "status": 200,
-  "finalUrl": "/industrias/banca-de-inversion",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2098,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Banca de inversión",
-   "size": "68px",
-   "weight": "600",
-   "top": 273
-  },
-  "mainPadTop": "0px"
- },
- "industrias-banca-de-inversion-como-funciona_1280_light": {
-  "path": "/industrias/banca-de-inversion/como-funciona",
-  "status": 200,
-  "finalUrl": "/industrias/banca-de-inversion/como-funciona",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 3553,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Cómo funciona",
-   "size": "68px",
-   "weight": "600",
-   "top": 314
-  },
-  "mainPadTop": "0px"
- },
- "industrias-banca-de-inversion-empresas_1280_light": {
-  "path": "/industrias/banca-de-inversion/empresas",
-  "status": 200,
-  "finalUrl": "/industrias/banca-de-inversion/empresas",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 3315,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Empresas en España",
-   "size": "68px",
-   "weight": "600",
-   "top": 297
-  },
-  "mainPadTop": "0px"
- },
- "industrias-banca-de-inversion-el-trabajo_1280_light": {
-  "path": "/industrias/banca-de-inversion/el-trabajo",
-  "status": 200,
-  "finalUrl": "/industrias/banca-de-inversion/el-trabajo",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 3535,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "El trabajo",
-   "size": "68px",
-   "weight": "600",
-   "top": 314
-  },
-  "mainPadTop": "0px"
- },
- "industrias-banca-de-inversion-sueldos_1280_light": {
-  "path": "/industrias/banca-de-inversion/sueldos",
-  "status": 200,
-  "finalUrl": "/industrias/banca-de-inversion/sueldos",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2814,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Sueldos",
-   "size": "68px",
-   "weight": "600",
-   "top": 314
-  },
-  "mainPadTop": "0px"
- },
- "industrias-banca-de-inversion-proceso_1280_light": {
-  "path": "/industrias/banca-de-inversion/proceso",
-  "status": 200,
-  "finalUrl": "/industrias/banca-de-inversion/proceso",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 3070,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Proceso de selección",
-   "size": "68px",
-   "weight": "600",
-   "top": 314
-  },
-  "mainPadTop": "0px"
- },
- "industrias-banca-de-inversion-recursos_1280_light": {
-  "path": "/industrias/banca-de-inversion/recursos",
-  "status": 200,
-  "finalUrl": "/industrias/banca-de-inversion/recursos",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2508,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Recursos",
-   "size": "68px",
-   "weight": "600",
-   "top": 314
-  },
-  "mainPadTop": "0px"
- },
- "industrias-banca-de-inversion-personas_1280_light": {
-  "path": "/industrias/banca-de-inversion/personas",
-  "status": 200,
-  "finalUrl": "/industrias/banca-de-inversion/personas",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2842,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Personas",
-   "size": "68px",
-   "weight": "600",
-   "top": 314
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria_1280_light": {
-  "path": "/industrias/consultoria",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2272,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Consultoría",
-   "size": "68px",
-   "weight": "600",
-   "top": 273
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-como-funciona_1280_light": {
-  "path": "/industrias/consultoria/como-funciona",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria/como-funciona",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 3386,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Cómo funciona",
-   "size": "68px",
-   "weight": "600",
-   "top": 297
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-empresas_1280_light": {
-  "path": "/industrias/consultoria/empresas",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria/empresas",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 3866,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Empresas en España",
-   "size": "68px",
-   "weight": "600",
-   "top": 297
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-el-trabajo_1280_light": {
-  "path": "/industrias/consultoria/el-trabajo",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria/el-trabajo",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2891,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "El trabajo",
-   "size": "68px",
-   "weight": "600",
-   "top": 297
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-sueldos_1280_light": {
-  "path": "/industrias/consultoria/sueldos",
-  "status": 404,
-  "finalUrl": "/industrias/consultoria/sueldos",
-  "dataTheme": "",
-  "consoleErrors": [
-   "Failed to load resource: the server responded with a status of 404 (Not Found)"
-  ],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 1117,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "No encontramos esa página",
-   "size": "46px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-proceso_1280_light": {
-  "path": "/industrias/consultoria/proceso",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria/proceso",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 3240,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Proceso de selección",
-   "size": "68px",
-   "weight": "600",
-   "top": 297
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-recursos_1280_light": {
-  "path": "/industrias/consultoria/recursos",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria/recursos",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2545,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Recursos",
-   "size": "68px",
-   "weight": "600",
-   "top": 297
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-personas_1280_light": {
-  "path": "/industrias/consultoria/personas",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria/personas",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 3183,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Personas",
-   "size": "68px",
-   "weight": "600",
-   "top": 297
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-caso-practico_1280_light": {
-  "path": "/industrias/consultoria/caso-practico",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria/caso-practico",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2319,
-  "overflowers": [],
-  "lowContrast": [
-   "span.N9UH2q_progressText \"Enunciado\" 1.75 17px"
-  ],
-  "lowContrastCount": 1,
-  "h1": {
-   "text": "Caso práctico",
-   "size": "68px",
-   "weight": "600",
-   "top": 297
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-estrategia_1280_light": {
-  "path": "/industrias/consultoria/estrategia",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria/estrategia",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 3497,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Consultoría de estrategia",
-   "size": "68px",
-   "weight": "600",
-   "top": 297
-  },
-  "mainPadTop": "0px"
- },
- "industrias-big-law_1280_light": {
-  "path": "/industrias/big-law",
-  "status": 200,
-  "finalUrl": "/industrias/big-law",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2128,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Big Law",
-   "size": "68px",
-   "weight": "600",
-   "top": 273
-  },
-  "mainPadTop": "0px"
- },
- "industrias-big-law-como-funciona_1280_light": {
-  "path": "/industrias/big-law/como-funciona",
-  "status": 200,
-  "finalUrl": "/industrias/big-law/como-funciona",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 3677,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Cómo funciona",
-   "size": "68px",
-   "weight": "600",
-   "top": 297
-  },
-  "mainPadTop": "0px"
- },
- "industrias-big-law-empresas_1280_light": {
-  "path": "/industrias/big-law/empresas",
-  "status": 200,
-  "finalUrl": "/industrias/big-law/empresas",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 3644,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Empresas en España",
-   "size": "68px",
-   "weight": "600",
-   "top": 297
-  },
-  "mainPadTop": "0px"
- },
- "industrias-big-law-el-trabajo_1280_light": {
-  "path": "/industrias/big-law/el-trabajo",
-  "status": 200,
-  "finalUrl": "/industrias/big-law/el-trabajo",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 3242,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "El trabajo",
-   "size": "68px",
-   "weight": "600",
-   "top": 297
-  },
-  "mainPadTop": "0px"
- },
- "industrias-big-law-sueldos_1280_light": {
-  "path": "/industrias/big-law/sueldos",
-  "status": 200,
-  "finalUrl": "/industrias/big-law/sueldos",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2660,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Sueldos",
-   "size": "68px",
-   "weight": "600",
-   "top": 297
-  },
-  "mainPadTop": "0px"
- },
- "industrias-big-law-proceso_1280_light": {
-  "path": "/industrias/big-law/proceso",
-  "status": 200,
-  "finalUrl": "/industrias/big-law/proceso",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 4257,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Proceso de selección",
-   "size": "68px",
-   "weight": "600",
-   "top": 297
-  },
-  "mainPadTop": "0px"
- },
- "industrias-big-law-recursos_1280_light": {
-  "path": "/industrias/big-law/recursos",
-  "status": 200,
-  "finalUrl": "/industrias/big-law/recursos",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2304,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Recursos",
-   "size": "68px",
-   "weight": "600",
-   "top": 297
-  },
-  "mainPadTop": "0px"
- },
- "industrias-big-law-personas_1280_light": {
-  "path": "/industrias/big-law/personas",
-  "status": 200,
-  "finalUrl": "/industrias/big-law/personas",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2946,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Personas",
-   "size": "68px",
-   "weight": "600",
-   "top": 297
-  },
-  "mainPadTop": "0px"
- },
- "preparacion_1280_light": {
-  "path": "/preparacion",
-  "status": 200,
-  "finalUrl": "/preparacion",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 1848,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Preparación",
-   "size": "68px",
-   "weight": "600",
-   "top": 240
-  },
-  "mainPadTop": "0px"
- },
- "preparacion-entrevistas-de-caso_1280_light": {
-  "path": "/preparacion/entrevistas-de-caso",
-  "status": 200,
-  "finalUrl": "/preparacion/entrevistas-de-caso",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2139,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Entrevistas de caso",
-   "size": "68px",
-   "weight": "600",
-   "top": 273
-  },
-  "mainPadTop": "0px"
- },
- "recursos_1280_light": {
-  "path": "/recursos",
-  "status": 200,
-  "finalUrl": "/recursos",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 5540,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Recursos",
-   "size": "68px",
-   "weight": "600",
-   "top": 240
-  },
-  "mainPadTop": "0px"
- },
- "empezar_1280_light": {
-  "path": "/empezar",
-  "status": 200,
-  "finalUrl": "/empezar",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 1838,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Cuatro pasos para arrancar",
-   "size": "46px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "diagnostico_1280_light": {
-  "path": "/diagnostico",
-  "status": 200,
-  "finalUrl": "/diagnostico",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 1389,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "¿Qué industria encaja contigo?",
-   "size": "46px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "encaje_1280_light": {
-  "path": "/encaje",
-  "status": 200,
-  "finalUrl": "/encaje",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 3042,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Tu encaje",
-   "size": "46px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "candidaturas_1280_light": {
-  "path": "/candidaturas",
-  "status": 200,
-  "finalUrl": "/candidaturas",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 1378,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Mis candidaturas",
-   "size": "46px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "calendario_1280_light": {
-  "path": "/calendario",
-  "status": 200,
-  "finalUrl": "/calendario",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2520,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Calendario de procesos",
-   "size": "46px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "practica_1280_light": {
-  "path": "/practica",
-  "status": 200,
-  "finalUrl": "/practica",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2579,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Practica la entrevista antes de la entrevista.",
-   "size": "46px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "ofertas_1280_light": {
-  "path": "/ofertas",
-  "status": 200,
-  "finalUrl": "/ofertas",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 1451,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Ofertas junior en España",
-   "size": "68px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "contribuir_1280_light": {
-  "path": "/contribuir",
-  "status": 200,
-  "finalUrl": "/contribuir",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2748,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Ayúdanos a que las guías sean correctas",
-   "size": "46px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "legal-aviso-legal_1280_light": {
-  "path": "/legal/aviso-legal",
-  "status": 200,
-  "finalUrl": "/legal/aviso-legal",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2285,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Aviso legal",
-   "size": "68px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "legal-cookies_1280_light": {
-  "path": "/legal/cookies",
-  "status": 200,
-  "finalUrl": "/legal/cookies",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2079,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Política de cookies",
-   "size": "68px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "legal-privacidad_1280_light": {
-  "path": "/legal/privacidad",
-  "status": 200,
-  "finalUrl": "/legal/privacidad",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 4509,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Política de privacidad",
-   "size": "68px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "legal-terminos_1280_light": {
-  "path": "/legal/terminos",
-  "status": 200,
-  "finalUrl": "/legal/terminos",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 3414,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Términos de uso",
-   "size": "68px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "entrar_1280_light": {
-  "path": "/entrar",
-  "status": 200,
-  "finalUrl": "/entrar",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 1164,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Entrar",
-   "size": "68px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "cuenta_1280_light": {
-  "path": "/cuenta",
-  "status": 200,
-  "finalUrl": "/entrar?next=%2Fcuenta",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 1164,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Entrar",
-   "size": "68px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "alertas-baja_1280_light": {
-  "path": "/alertas/baja",
-  "status": 200,
-  "finalUrl": "/alertas/baja",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 1047,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Listo, te hemos dado de baja",
-   "size": "46px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "404_1280_light": {
-  "path": "/esta-ruta-no-existe",
-  "status": 404,
-  "finalUrl": "/esta-ruta-no-existe",
-  "dataTheme": "",
-  "consoleErrors": [
-   "Failed to load resource: the server responded with a status of 404 (Not Found)"
-  ],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 1117,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "No encontramos esa página",
-   "size": "46px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "home_1280_dark": {
-  "path": "/",
-  "status": 200,
-  "finalUrl": "/",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 7568,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Empieza tu carrera sabiendo lo que te espera.",
-   "size": "96px",
-   "weight": "600",
-   "top": 164
-  },
-  "mainPadTop": "0px"
- },
- "industrias_1280_dark": {
-  "path": "/industrias",
-  "status": 200,
-  "finalUrl": "/industrias",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 3595,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Seis industrias, cada una con su guía.",
-   "size": "96px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "industrias-banca-de-inversion_1280_dark": {
-  "path": "/industrias/banca-de-inversion",
-  "status": 200,
-  "finalUrl": "/industrias/banca-de-inversion",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2098,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Banca de inversión",
-   "size": "68px",
-   "weight": "600",
-   "top": 273
-  },
-  "mainPadTop": "0px"
- },
- "industrias-banca-de-inversion-como-funciona_1280_dark": {
-  "path": "/industrias/banca-de-inversion/como-funciona",
-  "status": 200,
-  "finalUrl": "/industrias/banca-de-inversion/como-funciona",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 3553,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Cómo funciona",
-   "size": "68px",
-   "weight": "600",
-   "top": 314
-  },
-  "mainPadTop": "0px"
- },
- "industrias-banca-de-inversion-empresas_1280_dark": {
-  "path": "/industrias/banca-de-inversion/empresas",
-  "status": 200,
-  "finalUrl": "/industrias/banca-de-inversion/empresas",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 3315,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Empresas en España",
-   "size": "68px",
-   "weight": "600",
-   "top": 297
-  },
-  "mainPadTop": "0px"
- },
- "industrias-banca-de-inversion-el-trabajo_1280_dark": {
-  "path": "/industrias/banca-de-inversion/el-trabajo",
-  "status": 200,
-  "finalUrl": "/industrias/banca-de-inversion/el-trabajo",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 3535,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "El trabajo",
-   "size": "68px",
-   "weight": "600",
-   "top": 314
-  },
-  "mainPadTop": "0px"
- },
- "industrias-banca-de-inversion-sueldos_1280_dark": {
-  "path": "/industrias/banca-de-inversion/sueldos",
-  "status": 200,
-  "finalUrl": "/industrias/banca-de-inversion/sueldos",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2814,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Sueldos",
-   "size": "68px",
-   "weight": "600",
-   "top": 314
-  },
-  "mainPadTop": "0px"
- },
- "industrias-banca-de-inversion-proceso_1280_dark": {
-  "path": "/industrias/banca-de-inversion/proceso",
-  "status": 200,
-  "finalUrl": "/industrias/banca-de-inversion/proceso",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 3070,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Proceso de selección",
-   "size": "68px",
-   "weight": "600",
-   "top": 314
-  },
-  "mainPadTop": "0px"
- },
- "industrias-banca-de-inversion-recursos_1280_dark": {
-  "path": "/industrias/banca-de-inversion/recursos",
-  "status": 200,
-  "finalUrl": "/industrias/banca-de-inversion/recursos",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2508,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Recursos",
-   "size": "68px",
-   "weight": "600",
-   "top": 314
-  },
-  "mainPadTop": "0px"
- },
- "industrias-banca-de-inversion-personas_1280_dark": {
-  "path": "/industrias/banca-de-inversion/personas",
-  "status": 200,
-  "finalUrl": "/industrias/banca-de-inversion/personas",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2842,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Personas",
-   "size": "68px",
-   "weight": "600",
-   "top": 314
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria_1280_dark": {
-  "path": "/industrias/consultoria",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2272,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Consultoría",
-   "size": "68px",
-   "weight": "600",
-   "top": 273
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-como-funciona_1280_dark": {
-  "path": "/industrias/consultoria/como-funciona",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria/como-funciona",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 3386,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Cómo funciona",
-   "size": "68px",
-   "weight": "600",
-   "top": 297
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-empresas_1280_dark": {
-  "path": "/industrias/consultoria/empresas",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria/empresas",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 3866,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Empresas en España",
-   "size": "68px",
-   "weight": "600",
-   "top": 297
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-el-trabajo_1280_dark": {
-  "path": "/industrias/consultoria/el-trabajo",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria/el-trabajo",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2891,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "El trabajo",
-   "size": "68px",
-   "weight": "600",
-   "top": 297
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-sueldos_1280_dark": {
-  "path": "/industrias/consultoria/sueldos",
-  "status": 404,
-  "finalUrl": "/industrias/consultoria/sueldos",
-  "dataTheme": "dark",
-  "consoleErrors": [
-   "Failed to load resource: the server responded with a status of 404 (Not Found)"
-  ],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 1117,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "No encontramos esa página",
-   "size": "46px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-proceso_1280_dark": {
-  "path": "/industrias/consultoria/proceso",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria/proceso",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 3240,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Proceso de selección",
-   "size": "68px",
-   "weight": "600",
-   "top": 297
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-recursos_1280_dark": {
-  "path": "/industrias/consultoria/recursos",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria/recursos",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2545,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Recursos",
-   "size": "68px",
-   "weight": "600",
-   "top": 297
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-personas_1280_dark": {
-  "path": "/industrias/consultoria/personas",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria/personas",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 3183,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Personas",
-   "size": "68px",
-   "weight": "600",
-   "top": 297
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-caso-practico_1280_dark": {
-  "path": "/industrias/consultoria/caso-practico",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria/caso-practico",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2319,
-  "overflowers": [],
-  "lowContrast": [
-   "span.N9UH2q_progressText \"Enunciado\" 1.84 17px"
-  ],
-  "lowContrastCount": 1,
-  "h1": {
-   "text": "Caso práctico",
-   "size": "68px",
-   "weight": "600",
-   "top": 297
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-estrategia_1280_dark": {
-  "path": "/industrias/consultoria/estrategia",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria/estrategia",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 3497,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Consultoría de estrategia",
-   "size": "68px",
-   "weight": "600",
-   "top": 297
-  },
-  "mainPadTop": "0px"
- },
- "industrias-big-law_1280_dark": {
-  "path": "/industrias/big-law",
-  "status": 200,
-  "finalUrl": "/industrias/big-law",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2128,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Big Law",
-   "size": "68px",
-   "weight": "600",
-   "top": 273
-  },
-  "mainPadTop": "0px"
- },
- "industrias-big-law-como-funciona_1280_dark": {
-  "path": "/industrias/big-law/como-funciona",
-  "status": 200,
-  "finalUrl": "/industrias/big-law/como-funciona",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 3677,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Cómo funciona",
-   "size": "68px",
-   "weight": "600",
-   "top": 297
-  },
-  "mainPadTop": "0px"
- },
- "industrias-big-law-empresas_1280_dark": {
-  "path": "/industrias/big-law/empresas",
-  "status": 200,
-  "finalUrl": "/industrias/big-law/empresas",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 3644,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Empresas en España",
-   "size": "68px",
-   "weight": "600",
-   "top": 297
-  },
-  "mainPadTop": "0px"
- },
- "industrias-big-law-el-trabajo_1280_dark": {
-  "path": "/industrias/big-law/el-trabajo",
-  "status": 200,
-  "finalUrl": "/industrias/big-law/el-trabajo",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 3242,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "El trabajo",
-   "size": "68px",
-   "weight": "600",
-   "top": 297
-  },
-  "mainPadTop": "0px"
- },
- "industrias-big-law-sueldos_1280_dark": {
-  "path": "/industrias/big-law/sueldos",
-  "status": 200,
-  "finalUrl": "/industrias/big-law/sueldos",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2660,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Sueldos",
-   "size": "68px",
-   "weight": "600",
-   "top": 297
-  },
-  "mainPadTop": "0px"
- },
- "industrias-big-law-proceso_1280_dark": {
-  "path": "/industrias/big-law/proceso",
-  "status": 200,
-  "finalUrl": "/industrias/big-law/proceso",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 4257,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Proceso de selección",
-   "size": "68px",
-   "weight": "600",
-   "top": 297
-  },
-  "mainPadTop": "0px"
- },
- "industrias-big-law-recursos_1280_dark": {
-  "path": "/industrias/big-law/recursos",
-  "status": 200,
-  "finalUrl": "/industrias/big-law/recursos",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2304,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Recursos",
-   "size": "68px",
-   "weight": "600",
-   "top": 297
-  },
-  "mainPadTop": "0px"
- },
- "industrias-big-law-personas_1280_dark": {
-  "path": "/industrias/big-law/personas",
-  "status": 200,
-  "finalUrl": "/industrias/big-law/personas",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2946,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Personas",
-   "size": "68px",
-   "weight": "600",
-   "top": 297
-  },
-  "mainPadTop": "0px"
- },
- "preparacion_1280_dark": {
-  "path": "/preparacion",
-  "status": 200,
-  "finalUrl": "/preparacion",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 1848,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Preparación",
-   "size": "68px",
-   "weight": "600",
-   "top": 240
-  },
-  "mainPadTop": "0px"
- },
- "preparacion-entrevistas-de-caso_1280_dark": {
-  "path": "/preparacion/entrevistas-de-caso",
-  "status": 200,
-  "finalUrl": "/preparacion/entrevistas-de-caso",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2139,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Entrevistas de caso",
-   "size": "68px",
-   "weight": "600",
-   "top": 273
-  },
-  "mainPadTop": "0px"
- },
- "recursos_1280_dark": {
-  "path": "/recursos",
-  "status": 200,
-  "finalUrl": "/recursos",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 5540,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Recursos",
-   "size": "68px",
-   "weight": "600",
-   "top": 240
-  },
-  "mainPadTop": "0px"
- },
- "empezar_1280_dark": {
-  "path": "/empezar",
-  "status": 200,
-  "finalUrl": "/empezar",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 1838,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Cuatro pasos para arrancar",
-   "size": "46px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "diagnostico_1280_dark": {
-  "path": "/diagnostico",
-  "status": 200,
-  "finalUrl": "/diagnostico",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 1389,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "¿Qué industria encaja contigo?",
-   "size": "46px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "encaje_1280_dark": {
-  "path": "/encaje",
-  "status": 200,
-  "finalUrl": "/encaje",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 3042,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Tu encaje",
-   "size": "46px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "candidaturas_1280_dark": {
-  "path": "/candidaturas",
-  "status": 200,
-  "finalUrl": "/candidaturas",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 1378,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Mis candidaturas",
-   "size": "46px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "calendario_1280_dark": {
-  "path": "/calendario",
-  "status": 200,
-  "finalUrl": "/calendario",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2520,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Calendario de procesos",
-   "size": "46px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "practica_1280_dark": {
-  "path": "/practica",
-  "status": 200,
-  "finalUrl": "/practica",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2579,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Practica la entrevista antes de la entrevista.",
-   "size": "46px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "ofertas_1280_dark": {
-  "path": "/ofertas",
-  "status": 200,
-  "finalUrl": "/ofertas",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 1451,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Ofertas junior en España",
-   "size": "68px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "contribuir_1280_dark": {
-  "path": "/contribuir",
-  "status": 200,
-  "finalUrl": "/contribuir",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2748,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Ayúdanos a que las guías sean correctas",
-   "size": "46px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "legal-aviso-legal_1280_dark": {
-  "path": "/legal/aviso-legal",
-  "status": 200,
-  "finalUrl": "/legal/aviso-legal",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2285,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Aviso legal",
-   "size": "68px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "legal-cookies_1280_dark": {
-  "path": "/legal/cookies",
-  "status": 200,
-  "finalUrl": "/legal/cookies",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 2079,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Política de cookies",
-   "size": "68px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "legal-privacidad_1280_dark": {
-  "path": "/legal/privacidad",
-  "status": 200,
-  "finalUrl": "/legal/privacidad",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 4509,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Política de privacidad",
-   "size": "68px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "legal-terminos_1280_dark": {
-  "path": "/legal/terminos",
-  "status": 200,
-  "finalUrl": "/legal/terminos",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 3414,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Términos de uso",
-   "size": "68px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "entrar_1280_dark": {
-  "path": "/entrar",
-  "status": 200,
-  "finalUrl": "/entrar",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 1164,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Entrar",
-   "size": "68px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "cuenta_1280_dark": {
-  "path": "/cuenta",
-  "status": 200,
-  "finalUrl": "/entrar?next=%2Fcuenta",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 1164,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Entrar",
-   "size": "68px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "alertas-baja_1280_dark": {
-  "path": "/alertas/baja",
-  "status": 200,
-  "finalUrl": "/alertas/baja",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 1047,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Listo, te hemos dado de baja",
-   "size": "46px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "404_1280_dark": {
-  "path": "/esta-ruta-no-existe",
-  "status": 404,
-  "finalUrl": "/esta-ruta-no-existe",
-  "dataTheme": "dark",
-  "consoleErrors": [
-   "Failed to load resource: the server responded with a status of 404 (Not Found)"
-  ],
-  "scrollW": 1280,
-  "clientW": 1280,
-  "height": 1117,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "No encontramos esa página",
-   "size": "46px",
-   "weight": "600",
-   "top": 229
-  },
-  "mainPadTop": "0px"
- },
- "home_375_light": {
-  "path": "/",
-  "status": 200,
-  "finalUrl": "/",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 8284,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Empieza tu carrera sabiendo lo que te espera.",
-   "size": "45.6px",
-   "weight": "600",
-   "top": 129
-  },
-  "mainPadTop": "0px"
- },
- "industrias_375_light": {
-  "path": "/industrias",
-  "status": 200,
-  "finalUrl": "/industrias",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 6301,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Seis industrias, cada una con su guía.",
-   "size": "45.6px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "industrias-banca-de-inversion_375_light": {
-  "path": "/industrias/banca-de-inversion",
-  "status": 200,
-  "finalUrl": "/industrias/banca-de-inversion",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 3492,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Banca de inversión",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 350
-  },
-  "mainPadTop": "0px"
- },
- "industrias-banca-de-inversion-como-funciona_375_light": {
-  "path": "/industrias/banca-de-inversion/como-funciona",
-  "status": 200,
-  "finalUrl": "/industrias/banca-de-inversion/como-funciona",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 5011,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Cómo funciona",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 477
-  },
-  "mainPadTop": "0px"
- },
- "industrias-banca-de-inversion-empresas_375_light": {
-  "path": "/industrias/banca-de-inversion/empresas",
-  "status": 200,
-  "finalUrl": "/industrias/banca-de-inversion/empresas",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 4871,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Empresas en España",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 477
-  },
-  "mainPadTop": "0px"
- },
- "industrias-banca-de-inversion-el-trabajo_375_light": {
-  "path": "/industrias/banca-de-inversion/el-trabajo",
-  "status": 200,
-  "finalUrl": "/industrias/banca-de-inversion/el-trabajo",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 5155,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "El trabajo",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-banca-de-inversion-sueldos_375_light": {
-  "path": "/industrias/banca-de-inversion/sueldos",
-  "status": 200,
-  "finalUrl": "/industrias/banca-de-inversion/sueldos",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 4098,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Sueldos",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-banca-de-inversion-proceso_375_light": {
-  "path": "/industrias/banca-de-inversion/proceso",
-  "status": 200,
-  "finalUrl": "/industrias/banca-de-inversion/proceso",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 4240,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Proceso de selección",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 477
-  },
-  "mainPadTop": "0px"
- },
- "industrias-banca-de-inversion-recursos_375_light": {
-  "path": "/industrias/banca-de-inversion/recursos",
-  "status": 200,
-  "finalUrl": "/industrias/banca-de-inversion/recursos",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 3731,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Recursos",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-banca-de-inversion-personas_375_light": {
-  "path": "/industrias/banca-de-inversion/personas",
-  "status": 200,
-  "finalUrl": "/industrias/banca-de-inversion/personas",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 4212,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Personas",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria_375_light": {
-  "path": "/industrias/consultoria",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 3595,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Consultoría",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 350
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-como-funciona_375_light": {
-  "path": "/industrias/consultoria/como-funciona",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria/como-funciona",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 4708,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Cómo funciona",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-empresas_375_light": {
-  "path": "/industrias/consultoria/empresas",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria/empresas",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 4061,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Empresas en España",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-el-trabajo_375_light": {
-  "path": "/industrias/consultoria/el-trabajo",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria/el-trabajo",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 4081,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "El trabajo",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-sueldos_375_light": {
-  "path": "/industrias/consultoria/sueldos",
-  "status": 404,
-  "finalUrl": "/industrias/consultoria/sueldos",
-  "dataTheme": "",
-  "consoleErrors": [
-   "Failed to load resource: the server responded with a status of 404 (Not Found)"
-  ],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 1777,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "No encontramos esa página",
-   "size": "32.825px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-proceso_375_light": {
-  "path": "/industrias/consultoria/proceso",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria/proceso",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 4720,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Proceso de selección",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-recursos_375_light": {
-  "path": "/industrias/consultoria/recursos",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria/recursos",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 3775,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Recursos",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-personas_375_light": {
-  "path": "/industrias/consultoria/personas",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria/personas",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 4676,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Personas",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-caso-practico_375_light": {
-  "path": "/industrias/consultoria/caso-practico",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria/caso-practico",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 3299,
-  "overflowers": [],
-  "lowContrast": [
-   "span.N9UH2q_progressText \"Enunciado\" 1.75 17px"
-  ],
-  "lowContrastCount": 1,
-  "h1": {
-   "text": "Caso práctico",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-estrategia_375_light": {
-  "path": "/industrias/consultoria/estrategia",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria/estrategia",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 4504,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Consultoría de estrategia",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 478
-  },
-  "mainPadTop": "0px"
- },
- "industrias-big-law_375_light": {
-  "path": "/industrias/big-law",
-  "status": 200,
-  "finalUrl": "/industrias/big-law",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 3476,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Big Law",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 350
-  },
-  "mainPadTop": "0px"
- },
- "industrias-big-law-como-funciona_375_light": {
-  "path": "/industrias/big-law/como-funciona",
-  "status": 200,
-  "finalUrl": "/industrias/big-law/como-funciona",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 5223,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Cómo funciona",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-big-law-empresas_375_light": {
-  "path": "/industrias/big-law/empresas",
-  "status": 200,
-  "finalUrl": "/industrias/big-law/empresas",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 5282,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Empresas en España",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-big-law-el-trabajo_375_light": {
-  "path": "/industrias/big-law/el-trabajo",
-  "status": 200,
-  "finalUrl": "/industrias/big-law/el-trabajo",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 4665,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "El trabajo",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-big-law-sueldos_375_light": {
-  "path": "/industrias/big-law/sueldos",
-  "status": 200,
-  "finalUrl": "/industrias/big-law/sueldos",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 3938,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Sueldos",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-big-law-proceso_375_light": {
-  "path": "/industrias/big-law/proceso",
-  "status": 200,
-  "finalUrl": "/industrias/big-law/proceso",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 6299,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Proceso de selección",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-big-law-recursos_375_light": {
-  "path": "/industrias/big-law/recursos",
-  "status": 200,
-  "finalUrl": "/industrias/big-law/recursos",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 3493,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Recursos",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-big-law-personas_375_light": {
-  "path": "/industrias/big-law/personas",
-  "status": 200,
-  "finalUrl": "/industrias/big-law/personas",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 4416,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Personas",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "preparacion_375_light": {
-  "path": "/preparacion",
-  "status": 200,
-  "finalUrl": "/preparacion",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 3165,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Preparación",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 186
-  },
-  "mainPadTop": "0px"
- },
- "preparacion-entrevistas-de-caso_375_light": {
-  "path": "/preparacion/entrevistas-de-caso",
-  "status": 200,
-  "finalUrl": "/preparacion/entrevistas-de-caso",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 3243,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Entrevistas de caso",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 238
-  },
-  "mainPadTop": "0px"
- },
- "recursos_375_light": {
-  "path": "/recursos",
-  "status": 200,
-  "finalUrl": "/recursos",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 11079,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Recursos",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 186
-  },
-  "mainPadTop": "0px"
- },
- "empezar_375_light": {
-  "path": "/empezar",
-  "status": 200,
-  "finalUrl": "/empezar",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 2872,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Cuatro pasos para arrancar",
-   "size": "32.825px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "diagnostico_375_light": {
-  "path": "/diagnostico",
-  "status": 200,
-  "finalUrl": "/diagnostico",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 2081,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "¿Qué industria encaja contigo?",
-   "size": "32.825px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "encaje_375_light": {
-  "path": "/encaje",
-  "status": 200,
-  "finalUrl": "/encaje",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 3731,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Tu encaje",
-   "size": "32.825px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "candidaturas_375_light": {
-  "path": "/candidaturas",
-  "status": 200,
-  "finalUrl": "/candidaturas",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 2019,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Mis candidaturas",
-   "size": "32.825px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "calendario_375_light": {
-  "path": "/calendario",
-  "status": 200,
-  "finalUrl": "/calendario",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 4308,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Calendario de procesos",
-   "size": "32.825px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "practica_375_light": {
-  "path": "/practica",
-  "status": 200,
-  "finalUrl": "/practica",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 4154,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Practica la entrevista antes de la entrevista.",
-   "size": "32.825px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "ofertas_375_light": {
-  "path": "/ofertas",
-  "status": 200,
-  "finalUrl": "/ofertas",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 2220,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Ofertas junior en España",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "contribuir_375_light": {
-  "path": "/contribuir",
-  "status": 200,
-  "finalUrl": "/contribuir",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 4464,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Ayúdanos a que las guías sean correctas",
-   "size": "32.825px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "legal-aviso-legal_375_light": {
-  "path": "/legal/aviso-legal",
-  "status": 200,
-  "finalUrl": "/legal/aviso-legal",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 3333,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Aviso legal",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "legal-cookies_375_light": {
-  "path": "/legal/cookies",
-  "status": 200,
-  "finalUrl": "/legal/cookies",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 3318,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Política de cookies",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "legal-privacidad_375_light": {
-  "path": "/legal/privacidad",
-  "status": 200,
-  "finalUrl": "/legal/privacidad",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 7545,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Política de privacidad",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "legal-terminos_375_light": {
-  "path": "/legal/terminos",
-  "status": 200,
-  "finalUrl": "/legal/terminos",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 5332,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Términos de uso",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "entrar_375_light": {
-  "path": "/entrar",
-  "status": 200,
-  "finalUrl": "/entrar",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 2210,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Entrar",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "cuenta_375_light": {
-  "path": "/cuenta",
-  "status": 200,
-  "finalUrl": "/entrar?next=%2Fcuenta",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 2210,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Entrar",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "alertas-baja_375_light": {
-  "path": "/alertas/baja",
-  "status": 200,
-  "finalUrl": "/alertas/baja",
-  "dataTheme": "",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 1681,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Listo, te hemos dado de baja",
-   "size": "32.825px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "404_375_light": {
-  "path": "/esta-ruta-no-existe",
-  "status": 404,
-  "finalUrl": "/esta-ruta-no-existe",
-  "dataTheme": "",
-  "consoleErrors": [
-   "Failed to load resource: the server responded with a status of 404 (Not Found)"
-  ],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 1777,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "No encontramos esa página",
-   "size": "32.825px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "home_375_dark": {
-  "path": "/",
-  "status": 200,
-  "finalUrl": "/",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 8284,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Empieza tu carrera sabiendo lo que te espera.",
-   "size": "45.6px",
-   "weight": "600",
-   "top": 129
-  },
-  "mainPadTop": "0px"
- },
- "industrias_375_dark": {
-  "path": "/industrias",
-  "status": 200,
-  "finalUrl": "/industrias",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 6301,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Seis industrias, cada una con su guía.",
-   "size": "45.6px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "industrias-banca-de-inversion_375_dark": {
-  "path": "/industrias/banca-de-inversion",
-  "status": 200,
-  "finalUrl": "/industrias/banca-de-inversion",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 3492,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Banca de inversión",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 350
-  },
-  "mainPadTop": "0px"
- },
- "industrias-banca-de-inversion-como-funciona_375_dark": {
-  "path": "/industrias/banca-de-inversion/como-funciona",
-  "status": 200,
-  "finalUrl": "/industrias/banca-de-inversion/como-funciona",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 5011,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Cómo funciona",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 477
-  },
-  "mainPadTop": "0px"
- },
- "industrias-banca-de-inversion-empresas_375_dark": {
-  "path": "/industrias/banca-de-inversion/empresas",
-  "status": 200,
-  "finalUrl": "/industrias/banca-de-inversion/empresas",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 4871,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Empresas en España",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 477
-  },
-  "mainPadTop": "0px"
- },
- "industrias-banca-de-inversion-el-trabajo_375_dark": {
-  "path": "/industrias/banca-de-inversion/el-trabajo",
-  "status": 200,
-  "finalUrl": "/industrias/banca-de-inversion/el-trabajo",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 5155,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "El trabajo",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-banca-de-inversion-sueldos_375_dark": {
-  "path": "/industrias/banca-de-inversion/sueldos",
-  "status": 200,
-  "finalUrl": "/industrias/banca-de-inversion/sueldos",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 4098,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Sueldos",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-banca-de-inversion-proceso_375_dark": {
-  "path": "/industrias/banca-de-inversion/proceso",
-  "status": 200,
-  "finalUrl": "/industrias/banca-de-inversion/proceso",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 4240,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Proceso de selección",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 477
-  },
-  "mainPadTop": "0px"
- },
- "industrias-banca-de-inversion-recursos_375_dark": {
-  "path": "/industrias/banca-de-inversion/recursos",
-  "status": 200,
-  "finalUrl": "/industrias/banca-de-inversion/recursos",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 3731,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Recursos",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-banca-de-inversion-personas_375_dark": {
-  "path": "/industrias/banca-de-inversion/personas",
-  "status": 200,
-  "finalUrl": "/industrias/banca-de-inversion/personas",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 4212,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Personas",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria_375_dark": {
-  "path": "/industrias/consultoria",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 3595,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Consultoría",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 350
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-como-funciona_375_dark": {
-  "path": "/industrias/consultoria/como-funciona",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria/como-funciona",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 4708,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Cómo funciona",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-empresas_375_dark": {
-  "path": "/industrias/consultoria/empresas",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria/empresas",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 4061,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Empresas en España",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-el-trabajo_375_dark": {
-  "path": "/industrias/consultoria/el-trabajo",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria/el-trabajo",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 4081,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "El trabajo",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-sueldos_375_dark": {
-  "path": "/industrias/consultoria/sueldos",
-  "status": 404,
-  "finalUrl": "/industrias/consultoria/sueldos",
-  "dataTheme": "dark",
-  "consoleErrors": [
-   "Failed to load resource: the server responded with a status of 404 (Not Found)"
-  ],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 1777,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "No encontramos esa página",
-   "size": "32.825px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-proceso_375_dark": {
-  "path": "/industrias/consultoria/proceso",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria/proceso",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 4720,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Proceso de selección",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-recursos_375_dark": {
-  "path": "/industrias/consultoria/recursos",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria/recursos",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 3775,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Recursos",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-personas_375_dark": {
-  "path": "/industrias/consultoria/personas",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria/personas",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 4676,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Personas",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-caso-practico_375_dark": {
-  "path": "/industrias/consultoria/caso-practico",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria/caso-practico",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 3299,
-  "overflowers": [],
-  "lowContrast": [
-   "span.N9UH2q_progressText \"Enunciado\" 1.84 17px"
-  ],
-  "lowContrastCount": 1,
-  "h1": {
-   "text": "Caso práctico",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-consultoria-estrategia_375_dark": {
-  "path": "/industrias/consultoria/estrategia",
-  "status": 200,
-  "finalUrl": "/industrias/consultoria/estrategia",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 4504,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Consultoría de estrategia",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 478
-  },
-  "mainPadTop": "0px"
- },
- "industrias-big-law_375_dark": {
-  "path": "/industrias/big-law",
-  "status": 200,
-  "finalUrl": "/industrias/big-law",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 3476,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Big Law",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 350
-  },
-  "mainPadTop": "0px"
- },
- "industrias-big-law-como-funciona_375_dark": {
-  "path": "/industrias/big-law/como-funciona",
-  "status": 200,
-  "finalUrl": "/industrias/big-law/como-funciona",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 5223,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Cómo funciona",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-big-law-empresas_375_dark": {
-  "path": "/industrias/big-law/empresas",
-  "status": 200,
-  "finalUrl": "/industrias/big-law/empresas",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 5282,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Empresas en España",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-big-law-el-trabajo_375_dark": {
-  "path": "/industrias/big-law/el-trabajo",
-  "status": 200,
-  "finalUrl": "/industrias/big-law/el-trabajo",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 4665,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "El trabajo",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-big-law-sueldos_375_dark": {
-  "path": "/industrias/big-law/sueldos",
-  "status": 200,
-  "finalUrl": "/industrias/big-law/sueldos",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 3938,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Sueldos",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-big-law-proceso_375_dark": {
-  "path": "/industrias/big-law/proceso",
-  "status": 200,
-  "finalUrl": "/industrias/big-law/proceso",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 6299,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Proceso de selección",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-big-law-recursos_375_dark": {
-  "path": "/industrias/big-law/recursos",
-  "status": 200,
-  "finalUrl": "/industrias/big-law/recursos",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 3493,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Recursos",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "industrias-big-law-personas_375_dark": {
-  "path": "/industrias/big-law/personas",
-  "status": 200,
-  "finalUrl": "/industrias/big-law/personas",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 4416,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Personas",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 448
-  },
-  "mainPadTop": "0px"
- },
- "preparacion_375_dark": {
-  "path": "/preparacion",
-  "status": 200,
-  "finalUrl": "/preparacion",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 3165,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Preparación",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 186
-  },
-  "mainPadTop": "0px"
- },
- "preparacion-entrevistas-de-caso_375_dark": {
-  "path": "/preparacion/entrevistas-de-caso",
-  "status": 200,
-  "finalUrl": "/preparacion/entrevistas-de-caso",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 3243,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Entrevistas de caso",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 238
-  },
-  "mainPadTop": "0px"
- },
- "recursos_375_dark": {
-  "path": "/recursos",
-  "status": 200,
-  "finalUrl": "/recursos",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 11079,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Recursos",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 186
-  },
-  "mainPadTop": "0px"
- },
- "empezar_375_dark": {
-  "path": "/empezar",
-  "status": 200,
-  "finalUrl": "/empezar",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 2872,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Cuatro pasos para arrancar",
-   "size": "32.825px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "diagnostico_375_dark": {
-  "path": "/diagnostico",
-  "status": 200,
-  "finalUrl": "/diagnostico",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 2081,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "¿Qué industria encaja contigo?",
-   "size": "32.825px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "encaje_375_dark": {
-  "path": "/encaje",
-  "status": 200,
-  "finalUrl": "/encaje",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 3731,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Tu encaje",
-   "size": "32.825px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "candidaturas_375_dark": {
-  "path": "/candidaturas",
-  "status": 200,
-  "finalUrl": "/candidaturas",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 2019,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Mis candidaturas",
-   "size": "32.825px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "calendario_375_dark": {
-  "path": "/calendario",
-  "status": 200,
-  "finalUrl": "/calendario",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 4308,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Calendario de procesos",
-   "size": "32.825px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "practica_375_dark": {
-  "path": "/practica",
-  "status": 200,
-  "finalUrl": "/practica",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 4154,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Practica la entrevista antes de la entrevista.",
-   "size": "32.825px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "ofertas_375_dark": {
-  "path": "/ofertas",
-  "status": 200,
-  "finalUrl": "/ofertas",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 2220,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Ofertas junior en España",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "contribuir_375_dark": {
-  "path": "/contribuir",
-  "status": 200,
-  "finalUrl": "/contribuir",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 4464,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Ayúdanos a que las guías sean correctas",
-   "size": "32.825px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "legal-aviso-legal_375_dark": {
-  "path": "/legal/aviso-legal",
-  "status": 200,
-  "finalUrl": "/legal/aviso-legal",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 3333,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Aviso legal",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "legal-cookies_375_dark": {
-  "path": "/legal/cookies",
-  "status": 200,
-  "finalUrl": "/legal/cookies",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 3318,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Política de cookies",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "legal-privacidad_375_dark": {
-  "path": "/legal/privacidad",
-  "status": 200,
-  "finalUrl": "/legal/privacidad",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 7545,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Política de privacidad",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "legal-terminos_375_dark": {
-  "path": "/legal/terminos",
-  "status": 200,
-  "finalUrl": "/legal/terminos",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 5332,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Términos de uso",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "entrar_375_dark": {
-  "path": "/entrar",
-  "status": 200,
-  "finalUrl": "/entrar",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 2210,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Entrar",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "cuenta_375_dark": {
-  "path": "/cuenta",
-  "status": 200,
-  "finalUrl": "/entrar?next=%2Fcuenta",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 2210,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Entrar",
-   "size": "41.65px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "alertas-baja_375_dark": {
-  "path": "/alertas/baja",
-  "status": 200,
-  "finalUrl": "/alertas/baja",
-  "dataTheme": "dark",
-  "consoleErrors": [],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 1681,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "Listo, te hemos dado de baja",
-   "size": "32.825px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- },
- "404_375_dark": {
-  "path": "/esta-ruta-no-existe",
-  "status": 404,
-  "finalUrl": "/esta-ruta-no-existe",
-  "dataTheme": "dark",
-  "consoleErrors": [
-   "Failed to load resource: the server responded with a status of 404 (Not Found)"
-  ],
-  "scrollW": 375,
-  "clientW": 375,
-  "height": 1777,
-  "overflowers": [],
-  "lowContrast": [],
-  "lowContrastCount": 0,
-  "h1": {
-   "text": "No encontramos esa página",
-   "size": "32.825px",
-   "weight": "600",
-   "top": 194
-  },
-  "mainPadTop": "0px"
- }
+  "home_1280_light": {
+    "path": "/",
+    "status": 200,
+    "finalUrl": "/",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 7568,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Empieza tu carrera sabiendo lo que te espera.",
+      "size": "96px",
+      "weight": "600",
+      "top": 164
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias_1280_light": {
+    "path": "/industrias",
+    "status": 200,
+    "finalUrl": "/industrias",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 3595,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Seis industrias, cada una con su guía.",
+      "size": "96px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-banca-de-inversion_1280_light": {
+    "path": "/industrias/banca-de-inversion",
+    "status": 200,
+    "finalUrl": "/industrias/banca-de-inversion",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2098,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Banca de inversión",
+      "size": "68px",
+      "weight": "600",
+      "top": 273
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-banca-de-inversion-como-funciona_1280_light": {
+    "path": "/industrias/banca-de-inversion/como-funciona",
+    "status": 200,
+    "finalUrl": "/industrias/banca-de-inversion/como-funciona",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 3553,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Cómo funciona",
+      "size": "68px",
+      "weight": "600",
+      "top": 314
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-banca-de-inversion-empresas_1280_light": {
+    "path": "/industrias/banca-de-inversion/empresas",
+    "status": 200,
+    "finalUrl": "/industrias/banca-de-inversion/empresas",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 3315,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Empresas en España",
+      "size": "68px",
+      "weight": "600",
+      "top": 297
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-banca-de-inversion-el-trabajo_1280_light": {
+    "path": "/industrias/banca-de-inversion/el-trabajo",
+    "status": 200,
+    "finalUrl": "/industrias/banca-de-inversion/el-trabajo",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 3535,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "El trabajo",
+      "size": "68px",
+      "weight": "600",
+      "top": 314
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-banca-de-inversion-sueldos_1280_light": {
+    "path": "/industrias/banca-de-inversion/sueldos",
+    "status": 200,
+    "finalUrl": "/industrias/banca-de-inversion/sueldos",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2814,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Sueldos",
+      "size": "68px",
+      "weight": "600",
+      "top": 314
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-banca-de-inversion-proceso_1280_light": {
+    "path": "/industrias/banca-de-inversion/proceso",
+    "status": 200,
+    "finalUrl": "/industrias/banca-de-inversion/proceso",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 3070,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Proceso de selección",
+      "size": "68px",
+      "weight": "600",
+      "top": 314
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-banca-de-inversion-recursos_1280_light": {
+    "path": "/industrias/banca-de-inversion/recursos",
+    "status": 200,
+    "finalUrl": "/industrias/banca-de-inversion/recursos",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2508,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Recursos",
+      "size": "68px",
+      "weight": "600",
+      "top": 314
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-banca-de-inversion-personas_1280_light": {
+    "path": "/industrias/banca-de-inversion/personas",
+    "status": 200,
+    "finalUrl": "/industrias/banca-de-inversion/personas",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2842,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Personas",
+      "size": "68px",
+      "weight": "600",
+      "top": 314
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria_1280_light": {
+    "path": "/industrias/consultoria",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2272,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Consultoría",
+      "size": "68px",
+      "weight": "600",
+      "top": 273
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-como-funciona_1280_light": {
+    "path": "/industrias/consultoria/como-funciona",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria/como-funciona",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 3386,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Cómo funciona",
+      "size": "68px",
+      "weight": "600",
+      "top": 297
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-empresas_1280_light": {
+    "path": "/industrias/consultoria/empresas",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria/empresas",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 3866,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Empresas en España",
+      "size": "68px",
+      "weight": "600",
+      "top": 297
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-el-trabajo_1280_light": {
+    "path": "/industrias/consultoria/el-trabajo",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria/el-trabajo",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2891,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "El trabajo",
+      "size": "68px",
+      "weight": "600",
+      "top": 297
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-sueldos_1280_light": {
+    "path": "/industrias/consultoria/sueldos",
+    "status": 404,
+    "finalUrl": "/industrias/consultoria/sueldos",
+    "dataTheme": "",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 1117,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "No encontramos esa página",
+      "size": "46px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-proceso_1280_light": {
+    "path": "/industrias/consultoria/proceso",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria/proceso",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 3240,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Proceso de selección",
+      "size": "68px",
+      "weight": "600",
+      "top": 297
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-recursos_1280_light": {
+    "path": "/industrias/consultoria/recursos",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria/recursos",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2545,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Recursos",
+      "size": "68px",
+      "weight": "600",
+      "top": 297
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-personas_1280_light": {
+    "path": "/industrias/consultoria/personas",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria/personas",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 3183,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Personas",
+      "size": "68px",
+      "weight": "600",
+      "top": 297
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-caso-practico_1280_light": {
+    "path": "/industrias/consultoria/caso-practico",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria/caso-practico",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2319,
+    "overflowers": [],
+    "lowContrast": ["span.N9UH2q_progressText \"Enunciado\" 1.75 17px"],
+    "lowContrastCount": 1,
+    "h1": {
+      "text": "Caso práctico",
+      "size": "68px",
+      "weight": "600",
+      "top": 297
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-estrategia_1280_light": {
+    "path": "/industrias/consultoria/estrategia",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria/estrategia",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 3497,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Consultoría de estrategia",
+      "size": "68px",
+      "weight": "600",
+      "top": 297
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-big-law_1280_light": {
+    "path": "/industrias/big-law",
+    "status": 200,
+    "finalUrl": "/industrias/big-law",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2128,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Big Law",
+      "size": "68px",
+      "weight": "600",
+      "top": 273
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-big-law-como-funciona_1280_light": {
+    "path": "/industrias/big-law/como-funciona",
+    "status": 200,
+    "finalUrl": "/industrias/big-law/como-funciona",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 3677,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Cómo funciona",
+      "size": "68px",
+      "weight": "600",
+      "top": 297
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-big-law-empresas_1280_light": {
+    "path": "/industrias/big-law/empresas",
+    "status": 200,
+    "finalUrl": "/industrias/big-law/empresas",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 3644,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Empresas en España",
+      "size": "68px",
+      "weight": "600",
+      "top": 297
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-big-law-el-trabajo_1280_light": {
+    "path": "/industrias/big-law/el-trabajo",
+    "status": 200,
+    "finalUrl": "/industrias/big-law/el-trabajo",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 3242,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "El trabajo",
+      "size": "68px",
+      "weight": "600",
+      "top": 297
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-big-law-sueldos_1280_light": {
+    "path": "/industrias/big-law/sueldos",
+    "status": 200,
+    "finalUrl": "/industrias/big-law/sueldos",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2660,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Sueldos",
+      "size": "68px",
+      "weight": "600",
+      "top": 297
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-big-law-proceso_1280_light": {
+    "path": "/industrias/big-law/proceso",
+    "status": 200,
+    "finalUrl": "/industrias/big-law/proceso",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 4257,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Proceso de selección",
+      "size": "68px",
+      "weight": "600",
+      "top": 297
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-big-law-recursos_1280_light": {
+    "path": "/industrias/big-law/recursos",
+    "status": 200,
+    "finalUrl": "/industrias/big-law/recursos",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2304,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Recursos",
+      "size": "68px",
+      "weight": "600",
+      "top": 297
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-big-law-personas_1280_light": {
+    "path": "/industrias/big-law/personas",
+    "status": 200,
+    "finalUrl": "/industrias/big-law/personas",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2946,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Personas",
+      "size": "68px",
+      "weight": "600",
+      "top": 297
+    },
+    "mainPadTop": "0px"
+  },
+  "preparacion_1280_light": {
+    "path": "/preparacion",
+    "status": 200,
+    "finalUrl": "/preparacion",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 1848,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Preparación",
+      "size": "68px",
+      "weight": "600",
+      "top": 240
+    },
+    "mainPadTop": "0px"
+  },
+  "preparacion-entrevistas-de-caso_1280_light": {
+    "path": "/preparacion/entrevistas-de-caso",
+    "status": 200,
+    "finalUrl": "/preparacion/entrevistas-de-caso",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2139,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Entrevistas de caso",
+      "size": "68px",
+      "weight": "600",
+      "top": 273
+    },
+    "mainPadTop": "0px"
+  },
+  "recursos_1280_light": {
+    "path": "/recursos",
+    "status": 200,
+    "finalUrl": "/recursos",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 5540,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Recursos",
+      "size": "68px",
+      "weight": "600",
+      "top": 240
+    },
+    "mainPadTop": "0px"
+  },
+  "empezar_1280_light": {
+    "path": "/empezar",
+    "status": 200,
+    "finalUrl": "/empezar",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 1838,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Cuatro pasos para arrancar",
+      "size": "46px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "diagnostico_1280_light": {
+    "path": "/diagnostico",
+    "status": 200,
+    "finalUrl": "/diagnostico",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 1389,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "¿Qué industria encaja contigo?",
+      "size": "46px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "encaje_1280_light": {
+    "path": "/encaje",
+    "status": 200,
+    "finalUrl": "/encaje",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 3042,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Tu encaje",
+      "size": "46px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "candidaturas_1280_light": {
+    "path": "/candidaturas",
+    "status": 200,
+    "finalUrl": "/candidaturas",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 1378,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Mis candidaturas",
+      "size": "46px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "calendario_1280_light": {
+    "path": "/calendario",
+    "status": 200,
+    "finalUrl": "/calendario",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2520,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Calendario de procesos",
+      "size": "46px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "practica_1280_light": {
+    "path": "/practica",
+    "status": 200,
+    "finalUrl": "/practica",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2579,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Practica la entrevista antes de la entrevista.",
+      "size": "46px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "ofertas_1280_light": {
+    "path": "/ofertas",
+    "status": 200,
+    "finalUrl": "/ofertas",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 1451,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Ofertas junior en España",
+      "size": "68px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "contribuir_1280_light": {
+    "path": "/contribuir",
+    "status": 200,
+    "finalUrl": "/contribuir",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2748,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Ayúdanos a que las guías sean correctas",
+      "size": "46px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "legal-aviso-legal_1280_light": {
+    "path": "/legal/aviso-legal",
+    "status": 200,
+    "finalUrl": "/legal/aviso-legal",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2285,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Aviso legal",
+      "size": "68px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "legal-cookies_1280_light": {
+    "path": "/legal/cookies",
+    "status": 200,
+    "finalUrl": "/legal/cookies",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2079,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Política de cookies",
+      "size": "68px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "legal-privacidad_1280_light": {
+    "path": "/legal/privacidad",
+    "status": 200,
+    "finalUrl": "/legal/privacidad",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 4509,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Política de privacidad",
+      "size": "68px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "legal-terminos_1280_light": {
+    "path": "/legal/terminos",
+    "status": 200,
+    "finalUrl": "/legal/terminos",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 3414,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Términos de uso",
+      "size": "68px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "entrar_1280_light": {
+    "path": "/entrar",
+    "status": 200,
+    "finalUrl": "/entrar",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 1164,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Entrar",
+      "size": "68px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "cuenta_1280_light": {
+    "path": "/cuenta",
+    "status": 200,
+    "finalUrl": "/entrar?next=%2Fcuenta",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 1164,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Entrar",
+      "size": "68px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "alertas-baja_1280_light": {
+    "path": "/alertas/baja",
+    "status": 200,
+    "finalUrl": "/alertas/baja",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 1047,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Listo, te hemos dado de baja",
+      "size": "46px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "404_1280_light": {
+    "path": "/esta-ruta-no-existe",
+    "status": 404,
+    "finalUrl": "/esta-ruta-no-existe",
+    "dataTheme": "",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 1117,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "No encontramos esa página",
+      "size": "46px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "home_1280_dark": {
+    "path": "/",
+    "status": 200,
+    "finalUrl": "/",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 7568,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Empieza tu carrera sabiendo lo que te espera.",
+      "size": "96px",
+      "weight": "600",
+      "top": 164
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias_1280_dark": {
+    "path": "/industrias",
+    "status": 200,
+    "finalUrl": "/industrias",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 3595,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Seis industrias, cada una con su guía.",
+      "size": "96px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-banca-de-inversion_1280_dark": {
+    "path": "/industrias/banca-de-inversion",
+    "status": 200,
+    "finalUrl": "/industrias/banca-de-inversion",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2098,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Banca de inversión",
+      "size": "68px",
+      "weight": "600",
+      "top": 273
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-banca-de-inversion-como-funciona_1280_dark": {
+    "path": "/industrias/banca-de-inversion/como-funciona",
+    "status": 200,
+    "finalUrl": "/industrias/banca-de-inversion/como-funciona",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 3553,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Cómo funciona",
+      "size": "68px",
+      "weight": "600",
+      "top": 314
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-banca-de-inversion-empresas_1280_dark": {
+    "path": "/industrias/banca-de-inversion/empresas",
+    "status": 200,
+    "finalUrl": "/industrias/banca-de-inversion/empresas",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 3315,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Empresas en España",
+      "size": "68px",
+      "weight": "600",
+      "top": 297
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-banca-de-inversion-el-trabajo_1280_dark": {
+    "path": "/industrias/banca-de-inversion/el-trabajo",
+    "status": 200,
+    "finalUrl": "/industrias/banca-de-inversion/el-trabajo",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 3535,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "El trabajo",
+      "size": "68px",
+      "weight": "600",
+      "top": 314
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-banca-de-inversion-sueldos_1280_dark": {
+    "path": "/industrias/banca-de-inversion/sueldos",
+    "status": 200,
+    "finalUrl": "/industrias/banca-de-inversion/sueldos",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2814,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Sueldos",
+      "size": "68px",
+      "weight": "600",
+      "top": 314
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-banca-de-inversion-proceso_1280_dark": {
+    "path": "/industrias/banca-de-inversion/proceso",
+    "status": 200,
+    "finalUrl": "/industrias/banca-de-inversion/proceso",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 3070,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Proceso de selección",
+      "size": "68px",
+      "weight": "600",
+      "top": 314
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-banca-de-inversion-recursos_1280_dark": {
+    "path": "/industrias/banca-de-inversion/recursos",
+    "status": 200,
+    "finalUrl": "/industrias/banca-de-inversion/recursos",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2508,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Recursos",
+      "size": "68px",
+      "weight": "600",
+      "top": 314
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-banca-de-inversion-personas_1280_dark": {
+    "path": "/industrias/banca-de-inversion/personas",
+    "status": 200,
+    "finalUrl": "/industrias/banca-de-inversion/personas",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2842,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Personas",
+      "size": "68px",
+      "weight": "600",
+      "top": 314
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria_1280_dark": {
+    "path": "/industrias/consultoria",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2272,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Consultoría",
+      "size": "68px",
+      "weight": "600",
+      "top": 273
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-como-funciona_1280_dark": {
+    "path": "/industrias/consultoria/como-funciona",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria/como-funciona",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 3386,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Cómo funciona",
+      "size": "68px",
+      "weight": "600",
+      "top": 297
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-empresas_1280_dark": {
+    "path": "/industrias/consultoria/empresas",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria/empresas",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 3866,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Empresas en España",
+      "size": "68px",
+      "weight": "600",
+      "top": 297
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-el-trabajo_1280_dark": {
+    "path": "/industrias/consultoria/el-trabajo",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria/el-trabajo",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2891,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "El trabajo",
+      "size": "68px",
+      "weight": "600",
+      "top": 297
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-sueldos_1280_dark": {
+    "path": "/industrias/consultoria/sueldos",
+    "status": 404,
+    "finalUrl": "/industrias/consultoria/sueldos",
+    "dataTheme": "dark",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 1117,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "No encontramos esa página",
+      "size": "46px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-proceso_1280_dark": {
+    "path": "/industrias/consultoria/proceso",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria/proceso",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 3240,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Proceso de selección",
+      "size": "68px",
+      "weight": "600",
+      "top": 297
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-recursos_1280_dark": {
+    "path": "/industrias/consultoria/recursos",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria/recursos",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2545,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Recursos",
+      "size": "68px",
+      "weight": "600",
+      "top": 297
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-personas_1280_dark": {
+    "path": "/industrias/consultoria/personas",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria/personas",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 3183,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Personas",
+      "size": "68px",
+      "weight": "600",
+      "top": 297
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-caso-practico_1280_dark": {
+    "path": "/industrias/consultoria/caso-practico",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria/caso-practico",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2319,
+    "overflowers": [],
+    "lowContrast": ["span.N9UH2q_progressText \"Enunciado\" 1.84 17px"],
+    "lowContrastCount": 1,
+    "h1": {
+      "text": "Caso práctico",
+      "size": "68px",
+      "weight": "600",
+      "top": 297
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-estrategia_1280_dark": {
+    "path": "/industrias/consultoria/estrategia",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria/estrategia",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 3497,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Consultoría de estrategia",
+      "size": "68px",
+      "weight": "600",
+      "top": 297
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-big-law_1280_dark": {
+    "path": "/industrias/big-law",
+    "status": 200,
+    "finalUrl": "/industrias/big-law",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2128,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Big Law",
+      "size": "68px",
+      "weight": "600",
+      "top": 273
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-big-law-como-funciona_1280_dark": {
+    "path": "/industrias/big-law/como-funciona",
+    "status": 200,
+    "finalUrl": "/industrias/big-law/como-funciona",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 3677,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Cómo funciona",
+      "size": "68px",
+      "weight": "600",
+      "top": 297
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-big-law-empresas_1280_dark": {
+    "path": "/industrias/big-law/empresas",
+    "status": 200,
+    "finalUrl": "/industrias/big-law/empresas",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 3644,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Empresas en España",
+      "size": "68px",
+      "weight": "600",
+      "top": 297
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-big-law-el-trabajo_1280_dark": {
+    "path": "/industrias/big-law/el-trabajo",
+    "status": 200,
+    "finalUrl": "/industrias/big-law/el-trabajo",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 3242,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "El trabajo",
+      "size": "68px",
+      "weight": "600",
+      "top": 297
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-big-law-sueldos_1280_dark": {
+    "path": "/industrias/big-law/sueldos",
+    "status": 200,
+    "finalUrl": "/industrias/big-law/sueldos",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2660,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Sueldos",
+      "size": "68px",
+      "weight": "600",
+      "top": 297
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-big-law-proceso_1280_dark": {
+    "path": "/industrias/big-law/proceso",
+    "status": 200,
+    "finalUrl": "/industrias/big-law/proceso",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 4257,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Proceso de selección",
+      "size": "68px",
+      "weight": "600",
+      "top": 297
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-big-law-recursos_1280_dark": {
+    "path": "/industrias/big-law/recursos",
+    "status": 200,
+    "finalUrl": "/industrias/big-law/recursos",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2304,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Recursos",
+      "size": "68px",
+      "weight": "600",
+      "top": 297
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-big-law-personas_1280_dark": {
+    "path": "/industrias/big-law/personas",
+    "status": 200,
+    "finalUrl": "/industrias/big-law/personas",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2946,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Personas",
+      "size": "68px",
+      "weight": "600",
+      "top": 297
+    },
+    "mainPadTop": "0px"
+  },
+  "preparacion_1280_dark": {
+    "path": "/preparacion",
+    "status": 200,
+    "finalUrl": "/preparacion",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 1848,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Preparación",
+      "size": "68px",
+      "weight": "600",
+      "top": 240
+    },
+    "mainPadTop": "0px"
+  },
+  "preparacion-entrevistas-de-caso_1280_dark": {
+    "path": "/preparacion/entrevistas-de-caso",
+    "status": 200,
+    "finalUrl": "/preparacion/entrevistas-de-caso",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2139,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Entrevistas de caso",
+      "size": "68px",
+      "weight": "600",
+      "top": 273
+    },
+    "mainPadTop": "0px"
+  },
+  "recursos_1280_dark": {
+    "path": "/recursos",
+    "status": 200,
+    "finalUrl": "/recursos",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 5540,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Recursos",
+      "size": "68px",
+      "weight": "600",
+      "top": 240
+    },
+    "mainPadTop": "0px"
+  },
+  "empezar_1280_dark": {
+    "path": "/empezar",
+    "status": 200,
+    "finalUrl": "/empezar",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 1838,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Cuatro pasos para arrancar",
+      "size": "46px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "diagnostico_1280_dark": {
+    "path": "/diagnostico",
+    "status": 200,
+    "finalUrl": "/diagnostico",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 1389,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "¿Qué industria encaja contigo?",
+      "size": "46px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "encaje_1280_dark": {
+    "path": "/encaje",
+    "status": 200,
+    "finalUrl": "/encaje",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 3042,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Tu encaje",
+      "size": "46px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "candidaturas_1280_dark": {
+    "path": "/candidaturas",
+    "status": 200,
+    "finalUrl": "/candidaturas",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 1378,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Mis candidaturas",
+      "size": "46px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "calendario_1280_dark": {
+    "path": "/calendario",
+    "status": 200,
+    "finalUrl": "/calendario",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2520,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Calendario de procesos",
+      "size": "46px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "practica_1280_dark": {
+    "path": "/practica",
+    "status": 200,
+    "finalUrl": "/practica",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2579,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Practica la entrevista antes de la entrevista.",
+      "size": "46px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "ofertas_1280_dark": {
+    "path": "/ofertas",
+    "status": 200,
+    "finalUrl": "/ofertas",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 1451,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Ofertas junior en España",
+      "size": "68px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "contribuir_1280_dark": {
+    "path": "/contribuir",
+    "status": 200,
+    "finalUrl": "/contribuir",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2748,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Ayúdanos a que las guías sean correctas",
+      "size": "46px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "legal-aviso-legal_1280_dark": {
+    "path": "/legal/aviso-legal",
+    "status": 200,
+    "finalUrl": "/legal/aviso-legal",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2285,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Aviso legal",
+      "size": "68px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "legal-cookies_1280_dark": {
+    "path": "/legal/cookies",
+    "status": 200,
+    "finalUrl": "/legal/cookies",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 2079,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Política de cookies",
+      "size": "68px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "legal-privacidad_1280_dark": {
+    "path": "/legal/privacidad",
+    "status": 200,
+    "finalUrl": "/legal/privacidad",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 4509,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Política de privacidad",
+      "size": "68px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "legal-terminos_1280_dark": {
+    "path": "/legal/terminos",
+    "status": 200,
+    "finalUrl": "/legal/terminos",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 3414,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Términos de uso",
+      "size": "68px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "entrar_1280_dark": {
+    "path": "/entrar",
+    "status": 200,
+    "finalUrl": "/entrar",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 1164,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Entrar",
+      "size": "68px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "cuenta_1280_dark": {
+    "path": "/cuenta",
+    "status": 200,
+    "finalUrl": "/entrar?next=%2Fcuenta",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 1164,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Entrar",
+      "size": "68px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "alertas-baja_1280_dark": {
+    "path": "/alertas/baja",
+    "status": 200,
+    "finalUrl": "/alertas/baja",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 1047,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Listo, te hemos dado de baja",
+      "size": "46px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "404_1280_dark": {
+    "path": "/esta-ruta-no-existe",
+    "status": 404,
+    "finalUrl": "/esta-ruta-no-existe",
+    "dataTheme": "dark",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "scrollW": 1280,
+    "clientW": 1280,
+    "height": 1117,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "No encontramos esa página",
+      "size": "46px",
+      "weight": "600",
+      "top": 229
+    },
+    "mainPadTop": "0px"
+  },
+  "home_375_light": {
+    "path": "/",
+    "status": 200,
+    "finalUrl": "/",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 8284,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Empieza tu carrera sabiendo lo que te espera.",
+      "size": "45.6px",
+      "weight": "600",
+      "top": 129
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias_375_light": {
+    "path": "/industrias",
+    "status": 200,
+    "finalUrl": "/industrias",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 6301,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Seis industrias, cada una con su guía.",
+      "size": "45.6px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-banca-de-inversion_375_light": {
+    "path": "/industrias/banca-de-inversion",
+    "status": 200,
+    "finalUrl": "/industrias/banca-de-inversion",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 3492,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Banca de inversión",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 350
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-banca-de-inversion-como-funciona_375_light": {
+    "path": "/industrias/banca-de-inversion/como-funciona",
+    "status": 200,
+    "finalUrl": "/industrias/banca-de-inversion/como-funciona",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 5011,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Cómo funciona",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 477
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-banca-de-inversion-empresas_375_light": {
+    "path": "/industrias/banca-de-inversion/empresas",
+    "status": 200,
+    "finalUrl": "/industrias/banca-de-inversion/empresas",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 4871,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Empresas en España",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 477
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-banca-de-inversion-el-trabajo_375_light": {
+    "path": "/industrias/banca-de-inversion/el-trabajo",
+    "status": 200,
+    "finalUrl": "/industrias/banca-de-inversion/el-trabajo",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 5155,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "El trabajo",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-banca-de-inversion-sueldos_375_light": {
+    "path": "/industrias/banca-de-inversion/sueldos",
+    "status": 200,
+    "finalUrl": "/industrias/banca-de-inversion/sueldos",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 4098,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Sueldos",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-banca-de-inversion-proceso_375_light": {
+    "path": "/industrias/banca-de-inversion/proceso",
+    "status": 200,
+    "finalUrl": "/industrias/banca-de-inversion/proceso",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 4240,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Proceso de selección",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 477
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-banca-de-inversion-recursos_375_light": {
+    "path": "/industrias/banca-de-inversion/recursos",
+    "status": 200,
+    "finalUrl": "/industrias/banca-de-inversion/recursos",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 3731,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Recursos",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-banca-de-inversion-personas_375_light": {
+    "path": "/industrias/banca-de-inversion/personas",
+    "status": 200,
+    "finalUrl": "/industrias/banca-de-inversion/personas",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 4212,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Personas",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria_375_light": {
+    "path": "/industrias/consultoria",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 3595,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Consultoría",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 350
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-como-funciona_375_light": {
+    "path": "/industrias/consultoria/como-funciona",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria/como-funciona",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 4708,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Cómo funciona",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-empresas_375_light": {
+    "path": "/industrias/consultoria/empresas",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria/empresas",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 4061,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Empresas en España",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-el-trabajo_375_light": {
+    "path": "/industrias/consultoria/el-trabajo",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria/el-trabajo",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 4081,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "El trabajo",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-sueldos_375_light": {
+    "path": "/industrias/consultoria/sueldos",
+    "status": 404,
+    "finalUrl": "/industrias/consultoria/sueldos",
+    "dataTheme": "",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 1777,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "No encontramos esa página",
+      "size": "32.825px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-proceso_375_light": {
+    "path": "/industrias/consultoria/proceso",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria/proceso",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 4720,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Proceso de selección",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-recursos_375_light": {
+    "path": "/industrias/consultoria/recursos",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria/recursos",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 3775,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Recursos",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-personas_375_light": {
+    "path": "/industrias/consultoria/personas",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria/personas",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 4676,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Personas",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-caso-practico_375_light": {
+    "path": "/industrias/consultoria/caso-practico",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria/caso-practico",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 3299,
+    "overflowers": [],
+    "lowContrast": ["span.N9UH2q_progressText \"Enunciado\" 1.75 17px"],
+    "lowContrastCount": 1,
+    "h1": {
+      "text": "Caso práctico",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-estrategia_375_light": {
+    "path": "/industrias/consultoria/estrategia",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria/estrategia",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 4504,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Consultoría de estrategia",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 478
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-big-law_375_light": {
+    "path": "/industrias/big-law",
+    "status": 200,
+    "finalUrl": "/industrias/big-law",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 3476,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Big Law",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 350
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-big-law-como-funciona_375_light": {
+    "path": "/industrias/big-law/como-funciona",
+    "status": 200,
+    "finalUrl": "/industrias/big-law/como-funciona",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 5223,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Cómo funciona",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-big-law-empresas_375_light": {
+    "path": "/industrias/big-law/empresas",
+    "status": 200,
+    "finalUrl": "/industrias/big-law/empresas",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 5282,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Empresas en España",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-big-law-el-trabajo_375_light": {
+    "path": "/industrias/big-law/el-trabajo",
+    "status": 200,
+    "finalUrl": "/industrias/big-law/el-trabajo",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 4665,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "El trabajo",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-big-law-sueldos_375_light": {
+    "path": "/industrias/big-law/sueldos",
+    "status": 200,
+    "finalUrl": "/industrias/big-law/sueldos",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 3938,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Sueldos",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-big-law-proceso_375_light": {
+    "path": "/industrias/big-law/proceso",
+    "status": 200,
+    "finalUrl": "/industrias/big-law/proceso",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 6299,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Proceso de selección",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-big-law-recursos_375_light": {
+    "path": "/industrias/big-law/recursos",
+    "status": 200,
+    "finalUrl": "/industrias/big-law/recursos",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 3493,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Recursos",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-big-law-personas_375_light": {
+    "path": "/industrias/big-law/personas",
+    "status": 200,
+    "finalUrl": "/industrias/big-law/personas",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 4416,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Personas",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "preparacion_375_light": {
+    "path": "/preparacion",
+    "status": 200,
+    "finalUrl": "/preparacion",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 3165,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Preparación",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 186
+    },
+    "mainPadTop": "0px"
+  },
+  "preparacion-entrevistas-de-caso_375_light": {
+    "path": "/preparacion/entrevistas-de-caso",
+    "status": 200,
+    "finalUrl": "/preparacion/entrevistas-de-caso",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 3243,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Entrevistas de caso",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 238
+    },
+    "mainPadTop": "0px"
+  },
+  "recursos_375_light": {
+    "path": "/recursos",
+    "status": 200,
+    "finalUrl": "/recursos",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 11079,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Recursos",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 186
+    },
+    "mainPadTop": "0px"
+  },
+  "empezar_375_light": {
+    "path": "/empezar",
+    "status": 200,
+    "finalUrl": "/empezar",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 2872,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Cuatro pasos para arrancar",
+      "size": "32.825px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "diagnostico_375_light": {
+    "path": "/diagnostico",
+    "status": 200,
+    "finalUrl": "/diagnostico",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 2081,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "¿Qué industria encaja contigo?",
+      "size": "32.825px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "encaje_375_light": {
+    "path": "/encaje",
+    "status": 200,
+    "finalUrl": "/encaje",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 3731,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Tu encaje",
+      "size": "32.825px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "candidaturas_375_light": {
+    "path": "/candidaturas",
+    "status": 200,
+    "finalUrl": "/candidaturas",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 2019,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Mis candidaturas",
+      "size": "32.825px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "calendario_375_light": {
+    "path": "/calendario",
+    "status": 200,
+    "finalUrl": "/calendario",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 4308,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Calendario de procesos",
+      "size": "32.825px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "practica_375_light": {
+    "path": "/practica",
+    "status": 200,
+    "finalUrl": "/practica",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 4154,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Practica la entrevista antes de la entrevista.",
+      "size": "32.825px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "ofertas_375_light": {
+    "path": "/ofertas",
+    "status": 200,
+    "finalUrl": "/ofertas",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 2220,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Ofertas junior en España",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "contribuir_375_light": {
+    "path": "/contribuir",
+    "status": 200,
+    "finalUrl": "/contribuir",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 4464,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Ayúdanos a que las guías sean correctas",
+      "size": "32.825px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "legal-aviso-legal_375_light": {
+    "path": "/legal/aviso-legal",
+    "status": 200,
+    "finalUrl": "/legal/aviso-legal",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 3333,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Aviso legal",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "legal-cookies_375_light": {
+    "path": "/legal/cookies",
+    "status": 200,
+    "finalUrl": "/legal/cookies",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 3318,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Política de cookies",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "legal-privacidad_375_light": {
+    "path": "/legal/privacidad",
+    "status": 200,
+    "finalUrl": "/legal/privacidad",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 7545,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Política de privacidad",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "legal-terminos_375_light": {
+    "path": "/legal/terminos",
+    "status": 200,
+    "finalUrl": "/legal/terminos",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 5332,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Términos de uso",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "entrar_375_light": {
+    "path": "/entrar",
+    "status": 200,
+    "finalUrl": "/entrar",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 2210,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Entrar",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "cuenta_375_light": {
+    "path": "/cuenta",
+    "status": 200,
+    "finalUrl": "/entrar?next=%2Fcuenta",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 2210,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Entrar",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "alertas-baja_375_light": {
+    "path": "/alertas/baja",
+    "status": 200,
+    "finalUrl": "/alertas/baja",
+    "dataTheme": "",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 1681,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Listo, te hemos dado de baja",
+      "size": "32.825px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "404_375_light": {
+    "path": "/esta-ruta-no-existe",
+    "status": 404,
+    "finalUrl": "/esta-ruta-no-existe",
+    "dataTheme": "",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 1777,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "No encontramos esa página",
+      "size": "32.825px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "home_375_dark": {
+    "path": "/",
+    "status": 200,
+    "finalUrl": "/",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 8284,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Empieza tu carrera sabiendo lo que te espera.",
+      "size": "45.6px",
+      "weight": "600",
+      "top": 129
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias_375_dark": {
+    "path": "/industrias",
+    "status": 200,
+    "finalUrl": "/industrias",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 6301,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Seis industrias, cada una con su guía.",
+      "size": "45.6px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-banca-de-inversion_375_dark": {
+    "path": "/industrias/banca-de-inversion",
+    "status": 200,
+    "finalUrl": "/industrias/banca-de-inversion",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 3492,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Banca de inversión",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 350
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-banca-de-inversion-como-funciona_375_dark": {
+    "path": "/industrias/banca-de-inversion/como-funciona",
+    "status": 200,
+    "finalUrl": "/industrias/banca-de-inversion/como-funciona",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 5011,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Cómo funciona",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 477
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-banca-de-inversion-empresas_375_dark": {
+    "path": "/industrias/banca-de-inversion/empresas",
+    "status": 200,
+    "finalUrl": "/industrias/banca-de-inversion/empresas",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 4871,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Empresas en España",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 477
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-banca-de-inversion-el-trabajo_375_dark": {
+    "path": "/industrias/banca-de-inversion/el-trabajo",
+    "status": 200,
+    "finalUrl": "/industrias/banca-de-inversion/el-trabajo",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 5155,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "El trabajo",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-banca-de-inversion-sueldos_375_dark": {
+    "path": "/industrias/banca-de-inversion/sueldos",
+    "status": 200,
+    "finalUrl": "/industrias/banca-de-inversion/sueldos",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 4098,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Sueldos",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-banca-de-inversion-proceso_375_dark": {
+    "path": "/industrias/banca-de-inversion/proceso",
+    "status": 200,
+    "finalUrl": "/industrias/banca-de-inversion/proceso",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 4240,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Proceso de selección",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 477
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-banca-de-inversion-recursos_375_dark": {
+    "path": "/industrias/banca-de-inversion/recursos",
+    "status": 200,
+    "finalUrl": "/industrias/banca-de-inversion/recursos",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 3731,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Recursos",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-banca-de-inversion-personas_375_dark": {
+    "path": "/industrias/banca-de-inversion/personas",
+    "status": 200,
+    "finalUrl": "/industrias/banca-de-inversion/personas",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 4212,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Personas",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria_375_dark": {
+    "path": "/industrias/consultoria",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 3595,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Consultoría",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 350
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-como-funciona_375_dark": {
+    "path": "/industrias/consultoria/como-funciona",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria/como-funciona",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 4708,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Cómo funciona",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-empresas_375_dark": {
+    "path": "/industrias/consultoria/empresas",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria/empresas",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 4061,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Empresas en España",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-el-trabajo_375_dark": {
+    "path": "/industrias/consultoria/el-trabajo",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria/el-trabajo",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 4081,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "El trabajo",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-sueldos_375_dark": {
+    "path": "/industrias/consultoria/sueldos",
+    "status": 404,
+    "finalUrl": "/industrias/consultoria/sueldos",
+    "dataTheme": "dark",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 1777,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "No encontramos esa página",
+      "size": "32.825px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-proceso_375_dark": {
+    "path": "/industrias/consultoria/proceso",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria/proceso",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 4720,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Proceso de selección",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-recursos_375_dark": {
+    "path": "/industrias/consultoria/recursos",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria/recursos",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 3775,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Recursos",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-personas_375_dark": {
+    "path": "/industrias/consultoria/personas",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria/personas",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 4676,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Personas",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-caso-practico_375_dark": {
+    "path": "/industrias/consultoria/caso-practico",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria/caso-practico",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 3299,
+    "overflowers": [],
+    "lowContrast": ["span.N9UH2q_progressText \"Enunciado\" 1.84 17px"],
+    "lowContrastCount": 1,
+    "h1": {
+      "text": "Caso práctico",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-consultoria-estrategia_375_dark": {
+    "path": "/industrias/consultoria/estrategia",
+    "status": 200,
+    "finalUrl": "/industrias/consultoria/estrategia",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 4504,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Consultoría de estrategia",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 478
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-big-law_375_dark": {
+    "path": "/industrias/big-law",
+    "status": 200,
+    "finalUrl": "/industrias/big-law",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 3476,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Big Law",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 350
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-big-law-como-funciona_375_dark": {
+    "path": "/industrias/big-law/como-funciona",
+    "status": 200,
+    "finalUrl": "/industrias/big-law/como-funciona",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 5223,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Cómo funciona",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-big-law-empresas_375_dark": {
+    "path": "/industrias/big-law/empresas",
+    "status": 200,
+    "finalUrl": "/industrias/big-law/empresas",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 5282,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Empresas en España",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-big-law-el-trabajo_375_dark": {
+    "path": "/industrias/big-law/el-trabajo",
+    "status": 200,
+    "finalUrl": "/industrias/big-law/el-trabajo",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 4665,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "El trabajo",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-big-law-sueldos_375_dark": {
+    "path": "/industrias/big-law/sueldos",
+    "status": 200,
+    "finalUrl": "/industrias/big-law/sueldos",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 3938,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Sueldos",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-big-law-proceso_375_dark": {
+    "path": "/industrias/big-law/proceso",
+    "status": 200,
+    "finalUrl": "/industrias/big-law/proceso",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 6299,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Proceso de selección",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-big-law-recursos_375_dark": {
+    "path": "/industrias/big-law/recursos",
+    "status": 200,
+    "finalUrl": "/industrias/big-law/recursos",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 3493,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Recursos",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "industrias-big-law-personas_375_dark": {
+    "path": "/industrias/big-law/personas",
+    "status": 200,
+    "finalUrl": "/industrias/big-law/personas",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 4416,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Personas",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 448
+    },
+    "mainPadTop": "0px"
+  },
+  "preparacion_375_dark": {
+    "path": "/preparacion",
+    "status": 200,
+    "finalUrl": "/preparacion",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 3165,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Preparación",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 186
+    },
+    "mainPadTop": "0px"
+  },
+  "preparacion-entrevistas-de-caso_375_dark": {
+    "path": "/preparacion/entrevistas-de-caso",
+    "status": 200,
+    "finalUrl": "/preparacion/entrevistas-de-caso",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 3243,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Entrevistas de caso",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 238
+    },
+    "mainPadTop": "0px"
+  },
+  "recursos_375_dark": {
+    "path": "/recursos",
+    "status": 200,
+    "finalUrl": "/recursos",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 11079,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Recursos",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 186
+    },
+    "mainPadTop": "0px"
+  },
+  "empezar_375_dark": {
+    "path": "/empezar",
+    "status": 200,
+    "finalUrl": "/empezar",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 2872,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Cuatro pasos para arrancar",
+      "size": "32.825px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "diagnostico_375_dark": {
+    "path": "/diagnostico",
+    "status": 200,
+    "finalUrl": "/diagnostico",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 2081,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "¿Qué industria encaja contigo?",
+      "size": "32.825px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "encaje_375_dark": {
+    "path": "/encaje",
+    "status": 200,
+    "finalUrl": "/encaje",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 3731,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Tu encaje",
+      "size": "32.825px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "candidaturas_375_dark": {
+    "path": "/candidaturas",
+    "status": 200,
+    "finalUrl": "/candidaturas",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 2019,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Mis candidaturas",
+      "size": "32.825px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "calendario_375_dark": {
+    "path": "/calendario",
+    "status": 200,
+    "finalUrl": "/calendario",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 4308,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Calendario de procesos",
+      "size": "32.825px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "practica_375_dark": {
+    "path": "/practica",
+    "status": 200,
+    "finalUrl": "/practica",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 4154,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Practica la entrevista antes de la entrevista.",
+      "size": "32.825px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "ofertas_375_dark": {
+    "path": "/ofertas",
+    "status": 200,
+    "finalUrl": "/ofertas",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 2220,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Ofertas junior en España",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "contribuir_375_dark": {
+    "path": "/contribuir",
+    "status": 200,
+    "finalUrl": "/contribuir",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 4464,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Ayúdanos a que las guías sean correctas",
+      "size": "32.825px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "legal-aviso-legal_375_dark": {
+    "path": "/legal/aviso-legal",
+    "status": 200,
+    "finalUrl": "/legal/aviso-legal",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 3333,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Aviso legal",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "legal-cookies_375_dark": {
+    "path": "/legal/cookies",
+    "status": 200,
+    "finalUrl": "/legal/cookies",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 3318,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Política de cookies",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "legal-privacidad_375_dark": {
+    "path": "/legal/privacidad",
+    "status": 200,
+    "finalUrl": "/legal/privacidad",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 7545,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Política de privacidad",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "legal-terminos_375_dark": {
+    "path": "/legal/terminos",
+    "status": 200,
+    "finalUrl": "/legal/terminos",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 5332,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Términos de uso",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "entrar_375_dark": {
+    "path": "/entrar",
+    "status": 200,
+    "finalUrl": "/entrar",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 2210,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Entrar",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "cuenta_375_dark": {
+    "path": "/cuenta",
+    "status": 200,
+    "finalUrl": "/entrar?next=%2Fcuenta",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 2210,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Entrar",
+      "size": "41.65px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "alertas-baja_375_dark": {
+    "path": "/alertas/baja",
+    "status": 200,
+    "finalUrl": "/alertas/baja",
+    "dataTheme": "dark",
+    "consoleErrors": [],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 1681,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "Listo, te hemos dado de baja",
+      "size": "32.825px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  },
+  "404_375_dark": {
+    "path": "/esta-ruta-no-existe",
+    "status": 404,
+    "finalUrl": "/esta-ruta-no-existe",
+    "dataTheme": "dark",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "scrollW": 375,
+    "clientW": 375,
+    "height": 1777,
+    "overflowers": [],
+    "lowContrast": [],
+    "lowContrastCount": 0,
+    "h1": {
+      "text": "No encontramos esa página",
+      "size": "32.825px",
+      "weight": "600",
+      "top": 194
+    },
+    "mainPadTop": "0px"
+  }
 }
