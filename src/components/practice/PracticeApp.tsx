@@ -46,7 +46,7 @@ export function PracticeApp() {
 
   function describe(e: unknown): string {
     if (e instanceof ByokError) return e.message;
-    return "Algo falló al hablar con el proveedor. Inténtalo de nuevo.";
+    return "No nos ha llegado respuesta del proveedor. Revisa tu conexión y vuelve a enviar.";
   }
 
   /** Asks the model for the next reply to `history` and appends it. */

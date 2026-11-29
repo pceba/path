@@ -19,6 +19,10 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? "github" : "list",
+  // Visual baselines (e2e/visual.spec.ts, opt-in with VISUAL=1) are per platform: font rendering
+  // differs between Windows, macOS and Linux.
+  snapshotPathTemplate: "{testDir}/{testFileName}-snapshots/{platform}/{arg}{ext}",
+  expect: { toHaveScreenshot: { animations: "disabled", scale: "css" } },
   use: { baseURL, trace: "on-first-retry" },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },

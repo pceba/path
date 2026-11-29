@@ -29,6 +29,8 @@ body {
   min-height: 100svh;
   display: flex;
   flex-direction: column;
+  /* viewport-fit=cover (root layout): keep content out of the notch in landscape. */
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   background: var(--color-bg);
   color: var(--color-text-body);
   font-family: var(--font-sans);

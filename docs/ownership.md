@@ -23,4 +23,4 @@ Each folder has exactly one owning stream. A session edits only its own folders.
 | `.github/workflows/`                                                                                                          | WS0 Foundation (ci.yml); WS-E owns postings.yml | M0        |
 | `src/styles/tokens.css`, `package.json`, repo root config, `src/app/layout.tsx`, `src/lib/site.ts`                            | WS0 Foundation (shared: tiny PR merged first)   | M0        |
 | `src/app/(public)/layout.tsx`, `src/app/(public)/page.tsx`                                                                    | WS-A Design system + shell                      | M1        |
-| `src/middleware.ts`                                                                                                           | WS-C Auth + data                                | M1        |
+| `src/proxy.ts`                                                                                                                | WS-C Auth + data                                | M1        |

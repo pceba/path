@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Page, PageHeader } from "@/components/ui";
+import { Page, PageActionSlot, PageHeader } from "@/components/ui";
 import { LocalTracker } from "@/components/tracker/LocalTracker";
 import { RemoteTracker } from "@/components/tracker/RemoteTracker";
 import { createClient } from "@/lib/supabase/server";
@@ -29,14 +29,18 @@ async function loadRemote(): Promise<Application[] | null> {
 export default async function CandidaturasPage() {
   const remote = await loadRemote();
   return (
-    <Page>
-      <PageHeader
-        size="tool"
-        eyebrow="Herramienta"
-        title="Mis candidaturas"
-        lead="Un tablero sencillo para no perder el hilo de lo que has enviado y lo que toca hacer."
-      />
-      {remote ? <RemoteTracker initial={remote} /> : <LocalTracker />}
-    </Page>
+    <>
+      <Page>
+        <PageHeader
+          size="tool"
+          eyebrow="Herramienta"
+          title="Mis candidaturas"
+          lead="Un tablero sencillo para no perder el hilo de lo que has enviado y lo que toca hacer."
+        />
+        {remote ? <RemoteTracker initial={remote} /> : <LocalTracker />}
+      </Page>
+      {/* Phones: "Añadir candidatura" sticks above the bottom bar (registered by the tracker). */}
+      <PageActionSlot name="primary" label="Candidaturas" />
+    </>
   );
 }

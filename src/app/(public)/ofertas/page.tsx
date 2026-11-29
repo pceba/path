@@ -8,7 +8,7 @@ import styles from "./ofertas.module.css";
 export const metadata: Metadata = {
   title: "Ofertas junior",
   description:
-    "Prácticas y puestos junior en España, recogidos cada día de fuentes oficiales. Cada oferta enlaza a su anuncio original.",
+    "Prácticas y puestos junior en España, recogidos una vez al día de fuentes oficiales. Cada oferta enlaza a su anuncio original.",
 };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -32,7 +32,7 @@ export default async function OffersPage({ searchParams }: { searchParams: Searc
             Ofertas junior <em>en España</em>
           </>
         }
-        lead="Prácticas, trainee y puestos junior de webs de empleo oficiales de empresas y de portales que permiten mostrar sus anuncios. Se actualizan cada día; cada tarjeta enlaza al anuncio original, que es donde se solicita."
+        lead="Prácticas, trainee y puestos junior de webs de empleo oficiales de empresas y de portales que permiten mostrar sus anuncios. Se actualizan una vez al día; cada tarjeta enlaza al anuncio original, que es donde se solicita."
       />
 
       <PostingsBrowser

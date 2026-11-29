@@ -212,7 +212,7 @@ export function PostingsBrowser({
     toast(
       ok
         ? `${p.company} añadida a tus candidaturas.`
-        : "Tu navegador no deja guardar: no se ha añadido.",
+        : "No la hemos añadido: tu navegador no deja guardar datos. Prueba en una ventana normal, no privada.",
     );
   }
 
@@ -312,7 +312,7 @@ export function PostingsBrowser({
               ? "Prueba con otra palabra o borra la búsqueda."
               : filtered
                 ? "Prueba con menos filtros o quita la ciudad. Algunas industrias tienen pocas ofertas públicas."
-                : "Estamos conectando las fuentes. Vuelve en unos días: la lista se rellena sola cada mañana."}
+                : "Estamos conectando las fuentes. La lista se rellena sola una vez al día: vuelve en unos días."}
             {filtered || searching ? (
               <>
                 {" "}

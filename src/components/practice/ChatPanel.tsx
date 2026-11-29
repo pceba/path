@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { ChatMessage } from "@/lib/byok";
 import { START_MESSAGE } from "@/lib/practice/modes";
-import { Button } from "@/components/ui";
+import { Button, usePageAction } from "@/components/ui";
 import styles from "./practice.module.css";
 
 /** The conversation. The `[INICIO]` marker that opens every session is never shown. */
@@ -56,6 +56,13 @@ export function Composer({
     setText("");
     onSend(value);
   }
+  // On phones send/stop is the page's sticky action (PageActionSlot in the page).
+  usePageAction(
+    "primary",
+    busy
+      ? { label: "Detener", onAction: onStop, variant: "secondary" }
+      : { label: "Enviar", onAction: send, disabled: !text.trim() },
+  );
   function onKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
     // Enter sends; Shift+Enter adds a line. IME composition (accents, dead keys) must not send.
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {

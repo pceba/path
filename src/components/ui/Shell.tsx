@@ -27,26 +27,7 @@ export function Shell({ children }: { children: ReactNode }) {
   );
 }
 
-/**
- * Slot for the one primary action of a page (add an application, send an answer). Render it at
- * the end of the page content: it sticks to the bottom of the viewport, just above the phone
- * bottom bar (and the home indicator), and rides down when that bar hides on scroll. From 768 px
- * up it is a normal block that sticks at the viewport edge. Never put more than one on a page.
- */
-export function StickyActions({
-  children,
-  label = "Acciones",
-}: {
-  children: ReactNode;
-  /** Accessible name of the group. */
-  label?: string;
-}) {
-  return (
-    <div role="group" aria-label={label} className={styles.sticky}>
-      {children}
-    </div>
-  );
-}
+export { StickyActions } from "./StickyActions";
 
 /** Centered max-width column used by pages for consistent gutters. */
 export function Page({ children, narrow = false }: { children: ReactNode; narrow?: boolean }) {

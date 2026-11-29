@@ -4,7 +4,7 @@
   inset-inline: 0;
   inset-block-end: 0;
   /* Below --z-sticky on purpose: page-level fixed notices (undo bars, sticky actions) win over it. */
-  z-index: var(--z-dropdown);
+  z-index: var(--z-bar);
   padding-block-end: env(safe-area-inset-bottom);
   padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   border-block-start: 1px solid var(--color-border);

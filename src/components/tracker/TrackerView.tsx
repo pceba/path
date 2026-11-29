@@ -12,6 +12,7 @@ import {
   SortSelect,
   StatBar,
   Tag,
+  usePageAction,
 } from "@/components/ui";
 import { groupByStage, localDate, upcomingSteps } from "@/lib/tracker/derive";
 import {
@@ -87,6 +88,13 @@ export function TrackerView({
   const [dragOver, setDragOver] = useState<Stage | null>(null);
   const [deleted, setDeleted] = useState<Application | null>(null);
   const dismissUndo = useCallback(() => setDeleted(null), []);
+  // On phones the add button is the page's sticky action (PageActionSlot in the page).
+  usePageAction(
+    "primary",
+    items && items.length > 0
+      ? { label: "Añadir candidatura", onAction: () => setPanel("new"), disabled: panel === "new" }
+      : null,
+  );
 
   if (items === null) {
     // Server render and first client frame. The box has the height of the empty state (what a new
@@ -192,9 +200,11 @@ export function TrackerView({
       ) : (
         <>
           <div className={styles.toolbar}>
-            <Button onClick={() => setPanel("new")} disabled={panel === "new"}>
-              Añadir candidatura
-            </Button>
+            <span className={styles.addInline}>
+              <Button onClick={() => setPanel("new")} disabled={panel === "new"}>
+                Añadir candidatura
+              </Button>
+            </span>
             <ExportBar items={items} />
           </div>
 
