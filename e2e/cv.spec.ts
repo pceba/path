@@ -131,6 +131,30 @@ test("without a CV it explains itself and offers nothing to send", async ({ page
   expect(own.filter((r) => r.method() !== "GET")).toHaveLength(0);
 });
 
+test("/cv allows WebAssembly (to read the CV) and still limits connections to the providers", async ({
+  page,
+  request,
+}) => {
+  const csp = (await request.get("/cv")).headers()["content-security-policy"] ?? "";
+  expect(csp).toContain("'wasm-unsafe-eval'");
+  expect(csp).not.toContain("'unsafe-eval'");
+  const connect = csp.split(";").find((d) => d.trim().startsWith("connect-src")) ?? "";
+  expect(connect).toContain("https://generativelanguage.googleapis.com");
+  expect(connect).not.toContain("*");
+  // Other pages keep the strict policy.
+  const other = (await request.get("/practica")).headers()["content-security-policy"] ?? "";
+  expect(other).not.toContain("wasm-unsafe-eval");
+
+  // Reading a CV raises no CSP violation.
+  const problems: string[] = [];
+  page.on("console", (m) => {
+    if (/Content Security Policy|violates/i.test(m.text())) problems.push(m.text());
+  });
+  await page.goto("/cv");
+  await loadCv(page);
+  expect(problems).toEqual([]);
+});
+
 test("a wrong file type and an empty text are explained", async ({ page }) => {
   await page.goto("/cv");
   await page.getByLabel("Archivo PDF, DOCX o TXT").setInputFiles({
