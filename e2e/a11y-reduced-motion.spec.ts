@@ -217,10 +217,7 @@ test.describe("reduced motion", () => {
     await installSampler(page);
     await page.goto("/industrias");
     await page.waitForLoadState("networkidle");
-    await page
-      .getByRole("link", { name: /Banca de inversión/ })
-      .first()
-      .click();
+    await page.locator('main a[href="/industrias/banca-de-inversion"]').first().click();
     await expect(page).toHaveURL(/\/industrias\/banca-de-inversion/);
     await page.waitForTimeout(500);
     await page.goBack();
