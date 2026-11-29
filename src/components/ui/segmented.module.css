@@ -17,6 +17,12 @@
   white-space: nowrap;
   cursor: pointer;
 }
+/* Full 44 px touch targets on phones (U6 rule); desktop keeps the compact pill. */
+@media (max-width: 47.99rem) {
+  .option {
+    min-block-size: var(--tap);
+  }
+}
 .on {
   background: var(--color-surface);
   color: var(--color-text);

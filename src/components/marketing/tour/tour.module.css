@@ -110,4 +110,8 @@
   font-size: var(--text-sm);
   font-weight: 600;
   white-space: nowrap;
+  /* 44 px touch target (U6 rule) without changing the text size. */
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap);
 }
