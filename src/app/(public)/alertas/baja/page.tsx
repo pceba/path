@@ -1,50 +1,82 @@
 import type { Metadata } from "next";
-import { ButtonLink, Notice, Page, PageHeader, Text } from "@/components/ui";
-import { createClient } from "@/lib/supabase/server";
+import { Button, ButtonLink, Notice, Page, PageHeader, Text } from "@/components/ui";
 import { isToken } from "@/lib/alerts/validate";
+import { unsubscribe } from "./actions";
 
 export const metadata: Metadata = {
   title: "Darse de baja de los avisos",
   robots: { index: false },
+  // The URL carries the unsubscribe token; never send it on as a Referer (also set as a header in
+  // next.config.mjs, this is the belt to those braces).
+  referrer: "no-referrer",
 };
 
-type Search = Promise<{ token?: string | string[] }>;
+type Search = Promise<{
+  token?: string | string[];
+  listo?: string | string[];
+  error?: string | string[];
+}>;
 
 /**
- * One click from the email link, no sign-in. The unguessable token is the credential. The answer is
- * the same whether the token matched, was already used or never existed, so it reveals nothing.
+ * Opened from the email link, no sign-in. GET only shows what will happen: the unsubscribe itself
+ * is a POST (server action in ./actions.ts), because mail scanners and link previews fetch GET links
+ * on their own. The unguessable token is the credential; a missing, malformed or already used token
+ * gets the same neutral page, so nothing is revealed about who is subscribed.
  */
 export default async function BajaPage({ searchParams }: { searchParams: Search }) {
-  const { token } = await searchParams;
-  let failed = false;
-  if (isToken(token)) {
-    const supabase = await createClient();
-    if (!supabase) failed = true;
-    else {
-      const { error } = await supabase.rpc("unsubscribe_alerts", { token });
-      failed = !!error;
-    }
-  }
+  const { token, listo, error } = await searchParams;
 
-  return (
-    <Page narrow>
-      <PageHeader
-        size="tool"
-        eyebrow="Avisos por email"
-        title={failed ? "No hemos podido procesarlo" : "Listo, te hemos dado de baja"}
-      />
-      {failed ? (
-        <Notice tone="alert">
-          Algo ha fallado por nuestra parte. Inténtalo de nuevo en un rato.
-        </Notice>
-      ) : (
+  if (listo === "1") {
+    return (
+      <Page narrow>
+        <PageHeader size="tool" eyebrow="Avisos por email" title="Listo, te hemos dado de baja" />
         <Text>
           Si este enlace correspondía a una suscripción activa, ya no recibirás más avisos. Puedes
           volver a activarlos cuando quieras desde tu cuenta.
         </Text>
-      )}
-      <ButtonLink href="/" variant="secondary">
-        Volver al inicio
+        <ButtonLink href="/" variant="secondary">
+          Volver al inicio
+        </ButtonLink>
+      </Page>
+    );
+  }
+
+  if (!isToken(token)) {
+    return (
+      <Page narrow>
+        <PageHeader size="tool" eyebrow="Avisos por email" title="Este enlace no es válido" />
+        <Text>
+          Puede que esté incompleto o que ya lo hayas usado. Si sigues recibiendo avisos, usa el
+          enlace de baja de un correo reciente o desactívalos desde tu cuenta.
+        </Text>
+        <ButtonLink href="/" variant="secondary">
+          Volver al inicio
+        </ButtonLink>
+      </Page>
+    );
+  }
+
+  return (
+    <Page narrow>
+      <PageHeader size="tool" eyebrow="Avisos por email" title="¿Quieres darte de baja?" />
+      <Text>
+        Dejarás de recibir el resumen diario de ofertas. Puedes volver a activarlo cuando quieras
+        desde tu cuenta.
+      </Text>
+      {error ? (
+        <Notice tone="alert">
+          Algo ha fallado por nuestra parte y no se ha podido dar de baja. Inténtalo de nuevo en un
+          rato.
+        </Notice>
+      ) : null}
+      <form action={unsubscribe}>
+        <input type="hidden" name="token" value={token} />
+        <Button type="submit" variant="primary">
+          Sí, darme de baja
+        </Button>
+      </form>
+      <ButtonLink href="/" variant="ghost">
+        No, volver al inicio
       </ButtonLink>
     </Page>
   );

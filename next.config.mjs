@@ -49,9 +49,10 @@ function csp({ wasm }) {
   return directives.join("; ");
 }
 
-const COMMON_HEADERS = [
+/** `referrer` is `no-referrer` only on /alertas/baja, whose URL carries the unsubscribe token. */
+const commonHeaders = (referrer = "strict-origin-when-cross-origin") => [
   { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Referrer-Policy", value: referrer },
   // Microphone stays off until the voice mode (F4) is built and reviewed.
   {
     key: "Permissions-Policy",
@@ -76,23 +77,30 @@ const nextConfig = {
     // and the stricter one would block the WASM engine).
     return [
       {
-        source: "/((?!encaje(?:/|$)).+)",
+        source: "/((?!encaje(?:/|$)|alertas/baja(?:/|$)).+)",
         headers: [
-          ...COMMON_HEADERS,
+          ...commonHeaders(),
+          { key: "Content-Security-Policy", value: csp({ wasm: false }) },
+        ],
+      },
+      {
+        source: "/alertas/baja",
+        headers: [
+          ...commonHeaders("no-referrer"),
           { key: "Content-Security-Policy", value: csp({ wasm: false }) },
         ],
       },
       {
         source: "/",
         headers: [
-          ...COMMON_HEADERS,
+          ...commonHeaders(),
           { key: "Content-Security-Policy", value: csp({ wasm: true }) },
         ],
       },
       {
         source: "/encaje/:path*",
         headers: [
-          ...COMMON_HEADERS,
+          ...commonHeaders(),
           { key: "Content-Security-Policy", value: csp({ wasm: true }) },
         ],
       },
