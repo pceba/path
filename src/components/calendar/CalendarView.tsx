@@ -71,11 +71,11 @@ function Row({ p, status }: { p: Programme; status: Status }) {
         {dated ? (
           <>
             {p.opens ? `Abre el ${formatDate(p.opens)}` : "Apertura sin fecha"}
-            {" · "}
+            {", "}
             {p.closes ? `cierra el ${formatDate(p.closes)}` : "cierre sin fecha"}
           </>
         ) : (
-          "Fechas aún no publicadas · ver la web oficial"
+          "Fechas aún no publicadas: mira la web oficial"
         )}
       </p>
       <p className={styles.note}>{p.status_note}</p>
@@ -154,7 +154,7 @@ function Timeline({ rows, today }: { rows: Programme[]; today: string }) {
         return (
           <div key={`${p.firm}-${p.programme}`} className={styles.tlRow} role="row">
             <span role="rowheader" className={styles.tlLabel}>
-              {p.firm} · {PROGRAMME_LABELS[p.programme]}
+              {p.firm} ({PROGRAMME_LABELS[p.programme]})
             </span>
             <span role="cell" className={styles.tlTrack}>
               {visible ? (
@@ -259,7 +259,7 @@ function CalendarBody({
             <div key={g.slug} className={styles.group}>
               <h3 className={styles.groupTitle}>
                 {g.title}
-                <span className={styles.groupCount}> · {g.rows.length}</span>
+                <span className={styles.groupCount}> ({g.rows.length})</span>
               </h3>
               <ul className={styles.compactList}>
                 {g.rows.map((p) => (

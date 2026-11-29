@@ -15,7 +15,7 @@ test("calendario: honest empty dates, filter, add to tracker", async ({ page }) 
   const followed = page.locator('section[aria-labelledby="cal-sin-fechas"]');
   const groups = followed.getByRole("heading", { level: 3 });
   expect(await groups.count()).toBeGreaterThan(1);
-  await expect(groups.first()).toContainText("·");
+  await expect(groups.first()).toContainText(/\(\d+\)/);
   const rows = followed.getByRole("heading", { level: 4 });
   const links = followed.getByRole("link", { name: /^Web oficial/ });
   expect(await links.count()).toBe(await rows.count());

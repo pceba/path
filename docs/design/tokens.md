@@ -192,3 +192,6 @@ Decorative, no minimum: `--color-border` on `--color-bg` is about 1.1:1 and `--c
 2. New colour token = new `light-dark()` pair + a row in `PAIRS` in `contrast.test.ts` + a row above.
 3. Colour is never the only carrier of meaning (state tags keep their text).
 4. Text sizes under 12 px are for non-essential micro labels only (`--text-2xs`).
+5. No em dash (U+2014) or middle dot (U+00B7) in UI strings or `content/`: use a comma, colon,
+   period, parentheses or a line break. `src/lib/design/punctuation.test.ts` enforces it. Page
+   titles read `Section | Path`.

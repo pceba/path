@@ -196,7 +196,7 @@ export function PracticeApp() {
         </div>
 
         <div className={styles.stage}>
-          <WindowFrame address={`path.app/practica · ${modeInfo.title.toLowerCase()}`}>
+          <WindowFrame address={`path.app/practica/${mode}`}>
             <div className={styles.stageBody}>
               {phase === "setup" ? (
                 <>

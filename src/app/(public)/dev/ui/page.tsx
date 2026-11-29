@@ -225,7 +225,7 @@ export default function UiShowcase() {
               variant="posting"
               eyebrow="Empresa de ejemplo"
               title="Analista junior"
-              meta="Madrid · hace 2 días"
+              meta="Madrid, hace 2 días"
               action={
                 <Tag variant="solid" tone="accent">
                   Nueva

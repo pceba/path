@@ -70,9 +70,9 @@ export function SectionNav({ industry, current }: { industry: Industry; current:
               {here?.title ?? "Resumen"}
               <span className={styles.compactCount}>
                 {index >= 0
-                  ? ` · ${index + 1} de ${industry.sections.length}`
+                  ? `, ${index + 1} de ${industry.sections.length}`
                   : here
-                    ? " · segmento"
+                    ? ", segmento"
                     : ""}
               </span>
             </span>

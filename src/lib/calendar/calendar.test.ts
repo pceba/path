@@ -82,7 +82,7 @@ describe("status and ics", () => {
     const ics = buildIcs(row("2026-12-31", "2027-01-10"), new Date("2026-11-28T10:00:00Z"))!;
     expect(ics).toContain("DTSTART;VALUE=DATE:20261231");
     expect(ics).toContain("DTEND;VALUE=DATE:20270101");
-    expect(ics).toContain("SUMMARY:Abre: Acme\\, S.L. · Prácticas");
+    expect(ics).toContain("SUMMARY:Abre: Acme\\, S.L. (Prácticas)");
     expect(ics.split("BEGIN:VEVENT").length - 1).toBe(2);
   });
 });

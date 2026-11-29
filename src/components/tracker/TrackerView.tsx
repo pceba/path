@@ -233,7 +233,7 @@ export function TrackerView({
                 { label: "En proceso", value: stats.inProgress, testId: "stat-progress" },
                 {
                   label: "Tasa de respuesta",
-                  value: stats.responseRate === null ? "—" : `${stats.responseRate}%`,
+                  value: stats.responseRate === null ? "Sin datos" : `${stats.responseRate}%`,
                   testId: "stat-rate",
                 },
               ]}

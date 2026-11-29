@@ -349,7 +349,7 @@ export function PostingsBrowser({
                   p.remote && !p.location?.toLowerCase().includes("remot") ? "Remoto" : null,
                 ]
                   .filter(Boolean)
-                  .join(" · ");
+                  .join(", ");
                 const fresh = now !== null && isNew(p, now);
                 const openIt = (e: MouseEvent<HTMLButtonElement>) => {
                   opener.current = e.currentTarget;
@@ -396,7 +396,7 @@ export function PostingsBrowser({
                       meta={
                         <>
                           Fuente: {src.name}
-                          {posted ? ` · ${posted}` : ""}
+                          {posted ? `, ${posted}` : ""}
                         </>
                       }
                       footer={
@@ -456,7 +456,7 @@ export function PostingsBrowser({
               ) : (
                 openSrc.name
               )}
-              {openPosted ? ` · ${openPosted}` : ""}
+              {openPosted ? `, ${openPosted}` : ""}
             </p>
             <p className={styles.meta}>
               Solo mostramos el título y los datos básicos. Confirma en el anuncio que sigue

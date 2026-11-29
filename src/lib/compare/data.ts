@@ -122,7 +122,7 @@ export const COMPARE: Record<IndustrySlug, Record<DimensionId, Cell>> = {
         "Analista o consultor júnior, consultor sénior y gerente, director y socio. En varias firmas de estrategia se espera subir de nivel en un plazo (up-or-out).",
       source: "consultoria/como-funciona",
     },
-    idiomas: none("Sin dato citado en la guía"),
+    idiomas: none("La guía aún no lo cita"),
     ciudades: {
       value: "McKinsey, BCG y Bain tienen oficina en Madrid; McKinsey y BCG también en Barcelona.",
       source: "consultoria/estrategia",

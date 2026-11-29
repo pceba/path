@@ -96,7 +96,7 @@ export default function Home() {
             </>
           }
         >
-          <p className={styles.mono}>Gratis · Código abierto · Sin rastreo</p>
+          <p className={styles.mono}>Gratis, de código abierto y sin rastreo</p>
         </PageHeader>
         <div className={styles.showcase}>
           {/* Scroll-linked where `animation-timeline` exists; a flat, static window elsewhere. */}

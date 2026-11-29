@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const industry = getIndustry(slug);
   const found = industry && getPage(industry, seccion);
   if (!industry || !found) return {};
-  return { title: `${found.page.title} · ${industry.title}`, description: found.page.summary };
+  return { title: `${found.page.title} (${industry.title})`, description: found.page.summary };
 }
 
 export default async function IndustrySection({ params }: { params: Params }) {
@@ -88,7 +88,7 @@ export default async function IndustrySection({ params }: { params: Params }) {
   const where =
     kind === "segment"
       ? `Segmento de ${industry.title}`
-      : `${industry.title} · Sección ${index + 1} de ${industry.sections.length}`;
+      : `${industry.title}, sección ${index + 1} de ${industry.sections.length}`;
 
   return (
     <Page>

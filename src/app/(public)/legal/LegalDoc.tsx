@@ -25,7 +25,7 @@ export function LegalDoc({
         size="page"
         eyebrow={kicker}
         title={title}
-        lead={`Versión ${version} · Última actualización: ${date}`}
+        lead={`Versión ${version}. Última actualización: ${date}`}
       />
       <Callout tone="warning" title="Borrador">
         Este texto está en revisión. Los datos del responsable aparecen entre llaves hasta que se

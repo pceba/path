@@ -19,8 +19,8 @@ export default function PreparationIndex() {
     where:
       (g.industries.length === INDUSTRIES.length
         ? "Todas las industrias"
-        : g.industries.map((s) => getIndustry(s)?.title ?? s).join(" · ")) +
-      (g.hasContent ? "" : " · En preparación"),
+        : g.industries.map((s) => getIndustry(s)?.title ?? s).join(", ")) +
+      (g.hasContent ? "" : ". En preparación"),
     ready: g.hasContent,
   }));
   const industries = INDUSTRIES.map((i) => ({ slug: i.slug, title: i.title }));

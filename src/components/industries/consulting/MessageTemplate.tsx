@@ -23,7 +23,7 @@ export function MessageTemplate({ children }: { children?: ReactNode }) {
   return (
     <figure className={styles.message}>
       <figcaption className={styles.head}>
-        <span className={styles.label}>Plantilla · cambia lo que va entre corchetes</span>
+        <span className={styles.label}>Plantilla: cambia lo que va entre corchetes</span>
         <button type="button" className={styles.copy} onClick={copy}>
           {copied ? "Copiada" : "Copiar"}
         </button>

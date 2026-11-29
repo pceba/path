@@ -166,7 +166,7 @@ export function DemoCalendarRow() {
         <Tag tone="muted">{statusLabel("nodates")}</Tag>
         <Tag tone="muted">{PROGRAMME_LABELS.internship}</Tag>
       </div>
-      <p className={styles.calDates}>Fechas aún no publicadas · ver la web oficial</p>
+      <p className={styles.calDates}>Fechas aún no publicadas: mira la web oficial</p>
     </div>
   );
 }

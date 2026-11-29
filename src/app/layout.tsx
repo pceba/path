@@ -39,7 +39,7 @@ const sans = Source_Sans_3({
 export const metadata: Metadata = {
   // Absolute URLs for OG images and canonical links resolve against the production domain.
   metadataBase: new URL(SITE.url),
-  title: { default: SITE.name, template: `%s · ${SITE.name}` },
+  title: { default: SITE.name, template: `%s | ${SITE.name}` },
   description: SITE.description,
   // Keep every deployment (pathcareers.app and vercel.app previews) out of search engines until the
   // public launch. Set NEXT_PUBLIC_INDEXABLE=true in the production environment to allow indexing.
