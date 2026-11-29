@@ -1,7 +1,7 @@
 # Brief R2: live verification in production (wave 4, after Track 0)
 
 Read the common rules at the top of `docs/briefs/w4_audit.md`, then this. Target:
-https://path-ten-theta.vercel.app (production, noindex). Pablo finished Track 0 on 2026-11-29:
+https://pathcareers.app (production, noindex). Pablo finished Track 0 on 2026-11-29:
 Supabase Site URL + redirect, custom SMTP via Resend, Vercel Production env vars. The Resend
 sender domain may still be verifying.
 
@@ -12,7 +12,7 @@ create accounts, never submit a real email address, never read or print keys or 
 
 ## Part A: automated, no account (you run it)
 
-`LIVE_URL=https://path-ten-theta.vercel.app npx playwright test e2e/live.spec.ts`:
+`LIVE_URL=https://pathcareers.app npx playwright test e2e/live.spec.ts`:
 
 1. Every sitemap route returns 200 (404 page returns 404), no console errors, no CSP violations.
 2. Security headers present in production (same set `e2e/security.spec.ts` asserts locally).

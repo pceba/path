@@ -1,8 +1,10 @@
 # Naming shortlist
 
-Status: **decided 2026-11-27: the site is called "Path"** (Pablo's choice). Still to do before the
-public deploy: pick a domain (one-word `path.*` domains are almost certainly taken; check variants
-at a registrar) and search the OEPM/EUIPO trademark databases. Visual identity: Pablo chose
+Status: **decided 2026-11-27: the site is called "Path"** (Pablo's choice). **Domain (2026-11-29):
+`pathcareers.app`** (+ `www`), registered at Name.com through the GitHub Student Pack (free for
+one year: check renewal in ~November 2027); `.app` is HSTS-preloaded, so HTTPS only. Mail is sent
+from `mail.pathcareers.app` (Resend, EU). Still to do before the public launch: search the
+OEPM/EUIPO trademark databases. Visual identity: Pablo chose
 direction **B, "precise tool"** (2026-11-27): Geist for everything, Geist Mono for figures and
 meta, tighter radii, silver-grey `#ECEEF1` ground, near-black ink `#171C24`, cobalt `#3550B0` as the
 one accent; wordmark `path` in lowercase Geist 600. Symbol: point-to-point route in black, white and

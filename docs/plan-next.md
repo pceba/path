@@ -8,7 +8,7 @@ no tracking without consent, 16+, GDPR, Spanish UI, sources for every claim).
 ## Where we are
 
 On main (130 unit, 214 e2e, Cargo gates green), deployed noindex at
-https://path-ten-theta.vercel.app:
+https://pathcareers.app:
 
 | Area      | Routes                                                                                                                                                                                                                                                                                                |
 | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -33,7 +33,7 @@ rendering the DB rows. Content for PE, data science and AI is paused until exper
 ## Track 0: Pablo's unblockers (do these first; 30 minutes)
 
 1. Supabase > Auth > SMTP settings: Resend as custom SMTP (free tier). Built-in mail only reaches
-   org members (~2/h). Site URL and redirect `https://path-ten-theta.vercel.app/auth/callback`.
+   org members (~2/h). Site URL and redirect `https://pathcareers.app/auth/callback` (done 2026-11-29).
 2. Vercel Production env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`; redeploy.
 3. Resend sender domain; GitHub secrets `RESEND_API_KEY`, `ALERTS_FROM`, `SITE_URL`; then set
    `ALERTS_LIVE=true` (`docs/resend-setup.md`). Optional: `ADZUNA_APP_ID` / `ADZUNA_APP_KEY`.

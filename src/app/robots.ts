@@ -1,9 +1,7 @@
 import type { MetadataRoute } from "next";
+import { SITE } from "@/lib/site";
 
-const BASE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://path-ten-theta.vercel.app").replace(
-  /\/$/,
-  "",
-);
+const BASE = SITE.url;
 
 /** Mirrors the root metadata: nothing is indexable unless NEXT_PUBLIC_INDEXABLE=true. */
 export default function robots(): MetadataRoute.Robots {

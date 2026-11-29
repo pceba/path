@@ -15,7 +15,10 @@ commit keys**: they live in GitHub secrets and in the host's environment setting
   address of your own Resend account. Good enough to check that one digest arrives.
 - **For real users:** add and verify a domain in Resend (it asks for SPF and DKIM DNS records at
   your registrar; wait until both show "Verified"). Then use a sender such as
-  `Path <avisos@your-domain>`. The domain is still to be decided (`docs/naming.md`).
+  `Path <avisos@your-domain>`. Done 2026-11-29: sending domain `mail.pathcareers.app` (EU),
+  alerts sender `Path <alertas@mail.pathcareers.app>`, auth mail (Supabase custom SMTP,
+  `smtp.resend.com:465`) from `no-responder@mail.pathcareers.app`. Spanish auth templates:
+  `docs/supabase-email-templates.md`.
 
 ## 3. GitHub secrets (repo Settings > Secrets and variables > Actions)
 

@@ -1,10 +1,8 @@
 import type { MetadataRoute } from "next";
 import { INDUSTRIES, PREP_GUIDES } from "../../content/catalog";
+import { SITE } from "@/lib/site";
 
-const BASE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://path-ten-theta.vercel.app").replace(
-  /\/$/,
-  "",
-);
+const BASE = SITE.url;
 
 /** Public, indexable routes. Account pages, sign-in, `/dev` and the API are left out on purpose. */
 const STATIC_ROUTES = [

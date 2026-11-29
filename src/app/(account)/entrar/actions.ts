@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { isOldEnough, parseBirthYear } from "@/lib/supabase/age";
+import { authOrigin } from "@/lib/site";
 
 /**
  * Magic-link sign-in / sign-up, two explicit modes. "crear" needs a birth year and the 16+ box: they
@@ -36,7 +37,7 @@ export async function requestMagicLink(formData: FormData) {
   if (!supabase) redirect(back("config"));
 
   const h = await headers();
-  const origin = h.get("origin") ?? `https://${h.get("host")}`;
+  const origin = authOrigin(h.get("origin") ?? `https://${h.get("host")}`);
   const { error } = await supabase.auth.signInWithOtp({
     email,
     options: {
