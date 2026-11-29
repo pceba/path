@@ -1,7 +1,7 @@
 # Home v7 and visual foundation: plan
 
-Status: draft, 2026-11-30. Waits on Pablo's palette and type choice (options A-D and 1-4 shown in
-chat). Wave 6 second half (F5-F9) is parked until this lands. Navigation and section structure
+Status: approved 2026-11-30. Pablo chose palette **C Piedra y salvia** and type pair **2 Newsreader +
+Source Sans 3**; Phase 1 brief in `docs/briefs/v7_foundation.md`. Wave 6 second half (F5-F9) is parked until this lands. Navigation and section structure
 come after this plan, in a separate pass.
 
 ## Why
