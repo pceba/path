@@ -8,6 +8,7 @@ import {
   EmptyState,
   FilterBar,
   Notice,
+  Skeleton,
   SortSelect,
   StatBar,
   Tag,
@@ -88,10 +89,19 @@ export function TrackerView({
   const dismissUndo = useCallback(() => setDeleted(null), []);
 
   if (items === null) {
+    // Server render and first client frame. The box has the height of the empty state (what a new
+    // visitor sees next), so the footer does not jump when the browser data arrives; the note is
+    // plain props, so it is real text in the HTML.
     return (
-      <p className={styles.note} aria-live="polite">
-        Cargando…
-      </p>
+      <div className={styles.tracker}>
+        <p className={styles.note}>{storageNote}</p>
+        <div className={styles.loading} role="status">
+          <span className={styles.srOnly}>Cargando tus candidaturas…</span>
+          <Skeleton width="3rem" height="3rem" />
+          <Skeleton width="min(16rem, 70%)" height="1.4rem" />
+          <Skeleton lines={3} />
+        </div>
+      </div>
     );
   }
 
