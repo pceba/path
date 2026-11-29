@@ -1,0 +1,88 @@
+# Skills that are "usually asked for" per industry, for /encaje ("Qué suele pedirse").
+#
+# Every skill name below is a `name` in config/lexicon.yaml (that file belongs to the CV engine,
+# `cw-cv`; aliases are copied from it by the build step, never edited here). A unit test fails
+# when a name is missing from the lexicon, a source or link does not resolve, or
+# `src/lib/match/skills-data.ts` is stale (regenerate with `UPDATE_SKILLS=1 npx vitest run
+# src/lib/match`).
+#
+# Honesty rules (AGENTS.md rule 8, brief F2):
+# - An entry is only here when a published guide of this site says it, and that guide cites the
+#   primary source (firm pages, regulators). `source` points at that guide page; the guide's own
+#   source list is the evidence. The UI says "suele pedirse", never "te falta para entrar".
+# - Industries whose guide is not published yet (`ai`, `data-science`, `private-equity`) are
+#   `status: provisional`: a short list from the project's research notes, shown with the label
+#   "lista provisional". Replace it once the guide and its primary sources exist.
+# - Nothing here is a requirement of any employer; it is what the cited pages describe.
+#
+# Evidence per source (all pages are in this repo, reviewed 2026-11-27):
+#   banca-de-inversion/el-trabajo.mdx   valuation techniques: DCF, comparables, LBO-based
+#   banca-de-inversion/proceso.mdx      what interviewers assess: accounting, valuation
+#   banca-de-inversion/meta.ts [1]      Rothschild & Co, Global Advisory Spain Graduate 2027:
+#                                        competencies include English and Spanish
+#   consultoria/el-trabajo.mdx          "trabajar con números en hojas de cálculo", structuring
+#   consultoria/proceso.mdx             case interviews are part of the process
+#   big-law/como-funciona.mdx           matters mix corporate, financial, tax, employment areas
+#   big-law/proceso.mdx                 first-round English test (80 minutes), part of the
+#                                        interview in English or another CV language
+#   docs/research/private-equity.md     timed LBO modelling tests in final rounds (provisional)
+#   docs/research/gemini-deep-research.md  data science / AI role families (provisional, lead
+#                                        only; primary sources still to open)
+
+# `href` is a site path; `label` is the link text shown next to the claim.
+sources:
+  - { id: ib-trabajo, label: "Banca de inversión: el trabajo", href: /industrias/banca-de-inversion/el-trabajo }
+  - { id: ib-proceso, label: "Banca de inversión: proceso de selección", href: /industrias/banca-de-inversion/proceso }
+  - { id: consulting-trabajo, label: "Consultoría: el trabajo", href: /industrias/consultoria/el-trabajo }
+  - { id: consulting-proceso, label: "Consultoría: proceso de selección", href: /industrias/consultoria/proceso }
+  - { id: biglaw-funciona, label: "Derecho (Big Law): cómo funciona", href: /industrias/big-law/como-funciona }
+  - { id: biglaw-proceso, label: "Derecho (Big Law): proceso de selección", href: /industrias/big-law/proceso }
+  - { id: notes-pe, label: "Notas de investigación sobre capital privado (guía en preparación)" }
+  - { id: notes-roles, label: "Notas de investigación sobre roles de datos e IA (guía en preparación)" }
+
+# `reviewed` is the date the list was last checked against its pages (next review in 6 months).
+industries:
+  - { industry: consulting, status: reviewed, reviewed: 2026-11-27 }
+  - { industry: investment-banking, status: reviewed, reviewed: 2026-11-27 }
+  - { industry: big-law, status: reviewed, reviewed: 2026-11-27 }
+  - { industry: private-equity, status: provisional, reviewed: 2026-11-29 }
+  - { industry: data-science, status: provisional, reviewed: 2026-11-29 }
+  - { industry: ai, status: provisional, reviewed: 2026-11-29 }
+
+# `skill` / `language` = a name in the lexicon. `link` = where to start:
+#   prep:<slug>            a /preparacion guide (slug in content/catalog.ts)
+#   page:<industry>/<page> a section of an industry guide (live industries only)
+#   resources:<industry>   /recursos filtered to that industry (needs resources for it)
+expected:
+  # --- Consulting
+  - { industry: consulting, skill: Excel, why: "El trabajo diario incluye hacer números en hojas de cálculo.", source: consulting-trabajo, link: "page:consultoria/el-trabajo" }
+  - { industry: consulting, skill: Resolución de problemas, why: "Estructurar problemas es la base del trabajo y de los casos.", source: consulting-trabajo, link: "page:consultoria/caso-practico" }
+  - { industry: consulting, skill: Casos de consultoría, why: "El proceso de selección incluye entrevistas de caso.", source: consulting-proceso, link: "prep:entrevistas-de-caso" }
+
+  # --- Investment banking
+  - { industry: investment-banking, skill: Valoración de empresas, why: "El trabajo usa flujos descontados y comparables.", source: ib-trabajo, link: "prep:pruebas-de-modelizacion" }
+  - { industry: investment-banking, skill: Modelización financiera, why: "Construir y mantener modelos financieros es una de las tareas del analista.", source: ib-trabajo, link: "prep:pruebas-de-modelizacion" }
+  - { industry: investment-banking, skill: LBO, why: "Las valoraciones basadas en LBO forman parte del trabajo del analista.", source: ib-trabajo, link: "prep:pruebas-de-modelizacion" }
+  - { industry: investment-banking, skill: Contabilidad, why: "En las entrevistas se evalúa cómo se enlazan resultados, balance y caja.", source: ib-proceso, link: "page:banca-de-inversion/proceso" }
+  - { industry: investment-banking, language: Inglés, why: "Una de las ofertas citadas pide inglés y español.", source: ib-proceso, link: "page:banca-de-inversion/proceso" }
+
+  # --- Big Law
+  - { industry: big-law, language: Inglés, why: "El primer filtro incluye una prueba de inglés y parte de la entrevista es en inglés.", source: biglaw-proceso, link: "page:big-law/proceso" }
+  - { industry: big-law, skill: Derecho mercantil, why: "Las operaciones se reparten entre áreas como corporate, financiero y fiscal.", source: biglaw-funciona, link: "page:big-law/como-funciona" }
+  - { industry: big-law, skill: Derecho fiscal, why: "Una compra grande suele llevar también al equipo fiscal.", source: biglaw-funciona, link: "page:big-law/como-funciona" }
+  - { industry: big-law, skill: Derecho laboral, why: "Una compra grande suele llevar también al equipo laboral.", source: biglaw-funciona, link: "page:big-law/como-funciona" }
+
+  # --- Private equity (provisional)
+  - { industry: private-equity, skill: Modelización financiera, why: "Las rondas finales suelen incluir un test de modelización con tiempo limitado.", source: notes-pe, link: "prep:pruebas-de-modelizacion" }
+  - { industry: private-equity, skill: LBO, why: "El test de modelización habitual es un LBO, a veces en papel.", source: notes-pe, link: "prep:pruebas-de-modelizacion" }
+  - { industry: private-equity, skill: Valoración de empresas, why: "Es la base del test de modelización y de valorar cada operación.", source: notes-pe, link: "prep:pruebas-de-modelizacion" }
+
+  # --- Data science (provisional)
+  - { industry: data-science, skill: SQL, why: "Las entrevistas técnicas suelen incluir consultas, con funciones de ventana.", source: notes-roles, link: "prep:entrevistas-tecnicas" }
+  - { industry: data-science, skill: Estadística, why: "La experimentación y la inferencia son una de las especialidades del puesto.", source: notes-roles, link: "prep:entrevistas-tecnicas" }
+  - { industry: data-science, skill: Python, why: "Es el lenguaje habitual para análisis y modelos.", source: notes-roles, link: "prep:entrevistas-tecnicas" }
+
+  # --- AI (provisional)
+  - { industry: ai, skill: Python, why: "Es el lenguaje habitual para construir y evaluar sistemas de IA.", source: notes-roles, link: "prep:entrevistas-tecnicas" }
+  - { industry: ai, skill: Machine learning, why: "Aparece en varias familias de puestos (ingeniería de ML, aplicada).", source: notes-roles, link: "prep:entrevistas-tecnicas" }
+  - { industry: ai, skill: LLM, why: "Los puestos de IA aplicada trabajan con modelos de lenguaje.", source: notes-roles, link: "prep:entrevistas-tecnicas" }
