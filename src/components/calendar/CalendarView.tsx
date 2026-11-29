@@ -106,7 +106,7 @@ function CompactRow({ p }: { p: Programme }) {
   return (
     <li className={styles.compact}>
       <div className={styles.compactName}>
-        <h3 className={styles.firm}>{p.firm}</h3>
+        <h4 className={styles.firm}>{p.firm}</h4>
         <Tag tone="muted">{PROGRAMME_LABELS[p.programme]}</Tag>
       </div>
       <p className={styles.compactNote}>{p.status_note}</p>
@@ -255,11 +255,19 @@ function CalendarBody({
           <h2 id="cal-sin-fechas" className={styles.h2}>
             Programas que seguimos
           </h2>
-          <ul className={styles.compactList}>
-            {undated.map((p) => (
-              <CompactRow key={`${p.firm}-${p.programme}`} p={p} />
-            ))}
-          </ul>
+          {byIndustry(undated).map((g) => (
+            <div key={g.slug} className={styles.group}>
+              <h3 className={styles.groupTitle}>
+                {g.title}
+                <span className={styles.groupCount}> · {g.rows.length}</span>
+              </h3>
+              <ul className={styles.compactList}>
+                {g.rows.map((p) => (
+                  <CompactRow key={`${p.firm}-${p.programme}`} p={p} />
+                ))}
+              </ul>
+            </div>
+          ))}
           <p className={styles.checked}>
             Webs oficiales comprobadas el {formatDate(latestCheck(undated))}.
           </p>
@@ -267,6 +275,15 @@ function CalendarBody({
       )}
     </div>
   );
+}
+
+/** Rows grouped by industry in catalogue order; industries without rows are left out. */
+function byIndustry(rows: Programme[]) {
+  return INDUSTRIES.map((i) => ({
+    slug: i.slug,
+    title: i.title,
+    rows: rows.filter((p) => p.industry === i.slug),
+  })).filter((g) => g.rows.length > 0);
 }
 
 /** Most recent `checked_at` of the rows (ISO dates sort as strings). */

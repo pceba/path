@@ -1,11 +1,46 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { Icon } from "../icons";
 import { ROUTES } from "./site-data";
+import {
+  ANNOUNCEMENT_ID,
+  ANNOUNCEMENT_KEY,
+  EARLY_SCRIPT,
+  withDismissed,
+} from "./announcement-state";
 import styles from "./announcement.module.css";
 
-/** Thin mono bar above the header: one announcement, one link. Not sticky. */
+/**
+ * Thin mono bar above the header: one announcement, one link, dismissible (`path.announcement.v1`).
+ * Not sticky. It is a lighter panel than the page in both themes. Landing pages (`/`,
+ * `/industrias`) show it at every width; everywhere else it is hidden under 40 rem so it never
+ * pushes a tool's h1 down on a phone. An inline script marks `<html data-announcement="off">`
+ * before paint for people who dismissed it, so there is no flash and no layout shift.
+ */
 export function Announcement() {
+  const path = usePathname();
+  const [gone, setGone] = useState(false);
+  if (gone) return null;
+  const landing = path === "/" || path === "/industrias";
+
+  function dismiss() {
+    setGone(true);
+    try {
+      localStorage.setItem(
+        ANNOUNCEMENT_KEY,
+        withDismissed(localStorage.getItem(ANNOUNCEMENT_KEY), ANNOUNCEMENT_ID),
+      );
+    } catch {
+      // Storage blocked: it stays dismissed until the next visit.
+    }
+  }
+
   return (
-    <div className={styles.bar}>
+    <div className={`inverse ${styles.bar}`} data-landing={landing ? "" : undefined}>
+      <script dangerouslySetInnerHTML={{ __html: EARLY_SCRIPT }} />
       <Link href={ROUTES.tracker} className={styles.link}>
         <span className={styles.tag}>Nuevo</span>
         <span className={styles.text}>Tracker de candidaturas</span>
@@ -13,6 +48,9 @@ export function Announcement() {
           →
         </span>
       </Link>
+      <button type="button" className={styles.close} onClick={dismiss} aria-label="Cerrar el aviso">
+        <Icon name="close" size={16} />
+      </button>
     </div>
   );
 }

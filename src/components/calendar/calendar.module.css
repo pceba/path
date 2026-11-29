@@ -65,7 +65,20 @@
   text-underline-offset: 3px;
 }
 
-/* Programmes without dates: one panel, one dense row each. */
+/* Programmes without dates: one panel per industry, one dense row each. */
+.group + .group {
+  margin-block-start: var(--space-5);
+}
+.groupTitle {
+  margin: 0 0 var(--space-2);
+  font: 500 var(--text-eyebrow) / 1.4 var(--font-mono);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.groupCount {
+  font-weight: 400;
+}
 .compactList {
   list-style: none;
   margin: 0;
