@@ -1,4 +1,6 @@
 /* Base styles on top of tokens. Component styles live next to each component (CSS modules). */
+@import "./motion.css";
+
 *,
 *::before,
 *::after {
