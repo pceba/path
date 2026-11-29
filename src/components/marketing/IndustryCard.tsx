@@ -17,7 +17,7 @@ export function IndustryCard({ industry, note }: { industry: Industry; note?: st
   return (
     <Link href={industryHref(industry.slug)} className={styles.card}>
       <span className={styles.art}>
-        <CoverArt slug={industry.slug} className={styles.svg} />
+        <CoverArt slug={industry.slug} size="card" className={styles.svg} />
       </span>
       <span className={styles.body}>
         <span className={styles.fact} data-live={industry.status === "live" || undefined}>
