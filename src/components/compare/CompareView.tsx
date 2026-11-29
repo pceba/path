@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { Chip } from "@/components/ui";
 import {
   getIndustry,
   industryHref,
@@ -79,16 +80,9 @@ export function CompareView({ initial }: { initial?: IndustrySlug[] }) {
         {ORDER.map((i) => {
           const on = selected.includes(i.slug);
           return (
-            <button
-              key={i.slug}
-              type="button"
-              className={styles.chip}
-              aria-pressed={on}
-              disabled={!on && full}
-              onClick={() => toggle(i.slug)}
-            >
+            <Chip key={i.slug} pressed={on} disabled={!on && full} onClick={() => toggle(i.slug)}>
               {i.title}
-            </button>
+            </Chip>
           );
         })}
       </div>

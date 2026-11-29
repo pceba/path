@@ -196,15 +196,6 @@
   font-size: var(--text-xs);
   line-height: 1.45;
 }
-.badge {
-  padding: 0.05rem 0.5rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  color: var(--color-text-muted);
-  font: 500 0.6875rem / 1.6 var(--font-mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
 @media (hover: hover) and (pointer: fine) {
   .item:hover,
   .item:focus-visible {

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Button,
+  Card,
   Chip,
   Dialog,
   EmptyState,
@@ -288,41 +289,50 @@ export function PostingsBrowser({
                   .filter(Boolean)
                   .join(" · ");
                 return (
-                  <li key={p.id} className={styles.card} data-testid="posting">
-                    <div className={styles.cardTop}>
-                      <Wordmark name={p.company} />
-                      {now !== null && isNew(p, now) ? <Tag tone="success">Nueva</Tag> : null}
-                    </div>
-                    <h2 className={styles.title}>
-                      <button
-                        type="button"
-                        className={styles.titleButton}
-                        onClick={(e) => {
-                          opener.current = e.currentTarget;
-                          setOpen(p);
-                        }}
-                      >
-                        {p.title}
-                      </button>
-                    </h2>
-                    <p className={styles.chipsRow}>
-                      <Tag tone="accent">{LEVELS[p.level] ?? p.level}</Tag>
-                      <Tag>{INDUSTRY_LABELS[p.industry] ?? INDUSTRY_LABELS.other}</Tag>
-                    </p>
-                    {where ? <p className={styles.where}>{where}</p> : null}
-                    <p className={styles.meta}>
-                      Fuente: {src.name}
-                      {posted ? ` · ${posted}` : ""}
-                    </p>
-                    <div className={styles.actions}>
-                      <Button variant="secondary" onClick={() => addToTracker(p)}>
-                        Añadir a candidaturas
-                        <span className={styles.sr}>
-                          {" "}
-                          ({p.title}, {p.company})
-                        </span>
-                      </Button>
-                    </div>
+                  <li key={p.id} data-testid="posting">
+                    <Card
+                      variant="posting"
+                      headingLevel="h2"
+                      eyebrow={<Wordmark name={p.company} />}
+                      action={
+                        now !== null && isNew(p, now) ? <Tag tone="success">Nueva</Tag> : null
+                      }
+                      title={
+                        <button
+                          type="button"
+                          className={styles.titleButton}
+                          onClick={(e) => {
+                            opener.current = e.currentTarget;
+                            setOpen(p);
+                          }}
+                        >
+                          {p.title}
+                        </button>
+                      }
+                      meta={
+                        <>
+                          Fuente: {src.name}
+                          {posted ? ` · ${posted}` : ""}
+                        </>
+                      }
+                      footer={
+                        <div className={styles.actions}>
+                          <Button variant="secondary" onClick={() => addToTracker(p)}>
+                            Añadir a candidaturas
+                            <span className={styles.sr}>
+                              {" "}
+                              ({p.title}, {p.company})
+                            </span>
+                          </Button>
+                        </div>
+                      }
+                    >
+                      <p className={styles.chipsRow}>
+                        <Tag tone="accent">{LEVELS[p.level] ?? p.level}</Tag>
+                        <Tag>{INDUSTRY_LABELS[p.industry] ?? INDUSTRY_LABELS.other}</Tag>
+                      </p>
+                      {where ? <p className={styles.where}>{where}</p> : null}
+                    </Card>
                   </li>
                 );
               })}

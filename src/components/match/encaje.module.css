@@ -55,24 +55,6 @@
   padding: 0;
   list-style: none;
 }
-.item {
-  display: grid;
-  gap: var(--space-2);
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  min-width: 0;
-}
-.itemHead {
-  display: grid;
-  gap: var(--space-1);
-  overflow-wrap: anywhere;
-}
-.itemHead a {
-  font-weight: 600;
-  color: var(--color-accent);
-}
 .meta {
   margin: 0;
   font-size: var(--text-sm);

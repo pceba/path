@@ -8,37 +8,6 @@
   flex-wrap: wrap;
   gap: var(--space-2);
 }
-.chip {
-  min-height: var(--tap);
-  padding: 0 var(--space-5);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  cursor: pointer;
-}
-.chip[aria-pressed="true"] {
-  border-color: var(--color-text);
-  background: var(--color-text);
-  color: var(--color-bg);
-}
-.chip:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-.chip:active:not(:disabled) {
-  scale: 0.97;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .chip {
-    transition:
-      background-color var(--dur-fast) var(--ease-out),
-      color var(--dur-fast) var(--ease-out),
-      scale var(--dur-fast) var(--ease-out);
-  }
-}
 .status,
 .foot {
   margin: 0;

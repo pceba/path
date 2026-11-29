@@ -7,7 +7,7 @@ import { DEMO } from "@/lib/practice/demo";
 import { feedbackRequest, parseFeedback, type Feedback } from "@/lib/practice/feedback";
 import { getMode, START_MESSAGE, type ModeId } from "@/lib/practice/modes";
 import { transcriptText } from "@/lib/practice/transcript";
-import { Button, Notice, WindowFrame, toast } from "@/components/ui";
+import { Button, Notice, Tag, WindowFrame, toast } from "@/components/ui";
 import { Bubbles, Composer } from "./ChatPanel";
 import { FeedbackCards } from "./FeedbackCards";
 import { KeyPanel } from "./KeyPanel";
@@ -165,7 +165,7 @@ export function PracticeApp() {
             {phase === "setup" ? (
               <>
                 <div className={styles.demoHead}>
-                  <p className={styles.tag}>Ejemplo</p>
+                  <Tag variant="mono">Ejemplo</Tag>
                   <p className={styles.muted}>
                     Así suena una sesión de «{modeInfo.title}». Datos inventados.
                   </p>

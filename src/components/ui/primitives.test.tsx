@@ -8,6 +8,7 @@ import { Kbd } from "./Kbd";
 import { PageHeader } from "./PageHeader";
 import { Progress } from "./Progress";
 import { Segmented } from "./Segmented";
+import { Sheet } from "./Sheet";
 import { Skeleton } from "./Skeleton";
 import { StatBar } from "./StatBar";
 import { Tag } from "./Tag";
@@ -159,6 +160,21 @@ describe("StatBar and Progress", () => {
     expect(out).toContain('aria-valuenow="100"');
     expect(out).toContain('aria-label="Perfil"');
     expect(html(<Progress value={1} max={4} label="Pasos" variant="ring" />)).toContain("25%");
+  });
+});
+
+describe("Sheet", () => {
+  it("is a labelled native dialog placed as a bottom sheet", () => {
+    const out = html(
+      <Sheet open={false} onClose={() => {}} title="Filtros">
+        <p>contenido</p>
+      </Sheet>,
+    );
+    expect(out).toMatch(/^<dialog /);
+    expect(out).toContain("aria-labelledby=");
+    expect(out).toContain("bottom");
+    expect(out).toContain("Filtros");
+    expect(out).toContain('aria-label="Cerrar"');
   });
 });
 

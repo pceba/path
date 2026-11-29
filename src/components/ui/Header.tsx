@@ -13,6 +13,7 @@ import {
 import { INDUSTRIES, industryHref, PREP_GUIDES, prepHref } from "../../../content/catalog";
 import { CommandPalette } from "../nav/CommandPalette";
 import { ROUTES, TOOLS } from "./site-data";
+import { Tag } from "./Tag";
 import { ThemeToggle } from "./ThemeToggle";
 import { ToolIcon } from "./ToolIcon";
 import { Wordmark } from "./Wordmark";
@@ -169,7 +170,7 @@ export function Header() {
         <span className={styles.itemText}>
           <span className={styles.itemTitle}>
             {l.title}
-            {l.badge ? <span className={styles.badge}>{l.badge}</span> : null}
+            {l.badge ? <Tag variant="mono">{l.badge}</Tag> : null}
           </span>
           {l.text ? <span className={styles.itemLine}>{l.text}</span> : null}
         </span>
@@ -324,7 +325,7 @@ export function Header() {
                         onClick={closeSheet}
                       >
                         {l.title}
-                        {l.badge ? <span className={styles.badge}>{l.badge}</span> : null}
+                        {l.badge ? <Tag variant="mono">{l.badge}</Tag> : null}
                       </Link>
                     </li>
                   ))}
