@@ -57,9 +57,57 @@
   gap: var(--space-2) var(--space-3);
 }
 .source {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap);
   font-size: var(--text-sm);
   color: var(--color-accent);
   text-underline-offset: 3px;
+}
+
+/* Programmes without dates: one panel, one dense row each. */
+.compactList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+.compact {
+  display: grid;
+  gap: var(--space-1) var(--space-4);
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+}
+.compact + .compact {
+  border-block-start: 1px solid var(--color-rule);
+}
+.compactName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.compactNote {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.compactActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+@media (min-width: 900px) {
+  .compact {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.6fr) auto;
+  }
+}
+.checked {
+  margin-block-start: var(--space-3);
 }
 
 /* 12-month timeline: desktop only; phones get the list grouped by month. */

@@ -80,15 +80,43 @@ function Row({ p, status }: { p: Programme; status: Status }) {
         <Button variant="secondary" onClick={() => addToTracker(p)}>
           Añadir a candidaturas
         </Button>
-        <Button variant="ghost" disabled={!dated} onClick={() => downloadIcs(p)}>
-          Añadir al calendario
-        </Button>
+        {dated ? (
+          <Button variant="ghost" onClick={() => downloadIcs(p)}>
+            Añadir al calendario
+          </Button>
+        ) : null}
         <a className={styles.source} href={p.source_url} target="_blank" rel="noopener noreferrer">
           Web oficial
           <span className={styles.sr}> de {p.firm} (se abre en una pestaña nueva)</span>
         </a>
       </div>
       <p className={styles.checked}>Comprobado el {formatDate(p.checked_at)}.</p>
+    </li>
+  );
+}
+
+/**
+ * Programme without published dates: name, kind, the official page. One line on desktop. No
+ * "Sin fechas" tag and no disabled calendar button: the single notice above says it once.
+ */
+function CompactRow({ p }: { p: Programme }) {
+  return (
+    <li className={styles.compact}>
+      <div className={styles.compactName}>
+        <h3 className={styles.firm}>{p.firm}</h3>
+        <Tag tone="muted">{PROGRAMME_LABELS[p.programme]}</Tag>
+      </div>
+      <p className={styles.compactNote}>{p.status_note}</p>
+      <div className={styles.compactActions}>
+        <Button variant="ghost" onClick={() => addToTracker(p)}>
+          Añadir a candidaturas
+          <span className={styles.sr}> ({p.firm})</span>
+        </Button>
+        <a className={styles.source} href={p.source_url} target="_blank" rel="noopener noreferrer">
+          Web oficial
+          <span className={styles.sr}> de {p.firm} (se abre en una pestaña nueva)</span>
+        </a>
+      </div>
     </li>
   );
 }
@@ -221,17 +249,25 @@ function CalendarBody({
       {undated.length > 0 && (
         <section aria-labelledby="cal-sin-fechas">
           <h2 id="cal-sin-fechas" className={styles.h2}>
-            Fechas aún no publicadas
+            Programas que seguimos
           </h2>
-          <ul className={styles.list}>
+          <ul className={styles.compactList}>
             {undated.map((p) => (
-              <Row key={`${p.firm}-${p.programme}`} p={p} status="nodates" />
+              <CompactRow key={`${p.firm}-${p.programme}`} p={p} />
             ))}
           </ul>
+          <p className={styles.checked}>
+            Webs oficiales comprobadas el {formatDate(latestCheck(undated))}.
+          </p>
         </section>
       )}
     </div>
   );
+}
+
+/** Most recent `checked_at` of the rows (ISO dates sort as strings). */
+function latestCheck(rows: Programme[]): string {
+  return rows.map((p) => p.checked_at).reduce((a, b) => (b > a ? b : a));
 }
 
 const INDUSTRY_SLUGS = new Set<string>(INDUSTRIES.map((i) => i.slug));
