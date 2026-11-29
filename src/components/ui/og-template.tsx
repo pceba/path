@@ -121,7 +121,7 @@ export function OgCard({
         style={{
           display: "flex",
           fontSize: art ? 64 : 76,
-          maxWidth: art ? 620 : undefined,
+          ...(art ? { maxWidth: 620 } : {}),
           fontWeight: 700,
           lineHeight: 1.08,
           letterSpacing: -2,
