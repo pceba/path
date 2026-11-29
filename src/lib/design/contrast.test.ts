@@ -17,6 +17,9 @@ const doc = readFileSync(join(root, "docs/design/tokens.md"), "utf8");
 
 type Decls = Map<string, string>;
 
+/** Capture group `i` of a match (always present for the groups used here). */
+const grp = (m: RegExpMatchArray, i: number): string => m[i] ?? "";
+
 function parseBlocks(source: string): { selector: string; media: string; decls: Decls }[] {
   const stripped = source.replace(/\/\*[\s\S]*?\*\//g, "");
   const blocks: { selector: string; media: string; decls: Decls }[] = [];
@@ -29,7 +32,8 @@ function parseBlocks(source: string): { selector: string; media: string; decls: 
     } else if (ch === "}") {
       const selector = stack.pop() ?? "";
       const decls: Decls = new Map();
-      for (const d of buf.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) decls.set(d[1], d[2].trim());
+      for (const d of buf.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g))
+        decls.set(grp(d, 1), grp(d, 2).trim());
       if (decls.size > 0) blocks.push({ selector, media: stack.join(" "), decls });
       buf = "";
     } else buf += ch;
@@ -127,7 +131,8 @@ function parseColor(input: string): RGBA {
   const s = input.trim();
   let m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(s);
   if (m) {
-    const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join("") : m[1];
+    const hx = grp(m, 1);
+    const h = hx.length === 3 ? [...hx].map((c) => c + c).join("") : hx;
     return {
       r: parseInt(h.slice(0, 2), 16),
       g: parseInt(h.slice(2, 4), 16),
@@ -137,14 +142,16 @@ function parseColor(input: string): RGBA {
   }
   m = /^oklch\(\s*([\d.]+%?)\s+([\d.]+)\s+(none|[\d.]+)\s*(?:\/\s*([\d.]+%?))?\s*\)$/.exec(s);
   if (m) {
-    const L = m[1].endsWith("%") ? parseFloat(m[1]) / 100 : parseFloat(m[1]);
-    const alpha = m[4] ? (m[4].endsWith("%") ? parseFloat(m[4]) / 100 : parseFloat(m[4])) : 1;
-    return oklchToRgb(L, parseFloat(m[2]), m[3] === "none" ? 0 : parseFloat(m[3]), alpha);
+    const pct = (v: string) => (v.endsWith("%") ? parseFloat(v) / 100 : parseFloat(v));
+    const L = pct(grp(m, 1));
+    const alpha = m[4] ? pct(grp(m, 4)) : 1;
+    const hue = grp(m, 3);
+    return oklchToRgb(L, parseFloat(grp(m, 2)), hue === "none" ? 0 : parseFloat(hue), alpha);
   }
   m = /^color-mix\(\s*in\s+\w+\s*,\s*(.+?)\s+([\d.]+)%\s*,\s*transparent\s*\)$/.exec(s);
   if (m) {
-    const c = parseColor(m[1]);
-    return { ...c, a: c.a * (parseFloat(m[2]) / 100) };
+    const c = parseColor(grp(m, 1));
+    return { ...c, a: c.a * (parseFloat(grp(m, 2)) / 100) };
   }
   throw new Error(`cannot parse colour: ${input}`);
 }
@@ -158,8 +165,8 @@ function over(fg: RGBA, bg: RGBA): RGBA {
 const luminance = (c: RGBA) =>
   0.2126 * toLinear(c.r) + 0.7152 * toLinear(c.g) + 0.0722 * toLinear(c.b);
 const ratio = (a: RGBA, b: RGBA) => {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
+  const [x, y] = [luminance(a), luminance(b)];
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 };
 
 function color(token: string, theme: Theme): RGBA {
@@ -236,7 +243,8 @@ function bgFor(p: Pair, theme: Theme): RGBA {
   const c = color(p.bg, theme);
   if (!p.under) return c;
   const base = color(p.under, theme);
-  const tinted = TINT_ALPHA[p.bg] !== undefined ? { ...c, a: TINT_ALPHA[p.bg] } : c;
+  const alpha = TINT_ALPHA[p.bg];
+  const tinted = alpha !== undefined ? { ...c, a: alpha } : c;
   return over(tinted, base);
 }
 
