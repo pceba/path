@@ -28,7 +28,7 @@ two. He wants speed and ambition; work autonomously, but report outcomes faithfu
   `crates/` (`cw-match`, `cw-cv`, `cw-wasm` → `src/lib/wasm/`, `cw-pipeline`, `cw-sources`,
   `cw-alerts`). Supabase Free EU project "Path" (ref `ivqwtxwwadwzaffmjnwa`), 4 migrations applied
   (accounts, postings, alert_subscriptions, applications). Vercel Hobby:
-  https://path-ten-theta.vercel.app (noindex unless `NEXT_PUBLIC_INDEXABLE=true`).
+  https://pathcareers.app (noindex unless `NEXT_PUBLIC_INDEXABLE=true`).
 - GitHub Actions secrets set: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`. The `postings` workflow
   wrote 27 postings on its first real run. Resend not configured: alerts are dry run.
 - Product routes on main: see the table in `docs/plan-next.md` ("Where we are"). Shared nav

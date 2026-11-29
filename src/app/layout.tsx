@@ -22,9 +22,11 @@ const mono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  // Absolute URLs for OG images and canonical links resolve against the production domain.
+  metadataBase: new URL(SITE.url),
   title: { default: SITE.name, template: `%s · ${SITE.name}` },
   description: SITE.description,
-  // Keep every deployment (including the vercel.app preview) out of search engines until the
+  // Keep every deployment (pathcareers.app and vercel.app previews) out of search engines until the
   // public launch. Set NEXT_PUBLIC_INDEXABLE=true in the production environment to allow indexing.
   robots:
     process.env.NEXT_PUBLIC_INDEXABLE === "true"
