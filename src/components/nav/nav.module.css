@@ -173,44 +173,6 @@
   padding-block-end: var(--space-3);
 }
 
-/* ------------------------------------------------------------ previous / next */
-.prevNext {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: var(--space-3);
-}
-.prev,
-.next {
-  display: grid;
-  gap: var(--space-1);
-  padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  color: var(--color-text);
-  text-decoration: none;
-}
-.next {
-  text-align: end;
-}
-.pnLabel {
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-.pnTitle {
-  font-weight: 600;
-}
-.prev:active,
-.next:active {
-  scale: 0.99;
-}
-@media (hover: hover) and (pointer: fine) {
-  .prev:hover,
-  .next:hover {
-    border-color: var(--color-rule);
-  }
-}
-
 /* ------------------------------------------------------------ related */
 .related {
   padding-block-start: var(--space-6);

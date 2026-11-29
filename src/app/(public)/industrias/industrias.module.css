@@ -3,18 +3,6 @@
  * whitespace, one accent. Tokens only.
  */
 
-/* ------------------------------------------------------------ head (map and hubs) */
-.hubHead {
-  display: grid;
-  gap: var(--space-5);
-  justify-items: start;
-  padding-block: var(--space-6) var(--space-8);
-}
-.hubActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3) var(--space-4);
-}
 .hubMeta {
   margin: 0;
   font-size: var(--text-xs);
@@ -86,39 +74,11 @@
   }
 }
 
-/* Small quiet label: segment marker above a title, status next to an industry. */
-.kind {
-  grid-column: 1 / -1;
-  margin: 0;
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-}
-.tocLink .kind {
-  grid-column: auto;
-}
-
 /* ------------------------------------------------------------ section page */
-.guide {
-  display: grid;
-  gap: var(--space-6);
-  padding-block: var(--space-6) var(--space-12);
-}
-@media (min-width: 60rem) {
-  .guide {
-    grid-template-columns: 14rem minmax(0, 1fr);
-    gap: var(--space-12);
-    align-items: start;
-  }
-}
 .article {
   display: grid;
   gap: var(--space-8);
   min-width: 0;
-}
-.articleHead {
-  display: grid;
-  gap: var(--space-3);
-  justify-items: start;
 }
 .articleFoot {
   display: grid;
