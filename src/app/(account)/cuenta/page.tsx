@@ -244,8 +244,8 @@ export default async function CuentaPage({
 
         <Panel title="Eliminar mi cuenta" tone="danger">
           <p>
-            Se borrarán tu cuenta, tu perfil, tus consentimientos y tus elementos guardados. No se
-            puede deshacer.
+            Se borrarán tu cuenta, tu perfil, tus consentimientos, tus elementos guardados, las
+            candidaturas sincronizadas y tus avisos de ofertas. No se puede deshacer.
           </p>
           <form action={deleteAccount} className={styles.form}>
             <Field id="confirm" label="Escribe ELIMINAR para confirmar">

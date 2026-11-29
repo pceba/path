@@ -52,7 +52,10 @@ function addToTracker(p: Programme) {
   const result = addToLocalTracker(p);
   if (result === "added") toast(`${p.firm} añadida a tus candidaturas.`);
   else if (result === "exists") toast(`${p.firm} ya estaba en tus candidaturas.`);
-  else toast("Tu navegador no deja guardar datos. No hemos podido añadirla.");
+  else
+    toast(
+      "No la hemos añadido: tu navegador no deja guardar datos. Prueba en una ventana normal, no privada.",
+    );
 }
 
 function Row({ p, status }: { p: Programme; status: Status }) {
@@ -242,7 +245,8 @@ function CalendarBody({
           compact
         >
           Ninguna de las webs oficiales que hemos revisado publica todavía fechas de apertura o
-          cierre para esta selección. Cuando lo hagan, aparecerán aquí en la línea de tiempo.
+          cierre para esta selección. Cuando lo hagan, aparecerán aquí. Mientras, añade a tus
+          candidaturas los programas de abajo que te interesen para no perderlos de vista.
         </EmptyState>
       )}
 

@@ -290,7 +290,7 @@ export function Encaje({
                               ? `${posting.company} añadida a tus candidaturas.`
                               : r === "exists"
                                 ? `${posting.company} ya estaba en tus candidaturas.`
-                                : "Tu navegador no deja guardar datos. No hemos podido añadirla.",
+                                : "No la hemos añadido: tu navegador no deja guardar datos. Prueba en una ventana normal, no privada.",
                           );
                         }}
                       >
