@@ -15,6 +15,8 @@ export const ROUTES = {
   /** Quiz "¿Qué industria encaja contigo?", built by another stream. */
   diagnostic: "/diagnostico",
   fit: "/encaje",
+  /** Section-by-section CV feedback with the visitor's own API key (BYOK). */
+  cv: "/cv",
   /** Interview practice with the visitor's own API key (BYOK). */
   practice: "/practica",
   calendar: "/calendario",
@@ -48,6 +50,11 @@ export const TOOLS = [
     href: ROUTES.fit,
     label: "Encaje",
     text: "Ordena las seis industrias según tu perfil. Tu CV no sale del navegador.",
+  },
+  {
+    href: ROUTES.cv,
+    label: "Revisar CV",
+    text: "Comentarios sección a sección con tu propia clave. Ves antes qué texto sale.",
   },
   {
     href: ROUTES.diagnostic,
@@ -88,6 +95,7 @@ export const FOOTER_GROUPS = [
       { href: ROUTES.start, label: "Empieza aquí" },
       { href: ROUTES.diagnostic, label: "Diagnóstico" },
       { href: ROUTES.fit, label: "Encaje" },
+      { href: ROUTES.cv, label: "Revisar CV" },
       { href: ROUTES.tracker, label: "Candidaturas" },
       { href: ROUTES.week, label: "Mi semana" },
       { href: ROUTES.practice, label: "Práctica con IA" },

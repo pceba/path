@@ -27,6 +27,7 @@ type Menu = { id: string; label: string; links: MenuLink[]; all?: MenuLink; cols
 const TOOL_ICONS = {
   [ROUTES.diagnostic]: "diagnostic",
   [ROUTES.fit]: "fit",
+  [ROUTES.cv]: "type-guide",
   [ROUTES.tracker]: "tracker",
   [ROUTES.practice]: "practice",
   [ROUTES.offers]: "offers",

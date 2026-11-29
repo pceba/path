@@ -55,6 +55,14 @@ export function CookiesBody() {
         nuestros servidores (ver <Link href="/legal/privacidad">privacidad</Link>). Solo existe si
         tú la introduces, y puedes borrarla cuando quieras.
       </p>
+      <p>
+        Las herramientas también guardan ahí tu progreso para que no lo pierdas al volver: tu perfil
+        y sus versiones (Encaje), tus candidaturas, lo marcado en Mi semana, el historial de notas
+        de la práctica (sin el texto de tus respuestas), la última revisión de CV si decides
+        guardarla (nunca el CV) y si cerraste el aviso de la parte superior. No sale de tu
+        dispositivo salvo lo que guardes en tu cuenta si inicias sesión. Lo borras desde cada
+        herramienta o limpiando los datos del sitio en tu navegador.
+      </p>
 
       <h2>Cómo borrarlas</h2>
       <p>

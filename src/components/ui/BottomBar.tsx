@@ -12,6 +12,7 @@ import styles from "./bottom-bar.module.css";
 const TOOL_ICONS = {
   [ROUTES.diagnostic]: "diagnostic",
   [ROUTES.fit]: "fit",
+  [ROUTES.cv]: "type-guide",
   [ROUTES.tracker]: "tracker",
   [ROUTES.practice]: "practice",
   [ROUTES.offers]: "offers",

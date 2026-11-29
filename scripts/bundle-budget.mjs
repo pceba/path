@@ -36,8 +36,10 @@ const text = Object.fromEntries(
   chunkNames.map((f) => [f, fs.readFileSync(path.join(chunkDir, f), "utf8")]),
 );
 const wasmChunks = new Set(chunkNames.filter((f) => /cw_wasm/.test(text[f])));
+// Iterate over a snapshot: growing the set while scanning made the result depend on hash order.
+const glue = [...wasmChunks];
 for (const f of chunkNames) {
-  if ([...wasmChunks].some((w) => text[f].includes(w))) wasmChunks.add(f);
+  if (glue.some((w) => text[f].includes(w))) wasmChunks.add(f);
 }
 const wasmRel = new Set([...wasmChunks].map((f) => `static/chunks/${f}`));
 
