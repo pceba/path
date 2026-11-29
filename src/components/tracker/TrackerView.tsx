@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, type DragEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
 import { EmptyArt } from "@/components/art";
 import {
   Button,
@@ -85,9 +85,21 @@ export function TrackerView({
   const [error, setError] = useState<string | null>(null);
   const [sector, setSector] = useState<SectorFilter>("all");
   const [announce, setAnnounce] = useState("");
+  // The moved card remounts in its new column, so focus falls to <body>: put it back on its select.
+  const focusId = useRef<string | null>(null);
   const [dragOver, setDragOver] = useState<Stage | null>(null);
   const [deleted, setDeleted] = useState<Application | null>(null);
   const dismissUndo = useCallback(() => setDeleted(null), []);
+
+  useEffect(() => {
+    if (!focusId.current) return;
+    const select = document.querySelector<HTMLSelectElement>(
+      `[data-app-id="${focusId.current}"] select`,
+    );
+    if (!select) return;
+    select.focus();
+    focusId.current = null;
+  }, [items, announce]);
   // On phones the add button is the page's sticky action (PageActionSlot in the page).
   usePageAction(
     "primary",
@@ -130,7 +142,10 @@ export function TrackerView({
   async function moveTo(a: Application, stage: Stage) {
     if (a.stage === stage) return;
     const message = await run(actions.move(a.id, stage));
-    if (!message) setAnnounce(`${a.firm} movida a ${STAGE_LABELS[stage]}.`);
+    if (!message) {
+      setAnnounce(`${a.firm} movida a ${STAGE_LABELS[stage]}.`);
+      focusId.current = a.id;
+    }
   }
 
   function onDragStart(e: DragEvent, a: Application) {
@@ -299,6 +314,7 @@ export function TrackerView({
                           key={a.id}
                           className={`${styles.item} ${deadline ? styles[deadline] : ""}`}
                           data-testid="application"
+                          data-app-id={a.id}
                           draggable
                           onDragStart={(e) => onDragStart(e, a)}
                         >
