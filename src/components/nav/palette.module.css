@@ -40,7 +40,8 @@
   border-radius: var(--radius-sm);
   background: var(--color-bg);
   color: var(--color-text-muted);
-  font: 400 var(--text-eyebrow) / 1.4 var(--font-mono);
+  font: 400 var(--text-eyebrow) / 1.4 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
 }
 
 .list {
@@ -59,9 +60,8 @@
   margin: 0;
   padding: var(--space-2) var(--space-3);
   color: var(--color-text-muted);
-  font: 500 var(--text-eyebrow) / 1.2 var(--font-mono);
-  letter-spacing: var(--tracking-eyebrow);
-  text-transform: uppercase;
+  font: 500 var(--text-eyebrow) / 1.2 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
 }
 
 .option {
@@ -104,8 +104,9 @@
 .enter {
   flex: none;
   color: var(--color-text-muted);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   opacity: 0;
+  font-variant-numeric: var(--numeric-tabular);
 }
 
 .empty {

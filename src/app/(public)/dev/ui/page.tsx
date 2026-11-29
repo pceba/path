@@ -156,8 +156,15 @@ export default function UiShowcase() {
         <Heading level="h3" as="h4">
           Título 3
         </Heading>
-        <p style={{ fontFamily: "var(--font-mono)", fontSize: "var(--text-sm)", margin: 0 }}>
-          Geist Mono: 0123456789 · 12 % · 45.000 € · LABEL
+        <p
+          style={{
+            fontFamily: "var(--font-sans)",
+            fontVariantNumeric: "var(--numeric-tabular)",
+            fontSize: "var(--text-sm)",
+            margin: 0,
+          }}
+        >
+          Cifras tabulares: 0123456789, 12 %, 45.000 €, capítulo 03
         </p>
         <Text variant="lead">Párrafo destacado para abrir una sección.</Text>
         <Text>Párrafo normal con medida de lectura cómoda para textos largos.</Text>

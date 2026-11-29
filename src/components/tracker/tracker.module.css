@@ -38,9 +38,10 @@
   font-size: var(--text-sm);
 }
 .mono {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--text-xs);
   color: var(--color-text-muted);
+  font-variant-numeric: var(--numeric-tabular);
 }
 
 /* Board: a list grouped by stage on phones, one column per stage from 900 px. */
@@ -63,8 +64,6 @@
   border-block-end: 1px solid var(--color-rule);
   font-size: var(--text-sm);
   font-weight: 600;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
 }
 .count {
   display: inline-grid;
@@ -73,8 +72,9 @@
   padding-inline: var(--space-2);
   border-radius: var(--radius-full);
   background: var(--color-sunken);
-  font: 500 var(--text-xs) / 1.5rem var(--font-mono);
+  font: 500 var(--text-xs) / 1.5rem var(--font-sans);
   color: var(--color-text-muted);
+  font-variant-numeric: var(--numeric-tabular);
 }
 .cards {
   display: grid;

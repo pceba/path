@@ -12,8 +12,8 @@
 .status {
   margin: 0;
   color: var(--color-text-muted);
-  font: 400 var(--text-xs) / 1.4 var(--font-mono);
-  letter-spacing: 0.04em;
+  font: 400 var(--text-xs) / 1.4 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
 }
 
 .grid {

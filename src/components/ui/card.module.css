@@ -42,15 +42,15 @@
 }
 .value {
   margin: 0;
-  font: 600 clamp(2.25rem, 1.8rem + 2vw, 3.25rem) / 1 var(--font-display);
+  font: var(--weight-display) clamp(2.25rem, 1.8rem + 2vw, 3.25rem) / 1 var(--font-display);
   letter-spacing: -0.02em;
   font-variant-numeric: lining-nums tabular-nums;
 }
 .meta {
   margin: 0;
-  font: 500 var(--text-xs) / 1.4 var(--font-mono);
-  letter-spacing: 0.02em;
+  font: 500 var(--text-xs) / 1.4 var(--font-sans);
   color: var(--color-text-muted);
+  font-variant-numeric: var(--numeric-tabular);
 }
 /* Variants: same surface, different rhythm. */
 .link .heading::after {

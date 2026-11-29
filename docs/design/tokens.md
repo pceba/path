@@ -8,14 +8,38 @@ so a value that drops below AA fails `npm test`).
 
 ## Type
 
+### Families (v7, 2026-11-30)
+
+| Token                   | Face                         | Use                                                                                         |
+| ----------------------- | ---------------------------- | ------------------------------------------------------------------------------------------- |
+| `--font-display`        | Newsreader, variable, `opsz` | h1-h3, `PageHeader` title, big figures (`Stat`, card values). Weight 500, light 400         |
+| `--font-display-italic` | Newsreader italic            | an emphasised word inside a heading (`h1 em`); separate file, never preloaded               |
+| `--font-serif`          | alias of `--font-display`    | old name, kept                                                                              |
+| `--font-sans`           | Source Sans 3 (400/500/600)  | body, UI, buttons, labels, tables, eyebrows, counters, chapter numbers, badges, h4 and down |
+| `--font-mono`           | system monospace stack       | `code` and `pre` only (no webfont)                                                          |
+
+Both faces are self-hosted by `next/font/google` with `display: swap`; only the two upright files
+are preloaded. Eyebrows, counters and chapter numbers ("01") are sentence case in the text face
+with `font-variant-numeric: var(--numeric-tabular)` (`tabular-nums lining-nums`) and no
+letter-spacing: `--tracking-eyebrow` and `--tracking-label` stay as names at `0`.
+
+| Token                                    | Value                      | Note                                     |
+| ---------------------------------------- | -------------------------- | ---------------------------------------- |
+| `--weight-display` / `-light`            | 500 / 400                  | headings in the serif                    |
+| `--tracking-display` / `-lg` / `-hero`   | -0.005 / -0.012 / -0.02 em | the serif needs little negative tracking |
+| `--leading-hero` / `-display` / `-tight` | 1.02 / 1.06 / 1.18         | hero, page titles, section headings      |
+| `--leading-normal`                       | 1.6                        | body in Source Sans 3                    |
+
+### Scale
+
 Small steps are fixed (body copy must not drift with the viewport). From `xl` up, each step is a
 `clamp()` between its 375 px and 1280 px size.
 
 | Token                                 | 375 px | 768 px | 1280 px | Use                           |
 | ------------------------------------- | ------ | ------ | ------- | ----------------------------- |
 | `--text-2xs`                          | 11     | 11     | 11      | mockup micro labels only      |
-| `--text-caption` (= `--text-eyebrow`) | 12     | 12     | 12      | mono eyebrow, captions        |
-| `--text-xs`                           | 13     | 13     | 13      | meta, tags                    |
+| `--text-caption`                      | 12     | 12     | 12      | captions                      |
+| `--text-xs` (= `--text-eyebrow`)      | 13     | 13     | 13      | meta, tags, eyebrow           |
 | `--text-sm`                           | 15     | 15     | 15      | UI text, buttons, table cells |
 | `--text-base`                         | 17     | 17     | 17      | body                          |
 | `--text-lg`                           | 19     | 19     | 19      | large body                    |

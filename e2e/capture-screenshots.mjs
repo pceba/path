@@ -18,6 +18,8 @@ const PAGES = [
   ["preparacion", "/preparacion"],
   ["recursos", "/recursos"],
   ["ofertas", "/ofertas"],
+  ["encaje", "/encaje"],
+  ["candidaturas", "/candidaturas"],
   ["entrar", "/entrar"],
 ];
 const VIEWPORTS = [

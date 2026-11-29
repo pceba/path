@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Newsreader, Source_Sans_3 } from "next/font/google";
 import type { ReactNode } from "react";
 import { SITE } from "@/lib/site";
 import { THEME_SCRIPT } from "@/components/ui/theme-script";
@@ -8,18 +8,31 @@ import "@/styles/globals.css";
 
 // next/font downloads these at build time and serves them from our own domain:
 // visitors never hit Google, so there is no third-party request and nothing to consent to.
-const sans = Geist({
+// v7 type pair: Newsreader (display, optical sizing) + Source Sans 3 (text and UI). Code blocks
+// use the system monospace stack (--font-mono in tokens.css); no webfont is loaded for them.
+const display = Newsreader({
+  subsets: ["latin"],
+  // The opsz axis needs the variable file; one file covers the 400 and 500 weights we use.
+  weight: "variable",
+  axes: ["opsz"],
+  style: "normal",
+  variable: "--font-display-face",
+  display: "swap",
+});
+// Italic is rare (an emphasised word in a headline): separate family, never preloaded.
+const displayItalic = Newsreader({
+  subsets: ["latin"],
+  weight: "variable",
+  axes: ["opsz"],
+  style: "italic",
+  variable: "--font-display-italic-face",
+  preload: false,
+  display: "swap",
+});
+const sans = Source_Sans_3({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
   variable: "--font-sans-face",
-  display: "swap",
-});
-const mono = Geist_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-mono-face",
-  // Mono is only small labels and numbers: not worth a preload on the critical path (-23 kB).
-  preload: false,
   display: "swap",
 });
 
@@ -59,7 +72,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     // The theme script sets data-theme before paint, so React must not complain about it.
     <html
       lang={SITE.locale}
-      className={`${sans.variable} ${mono.variable}`}
+      className={`${sans.variable} ${display.variable} ${displayItalic.variable}`}
       suppressHydrationWarning
     >
       <head>

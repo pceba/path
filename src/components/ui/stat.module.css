@@ -9,7 +9,7 @@
 }
 .value {
   margin: 0;
-  font: 600 clamp(2.25rem, 1.8rem + 2vw, 3.25rem) / 1 var(--font-display);
+  font: var(--weight-display) clamp(2.25rem, 1.8rem + 2vw, 3.25rem) / 1 var(--font-display);
   letter-spacing: -0.02em;
   font-variant-numeric: lining-nums tabular-nums;
 }

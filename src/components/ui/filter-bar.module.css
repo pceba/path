@@ -49,7 +49,8 @@
   border-radius: var(--radius-full);
   background: var(--color-text);
   color: var(--color-bg);
-  font: 600 var(--text-xs) / 1 var(--font-mono);
+  font: 600 var(--text-xs) / 1 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
 }
 
 .body {
@@ -63,10 +64,9 @@
 }
 .groupLabel {
   margin: 0;
-  font: 500 var(--text-eyebrow) / 1.4 var(--font-mono);
-  letter-spacing: var(--tracking-eyebrow);
-  text-transform: uppercase;
+  font: 500 var(--text-eyebrow) / 1.4 var(--font-sans);
   color: var(--color-text-muted);
+  font-variant-numeric: var(--numeric-tabular);
 }
 .chips {
   display: flex;
@@ -108,10 +108,9 @@
   min-width: 0;
 }
 .fieldLabel {
-  font: 500 var(--text-eyebrow) / 1.4 var(--font-mono);
-  letter-spacing: var(--tracking-eyebrow);
-  text-transform: uppercase;
+  font: 500 var(--text-eyebrow) / 1.4 var(--font-sans);
   color: var(--color-text-muted);
+  font-variant-numeric: var(--numeric-tabular);
 }
 .srOnly {
   position: absolute;

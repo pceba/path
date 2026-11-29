@@ -6,7 +6,7 @@
   color: var(--color-text);
 }
 
-/* Geist cap height is ~0.71em; the symbol is cap height x 1.15. */
+/* Sized to sit on the cap height of the name (Source Sans 3 600, about 0.66em). */
 .symbol {
   flex: none;
   width: 0.82em;

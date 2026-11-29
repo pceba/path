@@ -7,7 +7,8 @@
 .status {
   margin: 0;
   color: var(--color-text-muted);
-  font: 400 var(--text-xs) / 1.4 var(--font-mono);
+  font: 400 var(--text-xs) / 1.4 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
 }
 .list {
   display: grid;
@@ -27,16 +28,16 @@
   align-items: center;
   gap: var(--space-2);
   color: var(--color-text-muted);
-  font: 400 var(--text-xs) / 1.2 var(--font-mono);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  font: 400 var(--text-xs) / 1.2 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
 }
 .icon {
   width: 1.25rem;
   height: 1.25rem;
 }
 .domain {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
 }
 .checked {
   margin: 0;

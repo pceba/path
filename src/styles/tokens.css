@@ -66,17 +66,27 @@
 
   /* ---- Type ---------------------------------------------------------------------------------- */
 
-  /* Families come from next/font (self-hosted at build time, no third-party requests). */
+  /*
+   * Families come from next/font (self-hosted at build time, no third-party requests).
+   * v7: Newsreader (display: h1-h3, page titles, big figures; optical sizing) and Source Sans 3
+   * (text: body, UI, buttons, labels, tables, eyebrows, counters). Mono is for code and pre only,
+   * from the system stack (no webfont).
+   */
   --font-sans:
     var(--font-sans-face, system-ui), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: var(--font-sans);
-  --font-serif: var(--font-sans);
+  --font-display: var(--font-display-face, Georgia), Georgia, "Times New Roman", serif;
+  --font-display-italic:
+    var(--font-display-italic-face, Georgia), Georgia, "Times New Roman", serif;
+  --font-serif: var(--font-display);
   --font-mono:
-    var(--font-mono-face, ui-monospace), ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas,
-    monospace;
-  --weight-display: 600;
-  --tracking-display: -0.02em;
-  --tracking-display-lg: -0.03em;
+    ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  /* Figures for counters, eyebrows and chapter numbers in the text face. */
+  --numeric-tabular: tabular-nums lining-nums;
+  --weight-display: 500;
+  --weight-display-light: 400;
+  /* A serif needs far less negative tracking than the old grotesque. */
+  --tracking-display: -0.005em;
+  --tracking-display-lg: -0.012em;
 
   /*
    * Scale. Small steps are fixed (body copy must not drift with the viewport); every step from
@@ -94,23 +104,25 @@
   --text-3xl: clamp(2rem, 1.7rem + 1.5vw, 2.875rem);
   --text-stat: clamp(2.5rem, 2rem + 2.5vw, 3.75rem);
   --text-display: clamp(2.5rem, 1.9rem + 3vw, 4.25rem);
-  /* P3: marketing display sizes (home hero, band headlines) and the mono eyebrow label. */
+  /* P3: marketing display sizes (home hero, band headlines) and the eyebrow label. */
   --text-hero: clamp(2.75rem, 1.35rem + 6.4vw, 6rem);
   --text-band: clamp(2.125rem, 1.5rem + 3.2vw, 4rem);
-  --text-eyebrow: var(--text-caption);
+  /* v7: eyebrows are sentence case in the text face, so they step up from 12 to 13 px. */
+  --text-eyebrow: var(--text-xs);
   /* U1: the three h1 steps used by PageHeader (96 / 68 / 46 px at 1280, fluid down to 375). */
   --text-h1-hero: var(--text-hero);
   --text-h1-page: var(--text-display);
   --text-h1-tool: var(--text-3xl);
   /* U1: the one top-padding rule shared by every page header. */
   --page-top: clamp(1.5rem, 0.5rem + 4vw, 4rem);
-  --leading-hero: 0.98;
-  --tracking-hero: -0.045em;
-  --tracking-eyebrow: 0.12em;
-  --leading-tight: 1.15;
-  --leading-display: 1.02;
-  --leading-normal: 1.65;
-  --tracking-label: 0.08em;
+  --leading-hero: 1.02;
+  --tracking-hero: -0.02em;
+  /* v7: no letter-spacing tricks on labels; both stay as names for old code, at 0. */
+  --tracking-eyebrow: 0;
+  --leading-tight: 1.18;
+  --leading-display: 1.06;
+  --leading-normal: 1.6;
+  --tracking-label: 0;
   --measure: 66ch;
 
   /* ---- Spacing: 4-pt grid (1 unit = 0.25rem). Half steps exist only where a 2 px hairline gap is needed. ---- */
