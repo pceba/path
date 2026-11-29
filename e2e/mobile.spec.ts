@@ -53,9 +53,14 @@ test.describe("bottom bar", () => {
     await expect(sheet).toBeVisible();
     await expect(sheet.getByRole("link")).toHaveCount(6);
     // Pinned to the bottom edge at phone width.
-    const box = await sheet.boundingBox();
-    expect(box?.x).toBe(0);
-    expect(Math.round((box?.y ?? 0) + (box?.height ?? 0))).toBe(PHONE.height);
+    // The slide-in takes a moment: wait until the sheet rests on the bottom edge.
+    await expect
+      .poll(async () => {
+        const b = await sheet.boundingBox();
+        return b ? Math.round(b.y + b.height) : -1;
+      })
+      .toBe(PHONE.height);
+    expect((await sheet.boundingBox())?.x).toBe(0);
     await page.keyboard.press("Escape");
     await expect(sheet).toBeHidden();
     await expect(opener).toBeFocused();
