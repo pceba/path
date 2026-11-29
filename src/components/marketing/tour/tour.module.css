@@ -1,4 +1,8 @@
+/* Below the fold: style and layout wait until it is near the viewport. Not on a Reveal wrapper (an
+   IntersectionObserver inside a skipped subtree never fires, so the content would stay hidden). */
 .tour {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 38rem;
   grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: var(--space-4);

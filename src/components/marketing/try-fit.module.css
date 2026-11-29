@@ -1,4 +1,7 @@
+/* Below the fold: skipped until near the viewport (see tour.module.css). */
 .try {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 44rem;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
