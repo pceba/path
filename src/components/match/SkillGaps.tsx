@@ -89,10 +89,7 @@ function IndustryGaps({
           </p>
         ) : null}
         {gaps.missing.length ? (
-          <ul
-            className={styles.gapItems}
-            aria-label={`Suele pedirse en ${INDUSTRY_LABELS[industry]}`}
-          >
+          <ul className={styles.gapItems}>
             {gaps.missing.map((item) => (
               <li key={item.name} className={styles.gapItem}>
                 <GapRow item={item} link={links[gapKey(industry, item.name)]} />
@@ -140,8 +137,7 @@ function GapRow({ item, link }: { item: GapItem; link: ResolvedLink | undefined 
           </Link>
         ) : null}
         {source ? (
-          <span className={styles.gapSource}>
-            {" "}
+          <span>
             Fuente:{" "}
             {source.href ? <Link href={source.href}>{source.label}</Link> : <>{source.label}</>}
           </span>

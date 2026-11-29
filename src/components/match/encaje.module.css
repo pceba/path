@@ -242,11 +242,11 @@
   max-inline-size: 62ch;
 }
 .gapLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
   font-size: var(--text-sm);
   color: var(--color-text-muted);
-}
-.gapSource {
-  display: inline-block;
 }
 .haveTitle {
   margin: 0;
