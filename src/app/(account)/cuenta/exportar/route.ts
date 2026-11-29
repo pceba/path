@@ -7,11 +7,15 @@ export async function GET() {
   const { data } = (await supabase?.auth.getUser()) ?? { data: { user: null } };
   if (!supabase || !data.user) return new NextResponse("No autorizado", { status: 401 });
 
-  const [profile, consents, savedItems, applications] = await Promise.all([
+  // One entry per table that holds user data; src/lib/supabase/export.test.ts fails if a new
+  // user table is added to the migrations and not exported here (GDPR art. 20).
+  const [profile, consents, savedItems, applications, alertSubscription] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", data.user.id).maybeSingle(),
     supabase.from("consents").select("*").order("accepted_at"),
     supabase.from("saved_items").select("*").order("created_at"),
     supabase.from("applications").select("*").order("created_at"),
+    // RLS leaves at most the caller's own row (user_id is unique).
+    supabase.from("alert_subscriptions").select("*").maybeSingle(),
   ]);
 
   const body = {
@@ -21,6 +25,7 @@ export async function GET() {
     consents: consents.data ?? [],
     saved_items: savedItems.data ?? [],
     applications: applications.data ?? [],
+    alert_subscription: alertSubscription.data,
   };
   return new NextResponse(JSON.stringify(body, null, 2), {
     headers: {

@@ -1,0 +1,339 @@
+-- Row-level security proof for every table in supabase/migrations (R6).
+-- Run with `npx supabase test db` against the local stack (CI job "supabase-rls").
+-- Outcome based: a denied write may surface as an error (42501) or as 0 affected rows depending
+-- on grants vs. policies, so writes are checked by what the table holds afterwards.
+-- `no_plan()` on purpose: adding a table to the fixtures should not need a recount.
+begin;
+create extension if not exists pgtap with schema extensions;
+select * from no_plan();
+
+-- ---------------------------------------------------------------------------------------------
+-- Fixtures (as the postgres role, which bypasses RLS)
+-- ---------------------------------------------------------------------------------------------
+insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data)
+values
+  ('00000000-0000-0000-0000-00000000aa01', '00000000-0000-0000-0000-000000000000', 'authenticated',
+   'authenticated', 'a@example.test', '{"birth_year": 2004}'),
+  ('00000000-0000-0000-0000-00000000bb02', '00000000-0000-0000-0000-000000000000', 'authenticated',
+   'authenticated', 'b@example.test', '{"birth_year": 2003}');
+
+insert into public.consents (id, user_id, privacy_version, terms_version, marketing_opt_in)
+values
+  ('00000000-0000-0000-0000-0000000c0a01', '00000000-0000-0000-0000-00000000aa01', 'v1', 'v1', true),
+  ('00000000-0000-0000-0000-0000000c0a02', '00000000-0000-0000-0000-00000000aa01', 'v1', 'v1', false),
+  ('00000000-0000-0000-0000-0000000c0b01', '00000000-0000-0000-0000-00000000bb02', 'v1', 'v1', true);
+
+insert into public.saved_items (user_id, kind, ref)
+values
+  ('00000000-0000-0000-0000-00000000aa01', 'posting', 'a-item'),
+  ('00000000-0000-0000-0000-00000000bb02', 'posting', 'b-item');
+
+insert into public.applications (user_id, firm)
+values
+  ('00000000-0000-0000-0000-00000000aa01', 'Firm of A'),
+  ('00000000-0000-0000-0000-00000000bb02', 'Firm of B');
+
+insert into public.alert_subscriptions (user_id, consent_id, unsubscribe_token)
+values
+  ('00000000-0000-0000-0000-00000000bb02', '00000000-0000-0000-0000-0000000c0b01',
+   '00000000-0000-0000-0000-0000000fb001');
+
+insert into public.postings (source, external_id, source_url, company, title, level, active)
+values
+  ('test', 'live', 'https://example.test/live', 'Acme', 'Live posting', 'junior', true),
+  ('test', 'gone', 'https://example.test/gone', 'Acme', 'Closed posting', 'junior', false);
+
+-- ---------------------------------------------------------------------------------------------
+-- Guardrail: a table added later without RLS fails here
+-- ---------------------------------------------------------------------------------------------
+select is(
+  (select count(*) from pg_tables where schemaname = 'public' and not rowsecurity),
+  0::bigint,
+  'every table in public has row level security enabled'
+);
+
+-- Grants, independent of RLS: anon holds no privilege at all on user tables, and nobody but the
+-- service role holds a write privilege on postings.
+select ok(
+  not has_table_privilege('anon', format('public.%I', t), 'select,insert,update,delete,truncate'),
+  t || ': anon holds no privilege'
+) from unnest(array['profiles', 'consents', 'saved_items', 'applications', 'alert_subscriptions']) as x(t);
+select ok(
+  not has_table_privilege(r, 'public.postings', 'insert,update,delete,truncate'),
+  r || ': no write privilege on postings'
+) from unnest(array['anon', 'authenticated']) as x(r);
+
+-- ---------------------------------------------------------------------------------------------
+-- anon: no access to user data, read-only live postings
+-- ---------------------------------------------------------------------------------------------
+set local role anon;
+
+select throws_ok(
+  format('select 1 from public.%I', t), '42501', null, t || ': anon cannot read'
+) from unnest(array['profiles', 'consents', 'saved_items', 'applications', 'alert_subscriptions']) as x(t);
+
+select throws_ok(
+  $$insert into public.saved_items (user_id, kind, ref)
+    values ('00000000-0000-0000-0000-00000000aa01', 'posting', 'x')$$,
+  '42501', null, 'anon cannot insert into saved_items'
+);
+select throws_ok(
+  $$insert into public.applications (user_id, firm)
+    values ('00000000-0000-0000-0000-00000000aa01', 'x')$$,
+  '42501', null, 'anon cannot insert into applications'
+);
+select throws_ok(
+  $$insert into public.consents (user_id, privacy_version, terms_version)
+    values ('00000000-0000-0000-0000-00000000aa01', 'v1', 'v1')$$,
+  '42501', null, 'anon cannot insert into consents'
+);
+select throws_ok(
+  $$insert into public.alert_subscriptions (user_id, consent_id)
+    values ('00000000-0000-0000-0000-00000000aa01', '00000000-0000-0000-0000-0000000c0a01')$$,
+  '42501', null, 'anon cannot insert into alert_subscriptions'
+);
+
+select is(
+  (select count(*) from public.postings), 1::bigint, 'anon reads live postings only'
+);
+select is(
+  (select title from public.postings), 'Live posting', 'anon sees the live posting'
+);
+select throws_ok(
+  $$insert into public.postings (source, external_id, source_url, company, title, level)
+    values ('test', 'anon', 'https://example.test/x', 'Evil', 'Injected', 'junior')$$,
+  '42501', null, 'anon cannot insert postings'
+);
+do $do$
+begin
+  update public.postings set title = 'Hacked';
+  delete from public.postings;
+exception when insufficient_privilege then
+  null; -- privilege revoked: also fine
+end
+$do$;
+
+select throws_ok(
+  $$select public.delete_my_account()$$, '42501', null, 'anon cannot call delete_my_account'
+);
+select throws_ok(
+  $$select * from public.alert_recipients()$$, '42501', null, 'anon cannot call alert_recipients'
+);
+
+reset role;
+select is(
+  (select count(*) from public.postings where title in ('Live posting', 'Closed posting')),
+  2::bigint,
+  'anon updates/deletes left every posting untouched'
+);
+
+-- ---------------------------------------------------------------------------------------------
+-- user A (authenticated): sees and changes only their own rows
+-- ---------------------------------------------------------------------------------------------
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "00000000-0000-0000-0000-00000000aa01", "role": "authenticated"}';
+
+select is((select count(*) from public.profiles), 1::bigint, 'A sees exactly one profile');
+select is(
+  (select id from public.profiles), '00000000-0000-0000-0000-00000000aa01'::uuid,
+  'A sees their own profile'
+);
+select is((select count(*) from public.consents), 2::bigint, 'A sees only their two consents');
+select is((select count(*) from public.saved_items where user_id <> auth.uid()), 0::bigint,
+  'A cannot read B''s saved_items');
+select is((select count(*) from public.applications where user_id <> auth.uid()), 0::bigint,
+  'A cannot read B''s applications');
+select is((select count(*) from public.alert_subscriptions), 0::bigint,
+  'A cannot read B''s alert subscription');
+select is((select count(*) from public.postings), 1::bigint, 'A reads live postings only');
+
+-- Updates and deletes aimed at B's rows match nothing.
+with u as (
+  update public.profiles set display_name = 'pwned'
+  where id = '00000000-0000-0000-0000-00000000bb02' returning 1
+)
+select is((select count(*) from u), 0::bigint, 'A cannot update B''s profile');
+with u as (
+  update public.saved_items set ref = 'pwned'
+  where user_id = '00000000-0000-0000-0000-00000000bb02' returning 1
+)
+select is((select count(*) from u), 0::bigint, 'A cannot update B''s saved_items');
+with d as (
+  delete from public.saved_items
+  where user_id = '00000000-0000-0000-0000-00000000bb02' returning 1
+)
+select is((select count(*) from d), 0::bigint, 'A cannot delete B''s saved_items');
+with u as (
+  update public.applications set firm = 'pwned'
+  where user_id = '00000000-0000-0000-0000-00000000bb02' returning 1
+)
+select is((select count(*) from u), 0::bigint, 'A cannot update B''s applications');
+with d as (
+  delete from public.applications
+  where user_id = '00000000-0000-0000-0000-00000000bb02' returning 1
+)
+select is((select count(*) from d), 0::bigint, 'A cannot delete B''s applications');
+with u as (
+  update public.alert_subscriptions set active = false
+  where user_id = '00000000-0000-0000-0000-00000000bb02' returning 1
+)
+select is((select count(*) from u), 0::bigint, 'A cannot update B''s alert subscription');
+with d as (
+  delete from public.alert_subscriptions
+  where user_id = '00000000-0000-0000-0000-00000000bb02' returning 1
+)
+select is((select count(*) from d), 0::bigint, 'A cannot delete B''s alert subscription');
+
+-- Writing rows for B is rejected.
+select throws_ok(
+  $$insert into public.saved_items (user_id, kind, ref)
+    values ('00000000-0000-0000-0000-00000000bb02', 'posting', 'x')$$,
+  '42501', null, 'A cannot insert a saved_item for B'
+);
+select throws_ok(
+  $$insert into public.applications (user_id, firm)
+    values ('00000000-0000-0000-0000-00000000bb02', 'x')$$,
+  '42501', null, 'A cannot insert an application for B'
+);
+select throws_ok(
+  $$insert into public.consents (user_id, privacy_version, terms_version)
+    values ('00000000-0000-0000-0000-00000000bb02', 'v1', 'v1')$$,
+  '42501', null, 'A cannot insert a consent for B'
+);
+select throws_ok(
+  $$insert into public.alert_subscriptions (user_id, consent_id)
+    values ('00000000-0000-0000-0000-00000000bb02', '00000000-0000-0000-0000-0000000c0b01')$$,
+  '42501', null, 'A cannot subscribe B'
+);
+
+-- Consents are append-only; profiles cannot be inserted or deleted through the API.
+select throws_ok(
+  $$delete from public.consents$$, '42501', null, 'consents cannot be deleted by the user'
+);
+select throws_ok(
+  $$update public.consents set marketing_opt_in = true$$, '42501', null,
+  'consents cannot be edited by the user'
+);
+select throws_ok(
+  $$delete from public.profiles$$, '42501', null, 'profiles cannot be deleted through the API'
+);
+select throws_ok(
+  $$insert into public.profiles (id, birth_year)
+    values ('00000000-0000-0000-0000-0000000000ff', 2000)$$,
+  '42501', null, 'profiles cannot be inserted through the API'
+);
+
+-- Alert subscriptions: needs a marketing opt-in consent of the same user.
+select throws_ok(
+  $$insert into public.alert_subscriptions (user_id, consent_id)
+    values ('00000000-0000-0000-0000-00000000aa01', '00000000-0000-0000-0000-0000000c0a02')$$,
+  '42501', null, 'A cannot subscribe with a consent that has no marketing opt-in'
+);
+select throws_ok(
+  $$insert into public.alert_subscriptions (user_id, consent_id)
+    values ('00000000-0000-0000-0000-00000000aa01', '00000000-0000-0000-0000-0000000c0b01')$$,
+  '42501', null, 'A cannot subscribe with B''s consent'
+);
+select lives_ok(
+  $$insert into public.alert_subscriptions (user_id, consent_id)
+    values ('00000000-0000-0000-0000-00000000aa01', '00000000-0000-0000-0000-0000000c0a01')$$,
+  'A can subscribe with their own opt-in consent'
+);
+select lives_ok(
+  $$update public.alert_subscriptions set active = false$$, 'A can edit their preferences'
+);
+select throws_ok(
+  $$update public.alert_subscriptions set last_sent_at = now()$$, '42501', null,
+  'A cannot touch last_sent_at (column grant)'
+);
+select throws_ok(
+  $$update public.alert_subscriptions set unsubscribe_token = gen_random_uuid()$$, '42501', null,
+  'A cannot rewrite the unsubscribe token'
+);
+
+-- Own rows work (so the denials above are not just a broken fixture).
+select lives_ok(
+  $$insert into public.applications (user_id, firm)
+    values ('00000000-0000-0000-0000-00000000aa01', 'Second firm')$$,
+  'A can insert their own application'
+);
+select is((select count(*) from public.applications), 2::bigint, 'A sees their two applications');
+
+-- Postings are read-only for signed-in users too.
+select throws_ok(
+  $$insert into public.postings (source, external_id, source_url, company, title, level)
+    values ('test', 'auth', 'https://example.test/x', 'Evil', 'Injected', 'junior')$$,
+  '42501', null, 'authenticated cannot insert postings'
+);
+do $do$
+begin
+  update public.postings set title = 'Hacked';
+  delete from public.postings;
+exception when insufficient_privilege then
+  null;
+end
+$do$;
+
+select throws_ok(
+  $$select * from public.alert_recipients()$$, '42501', null,
+  'authenticated cannot call alert_recipients (it exposes e-mail addresses)'
+);
+
+reset role;
+select is(
+  (select count(*) from public.postings where title in ('Live posting', 'Closed posting')),
+  2::bigint,
+  'authenticated updates/deletes left every posting untouched'
+);
+
+-- ---------------------------------------------------------------------------------------------
+-- One-click unsubscribe: the token is the credential
+-- ---------------------------------------------------------------------------------------------
+set local role anon;
+select is(
+  public.unsubscribe_alerts('00000000-0000-0000-0000-0000000fffff'), false,
+  'unsubscribe with a wrong token changes nothing'
+);
+select is(
+  public.unsubscribe_alerts('00000000-0000-0000-0000-0000000fb001'), true,
+  'unsubscribe with the right token works for anon'
+);
+reset role;
+select is(
+  (select active from public.alert_subscriptions
+   where user_id = '00000000-0000-0000-0000-00000000bb02'),
+  false,
+  'B''s subscription is now inactive'
+);
+
+-- ---------------------------------------------------------------------------------------------
+-- Erasure: delete_my_account removes A everywhere and leaves B alone
+-- ---------------------------------------------------------------------------------------------
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "00000000-0000-0000-0000-00000000aa01", "role": "authenticated"}';
+select lives_ok($$select public.delete_my_account()$$, 'A can delete their account');
+reset role;
+
+select is(
+  (select count(*) from auth.users where id = '00000000-0000-0000-0000-00000000aa01'), 0::bigint,
+  'A is gone from auth.users'
+);
+select is(
+  (select count(*) from (
+     select user_id from public.consents
+     union all select user_id from public.saved_items
+     union all select user_id from public.applications
+     union all select user_id from public.alert_subscriptions
+     union all select id from public.profiles
+   ) r where r.user_id = '00000000-0000-0000-0000-00000000aa01'),
+  0::bigint,
+  'no row of A survives in any user table'
+);
+select is(
+  (select count(*) from public.applications where user_id = '00000000-0000-0000-0000-00000000bb02'),
+  1::bigint,
+  'B''s data is untouched'
+);
+
+select * from finish();
+rollback;
