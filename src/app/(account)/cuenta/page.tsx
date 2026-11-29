@@ -64,7 +64,7 @@ export default async function CuentaPage({
   return (
     <Page>
       <PageHeader
-        size="page"
+        size="tool"
         eyebrow="Mi Path"
         title={greeting}
         lead={`Sesión iniciada como ${auth.user.email}.`}

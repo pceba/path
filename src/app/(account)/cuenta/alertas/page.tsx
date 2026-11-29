@@ -58,7 +58,7 @@ export default async function AlertasPage({ searchParams }: { searchParams: Sear
   return (
     <Page narrow>
       <PageHeader
-        size="page"
+        size="tool"
         eyebrow="Cuenta"
         title="Avisos por email"
         lead="Te escribimos como máximo una vez al día, solo si hay ofertas nuevas que encajan con lo que buscas. Cada email lleva un enlace para darte de baja con un clic."

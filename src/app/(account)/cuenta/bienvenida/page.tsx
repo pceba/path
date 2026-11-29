@@ -29,7 +29,7 @@ export default async function BienvenidaPage({
   return (
     <Page narrow>
       <PageHeader
-        size="page"
+        size="tool"
         eyebrow="Tu cuenta"
         title="Bienvenida"
         lead="Cuéntanos un poco para personalizar la guía. Todo es opcional salvo aceptar las condiciones."
