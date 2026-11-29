@@ -22,6 +22,21 @@ P3) is in `docs/naming.md`.
 - `.inverse` (global, in tokens.css) is a dark panel that stays a lifted charcoal in dark mode.
   Use it for one emphatic block per page (the consulting case, the home closing band).
 
+## Page widths (v7)
+
+Width by page type, never by taste. `Page` sets the column; the header and footer follow it
+(a wide page widens them through `data-page-width` and `:root:has()`, no JavaScript).
+
+| Page type                     | `Page` prop | Max width              | Side gutter      | Routes                                                                                                   |
+| ----------------------------- | ----------- | ---------------------- | ---------------- | -------------------------------------------------------------------------------------------------------- |
+| Reading (guides, legal, hubs) | none        | `--page-max` (72 rem)  | `--gutter`       | `/industrias/*`, `/preparacion/*`, `/recursos`, `/legal/*`, `/contribuir`, `/entrar`, home (own `.wrap`) |
+| Tool or listing               | `wide`      | `--page-wide` (90 rem) | `--gutter-fluid` | `/candidaturas`, `/encaje`, `/ofertas`, `/practica`, `/calendario`, `/semana`, `/cv`, `/cuenta`          |
+| Form                          | `narrow`    | 40 rem                 | `--gutter`       | `/cuenta/alertas`, `/cuenta/bienvenida`                                                                  |
+
+A tool whose widget still caps itself (the `/encaje` steps, the `/cv` form) keeps that inner
+measure until its page is redesigned (home v7 plan, Phase 3); the wide column is the frame it
+grows into.
+
 ## Pieces
 
 | Component                                                                                                             | Use                                                                                                                        |

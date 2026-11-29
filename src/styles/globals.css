@@ -156,6 +156,19 @@ a {
   }
 }
 
+/*
+ * Shell width: the header and footer line up with the page column. A page rendered with
+ * <Page wide> (tools, listings) widens them to --page-wide with fluid gutters; no JavaScript.
+ */
+:root {
+  --shell-max: var(--page-max);
+  --shell-gutter: var(--gutter);
+}
+:root:has([data-page-width="wide"]) {
+  --shell-max: var(--page-wide);
+  --shell-gutter: var(--gutter-fluid);
+}
+
 /* A modal dialog locks page scroll. */
 html:has(dialog[open]) {
   overflow: hidden;

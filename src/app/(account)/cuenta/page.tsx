@@ -63,7 +63,7 @@ export default async function CuentaPage({
   const greeting = profile.display_name ? `Hola, ${profile.display_name}` : "Hola";
 
   return (
-    <Page>
+    <Page wide>
       <PageHeader
         size="tool"
         eyebrow="Mi Path"

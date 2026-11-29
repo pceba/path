@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function CvPage() {
   return (
-    <Page narrow>
+    <Page wide>
       <PageHeader
         size="tool"
         eyebrow="Herramienta · BYOK"

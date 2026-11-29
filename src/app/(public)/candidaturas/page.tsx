@@ -30,7 +30,7 @@ export default async function CandidaturasPage() {
   const remote = await loadRemote();
   return (
     <>
-      <Page>
+      <Page wide>
         <PageHeader
           size="tool"
           eyebrow="Herramienta"

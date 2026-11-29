@@ -26,7 +26,7 @@ export default async function EncajePage() {
   await connection();
   const [postings, signedIn] = await Promise.all([fetchPostings({}), isSignedIn()]);
   return (
-    <Page narrow>
+    <Page wide>
       <PageHeader
         size="tool"
         eyebrow="Herramienta"

@@ -144,7 +144,11 @@
   --space-24: 6rem;
   --space-section: clamp(3.5rem, 2.25rem + 5vw, 7rem);
   --gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
+  /* Reading pages (guides, legal, landings) keep --page-max; tools and listings use --page-wide. */
   --page-max: 72rem;
+  --page-wide: 90rem;
+  /* Side gutter for wide pages: 16 px on a phone, about 51 px at 1280, 64 px from 1600 up. */
+  --gutter-fluid: clamp(1rem, 4vw, 4rem);
   --header-h: 3.75rem;
   --tap: 2.75rem;
 

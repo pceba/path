@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function CalendarioPage() {
   const data = loadProgrammes();
   return (
-    <Page>
+    <Page wide>
       <PageHeader
         size="tool"
         eyebrow="Herramienta"

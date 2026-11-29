@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function PracticePage() {
   return (
     <>
-      <Page>
+      <Page wide>
         <PageHeader
           size="tool"
           eyebrow="Práctica con IA"

@@ -71,3 +71,9 @@
 .narrow {
   max-width: 40rem;
 }
+
+/* v7: tools and listings use the screen (90rem) with gutters that grow with the viewport. */
+.wide {
+  max-width: var(--page-wide);
+  padding-inline: var(--gutter-fluid);
+}
