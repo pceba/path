@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Heading, Kicker, Page, Text } from "@/components/ui";
+import { Page, PageHeader } from "@/components/ui";
 import { Quiz } from "@/components/quiz/Quiz";
 
 export const metadata: Metadata = {
@@ -11,14 +11,12 @@ export const metadata: Metadata = {
 export default function DiagnosticoPage() {
   return (
     <Page>
-      <Kicker>Herramienta</Kicker>
-      <Heading level="h1" as="h1">
-        ¿Qué industria encaja contigo?
-      </Heading>
-      <Text>
-        Ocho preguntas, un minuto. No guardamos tus respuestas: todo ocurre en tu navegador y no se
-        envía nada.
-      </Text>
+      <PageHeader
+        size="tool"
+        eyebrow="Herramienta"
+        title="¿Qué industria encaja contigo?"
+        lead="Ocho preguntas, un minuto. No guardamos tus respuestas: todo ocurre en tu navegador y no se envía nada."
+      />
       <Quiz />
     </Page>
   );

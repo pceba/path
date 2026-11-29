@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Heading, Page, ROUTES, Text } from "@/components/ui";
+import { Page, PageHeader, ROUTES, Text } from "@/components/ui";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Related } from "@/components/nav/Related";
 import { ResourceList } from "@/components/nav/ResourceList";
@@ -49,17 +49,19 @@ export default async function PreparationGuide({ params }: { params: Params }) {
           { href: prepHref(guide.slug), label: guide.title },
         ]}
       />
-      <header className={styles.head}>
-        {guide.hasContent ? null : <p className={styles.status}>En preparación</p>}
-        <Heading level="display">{guide.title}</Heading>
-        <Text variant="lead">{guide.summary}</Text>
+      <PageHeader
+        size="page"
+        eyebrow={guide.hasContent ? undefined : "En preparación"}
+        title={guide.title}
+        lead={guide.summary}
+      >
         {guide.hasContent ? null : (
           <Text variant="muted">
             Estamos escribiendo esta guía a partir de fuentes citables. Hasta entonces, aquí tienes
             dónde se usa y qué material enlazamos.
           </Text>
         )}
-      </header>
+      </PageHeader>
 
       <section aria-labelledby="industrias" className={styles.block}>
         <h2 id="industrias" className={styles.blockTitle}>

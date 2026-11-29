@@ -19,6 +19,7 @@ export function Card({
   variant = "default",
   eyebrow,
   href,
+  linkedTitle = false,
   muted = false,
   headingLevel = "h3",
   value,
@@ -28,11 +29,13 @@ export function Card({
   children,
   footer,
 }: {
-  title: string;
+  title: ReactNode;
   variant?: CardVariant;
   eyebrow?: ReactNode;
   /** When set, the whole card is one link (via the title). */
   href?: string;
+  /** The title already holds its own link (external, new tab): style the card as clickable. */
+  linkedTitle?: boolean;
   muted?: boolean;
   headingLevel?: "h2" | "h3" | "h4";
   /** `stat` variant: the big figure. */
@@ -47,7 +50,7 @@ export function Card({
   footer?: ReactNode;
 }) {
   const Heading = headingLevel;
-  const linked = Boolean(href);
+  const linked = Boolean(href) || linkedTitle;
   const cls = [styles.card, styles[variant], linked && styles.interactive, muted && styles.muted]
     .filter(Boolean)
     .join(" ");

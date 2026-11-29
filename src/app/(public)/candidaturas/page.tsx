@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Heading, Kicker, Page, Text } from "@/components/ui";
+import { Page, PageHeader } from "@/components/ui";
 import { LocalTracker } from "@/components/tracker/LocalTracker";
 import { RemoteTracker } from "@/components/tracker/RemoteTracker";
 import { createClient } from "@/lib/supabase/server";
@@ -30,13 +30,12 @@ export default async function CandidaturasPage() {
   const remote = await loadRemote();
   return (
     <Page>
-      <Kicker>Herramienta</Kicker>
-      <Heading level="h1" as="h1">
-        Mis candidaturas
-      </Heading>
-      <Text>
-        Un tablero sencillo para no perder el hilo de lo que has enviado y lo que toca hacer.
-      </Text>
+      <PageHeader
+        size="tool"
+        eyebrow="Herramienta"
+        title="Mis candidaturas"
+        lead="Un tablero sencillo para no perder el hilo de lo que has enviado y lo que toca hacer."
+      />
       {remote ? <RemoteTracker initial={remote} /> : <LocalTracker />}
     </Page>
   );

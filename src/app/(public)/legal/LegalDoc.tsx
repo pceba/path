@@ -4,7 +4,7 @@
  */
 import type { ReactNode } from "react";
 import styles from "./legal.module.css";
-import { Callout, Heading, Kicker, Page, Prose, Text } from "@/components/ui";
+import { Callout, Page, PageHeader, Prose } from "@/components/ui";
 
 export function LegalDoc({
   kicker,
@@ -21,13 +21,12 @@ export function LegalDoc({
 }) {
   return (
     <Page>
-      <header>
-        <Kicker>{kicker}</Kicker>
-        <Heading level="display">{title}</Heading>
-        <Text variant="muted">
-          Versión {version} · Última actualización: {date}
-        </Text>
-      </header>
+      <PageHeader
+        size="page"
+        eyebrow={kicker}
+        title={title}
+        lead={`Versión ${version} · Última actualización: ${date}`}
+      />
       <Callout tone="warning" title="Borrador">
         Este texto está en revisión. Los datos del responsable aparecen entre llaves hasta que se
         completen.

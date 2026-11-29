@@ -6,11 +6,10 @@ import {
   Checkbox,
   Field,
   Fieldset,
-  Heading,
   Input,
-  Kicker,
   Notice,
   Page,
+  PageHeader,
   Panel,
 } from "@/components/ui";
 import { completeOnboarding } from "../actions";
@@ -29,14 +28,12 @@ export default async function BienvenidaPage({
 
   return (
     <Page narrow>
-      <header className={styles.intro}>
-        <Kicker>Tu cuenta</Kicker>
-        <Heading level="h1">Bienvenida</Heading>
-        <p className={styles.lead}>
-          Cuéntanos un poco para personalizar la guía. Todo es opcional salvo aceptar las
-          condiciones.
-        </p>
-      </header>
+      <PageHeader
+        size="page"
+        eyebrow="Tu cuenta"
+        title="Bienvenida"
+        lead="Cuéntanos un poco para personalizar la guía. Todo es opcional salvo aceptar las condiciones."
+      />
       <Panel>
         <form action={completeOnboarding} className={styles.form}>
           {error ? (

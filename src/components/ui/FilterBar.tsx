@@ -29,26 +29,34 @@ export function FilterGroup({ label, children }: { label: string; children: Reac
 export function FilterBar({
   search,
   sort,
+  extras,
   activeCount = 0,
   label = "Filtros",
+  landmark = "region",
   children,
 }: {
   search?: ReactNode;
   sort?: ReactNode;
+  /** Extra toggles next to the search (a "Guardados" chip). */
+  extras?: ReactNode;
   /** Number of active filters, shown on the disclosure button. */
   activeCount?: number;
   /** Accessible name of the toolbar and text of the disclosure button. */
   label?: string;
+  /** navigation when the chips are links that change the URL (server-side filters). */
+  landmark?: "region" | "navigation";
   children?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const bodyId = useId();
+  const Landmark = landmark === "navigation" ? "nav" : "section";
   return (
-    <section aria-label={label} className={styles.bar}>
-      {search || sort || children ? (
+    <Landmark aria-label={label} className={styles.bar}>
+      {search || sort || extras || children ? (
         <div className={styles.top}>
           {search ? <div className={styles.search}>{search}</div> : null}
           {sort ? <div className={styles.sort}>{sort}</div> : null}
+          {extras ? <div className={styles.sort}>{extras}</div> : null}
           {children ? (
             <button
               type="button"
@@ -78,6 +86,63 @@ export function FilterBar({
           {children}
         </div>
       ) : null}
-    </section>
+    </Landmark>
+  );
+}
+
+/** Search box for a FilterBar. The label stays in the accessibility tree; `hideLabel` hides it visually. */
+export function SearchField({
+  label,
+  value,
+  onChange,
+  placeholder,
+  maxLength,
+  hideLabel = true,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  maxLength?: number;
+  hideLabel?: boolean;
+}) {
+  return (
+    <label className={styles.field}>
+      <span className={hideLabel ? styles.srOnly : styles.fieldLabel}>{label}</span>
+      <input
+        type="search"
+        className={styles.control}
+        value={value}
+        placeholder={placeholder}
+        maxLength={maxLength}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </label>
+  );
+}
+
+/** Native select for a FilterBar (sort order). For two or three modes prefer Segmented. */
+export function SortSelect({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: { value: string; label: string }[];
+}) {
+  return (
+    <label className={styles.field}>
+      <span className={styles.fieldLabel}>{label}</span>
+      <select className={styles.control} value={value} onChange={(e) => onChange(e.target.value)}>
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }

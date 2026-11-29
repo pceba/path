@@ -40,37 +40,13 @@
 /* --- Hero band ----------------------------------------------------------------------------- */
 .hero {
   display: grid;
-  gap: var(--space-6);
-  padding: var(--space-6);
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-2xl);
-  background: var(--color-surface);
+  gap: var(--space-2) var(--space-10);
+  align-items: center;
 }
-@media (min-width: 48rem) {
+@media (min-width: 56rem) {
   .hero {
-    grid-template-columns: minmax(0, 1fr) 13rem;
-    align-items: center;
-    padding: var(--space-8) var(--space-8) var(--space-8) var(--space-10);
+    grid-template-columns: minmax(0, 1fr) 16rem;
   }
-}
-.heroText {
-  display: grid;
-  gap: var(--space-3);
-  justify-items: start;
-}
-.heroTitle {
-  margin: 0;
-  font-size: var(--text-3xl);
-  line-height: 1.04;
-  letter-spacing: var(--tracking-display-lg);
-}
-.heroLead {
-  margin: 0;
-  max-width: 52ch;
-  color: var(--color-text-muted);
-  font-size: var(--text-lg);
-  line-height: 1.5;
 }
 .heroArt {
   order: -1;
@@ -101,13 +77,6 @@
   color: var(--color-text-muted);
   font: 400 var(--text-eyebrow) / 1.7 var(--font-mono);
   letter-spacing: 0.02em;
-}
-.heroActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-  margin-block-start: var(--space-2);
 }
 
 .copy {

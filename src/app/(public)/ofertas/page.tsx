@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Heading, Kicker, Page, Text } from "@/components/ui";
+import { Page, PageHeader } from "@/components/ui";
 import { PostingsBrowser } from "@/components/postings/PostingsBrowser";
 import { fetchPostings, PAGE_SIZE } from "@/lib/postings/query";
 import { parseFilters } from "@/lib/postings/types";
@@ -24,17 +24,16 @@ export default async function OffersPage({ searchParams }: { searchParams: Searc
 
   return (
     <Page>
-      <header className={styles.hero}>
-        <Kicker>Ofertas</Kicker>
-        <Heading level="display">
-          Ofertas junior <em>en España</em>
-        </Heading>
-        <Text variant="lead">
-          Prácticas, trainee y puestos junior de webs de empleo oficiales de empresas y de portales
-          que permiten mostrar sus anuncios. Se actualizan cada día; cada tarjeta enlaza al anuncio
-          original, que es donde se solicita.
-        </Text>
-      </header>
+      <PageHeader
+        size="page"
+        eyebrow="Ofertas"
+        title={
+          <>
+            Ofertas junior <em>en España</em>
+          </>
+        }
+        lead="Prácticas, trainee y puestos junior de webs de empleo oficiales de empresas y de portales que permiten mostrar sus anuncios. Se actualizan cada día; cada tarjeta enlaza al anuncio original, que es donde se solicita."
+      />
 
       <PostingsBrowser
         postings={postings}

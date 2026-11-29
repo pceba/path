@@ -5,11 +5,10 @@ import {
   Button,
   ButtonLink,
   Field,
-  Heading,
   Input,
-  Kicker,
   Notice,
   Page,
+  PageHeader,
   Panel,
   Tag,
 } from "@/components/ui";
@@ -62,11 +61,12 @@ export default async function CuentaPage({
 
   return (
     <Page>
-      <header className={styles.intro}>
-        <Kicker>Mi Path</Kicker>
-        <Heading level="h1">{greeting}</Heading>
-        <p className={styles.lead}>Sesión iniciada como {auth.user.email}.</p>
-      </header>
+      <PageHeader
+        size="page"
+        eyebrow="Mi Path"
+        title={greeting}
+        lead={`Sesión iniciada como ${auth.user.email}.`}
+      />
 
       {guardado ? <Notice>Cambios guardados.</Notice> : null}
       {error && MESSAGES[error] ? <Notice tone="alert">{MESSAGES[error]}</Notice> : null}

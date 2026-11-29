@@ -1,15 +1,4 @@
 /* Preparation index and guide frames. Calm: soft surfaces, whitespace, tokens only. */
-.head {
-  display: grid;
-  gap: var(--space-5);
-  justify-items: start;
-  padding-block: var(--space-6) var(--space-8);
-}
-.status {
-  margin: 0;
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-}
 
 .block {
   display: grid;

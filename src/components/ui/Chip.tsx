@@ -15,6 +15,7 @@ export function Chip({
   onClick,
   disabled,
   scroll,
+  ariaLabel,
 }: {
   children: ReactNode;
   pressed?: boolean;
@@ -25,6 +26,8 @@ export function Chip({
   disabled?: boolean;
   /** Link chips only: pass `false` to keep the scroll position when the URL changes. */
   scroll?: boolean;
+  /** Accessible name when the visible text is not enough ("Guardar: título"). */
+  ariaLabel?: string;
 }) {
   const cls = `${styles.chip} ${pressed ? styles.on : ""}`;
   const content = (
@@ -35,7 +38,13 @@ export function Chip({
   );
   if (href) {
     return (
-      <Link href={href} className={cls} aria-current={pressed ? "true" : undefined} scroll={scroll}>
+      <Link
+        href={href}
+        className={cls}
+        aria-current={pressed ? "true" : undefined}
+        aria-label={ariaLabel}
+        scroll={scroll}
+      >
         {content}
       </Link>
     );
@@ -45,6 +54,7 @@ export function Chip({
       type="button"
       className={cls}
       aria-pressed={pressed}
+      aria-label={ariaLabel}
       disabled={disabled}
       onClick={onClick}
     >

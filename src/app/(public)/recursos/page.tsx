@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { formatDate, Heading, Page, ROUTES, Text } from "@/components/ui";
+import { Chip, FilterGroup, formatDate, Page, PageHeader, ROUTES } from "@/components/ui";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { ResourceLibrary, type ResourceCard } from "@/components/library/ResourceLibrary";
 import { getIndustry, INDUSTRIES, RESOURCE_TYPES, resourcesFor } from "../../../../content/catalog";
@@ -55,43 +55,51 @@ export default async function ResourcesPage({ searchParams }: { searchParams: Se
           { href: ROUTES.resources, label: "Recursos" },
         ]}
       />
-      <header className={styles.head}>
-        <Heading level="display">Recursos</Heading>
-        <Text variant="lead">
-          Material para prepararte, con la fecha en que una persona abrió cada enlace por última
-          vez.
-        </Text>
-      </header>
-
-      <nav aria-label="Filtros" className={styles.filters}>
-        <FilterGroup
-          id="filtro-industria"
-          label="Industria"
-          allHref={href(null, tipo)}
-          active={industria}
-          options={INDUSTRIES.map((i) => ({
-            key: i.slug,
-            label: i.title,
-            href: href(i.slug, tipo),
-          }))}
-        />
-        <FilterGroup
-          id="filtro-tipo"
-          label="Tipo"
-          allHref={href(industria, null)}
-          active={tipo}
-          options={RESOURCE_TYPES.map((t) => ({
-            key: t.slug,
-            label: t.label,
-            href: href(industria, t.slug),
-          }))}
-        />
-      </nav>
+      <PageHeader
+        size="page"
+        title="Recursos"
+        lead="Material para prepararte, con la fecha en que una persona abrió cada enlace por última vez."
+      />
 
       <div className={styles.results}>
         <ResourceLibrary
           cards={cards}
           emptyText="Todavía no hay recursos revisados con estos filtros."
+          activeFilters={Number(Boolean(industria)) + Number(Boolean(tipo))}
+          filters={
+            <>
+              <FilterGroup label="Industria">
+                <Chip href={href(null, tipo)} scroll={false} pressed={!industria}>
+                  Todas
+                </Chip>
+                {INDUSTRIES.map((i) => (
+                  <Chip
+                    key={i.slug}
+                    href={href(i.slug, tipo)}
+                    scroll={false}
+                    pressed={industria === i.slug}
+                  >
+                    {i.title}
+                  </Chip>
+                ))}
+              </FilterGroup>
+              <FilterGroup label="Tipo">
+                <Chip href={href(industria, null)} scroll={false} pressed={!tipo}>
+                  Todas
+                </Chip>
+                {RESOURCE_TYPES.map((t) => (
+                  <Chip
+                    key={t.slug}
+                    href={href(industria, t.slug)}
+                    scroll={false}
+                    pressed={tipo === t.slug}
+                  >
+                    {t.label}
+                  </Chip>
+                ))}
+              </FilterGroup>
+            </>
+          }
         />
         {industria || tipo ? (
           <p>
@@ -102,45 +110,5 @@ export default async function ResourcesPage({ searchParams }: { searchParams: Se
         ) : null}
       </div>
     </Page>
-  );
-}
-
-function FilterGroup({
-  id,
-  label,
-  allHref,
-  active,
-  options,
-}: {
-  id: string;
-  label: string;
-  allHref: string;
-  active: string | null;
-  options: { key: string; label: string; href: string }[];
-}) {
-  return (
-    <div className={styles.group}>
-      <p className={styles.groupLabel} id={id}>
-        {label}
-      </p>
-      <ul className={styles.chips} aria-labelledby={id}>
-        <li>
-          <Link href={allHref} className={styles.chip} aria-current={active ? undefined : "true"}>
-            Todas
-          </Link>
-        </li>
-        {options.map((o) => (
-          <li key={o.key}>
-            <Link
-              href={o.href}
-              className={styles.chip}
-              aria-current={active === o.key ? "true" : undefined}
-            >
-              {o.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
   );
 }

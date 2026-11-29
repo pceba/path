@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ButtonLink, Eyebrow, Page, Reveal } from "@/components/ui";
+import { ButtonLink, Eyebrow, Page, PageHeader, Reveal } from "@/components/ui";
 import { CompareButton } from "@/components/compare/CompareButton";
 import { CompareView } from "@/components/compare/CompareView";
 import { IndustryCard } from "@/components/marketing/IndustryCard";
@@ -50,14 +50,12 @@ export default function IndustriesPage() {
 
   return (
     <Page>
-      <header className={styles.head}>
-        <Eyebrow>El mapa</Eyebrow>
-        <h1 className={styles.title}>Seis industrias, cada una con su guía.</h1>
-        <p className={styles.lead}>
-          Las que tienen sello «En preparación» solo muestran lo que ya podemos citar. Las demás
-          tienen guía completa, con fuentes y fecha de revisión.
-        </p>
-      </header>
+      <PageHeader
+        size="hero"
+        eyebrow="El mapa"
+        title="Seis industrias, cada una con su guía."
+        lead="Las que tienen sello «En preparación» solo muestran lo que ya podemos citar. Las demás tienen guía completa, con fuentes y fecha de revisión."
+      />
       <Reveal>
         <section aria-label="Industrias" className={styles.block}>
           <IndustryFilter items={items} />

@@ -8,7 +8,7 @@ export { WindowFrame } from "./WindowFrame";
 export { Card, type CardVariant } from "./Card";
 export { Chip } from "./Chip";
 export { EmptyState } from "./EmptyState";
-export { FilterBar, FilterGroup } from "./FilterBar";
+export { FilterBar, FilterGroup, SearchField, SortSelect } from "./FilterBar";
 export { Kbd } from "./Kbd";
 export { PageHeader, type PageHeaderSize } from "./PageHeader";
 export { Progress } from "./Progress";

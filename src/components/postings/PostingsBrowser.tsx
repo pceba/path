@@ -2,7 +2,18 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Button, Card, Dialog, Tag, toast } from "@/components/ui";
+import {
+  Button,
+  Chip,
+  Dialog,
+  EmptyState,
+  FilterBar,
+  FilterGroup,
+  SearchField,
+  SortSelect,
+  Tag,
+  toast,
+} from "@/components/ui";
 import { loadProfile } from "@/components/match/profile-store";
 import { loadLocal, saveLocal } from "@/lib/tracker/store";
 import {
@@ -57,30 +68,16 @@ function Chips<T extends string>({
   hrefFor: (value: T | undefined) => string;
 }) {
   return (
-    <div className={styles.group} role="group" aria-label={label}>
-      <span className={styles.groupLabel}>{label}</span>
-      <div className={styles.chips}>
-        <Link
-          href={hrefFor(undefined)}
-          scroll={false}
-          className={styles.chip}
-          aria-current={active ? undefined : "true"}
-        >
-          Todas
-        </Link>
-        {items.map((i) => (
-          <Link
-            key={i.value}
-            href={hrefFor(i.value)}
-            scroll={false}
-            className={styles.chip}
-            aria-current={active === i.value ? "true" : undefined}
-          >
-            {i.label}
-          </Link>
-        ))}
-      </div>
-    </div>
+    <FilterGroup label={label}>
+      <Chip href={hrefFor(undefined)} scroll={false} pressed={!active}>
+        Todas
+      </Chip>
+      {items.map((i) => (
+        <Chip key={i.value} href={hrefFor(i.value)} scroll={false} pressed={active === i.value}>
+          {i.label}
+        </Chip>
+      ))}
+    </FilterGroup>
   );
 }
 
@@ -175,29 +172,32 @@ export function PostingsBrowser({
 
   return (
     <>
-      <div className={styles.panel}>
-        <div className={styles.tools}>
-          <label className={styles.search}>
-            <span>Buscar</span>
-            <input
-              type="search"
-              value={query}
-              maxLength={80}
-              placeholder="Empresa, puesto o ciudad"
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </label>
-          <label className={styles.sort}>
-            <span>Ordenar</span>
-            <select
-              value={effectiveSort}
-              onChange={(e) => setSort(e.target.value === "encaje" ? "encaje" : "recientes")}
-            >
-              <option value="recientes">Más recientes</option>
-              {hasProfile ? <option value="encaje">Encaje con tu perfil</option> : null}
-            </select>
-          </label>
-        </div>
+      <FilterBar
+        activeCount={
+          [filters.industry, filters.level, filters.city, filters.remote].filter(Boolean).length
+        }
+        search={
+          <SearchField
+            label="Buscar"
+            hideLabel={false}
+            value={query}
+            maxLength={80}
+            placeholder="Empresa, puesto o ciudad"
+            onChange={setQuery}
+          />
+        }
+        sort={
+          <SortSelect
+            label="Ordenar"
+            value={effectiveSort}
+            onChange={(v) => setSort(v === "encaje" ? "encaje" : "recientes")}
+            options={[
+              { value: "recientes", label: "Más recientes" },
+              ...(hasProfile ? [{ value: "encaje", label: "Encaje con tu perfil" }] : []),
+            ]}
+          />
+        }
+      >
         <Chips<Industry>
           label="Industria"
           items={Object.entries(INDUSTRY_LABELS).map(([value, label]) => ({
@@ -222,20 +222,16 @@ export function PostingsBrowser({
           active={filters.city}
           hrefFor={(v) => hrefWith({ city: v })}
         />
-        <div className={styles.group} role="group" aria-label="Modalidad">
-          <span className={styles.groupLabel}>Modalidad</span>
-          <div className={styles.chips}>
-            <Link
-              href={hrefWith({ remote: filters.remote ? undefined : true })}
-              scroll={false}
-              className={styles.chip}
-              aria-current={filters.remote ? "true" : undefined}
-            >
-              Solo remoto
-            </Link>
-          </div>
-        </div>
-      </div>
+        <FilterGroup label="Modalidad">
+          <Chip
+            href={hrefWith({ remote: filters.remote ? undefined : true })}
+            scroll={false}
+            pressed={Boolean(filters.remote)}
+          >
+            Solo remoto
+          </Chip>
+        </FilterGroup>
+      </FilterBar>
 
       <section className={styles.results} aria-label="Resultados" aria-live="polite">
         {effectiveSort === "encaje" && ranking && !rankError ? (
@@ -250,7 +246,8 @@ export function PostingsBrowser({
         ) : null}
 
         {shown.length === 0 ? (
-          <Card
+          <EmptyState
+            headingLevel="h2"
             title={
               searching
                 ? "Nada coincide con tu búsqueda"
@@ -258,8 +255,6 @@ export function PostingsBrowser({
                   ? "Ninguna oferta con esos filtros"
                   : "Aún no hay ofertas"
             }
-            headingLevel="h2"
-            muted
           >
             {searching
               ? "Prueba con otra palabra o borra la búsqueda."
@@ -274,7 +269,7 @@ export function PostingsBrowser({
                 </Link>
               </>
             ) : null}
-          </Card>
+          </EmptyState>
         ) : (
           <>
             <p className={styles.count}>

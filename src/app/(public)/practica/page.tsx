@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PracticeApp } from "@/components/practice/PracticeApp";
-import { Eyebrow, Page } from "@/components/ui";
+import { Page, PageHeader } from "@/components/ui";
 import styles from "./practica.module.css";
 
 export const metadata: Metadata = {
@@ -12,14 +12,12 @@ export const metadata: Metadata = {
 export default function PracticePage() {
   return (
     <Page>
-      <header className={styles.head}>
-        <Eyebrow>Práctica con IA</Eyebrow>
-        <h1 className={styles.title}>Practica la entrevista antes de la entrevista.</h1>
-        <p className={styles.lead}>
-          Un entrevistador de IA te lleva un caso, te hace preguntas técnicas o de comportamiento y
-          al final te da feedback con una rúbrica. Usas tu propia clave de API: nosotros no la
-          vemos.
-        </p>
+      <PageHeader
+        size="tool"
+        eyebrow="Práctica con IA"
+        title="Practica la entrevista antes de la entrevista."
+        lead="Un entrevistador de IA te lleva un caso, te hace preguntas técnicas o de comportamiento y al final te da feedback con una rúbrica. Usas tu propia clave de API: nosotros no la vemos."
+      >
         <ul className={styles.points}>
           <li>
             <strong>Tu clave no sale de tu navegador.</strong> Las llamadas van directas de tu
@@ -34,7 +32,7 @@ export default function PracticePage() {
             Anthropic u OpenAI pagas por uso.
           </li>
         </ul>
-      </header>
+      </PageHeader>
       <PracticeApp />
       <section className={styles.fine} aria-label="Límites">
         <p>
