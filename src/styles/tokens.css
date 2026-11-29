@@ -161,20 +161,26 @@
   --shadow-window: var(--elevation-4);
 
   /* ---- Stacking: the only z-index values a component may use ------------------------------------
-   * A sticky header sits above content; overlays above the header; toasts above dialogs;
-   * the command palette above everything. Native <dialog>.showModal() uses the top layer and
-   * needs no z-index. Inside a component's own stacking context use --z-raised.
+   * Lowest to highest: page content (raised) < dropdowns and tooltips < phone bottom bar < sticky
+   * actions and page notices (undo bar) < sticky header < overlays and reading progress < toasts <
+   * the command palette's scrim < the skip link, which is the first thing a keyboard user sees.
+   * Native <dialog>.showModal() (Sheet, Dialog, sources drawer, palette) renders in the browser's
+   * top layer, above every value here, and needs no z-index; so the bar, sticky actions and
+   * toasts are always under an open modal. Inside a component's own stacking context use
+   * --z-raised. The full table is in docs/handover/i2-shell.md.
    */
   --z-below: -1;
   --z-base: 0;
   --z-raised: 1;
   --z-dropdown: 10;
+  --z-bar: 15;
   --z-sticky: 20;
   --z-header: 40;
   --z-overlay: 50;
   --z-dialog: 60;
   --z-toast: 70;
   --z-palette: 80;
+  --z-skip: 90;
 
   /* ---- Motion ------------------------------------------------------------------------------------
    * Durations: instant (press feedback) · fast (hover, colour) · base (most transitions) ·

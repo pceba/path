@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore, type CSSProperties } from "react";
+import { useEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
 import styles from "./toast.module.css";
 
 type ToastItem = { id: number; message: string; leaving?: boolean };
@@ -52,14 +52,35 @@ function subscribe(cb: () => void) {
   return () => listeners.delete(cb);
 }
 
+/** A field where the reader types: a toast must never cover it (or the keyboard that opens for it). */
+const TEXT_FIELD =
+  'input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"]), textarea, select, [contenteditable="true"]';
+
 export function Toaster() {
+  // While a text field has focus the region moves to the top edge (see toast.module.css).
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    const sync = () => setTyping(document.activeElement?.matches(TEXT_FIELD) ?? false);
+    document.addEventListener("focusin", sync);
+    document.addEventListener("focusout", sync);
+    return () => {
+      document.removeEventListener("focusin", sync);
+      document.removeEventListener("focusout", sync);
+    };
+  }, []);
   const list = useSyncExternalStore(
     subscribe,
     () => items,
     () => NONE,
   );
   return (
-    <div role="region" aria-label="Avisos" aria-live="polite" className={styles.region}>
+    <div
+      role="region"
+      aria-label="Avisos"
+      aria-live="polite"
+      className={styles.region}
+      data-typing={typing || undefined}
+    >
       {list.map((t, i) => (
         <div
           key={t.id}

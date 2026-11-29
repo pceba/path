@@ -1,12 +1,23 @@
+/*
+ * Toasts sit above whatever is fixed to the bottom edge: the phone bar and the home indicator
+ * (--bottom-inset) and the page's sticky action (--sticky-h, published by StickyActions).
+ * While a text field has focus they hop to the top edge instead, so they never cover what the
+ * reader is typing into (and the on-screen keyboard is not in the way either).
+ */
 .region {
   position: fixed;
   inset-inline: var(--gutter);
-  inset-block-end: var(--space-4);
+  inset-block-end: calc(var(--space-4) + var(--bottom-inset, 0px) + var(--sticky-h, 0px));
   z-index: var(--z-toast);
   display: grid;
   justify-items: center;
   gap: var(--space-2);
   pointer-events: none;
+}
+
+.region[data-typing] {
+  inset-block-end: auto;
+  inset-block-start: calc(var(--header-h) + var(--space-3));
 }
 
 .toast {

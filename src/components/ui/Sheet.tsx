@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import styles from "./sheet.module.css";
 
-export type SheetPlacement = "center" | "top" | "bottom";
+export type SheetPlacement = "center" | "top" | "bottom" | "side";
 
 /**
  * The one overlay surface behind `Dialog` and `Sheet`, built on the native <dialog> element: the
@@ -12,7 +12,11 @@ export type SheetPlacement = "center" | "top" | "bottom";
  *
  * From 600 px up it is a centred modal; under 600 px it is a bottom sheet padded for the home
  * indicator, unless `placement="top"` (the command palette, so the keyboard never covers it).
+ * `placement="side"` is a full-height panel on the right from 600 px up (reference drawers such
+ * as the sources list) and the same bottom sheet on phones.
  * The close button is always there: closing never depends on dragging.
+ * `inlineWithoutScript` keeps the content readable in the page when scripting is off (the dialog
+ * would otherwise stay closed and hidden): used where the content is part of the document.
  *
  * `title` is always the accessible name; `hideTitle` keeps it for screen readers only.
  * Use `Dialog` for decisions and short forms, `Sheet` for secondary choices (filters, details).
@@ -24,6 +28,7 @@ export function Sheet({
   title,
   hideTitle = false,
   placement = "bottom",
+  inlineWithoutScript = false,
   children,
 }: {
   open: boolean;
@@ -31,6 +36,7 @@ export function Sheet({
   title: string;
   hideTitle?: boolean;
   placement?: SheetPlacement;
+  inlineWithoutScript?: boolean;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -48,7 +54,10 @@ export function Sheet({
       ref={ref}
       aria-labelledby={titleId}
       data-placement={placement}
-      className={`${styles.dialog} ${placement === "top" ? styles.top : ""}`}
+      data-noscript-inline={inlineWithoutScript || undefined}
+      className={`${styles.dialog} ${placement === "top" ? styles.top : ""} ${
+        placement === "side" ? styles.side : ""
+      }`}
       onClose={onClose}
       // Clicks on the backdrop land on the <dialog> itself; the panel inside fills it.
       onClick={(e) => {
