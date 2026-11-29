@@ -65,6 +65,8 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--tap);
+  /* Short labels ("Encaje") are narrower than 44 px in Source Sans 3: keep the tap floor. */
+  min-width: var(--tap);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
   text-decoration: none;
