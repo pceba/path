@@ -1,14 +1,17 @@
 "use client";
 
 import { useMemo, useSyncExternalStore } from "react";
+import type { Feedback } from "./feedback";
 import {
   addEntry,
   HISTORY_KEY,
+  makeEntry,
   parseHistory,
   removeEntry,
   serializeHistory,
   type HistoryEntry,
 } from "./history";
+import type { ModeId } from "./modes";
 
 /**
  * React view of `path.practice.history.v1`. Same pattern as the key store: storage is an
@@ -49,6 +52,21 @@ function subscribe(cb: () => void) {
 export function useHistory(): HistoryEntry[] {
   const raw = useSyncExternalStore(subscribe, read, () => "");
   return useMemo(() => parseHistory(raw), [raw]);
+}
+
+/**
+ * Stores the score of a finished session. Returns `null` when the feedback rated nothing (nothing
+ * to keep), otherwise whether the browser accepted it.
+ */
+export function recordSession(
+  mode: ModeId,
+  feedback: Feedback,
+  seconds: number | null,
+  turns: number,
+): boolean | null {
+  const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+  const entry = makeEntry(mode, feedback, { id, now: new Date(), seconds, turns });
+  return entry ? saveSession(entry) : null;
 }
 
 /** Returns false when the browser would not store it. */

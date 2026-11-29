@@ -85,3 +85,24 @@ export function explainSpeechError(code: string): string {
       return "El dictado se ha parado por un error del navegador. Puedes seguir escribiendo.";
   }
 }
+
+/** Reads one reply aloud in Spanish. Replaces anything still being spoken. Never throws. */
+export function speak(text: string): void {
+  try {
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = SPEECH_LANG;
+    synth.speak(utterance);
+  } catch {
+    /* No voices or blocked: reading aloud is optional, the text is on screen. */
+  }
+}
+
+export function stopSpeaking(): void {
+  try {
+    window.speechSynthesis?.cancel();
+  } catch {
+    /* Nothing to stop. */
+  }
+}

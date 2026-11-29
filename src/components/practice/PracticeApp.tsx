@@ -7,18 +7,23 @@ import { DEMO } from "@/lib/practice/demo";
 import { feedbackRequest, parseFeedback, type Feedback } from "@/lib/practice/feedback";
 import { getMode, START_MESSAGE, type ModeId } from "@/lib/practice/modes";
 import { transcriptText } from "@/lib/practice/transcript";
+import { recordSession, useHistory } from "@/lib/practice/use-history";
+import { speak, stopSpeaking } from "@/lib/practice/voice";
 import { Button, Notice, Tag, WindowFrame, toast } from "@/components/ui";
 import { Bubbles, Composer } from "./ChatPanel";
 import { FeedbackCards } from "./FeedbackCards";
+import { HistoryPanel } from "./HistoryPanel";
 import { KeyPanel } from "./KeyPanel";
 import { ModePicker } from "./ModePicker";
+import { SessionClock, useStopwatch } from "./SessionClock";
 import styles from "./practice.module.css";
 
 type Phase = "setup" | "chat" | "feedback";
 
 /**
- * The practice workspace. Everything lives in this component's memory: the transcript is never
- * stored, and the only thing that leaves the tab is the request to the provider the user chose.
+ * The practice workspace. The conversation lives in this component's memory and is never stored;
+ * the only thing kept in the browser is the score of each finished session (`HistoryPanel`). The
+ * only thing that leaves the tab is the request to the provider the user chose.
  */
 export function PracticeApp() {
   const [provider, setProvider] = useState<ProviderId>("gemini");
@@ -35,14 +40,31 @@ export function PracticeApp() {
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [rawFeedback, setRawFeedback] = useState<string | null>(null);
+  const [readAloud, setReadAloud] = useState(false);
+  const [saved, setSaved] = useState<"yes" | "no" | null>(null);
   const abort = useRef<AbortController | null>(null);
+  const readAloudRef = useRef(false);
+  const clock = useStopwatch();
+  const history = useHistory();
 
   const stored = useStoredKey(provider);
   const model = models[provider].trim() || PROVIDERS[provider].defaultModel;
   const modeInfo = getMode(mode);
 
-  // Leaving the page cancels any reply in flight.
-  useEffect(() => () => abort.current?.abort(), []);
+  // Leaving the page cancels any reply in flight and any speech.
+  useEffect(
+    () => () => {
+      abort.current?.abort();
+      stopSpeaking();
+    },
+    [],
+  );
+
+  function changeReadAloud(on: boolean) {
+    readAloudRef.current = on;
+    setReadAloud(on);
+    if (!on) stopSpeaking();
+  }
 
   function describe(e: unknown): string {
     if (e instanceof ByokError) return e.message;
@@ -50,7 +72,7 @@ export function PracticeApp() {
   }
 
   /** Asks the model for the next reply to `history` and appends it. */
-  async function run(history: ChatMessage[]) {
+  async function run(thread: ChatMessage[]) {
     if (!stored) return;
     setError(null);
     setBusy(true);
@@ -60,7 +82,7 @@ export function PracticeApp() {
     let partial = "";
     try {
       const reply = await streamChat(
-        { provider, key: stored.key, model, system: modeInfo.system, messages: history },
+        { provider, key: stored.key, model, system: modeInfo.system, messages: thread },
         {
           signal: controller.signal,
           onText: (t) => {
@@ -69,11 +91,12 @@ export function PracticeApp() {
           },
         },
       );
-      setMessages([...history, { role: "assistant", content: reply }]);
+      setMessages([...thread, { role: "assistant", content: reply }]);
+      if (readAloudRef.current) speak(reply);
     } catch (e) {
       if (controller.signal.aborted) {
         // The user pressed "Detener": keep what had arrived so far.
-        if (partial.trim()) setMessages([...history, { role: "assistant", content: partial }]);
+        if (partial.trim()) setMessages([...thread, { role: "assistant", content: partial }]);
       } else {
         setError(describe(e));
       }
@@ -89,12 +112,16 @@ export function PracticeApp() {
     setMessages(first);
     setFeedback(null);
     setRawFeedback(null);
+    setSaved(null);
+    stopSpeaking();
+    clock.start();
     setPhase("chat");
     void run(first);
   }
 
   function send(text: string) {
     const next: ChatMessage[] = [...messages, { role: "user", content: text }];
+    stopSpeaking();
     setMessages(next);
     void run(next);
   }
@@ -114,6 +141,11 @@ export function PracticeApp() {
       const parsed = parseFeedback(text, modeInfo);
       setFeedback(parsed);
       setRawFeedback(parsed ? null : text);
+      stopSpeaking();
+      clock.stop();
+      // Only the scores are kept (never the conversation), and only if the model rated something.
+      const recorded = parsed ? recordSession(mode, parsed, clock.read(), userTurns) : null;
+      setSaved(recorded === null ? null : recorded ? "yes" : "no");
       setPhase("feedback");
     } catch (e) {
       if (!controller.signal.aborted) setError(describe(e));
@@ -125,6 +157,9 @@ export function PracticeApp() {
 
   function reset() {
     abort.current?.abort();
+    stopSpeaking();
+    clock.reset();
+    setSaved(null);
     setPhase("setup");
     setMessages([]);
     setFeedback(null);
@@ -147,108 +182,130 @@ export function PracticeApp() {
   const lastIsUser = messages.at(-1)?.role === "user";
 
   return (
-    <div className={styles.layout}>
-      <div className={styles.side}>
-        <KeyPanel
-          provider={provider}
-          onProvider={setProvider}
-          model={models[provider]}
-          onModel={(m) => setModels((s) => ({ ...s, [provider]: m }))}
-          stored={stored}
-        />
-        <ModePicker value={mode} onChange={setMode} disabled={phase !== "setup"} />
-      </div>
+    <>
+      <div className={styles.layout}>
+        <div className={styles.side}>
+          <KeyPanel
+            provider={provider}
+            onProvider={setProvider}
+            model={models[provider]}
+            onModel={(m) => setModels((s) => ({ ...s, [provider]: m }))}
+            stored={stored}
+          />
+          <ModePicker value={mode} onChange={setMode} locked={phase !== "setup"} />
+        </div>
 
-      <div className={styles.stage}>
-        <WindowFrame address={`path.app/practica · ${modeInfo.title.toLowerCase()}`}>
-          <div className={styles.stageBody}>
-            {phase === "setup" ? (
-              <>
-                <div className={styles.demoHead}>
-                  <Tag variant="mono">Ejemplo</Tag>
-                  <p className={styles.muted}>
-                    Así suena una sesión de «{modeInfo.title}». Datos inventados.
-                  </p>
-                </div>
-                <Bubbles messages={DEMO[mode]} />
-                <div className={styles.startRow}>
-                  <Button size="lg" onClick={start} disabled={!stored}>
-                    Empezar la práctica
-                  </Button>
-                  {!stored ? (
+        <div className={styles.stage}>
+          <WindowFrame address={`path.app/practica · ${modeInfo.title.toLowerCase()}`}>
+            <div className={styles.stageBody}>
+              {phase === "setup" ? (
+                <>
+                  <div className={styles.demoHead}>
+                    <Tag variant="mono">Ejemplo</Tag>
                     <p className={styles.muted}>
-                      Guarda una clave de {PROVIDERS[provider].label} para empezar.
+                      Así suena una sesión de «{modeInfo.title}». Datos inventados.
                     </p>
+                  </div>
+                  <Bubbles messages={DEMO[mode]} />
+                  <div className={styles.startRow}>
+                    <Button size="lg" onClick={start} disabled={!stored}>
+                      Empezar la práctica
+                    </Button>
+                    {!stored ? (
+                      <p className={styles.muted}>
+                        Guarda una clave de {PROVIDERS[provider].label} para empezar.
+                      </p>
+                    ) : (
+                      <p className={styles.muted}>
+                        Usaré {PROVIDERS[provider].label} con el modelo <code>{model}</code>.
+                      </p>
+                    )}
+                  </div>
+                </>
+              ) : null}
+
+              {phase === "chat" ? (
+                <>
+                  <SessionClock clock={clock} />
+                  <Bubbles messages={messages} streaming={streaming} />
+                  {busy && !streaming ? (
+                    <p className={styles.muted} role="status">
+                      El entrevistador está pensando…
+                    </p>
+                  ) : null}
+                  {error ? (
+                    <div className={styles.errorBox}>
+                      <Notice tone="alert">{error}</Notice>
+                      {lastIsUser ? (
+                        <Button variant="secondary" onClick={() => void run(messages)}>
+                          Reintentar
+                        </Button>
+                      ) : null}
+                    </div>
+                  ) : null}
+                  <Composer
+                    busy={busy}
+                    onSend={send}
+                    onStop={() => abort.current?.abort()}
+                    readAloud={readAloud}
+                    onReadAloud={changeReadAloud}
+                  />
+                  <div className={styles.toolbar}>
+                    <Button
+                      variant="secondary"
+                      onClick={() => void finish()}
+                      disabled={busy || userTurns < 1}
+                    >
+                      Terminar y pedir feedback
+                    </Button>
+                    <Button variant="ghost" onClick={download} disabled={userTurns < 1}>
+                      Descargar transcripción
+                    </Button>
+                    <Button variant="ghost" onClick={reset}>
+                      Empezar de nuevo
+                    </Button>
+                  </div>
+                </>
+              ) : null}
+
+              {phase === "feedback" ? (
+                <>
+                  {feedback ? (
+                    <FeedbackCards feedback={feedback} />
                   ) : (
-                    <p className={styles.muted}>
-                      Usaré {PROVIDERS[provider].label} con el modelo <code>{model}</code>.
-                    </p>
+                    <div className={styles.rawFeedback}>
+                      <Notice tone="alert">
+                        No pude convertir el feedback en tarjetas. Aquí tienes el texto tal cual.
+                      </Notice>
+                      <p className={styles.said}>{rawFeedback}</p>
+                    </div>
                   )}
-                </div>
-              </>
-            ) : null}
-
-            {phase === "chat" ? (
-              <>
-                <Bubbles messages={messages} streaming={streaming} />
-                {busy && !streaming ? (
-                  <p className={styles.muted} role="status">
-                    El entrevistador está pensando…
-                  </p>
-                ) : null}
-                {error ? (
-                  <div className={styles.errorBox}>
-                    <Notice tone="alert">{error}</Notice>
-                    {lastIsUser ? (
-                      <Button variant="secondary" onClick={() => void run(messages)}>
-                        Reintentar
-                      </Button>
-                    ) : null}
+                  {saved === "yes" ? (
+                    <p className={styles.muted} role="status">
+                      Puntuaciones guardadas en este navegador (sin la conversación). Las ves y las
+                      borras en «Tu progreso», más abajo.
+                    </p>
+                  ) : saved === "no" ? (
+                    <p className={styles.muted} role="status">
+                      Tu navegador no deja guardar el historial; esta sesión no quedará registrada.
+                    </p>
+                  ) : null}
+                  <div className={styles.toolbar}>
+                    <Button onClick={download}>Descargar transcripción</Button>
+                    <Button variant="secondary" onClick={reset}>
+                      Nueva sesión
+                    </Button>
                   </div>
-                ) : null}
-                <Composer busy={busy} onSend={send} onStop={() => abort.current?.abort()} />
-                <div className={styles.toolbar}>
-                  <Button
-                    variant="secondary"
-                    onClick={() => void finish()}
-                    disabled={busy || userTurns < 1}
-                  >
-                    Terminar y pedir feedback
-                  </Button>
-                  <Button variant="ghost" onClick={download} disabled={userTurns < 1}>
-                    Descargar transcripción
-                  </Button>
-                  <Button variant="ghost" onClick={reset}>
-                    Empezar de nuevo
-                  </Button>
-                </div>
-              </>
-            ) : null}
-
-            {phase === "feedback" ? (
-              <>
-                {feedback ? (
-                  <FeedbackCards feedback={feedback} />
-                ) : (
-                  <div className={styles.rawFeedback}>
-                    <Notice tone="alert">
-                      No pude convertir el feedback en tarjetas. Aquí tienes el texto tal cual.
-                    </Notice>
-                    <p className={styles.said}>{rawFeedback}</p>
-                  </div>
-                )}
-                <div className={styles.toolbar}>
-                  <Button onClick={download}>Descargar transcripción</Button>
-                  <Button variant="secondary" onClick={reset}>
-                    Nueva sesión
-                  </Button>
-                </div>
-              </>
-            ) : null}
-            {phase !== "chat" && error ? <Notice tone="alert">{error}</Notice> : null}
-          </div>
-        </WindowFrame>
+                </>
+              ) : null}
+              {phase !== "chat" && error ? <Notice tone="alert">{error}</Notice> : null}
+            </div>
+          </WindowFrame>
+        </div>
       </div>
-    </div>
+      <div className={styles.below}>
+        <HistoryPanel history={history} />
+      </div>
+    </>
   );
 }
