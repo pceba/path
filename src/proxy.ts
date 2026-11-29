@@ -1,7 +1,8 @@
 import type { NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/session";
 
-export function middleware(request: NextRequest) {
+// Next 16 renamed the `middleware` file convention to `proxy` (same behaviour, Node.js runtime).
+export function proxy(request: NextRequest) {
   return updateSession(request);
 }
 
