@@ -399,6 +399,18 @@ describe("tokens.css structure", () => {
     expect(legacy.filter((n) => !rootDecls.has(n))).toEqual([]);
   });
 
+  it("textures are themed tokens that turn off under reduced transparency", () => {
+    for (const n of ["grain", "route"]) {
+      expect(rootDecls.get(`--texture-${n}`), `--texture-${n}`).toMatch(/^url\("data:image\/svg/);
+      expect(rootDecls.has(`--texture-${n}-ink`), `--texture-${n}-ink`).toBe(true);
+    }
+    const reduced = blocks.find(
+      (b) => b.selector === ":root" && b.media.includes("prefers-reduced-transparency: reduce"),
+    );
+    expect(reduced?.decls.get("--texture-grain-ink")).toBe("transparent");
+    expect(reduced?.decls.get("--texture-route-ink")).toBe("transparent");
+  });
+
   it("--radius-pill and --radius-full are one value", () => {
     expect(rootDecls.get("--radius-pill")).toBe("var(--radius-full)");
   });

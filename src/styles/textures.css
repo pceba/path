@@ -1,0 +1,51 @@
+/*
+ * v7 background system: two opt-in textures, as utility classes. Tokens live in tokens.css
+ * (--texture-*). Each texture is an inline SVG used as a mask on a pseudo-element, painted with a
+ * themed ink, so it follows light and dark and never sits on top of text:
+ *
+ *   .texture-grain   paper grain over the element's own background (cards, bands, panels).
+ *   .texture-route   a faint dotted route with waypoints, anchored to a corner. Tune per use with
+ *                    --route-size (default 40rem) and --route-position (default right top).
+ *
+ * The page itself already has the grain (body::before in globals.css). Both pseudo-elements are
+ * pointer-events: none and aria-free. The classes make the element a stacking context
+ * (isolation), so the texture stays behind the element's content.
+ */
+
+.texture-grain,
+.texture-route {
+  position: relative;
+  isolation: isolate;
+}
+
+.texture-grain::before,
+.texture-route::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-below);
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.texture-grain::before {
+  background-color: var(--texture-grain-ink);
+  mask-image: var(--texture-grain);
+  mask-size: var(--texture-grain-size);
+}
+
+.texture-route::after {
+  background-color: var(--texture-route-ink);
+  mask-image: var(--texture-route);
+  mask-repeat: no-repeat;
+  mask-size: min(var(--route-size, 40rem), 100%) auto;
+  mask-position: var(--route-position, right top);
+}
+
+/* Forced colours: the user's palette wins; no decoration. */
+@media (forced-colors: active) {
+  .texture-grain::before,
+  .texture-route::after {
+    display: none;
+  }
+}
