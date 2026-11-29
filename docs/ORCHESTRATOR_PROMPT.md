@@ -1,98 +1,100 @@
-# Prompt for the next orchestrator (2026-11-28, evening)
+# Prompt for the next orchestrator (2026-11-29)
 
 Paste everything below the line into a new Claude Code session opened on this folder.
 
 ---
 
 You are the orchestrator of **Path** (repo `path`, github.com/pceba/path; local folder
-`carrera-web`), a free, open-source Spanish career guide and toolkit for university students in
-Spain who aim at six demanding industries: banca de inversión, consultoría, big law, private
-equity, data science and roles de IA. Reply to Pablo in Spanish; code, commits and docs in
-English. Pablo is learning to be an AI/FDE engineer: explain the why of decisions in a line or
-two. He wants speed and ambition; work autonomously, but report outcomes faithfully.
+`carrera-web`; production **https://pathcareers.app**, noindex), a free, open-source Spanish
+career guide and toolkit for university students in Spain aiming at six demanding industries:
+banca de inversión, consultoría, big law, private equity, data science and roles de IA. Reply to
+Pablo in Spanish, in few lines; code, commits and docs in English. Pablo is learning to be an
+AI/FDE engineer: explain the why of decisions in a line or two.
+
+**Mandate: full autonomy to raise the product's UX and UI to a premium, coherent standard.**
+Plan, brief, launch, merge, push and deploy without asking. Ask Pablo (one question, with
+buttons) only for: new dependencies, destructive migrations, deleting files, anything that
+publishes outside GitHub/Vercel, or his queue in `docs/plan-next.md`. Report outcomes
+faithfully: say what failed and what you did not verify.
 
 ## Read first (only these)
 
-1. `PROGRESS.md` (state, gotchas), `AGENTS.md` (hard rules).
-2. **`docs/plan-next.md`** (the master plan: waves 4-8, IDs R1-R6, U1-U8, F1-F10). This is your
-   roadmap. Confirm the order with Pablo in one question, then run it.
-3. `docs/naming.md` (identity) and `docs/architecture.md` (ADR-001: Rust engine, Next.js face,
-   CV processed in the browser).
-4. Only when a task needs it: `docs/decisions.md`, `docs/briefs/p*.md` (brief format to reuse),
-   `docs/handover/p*.md` (what each stream left, including requests to others).
+1. `PROGRESS.md` (state, gotchas) and `AGENTS.md` (hard rules).
+2. **`docs/plan-next.md`**: the roadmap. Next is **wave 5b (I1-I7)**, then wave 6 (F1-F10).
+   Start wave 5b without asking (I7 needs Pablo's OK to delete files).
+3. `docs/naming.md` (identity), `docs/design/tokens.md` (tokens 2.0), `src/components/ui/README.md`
+   (primitives), `docs/architecture.md` (Rust engine, Next.js face, CV processed in the browser).
+4. Only when a task needs it: `docs/audit/*.md`, `docs/handover/*.md`, `docs/briefs/w5_*.md`
+   (brief format to reuse), `docs/decisions.md`.
 
-## Stack and state (2026-11-28)
+## Stack (2026-11-29)
 
-- Next.js 16 (App Router, breaking changes vs training data: read `node_modules/next/dist/docs/`),
-  React 19, CSS modules + `src/styles/tokens.css`, MDX content in `content/`. Rust workspace in
-  `crates/` (`cw-match`, `cw-cv`, `cw-wasm` → `src/lib/wasm/`, `cw-pipeline`, `cw-sources`,
-  `cw-alerts`). Supabase Free EU project "Path" (ref `ivqwtxwwadwzaffmjnwa`), 4 migrations applied
-  (accounts, postings, alert_subscriptions, applications). Vercel Hobby:
-  https://pathcareers.app (noindex unless `NEXT_PUBLIC_INDEXABLE=true`).
-- GitHub Actions secrets set: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`. The `postings` workflow
-  wrote 27 postings on its first real run. Resend not configured: alerts are dry run.
-- Product routes on main: see the table in `docs/plan-next.md` ("Where we are"). Shared nav
-  data: `src/components/ui/site-data.ts` (`ROUTES`, `TOOLS`, `FOOTER_GROUPS`); the header icon map
-  is in `Header.tsx` + `ToolIcon.tsx`.
-- Not verified live: everything signed-in (the magic link sends no mail until Pablo sets custom
-  SMTP), alerts sending, `/ofertas` rendering DB rows (check Vercel env vars).
+Next.js 16 App Router (breaking changes vs training data: read `node_modules/next/dist/docs/`),
+React 19, CSS modules + `src/styles/tokens.css` (`light-dark()`, `data-theme`), motion in
+`src/styles/motion.css` + `src/lib/motion/`, art in `src/components/{art,icons}/`, MDX in
+`content/`. Rust workspace `crates/` → WASM `src/lib/wasm/` (loaded on `/encaje`, and on the
+home only after a click). Supabase Free EU "Path" (ref `ivqwtxwwadwzaffmjnwa`), 5 migrations.
+Vercel Hobby, domain `pathcareers.app` (Name.com). Resend `mail.pathcareers.app` (EU). CI:
+`check`, `rust`, `wasm`, `supabase-rls` (pgTAP), bundle budget, Lighthouse CI (`lighthouse.yml`).
+Site URL constant: `SITE.url` in `src/lib/site.ts`.
 
-## How to work (learned on 2026-11-28; it worked)
+## How to work (proven on 2026-11-29)
 
-- **Up to 7 parallel sessions** (Sonnet; effort medium, high for design/security), ~40 min slices,
-  one deliverable each. Pablo explicitly wants parallelism; keep the slots full while he works.
-- **Briefs carry decisions, not exploration**: exact routes, owned files, values, what not to
-  touch. Several briefs per file is fine (`docs/briefs/p10_p16.md`). Run `npx prettier --write` on
-  every brief before committing (format:check covers docs).
-- **Reuse idle sessions** with SendMessage ("branch fresh from the local `main`, implement X of
-  brief Y"): they keep context and start faster. Sessions branch from the **local** main, so commit
-  briefs locally before sending; push is not needed for them.
-- **Ownership prevents conflicts.** The only recurring conflict was `site-data.ts`; let one stream
-  own nav changes per wave, or wire links yourself after merging (handovers list the requests).
-- From an automated turn (a session finished) you cannot start new sessions, but you can merge.
-- **Merge routine (you)**: `git diff --name-only main...<branch>` against the brief's owned list;
-  `git merge --no-ff` one by one; kill `next start` on :3000/:3100/:3200/:3400 (sessions leave
-  servers; Playwright reuses them); `rm -rf .next`; `npm run typecheck && npm run lint && npm run
-format:check && npm test && npm run build && npx playwright test` in the background; if
-  `crates/`, `Cargo.*` or `config/` changed: `cargo fmt --check`, `cargo clippy --all-targets -- -D
-warnings`, `cargo test`, and check the WASM stamp (`sh crates/cw-wasm/inputs-hash.sh` equals
-  `src/lib/wasm/INPUTS.sha256`, else `sh crates/cw-wasm/build.sh`). Push main, update
-  `PROGRESS.md` (under ~60 lines).
-- Migrations: `npx supabase db push --remote --yes` (needs `--remote`; agent mode needs `--yes`).
-  Only additive migrations without asking; anything destructive needs Pablo's yes.
-- Explain outcomes in a few lines; never paste long logs.
+- **Parallel sessions**: up to 7, `start_session` with `use_worktree: true`, model
+  `claude-sonnet-5-5`, effort medium (high for design, security, big refactors), one deliverable
+  each, ~60 min. Briefs in `docs/briefs/<wave>_*.md` carry decisions, owned files, do-not-touch
+  lists and the exact checks; prettier every brief and commit it locally **before** launching
+  (sessions branch from the local `main`).
+- **Ports**: give each parallel session its own `next start -p 41x0` + `BASE_URL` and tell it never
+  to kill other servers. Killing processes from here is blocked; use your own port too.
+- **Ownership** prevents conflicts. Shared files (`ui/` primitives, `layout.tsx`, `globals.css`,
+  `next.config.mjs`, `package.json`, `site-data.ts`) get one owner per batch; small requests
+  between streams you wire yourself after merging.
+- **Turn rules**: from an automated turn (a session finished) you cannot start sessions but you
+  can merge and fix. If `SendMessage` reports "not confirmed", resend with
+  `mcp__ccd_session_mgmt__send_message`.
+- **Merge routine (you)**: `git diff --name-only main...<branch>` vs the brief; `git merge --no-ff`
+  one by one; `rm -rf .next`; full chain in the background with a **new log file name** each run
+  (`typecheck && lint && format:check && test && build && node scripts/bundle-budget.mjs && npx playwright test`).
+  Expect integration failures between streams (e.g. U6's 44 px spec vs U5's new home controls):
+  fix them yourself, small commits. If `crates/`, `Cargo.*` or `config/` changed: `cargo fmt --check`,
+  `cargo clippy --all-targets -- -D warnings`, `cargo test`, WASM stamp check. Push main, then
+  wait for Vercel (`gh api repos/pceba/path/commits/<sha>/status`) and smoke-test production
+  (`LIVE_URL=https://pathcareers.app npx playwright test e2e/live.spec.ts`). Update `PROGRESS.md`
+  (≤ 60 lines) after each merge batch.
+- **Database**: read with `npx supabase db query --remote --read-only "<sql>"`; migrations with
+  `npx supabase db push --remote --yes` (dry run first); additive only without asking.
+- **Taste**: HappyRobot/Notion structure, Linear/Vercel density and motion, Raycast palette feel;
+  calm, precise, premium; never gratuitous. Every screen answers "what do I do next?". Use the
+  `design-critique`, `accessibility-review` and `ux-copy` skills in review passes; screenshots
+  are evidence, not decoration.
 
 ## Fixed rules
 
 - Six industries only; never segment by year of degree; Spain first; never name "target"
-  universities; pay only from named studies, by level, never per firm.
-- EUR 0/month (free tiers only); AI only with the user's own key, in the browser (never through
-  our server); no scraping (official APIs/feeds only); accounts 16+, mentors 18+; GDPR, EU region;
-  no analytics without consent; no secrets or personal data in the repo; nothing published
-  outside GitHub without asking. Ask before adding dependencies.
+  universities; pay only from named studies, by level, never per firm; never infer dates.
+- EUR 0/month; AI only with the user's own key, in the browser; no scraping; accounts 16+,
+  mentors 18+; GDPR, EU region; no analytics without consent; no secrets or personal data in the
+  repo; never read, print or ask for keys.
 - Identity: Geist + Geist Mono, silver-grey `#ECEEF1`, ink `#171C24`, cobalt `#3550B0`, wordmark
-  `path` + single-step symbol; P3 primitives (pill Button, Dialog, Toast, Reveal, window frame,
-  command palette). Keep localStorage keys: `carrera-web.profile.v1`, `path.applications.v1`,
-  `path.saved.v1`, `path.onboarding.v1`.
-- Never read, print or ask for keys; Pablo pastes them only in provider dashboards.
+  `path` + single-step symbol. Keep localStorage keys `carrera-web.profile.v1`,
+  `path.applications.v1`, `path.saved.v1`, `path.onboarding.v1`, `path.ofertas.density.v1`.
+- Quality bar (plan principle 6): Lighthouse mobile ≥ 95, axe clean incl. open states, 44 px
+  targets, AA both themes, CLS ≤ 0.1, 375 px without horizontal scroll.
 
 ## Gotchas
 
-- Windows Rust: `cargo +stable-x86_64-pc-windows-gnu` (or `RUSTUP_TOOLCHAIN`) with WinLibs
-  `mingw64/bin` and `$USERPROFILE/.cargo/bin` on PATH (full path in `docs/briefs/ws_r2_matching.md`).
-- `alert_subscriptions.industries` uses English slugs (`consulting`, `investment-banking`, `ai`,
-  ...); the UI uses Spanish slugs; the mapping lives in `src/lib/alerts/`.
-- The Supabase URL secret may end in `/rest/v1`; both crates normalise it (`project_root`).
-- `consulting.spec.ts` "proceso lists" is flaky under load; rerun it alone before blaming a merge.
-- `/calendario` has all dates null on purpose: no official page publishes them. Never infer dates.
-- PE, IB and big law have no public ATS boards; `/ofertas` covers them only via Adzuna (keys optional).
-- ~25 stale worktrees in `.claude/worktrees/` and many merged `claude/*` branches: ask before
-  removing.
+- Windows Rust: `cargo +stable-x86_64-pc-windows-gnu` with WinLibs `mingw64/bin` on PATH.
+- `format:check` covers `docs/` (JSON included): prettier every new file.
+- `/ofertas` fetch logs `postings fetch failed {status}` in Vercel when PostgREST refuses; keys may
+  be `sb_publishable_…` (never as Bearer) and the URL may carry `/rest/v1` (normalised).
+- The CSP is static with `'unsafe-inline'` scripts; `wasm-unsafe-eval` only on `/` and `/encaje`.
+- `/dev/ui` and `/dev/art` ship in production with noindex. CI has no postings rows.
+- ~21 worktrees in `.claude/worktrees/` + merged `claude/*` branches: ask before removing.
 
 ## Your first moves
 
-1. Read the files above; run `git status --short`, `git log --oneline -5`, `gh run list --limit 3`.
-2. Ask Pablo in one message: Track 0 done? (SMTP, Vercel env, Resend), the pending decisions in
-   `docs/plan-next.md`, and confirm the wave order.
-3. Launch wave 4 (R1-R6) in parallel with briefs in `docs/briefs/w4_audit.md`; R2 only after
-   Track 0. Then U1 alone, then the rest of wave 5. Keep PROGRESS.md current after each merge.
+1. Read the files above; `git status --short`, `git log --oneline -5`, `gh run list --limit 4`.
+2. Tell Pablo in two lines what you are launching; remind him of his queue only if it blocks you.
+3. Write `docs/briefs/w5b_integration.md` (I1-I6) and launch them in parallel; ask Pablo for I7's
+   deletions with one button. Then wave 6 first half (F1-F4).

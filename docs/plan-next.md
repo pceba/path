@@ -1,73 +1,57 @@
-# Path: master plan from product beta to public launch (written 2026-11-28)
+# Path: master plan from product beta to public launch (rewritten 2026-11-29)
 
-The goal for the next batches: turn 16 fast, parallel features into **one coherent, beautiful,
-verified product** that a student in Spain opens every week from September to March, then launch
-it publicly. Ambitious, but every rule in `AGENTS.md` still holds (EUR 0/month, BYOK, no scraping,
-no tracking without consent, 16+, GDPR, Spanish UI, sources for every claim).
+The goal: turn many fast, parallel features into **one coherent, beautiful, verified product**
+that a student in Spain opens every week from September to March, then launch it publicly.
+Every rule in `AGENTS.md` still holds (EUR 0/month, BYOK, no scraping, no tracking without
+consent, 16+, GDPR, Spanish UI, sources for every claim).
 
-## Where we are
+## Where we are (2026-11-29)
 
-On main (130 unit, 214 e2e, Cargo gates green), deployed noindex at
-https://pathcareers.app:
+Production: **https://pathcareers.app** (noindex). Waves 4 and 5 are merged (see `PROGRESS.md`
+for numbers). Reports in `docs/audit/` (`ui`, `code`, `facts`, `a11y`, `security`, `live`,
+`perf`); design docs in `docs/design/tokens.md`; handovers in `docs/handover/`.
 
-| Area      | Routes                                                                                                                                                                                                                                                                                                |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Guides    | `/industrias` (map + comparison), `/industrias/{banca-de-inversion,consultoria,big-law}` (TOC, progress), `/preparacion`, `/recursos` (library + saved)                                                                                                                                               |
-| Tools     | `/empezar` (4-step onboarding), `/diagnostico` (quiz), `/encaje` (CV fit, WASM, browser-only), `/candidaturas` (tracker v2: drag, stats, CSV, .ics, Supabase sync), `/calendario` (programmes, dates null), `/practica` (BYOK Gemini/Anthropic/OpenAI), `/ofertas` (27 postings in DB, cards, dialog) |
-| Account   | `/entrar` (Entrar / Crear cuenta tabs), `/cuenta` (Mi Path hub), `/cuenta/alertas`, `/cuenta/exportar`, `/alertas/baja`                                                                                                                                                                               |
-| Community | `/contribuir` + GitHub issue templates                                                                                                                                                                                                                                                                |
-| Plumbing  | sitemap, robots (noindex until `NEXT_PUBLIC_INDEXABLE=true`), manifest, 404/error, OG images, Ctrl/⌘K palette                                                                                                                                                                                         |
-
-Not verified live: anything signed-in (magic link mails nothing yet), alerts sending, `/ofertas`
-rendering the DB rows. Content for PE, data science and AI is paused until experts join.
+| Area      | What exists                                                                                                                                                                                                                                                           |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Guides    | `/industrias` (map, comparison), banca de inversión, consultoría, big law (TOC, progress, sources drawer, pull quotes, seeded covers), `/preparacion`, `/recursos`                                                                                                    |
+| Tools     | `/empezar`, `/diagnostico`, `/encaje` (WASM, browser-only), `/candidaturas` (kanban on `Card`, CSV, .ics, sync), `/calendario` (one notice, dates null by design), `/practica` (BYOK), `/ofertas` (27 live rows, density toggle)                                      |
+| Account   | `/entrar`, `/cuenta` (hub + onboarding ring), `/cuenta/alertas`, `/cuenta/exportar`, `/alertas/baja`                                                                                                                                                                  |
+| System    | U1 primitives (`src/components/ui/`, gallery `/dev/ui`), tokens 2.0 with AA proofs, art + icons (`/dev/art`), motion (`src/styles/motion.css`, view transitions), mobile bottom bar + sheets, CSP/headers, RLS pgTAP in CI, bundle budget + Lighthouse CI, axe in e2e |
+| Home      | live read-only renders with fictional data, "Prueba Encaje aquí" (WASM on click), four-step tour                                                                                                                                                                      |
+| Community | `/contribuir` + GitHub issue templates                                                                                                                                                                                                                                |
 
 ## Principles for every wave
 
-1. **Consolidate before you add.** No new surface until the audit (wave 4) is closed.
+1. **Consolidate before you add.** Wave 5b closes the integration debt before wave 6 adds surface.
 2. **One visual language.** Primitives in `src/components/ui/` only; pages compose, never restyle.
-3. **Verify in production**, not only in e2e: each wave ends with a live smoke test.
-4. **Small owned slices**, 6-7 parallel sessions max, briefs with decisions, merge routine.
-5. **Cheap reviews**: every merged wave gets a slow review pass by a simpler model (Haiku or
-   Sonnet low), one route per pass, findings in `docs/audit/`.
+3. **Verify in production**, not only in e2e: `LIVE_URL=https://pathcareers.app npx playwright test e2e/live.spec.ts`
+   after each wave.
+4. **Small owned slices**, up to 7 parallel sessions, briefs with decisions, merge routine.
+5. **Cheap reviews**: every merged wave gets a slow review pass by a simpler model, findings in
+   `docs/audit/`.
+6. **Quality bar**: Lighthouse mobile ≥ 95 performance, 100 a11y/best practices on every key route;
+   axe clean including open states; 44 px targets; AA in both themes; no CLS > 0.1.
 
-## Track 0: Pablo's unblockers (do these first; 30 minutes)
+## Pablo's queue (not for sessions)
 
-1. Supabase > Auth > SMTP settings: Resend as custom SMTP (free tier). Built-in mail only reaches
-   org members (~2/h). Site URL and redirect `https://pathcareers.app/auth/callback` (done 2026-11-29).
-2. Vercel Production env: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`; redeploy.
-3. Resend sender domain; GitHub secrets `RESEND_API_KEY`, `ALERTS_FROM`, `SITE_URL`; then set
-   `ALERTS_LIVE=true` (`docs/resend-setup.md`). Optional: `ADZUNA_APP_ID` / `ADZUNA_APP_KEY`.
-4. Decisions (answer in chat): real firm logos from official press kits, or keep the typographic
-   wall? Domain name? Contact email for `/contribuir` (TODO placeholder)?
+1. Resend shows Verified for `mail.pathcareers.app` → run R2 Part B (`docs/audit/live.md`).
+2. Paste the Spanish auth templates (`docs/supabase-email-templates.md`) in Supabase.
+3. Vercel Domains: `www.pathcareers.app` → 308 to the apex.
+4. Decisions: real firm logos (official press kits) vs the typographic wall; contact inbox for
+   `/contribuir` (Resend only sends: a free forwarding inbox is needed); OK to delete the files
+   listed in 5b-I7.
 
-## Wave 4: audit, verify, consolidate (read-mostly, run in parallel)
+## Wave 5b: integration, fixes, quality bar (next; run in parallel)
 
-| ID  | Task                                                                                                                                                                                                            | Output                                                                 | Model         |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------- |
-| R1  | Visual audit: every route at 1280 and 375, light and dark, plus menus, palette, dialogs                                                                                                                         | `docs/audit/ui.md` severity-ranked, screenshots `docs/screenshots/v5/` | Sonnet medium |
-| R2  | Live signed-in verification after Track 0: sign-up, tracker sync + import, alerts opt-in and baja, Mi Path, export, delete                                                                                      | `docs/audit/live.md` bug list                                          | Sonnet medium |
-| R3  | Code health: dead code from the streams (`PrevNext`, `ResourceList`, unused CSS), duplicated helpers, flaky `consulting.spec.ts` "proceso lists", bundle sizes per route                                        | small PR + `docs/audit/code.md`                                        | Sonnet low    |
-| R4  | Facts and rules pass: every number and claim in UI (comparison, quiz, home stats, mockups, practice prompts) traced to `content/` sources; no degree-year segmentation, no pay per firm, no target universities | `docs/audit/facts.md` + fixes                                          | Sonnet medium |
-| R5  | Accessibility: axe on every route (Playwright + `@axe-core/playwright` only if Pablo approves the dev dependency), keyboard walk, screen-reader labels, focus order in dialogs                                  | `docs/audit/a11y.md`                                                   | Sonnet medium |
-| R6  | Security and privacy: CSP and security headers, RLS tests run in CI with `supabase start`, BYOK key never leaves the browser (network assertions), export/delete completeness, no PII in logs                   | `docs/audit/security.md` + fixes                                       | Sonnet high   |
-
-## Wave 5: Design system 2.0 and UI elevation
-
-Direction: calm, precise, premium. HappyRobot and Notion for structure (big type, product
-windows, logo walls, mono eyebrows, pill buttons), Linear and Vercel for density and motion,
-Raycast for the command palette feel. Stay inside the Path identity (Geist / Geist Mono,
-`#ECEEF1`, `#171C24`, cobalt `#3550B0`, single-step symbol).
-
-| ID  | Task                                                                                                                                                                                                                                                                                                                                                                    |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| U1  | **Primitives consolidation (alone; touches `ui/`)**: `Chip`, `FilterBar` (URL-synced), `EmptyState`, `Skeleton`, `PageHeader` (eyebrow, title, lead, actions), `Card` variants (link, stat, tool, posting), `StatBar`, `Sheet` (bottom sheet at 375 px), `Tooltip`, `Kbd`, `Segmented`, `Progress`. Migrate every page. Storybook-like gallery at `/dev/ui` (dev only). |
-| U2  | **Tokens 2.0**: fluid type scale (clamp), 4-pt spacing, elevation levels, radii, motion tokens (durations, easings, spring-like cubic-beziers), z-index scale, dark-mode pairs with AA proofs in `docs/design/tokens.md`.                                                                                                                                               |
-| U3  | **Motion system**: View Transitions between routes (industry card → guide hero, posting card → dialog), count-ups, scroll-linked hero window, staggered reveals, press/hover physics, toast choreography. One `motion.css` + a `useReveal` hook; all off under reduced motion.                                                                                          |
-| U4  | **Illustration and icon system**: one SVG cover-art generator per industry (seeded, light/dark), 24 px icon set for all tools and states, empty-state illustrations, OG images from the same system.                                                                                                                                                                    |
-| U5  | **Real product imagery on the home**: replace mockups with captures of the real tools using fictional data, an interactive "prueba Encaje aquí" with the fictional CV, an animated tour of Empezar → Diagnóstico → Encaje → Candidaturas.                                                                                                                               |
-| U6  | **Mobile-first pass**: bottom tool bar, sticky primary actions, sheets instead of dialogs, thumb-reachable filters, 44 px targets, safe areas, installable PWA feel.                                                                                                                                                                                                    |
-| U7  | **Page-by-page polish** from the R1 report: guides (pull quotes, callouts, sources drawer), `/ofertas` (density toggle), `/candidaturas` (board polish), `/calendario` (timeline), account hub (progress ring for onboarding).                                                                                                                                          |
-| U8  | **Performance**: Lighthouse ≥ 95 every route (Lighthouse CI in GitHub Actions), route bundle budgets, WASM only on `/encaje`, font subsetting, `next/image` everywhere.                                                                                                                                                                                                 |
+| ID  | Task                                                                                                                                                                                                                                                                                                                    | Owner folders (suggested)                                                                    |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| I1  | **Performance to ≥ 95**: `/candidaturas` reserves board height on the server (CLS 0.28, TBT 780 ms), home LCP (3.5 s), try `experimental.inlineCss`, modern `browserslist` (~13 kB polyfills), then turn LHCI performance from `warn` to `error`; numbers in `docs/audit/perf.md`                                       | `src/components/tracker/`, `next.config.mjs` (perf keys only), `package.json` (browserslist) |
+| I2  | **Shell integration**: root layout `viewportFit: "cover"`, light/dark `themeColor`, `appleWebApp`; Toast above the bottom bar (`--bottom-inset`); wire `StickyActions` on `/candidaturas` (add) and `/practica` (send); `SourcesDisclosure` on the shared `Sheet`; audit z-index stacking of bar, toast, palette, sheet | `src/app/layout.tsx`, `src/components/ui/`, the two page shells                              |
+| I3  | **Accessibility, deeper**: axe on open states (menus, palette, dialogs, sheets, drawer, bottom bar) and on signed-in pages with a seeded local Supabase session (`supabase start`); screen-reader pass of tour, TryFit and kanban; reduced-motion audit of U3/U5                                                        | `e2e/a11y*.spec.ts`, attribute-only fixes                                                    |
+| I4  | **Visual regression + review**: Playwright screenshot tests for ~12 key routes × 375/1280 × light/dark (`toHaveScreenshot`, committed baselines), fresh `docs/screenshots/v6/`, then a slow review pass (cheap model) writing `docs/audit/ui-v6.md`                                                                     | `e2e/visual.spec.ts`, `docs/`                                                                |
+| I5  | **Security leftovers**: `/alertas/baja` GET shows a confirm, POST unsubscribes (no side effect on GET); rename `src/middleware.ts` → `src/proxy.ts` per Next 16 docs; decide nonce CSP vs static (document); `alerts.yml` dry-run guard while Resend is unverified                                                      | `src/app/(public)/alertas/`, `src/middleware.ts`, `next.config.mjs` (headers), `.github/`    |
+| I6  | **Copy and facts**: one Spanish microcopy pass (tú, direct, no hype) across tools and empty states; `/cuenta` delete text lists candidaturas and avisos (R2 P2); `/ofertas` "cada día" matches the collector schedule (R4); report year-of-degree wording in `content/` for the content owner                           | UI copy files only, never `content/`                                                         |
+| I7  | **Cleanup (after Pablo's OK)**: delete `marketing/{ProductShowcase,Mockups}.tsx` + CSS, `RecruitingCalendar`; move bento/library/header SVGs to `Icon`; light OG variant; postings workflow schedule check (no 2026-11-29 run seen); stale worktrees and merged `claude/*` branches                                     | as listed                                                                                    |
 
 ## Wave 6: product depth (what makes a student come back weekly)
 
@@ -84,33 +68,30 @@ Raycast for the command palette feel. Stay inside the Path identity (Geist / Gei
 | F9  | **PWA**: installable, offline guides and tracker, optional web push for alerts (VAPID, free, explicit consent)                                                                       | consent first                      |
 | F10 | **Mentors (later, 18+)**: design only this batch: safeguarding, moderation, consent flows; no build until reviewed                                                                   | rule 5                             |
 
+UX bar for wave 6: every feature answers "what do I do next?" in one screen, works signed out
+first, has a designed empty state, a 375 px layout that needs no zoom, and a one-line "why" for
+any number it shows.
+
 ## Wave 7: content system and experts
 
 - `/revision` (internal, dev or signed-in maintainer only): pages by `next_review`, reviewer
   status, missing sources; GitHub issue links.
 - MDX component kit for authors (callout, comparison row, timeline, source cite) with docs in
   `docs/contributing-content.md`.
-- Recruit reviewers via `/contribuir` (Pablo's network, university associations); then PE,
-  data science and AI guides, each with a named reviewer. Content sessions resume only then.
+- Recruit reviewers via `/contribuir`; then PE, data science and AI guides, each with a named
+  reviewer. Content sessions resume only then.
 
 ## Wave 8: public launch
 
-Domain and trademark check for "Path"; real legal texts (privacy/GDPR, terms, cookies, aviso
+Trademark check for "Path" (OEPM/EUIPO); real legal texts (privacy/GDPR, terms, cookies, aviso
 legal) reviewed by a human; accessibility statement; `NEXT_PUBLIC_INDEXABLE=true`; Search Console;
-security headers verified; backups/export of Supabase (free tier limits documented); status
+security headers verified live; Supabase backups/export (free tier limits documented); status
 checks via GitHub Actions; launch page and share cards; outreach kit for university associations.
-Metrics without tracking: aggregate counts from the DB (accounts, subscriptions) and GitHub stars;
-any analytics only with consent and only free/self-hostable.
-
-## Engineering quality (continuous)
-
-RLS integration tests in CI (`supabase start` on GitHub Actions, free); visual regression with
-Playwright screenshots on key routes; Lighthouse CI; e2e against the Vercel preview of each PR;
-Dependabot; bundle budget check; remove ~25 stale worktrees (ask Pablo).
+Metrics without tracking: aggregate DB counts and GitHub stars; analytics only with consent and
+only free/self-hostable. Domain renewal: ~November 2027 (Name.com, Student Pack year).
 
 ## Suggested order
 
-Day 1: Track 0 → wave 4 (R1-R6 in parallel) → merge → U1 alone → U2+U4 in parallel.
-Day 2: U3, U5, U6, U7, U8 in parallel → live smoke test → slow review pass (cheap model).
-Day 3+: wave 6 in two halves (F1-F4, then F5-F9), wave 7 when reviewers exist, wave 8 when
-Pablo decides to launch.
+Now: wave 5b (I1-I6 in parallel, I7 after Pablo's OK) → live smoke test → review pass.
+Then: wave 6 in two halves (F1-F4, then F5-F9); wave 7 when reviewers exist; wave 8 when Pablo
+decides to launch.

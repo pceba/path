@@ -8,9 +8,10 @@ test("/preparacion: search and industry chips filter the guides", async ({ page 
   expect(all).toBeGreaterThan(2);
 
   await main.getByRole("searchbox", { name: "Buscar guías" }).fill("caso");
-  const some = await main.getByRole("heading", { level: 2 }).count();
-  expect(some).toBeGreaterThan(0);
-  expect(some).toBeLessThan(all);
+  // count() does not retry: poll until the client-side filter has re-rendered.
+  const headings = () => main.getByRole("heading", { level: 2 }).count();
+  await expect.poll(headings).toBeLessThan(all);
+  expect(await headings()).toBeGreaterThan(0);
   await main.getByRole("searchbox", { name: "Buscar guías" }).fill("");
 
   await openFilters(page);
