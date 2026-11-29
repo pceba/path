@@ -5,6 +5,11 @@ import { SOURCES, type Filters, type Posting } from "@/lib/postings/types";
 
 export type SortMode = "recientes" | "encaje";
 
+/** Card density of the list. Remembered per browser; anything unknown falls back to comfortable. */
+export type Density = "comfortable" | "compact";
+export const DENSITY_KEY = "path.ofertas.density.v1";
+export const parseDensity = (v: unknown): Density => (v === "compact" ? "compact" : "comfortable");
+
 const DAY = 86_400_000;
 export const NEW_DAYS = 3;
 

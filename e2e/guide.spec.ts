@@ -135,3 +135,47 @@ test("no horizontal scroll on guide pages", async ({ page }) => {
     ).toBe(true);
   }
 });
+
+test("sources are a drawer: the button and an in-text citation open it, Escape closes it", async ({
+  page,
+}) => {
+  await page.goto("/industrias/banca-de-inversion/como-funciona");
+  const region = page.getByRole("region", { name: "Fuentes" });
+  const drawer = page.getByRole("dialog", { name: /^Fuentes/ });
+  await expect(drawer).toBeHidden();
+
+  await region.getByRole("button", { name: /Ver las \d+ fuentes|Ver la fuente/ }).click();
+  await expect(drawer).toBeVisible();
+  await expect(drawer.getByRole("link").first()).toHaveAttribute("href", /^https?:\/\//);
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
+
+  // An in-text citation opens the drawer on its entry and marks it.
+  await page.locator('article a[href^="#fuente-"]:visible').first().click();
+  await expect(drawer).toBeVisible();
+  await expect(drawer.locator("li[data-hit]")).toHaveCount(1);
+  await expect(drawer.locator("li[data-hit]")).toBeInViewport();
+  await drawer.getByRole("button", { name: "Cerrar" }).click();
+  await expect(drawer).toBeHidden();
+});
+
+test("the sources drawer is a side panel on desktop and a bottom sheet on phones", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/industrias/banca-de-inversion/como-funciona");
+  await page.getByRole("button", { name: /Ver las \d+ fuentes|Ver la fuente/ }).click();
+  const drawer = page.getByRole("dialog", { name: /^Fuentes/ });
+  await expect(drawer).toBeVisible();
+  const box = (await drawer.boundingBox())!;
+  const view = page.viewportSize()!;
+  if (isMobile) {
+    expect(box.width).toBeGreaterThanOrEqual(view.width - 1);
+    expect(box.y + box.height).toBeGreaterThanOrEqual(view.height - 1); // pinned to the bottom
+    expect(box.height).toBeLessThan(view.height);
+  } else {
+    expect(box.x + box.width).toBeGreaterThanOrEqual(view.width - 1); // pinned to the right
+    expect(box.height).toBeGreaterThanOrEqual(view.height - 1);
+    expect(box.width).toBeLessThan(view.width * 0.5);
+  }
+});

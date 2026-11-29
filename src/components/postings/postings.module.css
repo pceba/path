@@ -10,6 +10,13 @@
   letter-spacing: var(--tracking-label);
   color: var(--color-text-muted);
 }
+.listHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
 .note {
   margin: 0;
   font-size: var(--text-sm);
@@ -134,4 +141,61 @@
 }
 .skel {
   min-block-size: 11rem;
+}
+
+/* Compact density: one dense row per posting instead of a card. */
+.rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+.rows > li + li {
+  border-block-start: 1px solid var(--color-border);
+}
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "title action"
+    "company action"
+    "meta action";
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+}
+.rowTitle {
+  grid-area: title;
+  margin: 0;
+  font: 600 var(--text-base) / 1.25 var(--font-sans);
+  letter-spacing: -0.01em;
+}
+.rowCompany {
+  grid-area: company;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-body);
+}
+.rowMeta {
+  grid-area: meta;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.row > :last-child {
+  grid-area: action;
+}
+@media (min-width: 48rem) {
+  .row {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.4fr) auto;
+    grid-template-areas: "title company meta action";
+  }
 }

@@ -6,9 +6,14 @@ test("calendario: honest empty dates, filter, add to tracker", async ({ page }) 
   await expect(
     page.getByRole("heading", { level: 1, name: "Calendario de procesos" }),
   ).toBeVisible();
-  await expect(
-    page.getByText("Fechas aún no publicadas · ver la web oficial").first(),
-  ).toBeVisible();
+  // R1 P1-3: the "no dates" message is said once, then a compact list; no dead controls.
+  await expect(page.getByRole("heading", { name: "Aún no hay fechas publicadas" })).toBeVisible();
+  await expect(page.getByText("Fechas aún no publicadas")).toHaveCount(0);
+  await expect(page.getByText("Sin fechas", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Añadir al calendario" })).toHaveCount(0);
+  const officialLinks = page.getByRole("link", { name: /^Web oficial/ });
+  expect(await officialLinks.count()).toBeGreaterThan(5);
+  await expect(officialLinks.first()).toHaveAttribute("href", /^https:\/\//);
 
   await openFilters(page);
   const filter = page.getByRole("group", { name: "Industria" });
@@ -16,7 +21,10 @@ test("calendario: honest empty dates, filter, add to tracker", async ({ page }) 
   await expect(page.getByRole("heading", { level: 3, name: "Cuatrecasas" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 3, name: "Alantra" })).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Añadir a candidaturas" }).first().click();
+  await page
+    .getByRole("button", { name: /^Añadir a candidaturas/ })
+    .first()
+    .click();
   await expect(page.getByText("añadida a tus candidaturas.")).toBeVisible();
 
   await page.goto("/candidaturas");

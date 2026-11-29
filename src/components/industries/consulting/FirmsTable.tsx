@@ -1,7 +1,7 @@
 "use client";
 
-import { useId, useState } from "react";
-import { Cite } from "@/components/ui";
+import { useState } from "react";
+import { Chip, Cite, FilterGroup } from "@/components/ui";
 import type { Firm } from "../../../../content/industrias/consultoria/firms";
 import styles from "./firms.module.css";
 
@@ -20,37 +20,26 @@ function Office({ city, value }: { city: string; value: boolean | null }) {
   );
 }
 
+/** One filter row: a `FilterGroup` of `Chip`s, exactly one pressed. */
 function Chips({
-  name,
   legend,
   options,
   value,
   onChange,
 }: {
-  name: string;
   legend: string;
   options: readonly string[];
   value: string;
   onChange: (v: string) => void;
 }) {
   return (
-    <fieldset className={styles.chips}>
-      <legend className={styles.legend}>{legend}</legend>
-      <div className={styles.chipRow}>
-        {options.map((o) => (
-          <label key={o} className={styles.chip}>
-            <input
-              type="radio"
-              name={name}
-              value={o}
-              checked={value === o}
-              onChange={() => onChange(o)}
-            />
-            <span>{o}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
+    <FilterGroup label={legend}>
+      {options.map((o) => (
+        <Chip key={o} pressed={value === o} onClick={() => onChange(o)}>
+          {o}
+        </Chip>
+      ))}
+    </FilterGroup>
   );
 }
 
@@ -59,7 +48,6 @@ function Chips({
  * Both views render the same filtered rows; CSS shows one of them.
  */
 export function FirmsTable({ firms }: { firms: Firm[] }) {
-  const uid = useId();
   const types = [ALL, ...Array.from(new Set(firms.map((f) => f.type)))];
   const [type, setType] = useState<string>(ALL);
   const [city, setCity] = useState<string>(ALL);
@@ -81,21 +69,9 @@ export function FirmsTable({ firms }: { firms: Firm[] }) {
         <div className={styles.filters}>
           {/* A pre-filtered list (e.g. strategy firms only) needs no type filter. */}
           {types.length > 2 ? (
-            <Chips
-              name={`${uid}-type`}
-              legend="Tipo"
-              options={types}
-              value={type}
-              onChange={setType}
-            />
+            <Chips legend="Tipo" options={types} value={type} onChange={setType} />
           ) : null}
-          <Chips
-            name={`${uid}-city`}
-            legend="Oficina confirmada en"
-            options={CITIES}
-            value={city}
-            onChange={setCity}
-          />
+          <Chips legend="Oficina confirmada en" options={CITIES} value={city} onChange={setCity} />
         </div>
       </details>
       <p role="status" className={styles.count}>

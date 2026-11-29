@@ -26,50 +26,176 @@
   padding-block-start: var(--space-4);
   border-block-start: 1px solid var(--color-border);
 }
-.summary {
+.bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  min-height: var(--tap);
-  cursor: pointer;
-  list-style: none;
-}
-.summary::-webkit-details-marker {
-  display: none;
-}
-.summary::after {
-  content: "";
-  flex: none;
-  inline-size: 0.5rem;
-  block-size: 0.5rem;
-  border: solid var(--color-text-muted);
-  border-width: 0 2px 2px 0;
-  rotate: 45deg;
-  transition: rotate var(--dur-fast) var(--ease-enter);
-}
-.details[open] > .summary::after {
-  rotate: 225deg;
 }
 .heading {
   margin: 0;
   font: 500 var(--text-sm) / 1 var(--font-sans);
   color: var(--color-text-muted);
 }
-/* Desktop: always expanded, no chevron. (JS also sets `open`; this avoids a flash before it runs.) */
-@media (min-width: 40rem) {
-  .summary {
-    min-height: 0;
-    margin-block-end: var(--space-4);
-    cursor: default;
-    pointer-events: none;
+.open {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding-inline: var(--space-4);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text);
+  font: 500 var(--text-sm) / 1 var(--font-sans);
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  .open:hover {
+    background: var(--color-sunken);
   }
-  .summary::after {
+}
+
+/* The drawer: native modal <dialog>. Phone: bottom sheet. 40 rem up: side panel. */
+.drawer {
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  max-height: none;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-body);
+  box-shadow: var(--elevation-4);
+  overflow: hidden;
+  inset: auto 0 0 0;
+  inline-size: 100%;
+  max-block-size: 85svh;
+  border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+}
+.drawer[open] {
+  display: flex;
+}
+.drawer::backdrop {
+  background: var(--color-scrim);
+  backdrop-filter: blur(3px);
+}
+@media (min-width: 40rem) {
+  .drawer {
+    inset: 0 0 0 auto;
+    inline-size: min(26rem, 100%);
+    max-block-size: none;
+    block-size: 100svh;
+    border-radius: 0;
+    border-block-width: 0;
+    border-inline-end-width: 0;
+  }
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  min-block-size: 0;
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-6);
+  border-block-end: 1px solid var(--color-border);
+}
+.drawerTitle {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: var(--leading-tight);
+}
+.close {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--tap);
+  block-size: var(--tap);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+.close svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+@media (hover: hover) and (pointer: fine) {
+  .close:hover {
+    background: var(--color-sunken);
+  }
+}
+.body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-3) var(--space-6) var(--space-8);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .drawer,
+  .drawer::backdrop {
+    opacity: 0;
+    transition:
+      opacity var(--dur-base) var(--ease-enter),
+      translate var(--dur-base) var(--ease-enter),
+      overlay var(--dur-base) allow-discrete,
+      display var(--dur-base) allow-discrete;
+  }
+  .drawer {
+    translate: 0 100%;
+  }
+  .drawer[open],
+  .drawer[open]::backdrop {
+    opacity: 1;
+  }
+  .drawer[open] {
+    translate: 0 0;
+  }
+  @starting-style {
+    .drawer[open],
+    .drawer[open]::backdrop {
+      opacity: 0;
+    }
+    .drawer[open] {
+      translate: 0 100%;
+    }
+  }
+  @media (min-width: 40rem) {
+    .drawer {
+      translate: 100% 0;
+    }
+    .drawer[open] {
+      translate: 0 0;
+    }
+    @starting-style {
+      .drawer[open] {
+        translate: 100% 0;
+      }
+    }
+  }
+}
+/* No JS, no button: the list stays readable inline. */
+@media (scripting: none) {
+  .bar {
     display: none;
   }
-  .details::details-content {
-    content-visibility: visible;
-    display: block;
+  .drawer {
+    display: flex;
+    position: static;
+    opacity: 1;
+    translate: none;
+    inline-size: 100%;
+    block-size: auto;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .close {
+    display: none;
   }
 }
 .list {
@@ -92,6 +218,7 @@
   font-variant-numeric: tabular-nums;
   color: var(--color-text-muted);
 }
+.list li[data-hit],
 .list li:target {
   background: var(--color-accent-soft);
 }
