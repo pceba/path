@@ -8,18 +8,18 @@ Branch `claude/w5b-i2-shell-dbdfbb`. Spec `e2e/shell.spec.ts`. No new dependency
 - **Sticky action**: `PageActionSlot` (`ui/PageAction.tsx`) in the page + `usePageAction("primary", …)` in the client component that owns the state. `/candidaturas`: «Añadir candidatura» (rows exist); `/practica`: «Enviar»/«Detener» (session running). `phoneOnly`: < 768 px only; the in-page button hides on phones, desktop unchanged.
 - **SourcesDisclosure** is the shared `Sheet` (`placement="side"`: right panel ≥ 600 px, bottom sheet below; `inlineWithoutScript`). Side breakpoint moved 640 → 600 px to match Sheet.
 
-| `--z-*` | Value | Layer |
-| --- | --- | --- |
+| `--z-*`               | Value      | Layer                                               |
+| --------------------- | ---------- | --------------------------------------------------- |
 | below / base / raised | -1 / 0 / 1 | art behind content / default / card links, timeline |
-| dropdown | 10 | header menu, tooltip |
-| bar | 15 | phone bottom bar (new) |
-| sticky | 20 | sticky action, tracker undo bar |
-| header | 40 | sticky header |
-| overlay | 50 | spare (skip link left it) |
-| dialog | 60 | guide reading progress |
-| toast | 70 | toasts |
-| palette | 80 | spare: palette is a modal `<dialog>` |
-| skip | 90 | skip link (new) |
+| dropdown              | 10         | header menu, tooltip                                |
+| bar                   | 15         | phone bottom bar (new)                              |
+| sticky                | 20         | sticky action, tracker undo bar                     |
+| header                | 40         | sticky header                                       |
+| overlay               | 50         | spare (skip link left it)                           |
+| dialog                | 60         | guide reading progress                              |
+| toast                 | 70         | toasts                                              |
+| palette               | 80         | spare: palette is a modal `<dialog>`                |
+| skip                  | 90         | skip link (new)                                     |
 
 Native `<dialog>.showModal()` (Sheet, Dialog, palette, sources) is in the top layer: above all of the above, so toasts raised while a modal is open are hidden behind it (none are today).
 
