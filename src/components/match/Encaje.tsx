@@ -1,11 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { Industry } from "@/lib/generated/Industry";
 import type { Profile } from "@/lib/generated/Profile";
 import type { Ranked } from "@/lib/generated/Ranked";
 import { INDUSTRY_LABELS, LEVELS, type Posting } from "@/lib/postings/types";
+import { explainReasons } from "@/lib/match/reasons";
+import type { ResolvedLink } from "@/lib/match/links";
+import {
+  activeSlot,
+  addProfile,
+  clearBook,
+  loadBook,
+  MAX_PROFILES,
+  newBook,
+  removeProfile,
+  renameProfile,
+  saveBook,
+  switchTo,
+  updateActive,
+  type ProfileBook,
+} from "@/lib/match/profiles";
 import {
   Button,
   Card,
@@ -18,7 +34,10 @@ import {
   Tag,
   toast,
 } from "@/components/ui";
+import { CvDrop } from "./CvDrop";
 import { cvKind, parseCv, rankPostings } from "./engine";
+import { ProfileSwitcher } from "./ProfileSwitcher";
+import { SkillGaps } from "./SkillGaps";
 import { addPostingToTracker } from "./tracker";
 import {
   clearProfile,
@@ -60,31 +79,52 @@ const LIST_FIELDS: { key: ListKey; label: string; hint: string }[] = [
 export function Encaje({
   postings,
   signedIn = false,
+  gapLinks = {},
 }: {
   postings: Posting[];
   /** Only changes the closing note; everything works without an account. */
   signedIn?: boolean;
+  /** Resolved "where to start" links of the skill gaps (built on the server from the catalogue). */
+  gapLinks?: Record<string, ResolvedLink>;
 }) {
   const [profile, setProfile] = useState<Profile>(EMPTY_PROFILE);
+  const [savedBook, setBook] = useState<ProfileBook>(() => newBook());
+  const [bookMessage, setBookMessage] = useState("");
   const [hydrated, setHydrated] = useState(false);
   const [status, setStatus] = useState<{ tone: "status" | "alert"; text: string } | null>(null);
+  const [fileName, setFileName] = useState<string | null>(null);
   const [ranked, setRanked] = useState<Ranked[]>([]);
   const [engineError, setEngineError] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const fileId = useId();
 
-  // Read the saved profile after mount (localStorage does not exist on the server).
+  // Read the saved profile after mount (localStorage does not exist on the server). The working
+  // profile (`carrera-web.profile.v1`) is the truth; the book of named profiles only remembers
+  // the slots. With no working profile saved, a leftover book is stale (the person cleared their
+  // data) and is dropped, so nothing deleted comes back.
   useEffect(() => {
     const saved = loadProfile();
+    const stored = saved ? loadBook() : null;
     // Syncing from an external store (the browser's storage) once on mount is what effects are for.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (saved) setProfile(saved);
+    /* eslint-disable react-hooks/set-state-in-effect */
+    if (saved) {
+      setProfile(saved);
+      setBook(stored ? updateActive(stored, saved) : newBook(saved));
+    }
+    /* eslint-enable react-hooks/set-state-in-effect */
     setHydrated(true);
   }, []);
 
   useEffect(() => {
     if (hydrated) saveProfile(profile);
   }, [profile, hydrated]);
+
+  // The active slot always mirrors the working profile; it is derived, not synced by an effect.
+  const book = useMemo(() => updateActive(savedBook, profile), [savedBook, profile]);
+
+  useEffect(() => {
+    if (hydrated) saveBook(book);
+  }, [book, hydrated]);
 
   // Re-rank whenever the profile changes. The `cancelled` flag drops results of a stale run.
   useEffect(() => {
@@ -120,6 +160,7 @@ export function Encaje({
       setStatus({ tone: "alert", text: "El archivo pesa más de 5 MB." });
       return;
     }
+    setFileName(file.name);
     try {
       const detected = await parseCv(new Uint8Array(await file.arrayBuffer()), kind);
       // Detected lists replace the old ones only when something was found; roles and the remote
@@ -158,10 +199,54 @@ export function Encaje({
   }
 
   function forget() {
+    const many = book.profiles.length > 1;
     clearProfile();
+    clearBook();
     setProfile(EMPTY_PROFILE);
-    setStatus({ tone: "status", text: "Hemos borrado tu perfil de este navegador." });
+    setBook(newBook());
+    setFileName(null);
+    setStatus({
+      tone: "status",
+      text: many
+        ? "Hemos borrado tus perfiles de este navegador."
+        : "Hemos borrado tu perfil de este navegador.",
+    });
   }
+
+  // Profile versions. The book keeps the latest edits of the active slot, so a switch only has
+  // to move the pointer and load that slot's profile into the working one.
+  function switchProfile(id: string) {
+    const next = switchTo(book, id);
+    setBook(next);
+    setProfile(activeSlot(next).profile);
+    setBookMessage(`Perfil activo: ${activeSlot(next).name}.`);
+  }
+
+  function addVersion() {
+    const next = addProfile(book, `Perfil ${book.profiles.length + 1}`, profile);
+    if (!next) {
+      setBookMessage(`Ya tienes ${MAX_PROFILES} perfiles, el máximo.`);
+      return;
+    }
+    setBook(next);
+    setBookMessage(`Perfil nuevo creado y activo: ${activeSlot(next).name}. Ponle nombre.`);
+  }
+
+  function renameVersion(id: string, name: string) {
+    const next = renameProfile(book, id, name);
+    setBook(next);
+    setBookMessage(`Perfil renombrado: ${activeSlot(next).name}.`);
+  }
+
+  function removeVersion(id: string) {
+    const gone = book.profiles.find((p) => p.id === id)?.name ?? "";
+    const next = removeProfile(book, id);
+    setBook(next);
+    setProfile(activeSlot(next).profile);
+    setBookMessage(`Perfil «${gone}» eliminado. Perfil activo: ${activeSlot(next).name}.`);
+  }
+
+  const matched = ranked.slice(0, SHOWN).filter((r) => r.reasons.length > 0).length;
 
   return (
     <div className={styles.stack}>
@@ -171,16 +256,13 @@ export function Encaje({
           no se envía ni se guarda en ningún servidor. Solo guardamos en este navegador los datos
           del perfil que ves abajo, y puedes borrarlos cuando quieras.
         </p>
-        <Field id={fileId} label="Archivo PDF, DOCX o TXT" hint="Máximo 5 MB.">
-          <Input
-            id={fileId}
-            ref={fileInput}
-            type="file"
-            accept=".pdf,.docx,.txt"
-            aria-describedby={`${fileId}-hint`}
-            onChange={(e) => void onFile(e.target.files?.[0])}
-          />
-        </Field>
+        <CvDrop
+          id={fileId}
+          accept=".pdf,.docx,.txt"
+          fileName={fileName}
+          inputRef={fileInput}
+          onFile={(file) => void onFile(file)}
+        />
         {status ? <Notice tone={status.tone}>{status.text}</Notice> : null}
       </Panel>
 
@@ -188,6 +270,14 @@ export function Encaje({
         <p className={styles.help}>
           Lo detectado es una sugerencia. Corrígelo: es lo que usamos para ordenar las ofertas.
         </p>
+        <ProfileSwitcher
+          book={book}
+          message={bookMessage}
+          onSwitch={switchProfile}
+          onAdd={addVersion}
+          onRename={renameVersion}
+          onRemove={removeVersion}
+        />
         <Fieldset legend="Sectores que te interesan">
           <p className={styles.help}>Marca los que quieras; el primero que marques pesa más.</p>
           <div className={styles.checks}>
@@ -240,14 +330,18 @@ export function Encaje({
 
         <div className={styles.actions}>
           <Button type="button" variant="secondary" onClick={forget}>
-            Borrar mi perfil de este navegador
+            {book.profiles.length > 1
+              ? `Borrar mis ${book.profiles.length} perfiles de este navegador`
+              : "Borrar mi perfil de este navegador"}
           </Button>
         </div>
       </Panel>
 
+      <SkillGaps industries={profile.industries} profile={profile} links={gapLinks} />
+
       <section aria-labelledby="encaje-orden" className={styles.results}>
         <h2 id="encaje-orden" className={styles.resultsTitle}>
-          3. Ofertas, ordenadas para ti
+          4. Ofertas, ordenadas para ti
         </h2>
         <p className={styles.help}>
           Es un orden orientativo, no un veredicto: las ofertas solo traen el título, la empresa y
@@ -262,7 +356,14 @@ export function Encaje({
         {!engineError && postings.length === 0 ? (
           <p>Ahora mismo no hay ofertas publicadas.</p>
         ) : null}
-        <ol className={styles.list} aria-live="polite">
+        {ranked.length > 0 ? (
+          <p className={styles.meta} role="status">
+            {matched === 0
+              ? "Ninguna oferta coincide claramente con tu perfil todavía. Añade sectores, puestos, habilidades o ciudades y el orden se afina."
+              : `${matched} de las ${Math.min(ranked.length, SHOWN)} primeras coinciden claramente con tu perfil; las demás van después, sin motivo que mostrar.`}
+          </p>
+        ) : null}
+        <ol className={styles.list}>
           {ranked.slice(0, SHOWN).map((item) => {
             const posting = postings[item.index];
             if (!posting) return null;
@@ -309,13 +410,16 @@ export function Encaje({
                   </div>
                   {item.reasons.length ? (
                     <ul className={styles.reasons} aria-label="Por qué aparece aquí">
-                      {item.reasons.map((reason) => (
-                        <li key={reason}>{reason}</li>
+                      {explainReasons(item.reasons).map((reason) => (
+                        <li key={reason.title}>
+                          <strong>{reason.title}</strong>
+                          {reason.detail ? (
+                            <span className={styles.reasonDetail}> {reason.detail}</span>
+                          ) : null}
+                        </li>
                       ))}
                     </ul>
-                  ) : (
-                    <p className={styles.meta}>Sin coincidencias claras con tu perfil.</p>
-                  )}
+                  ) : null}
                 </Card>
               </li>
             );

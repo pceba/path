@@ -32,8 +32,12 @@ test("CV is read in the browser, profile is editable and reasons are shown", asy
 
   const first = page.getByRole("listitem").filter({ hasText: "Junior Data Analyst" }).first();
   await expect(first).toBeVisible();
-  await expect(first).toContainText("coincide: SQL, Python");
-  await expect(first).toContainText("sector: ciencia de datos");
+  await expect(first).toContainText("Habilidades que nombra: SQL, Python");
+  // Each reason also says what matched and from which field of the profile.
+  await expect(first).toContainText(
+    "El título de la oferta nombra estas habilidades de tu campo «Habilidades».",
+  );
+  await expect(first).toContainText("Sector: ciencia de datos");
 
   // The CV never travels: no request carries it and no POST/PUT left the page.
   expect(requests.filter((r) => /^(POST|PUT|PATCH) /.test(r))).toEqual([]);
@@ -51,13 +55,23 @@ test("CV is read in the browser, profile is editable and reasons are shown", asy
 test("everything is reachable by keyboard", async ({ page }) => {
   await page.goto("/dev/encaje");
   await page.getByLabel("Archivo PDF, DOCX o TXT").focus();
-  await page.keyboard.press("Tab");
-  // Next stop after the file input is the first industry checkbox.
+  // After the file input come the profile controls, then the first industry checkbox.
+  const stops: string[] = [];
+  for (let i = 0; i < 8 && stops.at(-1) !== "Consultoría"; i++) {
+    await page.keyboard.press("Tab");
+    stops.push(
+      await page.evaluate(() => {
+        const el = document.activeElement as HTMLInputElement | null;
+        return el?.labels?.[0]?.textContent?.trim() || el?.textContent?.trim() || "";
+      }),
+    );
+  }
+  expect(stops.slice(0, 3)).toEqual(["Perfil 1", "Renombrar", "Duplicar como perfil nuevo"]);
   await expect(page.getByLabel("Consultoría")).toBeFocused();
   await page.keyboard.press("Space");
   await expect(page.getByLabel("Consultoría")).toBeChecked();
   await expect(
-    page.getByRole("listitem").filter({ hasText: "sector: consultoría" }).first(),
+    page.getByRole("listitem").filter({ hasText: "Sector: consultoría" }).first(),
   ).toBeVisible();
 });
 

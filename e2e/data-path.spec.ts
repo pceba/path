@@ -31,7 +31,14 @@ test("/encaje ranks real-shaped rows and explains each one", async ({ page }) =>
   await expect(page.getByText("Hemos leído tu CV en este navegador")).toBeVisible();
   await page.getByLabel("Puestos que buscas").fill("analyst");
 
-  await expect(page.getByRole("list", { name: "Por qué aparece aquí" }).first()).toBeVisible();
+  const reasons = page.getByRole("list", { name: "Por qué aparece aquí" }).first();
+  await expect(reasons).toBeVisible();
+  // Reasons say what matched and from which field; "no clear match" is one line, not per card.
+  await expect(reasons).toContainText("«");
+  await expect(page.getByText("Sin coincidencias claras")).toHaveCount(0);
+  await expect(
+    page.getByText(/coinciden claramente con tu perfil|Ninguna oferta coincide/),
+  ).toBeVisible();
   await expect(page.getByText("No hemos podido cargar el motor de ordenación")).toHaveCount(0);
   // Four active fixture rows; the inactive one never reaches the page.
   await expect(page.getByRole("button", { name: /^Añadir a candidaturas/ })).toHaveCount(4);
