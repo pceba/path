@@ -77,7 +77,12 @@ export function TryFit() {
           ))}
         </div>
         <div className={styles.actions}>
-          <Button onClick={() => void analyse()} disabled={phase === "loading"}>
+          {/* aria-disabled, not disabled: a disabled button drops keyboard focus to <body> while the
+              engine loads, and the user would lose their place before the result is announced. */}
+          <Button
+            onClick={() => phase !== "loading" && void analyse()}
+            aria-disabled={phase === "loading" || undefined}
+          >
             {phase === "done" ? "Analizar otra vez" : "Analizar este CV"}
           </Button>
           <p className={styles.privacy}>
