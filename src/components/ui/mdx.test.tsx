@@ -17,7 +17,7 @@ describe("PullQuote", () => {
   });
 
   it("maps a markdown `>` block to the pull quote", () => {
-    const Quote = uiMdxComponents.blockquote!;
+    const Quote = uiMdxComponents.blockquote as React.ComponentType<{ children: React.ReactNode }>;
     expect(html(<Quote>Texto</Quote>)).toContain("<figure");
   });
 });

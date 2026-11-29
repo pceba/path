@@ -151,7 +151,7 @@ test("sources are a drawer: the button and an in-text citation open it, Escape c
   await expect(drawer).toBeHidden();
 
   // An in-text citation opens the drawer on its entry and marks it.
-  await page.locator('article a[href^="#fuente-"]').first().click();
+  await page.locator('article a[href^="#fuente-"]:visible').first().click();
   await expect(drawer).toBeVisible();
   await expect(drawer.locator("li[data-hit]")).toHaveCount(1);
   await expect(drawer.locator("li[data-hit]")).toBeInViewport();
