@@ -57,8 +57,8 @@ test("both theme colours are declared, and the viewport covers the notch", async
   );
   expect(colours).toEqual(
     expect.arrayContaining([
-      ["(prefers-color-scheme: light)", "#eceef1"],
-      ["(prefers-color-scheme: dark)", "#0b0d10"],
+      ["(prefers-color-scheme: light)", "#eceee8"],
+      ["(prefers-color-scheme: dark)", "#0e1211"],
     ]),
   );
   await expect(page.locator('meta[name="viewport"]')).toHaveAttribute(

@@ -16,12 +16,13 @@
   /* ---- Colour (every token is a light-dark() pair, or derived from one) ---------------------- */
 
   /* Neutrals */
-  --color-bg: light-dark(#eceef1, #0b0d10);
-  --color-surface: light-dark(#f6f7f9, #14181e);
-  --color-sunken: light-dark(#e3e6ea, #07080a);
-  --color-text: light-dark(#171c24, #eceef1);
-  --color-text-body: light-dark(#2c3440, #c9ced5);
-  --color-text-muted: light-dark(#55606e, #9aa2ac);
+  /* v7 palette C "Piedra y salvia": stone ground with a faint green-grey cast, never blue-grey. */
+  --color-bg: light-dark(#eceee8, #0e1211);
+  --color-surface: light-dark(#f6f7f3, #161b19);
+  --color-sunken: light-dark(#e2e5de, #090b0a);
+  --color-text: light-dark(#141a17, #e8ebe5);
+  --color-text-body: light-dark(#2a332e, #c6ccc4);
+  --color-text-muted: light-dark(#535e57, #99a39c);
 
   /*
    * Borders. Three roles, never mixed:
@@ -31,16 +32,27 @@
    *                           3:1 against bg and surface (WCAG 1.4.11), so a field is findable.
    * Dashed edges (empty states, "not yet" tags and slots) use --color-border-dashed.
    */
-  --color-border: light-dark(#dde1e6, #2c333d);
-  --color-rule: light-dark(#c3c9d1, #3d4652);
-  --color-border-control: light-dark(#7b8591, #69737f);
+  --color-border: light-dark(#d9ddd4, #28302c);
+  --color-rule: light-dark(#bfc6bb, #39433e);
+  --color-border-control: light-dark(#78837b, #67726b);
   --color-border-dashed: var(--color-rule);
 
-  /* Accent: cobalt. For links and focus rings; see "Primary button" in docs/design/tokens.md. */
-  --color-accent: light-dark(#3550b0, #7d93e8);
-  --color-accent-hover: light-dark(#253c8a, #a3b3f0);
-  --color-accent-contrast: light-dark(#f6f7f9, #0b0d10);
+  /*
+   * Accent: deep teal. For links, focus rings and the hero's rotating word; see "Primary button"
+   * in docs/design/tokens.md (the primary button is ink, not teal).
+   */
+  --color-accent: light-dark(#0f5f5a, #6cc0b5);
+  --color-accent-hover: light-dark(#0a4541, #97d6cc);
+  --color-accent-contrast: light-dark(#f6f7f3, #0e1211);
   --color-accent-soft: color-mix(in oklch, var(--color-accent) 10%, transparent);
+  /*
+   * Support: salvia. A FILL for highlights, markers and progress only, never a text colour.
+   * Text on the solid fill is --color-support-contrast (dark ink in both themes); text on the
+   * soft tint is --color-text. Both pairs are proved in contrast.test.ts.
+   */
+  --color-support: light-dark(#b9c46a, #c9d27e);
+  --color-support-contrast: light-dark(#141a17, #0e1211);
+  --color-support-soft: color-mix(in oklch, var(--color-support) 35%, transparent);
 
   /* States */
   --color-focus: var(--color-accent);
@@ -50,7 +62,7 @@
   --color-warning: light-dark(oklch(0.7 0.15 75), oklch(0.8 0.14 80));
 
   --color-glass: color-mix(in srgb, var(--color-bg) 82%, transparent);
-  --color-scrim: light-dark(oklch(0.14 0.01 260 / 0.5), oklch(0.05 0.01 260 / 0.62));
+  --color-scrim: light-dark(oklch(0.14 0.01 160 / 0.5), oklch(0.05 0.01 160 / 0.62));
 
   /* ---- Type ---------------------------------------------------------------------------------- */
 
@@ -142,17 +154,17 @@
    */
   --elevation-0: none;
   --elevation-0-border: var(--color-border);
-  --elevation-1: 0 1px 2px light-dark(oklch(0.3 0.02 260 / 0.06), oklch(0 0 none / 0.35));
+  --elevation-1: 0 1px 2px light-dark(oklch(0.3 0.02 160 / 0.06), oklch(0 0 none / 0.35));
   --elevation-1-border: var(--color-border);
-  --elevation-2: 0 14px 32px -14px light-dark(oklch(0.3 0.03 260 / 0.28), oklch(0 0 none / 0.7));
+  --elevation-2: 0 14px 32px -14px light-dark(oklch(0.3 0.03 160 / 0.28), oklch(0 0 none / 0.7));
   --elevation-2-border: var(--color-rule);
-  --elevation-3: 0 16px 40px -12px light-dark(oklch(0.3 0.03 260 / 0.22), oklch(0 0 none / 0.6));
+  --elevation-3: 0 16px 40px -12px light-dark(oklch(0.3 0.03 160 / 0.22), oklch(0 0 none / 0.6));
   --elevation-3-border: var(--color-rule);
   /* Window: a soft long shadow plus a 1 px ring, so it reads as a lifted screen. */
   --elevation-4:
-    0 0 0 1px light-dark(oklch(0.3 0.02 260 / 0.08), oklch(1 0 none / 0.06)),
-    0 2px 6px light-dark(oklch(0.3 0.02 260 / 0.06), oklch(0 0 none / 0.4)),
-    0 32px 80px -24px light-dark(oklch(0.3 0.04 260 / 0.35), oklch(0 0 none / 0.8));
+    0 0 0 1px light-dark(oklch(0.3 0.02 160 / 0.08), oklch(1 0 none / 0.06)),
+    0 2px 6px light-dark(oklch(0.3 0.02 160 / 0.06), oklch(0 0 none / 0.4)),
+    0 32px 80px -24px light-dark(oklch(0.3 0.04 160 / 0.35), oklch(0 0 none / 0.8));
   --elevation-4-border: var(--color-border);
   /* Pre-2.0 names, kept as aliases. */
   --shadow-sm: var(--elevation-1);
@@ -224,7 +236,7 @@
 
 /*
  * Inverse panel. Registered as <color> so light-dark() resolves against the PAGE theme: ink in
- * light mode, a lifted slate in dark mode. Kept for rare emphatic blocks; v2 pages avoid it.
+ * light mode, a lifted green-black in dark mode. Kept for rare emphatic blocks; v2 pages avoid it.
  */
 @property --color-panel {
   syntax: "<color>";
@@ -232,7 +244,7 @@
   initial-value: black;
 }
 :root {
-  --color-panel: light-dark(#171c24, #1b2028);
+  --color-panel: light-dark(#141a17, #1a201d);
 }
 
 /*
@@ -244,14 +256,14 @@
 .inverse {
   color-scheme: dark;
   --color-bg: var(--color-panel);
-  --color-surface: #232932;
-  --color-sunken: #12161b;
-  --color-text: #eceef1;
-  --color-text-body: #c9ced5;
-  --color-text-muted: #aab1ba;
-  --color-border: #343c47;
-  --color-rule: #4a5461;
-  --color-border-control: #7b8591;
+  --color-surface: #222a26;
+  --color-sunken: #0f1311;
+  --color-text: #e8ebe5;
+  --color-text-body: #c6ccc4;
+  --color-text-muted: #a8b1aa;
+  --color-border: #313a35;
+  --color-rule: #47524c;
+  --color-border-control: #78837b;
   --color-border-dashed: var(--color-rule);
   --elevation-0-border: var(--color-border);
   --elevation-1-border: var(--color-border);
@@ -259,11 +271,13 @@
   --elevation-3-border: var(--color-rule);
   --elevation-4-border: var(--color-border);
   --color-warning: oklch(0.8 0.14 80);
-  --color-accent: #7d93e8;
-  --color-accent-hover: #a3b3f0;
-  --color-accent-contrast: #0b0d10;
+  --color-accent: #6cc0b5;
+  --color-accent-hover: #97d6cc;
+  --color-accent-contrast: #0e1211;
   --color-accent-soft: color-mix(in oklch, var(--color-accent) 12%, transparent);
-  --color-focus: #7d93e8;
+  --color-focus: #6cc0b5;
+  --color-support: #c9d27e;
+  --color-support-contrast: #0e1211;
   --color-success: oklch(0.8 0.12 155);
   --color-danger: oklch(0.76 0.14 25);
   background: var(--color-panel);

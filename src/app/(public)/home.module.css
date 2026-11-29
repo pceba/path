@@ -18,7 +18,7 @@
   overflow: clip;
   padding: 0 var(--gutter);
 }
-/* A thin grid that fades out, and a cobalt glow behind the window: depth without images. */
+/* A thin grid that fades out, and an accent glow behind the window: depth without images. */
 .hero::before {
   content: "";
   position: absolute;

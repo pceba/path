@@ -23,8 +23,8 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     display_override: ["standalone", "minimal-ui"],
     categories: ["education", "business", "productivity"],
-    background_color: "#eceef1",
-    theme_color: "#0b0d10",
+    background_color: "#eceee8",
+    theme_color: "#0e1211",
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
       { src: "/icon-maskable.svg", sizes: "any", type: "image/svg+xml", purpose: "maskable" },
