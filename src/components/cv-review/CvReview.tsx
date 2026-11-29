@@ -4,13 +4,13 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { EmptyArt } from "@/components/art";
 import { ByokError, PROVIDERS, streamChat, type ProviderId } from "@/lib/byok";
 import { useStoredKey } from "@/lib/byok/use-key";
-import { cvKind, readCvSections, sectionsFromText } from "@/lib/cv-review/engine";
 import type { IndustryOption } from "@/lib/cv-review/industries";
 import { buildPayload, sectionsToSend } from "@/lib/cv-review/payload";
 import { describeRemovals } from "@/lib/cv-review/redact";
 import { parseReview, type Review } from "@/lib/cv-review/review";
 import { clearSaved, loadSaved, writeSaved, type SavedReview } from "@/lib/cv-review/saved";
 import {
+  cvFileKind,
   hasText,
   SECTION_IDS,
   SECTION_LABELS,
@@ -134,7 +134,7 @@ export function CvReview({ industries }: { industries: IndustryOption[] }) {
 
   async function onFile(file: File | undefined) {
     if (!file) return;
-    const kind = cvKind(file.name);
+    const kind = cvFileKind(file.name);
     if (!kind) {
       setStatus({ tone: "alert", text: "Solo leemos archivos PDF, DOCX o TXT." });
       return;
@@ -144,6 +144,7 @@ export function CvReview({ industries }: { industries: IndustryOption[] }) {
       return;
     }
     try {
+      const { readCvSections } = await import("@/lib/cv-review/engine");
       load(await readCvSections(new Uint8Array(await file.arrayBuffer()), kind), file.name);
     } catch (e) {
       setStatus({
@@ -157,6 +158,7 @@ export function CvReview({ industries }: { industries: IndustryOption[] }) {
     const text = paste.trim();
     if (!text) return;
     try {
+      const { sectionsFromText } = await import("@/lib/cv-review/engine");
       load(await sectionsFromText(text), "Texto pegado");
     } catch (e) {
       setStatus({

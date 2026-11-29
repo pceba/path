@@ -1,0 +1,399 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page, type Request } from "@playwright/test";
+
+/**
+ * /cv with a mocked provider API (never a real one). What matters here: the CV is read in the
+ * tab, the preview is exactly what is sent, the redaction pass really removes the contact data,
+ * the key goes only in a header to the provider, and nothing about the CV reaches our own origin
+ * or storage unless the user saves the feedback.
+ */
+const KEY = "AIzaTESTKEY-1234567890-zzzz";
+const CV = "e2e/fixtures/cv_lucia_ficticia.txt";
+const GEMINI = "https://generativelanguage.googleapis.com/**";
+const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+const CORS = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-headers": "*",
+  "access-control-allow-methods": "POST, OPTIONS",
+};
+
+const REVIEW = {
+  resumen: "Base sólida; falta cuantificar lo que hiciste.",
+  secciones: [
+    {
+      id: "formacion",
+      nivel: "bien",
+      comentario: "Formación clara y ordenada por fechas.",
+      mejoras: ["Añade la nota media solo si es alta."],
+      guia: "proceso",
+    },
+    {
+      id: "experiencia",
+      nivel: "mejorable",
+      comentario: "«Limpieza y análisis con SQL y Python» no dice cuánto ni para qué.",
+      mejoras: ["Cuantifica el volumen de datos o el resultado."],
+      guia: "pagina-inventada",
+    },
+    {
+      id: "idiomas",
+      nivel: "bien",
+      comentario: "Los niveles están claros.",
+      mejoras: [],
+      guia: "cv-y-carta",
+    },
+    { id: "otros", nivel: "falta", comentario: "Falta un resumen de una línea.", mejoras: [] },
+  ],
+  siguientes_pasos: ["Cuantifica dos logros", "Acorta cada viñeta a una línea"],
+};
+
+const sse = (text: string) =>
+  `data: ${JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] })}\n\n`;
+
+type Call = { headers: Record<string, string>; body: string; url: string };
+
+/** Mocks Gemini. Returns the recorded provider calls. */
+async function mockGemini(
+  page: Page,
+  opts: { status?: number; reply?: string; hold?: Promise<void> } = {},
+) {
+  const calls: Call[] = [];
+  await page.route(GEMINI, async (route) => {
+    const req = route.request();
+    if (req.method() === "OPTIONS") {
+      await route.fulfill({ status: 204, headers: CORS });
+      return;
+    }
+    calls.push({ headers: req.headers(), body: req.postData() ?? "", url: req.url() });
+    if (opts.hold) await opts.hold;
+    if (opts.status) {
+      await route.fulfill({ status: opts.status, headers: CORS, body: "{}" });
+      return;
+    }
+    const text = opts.reply ?? JSON.stringify(REVIEW);
+    await route
+      .fulfill({
+        status: 200,
+        headers: { ...CORS, "content-type": "text/event-stream" },
+        body: sse(text.slice(0, 30)) + sse(text.slice(30)),
+      })
+      .catch(() => {}); // the page may have cancelled the request already
+  });
+  return calls;
+}
+
+function watchOwnOrigin(page: Page) {
+  const seen: Request[] = [];
+  page.on("request", (r) => {
+    if (r.url().startsWith("http://localhost")) seen.push(r);
+  });
+  return seen;
+}
+
+async function loadCv(page: Page) {
+  await page.getByLabel("Archivo PDF, DOCX o TXT").setInputFiles(CV);
+  await expect(page.getByText("Hemos leído tu CV en este navegador")).toBeVisible();
+}
+
+async function pickConsulting(page: Page) {
+  await page.getByRole("button", { name: "Consultoría", exact: true }).click();
+}
+
+async function saveKey(page: Page) {
+  await page.getByLabel("Clave de Google Gemini").fill(KEY);
+  await page.getByRole("button", { name: "Guardar clave" }).click();
+  await expect(page.getByText("AIza••••zzzz")).toBeVisible();
+}
+
+const sendButton = (page: Page) =>
+  page.getByRole("button", { name: /^Enviar a Google Gemini y revisar/ });
+
+async function axe(page: Page, label: string) {
+  await page.waitForTimeout(400); // entrance animations settle before colours are measured
+  const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+  const summary = violations.map((v) => ({
+    id: v.id,
+    impact: v.impact,
+    nodes: v.nodes.slice(0, 4).map((n) => n.target.join(" ")),
+  }));
+  expect(summary, `axe violations: ${label}`).toEqual([]);
+}
+
+test("without a CV it explains itself and offers nothing to send", async ({ page }) => {
+  const own = watchOwnOrigin(page);
+  await page.goto("/cv");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Revisa tu CV");
+  await expect(page.getByText("Tu CV no se sube a Path.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Aquí aparecerá tu revisión" })).toBeVisible();
+  // The key panel and the send button only appear once there is a CV to review.
+  await expect(page.getByLabel("Clave de Google Gemini")).toHaveCount(0);
+  await expect(sendButton(page)).toHaveCount(0);
+  expect(own.filter((r) => r.method() !== "GET")).toHaveLength(0);
+});
+
+test("a wrong file type and an empty text are explained", async ({ page }) => {
+  await page.goto("/cv");
+  await page.getByLabel("Archivo PDF, DOCX o TXT").setInputFiles({
+    name: "cv.rtf",
+    mimeType: "application/rtf",
+    buffer: Buffer.from("{\\rtf1 hola}"),
+  });
+  await expect(page.locator("main [role=alert]")).toContainText("Solo leemos archivos PDF");
+
+  await page.getByText("¿Prefieres pegar el texto?").click();
+  await page.getByLabel("Texto de tu CV").fill("   ");
+  await expect(page.getByRole("button", { name: "Usar este texto" })).toBeDisabled();
+});
+
+test("reads the fictional CV into sections in the browser, with no network call", async ({
+  page,
+}) => {
+  const own = watchOwnOrigin(page);
+  const calls = await mockGemini(page);
+  await page.goto("/cv");
+  await loadCv(page);
+
+  for (const label of ["Formación", "Experiencia", "Idiomas", "Otros datos"]) {
+    await expect(page.getByText(new RegExp(`^${label} · \\d+ líneas?$`))).toBeVisible();
+  }
+  await expect(page.getByText(/^Habilidades · /)).toHaveCount(0);
+  await expect(
+    page.getByRole("checkbox", { name: /Habilidades \(no encontrada\)/ }),
+  ).toBeDisabled();
+
+  // Reading is local: nothing but page assets (GET) went anywhere, and the provider was not called.
+  expect(calls).toHaveLength(0);
+  expect(own.filter((r) => r.method() !== "GET")).toHaveLength(0);
+  for (const r of own) expect(r.postData() ?? "").not.toContain("Lucia");
+});
+
+test("pasted text works the same way", async ({ page }) => {
+  await page.goto("/cv");
+  await page.getByText("¿Prefieres pegar el texto?").click();
+  await page
+    .getByLabel("Texto de tu CV")
+    .fill("FORMACION\nGrado en Economia\nEXPERIENCIA\nBecaria de datos");
+  await page.getByRole("button", { name: "Usar este texto" }).click();
+  await expect(page.getByText(/^Formación · 1 línea$/)).toBeVisible();
+  await expect(page.getByText(/^Experiencia · 1 línea$/)).toBeVisible();
+});
+
+test("preview shows exactly what is sent; redaction removes contact data and can be turned off", async ({
+  page,
+}) => {
+  const calls = await mockGemini(page);
+  await page.goto("/cv");
+  await loadCv(page);
+  await expect(page.getByText("Elige un sector para ver el texto que se enviaría.")).toBeVisible();
+  await pickConsulting(page);
+  await saveKey(page);
+
+  const preview = page.getByTestId("cv-preview");
+  // Redaction is on by default and the preview already shows its result.
+  await expect(page.getByLabel(/Quitar datos personales/)).toBeChecked();
+  await expect(preview).toContainText("Grado en Economia");
+  await expect(preview).toContainText("[nombre]");
+  await expect(preview).toContainText("[email]");
+  await expect(preview).not.toContainText("example.com");
+  await expect(preview).not.toContainText("LUCIA");
+  await expect(page.getByText(/Quitado: 1 nombre, 1 email/)).toBeVisible();
+  // The provider and the model are named before anything leaves.
+  await expect(page.getByText("generativelanguage.googleapis.com").first()).toBeVisible();
+  await expect(page.getByText("gemini-2.5-flash").first()).toBeVisible();
+
+  await page.getByLabel(/Quitar datos personales/).uncheck();
+  await expect(preview).toContainText("lucia.ficticia@example.com");
+  await expect(page.getByText("recibirá tu CV tal cual")).toBeVisible();
+  await page.getByLabel(/Quitar datos personales/).check();
+
+  // Unticking a section removes it from the preview.
+  await page.getByRole("checkbox", { name: "Idiomas" }).uncheck();
+  await expect(preview).not.toContainText("Ingles (C1");
+  await expect(preview).toContainText("(no enviada: no la valores)");
+  await page.getByRole("checkbox", { name: "Idiomas" }).check();
+
+  // What was previewed is what is sent.
+  const previewText = (await preview.textContent()) ?? "";
+  await sendButton(page).click();
+  await expect(page.getByRole("heading", { name: /Tu revisión · Consultoría/ })).toBeVisible();
+  expect(calls).toHaveLength(1);
+  const body = JSON.parse(calls[0]!.body) as {
+    contents: { parts: { text: string }[] }[];
+    systemInstruction: { parts: { text: string }[] };
+  };
+  expect(body.contents[0]!.parts[0]!.text).toBe(previewText);
+  expect(calls[0]!.body).not.toMatch(/example\.com|LUCIA|Lucia/);
+  expect(body.systemInstruction.parts[0]!.text).toContain("Consultoría");
+});
+
+test("full review: cards, only real guide links, save, reload, delete; key and CV stay off our server", async ({
+  page,
+}) => {
+  const own = watchOwnOrigin(page);
+  const calls = await mockGemini(page);
+  await page.goto("/cv");
+  await loadCv(page);
+  await pickConsulting(page);
+  await saveKey(page);
+  await sendButton(page).click();
+
+  const result = page.getByRole("region", { name: /Tu revisión · Consultoría/ });
+  await expect(result).toBeVisible();
+  // Focus moves to the result heading for screen-reader users.
+  await expect(page.getByRole("heading", { name: /Tu revisión · Consultoría/ })).toBeFocused();
+  await expect(result.getByText("Base sólida; falta cuantificar")).toBeVisible();
+  for (const title of ["Formación", "Experiencia", "Idiomas", "Otros datos"]) {
+    await expect(result.getByRole("heading", { level: 3, name: title })).toBeVisible();
+  }
+  // Level is always words, not just colour.
+  await expect(result.getByText("Mejorable")).toBeVisible();
+  await expect(result.getByText("Falta o poco claro")).toBeVisible();
+  await expect(result.getByText("Cuantifica el volumen de datos o el resultado.")).toBeVisible();
+  await expect(result.getByText("Cuantifica dos logros")).toBeVisible();
+
+  // Guide links: real pages only. The invented slug produced no link.
+  await expect(
+    result.getByRole("link", { name: "Ver en la guía: Proceso de selección" }),
+  ).toHaveAttribute("href", "/industrias/consultoria/proceso");
+  await expect(
+    result.getByRole("link", { name: "Ver en la guía: CV y carta de presentación" }),
+  ).toHaveAttribute("href", "/preparacion/cv-y-carta");
+  await expect(result.getByRole("link")).toHaveCount(2);
+
+  // Nothing is stored until the user asks.
+  expect(await page.evaluate(() => localStorage.getItem("path.cvreview.v1"))).toBeNull();
+  await page.getByRole("button", { name: "Guardar esta revisión en este navegador" }).click();
+  const saved = await page.evaluate(() => localStorage.getItem("path.cvreview.v1"));
+  expect(saved).toContain("Formación clara");
+  expect(saved).not.toMatch(/Lucia|example\.com|AIza/i);
+
+  // Reload: the saved feedback comes back, without a CV and without a key.
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: /Tu última revisión guardada · Consultoría/ }),
+  ).toBeVisible();
+  await expect(page.getByText("Formación clara y ordenada por fechas.")).toBeVisible();
+  await page.getByRole("button", { name: "Borrar copia guardada" }).click();
+  expect(await page.evaluate(() => localStorage.getItem("path.cvreview.v1"))).toBeNull();
+  await expect(page.getByRole("heading", { name: "Aquí aparecerá tu revisión" })).toBeVisible();
+
+  // The provider got the key in a header, over HTTPS, straight from the browser.
+  expect(calls).toHaveLength(1);
+  expect(calls[0]!.headers["x-goog-api-key"]).toBe(KEY);
+  expect(calls[0]!.url).not.toContain(KEY);
+  expect(calls[0]!.body).not.toContain(KEY);
+  // Nothing reached our own origin but GETs, and no key or CV text is in any of them.
+  expect(own.filter((r) => r.method() !== "GET")).toHaveLength(0);
+  for (const r of own) {
+    expect(r.url()).not.toContain(KEY);
+    expect(r.url()).not.toMatch(/Lucia|Ficticia/i);
+    expect(JSON.stringify(r.headers())).not.toContain(KEY);
+  }
+  expect(page.url()).not.toContain(KEY);
+  // Session storage holds the key (default) and no CV text.
+  const stored = await page.evaluate(() => JSON.stringify({ ...sessionStorage, ...localStorage }));
+  expect(stored).not.toMatch(/Lucia|Empresa Ejemplo|Grado en Economia/);
+});
+
+test("cancel stops the request and keeps nothing", async ({ page }) => {
+  let release!: () => void;
+  const hold = new Promise<void>((resolve) => (release = resolve));
+  const calls = await mockGemini(page, { hold });
+  await page.goto("/cv");
+  await loadCv(page);
+  await pickConsulting(page);
+  await saveKey(page);
+  await sendButton(page).click();
+
+  await expect(page.getByRole("button", { name: "Revisando…" })).toBeDisabled();
+  await expect.poll(() => calls.length).toBe(1);
+  await page.getByRole("button", { name: "Cancelar" }).click();
+  await expect(page.getByText("Cancelado. No se ha guardado nada.")).toBeVisible();
+  await expect(sendButton(page)).toBeEnabled();
+  await expect(page.getByRole("heading", { name: /Tu revisión/ })).toHaveCount(0);
+  release();
+  expect(await page.evaluate(() => localStorage.getItem("path.cvreview.v1"))).toBeNull();
+});
+
+test("a rejected key, a rate limit and a blocked network each explain themselves", async ({
+  page,
+}) => {
+  await mockGemini(page, { status: 401 });
+  await page.goto("/cv");
+  await loadCv(page);
+  await pickConsulting(page);
+  await saveKey(page);
+  await sendButton(page).click();
+  await expect(page.locator("main [role=alert]")).toContainText("no acepta la clave");
+
+  await page.unroute(GEMINI);
+  await mockGemini(page, { status: 429 });
+  await sendButton(page).click();
+  await expect(page.locator("main [role=alert]")).toContainText("límite");
+
+  await page.unroute(GEMINI);
+  await page.route(GEMINI, (r) => r.abort("failed"));
+  await sendButton(page).click();
+  await expect(page.locator("main [role=alert]")).toContainText("Revisa tu conexión");
+});
+
+test("a reply that is not JSON is shown as plain text, never as broken cards", async ({ page }) => {
+  await mockGemini(page, { reply: "Tu CV está bien, pero no puedo darte JSON." });
+  await page.goto("/cv");
+  await loadCv(page);
+  await pickConsulting(page);
+  await saveKey(page);
+  await sendButton(page).click();
+  await expect(page.getByText("No he podido convertir la respuesta en tarjetas.")).toBeVisible();
+  await expect(page.getByText("Tu CV está bien, pero no puedo darte JSON.")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Guardar esta revisión en este navegador" }),
+  ).toHaveCount(0);
+});
+
+test("an industry whose guide is still in preparation says so", async ({ page }) => {
+  await page.goto("/cv");
+  await loadCv(page);
+  await page.getByRole("button", { name: "Data science", exact: true }).click();
+  await expect(page.getByText("Su guía está en preparación")).toBeVisible();
+  await expect(page.getByTestId("cv-preview")).toContainText("### FORMACIÓN");
+});
+
+test("keyboard: the whole flow is reachable and the sector chips are real buttons", async ({
+  page,
+}) => {
+  await page.goto("/cv");
+  await loadCv(page);
+  const chip = page.getByRole("button", { name: "Banca de inversión", exact: true });
+  await chip.focus();
+  await page.keyboard.press("Enter");
+  await expect(chip).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("cv-preview")).toHaveAttribute("tabindex", "0");
+});
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test.describe(`axe ${colorScheme}`, () => {
+    test.use({ colorScheme });
+    test.beforeEach(async ({ page }) => {
+      await page.addInitScript((t) => {
+        try {
+          if (t === "dark") localStorage.setItem("theme", "dark");
+          else localStorage.removeItem("theme");
+        } catch {}
+      }, colorScheme);
+    });
+
+    test("empty, loaded and reviewed states", async ({ page }) => {
+      await mockGemini(page);
+      await page.goto("/cv");
+      await axe(page, `empty (${colorScheme})`);
+      await loadCv(page);
+      await pickConsulting(page);
+      await saveKey(page);
+      await axe(page, `loaded (${colorScheme})`);
+      await sendButton(page).click();
+      await expect(page.getByRole("heading", { name: /Tu revisión/ })).toBeVisible();
+      await axe(page, `reviewed (${colorScheme})`);
+    });
+  });
+}

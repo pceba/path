@@ -3,6 +3,14 @@
  * types and helpers; the WASM call lives in `engine.ts`.
  */
 
+export type CvKind = "txt" | "docx" | "pdf";
+
+/** File kind from the name, or null when it is not one we read. */
+export function cvFileKind(fileName: string): CvKind | null {
+  const ext = fileName.toLowerCase().split(".").pop();
+  return ext === "txt" || ext === "docx" || ext === "pdf" ? ext : null;
+}
+
 export const SECTION_IDS = ["education", "experience", "skills", "languages", "other"] as const;
 export type SectionId = (typeof SECTION_IDS)[number];
 
