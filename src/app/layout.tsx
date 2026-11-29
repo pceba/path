@@ -18,6 +18,8 @@ const mono = Geist_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
   variable: "--font-mono-face",
+  // Mono is only small labels and numbers: not worth a preload on the critical path (-23 kB).
+  preload: false,
   display: "swap",
 });
 
