@@ -1,6 +1,6 @@
 # PROGRESS
 
-Last updated: 2026-11-29 evening (Claude Opus 5.5, orchestrator)
+Last updated: 2026-11-29 night (Claude Opus 5.5, orchestrator 2)
 
 ## Current step
 
@@ -23,15 +23,20 @@ prompt in `docs/ORCHESTRATOR_PROMPT.md`.
 - `/ofertas` was empty in prod (fetch errors swallowed): URL normalised, publishable keys not
   sent as Bearer, failures logged; prod now shows the 27 postings.
 - Integration fix after merge: 44 px targets for the home tour picker and section links.
-- Live smoke (`e2e/live.spec.ts`) after deploy: 33/35. Fixed `/ofertas` React #418 (dates now
-  formatted in Europe/Madrid, which also fixed the search). Still failing: `/encaje` shows no
-  "Por qué aparece aquí" list with real postings → wave 5b **I0**.
+- Live smoke (`e2e/live.spec.ts`): **35/35** after I0 (66b8c26). `/ofertas` React #418 fixed
+  earlier (dates in Europe/Madrid).
+- **I0 done**: `/encaje` failed in prod because the PostgREST select lacked `external_id` (the
+  Rust `Posting` requires it). Contract test in `postings.test.ts`; CI data path with fictional
+  rows: `e2e/mock-postgrest.mjs` + `e2e/fixtures/postings.json` → second `next start` on 3250
+  (`E2E_POSTGREST_URL`, server-only, ignored on Vercel) → `e2e/data-path.spec.ts`. `/encaje`
+  calls `connection()` so CI renders it per request like prod.
 - Gemini deep research prompts per industry: `docs/research/gemini-prompts.md`.
 
 ## Next task
 
-Wave 5b: write `docs/briefs/w5b_integration.md` (I0 first, then I1-I6 in parallel); I7 after
-Pablo OKs the deletions. Then wave 6 first half (F1-F4). When Gemini reports arrive
+Wave 5b: launch I1-I6 from `docs/briefs/w5b_integration.md` (written, committed; ports 41x0-46x0)
+once Pablo says go (a session started by another session cannot start sessions on its own);
+I7 after Pablo OKs the deletions. Then wave 6 first half (F1-F4). When Gemini reports arrive
 (`docs/research/sources/gemini-<industry>-*.pdf`), one session per report writes a verified digest.
 
 ## Pablo's queue
@@ -49,5 +54,7 @@ Resend Verified → R2 Part B (`docs/audit/live.md`); paste Spanish templates in
 - Background suites: use a new log file per run (a wait loop can match an old `EXIT`).
 - `format:check` covers `docs/` including JSON: prettier new files.
 - Supabase: `npx supabase db query --remote --read-only`; migrations `db push --remote --yes`.
+- `e2e/preparacion-library.spec.ts` search is still flaky under full-suite load (passes alone).
+- Port 3200 is held by a stale U4 worktree server; the fixture server uses 3250/3259.
 - `/calendario` dates are null on purpose; never infer dates. Postings have titles only.
 - ~21 worktrees in `.claude/worktrees/` + merged `claude/*` branches: ask before removing.
