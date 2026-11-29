@@ -28,6 +28,8 @@ jobs:
       - run: npm run format:check
       - run: npm test
       - run: npm run build
+      - name: Bundle budget (First Load JS ≤ 200 kB gzip per route, WASM only on /encaje)
+        run: node scripts/bundle-budget.mjs
       - name: Playwright smoke
         run: |
           npx playwright install --with-deps chromium

@@ -1,0 +1,41 @@
+name: Lighthouse CI
+
+# Lighthouse (mobile preset) against `next start` for 10 key routes. Performance, accessibility and
+# best-practices must stay >= 95 (median of 3 runs). SEO is not asserted: the site ships `noindex`
+# until the public launch (src/app/layout.tsx), which Lighthouse reports as a failed SEO audit.
+# @lhci/cli runs through npx (pinned below): no package.json dependency. Reports stay in the
+# workflow artifact; nothing is uploaded to a third-party service.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lighthouse-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Lighthouse CI
+        run: npx --yes @lhci/cli@0.15.x autorun --config=lighthouserc.json
+      - name: Keep the reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci
+          retention-days: 14
