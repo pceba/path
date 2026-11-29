@@ -19,13 +19,6 @@ const ROUTES = [
   "/calendario",
 ];
 
-// Known layout-shift offenders, with the budget they get until their owner fixes them
-// (docs/audit/perf.md). Everything else must stay under 0.1.
-const CLS_EXCEPTIONS: Record<string, number> = {
-  // The footer is pushed down when the board hydrates (R8 finding, U7 owns the page).
-  "/candidaturas": 0.3,
-};
-
 test.describe("performance proxies", () => {
   test.skip(({ viewport }) => (viewport?.width ?? 0) > 500, "mobile project only");
 
@@ -59,7 +52,7 @@ test.describe("performance proxies", () => {
       );
 
       expect(m.lcp, "LCP (ms)").toBeLessThan(4000);
-      expect(m.cls, "CLS").toBeLessThan(CLS_EXCEPTIONS[route] ?? 0.1);
+      expect(m.cls, "CLS").toBeLessThan(0.1);
       expect(m.tbt, "TBT approximation (ms)").toBeLessThan(600);
 
       // Only the sans face is preloaded: Geist Mono is small labels and numbers (see layout.tsx).
@@ -67,4 +60,12 @@ test.describe("performance proxies", () => {
       expect(preloads, "font preloads").toBeLessThanOrEqual(1);
     });
   }
+});
+
+test("/candidaturas reserves the board's box in the HTML (no 'Cargando…' line the footer jumps over)", async ({
+  request,
+}) => {
+  const html = await (await request.get("/candidaturas")).text();
+  expect(html).toContain("Cargando tus candidaturas");
+  expect(html).toContain("Sin cuenta, se guarda solo en este navegador.");
 });

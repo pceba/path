@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, type DragEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
 import { EmptyArt } from "@/components/art";
 import {
   Button,
@@ -8,6 +8,7 @@ import {
   EmptyState,
   FilterBar,
   Notice,
+  Skeleton,
   SortSelect,
   StatBar,
   Tag,
@@ -84,9 +85,21 @@ export function TrackerView({
   const [error, setError] = useState<string | null>(null);
   const [sector, setSector] = useState<SectorFilter>("all");
   const [announce, setAnnounce] = useState("");
+  // The moved card remounts in its new column, so focus falls to <body>: put it back on its select.
+  const focusId = useRef<string | null>(null);
   const [dragOver, setDragOver] = useState<Stage | null>(null);
   const [deleted, setDeleted] = useState<Application | null>(null);
   const dismissUndo = useCallback(() => setDeleted(null), []);
+
+  useEffect(() => {
+    if (!focusId.current) return;
+    const select = document.querySelector<HTMLSelectElement>(
+      `[data-app-id="${focusId.current}"] select`,
+    );
+    if (!select) return;
+    select.focus();
+    focusId.current = null;
+  }, [items, announce]);
   // On phones the add button is the page's sticky action (PageActionSlot in the page).
   usePageAction(
     "primary",
@@ -96,10 +109,19 @@ export function TrackerView({
   );
 
   if (items === null) {
+    // Server render and first client frame. The box has the height of the empty state (what a new
+    // visitor sees next), so the footer does not jump when the browser data arrives; the note is
+    // plain props, so it is real text in the HTML.
     return (
-      <p className={styles.note} aria-live="polite">
-        Cargando…
-      </p>
+      <div className={styles.tracker}>
+        <p className={styles.note}>{storageNote}</p>
+        <div className={styles.loading} role="status">
+          <span className={styles.srOnly}>Cargando tus candidaturas…</span>
+          <Skeleton width="3rem" height="3rem" />
+          <Skeleton width="min(16rem, 70%)" height="1.4rem" />
+          <Skeleton lines={3} />
+        </div>
+      </div>
     );
   }
 
@@ -120,7 +142,10 @@ export function TrackerView({
   async function moveTo(a: Application, stage: Stage) {
     if (a.stage === stage) return;
     const message = await run(actions.move(a.id, stage));
-    if (!message) setAnnounce(`${a.firm} movida a ${STAGE_LABELS[stage]}.`);
+    if (!message) {
+      setAnnounce(`${a.firm} movida a ${STAGE_LABELS[stage]}.`);
+      focusId.current = a.id;
+    }
   }
 
   function onDragStart(e: DragEvent, a: Application) {
@@ -289,6 +314,7 @@ export function TrackerView({
                           key={a.id}
                           className={`${styles.item} ${deadline ? styles[deadline] : ""}`}
                           data-testid="application"
+                          data-app-id={a.id}
                           draggable
                           onDragStart={(e) => onDragStart(e, a)}
                         >

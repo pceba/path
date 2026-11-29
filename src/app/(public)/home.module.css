@@ -103,18 +103,17 @@
 }
 
 /* The window sinks into the page: the hero ends where the stats begin. */
+/* The title and the lead (the LCP element) are painted at once: a fade would hold the LCP back by its
+   whole duration. Only the buttons and the mono line rise in. */
 @media (prefers-reduced-motion: no-preference) {
-  .hero > header > * {
+  .hero > header > :nth-child(n + 3) {
     animation: rise var(--dur-slow) var(--ease-enter) backwards;
   }
-  .hero > header > :nth-child(2) {
+  .hero > header > :nth-child(3) {
     animation-delay: var(--stagger);
   }
-  .hero > header > :nth-child(3) {
-    animation-delay: calc(var(--stagger) * 2);
-  }
   .hero > header > :nth-child(4) {
-    animation-delay: calc(var(--stagger) * 3);
+    animation-delay: calc(var(--stagger) * 2);
   }
   .showcase {
     animation: rise var(--dur-slower) var(--ease-enter) var(--dur-base) backwards;

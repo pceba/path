@@ -137,6 +137,25 @@
   resize: vertical;
 }
 
+/* Placeholder with the box of the empty state (padding, dashed border, ~394 px tall on a phone,
+   ~344 px from 768 px), so nothing below it moves when the browser data arrives. */
+.loading {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: var(--space-3);
+  min-block-size: 24.6rem;
+  padding: var(--space-10) var(--space-6);
+  border: 1px dashed var(--color-border-dashed);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+@media (min-width: 48rem) {
+  .loading {
+    min-block-size: 21.5rem;
+  }
+}
+
 .srOnly {
   position: absolute;
   inline-size: 1px;
