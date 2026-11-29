@@ -110,7 +110,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
             <input
               type="text"
               role="combobox"
-              aria-expanded="true"
+              aria-expanded={results.length > 0}
               aria-controls={`${uid}-list`}
               aria-activedescendant={current ? optionId(current) : undefined}
               aria-autocomplete="list"
@@ -132,8 +132,9 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
 
           <div
             id={`${uid}-list`}
-            role="listbox"
-            aria-label="Resultados"
+            // With no results the only child is the status message: a listbox must own options.
+            role={results.length === 0 ? undefined : "listbox"}
+            aria-label={results.length === 0 ? undefined : "Resultados"}
             className={styles.list}
             ref={listRef}
           >

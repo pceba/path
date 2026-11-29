@@ -273,6 +273,12 @@
   display: flex;
   justify-content: flex-end;
 }
+/* On phones send/stop is the page's sticky action instead. */
+@media (max-width: 47.99rem) {
+  .composerActions {
+    display: none;
+  }
+}
 
 .toolbar {
   display: flex;

@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Sheet } from "./Sheet";
 import styles from "./sources.module.css";
 
 /**
- * Sources as a drawer: a side panel from 40 rem up, a bottom sheet on phones. It is a native
- * modal `<dialog>`, so focus is trapped, Escape closes it and focus returns to the opener (the
- * "Ver fuentes" button, or the citation the reader clicked). The list stays in the HTML (so
- * `#fuente-N` exists for crawlers and tests) and, with scripting off, is shown inline instead.
- * Clicking an in-text citation (`#fuente-N`) opens the drawer and scrolls to that entry.
+ * Sources as a drawer, on the shared `Sheet`: a side panel from 600 px up, a bottom sheet on
+ * phones (one implementation, so focus trap, Escape, scroll lock, motion and safe areas are the
+ * same everywhere). The list stays in the HTML (so `#fuente-N` exists for crawlers and tests)
+ * and, with scripting off, is shown inline instead. Clicking an in-text citation (`#fuente-N`)
+ * opens the drawer and scrolls to that entry.
  */
 export function SourcesDisclosure({
   title,
@@ -19,25 +20,26 @@ export function SourcesDisclosure({
   count: number;
   children: ReactNode;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
+  const [open, setOpen] = useState(false);
+  const bodyRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-
     const reveal = (id: string): boolean => {
+      const body = bodyRef.current;
       const target = document.getElementById(id);
-      if (!target || !el.contains(target)) return false;
-      if (!el.open) el.showModal();
-      el.querySelectorAll("[data-hit]").forEach((n) => n.removeAttribute("data-hit"));
+      if (!body || !target || !body.contains(target)) return false;
+      setOpen(true);
+      body.querySelectorAll("[data-hit]").forEach((n) => n.removeAttribute("data-hit"));
       target.setAttribute("data-hit", "");
-      requestAnimationFrame(() => target.scrollIntoView({ block: "center" }));
+      // Two frames: the first one lets Sheet call showModal(), the second sees the real layout.
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => target.scrollIntoView({ block: "center" })),
+      );
       return true;
     };
     const onClick = (e: MouseEvent) => {
       const a = (e.target as Element | null)?.closest?.('a[href^="#fuente-"]');
-      if (!a || el.contains(a)) return;
+      if (!a || bodyRef.current?.contains(a)) return;
       if (reveal(a.getAttribute("href")!.slice(1))) {
         e.preventDefault();
         history.pushState(null, "", a.getAttribute("href"));
@@ -63,44 +65,22 @@ export function SourcesDisclosure({
           type="button"
           className={styles.open}
           aria-haspopup="dialog"
-          onClick={() => ref.current?.showModal()}
+          onClick={() => setOpen(true)}
         >
           Ver {count === 1 ? "la fuente" : `las ${count} fuentes`}
         </button>
       </div>
-      <dialog
-        ref={ref}
-        className={styles.drawer}
-        aria-labelledby={titleId}
-        // Clicks on the backdrop land on the <dialog> itself; the panel inside fills it.
-        onClick={(e) => {
-          if (e.target === e.currentTarget) e.currentTarget.close();
-        }}
+      <Sheet
+        open={open}
+        onClose={() => setOpen(false)}
+        title={`${title} (${count})`}
+        placement="side"
+        inlineWithoutScript
       >
-        <div className={styles.panel}>
-          <div className={styles.head}>
-            <h2 id={titleId} className={styles.drawerTitle}>
-              {title} ({count})
-            </h2>
-            <button
-              type="button"
-              className={styles.close}
-              aria-label="Cerrar"
-              onClick={() => ref.current?.close()}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M6 6l12 12M18 6L6 18"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </button>
-          </div>
-          <div className={styles.body}>{children}</div>
+        <div ref={bodyRef} className={styles.body}>
+          {children}
         </div>
-      </dialog>
+      </Sheet>
     </section>
   );
 }

@@ -158,3 +158,62 @@
     }
   }
 }
+
+/*
+ * `placement="side"`: a full-height panel on the right from 600 px up (the sources drawer); under
+ * 600 px it falls through to the bottom sheet above.
+ */
+@media (min-width: 37.5rem) {
+  .dialog.side {
+    inset: 0 0 0 auto;
+    inline-size: min(26rem, 100%);
+    max-inline-size: none;
+    block-size: 100svh;
+    max-block-size: none;
+    margin: 0;
+    border-block-width: 0;
+    border-inline-end-width: 0;
+    border-radius: 0;
+  }
+}
+@media (min-width: 37.5rem) and (prefers-reduced-motion: no-preference) {
+  .dialog.side,
+  .dialog.side[open] {
+    scale: 1;
+  }
+  .dialog.side {
+    translate: 100% 0;
+  }
+  .dialog.side[open] {
+    translate: 0 0;
+  }
+  @starting-style {
+    .dialog.side[open] {
+      translate: 100% 0;
+      scale: 1;
+    }
+  }
+}
+
+/* Scripting off: the dialog is never opened, so show its content in the page like any section. */
+@media (scripting: none) {
+  .dialog[data-noscript-inline] {
+    display: flex;
+    position: static;
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: auto;
+    max-block-size: none;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    opacity: 1;
+    translate: none;
+    scale: none;
+  }
+  .dialog[data-noscript-inline] .close {
+    display: none;
+  }
+}

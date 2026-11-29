@@ -223,6 +223,12 @@
 .toolbar {
   flex-wrap: wrap;
 }
+/* On phones "Añadir candidatura" is the page's sticky action instead. */
+@media (max-width: 47.99rem) {
+  .addInline {
+    display: none;
+  }
+}
 .dropTarget {
   outline: 2px dashed var(--color-accent);
   outline-offset: 4px;
@@ -246,7 +252,8 @@
 .undoRegion {
   position: fixed;
   inset-inline: var(--space-4);
-  inset-block-end: var(--space-4);
+  /* Above the phone bar and the sticky "add" action (published by StickyActions). */
+  inset-block-end: calc(var(--space-4) + var(--bottom-inset, 0px) + var(--sticky-h, 0px));
   z-index: var(--z-sticky);
   display: grid;
   justify-items: center;

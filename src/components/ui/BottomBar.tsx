@@ -21,6 +21,8 @@ const TOOL_ICONS = {
 /** Scroll distance (px) before the bar reacts, so a jittery thumb does not make it flicker. */
 const DOWN_AFTER = 12;
 const UP_AFTER = 6;
+/** How long the bar waits to come back after a field loses focus (see `onFocusOut`). */
+const SETTLE_MS = 250;
 /** The bar never hides in the first screenful. */
 const ALWAYS_SHOWN_ABOVE = 96;
 
@@ -121,15 +123,35 @@ export function BottomBar() {
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
+    // Focus moving from a field to the page's sticky action (tapping "Enviar" while typing) must
+    // not bring the bar back: the action would jump up by the bar's height between pointer down
+    // and up, and the tap would miss it.
+    const inSticky = (t: EventTarget | null) =>
+      t instanceof Element && t.closest("[data-sticky-actions]") !== null;
+    let settle = 0;
     const onFocusIn = (e: FocusEvent) => {
-      if (bar.current?.contains(e.target as Node)) setScrollHidden(false);
-      else if (isEditable(e.target)) setTyping(true);
+      if (bar.current?.contains(e.target as Node)) {
+        // A keyboard user (or focus returning from the palette) is on the bar: show it.
+        window.clearTimeout(settle);
+        setTyping(false);
+        setScrollHidden(false);
+      } else if (isEditable(e.target)) {
+        window.clearTimeout(settle);
+        setTyping(true);
+      }
     };
     const onFocusOut = (e: FocusEvent) => {
-      if (!isEditable(e.target)) return;
-      // Done typing: the bar returns, even if focusing the field scrolled the page down.
-      setTyping(false);
-      setScrollHidden(false);
+      if (!isEditable(e.target) && !inSticky(e.target)) return;
+      // Browsers that do not focus buttons on tap (Safari) report no `relatedTarget`, so the bar
+      // also waits a moment: the tap that caused the blur is over by then.
+      const next = e.relatedTarget;
+      if (isEditable(next) || (inSticky(next) && isEditable(e.target))) return;
+      window.clearTimeout(settle);
+      settle = window.setTimeout(() => {
+        // Done typing: the bar returns, even if focusing the field scrolled the page down.
+        setTyping(false);
+        setScrollHidden(false);
+      }, SETTLE_MS);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("focusin", onFocusIn);
@@ -138,6 +160,7 @@ export function BottomBar() {
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("focusin", onFocusIn);
       document.removeEventListener("focusout", onFocusOut);
+      window.clearTimeout(settle);
       if (frame) cancelAnimationFrame(frame);
     };
   }, []);

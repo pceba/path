@@ -56,146 +56,22 @@
   }
 }
 
-/* The drawer: native modal <dialog>. Phone: bottom sheet. 40 rem up: side panel. */
-.drawer {
-  margin: 0;
-  padding: 0;
-  max-width: none;
-  max-height: none;
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-text-body);
-  box-shadow: var(--elevation-4);
-  overflow: hidden;
-  inset: auto 0 0 0;
-  inline-size: 100%;
-  max-block-size: 85svh;
-  border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
-}
-.drawer[open] {
-  display: flex;
-}
-.drawer::backdrop {
-  background: var(--color-scrim);
-  backdrop-filter: blur(3px);
-}
-@media (min-width: 40rem) {
-  .drawer {
-    inset: 0 0 0 auto;
-    inline-size: min(26rem, 100%);
-    max-block-size: none;
-    block-size: 100svh;
-    border-radius: 0;
-    border-block-width: 0;
-    border-inline-end-width: 0;
-  }
-}
-.panel {
-  display: flex;
-  flex-direction: column;
-  inline-size: 100%;
-  min-block-size: 0;
-}
-.head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-6);
-  border-block-end: 1px solid var(--color-border);
-}
-.drawerTitle {
-  margin: 0;
-  font-size: var(--text-lg);
-  line-height: var(--leading-tight);
-}
-.close {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  inline-size: var(--tap);
-  block-size: var(--tap);
-  border: 0;
-  border-radius: var(--radius-full);
-  background: transparent;
-  color: var(--color-text);
-  cursor: pointer;
-}
-.close svg {
-  inline-size: 1.25rem;
-  block-size: 1.25rem;
-}
-@media (hover: hover) and (pointer: fine) {
-  .close:hover {
-    background: var(--color-sunken);
-  }
-}
+/* Scrollable body of the drawer (the shared Sheet supplies the surface, header and motion). */
 .body {
+  flex: 1;
+  min-block-size: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--space-3) var(--space-6) var(--space-8);
+  padding: var(--space-3) var(--space-6) calc(var(--space-8) + env(safe-area-inset-bottom));
 }
-@media (prefers-reduced-motion: no-preference) {
-  .drawer,
-  .drawer::backdrop {
-    opacity: 0;
-    transition:
-      opacity var(--dur-base) var(--ease-enter),
-      translate var(--dur-base) var(--ease-enter),
-      overlay var(--dur-base) allow-discrete,
-      display var(--dur-base) allow-discrete;
-  }
-  .drawer {
-    translate: 0 100%;
-  }
-  .drawer[open],
-  .drawer[open]::backdrop {
-    opacity: 1;
-  }
-  .drawer[open] {
-    translate: 0 0;
-  }
-  @starting-style {
-    .drawer[open],
-    .drawer[open]::backdrop {
-      opacity: 0;
-    }
-    .drawer[open] {
-      translate: 0 100%;
-    }
-  }
-  @media (min-width: 40rem) {
-    .drawer {
-      translate: 100% 0;
-    }
-    .drawer[open] {
-      translate: 0 0;
-    }
-    @starting-style {
-      .drawer[open] {
-        translate: 100% 0;
-      }
-    }
-  }
-}
-/* No JS, no button: the list stays readable inline. */
+/* No JS, no button: the list stays readable inline (Sheet shows itself in the page). */
 @media (scripting: none) {
   .bar {
     display: none;
   }
-  .drawer {
-    display: flex;
-    position: static;
-    opacity: 1;
-    translate: none;
-    inline-size: 100%;
-    block-size: auto;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-  }
-  .close {
-    display: none;
+  .body {
+    overflow: visible;
+    padding-inline: 0;
   }
 }
 .list {

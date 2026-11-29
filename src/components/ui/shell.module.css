@@ -2,7 +2,7 @@
   position: absolute;
   inset-inline-start: var(--space-2);
   inset-block-start: -4rem;
-  z-index: var(--z-overlay);
+  z-index: var(--z-skip);
   padding: var(--space-3) var(--space-4);
   background: var(--color-text);
   color: var(--color-bg);
@@ -57,6 +57,13 @@
 @media (max-width: 47.99rem) {
   .sticky > * {
     flex: 1 1 auto;
+  }
+}
+
+/* Phone-only variant: the page has the same button elsewhere from 768 px up. */
+@media (min-width: 48rem) {
+  .phoneOnly {
+    display: none;
   }
 }
 

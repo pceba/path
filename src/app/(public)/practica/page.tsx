@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PracticeApp } from "@/components/practice/PracticeApp";
-import { Page, PageHeader } from "@/components/ui";
+import { Page, PageActionSlot, PageHeader } from "@/components/ui";
 import styles from "./practica.module.css";
 
 export const metadata: Metadata = {
@@ -11,36 +11,40 @@ export const metadata: Metadata = {
 
 export default function PracticePage() {
   return (
-    <Page>
-      <PageHeader
-        size="tool"
-        eyebrow="Práctica con IA"
-        title="Practica la entrevista antes de la entrevista."
-        lead="Un entrevistador de IA te lleva un caso, te hace preguntas técnicas o de comportamiento y al final te da feedback con una rúbrica. Usas tu propia clave de API: nosotros no la vemos."
-      >
-        <ul className={styles.points}>
-          <li>
-            <strong>Tu clave no sale de tu navegador.</strong> Las llamadas van directas de tu
-            pestaña al proveedor, sin pasar por Path.
-          </li>
-          <li>
-            <strong>La sesión no se guarda.</strong> La transcripción vive en la página; puedes
-            descargarla tú.
-          </li>
-          <li>
-            <strong>Paga tu proveedor, no nosotros.</strong> Gemini tiene nivel gratuito; con
-            Anthropic u OpenAI pagas por uso.
-          </li>
-        </ul>
-      </PageHeader>
-      <PracticeApp />
-      <section className={styles.fine} aria-label="Límites">
-        <p>
-          El entrevistador es una IA: puede equivocarse y no conoce los procesos reales de ninguna
-          firma. Los casos y las cifras son inventados. Úsalo para ganar soltura, no como fuente de
-          datos del sector.
-        </p>
-      </section>
-    </Page>
+    <>
+      <Page>
+        <PageHeader
+          size="tool"
+          eyebrow="Práctica con IA"
+          title="Practica la entrevista antes de la entrevista."
+          lead="Un entrevistador de IA te lleva un caso, te hace preguntas técnicas o de comportamiento y al final te da feedback con una rúbrica. Usas tu propia clave de API: nosotros no la vemos."
+        >
+          <ul className={styles.points}>
+            <li>
+              <strong>Tu clave no sale de tu navegador.</strong> Las llamadas van directas de tu
+              pestaña al proveedor, sin pasar por Path.
+            </li>
+            <li>
+              <strong>La sesión no se guarda.</strong> La transcripción vive en la página; puedes
+              descargarla tú.
+            </li>
+            <li>
+              <strong>Paga tu proveedor, no nosotros.</strong> Gemini tiene nivel gratuito; con
+              Anthropic u OpenAI pagas por uso.
+            </li>
+          </ul>
+        </PageHeader>
+        <PracticeApp />
+        <section className={styles.fine} aria-label="Límites">
+          <p>
+            El entrevistador es una IA: puede equivocarse y no conoce los procesos reales de ninguna
+            firma. Los casos y las cifras son inventados. Úsalo para ganar soltura, no como fuente
+            de datos del sector.
+          </p>
+        </section>
+      </Page>
+      {/* Phones: Enviar / Detener stick above the bottom bar while a session is running. */}
+      <PageActionSlot name="primary" label="Práctica" />
+    </>
   );
 }
