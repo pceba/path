@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Encaje } from "@/components/match/Encaje";
 import { Page, PageHeader } from "@/components/ui";
+import { resolveAllLinks } from "@/lib/match/links";
 import { fetchPostings } from "@/lib/postings/query";
 import { createClient } from "@/lib/supabase/server";
 
@@ -32,7 +33,7 @@ export default async function EncajePage() {
         title="Tu encaje"
         lead="Sube tu CV, revisa lo que detectamos y mira qué ofertas te convienen mirar primero. No necesitas cuenta."
       />
-      <Encaje postings={postings} signedIn={signedIn} />
+      <Encaje postings={postings} signedIn={signedIn} gapLinks={resolveAllLinks()} />
     </Page>
   );
 }

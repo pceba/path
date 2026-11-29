@@ -66,8 +66,7 @@
   gap: var(--space-2);
 }
 .reasons {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: var(--space-2);
   margin: 0;
   padding: 0;
@@ -75,9 +74,9 @@
   font-size: var(--text-sm);
 }
 .reasons li {
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-full);
-  background: var(--color-accent-soft);
+  padding-inline-start: var(--space-3);
+  border-inline-start: 2px solid var(--color-accent);
+  max-inline-size: 62ch;
 }
 
 .sr {
@@ -87,4 +86,183 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* ---- CV picker: a label over a visually hidden native input, plus a drop target ---- */
+.drop {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border: 1px dashed var(--color-border-dashed);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+.dragging {
+  border-style: solid;
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+.fileInput {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  opacity: 0;
+}
+.dropLabel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: var(--tap);
+  cursor: pointer;
+}
+.dropTitle {
+  font-weight: 600;
+  color: var(--color-text);
+}
+.pick {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap);
+  padding-inline: var(--space-4);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-full);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: 500 var(--text-sm) / 1 var(--font-sans);
+}
+.fileInput:focus-visible ~ .dropLabel .pick {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .dropLabel:hover .pick {
+    border-color: var(--color-text);
+  }
+}
+.dropHint {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* ---- Profile versions ---- */
+.versions {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+.subTitle {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.inlineForm {
+  display: grid;
+  gap: var(--space-3);
+  max-inline-size: 28rem;
+}
+.inlineLabel {
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+
+/* ---- Skill gaps ---- */
+.gapList {
+  display: grid;
+  gap: var(--space-3);
+}
+.gapBlock {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+.gapSummary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-block-size: var(--tap);
+  padding: var(--space-3) var(--space-4);
+  cursor: pointer;
+}
+.gapSummary:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-lg);
+}
+.gapName {
+  font-weight: 600;
+  color: var(--color-text);
+}
+.gapCount {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.gapBody {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0 var(--space-4) var(--space-4);
+}
+.gapItems {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gapItem {
+  display: grid;
+  gap: var(--space-1);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border);
+}
+.gapItem p {
+  margin: 0;
+}
+.gapKind {
+  margin-inline-start: var(--space-2);
+  font: 500 var(--text-caption) / 1 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+.gapWhy {
+  color: var(--color-text-body);
+  max-inline-size: 62ch;
+}
+.gapLinks {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.gapSource {
+  display: inline-block;
+}
+.haveTitle {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.haveList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Explained ranking reasons: one line each, what matched and from which field. */
+.reasonDetail {
+  color: var(--color-text-muted);
 }

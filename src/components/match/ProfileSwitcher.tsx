@@ -1,0 +1,148 @@
+"use client";
+
+import { useEffect, useId, useRef, useState } from "react";
+import { Button, Chip, Input } from "@/components/ui";
+import { MAX_NAME, MAX_PROFILES, activeSlot, type ProfileBook } from "@/lib/match/profiles";
+import styles from "./encaje.module.css";
+
+/**
+ * Up to three named profiles, one active. Switching is a chip group (a "choose one" with names
+ * the person wrote); rename and delete are inline, no browser prompt. `message` is a polite
+ * live region that says what just changed.
+ */
+export function ProfileSwitcher({
+  book,
+  message,
+  onSwitch,
+  onAdd,
+  onRename,
+  onRemove,
+}: {
+  book: ProfileBook;
+  message: string;
+  onSwitch: (id: string) => void;
+  onAdd: () => void;
+  onRename: (id: string, name: string) => void;
+  onRemove: (id: string) => void;
+}) {
+  const active = activeSlot(book);
+  const [mode, setMode] = useState<"idle" | "rename" | "remove">("idle");
+  const [draft, setDraft] = useState(active.name);
+  const nameInput = useRef<HTMLInputElement>(null);
+  const inputId = useId();
+  const full = book.profiles.length >= MAX_PROFILES;
+
+  // Entering rename mode (also right after "Duplicar") starts from the active profile's name.
+  useEffect(() => {
+    // Syncing a draft with the selected slot when the editor opens is an effect's job here.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (mode === "rename") setDraft(active.name);
+  }, [mode, active.id, active.name]);
+
+  useEffect(() => {
+    if (mode === "rename") nameInput.current?.select();
+  }, [mode]);
+
+  return (
+    <section className={styles.versions} aria-labelledby={`${inputId}-title`}>
+      <h3 id={`${inputId}-title`} className={styles.subTitle}>
+        Tus perfiles
+      </h3>
+      <p className={styles.help}>
+        Guarda hasta {MAX_PROFILES} versiones, por ejemplo una por sector. El perfil activo es el
+        que ordena las ofertas.
+      </p>
+      <div role="group" aria-label="Perfil activo" className={styles.chips}>
+        {book.profiles.map((p) => (
+          <Chip
+            key={p.id}
+            pressed={p.id === book.activeId}
+            onClick={() => {
+              setMode("idle");
+              onSwitch(p.id);
+            }}
+          >
+            {p.name}
+          </Chip>
+        ))}
+      </div>
+
+      {mode === "rename" ? (
+        <form
+          className={styles.inlineForm}
+          onSubmit={(e) => {
+            e.preventDefault();
+            onRename(active.id, draft);
+            setMode("idle");
+          }}
+        >
+          <label htmlFor={inputId} className={styles.inlineLabel}>
+            Nombre del perfil
+          </label>
+          <Input
+            id={inputId}
+            ref={nameInput}
+            value={draft}
+            maxLength={MAX_NAME}
+            onChange={(e) => setDraft(e.target.value)}
+          />
+          <div className={styles.actions}>
+            <Button type="submit" variant="primary">
+              Guardar nombre
+            </Button>
+            <Button type="button" variant="ghost" onClick={() => setMode("idle")}>
+              Cancelar
+            </Button>
+          </div>
+        </form>
+      ) : mode === "remove" ? (
+        <div className={styles.inlineForm} role="group" aria-label="Confirmar eliminación">
+          <p className={styles.help}>
+            ¿Eliminar «{active.name}»? Se borra de este navegador y no se puede deshacer.
+          </p>
+          <div className={styles.actions}>
+            <Button
+              type="button"
+              variant="danger"
+              onClick={() => {
+                setMode("idle");
+                onRemove(active.id);
+              }}
+            >
+              Sí, eliminar «{active.name}»
+            </Button>
+            <Button type="button" variant="ghost" onClick={() => setMode("idle")}>
+              Cancelar
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className={styles.actions}>
+          <Button type="button" variant="secondary" onClick={() => setMode("rename")}>
+            Renombrar
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={full}
+            onClick={() => {
+              onAdd();
+              setMode("rename");
+            }}
+          >
+            Duplicar como perfil nuevo
+          </Button>
+          {book.profiles.length > 1 ? (
+            <Button type="button" variant="ghost" onClick={() => setMode("remove")}>
+              Eliminar este perfil
+            </Button>
+          ) : null}
+        </div>
+      )}
+      {full ? <p className={styles.meta}>Ya tienes {MAX_PROFILES} perfiles, el máximo.</p> : null}
+      <p className={styles.sr} role="status" aria-live="polite">
+        {message}
+      </p>
+    </section>
+  );
+}

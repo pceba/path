@@ -20,7 +20,6 @@ const IDS = ["p1", "p2", "p3"] as const;
 
 /** Trim, collapse spaces and control characters, cap the length. Empty -> "". */
 export function cleanName(raw: string): string {
-  // eslint-disable-next-line no-control-regex
   return raw
     .replace(/[\u0000-\u001f\u007f]/g, " ")
     .replace(/\s+/g, " ")
