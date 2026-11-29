@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { Posting } from "@/lib/postings/types";
 import { parseDensity } from "./logic";
-import { PostingsBrowser } from "./PostingsBrowser";
+import { PostingsBrowser, formatPosted } from "./PostingsBrowser";
 
 const row = (n: number): Posting => ({
   id: `id-${n}`,
@@ -60,5 +60,15 @@ describe("parseDensity", () => {
     expect(parseDensity("comfortable")).toBe("comfortable");
     expect(parseDensity("tiny")).toBe("comfortable");
     expect(parseDensity(null)).toBe("comfortable");
+  });
+});
+
+describe("formatPosted", () => {
+  it("formats in Europe/Madrid with fixed month names (no hydration drift)", () => {
+    // 23:30 UTC on 28 Nov is already 29 Nov in Madrid.
+    expect(formatPosted("2026-11-28T23:30:00Z")).toBe("29 nov 2026");
+    expect(formatPosted("2026-09-03T10:00:00Z")).toBe("3 sept 2026");
+    expect(formatPosted(null)).toBeNull();
+    expect(formatPosted("not a date")).toBeNull();
   });
 });
