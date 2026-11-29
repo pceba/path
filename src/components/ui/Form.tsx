@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes, ReactNode } from "react";
+import type { InputHTMLAttributes, ReactNode, Ref } from "react";
 import styles from "./form.module.css";
 
 /** Label + control + optional hint, stacked. The control must carry the same `id`. */
@@ -28,7 +28,10 @@ export function Field({
   );
 }
 
-export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
+/** Text-like input; also styles `type="file"` (pill chooser button). */
+export function Input(
+  props: InputHTMLAttributes<HTMLInputElement> & { ref?: Ref<HTMLInputElement> },
+) {
   return <input {...props} className={styles.input} />;
 }
 

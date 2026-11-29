@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { Card, Chip, EmptyState, FilterBar, SearchField } from "@/components/ui";
 import type { ResourceType } from "../../../content/catalog";
 import { TypeIcon } from "./TypeIcon";
 import { useSaved } from "./saved";
@@ -31,13 +32,20 @@ function domain(url: string): string {
   }
 }
 
-/** Search, saved-only filter and save buttons over the (server-filtered) resource cards. */
+/**
+ * Search, saved-only filter and save buttons over the (server-filtered) resource cards.
+ * `filters` are the server-rendered chip groups (links), shown inside the same FilterBar.
+ */
 export function ResourceLibrary({
   cards,
   emptyText,
+  filters,
+  activeFilters = 0,
 }: {
   cards: ResourceCard[];
   emptyText: string;
+  filters?: ReactNode;
+  activeFilters?: number;
 }) {
   const { saved, toggle } = useSaved();
   const [q, setQ] = useState("");
@@ -55,77 +63,89 @@ export function ResourceLibrary({
 
   return (
     <div className={styles.root}>
-      <div className={styles.bar}>
-        <label className={styles.search}>
-          <span className={styles.srOnly}>Buscar recursos</span>
-          <input
-            type="search"
+      <FilterBar
+        landmark={filters ? "navigation" : "region"}
+        activeCount={activeFilters}
+        search={
+          <SearchField
+            label="Buscar recursos"
             value={q}
             placeholder="Buscar por título, editor o tema"
-            onChange={(e) => setQ(e.target.value)}
+            onChange={setQ}
           />
-        </label>
-        <button
-          type="button"
-          className={styles.savedToggle}
-          aria-pressed={onlySaved}
-          onClick={() => setOnlySaved((v) => !v)}
-        >
-          Guardados <span className={styles.count}>{mine}</span>
-        </button>
-      </div>
+        }
+        extras={
+          <Chip pressed={onlySaved} count={mine} onClick={() => setOnlySaved((v) => !v)}>
+            Guardados
+          </Chip>
+        }
+      >
+        {filters}
+      </FilterBar>
       <p className={styles.status} aria-live="polite">
         Mostrando {shown.length} de {cards.length} recursos
       </p>
 
       {cards.length === 0 ? (
-        <p className={styles.empty}>{emptyText}</p>
+        <EmptyState title="Sin recursos" compact live>
+          {emptyText}
+        </EmptyState>
       ) : shown.length === 0 ? (
-        <p className={styles.empty}>
+        <EmptyState title="Nada que mostrar" compact live>
           {onlySaved && !term
             ? "Aún no has guardado ningún recurso. Usa «Guardar» en cualquier tarjeta."
             : "Ningún recurso coincide con tu búsqueda."}
-        </p>
+        </EmptyState>
       ) : (
         <ul className={styles.list}>
           {shown.map((r) => {
             const internal = r.url.startsWith("/");
             const isSaved = saved.includes(`r:${r.id}`);
             return (
-              <li key={r.id} className={styles.card}>
-                <div className={styles.cardTop}>
-                  <span className={styles.type}>
-                    <TypeIcon type={r.type} className={styles.icon} />
-                    {r.typeLabel}
-                  </span>
-                  <button
-                    type="button"
-                    className={styles.save}
-                    aria-pressed={isSaved}
-                    aria-label={`${isSaved ? "Quitar de guardados" : "Guardar"}: ${r.title}`}
-                    onClick={() => toggle(`r:${r.id}`)}
-                  >
-                    {isSaved ? "Guardado" : "Guardar"}
-                  </button>
-                </div>
-                <h2 className={styles.title}>
-                  {internal ? (
-                    <Link href={r.url}>{r.title}</Link>
-                  ) : (
-                    <a href={r.url} rel="noopener noreferrer" target="_blank">
-                      {r.title}
-                      <span className={styles.srOnly}> (se abre en otra pestaña)</span>
-                    </a>
-                  )}
-                </h2>
-                <p className={styles.meta}>
-                  {r.publisher} · <span className={styles.domain}>{domain(r.url)}</span>
-                  {r.industries ? ` · ${r.industries}` : ""}
-                </p>
-                <p className={styles.note}>{r.note}</p>
-                <p className={styles.checked}>
-                  Revisado el <time dateTime={r.checked}>{r.checkedLabel}</time>
-                </p>
+              <li key={r.id}>
+                <Card
+                  variant="resource"
+                  headingLevel="h2"
+                  linkedTitle
+                  eyebrow={
+                    <span className={styles.type}>
+                      <TypeIcon type={r.type} className={styles.icon} />
+                      {r.typeLabel}
+                    </span>
+                  }
+                  action={
+                    <Chip
+                      pressed={isSaved}
+                      ariaLabel={`${isSaved ? "Quitar de guardados" : "Guardar"}: ${r.title}`}
+                      onClick={() => toggle(`r:${r.id}`)}
+                    >
+                      {isSaved ? "Guardado" : "Guardar"}
+                    </Chip>
+                  }
+                  title={
+                    internal ? (
+                      <Link href={r.url}>{r.title}</Link>
+                    ) : (
+                      <a href={r.url} rel="noopener noreferrer" target="_blank">
+                        {r.title}
+                        <span className={styles.srOnly}> (se abre en otra pestaña)</span>
+                      </a>
+                    )
+                  }
+                  meta={
+                    <>
+                      {r.publisher} · <span className={styles.domain}>{domain(r.url)}</span>
+                      {r.industries ? ` · ${r.industries}` : ""}
+                    </>
+                  }
+                  footer={
+                    <p className={styles.checked}>
+                      Revisado el <time dateTime={r.checked}>{r.checkedLabel}</time>
+                    </p>
+                  }
+                >
+                  {r.note}
+                </Card>
               </li>
             );
           })}

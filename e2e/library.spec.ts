@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openFilters } from "./helpers";
 
 test("/preparacion lists the guides and each frame opens", async ({ page }) => {
   await page.goto("/preparacion");
@@ -21,6 +22,7 @@ test("/recursos shows everything, then filters by industry and type with plain l
   expect(all).toBeGreaterThan(3);
 
   const filters = page.getByRole("navigation", { name: "Filtros" });
+  await openFilters(page);
   await filters.getByRole("link", { name: "Webs oficiales" }).click();
   await expect(page).toHaveURL(/\?tipo=web-oficial$/);
   const official = await page.getByRole("main").getByRole("heading", { level: 2 }).count();
@@ -28,6 +30,7 @@ test("/recursos shows everything, then filters by industry and type with plain l
   expect(official).toBeLessThan(all);
 
   // Filters combine and keep each other.
+  await openFilters(page);
   await filters.getByRole("link", { name: "Consultoría" }).click();
   await expect(page).toHaveURL(/\?industria=consultoria&tipo=web-oficial$/);
   await expect(filters.getByRole("link", { name: "Consultoría" })).toHaveAttribute(

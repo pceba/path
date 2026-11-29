@@ -16,7 +16,7 @@
   position: relative;
   isolation: isolate;
   overflow: clip;
-  padding: clamp(2.5rem, 1rem + 6vw, 6rem) var(--gutter) 0;
+  padding: 0 var(--gutter);
 }
 /* A thin grid that fades out, and a cobalt glow behind the window: depth without images. */
 .hero::before {
@@ -50,43 +50,16 @@
   filter: blur(30px);
 }
 
-.heroText {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-6);
-  max-width: var(--page-max);
-  margin-inline: auto;
-  text-align: center;
-}
-.title {
-  margin: 0;
-  max-width: 14ch;
-  font-size: var(--text-hero);
-  line-height: var(--leading-hero);
-  letter-spacing: var(--tracking-hero);
-  text-wrap: balance;
-}
-.lead {
-  margin: 0;
-  max-width: 40ch;
-  color: var(--color-text-muted);
-  font-size: clamp(1.1875rem, 1.1rem + 0.45vw, 1.5rem);
-  line-height: 1.45;
-  text-wrap: balance;
-}
-.actions {
-  display: flex;
-  flex-wrap: wrap;
+/* The hero text is a PageHeader: header > h1, lead, actions, mono line. */
+.hero > header > div {
   justify-content: center;
-  gap: var(--space-3);
-  margin-block-start: var(--space-2);
 }
-.actions > * {
+.hero > header > div > * {
   flex: 1 1 14rem;
   max-width: 20rem;
 }
 @media (min-width: 40rem) {
-  .actions > * {
+  .hero > header > div > * {
     flex: 0 0 auto;
   }
 }
@@ -100,21 +73,21 @@
 
 .showcase {
   max-width: 62rem;
-  margin: clamp(2.5rem, 1.5rem + 4vw, 5rem) auto 0;
+  margin: var(--space-4) auto 0;
 }
 
 /* The window sinks into the page: the hero ends where the stats begin. */
 @media (prefers-reduced-motion: no-preference) {
-  .heroText > * {
+  .hero > header > * {
     animation: rise var(--dur-slow) var(--ease-out) backwards;
   }
-  .heroText > :nth-child(2) {
+  .hero > header > :nth-child(2) {
     animation-delay: 70ms;
   }
-  .heroText > :nth-child(3) {
+  .hero > header > :nth-child(3) {
     animation-delay: 140ms;
   }
-  .heroText > :nth-child(4) {
+  .hero > header > :nth-child(4) {
     animation-delay: 210ms;
   }
   .showcase {

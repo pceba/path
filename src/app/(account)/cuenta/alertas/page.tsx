@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { Button, Checkbox, Heading, Kicker, Notice, Page, Panel, Tag, Text } from "@/components/ui";
+import { Button, Checkbox, Notice, Page, PageHeader, Panel, Tag } from "@/components/ui";
 import { DeleteSubscription } from "@/components/alerts/DeleteSubscription";
 import { PreferencesForm, type FormValues } from "@/components/alerts/PreferencesForm";
 import { toUiIndustry } from "@/lib/alerts/industries";
@@ -57,14 +57,12 @@ export default async function AlertasPage({ searchParams }: { searchParams: Sear
 
   return (
     <Page narrow>
-      <Kicker>Cuenta</Kicker>
-      <Heading level="h1" as="h1">
-        Avisos por email
-      </Heading>
-      <Text>
-        Te escribimos como máximo una vez al día, solo si hay ofertas nuevas que encajan con lo que
-        buscas. Cada email lleva un enlace para darte de baja con un clic.
-      </Text>
+      <PageHeader
+        size="page"
+        eyebrow="Cuenta"
+        title="Avisos por email"
+        lead="Te escribimos como máximo una vez al día, solo si hay ofertas nuevas que encajan con lo que buscas. Cada email lleva un enlace para darte de baja con un clic."
+      />
 
       <div className={styles.stack}>
         {!live ? <Notice>Los envíos aún están en pruebas.</Notice> : null}

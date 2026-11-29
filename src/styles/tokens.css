@@ -56,6 +56,12 @@
   --text-hero: clamp(2.75rem, 1.35rem + 6.4vw, 6rem);
   --text-band: clamp(2.125rem, 1.5rem + 3.2vw, 4rem);
   --text-eyebrow: 0.75rem;
+  /* U1: the three h1 steps used by PageHeader (96 / 68 / 46 px at 1280, fluid down to 375). */
+  --text-h1-hero: var(--text-hero);
+  --text-h1-page: var(--text-display);
+  --text-h1-tool: var(--text-3xl);
+  /* U1: the one top-padding rule shared by every page header. */
+  --page-top: clamp(1.5rem, 0.5rem + 4vw, 4rem);
   --leading-hero: 0.98;
   --tracking-hero: -0.045em;
   --tracking-eyebrow: 0.12em;

@@ -7,18 +7,24 @@ import {
   Card,
   Checkbox,
   Cite,
+  EmptyState,
   Field,
   Fieldset,
   Heading,
   Input,
+  Kbd,
   Kicker,
+  PageHeader,
   Notice,
   Page,
   Panel,
+  Progress,
   Prose,
   ReviewedBy,
+  Skeleton,
   SourceList,
   Stat,
+  StatBar,
   Tabs,
   Tag,
   Text,
@@ -27,6 +33,7 @@ import {
   PathSymbol,
   Wordmark,
 } from "@/components/ui";
+import { ChipDemo, FilterBarDemo, SegmentedDemo, SheetDemo, TooltipDemo } from "./Demos";
 
 export const metadata: Metadata = {
   title: "Showcase de UI",
@@ -57,6 +64,48 @@ function Block({ name, children }: { name: string; children: React.ReactNode }) 
       <Kicker>{name}</Kicker>
       {children}
     </section>
+  );
+}
+
+/** Same content twice: normal, and inside `.inverse` (the dark token set), so both themes show. */
+function Both({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      style={{
+        display: "grid",
+        gap: "var(--space-4)",
+        gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 22rem), 1fr))",
+      }}
+    >
+      <div data-theme-sample="light" style={{ minWidth: 0 }}>
+        {children}
+      </div>
+      <div
+        className="inverse"
+        data-theme-sample="dark"
+        style={{ minWidth: 0, padding: "var(--space-4)", borderRadius: "var(--radius-lg)" }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** A 375 px wide frame: it narrows the container, so container-query primitives collapse as on a phone. */
+function Phone({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      data-frame="375"
+      style={{
+        inlineSize: "min(100%, 375px)",
+        padding: "var(--space-4)",
+        border: "1px dashed var(--color-rule)",
+        borderRadius: "var(--radius-xl)",
+        background: "var(--color-bg)",
+      }}
+    >
+      {children}
+    </div>
   );
 }
 
@@ -141,32 +190,186 @@ export default function UiShowcase() {
       </Block>
 
       <Block name="Tarjeta">
-        <div
-          style={{
-            display: "grid",
-            gap: "var(--space-4)",
-            gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 16rem), 1fr))",
-          }}
-        >
-          <Card
-            title="Con enlace"
-            href="/industrias"
-            eyebrow={<Tag tone="success">Disponible</Tag>}
-          >
-            Toda la tarjeta es un enlace.
-          </Card>
-          <Card title="Atenuada" muted eyebrow={<Tag tone="muted">Próximamente</Tag>}>
-            Sin enlace.
-          </Card>
-        </div>
+        <Both>
+          <div style={{ display: "grid", gap: "var(--space-4)" }}>
+            <Card
+              title="Con enlace"
+              href="/industrias"
+              eyebrow={<Tag tone="success">Disponible</Tag>}
+            >
+              Toda la tarjeta es un enlace.
+            </Card>
+            <Card title="Atenuada" muted eyebrow={<Tag tone="muted">Próximamente</Tag>}>
+              Sin enlace.
+            </Card>
+            <Card variant="link" title="Variante enlace" href="/industrias">
+              Con flecha al final.
+            </Card>
+            <Card variant="stat" title="Guías disponibles" value="12" />
+            <Card
+              variant="tool"
+              title="Variante herramienta"
+              href="/diagnostico"
+              icon={<span>◆</span>}
+            >
+              Con icono delante del título.
+            </Card>
+            <Card
+              variant="posting"
+              eyebrow="Empresa de ejemplo"
+              title="Analista junior"
+              meta="Madrid · hace 2 días"
+              action={
+                <Tag variant="solid" tone="accent">
+                  Nueva
+                </Tag>
+              }
+            />
+            <Card
+              variant="resource"
+              eyebrow={<Tag variant="mono">Guía</Tag>}
+              title="Recurso de ejemplo"
+              meta="Revisado 27 nov 2026"
+              action={<Button variant="secondary">Guardar</Button>}
+            >
+              Una nota breve sobre qué encontrarás.
+            </Card>
+          </div>
+        </Both>
       </Block>
 
       <Block name="Etiqueta">
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}>
-          <Tag>Neutral</Tag>
-          <Tag tone="accent">Acento</Tag>
-          <Tag tone="success">Éxito</Tag>
-          <Tag tone="muted">Atenuada</Tag>
+        <Both>
+          <div style={{ display: "grid", gap: "var(--space-3)" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}>
+              <Tag>Neutral</Tag>
+              <Tag tone="accent">Acento</Tag>
+              <Tag tone="success">Éxito</Tag>
+              <Tag tone="warning">Aviso</Tag>
+              <Tag tone="danger">Error</Tag>
+              <Tag tone="muted">Atenuada</Tag>
+            </div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}>
+              <Tag variant="mono">Guía</Tag>
+              <Tag variant="mono" tone="accent">
+                Junior
+              </Tag>
+              <Tag variant="mono" tone="success">
+                Abierta
+              </Tag>
+              <Tag variant="solid" tone="accent">
+                Nueva
+              </Tag>
+              <Tag variant="solid">Pronto</Tag>
+            </div>
+          </div>
+        </Both>
+      </Block>
+
+      <Block name="Cabecera de página">
+        <Text variant="muted">
+          Tres tamaños, una regla de padding: hero (96 px), página (68 px), herramienta (46 px).
+        </Text>
+        <Both>
+          <div style={{ display: "grid", gap: "var(--space-4)" }}>
+            <PageHeader
+              size="hero"
+              eyebrow="Hero"
+              title="Una portada."
+              lead="Solo / y /industrias."
+            />
+            <PageHeader
+              size="page"
+              eyebrow="Página"
+              title="Una guía."
+              lead="Guías, biblioteca, ofertas."
+            />
+            <PageHeader
+              size="tool"
+              eyebrow="Herramienta"
+              title="Una herramienta."
+              lead="Diagnóstico, candidaturas."
+              actions={<Button>Acción</Button>}
+            />
+          </div>
+        </Both>
+      </Block>
+
+      <Block name="Chip y barra de filtros">
+        <Both>
+          <ChipDemo />
+        </Both>
+        <Text variant="muted">
+          Barra de filtros en un marco de 375 px: los grupos van tras «Filtros».
+        </Text>
+        <Phone>
+          <FilterBarDemo />
+        </Phone>
+        <Text variant="muted">Y a ancho completo.</Text>
+        <FilterBarDemo />
+      </Block>
+
+      <Block name="Estado vacío y esqueleto">
+        <Both>
+          <div style={{ display: "grid", gap: "var(--space-4)" }}>
+            <EmptyState
+              title="Aún no hay ofertas"
+              icon={
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <circle cx="11" cy="11" r="6" />
+                  <path d="m20 20-4-4" strokeLinecap="round" />
+                </svg>
+              }
+              action={<Button variant="secondary">Ver guías</Button>}
+            >
+              Vuelve pronto o prepárate con las guías mientras tanto.
+            </EmptyState>
+            <div
+              role="status"
+              aria-label="Cargando ejemplo"
+              style={{ display: "grid", gap: "var(--space-3)" }}
+            >
+              <Skeleton height="1.5rem" width="40%" />
+              <Skeleton lines={3} />
+              <Skeleton height="5rem" />
+            </div>
+          </div>
+        </Both>
+      </Block>
+
+      <Block name="Cifras y progreso">
+        <Both>
+          <div style={{ display: "grid", gap: "var(--space-4)" }}>
+            <StatBar
+              label="Resumen"
+              items={[
+                { label: "Guías", value: 12 },
+                { label: "Recursos", value: 32, hint: "Revisados" },
+                { label: "Ofertas", value: 0 },
+              ]}
+            />
+            <Progress value={3} max={4} label="Pasos completados" showValue />
+            <div style={{ display: "flex", gap: "var(--space-4)" }}>
+              <Progress variant="ring" value={1} max={4} label="Perfil" />
+              <Progress variant="ring" value={4} max={4} label="Perfil completo" />
+            </div>
+          </div>
+        </Both>
+      </Block>
+
+      <Block name="Selector segmentado">
+        <Both>
+          <SegmentedDemo />
+        </Both>
+      </Block>
+
+      <Block name="Tooltip, tecla y hoja">
+        <TooltipDemo />
+        <Text>
+          Atajos: <Kbd>⌘</Kbd> <Kbd>K</Kbd> abre la paleta, <Kbd>Esc</Kbd> la cierra.
+        </Text>
+        <div>
+          <SheetDemo />
         </div>
       </Block>
 

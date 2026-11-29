@@ -5,31 +5,32 @@ import { LogoWall } from "@/components/marketing/LogoWall";
 import { ProductShowcase } from "@/components/marketing/ProductShowcase";
 import { SectionHead } from "@/components/marketing/SectionHead";
 import { ToolsBento } from "@/components/marketing/ToolsBento";
-import { ButtonLink, Reveal, ROUTES } from "@/components/ui";
+import { ButtonLink, PageHeader, Reveal, ROUTES } from "@/components/ui";
 import styles from "./home.module.css";
 
 export default function Home() {
   return (
     <>
       <section className={styles.hero} aria-labelledby="titular">
-        <div className={styles.heroText}>
-          <h1 id="titular" className={styles.title}>
-            Empieza tu carrera sabiendo lo que te espera.
-          </h1>
-          <p className={styles.lead}>
-            Una guía escrita a mano para seis industrias, y las herramientas para entrar: encaje,
-            candidaturas y ofertas.
-          </p>
-          <div className={styles.actions}>
-            <ButtonLink href={ROUTES.industries} size="lg" arrow>
-              Explorar industrias
-            </ButtonLink>
-            <ButtonLink href={ROUTES.fit} size="lg" variant="secondary">
-              Probar Encaje
-            </ButtonLink>
-          </div>
+        <PageHeader
+          size="hero"
+          align="center"
+          titleId="titular"
+          title="Empieza tu carrera sabiendo lo que te espera."
+          lead="Una guía escrita a mano para seis industrias, y las herramientas para entrar: encaje, candidaturas y ofertas."
+          actions={
+            <>
+              <ButtonLink href={ROUTES.industries} size="lg" arrow>
+                Explorar industrias
+              </ButtonLink>
+              <ButtonLink href={ROUTES.fit} size="lg" variant="secondary">
+                Probar Encaje
+              </ButtonLink>
+            </>
+          }
+        >
           <p className={styles.mono}>Gratis · Código abierto · Sin rastreo</p>
-        </div>
+        </PageHeader>
         <div className={styles.showcase}>
           <ProductShowcase />
         </div>

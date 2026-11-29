@@ -1,7 +1,16 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
-import { Button, Tag, toast } from "@/components/ui";
+import { Suspense, useMemo, useState, useSyncExternalStore } from "react";
+import {
+  Button,
+  Chip,
+  EmptyState,
+  FilterBar,
+  FilterGroup,
+  Tag,
+  toast,
+  useFilterParams,
+} from "@/components/ui";
 import { buildIcs } from "@/lib/calendar/ics";
 import {
   formatDate,
@@ -133,13 +142,21 @@ function Timeline({ rows, today }: { rows: Programme[]; today: string }) {
   );
 }
 
-export function CalendarView({ programmes }: { programmes: Programme[] }) {
+/** The view is controlled: the URL connector below (or a no-op before hydration) owns the filter. */
+function CalendarBody({
+  programmes,
+  industry,
+  onIndustry,
+}: {
+  programmes: Programme[];
+  industry: IndustrySlug | null;
+  onIndustry: (slug: IndustrySlug | null) => void;
+}) {
   const today = useSyncExternalStore(
     noop,
     () => todayIso(),
     () => null,
   );
-  const [industry, setIndustry] = useState<IndustrySlug | null>(null);
 
   const rows = useMemo(
     () => programmes.filter((p) => industry === null || p.industry === industry),
@@ -151,28 +168,18 @@ export function CalendarView({ programmes }: { programmes: Programme[] }) {
 
   return (
     <div className={styles.view}>
-      <div role="group" aria-label="Filtrar por industria" className={styles.chips}>
-        <button
-          type="button"
-          className={styles.chip}
-          aria-pressed={industry === null}
-          onClick={() => setIndustry(null)}
-        >
-          Todas
-        </button>
-        {INDUSTRIES.map((i) => (
-          <button
-            key={i.slug}
-            type="button"
-            className={styles.chip}
-            aria-pressed={industry === i.slug}
-            onClick={() => setIndustry(i.slug)}
-          >
-            {i.title}
-          </button>
-        ))}
-      </div>
-
+      <FilterBar activeCount={Number(industry !== null)}>
+        <FilterGroup label="Industria">
+          <Chip pressed={industry === null} onClick={() => onIndustry(null)}>
+            Todas
+          </Chip>
+          {INDUSTRIES.map((i) => (
+            <Chip key={i.slug} pressed={industry === i.slug} onClick={() => onIndustry(i.slug)}>
+              {i.title}
+            </Chip>
+          ))}
+        </FilterGroup>
+      </FilterBar>
       {dated.length > 0 && today ? (
         <section aria-labelledby="cal-fechas">
           <h2 id="cal-fechas" className={styles.h2}>
@@ -200,10 +207,10 @@ export function CalendarView({ programmes }: { programmes: Programme[] }) {
           </ul>
         </section>
       ) : (
-        <p className={styles.empty}>
+        <EmptyState title="Aún no hay fechas publicadas" compact>
           Ninguna de las webs oficiales que hemos revisado publica todavía fechas de apertura o
           cierre para esta selección. Cuando lo hagan, aparecerán aquí en la línea de tiempo.
-        </p>
+        </EmptyState>
       )}
 
       {undated.length > 0 && (
@@ -219,5 +226,36 @@ export function CalendarView({ programmes }: { programmes: Programme[] }) {
         </section>
       )}
     </div>
+  );
+}
+
+const INDUSTRY_SLUGS = new Set<string>(INDUSTRIES.map((i) => i.slug));
+
+/** Keeps the industry filter in the URL (`?industria=big-law`). */
+function CalendarUrl({ programmes }: { programmes: Programme[] }) {
+  const { get, set } = useFilterParams();
+  const [industry, setIndustry] = useState<IndustrySlug | null>(() => {
+    const raw = get("industria");
+    return raw && INDUSTRY_SLUGS.has(raw) ? (raw as IndustrySlug) : null;
+  });
+  return (
+    <CalendarBody
+      programmes={programmes}
+      industry={industry}
+      onIndustry={(slug) => {
+        setIndustry(slug);
+        set({ industria: slug });
+      }}
+    />
+  );
+}
+
+export function CalendarView({ programmes }: { programmes: Programme[] }) {
+  return (
+    <Suspense
+      fallback={<CalendarBody programmes={programmes} industry={null} onIndustry={() => {}} />}
+    >
+      <CalendarUrl programmes={programmes} />
+    </Suspense>
   );
 }

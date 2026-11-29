@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ButtonLink, Heading, Kicker, Notice, Page, Text } from "@/components/ui";
+import { ButtonLink, Notice, Page, PageHeader, Text } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 import { isToken } from "@/lib/alerts/validate";
 
@@ -28,10 +28,11 @@ export default async function BajaPage({ searchParams }: { searchParams: Search 
 
   return (
     <Page narrow>
-      <Kicker>Avisos por email</Kicker>
-      <Heading level="h1" as="h1">
-        {failed ? "No hemos podido procesarlo" : "Listo, te hemos dado de baja"}
-      </Heading>
+      <PageHeader
+        size="tool"
+        eyebrow="Avisos por email"
+        title={failed ? "No hemos podido procesarlo" : "Listo, te hemos dado de baja"}
+      />
       {failed ? (
         <Notice tone="alert">
           Algo ha fallado por nuestra parte. Inténtalo de nuevo en un rato.

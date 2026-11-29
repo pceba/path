@@ -8,6 +8,7 @@ import type { Ranked } from "@/lib/generated/Ranked";
 import { INDUSTRY_LABELS, LEVELS, type Posting } from "@/lib/postings/types";
 import {
   Button,
+  Card,
   Checkbox,
   Field,
   Fieldset,
@@ -171,13 +172,12 @@ export function Encaje({
           del perfil que ves abajo, y puedes borrarlos cuando quieras.
         </p>
         <Field id={fileId} label="Archivo PDF, DOCX o TXT" hint="Máximo 5 MB.">
-          <input
+          <Input
             id={fileId}
             ref={fileInput}
             type="file"
             accept=".pdf,.docx,.txt"
             aria-describedby={`${fileId}-hint`}
-            className={styles.file}
             onChange={(e) => void onFile(e.target.files?.[0])}
           />
         </Field>
@@ -267,54 +267,60 @@ export function Encaje({
             const posting = postings[item.index];
             if (!posting) return null;
             return (
-              <li key={posting.id} className={styles.item}>
-                <div className={styles.itemHead}>
-                  <a href={posting.source_url} target="_blank" rel="noopener noreferrer">
-                    {posting.title}
-                  </a>
-                  <p className={styles.meta}>
-                    {posting.company} · {posting.city ?? posting.location ?? "Sin ubicación"}
-                    {posting.remote ? " · remoto" : ""}
-                  </p>
-                </div>
-                <div className={styles.tags}>
-                  <Tag tone="muted">{INDUSTRY_LABELS[posting.industry]}</Tag>
-                  <Tag tone="muted">{LEVELS[posting.level]}</Tag>
-                </div>
-                {item.reasons.length ? (
-                  <ul className={styles.reasons} aria-label="Por qué aparece aquí">
-                    {item.reasons.map((reason) => (
-                      <li key={reason}>{reason}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className={styles.meta}>Sin coincidencias claras con tu perfil.</p>
-                )}
-                <div>
-                  <Button
-                    variant="secondary"
-                    onClick={() => {
-                      const r = addPostingToTracker(posting);
-                      toast(
-                        r === "added"
-                          ? `${posting.company} añadida a tus candidaturas.`
-                          : r === "exists"
-                            ? `${posting.company} ya estaba en tus candidaturas.`
-                            : "Tu navegador no deja guardar datos. No hemos podido añadirla.",
-                      );
-                    }}
-                  >
-                    Añadir a candidaturas
-                    <span className={styles.sr}>
-                      {" "}
-                      ({posting.title}, {posting.company})
-                    </span>
-                  </Button>
-                </div>
+              <li key={posting.id}>
+                <Card
+                  variant="posting"
+                  headingLevel="h3"
+                  linkedTitle
+                  eyebrow={posting.company}
+                  title={
+                    <a href={posting.source_url} target="_blank" rel="noopener noreferrer">
+                      {posting.title}
+                    </a>
+                  }
+                  meta={`${posting.city ?? posting.location ?? "Sin ubicación"}${posting.remote ? " · remoto" : ""}`}
+                  footer={
+                    <div>
+                      <Button
+                        variant="secondary"
+                        onClick={() => {
+                          const r = addPostingToTracker(posting);
+                          toast(
+                            r === "added"
+                              ? `${posting.company} añadida a tus candidaturas.`
+                              : r === "exists"
+                                ? `${posting.company} ya estaba en tus candidaturas.`
+                                : "Tu navegador no deja guardar datos. No hemos podido añadirla.",
+                          );
+                        }}
+                      >
+                        Añadir a candidaturas
+                        <span className={styles.sr}>
+                          {" "}
+                          ({posting.title}, {posting.company})
+                        </span>
+                      </Button>
+                    </div>
+                  }
+                >
+                  <div className={styles.tags}>
+                    <Tag tone="muted">{INDUSTRY_LABELS[posting.industry]}</Tag>
+                    <Tag tone="muted">{LEVELS[posting.level]}</Tag>
+                  </div>
+                  {item.reasons.length ? (
+                    <ul className={styles.reasons} aria-label="Por qué aparece aquí">
+                      {item.reasons.map((reason) => (
+                        <li key={reason}>{reason}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className={styles.meta}>Sin coincidencias claras con tu perfil.</p>
+                  )}
+                </Card>
               </li>
             );
           })}
-        </ol>
+        </ol>{" "}
         <p className={styles.meta}>
           {signedIn ? (
             <>

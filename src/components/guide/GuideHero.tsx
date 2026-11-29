@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import type { IndustrySlug } from "../../../content/catalog";
 import { CoverArt } from "../marketing/CoverArt";
-import { Eyebrow } from "../ui/Typography";
+import { PageHeader } from "../ui/PageHeader";
 import styles from "./guide.module.css";
 
 /**
- * Hero band of a guide page: eyebrow, the page's h1, its lead, a row of facts and actions, and
+ * Header of a guide page: a `page`-size PageHeader (eyebrow, the page's h1, its lead, facts and actions) beside
  * the industry's cover art. The art is decorative (`aria-hidden` inside CoverArt).
  */
 export function GuideHero({
@@ -27,13 +27,15 @@ export function GuideHero({
   actions?: ReactNode;
 }) {
   return (
-    <header className={styles.hero}>
-      <div className={styles.heroText}>
-        <Eyebrow>{eyebrow}</Eyebrow>
-        <h1 id={titleId} className={styles.heroTitle}>
-          {title}
-        </h1>
-        <p className={styles.heroLead}>{lead}</p>
+    <div className={styles.hero}>
+      <PageHeader
+        size="page"
+        eyebrow={eyebrow}
+        title={title}
+        titleId={titleId}
+        lead={lead}
+        actions={actions}
+      >
         {facts?.length ? (
           <ul className={styles.facts}>
             {facts.map((f, i) => (
@@ -41,11 +43,10 @@ export function GuideHero({
             ))}
           </ul>
         ) : null}
-        {actions ? <div className={styles.heroActions}>{actions}</div> : null}
-      </div>
+      </PageHeader>
       <div className={styles.heroArt}>
         <CoverArt slug={slug} />
       </div>
-    </header>
+    </div>
   );
 }

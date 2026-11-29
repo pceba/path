@@ -15,13 +15,6 @@
   color: var(--color-text-muted);
   max-width: 62ch;
 }
-.file {
-  max-width: 100%;
-  min-height: 2.75rem;
-  font: inherit;
-  color: var(--color-text);
-}
-.file:focus-visible,
 .radio input:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
@@ -61,24 +54,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.item {
-  display: grid;
-  gap: var(--space-2);
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  min-width: 0;
-}
-.itemHead {
-  display: grid;
-  gap: var(--space-1);
-  overflow-wrap: anywhere;
-}
-.itemHead a {
-  font-weight: 600;
-  color: var(--color-accent);
 }
 .meta {
   margin: 0;

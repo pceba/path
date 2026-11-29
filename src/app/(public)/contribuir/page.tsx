@@ -4,8 +4,8 @@ import {
   Callout,
   Card,
   Heading,
-  Kicker,
   Page,
+  PageHeader,
   REPO_URL,
   Text,
   Timeline,
@@ -67,23 +67,22 @@ const STEPS = [
 export default function ContribuirPage() {
   return (
     <Page>
-      <Kicker>Para profesionales</Kicker>
-      <Heading level="h1" as="h1">
-        Ayúdanos a que las guías sean correctas
-      </Heading>
-      <Text>
-        Path es una guía gratuita y de código abierto para quienes empiezan su carrera en España.
-        Las páginas las ha escrito una persona con fuentes públicas, pero nadie que trabaje en esas
-        industrias las ha revisado todavía. Si eres tú, tu criterio vale más que cualquier búsqueda.
-      </Text>
-      <div className={styles.actions}>
-        <ButtonLink href={`${ISSUES}review-page.yml`} variant="accent" arrow>
-          Revisar una página
-        </ButtonLink>
-        <ButtonLink href={`${ISSUES}propose-source.yml`} variant="secondary">
-          Proponer una fuente
-        </ButtonLink>
-      </div>
+      <PageHeader
+        size="tool"
+        eyebrow="Para profesionales"
+        title="Ayúdanos a que las guías sean correctas"
+        lead="Path es una guía gratuita y de código abierto para quienes empiezan su carrera en España. Las páginas las ha escrito una persona con fuentes públicas, pero nadie que trabaje en esas industrias las ha revisado todavía. Si eres tú, tu criterio vale más que cualquier búsqueda."
+        actions={
+          <>
+            <ButtonLink href={`${ISSUES}review-page.yml`} variant="accent" arrow>
+              Revisar una página
+            </ButtonLink>
+            <ButtonLink href={`${ISSUES}propose-source.yml`} variant="secondary">
+              Proponer una fuente
+            </ButtonLink>
+          </>
+        }
+      />
 
       <section aria-labelledby="que-pedimos" className={styles.section}>
         <Heading level="h2" as="h2" id="que-pedimos">

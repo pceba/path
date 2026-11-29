@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState, type DragEvent, type ReactNode } from "react";
-import { Button, Notice, Tag } from "@/components/ui";
+import { Button, EmptyState, FilterBar, Notice, SortSelect, StatBar, Tag } from "@/components/ui";
 import { groupByStage, localDate, upcomingSteps } from "@/lib/tracker/derive";
 import {
   computeStats,
@@ -160,18 +160,14 @@ export function TrackerView({
       </p>
 
       {items.length === 0 && !form ? (
-        <section className={styles.empty} aria-labelledby="tracker-empty">
-          <h2 id="tracker-empty" className={styles.emptyTitle}>
-            Aún no has añadido ninguna candidatura
-          </h2>
-          <p>
-            Apunta a qué empresas te presentas y en qué fase está cada una. Así ves de un vistazo
-            qué toca hacer esta semana.
-          </p>
-          <div>
-            <Button onClick={() => setPanel("new")}>Añadir la primera</Button>
-          </div>
-        </section>
+        <EmptyState
+          headingLevel="h2"
+          title="Aún no has añadido ninguna candidatura"
+          action={<Button onClick={() => setPanel("new")}>Añadir la primera</Button>}
+        >
+          Apunta a qué empresas te presentas y en qué fase está cada una. Así ves de un vistazo qué
+          toca hacer esta semana.
+        </EmptyState>
       ) : (
         <>
           <div className={styles.toolbar}>
@@ -184,22 +180,18 @@ export function TrackerView({
           {form}
 
           {items.length > 0 ? (
-            <dl className={styles.stats} aria-label="Resumen">
-              <div>
-                <dt>Total</dt>
-                <dd data-testid="stat-total">{stats.total}</dd>
-              </div>
-              <div>
-                <dt>En proceso</dt>
-                <dd data-testid="stat-progress">{stats.inProgress}</dd>
-              </div>
-              <div>
-                <dt>Tasa de respuesta</dt>
-                <dd data-testid="stat-rate">
-                  {stats.responseRate === null ? "—" : `${stats.responseRate}%`}
-                </dd>
-              </div>
-            </dl>
+            <StatBar
+              label="Resumen"
+              items={[
+                { label: "Total", value: stats.total, testId: "stat-total" },
+                { label: "En proceso", value: stats.inProgress, testId: "stat-progress" },
+                {
+                  label: "Tasa de respuesta",
+                  value: stats.responseRate === null ? "—" : `${stats.responseRate}%`,
+                  testId: "stat-rate",
+                },
+              ]}
+            />
           ) : null}
 
           {upcoming.length > 0 ? (
@@ -219,28 +211,31 @@ export function TrackerView({
           ) : null}
 
           {items.length > 0 ? (
-            <div className={styles.filter}>
-              <label htmlFor="tracker-sector">Filtrar por sector</label>
-              <select
-                id="tracker-sector"
-                className={styles.select}
-                value={sector}
-                onChange={(e) => setSector(e.target.value as SectorFilter)}
-              >
-                <option value="all">Todos</option>
-                {INDUSTRY_SLUGS.map((slug) => (
-                  <option key={slug} value={slug}>
-                    {INDUSTRY_LABELS[slug]}
-                  </option>
-                ))}
-                <option value="none">Sin sector</option>
-              </select>
-              {sector !== "all" ? (
-                <span className={styles.note}>
-                  {visible.length} de {items.length}
-                </span>
-              ) : null}
-            </div>
+            <FilterBar
+              label="Filtros"
+              sort={
+                <SortSelect
+                  label="Filtrar por sector"
+                  value={sector}
+                  onChange={(v) => setSector(v as SectorFilter)}
+                  options={[
+                    { value: "all", label: "Todos" },
+                    ...INDUSTRY_SLUGS.map((slug) => ({
+                      value: slug,
+                      label: INDUSTRY_LABELS[slug],
+                    })),
+                    { value: "none", label: "Sin sector" },
+                  ]}
+                />
+              }
+              extras={
+                sector !== "all" ? (
+                  <span className={styles.note}>
+                    {visible.length} de {items.length}
+                  </span>
+                ) : null
+              }
+            />
           ) : null}
 
           <div className={styles.board}>

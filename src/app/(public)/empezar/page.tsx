@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Heading, Kicker, Page, Text } from "@/components/ui";
+import { Page, PageHeader } from "@/components/ui";
 import { Onboarding } from "@/components/onboarding/Onboarding";
 
 export const metadata: Metadata = {
@@ -11,14 +11,12 @@ export const metadata: Metadata = {
 export default function EmpezarPage() {
   return (
     <Page narrow>
-      <Kicker>Empieza aquí</Kicker>
-      <Heading level="h1" as="h1">
-        Cuatro pasos para arrancar
-      </Heading>
-      <Text>
-        Sigue el orden o salta al que te sirva. Marcamos lo que detectamos en este navegador; lo
-        demás lo marcas tú. No hay cuenta ni se envía nada.
-      </Text>
+      <PageHeader
+        size="tool"
+        eyebrow="Empieza aquí"
+        title="Cuatro pasos para arrancar"
+        lead="Sigue el orden o salta al que te sirva. Marcamos lo que detectamos en este navegador; lo demás lo marcas tú. No hay cuenta ni se envía nada."
+      />
       <Onboarding />
     </Page>
   );

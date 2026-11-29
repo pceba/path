@@ -1,0 +1,41 @@
+.wrap {
+  position: relative;
+  display: inline-flex;
+}
+.tip {
+  position: absolute;
+  inset-block-end: calc(100% + 0.25rem);
+  inset-inline-start: 50%;
+  z-index: 20;
+  translate: -50% 0;
+  inline-size: max-content;
+  max-inline-size: min(18rem, 80vw);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-text);
+  color: var(--color-bg);
+  font: 500 var(--text-xs) / 1.4 var(--font-sans);
+  text-align: center;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+}
+.tip[data-open="true"] {
+  visibility: visible;
+  opacity: 1;
+}
+/* Invisible bridge so the pointer can travel from the trigger to the tip without closing it. */
+.tip::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 100%;
+  block-size: 0.5rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tip {
+    transition:
+      opacity var(--dur-fast) var(--ease-out),
+      visibility var(--dur-fast) allow-discrete;
+  }
+}

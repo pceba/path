@@ -5,11 +5,10 @@ import {
   Checkbox,
   Field,
   Fieldset,
-  Heading,
   Input,
-  Kicker,
   Notice,
   Page,
+  PageHeader,
   Panel,
 } from "@/components/ui";
 import { AuthTabs } from "@/components/account/AuthTabs";
@@ -40,19 +39,18 @@ export default async function EntrarPage({
   return (
     <Page>
       <div className={styles.split}>
-        <header className={styles.intro}>
-          <Kicker>Tu cuenta</Kicker>
-          <Heading level="display">{creating ? "Crear cuenta" : "Entrar"}</Heading>
-          <p className={styles.lead}>
-            Toda la guía es pública. La cuenta solo sirve para guardar tu progreso, recibir alertas
-            de ofertas y practicar con tu propia clave de IA.
-          </p>
+        <PageHeader
+          size="page"
+          eyebrow="Tu cuenta"
+          title={creating ? "Crear cuenta" : "Entrar"}
+          lead="Toda la guía es pública. La cuenta solo sirve para guardar tu progreso, recibir alertas de ofertas y practicar con tu propia clave de IA."
+        >
           <ul className={styles.points}>
             <li>Sin contraseñas: te mandamos un enlace de un solo uso.</li>
             <li>Solo pedimos tu año de nacimiento para comprobar la edad mínima (16).</li>
             <li>Puedes descargar o borrar tus datos cuando quieras.</li>
           </ul>
-        </header>
+        </PageHeader>
 
         <Panel>
           <AuthTabs mode={mode} next={next} />

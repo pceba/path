@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openFilters } from "./helpers";
 
 test("calendario: honest empty dates, filter, add to tracker", async ({ page }) => {
   await page.goto("/calendario");
@@ -9,7 +10,8 @@ test("calendario: honest empty dates, filter, add to tracker", async ({ page }) 
     page.getByText("Fechas aún no publicadas · ver la web oficial").first(),
   ).toBeVisible();
 
-  const filter = page.getByRole("group", { name: "Filtrar por industria" });
+  await openFilters(page);
+  const filter = page.getByRole("group", { name: "Industria" });
   await filter.getByRole("button", { name: "Big Law" }).click();
   await expect(page.getByRole("heading", { level: 3, name: "Cuatrecasas" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 3, name: "Alantra" })).toHaveCount(0);

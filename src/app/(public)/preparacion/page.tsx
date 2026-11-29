@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { PrepLibrary, type PrepCard } from "@/components/library/PrepLibrary";
-import { Heading, Page, ROUTES, Text } from "@/components/ui";
+import { Page, PageHeader, ROUTES } from "@/components/ui";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { getIndustry, INDUSTRIES, PREP_GUIDES, prepHref } from "../../../../content/catalog";
-import styles from "./preparacion.module.css";
 
 export const metadata: Metadata = {
   title: "Preparación",
@@ -33,12 +32,11 @@ export default function PreparationIndex() {
           { href: ROUTES.prep, label: "Preparación" },
         ]}
       />
-      <header className={styles.head}>
-        <Heading level="display">Preparación</Heading>
-        <Text variant="lead">
-          Lo que se prepara una vez y sirve en varias industrias. Cada guía dice dónde se usa.
-        </Text>
-      </header>
+      <PageHeader
+        size="page"
+        title="Preparación"
+        lead="Lo que se prepara una vez y sirve en varias industrias. Cada guía dice dónde se usa."
+      />
 
       <PrepLibrary cards={cards} industries={industries} />
     </Page>

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openFilters } from "./helpers";
 
 test("/preparacion: search and industry chips filter the guides", async ({ page }) => {
   await page.goto("/preparacion");
@@ -12,8 +13,9 @@ test("/preparacion: search and industry chips filter the guides", async ({ page 
   expect(some).toBeLessThan(all);
   await main.getByRole("searchbox", { name: "Buscar guías" }).fill("");
 
+  await openFilters(page);
   await main
-    .getByRole("group", { name: "Filtrar por industria" })
+    .getByRole("group", { name: "Industria" })
     .getByRole("button", { name: "Consultoría" })
     .click();
   expect(await main.getByRole("heading", { level: 2 }).count()).toBeLessThan(all);
