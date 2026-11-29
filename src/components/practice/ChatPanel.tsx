@@ -15,7 +15,13 @@ export function Bubbles({ messages, streaming }: { messages: ChatMessage[]; stre
 
   const shown = messages.filter((m) => m.content !== START_MESSAGE);
   return (
-    <div role="log" aria-live="polite" aria-label="Conversación" className={styles.log}>
+    <div
+      role="log"
+      aria-live="polite"
+      aria-label="Conversación"
+      className={styles.log}
+      tabIndex={0}
+    >
       {shown.map((m, i) => (
         <div key={i} className={`${styles.bubble} ${m.role === "user" ? styles.me : styles.them}`}>
           <p className={styles.who}>{m.role === "user" ? "Tú" : "Entrevistador"}</p>

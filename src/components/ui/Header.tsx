@@ -226,7 +226,7 @@ export function Header() {
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
-        <Link href={ROUTES.home} className={styles.brand} aria-label="Inicio">
+        <Link href={ROUTES.home} className={styles.brand} aria-label="Path, inicio">
           <Wordmark />
         </Link>
 
@@ -283,7 +283,7 @@ export function Header() {
           <Link
             href={ROUTES.home}
             className={styles.brand}
-            aria-label="Inicio"
+            aria-label="Path, inicio"
             onClick={closeSheet}
           >
             <Wordmark />

@@ -18,7 +18,7 @@ export function Footer() {
     <footer className={styles.footer}>
       <div className={styles.inner}>
         <div className={styles.lead}>
-          <Link href={ROUTES.home} className={styles.brand} aria-label="Inicio">
+          <Link href={ROUTES.home} className={styles.brand} aria-label="Path, inicio">
             <Wordmark />
           </Link>
           <p className={styles.motto}>
