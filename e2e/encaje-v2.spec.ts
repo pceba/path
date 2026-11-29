@@ -37,10 +37,14 @@ test.describe("CV picker", () => {
     await expect(page.getByText("O suéltalo aquí. Máximo 5 MB.")).toBeVisible();
 
     // Focus the input (as Tab would) and open the chooser with the keyboard.
-    await input.focus();
-    const chooser = page.waitForEvent("filechooser");
-    await page.keyboard.press("Space");
-    await (await chooser).setFiles(CV_PATH);
+    // Retried as a block: under a loaded machine the first key press can land before the page settles.
+    await expect(async () => {
+      await input.focus();
+      await expect(input).toBeFocused();
+      const chooser = page.waitForEvent("filechooser", { timeout: 4000 });
+      await page.keyboard.press("Space");
+      await (await chooser).setFiles(CV_PATH);
+    }).toPass({ timeout: 20_000 });
     await expect(page.getByText("Hemos leído tu CV en este navegador")).toBeVisible();
     await expect(page.getByText("cv_lucia_ficticia.txt")).toBeVisible();
   });

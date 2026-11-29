@@ -60,12 +60,10 @@ test("everything is reachable by keyboard", async ({ page }) => {
   for (let i = 0; i < 8 && stops.at(-1) !== "Consultoría"; i++) {
     await page.keyboard.press("Tab");
     stops.push(
-      await page.evaluate(
-        () =>
-          document.activeElement?.textContent?.trim() ||
-          document.activeElement?.getAttribute("id") ||
-          "",
-      ),
+      await page.evaluate(() => {
+        const el = document.activeElement as HTMLInputElement | null;
+        return el?.labels?.[0]?.textContent?.trim() || el?.textContent?.trim() || "";
+      }),
     );
   }
   expect(stops.slice(0, 3)).toEqual(["Perfil 1", "Renombrar", "Duplicar como perfil nuevo"]);
