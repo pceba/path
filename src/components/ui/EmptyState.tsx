@@ -9,6 +9,7 @@ export function EmptyState({
   title,
   children,
   icon,
+  illustration,
   action,
   headingLevel = "h3",
   compact = false,
@@ -19,6 +20,8 @@ export function EmptyState({
   children?: ReactNode;
   /** Decorative icon (aria-hidden). */
   icon?: ReactNode;
+  /** Decorative illustration (an `EmptyArt`), shown above the title. Brings its own size. */
+  illustration?: ReactNode;
   action?: ReactNode;
   headingLevel?: "h2" | "h3" | "h4" | "p";
   /** Tighter padding, for empty results inside a list. */
@@ -32,6 +35,7 @@ export function EmptyState({
       className={`${styles.empty} ${compact ? styles.compact : ""}`}
       role={live ? "status" : undefined}
     >
+      {illustration}
       {icon ? (
         <span className={styles.icon} aria-hidden="true">
           {icon}

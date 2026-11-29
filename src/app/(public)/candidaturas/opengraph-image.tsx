@@ -12,6 +12,7 @@ export default function Image() {
       kicker="Herramienta"
       title="Mis candidaturas: no pierdas el hilo"
       siteName={SITE.name}
+      art={{ tool: "tracker" }}
     />,
     size,
   );

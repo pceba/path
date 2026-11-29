@@ -12,6 +12,7 @@ export default function Image() {
       kicker="Práctica"
       title="Practica entrevistas con tu propia clave de IA"
       siteName={SITE.name}
+      art={{ tool: "practice" }}
     />,
     size,
   );

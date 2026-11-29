@@ -1,9 +1,47 @@
+import type { IndustrySlug } from "../../../content/catalog";
+import { CoverSvg, ToolCoverSvg } from "../art/CoverSvg";
+import { OG_COLORS, OG_PALETTE } from "../art/palettes";
+import type { IconName } from "../icons";
+
 /**
  * Share-card template (1200x630) for LinkedIn/TikTok/WhatsApp previews, rendered by next/og.
  * Satori cannot read CSS variables or SVG filters, so the dark-theme token values are mirrored
- * here and the symbol's glow is faked with translucent circles.
+ * here and the symbol's glow is faked with translucent circles. The optional art panel reuses
+ * the cover generator (`components/art`) with the literal OG palette.
  */
 export const OG_SIZE = { width: 1200, height: 630 } as const;
+
+/** What the card shows on the right: an industry cover or a tool's icon cover. */
+export type OgArt = { industry: IndustrySlug } | { tool: IconName };
+
+const ART_W = 448;
+const ART_H = 280;
+
+function OgArtPanel({ art }: { art: OgArt }) {
+  const common = { width: ART_W, height: ART_H, preserveAspectRatio: "xMidYMid slice" } as const;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        top: 72,
+        right: 72,
+        width: ART_W,
+        height: ART_H,
+        display: "flex",
+        overflow: "hidden",
+        borderRadius: 20,
+        border: `2px solid ${BORDER}`,
+        background: OG_COLORS.surface,
+      }}
+    >
+      {"industry" in art ? (
+        <CoverSvg slug={art.industry} palette={OG_PALETTE} {...common} />
+      ) : (
+        <ToolCoverSvg name={art.tool} palette={OG_PALETTE} {...common} />
+      )}
+    </div>
+  );
+}
 
 const BG = "#0b0d10";
 const TEXT = "#eceef1";
@@ -45,10 +83,12 @@ export function OgCard({
   title,
   kicker,
   siteName,
+  art,
 }: {
   title: string;
   kicker?: string;
   siteName: string;
+  art?: OgArt;
 }) {
   return (
     <div
@@ -62,8 +102,10 @@ export function OgCard({
         color: TEXT,
         padding: 72,
         fontFamily: "sans-serif",
+        position: "relative",
       }}
     >
+      {art ? <OgArtPanel art={art} /> : null}
       <div
         style={{
           display: "flex",
@@ -78,7 +120,8 @@ export function OgCard({
       <div
         style={{
           display: "flex",
-          fontSize: 76,
+          fontSize: art ? 64 : 76,
+          ...(art ? { maxWidth: 620 } : {}),
           fontWeight: 700,
           lineHeight: 1.08,
           letterSpacing: -2,

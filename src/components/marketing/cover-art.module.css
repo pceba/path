@@ -4,48 +4,59 @@
   background: var(--color-surface);
 }
 
-/* Greys and cobalt come from tokens, so the art follows the theme. */
-.rule {
-  stroke: var(--color-border);
-}
-.axis {
-  stroke: var(--color-rule);
-  fill: none;
-}
-.edgeLine {
-  stroke: var(--color-rule);
-  fill: none;
-}
-.accentLine {
-  stroke: var(--color-accent);
-  fill: none;
-}
-.line {
-  stroke: var(--color-text);
-}
-
-.ink {
+/* Roles of the cover generator (art/cover.ts) mapped to tokens, so the art follows the theme. */
+.fInk {
   fill: var(--color-text);
 }
-.inkSoft {
+.fInkSoft {
   fill: color-mix(in srgb, var(--color-text) 70%, var(--color-bg));
 }
-.mid {
+.fMid {
   fill: var(--color-rule);
 }
-.soft {
+.fSoft {
   fill: var(--color-bg);
 }
-.accent {
+.fSurface {
+  fill: var(--color-surface);
+}
+.fAccent {
   fill: var(--color-accent);
 }
-.accentSoft {
+.fAccentSoft {
   fill: var(--color-accent-soft);
 }
-.edge {
+.fEdge {
   fill: color-mix(in srgb, var(--color-text) 40%, var(--color-bg));
 }
-.node {
-  fill: var(--color-surface);
+.fGrid {
+  fill: var(--color-border);
+}
+
+.sInk {
   stroke: var(--color-text);
+}
+.sInkSoft {
+  stroke: color-mix(in srgb, var(--color-text) 70%, var(--color-bg));
+}
+.sMid {
+  stroke: var(--color-rule);
+}
+.sSoft {
+  stroke: var(--color-bg);
+}
+.sSurface {
+  stroke: var(--color-surface);
+}
+.sAccent {
+  stroke: var(--color-accent);
+}
+.sAccentSoft {
+  stroke: var(--color-accent-soft);
+}
+.sEdge {
+  stroke: color-mix(in srgb, var(--color-text) 40%, var(--color-bg));
+}
+.sGrid {
+  stroke: var(--color-border);
 }

@@ -1,0 +1,23 @@
+/* Empty-state illustrations. Ink is currentColor; accent and greys come from existing tokens. */
+.empty {
+  display: block;
+  inline-size: min(10rem, 100%);
+  block-size: auto;
+  margin-block-end: var(--space-1);
+  color: var(--color-text-muted);
+}
+.line {
+  stroke: currentColor;
+}
+.rule {
+  stroke: var(--color-rule);
+}
+.accent {
+  stroke: var(--color-accent);
+}
+.accentFill {
+  fill: var(--color-accent);
+}
+.accentSoft {
+  fill: var(--color-accent);
+}
