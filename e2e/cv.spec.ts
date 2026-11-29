@@ -92,7 +92,10 @@ function watchOwnOrigin(page: Page) {
 
 async function loadCv(page: Page) {
   await page.getByLabel("Archivo PDF, DOCX o TXT").setInputFiles(CV);
-  await expect(page.getByText("Hemos leído tu CV en este navegador")).toBeVisible();
+  // The first read downloads and compiles the WASM engine: allow for a cold start.
+  await expect(page.getByText("Hemos leído tu CV en este navegador")).toBeVisible({
+    timeout: 20_000,
+  });
 }
 
 async function pickConsulting(page: Page) {
@@ -198,7 +201,7 @@ test("pasted text works the same way", async ({ page }) => {
     .getByLabel("Texto de tu CV")
     .fill("FORMACION\nGrado en Economia\nEXPERIENCIA\nBecaria de datos");
   await page.getByRole("button", { name: "Usar este texto" }).click();
-  await expect(page.getByText(/^Formación · 1 línea$/)).toBeVisible();
+  await expect(page.getByText(/^Formación · 1 línea$/)).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText(/^Experiencia · 1 línea$/)).toBeVisible();
 });
 
@@ -358,7 +361,7 @@ test("a rejected key, a rate limit and a blocked network each explain themselves
   await page.unroute(GEMINI);
   await page.route(GEMINI, (r) => r.abort("failed"));
   await sendButton(page).click();
-  await expect(page.locator("main [role=alert]")).toContainText("Revisa tu conexión");
+  await expect(page.locator("main [role=alert]")).toContainText("Comprueba tu conexión");
 });
 
 test("a reply that is not JSON is shown as plain text, never as broken cards", async ({ page }) => {
