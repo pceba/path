@@ -5,7 +5,7 @@ const noOverflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
 test.describe("home (P3 redesign)", () => {
-  test("renders every section: announcement, hero, window, logos, cards, tools, trust, CTA", async ({
+  test("renders every section: announcement, hero, window, logos, tour, try-it, cards, tools, trust, CTA", async ({
     page,
   }) => {
     await page.goto("/");
@@ -17,10 +17,12 @@ test.describe("home (P3 redesign)", () => {
     await expect(main.getByRole("link", { name: "Explorar industrias" }).first()).toBeVisible();
     await expect(main.getByRole("link", { name: "Probar Encaje" }).first()).toBeVisible();
 
-    // Product window with its three tabs.
-    const tabs = page.getByRole("tablist", { name: "Herramientas de Path" }).getByRole("tab");
-    await expect(tabs).toHaveCount(3);
-    await expect(page.getByText("Datos de ejemplo").first()).toBeVisible();
+    // Hero window: a read-only render of Encaje, labelled as fictional; then the four-step tour.
+    await expect(page.getByText("Ejemplo con datos ficticios").first()).toBeVisible();
+    await expect(
+      page.getByRole("radiogroup", { name: "Paso del recorrido" }).getByRole("radio"),
+    ).toHaveCount(4);
+    await expect(main.getByRole("heading", { name: "Prueba Encaje aquí." })).toBeAttached();
 
     // Typographic logo wall with its caption and disclaimer; no images.
     const wall = page.getByRole("region", { name: "Empresas que analiza la guía" });
@@ -39,34 +41,6 @@ test.describe("home (P3 redesign)", () => {
     expect(await noOverflow(page)).toBe(true);
   });
 
-  test("window tabs respond to click and arrow keys", async ({ page }) => {
-    await page.goto("/");
-    const list = page.getByRole("tablist", { name: "Herramientas de Path" });
-    await list.getByRole("tab", { name: /Candidaturas/ }).click();
-    await expect(list.getByRole("tab", { name: /Candidaturas/ })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-    await expect(page.getByRole("tabpanel")).toContainText("tablero");
-    await page.keyboard.press("ArrowRight");
-    await expect(list.getByRole("tab", { name: /Ofertas/ })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-    await page.keyboard.press("Home");
-    await expect(list.getByRole("tab", { name: /Encaje/ })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-  });
-
-  test("window tabs cycle by themselves", async ({ page }) => {
-    await page.goto("/");
-    const second = page.getByRole("tab", { name: /Candidaturas/ });
-    await expect(second).toHaveAttribute("aria-selected", "false");
-    await expect(second).toHaveAttribute("aria-selected", "true", { timeout: 15_000 });
-  });
-
   test("scroll reveals show their content", async ({ page }) => {
     await page.goto("/");
     const heading = page.getByRole("heading", { name: /Hecho para ti/ });
@@ -82,16 +56,16 @@ test.describe("home (P3 redesign)", () => {
 test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
-  test("everything is visible at once and tabs do not cycle", async ({ page }) => {
+  test("everything is visible at once and the tour does not auto-advance", async ({ page }) => {
     await page.goto("/");
     await page.waitForTimeout(800); // let hydration run its effects
     expect(await page.locator('[data-reveal="out"]').count()).toBe(0);
     const cta = page.getByRole("heading", { name: /Tu primer paso/ });
     expect(await cta.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
-    const first = page.getByRole("tab", { name: /Encaje/ });
-    await expect(first).toHaveAttribute("aria-selected", "true");
+    const first = page.getByRole("radio", { name: /Empezar/ });
+    await expect(first).toHaveAttribute("aria-checked", "true");
     await page.waitForTimeout(1500);
-    await expect(first).toHaveAttribute("aria-selected", "true");
+    await expect(first).toHaveAttribute("aria-checked", "true");
   });
 });
 

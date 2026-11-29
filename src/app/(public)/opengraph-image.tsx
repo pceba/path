@@ -8,7 +8,12 @@ export const contentType = "image/png";
 
 export default function Image() {
   return new ImageResponse(
-    <OgCard kicker="Guía abierta" title={SITE.description} siteName={SITE.name} />,
+    <OgCard
+      kicker="Guía abierta"
+      title={SITE.description}
+      siteName={SITE.name}
+      art={{ tool: "search" }}
+    />,
     size,
   );
 }
