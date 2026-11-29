@@ -19,10 +19,19 @@ Wave 4 (audit) merged on main except R2: 141 unit, 443 e2e green. Master plan
   CI job `supabase-rls` (never run locally, no Docker), GDPR export now includes alerts,
   migration `20261129090000_postings_revoke_writes.sql`.
 
+CI job `supabase-rls` green on its first GitHub run; postings revoke migration applied to prod.
+
+U1 merged (161 unit, 464 e2e): primitives in `src/components/ui/` (`PageHeader` hero/page/tool,
+`Chip`, `FilterBar` + `useFilterParams` via `history.replaceState`, `Tag`, `Card` variants,
+`EmptyState`, `Skeleton`, `StatBar`, `Progress`, `Segmented`, `Kbd`, `Tooltip`, `Sheet`),
+gallery `/dev/ui`, `/encaje` overflow fixed. Handover `docs/handover/u1-primitives.md`.
+Not migrated yet (feed U7): cards in compare, consulting firms/resources, tracker kanban,
+account-ui, marketing (industry-card, bento, showcase); firms chips; announcement tag.
+
 ## Next task
 
-U1 primitives consolidation (alone, brief `docs/briefs/w5_u1_primitives.md`), then U2 + U4 in
-parallel. R2 (live signed-in check) when Pablo says "Track 0 hecho".
+U2 (tokens 2.0) + U4 (illustration/icon system) in parallel, then U3, U5-U8. R2 (live
+signed-in check) when Pablo says "Track 0 hecho".
 
 ## Open threads
 
