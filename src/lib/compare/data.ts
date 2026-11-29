@@ -81,7 +81,7 @@ export const COMPARE: Record<IndustrySlug, Record<DimensionId, Cell>> = {
     },
     perfil: {
       value:
-        "Estudiantes de Derecho de penúltimo o último curso para las prácticas de verano y de grado (Uría, Cuatrecasas, GA&P).",
+        "Estudiantes de Derecho en las prácticas de verano y de grado; cada despacho (Uría, Cuatrecasas, GA&P) publica a quién se dirige en su web.",
       source: "big-law/proceso",
     },
     sueldo: {

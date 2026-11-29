@@ -61,20 +61,20 @@ const COLUMNS = [
   {
     name: "Guardadas",
     cards: [
-      ["Prácticas de verano", "Banca de inversión", "Cierra 14 feb"],
-      ["Graduate programme", "Consultoría", "Cierra 2 mar"],
+      ["Prácticas de verano", "Banca de inversión", "Cierra en 2 semanas"],
+      ["Graduate programme", "Consultoría", "Cierra en 5 semanas"],
       ["Prácticas de máster", "Big Law", "Abierta"],
     ],
   },
   {
     name: "Aplicadas",
     cards: [
-      ["Business analyst intern", "Consultoría", "Enviada 3 feb"],
-      ["Analista junior", "Banca de inversión", "Enviada 30 ene"],
+      ["Business analyst intern", "Consultoría", "Enviada hace 1 sem"],
+      ["Analista junior", "Banca de inversión", "Enviada hace 2 sem"],
     ],
   },
-  { name: "Entrevista", cards: [["Prácticas de datos", "Data science", "Jue 20 feb"]] },
-  { name: "Oferta", cards: [["Prácticas de verano", "Consultoría", "Responder antes del 1 mar"]] },
+  { name: "Entrevista", cards: [["Prácticas de datos", "Data science", "Entrevista en 3 días"]] },
+  { name: "Oferta", cards: [["Prácticas de verano", "Consultoría", "Responder en 1 semana"]] },
 ] as const;
 
 export function TrackerMock() {
