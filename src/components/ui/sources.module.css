@@ -46,7 +46,7 @@
   border: solid var(--color-text-muted);
   border-width: 0 2px 2px 0;
   rotate: 45deg;
-  transition: rotate var(--dur-fast) var(--ease-out);
+  transition: rotate var(--dur-fast) var(--ease-enter);
 }
 .details[open] > .summary::after {
   rotate: 225deg;

@@ -7,7 +7,7 @@
   flex: 1;
   display: block;
   block-size: 0.5rem;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-full);
   background: var(--color-sunken);
   overflow: hidden;
 }
@@ -57,9 +57,9 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .fill {
-    transition: inline-size var(--dur) var(--ease-out);
+    transition: inline-size var(--dur-base) var(--ease-enter);
   }
   .ringFill {
-    transition: stroke-dashoffset var(--dur) var(--ease-out);
+    transition: stroke-dashoffset var(--dur-base) var(--ease-enter);
   }
 }

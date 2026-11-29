@@ -2,7 +2,7 @@
   position: absolute;
   inset-inline-start: var(--space-2);
   inset-block-start: -4rem;
-  z-index: 50;
+  z-index: var(--z-overlay);
   padding: var(--space-3) var(--space-4);
   background: var(--color-text);
   color: var(--color-bg);

@@ -108,7 +108,7 @@
   font-weight: 600;
   color: var(--color-accent-contrast);
   background: var(--color-accent);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-full);
   text-decoration: none;
 }
 .adzuna {

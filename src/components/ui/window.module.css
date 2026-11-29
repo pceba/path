@@ -2,7 +2,7 @@
   overflow: hidden;
   border-radius: var(--radius-2xl);
   background: var(--color-surface);
-  box-shadow: var(--shadow-window);
+  box-shadow: var(--elevation-4);
 }
 
 .bar {
@@ -17,19 +17,19 @@
 
 .dots {
   display: inline-flex;
-  gap: 0.375rem;
+  gap: var(--space-1-5);
 }
 .dots i {
   width: 0.625rem;
   height: 0.625rem;
   border: 1px solid var(--color-rule);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-full);
 }
 
 .address {
   min-width: 0;
-  padding: 0.125rem var(--space-4);
-  border-radius: var(--radius-pill);
+  padding: var(--space-0-5) var(--space-4);
+  border-radius: var(--radius-full);
   background: var(--color-sunken);
   color: var(--color-text-muted);
   font: 400 var(--text-eyebrow) / 1.6 var(--font-mono);

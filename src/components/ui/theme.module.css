@@ -48,9 +48,9 @@
 @media (prefers-reduced-motion: no-preference) {
   .toggle {
     transition:
-      background-color var(--dur-fast) var(--ease-out),
-      color var(--dur-fast) var(--ease-out),
-      scale var(--dur-fast) var(--ease-out);
+      background-color var(--dur-fast) var(--ease-enter),
+      color var(--dur-fast) var(--ease-enter),
+      scale var(--dur-fast) var(--ease-enter);
   }
 }
 

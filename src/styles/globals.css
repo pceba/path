@@ -123,7 +123,7 @@ html:has(dialog[open]) {
   }
   [data-reveal="in"] {
     transition:
-      opacity var(--dur-slow) var(--ease-out) var(--reveal-delay, 0ms),
-      translate var(--dur-slow) var(--ease-out) var(--reveal-delay, 0ms);
+      opacity var(--dur-slow) var(--ease-enter) var(--reveal-delay, 0ms),
+      translate var(--dur-slow) var(--ease-enter) var(--reveal-delay, 0ms);
   }
 }

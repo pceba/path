@@ -1,7 +1,7 @@
 .header {
   position: sticky;
   inset-block-start: 0;
-  z-index: 40;
+  z-index: var(--z-header);
   border-block-end: 1px solid var(--color-border);
   background: var(--color-glass);
 }
@@ -56,7 +56,7 @@
   min-height: var(--tap);
   padding-inline: var(--space-3);
   border: 0;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-full);
   background: transparent;
   color: var(--color-text-muted);
   font-size: var(--text-sm);
@@ -78,11 +78,11 @@
 @media (prefers-reduced-motion: no-preference) {
   .trigger {
     transition:
-      color var(--dur-fast) var(--ease-out),
-      background-color var(--dur-fast) var(--ease-out);
+      color var(--dur-fast) var(--ease-enter),
+      background-color var(--dur-fast) var(--ease-enter);
   }
   .chevron {
-    transition: rotate var(--dur) var(--ease-out);
+    transition: rotate var(--dur-base) var(--ease-enter);
   }
 }
 .trigger[aria-expanded="true"] .chevron {
@@ -100,7 +100,7 @@
   position: absolute;
   inset-block-start: calc(100% + 0.5rem);
   inset-inline-start: 0;
-  z-index: 5;
+  z-index: var(--z-dropdown);
   width: max-content;
   min-width: 17rem;
   max-width: min(36rem, calc(100vw - 2 * var(--gutter)));
@@ -108,7 +108,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
   background: var(--color-surface);
-  box-shadow: var(--shadow-window);
+  box-shadow: var(--elevation-4);
 }
 .panel::before {
   content: "";
@@ -118,7 +118,7 @@
 }
 .panelGrid {
   display: grid;
-  gap: 2px;
+  gap: var(--space-0-5);
 }
 .panel[data-cols="2"] {
   width: 36rem;
@@ -135,8 +135,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .panel {
     transition:
-      opacity var(--dur) var(--ease-out),
-      translate var(--dur) var(--ease-out);
+      opacity var(--dur-base) var(--ease-enter),
+      translate var(--dur-base) var(--ease-enter);
   }
   @starting-style {
     .panel {
@@ -172,7 +172,7 @@
   flex: none;
   width: 2.25rem;
   height: 2.25rem;
-  padding: 0.5rem;
+  padding: var(--space-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-bg);
@@ -180,7 +180,7 @@
 }
 .itemText {
   display: grid;
-  gap: 0.125rem;
+  gap: var(--space-0-5);
   min-width: 0;
 }
 .itemTitle {
@@ -225,7 +225,7 @@
   min-height: 2.5rem;
   padding: 0 var(--space-2) 0 var(--space-4);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-full);
   background: var(--color-surface);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
@@ -241,8 +241,8 @@
   flex: none;
 }
 .kbd {
-  padding: 0.15rem 0.5rem;
-  border-radius: var(--radius-pill);
+  padding: 0.15rem var(--space-2);
+  border-radius: var(--radius-full);
   background: var(--color-bg);
   font: 400 var(--text-eyebrow) / 1.4 var(--font-mono);
 }
@@ -252,7 +252,7 @@
   width: var(--tap);
   height: var(--tap);
   border: 0;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-full);
   background: transparent;
   color: var(--color-text);
   cursor: pointer;
@@ -273,7 +273,7 @@
   min-height: 2.5rem;
   padding-inline: var(--space-4);
   border: 1px solid transparent;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-full);
   font-size: var(--text-sm);
   font-weight: 600;
   text-decoration: none;
@@ -310,7 +310,7 @@
   padding-inline: var(--space-3);
   margin-inline-end: calc(-1 * var(--space-3));
   border: 0;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-full);
   background: transparent;
   color: var(--color-text);
   font-size: var(--text-sm);
@@ -363,9 +363,9 @@
   overscroll-behavior: contain;
   opacity: 0;
   transition:
-    opacity var(--dur) var(--ease-out),
-    display var(--dur) allow-discrete,
-    overlay var(--dur) allow-discrete;
+    opacity var(--dur-base) var(--ease-enter),
+    display var(--dur-base) allow-discrete,
+    overlay var(--dur-base) allow-discrete;
 }
 .sheet:popover-open {
   opacity: 1;
@@ -382,10 +382,10 @@
   .sheet {
     translate: 0 -0.75rem;
     transition:
-      opacity var(--dur) var(--ease-out),
-      translate var(--dur) var(--ease-out),
-      display var(--dur) allow-discrete,
-      overlay var(--dur) allow-discrete;
+      opacity var(--dur-base) var(--ease-enter),
+      translate var(--dur-base) var(--ease-enter),
+      display var(--dur-base) allow-discrete,
+      overlay var(--dur-base) allow-discrete;
   }
   .sheet:popover-open {
     translate: 0 0;
@@ -411,7 +411,7 @@
   height: var(--tap);
   margin-inline-end: calc(-1 * var(--space-2));
   border: 0;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-full);
   background: transparent;
   color: var(--color-text);
   cursor: pointer;
@@ -466,7 +466,7 @@
   justify-content: center;
   min-height: 3.25rem;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-full);
   font-size: var(--text-base);
   font-weight: 600;
   text-decoration: none;

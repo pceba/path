@@ -25,7 +25,7 @@
 .fill {
   block-size: 100%;
   background: var(--color-accent);
-  transition: inline-size var(--dur) var(--ease-out);
+  transition: inline-size var(--dur-base) var(--ease-enter);
 }
 
 .question {
@@ -149,10 +149,10 @@
 @media (prefers-reduced-motion: no-preference) {
   .question,
   .result .ranking {
-    animation: slide-in var(--dur) var(--ease-out);
+    animation: slide-in var(--dur-base) var(--ease-enter);
   }
   .barFill {
-    animation: grow 700ms var(--ease-out);
+    animation: grow calc(var(--dur-slower) * 1.5) var(--ease-enter);
   }
 }
 @keyframes slide-in {

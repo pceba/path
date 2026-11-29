@@ -2,7 +2,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4em;
-  padding: 0.25rem 0.55rem;
+  padding: var(--space-1) 0.55rem;
   font: 500 var(--text-xs) / 1.2 var(--font-sans);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-full);
@@ -30,12 +30,13 @@
 .muted {
   color: var(--color-text-muted);
   border-style: dashed;
+  border-color: var(--color-border-dashed);
   background: transparent;
 }
 .warning {
   color: var(--color-text);
-  border-color: color-mix(in oklch, oklch(0.7 0.15 75) 60%, transparent);
-  background: color-mix(in oklch, oklch(0.8 0.14 80) 18%, transparent);
+  border-color: color-mix(in oklch, var(--color-warning) 60%, transparent);
+  background: color-mix(in oklch, var(--color-warning) 18%, transparent);
 }
 .danger {
   color: var(--color-danger);

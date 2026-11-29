@@ -15,7 +15,7 @@
 
 /* On dark pages the tile gets a hairline so it does not vanish into the background. */
 :root[data-theme="dark"] .tile {
-  stroke: #2c333d;
+  stroke: var(--color-border);
   stroke-width: 1px;
 }
 

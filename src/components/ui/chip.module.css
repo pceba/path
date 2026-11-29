@@ -5,7 +5,7 @@
   min-block-size: var(--tap);
   padding-inline: var(--space-4);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-full);
   background: var(--color-surface);
   color: var(--color-text);
   font: 500 var(--text-sm) / 1 var(--font-sans);
@@ -39,8 +39,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .chip {
     transition:
-      background-color var(--dur-fast) var(--ease-out),
-      border-color var(--dur-fast) var(--ease-out),
-      color var(--dur-fast) var(--ease-out);
+      background-color var(--dur-fast) var(--ease-enter),
+      border-color var(--dur-fast) var(--ease-enter),
+      color var(--dur-fast) var(--ease-enter);
   }
 }
