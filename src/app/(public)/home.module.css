@@ -23,7 +23,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  z-index: -2;
+  z-index: calc(var(--z-below) - 1);
   background-image:
     linear-gradient(to right, var(--color-border) 1px, transparent 1px),
     linear-gradient(to bottom, var(--color-border) 1px, transparent 1px);
@@ -37,7 +37,7 @@
   position: absolute;
   inset-inline: 0;
   inset-block-start: 38%;
-  z-index: -1;
+  z-index: var(--z-below);
   height: 28rem;
   margin-inline: auto;
   max-width: 60rem;
@@ -79,19 +79,19 @@
 /* The window sinks into the page: the hero ends where the stats begin. */
 @media (prefers-reduced-motion: no-preference) {
   .hero > header > * {
-    animation: rise var(--dur-slow) var(--ease-out) backwards;
+    animation: rise var(--dur-slow) var(--ease-enter) backwards;
   }
   .hero > header > :nth-child(2) {
-    animation-delay: 70ms;
+    animation-delay: var(--stagger);
   }
   .hero > header > :nth-child(3) {
-    animation-delay: 140ms;
+    animation-delay: calc(var(--stagger) * 2);
   }
   .hero > header > :nth-child(4) {
-    animation-delay: 210ms;
+    animation-delay: calc(var(--stagger) * 3);
   }
   .showcase {
-    animation: rise 480ms var(--ease-out) 200ms backwards;
+    animation: rise var(--dur-slower) var(--ease-enter) var(--dur-base) backwards;
   }
 }
 @keyframes rise {

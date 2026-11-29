@@ -120,7 +120,7 @@
 }
 .bar {
   block-size: 12px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-full);
   background: var(--color-accent);
 }
 .outside {

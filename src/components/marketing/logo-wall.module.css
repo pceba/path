@@ -38,13 +38,13 @@
 
 .mark {
   color: var(--color-text-muted);
-  font-size: 1.0625rem;
+  font-size: var(--text-base);
   line-height: 1.2;
   user-select: none;
 }
 @media (prefers-reduced-motion: no-preference) {
   .mark {
-    transition: color var(--dur) var(--ease-out);
+    transition: color var(--dur-base) var(--ease-enter);
   }
 }
 .cell:hover .mark {
@@ -59,7 +59,7 @@
 .heavy {
   font-weight: 600;
   letter-spacing: -0.045em;
-  font-size: 1.1875rem;
+  font-size: var(--text-lg);
 }
 .tight {
   font-weight: 500;
@@ -72,20 +72,20 @@
 .wide {
   font-weight: 600;
   letter-spacing: 0.14em;
-  font-size: 0.9375rem;
+  font-size: var(--text-sm);
   text-transform: uppercase;
 }
 .caps {
   font-weight: 500;
   letter-spacing: 0.08em;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   text-transform: uppercase;
 }
 .mono {
   font-family: var(--font-mono);
   font-weight: 400;
   letter-spacing: -0.02em;
-  font-size: 0.9375rem;
+  font-size: var(--text-sm);
 }
 
 .fine {

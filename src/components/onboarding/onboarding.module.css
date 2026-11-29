@@ -22,8 +22,8 @@
 .rail::before {
   content: "";
   position: absolute;
-  inset-block: 1rem;
-  inset-inline-start: 1rem;
+  inset-block: var(--space-4);
+  inset-inline-start: var(--space-4);
   width: 1px;
   background: var(--color-border);
 }
@@ -102,7 +102,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .finish {
-    animation: rise 400ms ease-out;
+    animation: rise var(--dur-slow) var(--ease-enter);
   }
   @keyframes rise {
     from {

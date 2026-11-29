@@ -60,9 +60,9 @@
   color: var(--color-text);
 }
 .soon {
-  padding: 0.125rem var(--space-3);
+  padding: var(--space-0-5) var(--space-3);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-full);
   color: var(--color-text-muted);
   font: 500 var(--text-eyebrow) / 1.6 var(--font-mono);
   letter-spacing: var(--tracking-eyebrow);
@@ -102,12 +102,12 @@
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   a.card {
-    transition: background-color var(--dur) var(--ease-out);
+    transition: background-color var(--dur-base) var(--ease-enter);
   }
   .go {
     transition:
-      opacity var(--dur) var(--ease-out),
-      translate var(--dur) var(--ease-out);
+      opacity var(--dur-base) var(--ease-enter),
+      translate var(--dur-base) var(--ease-enter);
     translate: -0.25rem 0;
   }
   a.card:hover .go {
@@ -128,7 +128,7 @@
 .vFit i {
   display: block;
   height: 0.5rem;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-full);
   background: var(--color-rule);
 }
 .vFit i[data-top] {
@@ -175,14 +175,14 @@
   display: block;
   height: 0.5rem;
   flex: 1;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-full);
   background: var(--color-rule);
 }
 .vList b {
   display: block;
   width: 2.25rem;
   height: 0.5rem;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-full);
   background: var(--color-accent-soft);
 }
 
@@ -198,7 +198,7 @@
   height: 1.75rem;
   padding-inline: var(--space-3);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-full);
   background: var(--color-bg);
 }
 .vQuiz span[data-on] {
@@ -209,6 +209,6 @@
   display: block;
   width: 55%;
   height: 0.4rem;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-full);
   background: var(--color-rule);
 }

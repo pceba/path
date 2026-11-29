@@ -31,7 +31,7 @@
   font-variant-numeric: tabular-nums;
   color: var(--color-text);
   position: relative;
-  z-index: 1;
+  z-index: var(--z-raised);
 }
 .step:first-child::before {
   border-color: var(--color-text);
@@ -41,7 +41,7 @@
   content: "";
   position: absolute;
   inset-inline-start: calc(1.25rem - 0.5px);
-  inset-block: 2.5rem 0;
+  inset-block: var(--space-10) 0;
   inline-size: 1px;
   background: var(--color-border);
 }

@@ -9,7 +9,7 @@
   text-decoration: none;
   cursor: pointer;
   border: 1px solid transparent;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-full);
   user-select: none;
 }
 .lg {
@@ -58,7 +58,7 @@
 @media (hover: hover) and (pointer: fine) {
   .primary:hover {
     background: color-mix(in oklch, var(--color-text), var(--color-bg) 18%);
-    box-shadow: var(--shadow-lift);
+    box-shadow: var(--elevation-2);
   }
   .accent:hover {
     background: color-mix(in oklch, var(--color-accent), var(--color-text) 20%);
@@ -79,10 +79,10 @@
 @media (prefers-reduced-motion: no-preference) {
   .button {
     transition:
-      background-color var(--dur-fast) var(--ease-out),
-      border-color var(--dur-fast) var(--ease-out),
-      color var(--dur-fast) var(--ease-out),
-      scale var(--dur-fast) var(--ease-out);
+      background-color var(--dur-fast) var(--ease-enter),
+      border-color var(--dur-fast) var(--ease-enter),
+      color var(--dur-fast) var(--ease-enter),
+      scale var(--dur-fast) var(--ease-enter);
   }
 }
 
@@ -99,7 +99,7 @@
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .arrow {
-    transition: translate var(--dur) var(--ease-out);
+    transition: translate var(--dur-base) var(--ease-enter);
   }
   .button:hover .arrow {
     translate: 0.15em 0;

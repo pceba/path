@@ -22,7 +22,7 @@
     );
     background-size: 200% 100%;
     background-repeat: no-repeat;
-    animation: shimmer 1.6s var(--ease-in-out) infinite;
+    animation: shimmer var(--dur-loop) var(--ease-in-out) infinite;
   }
 }
 @keyframes shimmer {

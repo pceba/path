@@ -22,7 +22,7 @@
 .tab[aria-current="page"] {
   background: var(--color-surface);
   color: var(--color-text);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--elevation-1);
 }
 .tab:focus-visible {
   outline: 2px solid var(--color-focus);

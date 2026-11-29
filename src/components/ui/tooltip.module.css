@@ -6,7 +6,7 @@
   position: absolute;
   inset-block-end: calc(100% + 0.25rem);
   inset-inline-start: 50%;
-  z-index: 20;
+  z-index: var(--z-dropdown);
   translate: -50% 0;
   inline-size: max-content;
   max-inline-size: min(18rem, 80vw);
@@ -35,7 +35,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .tip {
     transition:
-      opacity var(--dur-fast) var(--ease-out),
+      opacity var(--dur-fast) var(--ease-enter),
       visibility var(--dur-fast) allow-discrete;
   }
 }
