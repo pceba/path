@@ -35,12 +35,10 @@
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
-.toggle[aria-expanded="true"] .chevron {
-  rotate: 180deg;
-}
-.chevron {
+.icon {
   inline-size: 1rem;
   block-size: 1rem;
+  flex: none;
 }
 .badge {
   display: inline-grid;
@@ -76,19 +74,32 @@
   gap: var(--space-2);
 }
 
-/* Narrow containers (a phone, or the 375 px frame in /dev/ui): groups sit behind "Filtros". */
+/*
+ * Narrow containers (a phone, or the 375 px frame in /dev/ui): the groups leave the page and live
+ * in the "Filtros" sheet (FilterBar.tsx measures the same 40 rem). Until that runs, hide them.
+ */
 @container (max-width: 39.99rem) {
   .toggle {
     display: inline-flex;
   }
-  .body[data-open="false"] {
+  .body {
     display: none;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .chevron {
-    transition: rotate var(--dur-fast) var(--ease-enter);
-  }
+
+/* Inside the sheet. The footer button stays in reach of the thumb. */
+.sheetBody {
+  display: grid;
+  gap: var(--space-5);
+  min-height: 0;
+  padding: var(--space-5) var(--space-6);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.sheetFoot {
+  display: grid;
+  padding: var(--space-3) var(--space-6) var(--space-4);
+  border-block-start: 1px solid var(--color-border);
 }
 
 .field {
