@@ -14,9 +14,16 @@ alias is gone (DEPLOYMENT_NOT_FOUND). Master plan `docs/plan-next.md`; orchestra
   includes alerts, postings revoke migration applied to prod.
 - Wave 5: U1 primitives (`PageHeader`, `Chip`, `FilterBar`, `Card`, `EmptyState`, `Sheet`...,
   `/dev/ui`), U2 tokens 2.0 (AA proofs `contrast.test.ts`, `docs/design/tokens.md`), U4 covers,
-  icons, empty art, OG art (`/dev/art`) merged (271 unit, 488 e2e). Running now: U3 motion, U5
-  home, U6 mobile, U7 page polish, U8 performance (LHCI via npx approved), brief
-  `docs/briefs/w5_u3_u5_u8.md`. R2 Part A rerunning against pathcareers.app.
+  icons, empty art, OG art (`/dev/art`) merged. Then U3 motion (`src/styles/motion.css`,
+  `src/lib/motion/`, view transitions, count-ups), U7 polish (sources drawer, `/ofertas` density,
+  kanban on `Card`, `/calendario` one notice + compact list, onboarding ring) and R2 merged
+  (286 unit, 502 e2e). Still running: U5 home, U6 mobile, U8 performance (LHCI via npx approved),
+  brief `docs/briefs/w5_u3_u5_u8.md`.
+- R2 `docs/audit/live.md` (+ `e2e/live.spec.ts`, `LIVE_URL=https://pathcareers.app`): 16/18
+  pass; `/ofertas` empty in prod although the table has 27 active rows and anon can select.
+  Fix on main: `getSupabaseEnv` strips a pasted `/rest/v1`, publishable keys go in `apikey`
+  only, fetch failures log their status. Verify after deploy; if still empty, read the Vercel
+  log line "postings fetch failed". Part B (signed-in checklist) is Pablo's, after Resend verifies.
 - Domain switch (Pablo, 2026-11-29): Name.com, Resend `mail.pathcareers.app` (EU, verification
   pending), Supabase custom SMTP + Site URL `https://pathcareers.app`, GitHub secrets incl.
   `RESEND_API_KEY`, `ALERTS_FROM`, `SITE_URL` (alerts live from the next 06:17 UTC run). Repo:
