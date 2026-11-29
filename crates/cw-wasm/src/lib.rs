@@ -27,6 +27,14 @@ pub fn parse_cv(bytes: &[u8], kind: &str) -> Result<String, String> {
     run_parse_cv(bytes, kind)
 }
 
+/// Split a CV into plain-text sections. `kind` is as in `parse_cv`. Returns JSON
+/// `{"education","experience","skills","languages","other"}` (each a string, empty when the CV
+/// has no such section); throws a `string` error if the file cannot be read.
+#[wasm_bindgen]
+pub fn cv_sections(bytes: &[u8], kind: &str) -> Result<String, String> {
+    run_cv_sections(bytes, kind)
+}
+
 /// Rank postings (JSON array of `Posting`) for a profile (JSON `Profile`). Returns a JSON array
 /// of `Ranked`, best first, each pointing at its posting by `index`.
 #[wasm_bindgen]
@@ -42,6 +50,20 @@ fn run_parse_cv(bytes: &[u8], kind: &str) -> Result<String, String> {
     let kind = CvKind::parse(kind).ok_or_else(|| format!("unknown CV file kind `{kind}`"))?;
     let profile = cw_cv::parse_cv(bytes, kind, lexicon()).map_err(|e| e.to_string())?;
     serde_json::to_string(&profile).map_err(|e| e.to_string())
+}
+
+fn run_cv_sections(bytes: &[u8], kind: &str) -> Result<String, String> {
+    let kind = CvKind::parse(kind).ok_or_else(|| format!("unknown CV file kind `{kind}`"))?;
+    let s = cw_cv::parse_cv_sections(bytes, kind).map_err(|e| e.to_string())?;
+    // Built by hand: `cw-cv` has no serde, and five string fields are not worth a dependency.
+    serde_json::to_string(&serde_json::json!({
+        "education": s.education,
+        "experience": s.experience,
+        "skills": s.skills,
+        "languages": s.languages,
+        "other": s.other,
+    }))
+    .map_err(|e| e.to_string())
 }
 
 fn run_rank(profile_json: &str, postings_json: &str) -> Result<String, String> {
@@ -73,7 +95,20 @@ mod tests {
     }
 
     #[test]
+    fn sections_come_out_as_json_with_all_five_keys() {
+        let json =
+            run_cv_sections(b"FORMACION\nGrado en Economia\nIDIOMAS\nIngles C1", "txt").unwrap();
+        let v: serde_json::Value = serde_json::from_str(&json).unwrap();
+        assert_eq!(v["education"], "Grado en Economia");
+        assert_eq!(v["languages"], "Ingles C1");
+        for key in ["experience", "skills", "other"] {
+            assert_eq!(v[key], "", "{key}");
+        }
+    }
+
+    #[test]
     fn errors_are_readable_strings() {
+        assert!(run_cv_sections(b"x", "rtf").unwrap_err().contains("rtf"));
         assert!(run_parse_cv(b"x", "rtf").unwrap_err().contains("rtf"));
         assert!(run_rank("{", "[]").unwrap_err().contains("invalid profile"));
         assert!(
