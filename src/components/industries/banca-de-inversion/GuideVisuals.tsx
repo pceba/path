@@ -34,7 +34,7 @@ export function PayRanges({
   columns: PayColumn[];
 }) {
   return (
-    <figure className={styles.pay}>
+    <figure className={styles.pay} tabIndex={0} role="group" aria-label={caption}>
       <figcaption className={styles.payCaption}>{caption}</figcaption>
       <table className={styles.table}>
         <thead>

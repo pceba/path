@@ -11,7 +11,7 @@ export type PayLevel = {
 /** Average pay by level from one named study. Amounts are strings so the MDX controls rounding. */
 export function PayByLevel({ caption, rows }: { caption: string; rows: PayLevel[] }) {
   return (
-    <figure className={styles.pay}>
+    <figure className={styles.pay} tabIndex={0} role="group" aria-label={caption}>
       <figcaption className={styles.caption}>{caption}</figcaption>
       <table className={styles.table}>
         <thead>
