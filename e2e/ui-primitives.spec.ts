@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openFilters } from "./helpers";
 
 /**
  * U1 primitives: the `/dev/ui` gallery (served by the production build as well) and the layout
@@ -111,5 +112,72 @@ test.describe("layout rules", () => {
     const width = await page.evaluate(() => document.documentElement.scrollWidth);
     const viewport = page.viewportSize()?.width ?? 375;
     expect(width).toBeLessThanOrEqual(viewport);
+  });
+});
+
+const H1_SIZES = {
+  hero: ["/", "/industrias"],
+  page: ["/preparacion", "/recursos", "/ofertas", "/legal/privacidad", "/entrar"],
+  tool: [
+    "/empezar",
+    "/diagnostico",
+    "/encaje",
+    "/candidaturas",
+    "/calendario",
+    "/practica",
+    "/contribuir",
+    "/alertas/baja",
+    "/ruta-que-no-existe",
+  ],
+} as const;
+
+test.describe("page header sizes (1280 px)", () => {
+  test.skip(({ isMobile }) => isMobile, "sizes are asserted at desktop width");
+
+  test("hero 96 px, page 68 px, tool 46 px, one top offset per size", async ({ page }) => {
+    const tops: Record<string, number[]> = { hero: [], page: [], tool: [] };
+    for (const [size, paths] of Object.entries(H1_SIZES)) {
+      for (const path of paths) {
+        await page.goto(path);
+        const h1 = page.getByRole("heading", { level: 1 }).first();
+        await expect(h1, path).toBeVisible();
+        const fontSize = await h1.evaluate((el) => getComputedStyle(el).fontSize);
+        const expected = { hero: "96px", page: "68px", tool: "46px" }[size];
+        expect(fontSize, path).toBe(expected);
+        tops[size]!.push(
+          await h1.evaluate((el) => Math.round(el.getBoundingClientRect().top + window.scrollY)),
+        );
+      }
+    }
+    // Tools have the same header block, so the h1 sits at the same height on every one.
+    expect(new Set(tops.tool).size).toBe(1);
+  });
+});
+
+test.describe("filters in the URL", () => {
+  test("/preparacion reads the filters from the URL and writes chip changes back", async ({
+    page,
+  }) => {
+    await page.goto("/preparacion?industria=consultoria&q=caso");
+    const main = page.getByRole("main");
+    await expect(main.getByRole("searchbox", { name: "Buscar guías" })).toHaveValue("caso");
+    await openFilters(page);
+    await expect(main.getByRole("button", { name: "Consultoría", pressed: true })).toBeVisible();
+
+    await main.getByRole("button", { name: "Todas" }).click();
+    await expect(page).not.toHaveURL(/industria=/);
+    await expect(page).toHaveURL(/q=caso/);
+  });
+
+  test("/calendario keeps the industry in the URL without jumping", async ({ page }) => {
+    await page.goto("/calendario");
+    await openFilters(page);
+    await page.getByRole("button", { name: "Big Law" }).click();
+    await expect(page).toHaveURL(/industria=big-law/);
+    expect(await page.evaluate(() => window.scrollY)).toBeLessThan(400);
+
+    await page.reload();
+    await openFilters(page);
+    await expect(page.getByRole("button", { name: "Big Law", pressed: true })).toBeVisible();
   });
 });

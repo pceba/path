@@ -1,7 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import {
+  Card,
+  Chip,
+  EmptyState,
+  FilterBar,
+  FilterGroup,
+  SearchField,
+  Tag,
+  useFilterParams,
+} from "@/components/ui";
 import { useSaved } from "./saved";
 import styles from "./library.module.css";
 
@@ -17,18 +27,23 @@ export type PrepCard = {
   ready: boolean;
 };
 
-/** Search, industry chips and saved-only filter over the preparation guides. */
-export function PrepLibrary({
-  cards,
-  industries,
-}: {
+type Props = {
   cards: PrepCard[];
   industries: { slug: string; title: string }[];
-}) {
+};
+
+type State = { industry: string | null; q: string; onlySaved: boolean };
+type Change = (patch: Partial<State>) => void;
+
+/** The view is controlled: the URL connector below (or a no-op before hydration) owns the state. */
+function PrepView({
+  cards,
+  industries,
+  state,
+  onChange,
+}: Props & { state: State; onChange: Change }) {
   const { saved, toggle } = useSaved();
-  const [q, setQ] = useState("");
-  const [industry, setIndustry] = useState<string | null>(null);
-  const [onlySaved, setOnlySaved] = useState(false);
+  const { industry, q, onlySaved } = state;
   const mine = cards.filter((c) => saved.includes(`p:${c.slug}`)).length;
   const term = q.trim().toLowerCase();
   const shown = cards.filter(
@@ -40,83 +55,128 @@ export function PrepLibrary({
 
   return (
     <div className={styles.root}>
-      <div className={styles.bar}>
-        <label className={styles.search}>
-          <span className={styles.srOnly}>Buscar guías</span>
-          <input
-            type="search"
+      <FilterBar
+        activeCount={Number(Boolean(industry))}
+        search={
+          <SearchField
+            label="Buscar guías"
             value={q}
             placeholder="Buscar una guía"
-            onChange={(e) => setQ(e.target.value)}
+            onChange={(v) => onChange({ q: v })}
           />
-        </label>
-        <button
-          type="button"
-          className={styles.savedToggle}
-          aria-pressed={onlySaved}
-          onClick={() => setOnlySaved((v) => !v)}
-        >
-          Guardados <span className={styles.count}>{mine}</span>
-        </button>
-      </div>
-      <div role="group" aria-label="Filtrar por industria" className={styles.chips}>
-        <button
-          type="button"
-          className={styles.chip}
-          aria-pressed={industry === null}
-          onClick={() => setIndustry(null)}
-        >
-          Todas
-        </button>
-        {industries.map((i) => (
-          <button
-            key={i.slug}
-            type="button"
-            className={styles.chip}
-            aria-pressed={industry === i.slug}
-            onClick={() => setIndustry(industry === i.slug ? null : i.slug)}
+        }
+        extras={
+          <Chip
+            pressed={onlySaved}
+            count={mine}
+            onClick={() => onChange({ onlySaved: !onlySaved })}
           >
-            {i.title}
-          </button>
-        ))}
-      </div>
+            Guardados
+          </Chip>
+        }
+      >
+        <FilterGroup label="Industria">
+          <Chip pressed={industry === null} onClick={() => onChange({ industry: null })}>
+            Todas
+          </Chip>
+          {industries.map((i) => (
+            <Chip
+              key={i.slug}
+              pressed={industry === i.slug}
+              onClick={() => onChange({ industry: industry === i.slug ? null : i.slug })}
+            >
+              {i.title}
+            </Chip>
+          ))}
+        </FilterGroup>
+      </FilterBar>
       <p className={styles.status} aria-live="polite">
         Mostrando {shown.length} de {cards.length} guías
       </p>
       {shown.length === 0 ? (
-        <p className={styles.empty}>
+        <EmptyState title="Nada que mostrar" compact live>
           {onlySaved && !term && !industry
             ? "Aún no has guardado ninguna guía. Usa «Guardar» en cualquier tarjeta."
             : "Ninguna guía coincide con tu búsqueda."}
-        </p>
+        </EmptyState>
       ) : (
         <ul className={styles.list}>
           {shown.map((g) => {
             const isSaved = saved.includes(`p:${g.slug}`);
             return (
-              <li key={g.slug} className={styles.card}>
-                <div className={styles.cardTop}>
-                  <span className={styles.type}>{g.ready ? "Guía" : "En preparación"}</span>
-                  <button
-                    type="button"
-                    className={styles.save}
-                    aria-pressed={isSaved}
-                    aria-label={`${isSaved ? "Quitar de guardados" : "Guardar"}: ${g.title}`}
-                    onClick={() => toggle(`p:${g.slug}`)}
-                  >
-                    {isSaved ? "Guardado" : "Guardar"}
-                  </button>
-                </div>
-                <h2 className={styles.title}>
-                  <Link href={g.href}>{g.title}</Link>
-                </h2>
-                <p className={styles.note}>{g.summary}</p>
-                <p className={styles.meta}>{g.where}</p>
+              <li key={g.slug}>
+                <Card
+                  variant="resource"
+                  headingLevel="h2"
+                  eyebrow={
+                    <Tag variant="mono" tone={g.ready ? "neutral" : "muted"}>
+                      {g.ready ? "Guía" : "En preparación"}
+                    </Tag>
+                  }
+                  action={
+                    <Chip
+                      pressed={isSaved}
+                      ariaLabel={`${isSaved ? "Quitar de guardados" : "Guardar"}: ${g.title}`}
+                      onClick={() => toggle(`p:${g.slug}`)}
+                    >
+                      {isSaved ? "Guardado" : "Guardar"}
+                    </Chip>
+                  }
+                  title={<Link href={g.href}>{g.title}</Link>}
+                  linkedTitle
+                  meta={g.where}
+                >
+                  {g.summary}
+                </Card>
               </li>
             );
           })}
         </ul>
       )}
     </div>
+  );
+}
+
+/** Starts from the URL (`?industria=&q=&guardados=1`) and writes every change back to it. */
+function PrepUrl(props: Props) {
+  const { get, set } = useFilterParams();
+  const [state, setState] = useState<State>(() => ({
+    industry: get("industria"),
+    q: get("q") ?? "",
+    onlySaved: get("guardados") === "1",
+  }));
+
+  // Typing waits a moment before it touches the URL.
+  useEffect(() => {
+    const t = setTimeout(() => set({ q: state.q.trim() ? state.q : null }), 250);
+    return () => clearTimeout(t);
+  }, [state.q, set]);
+
+  const onChange: Change = (patch) => {
+    setState((prev) => ({ ...prev, ...patch }));
+    if ("industry" in patch) set({ industria: patch.industry ?? null });
+    if (patch.onlySaved !== undefined) set({ guardados: patch.onlySaved ? "1" : null });
+  };
+
+  return <PrepView {...props} state={state} onChange={onChange} />;
+}
+
+/**
+ * Search, industry chips and saved-only filter over the preparation guides. State lives in the URL;
+ * the Suspense fallback is the same list unfiltered, so the guides are in the static HTML.
+ */
+export function PrepLibrary(props: Props) {
+  return (
+    <Suspense
+      fallback={
+        <PrepView
+          {...props}
+          state={{ industry: null, q: "", onlySaved: false }}
+          onChange={() => {}}
+        />
+      }
+    >
+      <PrepUrl {...props} />
+    </Suspense>
   );
 }

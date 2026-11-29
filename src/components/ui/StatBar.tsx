@@ -1,7 +1,13 @@
 import type { ReactNode } from "react";
 import styles from "./stat-bar.module.css";
 
-export type StatBarItem = { label: string; value: ReactNode; hint?: ReactNode };
+export type StatBarItem = {
+  label: string;
+  value: ReactNode;
+  hint?: ReactNode;
+  /** Rendered as data-testid on the value, for e2e checks. */
+  testId?: string;
+};
 
 /**
  * A compact row of key figures (counts, totals) as a description list, wrapping on phones.
@@ -13,7 +19,9 @@ export function StatBar({ items, label }: { items: StatBarItem[]; label?: string
       {items.map((item) => (
         <div key={item.label} className={styles.item}>
           <dt className={styles.label}>{item.label}</dt>
-          <dd className={styles.value}>{item.value}</dd>
+          <dd className={styles.value} data-testid={item.testId}>
+            {item.value}
+          </dd>
           {item.hint ? <dd className={styles.hint}>{item.hint}</dd> : null}
         </div>
       ))}

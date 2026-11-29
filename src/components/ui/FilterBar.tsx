@@ -121,7 +121,7 @@ export function SearchField({
   );
 }
 
-/** Native select for a FilterBar (sort order). For two or three modes prefer Segmented. */
+/** Native select for a FilterBar (sort order, or a single-choice filter). For two or three modes prefer Segmented. */
 export function SortSelect({
   label,
   value,
