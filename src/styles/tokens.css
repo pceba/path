@@ -1,14 +1,19 @@
 /*
- * Design tokens, v3 ("Path": precise tool). Components read ONLY these variables: never hardcode
- * colours, sizes or radii. Values come from docs/briefs/ws_brand_path.md (decided by Pablo).
+ * Design tokens, v4 ("Path": precise tool, tokens 2.0). Components read ONLY these variables:
+ * never hardcode colours, sizes, radii, shadows, z-indexes or durations. The rules, the scales
+ * and the contrast table are in docs/design/tokens.md; src/lib/design/contrast.test.ts parses this
+ * file and fails the build when a text/background pair drops below WCAG AA.
  *
  * Theme: light is the default for everyone. Dark is opt-in: the toggle sets
  * <html data-theme="dark"> before first paint (see src/app/layout.tsx). Every colour token holds
  * both values through light-dark(), so switching theme only changes `color-scheme`.
- * Contrast ratios are listed in docs/handover/ws-brand.md.
+ *
+ * Naming is append-only: a token is never renamed or removed, a new name gets an alias instead.
  */
 :root {
   color-scheme: light;
+
+  /* ---- Colour (every token is a light-dark() pair, or derived from one) ---------------------- */
 
   /* Neutrals */
   --color-bg: light-dark(#eceef1, #0b0d10);
@@ -17,10 +22,21 @@
   --color-text: light-dark(#171c24, #eceef1);
   --color-text-body: light-dark(#2c3440, #c9ced5);
   --color-text-muted: light-dark(#55606e, #9aa2ac);
+
+  /*
+   * Borders. Three roles, never mixed:
+   *   --color-border          hairline between regions (cards, header, table rows). Decorative.
+   *   --color-rule            stronger divider, hover borders, and dashed empty/placeholder edges.
+   *   --color-border-control  the edge of an interactive control (input, select, textarea, toggle).
+   *                           3:1 against bg and surface (WCAG 1.4.11), so a field is findable.
+   * Dashed edges (empty states, "not yet" tags and slots) use --color-border-dashed.
+   */
   --color-border: light-dark(#dde1e6, #2c333d);
   --color-rule: light-dark(#c3c9d1, #3d4652);
+  --color-border-control: light-dark(#7b8591, #69737f);
+  --color-border-dashed: var(--color-rule);
 
-  /* Accent: cobalt. For links and focus rings; the primary button is ink. */
+  /* Accent: cobalt. For links and focus rings; see "Primary button" in docs/design/tokens.md. */
   --color-accent: light-dark(#3550b0, #7d93e8);
   --color-accent-hover: light-dark(#253c8a, #a3b3f0);
   --color-accent-contrast: light-dark(#f6f7f9, #0b0d10);
@@ -30,8 +46,15 @@
   --color-focus: var(--color-accent);
   --color-success: light-dark(oklch(0.47 0.1 155), oklch(0.8 0.12 155));
   --color-danger: light-dark(oklch(0.5 0.17 25), oklch(0.75 0.14 25));
+  /* A hue, not a text colour: use it through color-mix() as a border or a tint behind --color-text. */
+  --color-warning: light-dark(oklch(0.7 0.15 75), oklch(0.8 0.14 80));
 
-  /* Type. Families come from next/font (self-hosted at build time, no third-party requests). */
+  --color-glass: color-mix(in srgb, var(--color-bg) 82%, transparent);
+  --color-scrim: light-dark(oklch(0.14 0.01 260 / 0.5), oklch(0.05 0.01 260 / 0.62));
+
+  /* ---- Type ---------------------------------------------------------------------------------- */
+
+  /* Families come from next/font (self-hosted at build time, no third-party requests). */
   --font-sans:
     var(--font-sans-face, system-ui), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: var(--font-sans);
@@ -43,19 +66,26 @@
   --tracking-display: -0.02em;
   --tracking-display-lg: -0.03em;
 
-  /* A calmer scale: fewer steps, smaller jumps. */
+  /*
+   * Scale. Small steps are fixed (body copy must not drift with the viewport); every step from
+   * xl up is fluid with clamp(), between its 375 px and 1280 px values (see docs/design/tokens.md).
+   */
+  --text-2xs: 0.6875rem;
+  --text-caption: 0.75rem;
   --text-xs: 0.8125rem;
   --text-sm: 0.9375rem;
   --text-base: 1.0625rem;
   --text-lg: 1.1875rem;
+  --text-lead: clamp(1.125rem, 1.07rem + 0.25vw, 1.25rem);
   --text-xl: clamp(1.3125rem, 1.25rem + 0.3vw, 1.5rem);
   --text-2xl: clamp(1.625rem, 1.45rem + 0.8vw, 2.125rem);
   --text-3xl: clamp(2rem, 1.7rem + 1.5vw, 2.875rem);
+  --text-stat: clamp(2.5rem, 2rem + 2.5vw, 3.75rem);
   --text-display: clamp(2.5rem, 1.9rem + 3vw, 4.25rem);
   /* P3: marketing display sizes (home hero, band headlines) and the mono eyebrow label. */
   --text-hero: clamp(2.75rem, 1.35rem + 6.4vw, 6rem);
   --text-band: clamp(2.125rem, 1.5rem + 3.2vw, 4rem);
-  --text-eyebrow: 0.75rem;
+  --text-eyebrow: var(--text-caption);
   /* U1: the three h1 steps used by PageHeader (96 / 68 / 46 px at 1280, fluid down to 375). */
   --text-h1-hero: var(--text-hero);
   --text-h1-page: var(--text-display);
@@ -71,52 +101,119 @@
   --tracking-label: 0.08em;
   --measure: 66ch;
 
-  /* Spacing (4px base) */
+  /* ---- Spacing: 4-pt grid (1 unit = 0.25rem). Half steps exist only where a 2 px hairline gap is needed. ---- */
+  --space-0: 0;
+  --space-0-5: 0.125rem;
   --space-1: 0.25rem;
+  --space-1-5: 0.375rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
   --space-4: 1rem;
   --space-5: 1.25rem;
   --space-6: 1.5rem;
+  --space-7: 1.75rem;
   --space-8: 2rem;
   --space-10: 2.5rem;
   --space-12: 3rem;
   --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
   --space-section: clamp(3.5rem, 2.25rem + 5vw, 7rem);
   --gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
   --page-max: 72rem;
   --header-h: 3.75rem;
   --tap: 2.75rem;
 
-  /* Shape */
+  /* ---- Shape ---------------------------------------------------------------------------------- */
+  --radius-xs: 2px;
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 10px;
   --radius-xl: 16px;
   --radius-2xl: 24px;
   --radius-full: 9999px;
+  /* Same value as --radius-full; both names stay valid. New code uses --radius-full. */
   --radius-pill: var(--radius-full);
-  --shadow-sm: 0 1px 2px oklch(0.3 0.02 260 / 0.06);
-  --shadow-float: 0 16px 40px -12px light-dark(oklch(0.3 0.03 260 / 0.22), oklch(0 0 none / 0.6));
-  /* Product window: a soft long shadow plus a 1 px ring, so it reads as a lifted screen. */
-  --shadow-window:
+
+  /* ---- Elevation: five levels, each a shadow plus the border colour that goes with it ----------
+   * Use the pair together: `border: 1px solid var(--elevation-2-border); box-shadow: var(--elevation-2);`
+   *   0 flat (cards on the page)       1 raised (active tab, small control)
+   *   2 lifted (hover card, dropdown)  3 floating (toast, drag preview)   4 window (dialog, mockup)
+   */
+  --elevation-0: none;
+  --elevation-0-border: var(--color-border);
+  --elevation-1: 0 1px 2px light-dark(oklch(0.3 0.02 260 / 0.06), oklch(0 0 none / 0.35));
+  --elevation-1-border: var(--color-border);
+  --elevation-2: 0 14px 32px -14px light-dark(oklch(0.3 0.03 260 / 0.28), oklch(0 0 none / 0.7));
+  --elevation-2-border: var(--color-rule);
+  --elevation-3: 0 16px 40px -12px light-dark(oklch(0.3 0.03 260 / 0.22), oklch(0 0 none / 0.6));
+  --elevation-3-border: var(--color-rule);
+  /* Window: a soft long shadow plus a 1 px ring, so it reads as a lifted screen. */
+  --elevation-4:
     0 0 0 1px light-dark(oklch(0.3 0.02 260 / 0.08), oklch(1 0 none / 0.06)),
     0 2px 6px light-dark(oklch(0.3 0.02 260 / 0.06), oklch(0 0 none / 0.4)),
     0 32px 80px -24px light-dark(oklch(0.3 0.04 260 / 0.35), oklch(0 0 none / 0.8));
-  --shadow-lift: 0 14px 32px -14px light-dark(oklch(0.3 0.03 260 / 0.28), oklch(0 0 none / 0.7));
-  --color-glass: color-mix(in srgb, var(--color-bg) 82%, transparent);
-  --color-scrim: oklch(0.14 0.01 260 / 0.5);
+  --elevation-4-border: var(--color-border);
+  /* Pre-2.0 names, kept as aliases. */
+  --shadow-sm: var(--elevation-1);
+  --shadow-lift: var(--elevation-2);
+  --shadow-float: var(--elevation-3);
+  --shadow-window: var(--elevation-4);
 
-  /* Motion */
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* ---- Stacking: the only z-index values a component may use ------------------------------------
+   * A sticky header sits above content; overlays above the header; toasts above dialogs;
+   * the command palette above everything. Native <dialog>.showModal() uses the top layer and
+   * needs no z-index. Inside a component's own stacking context use --z-raised.
+   */
+  --z-below: -1;
+  --z-base: 0;
+  --z-raised: 1;
+  --z-dropdown: 10;
+  --z-sticky: 20;
+  --z-header: 40;
+  --z-overlay: 50;
+  --z-dialog: 60;
+  --z-toast: 70;
+  --z-palette: 80;
+
+  /* ---- Motion ------------------------------------------------------------------------------------
+   * Durations: instant (press feedback) · fast (hover, colour) · base (most transitions) ·
+   * slow (enter/exit of panels, scroll reveal) · slower (hero entrance, progress fill).
+   * They collapse to ~0 under prefers-reduced-motion at the bottom of this file, so a component
+   * needs no reduced-motion media query of its own for plain transitions.
+   */
+  --dur-instant: 90ms;
   --dur-fast: 140ms;
-  --dur: 220ms;
+  --dur-base: 220ms;
   --dur-slow: 360ms;
+  --dur-slower: 480ms;
+  --dur: var(--dur-base);
+  /* Loops (skeleton shimmer) are gated by their own no-preference media query, not collapsed. */
+  --dur-loop: 1600ms;
+  --stagger: 70ms;
+  /* Easings: standard (state change), enter (decelerate in), exit (accelerate out), spring (overshoot). */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-exit: cubic-bezier(0.55, 0, 0.8, 0.2);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out: var(--ease-enter);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+}
+
+/* One place where motion turns off: durations and the stagger step collapse to (almost) zero. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-instant: 0.01ms;
+    --dur-fast: 0.01ms;
+    --dur-base: 0.01ms;
+    --dur-slow: 0.01ms;
+    --dur-slower: 0.01ms;
+    --stagger: 0ms;
+  }
 }
 
 /*
@@ -134,7 +231,9 @@
 
 /*
  * `.inverse`: dark-scheme tokens for a panel inside any page. Browsers resolve light-dark() in
- * custom properties where they are declared (:root), so the panel must re-declare them.
+ * custom properties where they are declared (:root), so the panel must re-declare them. Values
+ * are the dark pair lifted one step (the panel is lighter than the dark page); the contrast test
+ * checks this third set too.
  */
 .inverse {
   color-scheme: dark;
@@ -146,10 +245,18 @@
   --color-text-muted: #aab1ba;
   --color-border: #343c47;
   --color-rule: #4a5461;
+  --color-border-control: #7b8591;
+  --color-border-dashed: var(--color-rule);
+  --elevation-0-border: var(--color-border);
+  --elevation-1-border: var(--color-border);
+  --elevation-2-border: var(--color-rule);
+  --elevation-3-border: var(--color-rule);
+  --elevation-4-border: var(--color-border);
+  --color-warning: oklch(0.8 0.14 80);
   --color-accent: #7d93e8;
   --color-accent-hover: #a3b3f0;
   --color-accent-contrast: #0b0d10;
-  --color-accent-soft: color-mix(in oklch, var(--color-accent) 16%, transparent);
+  --color-accent-soft: color-mix(in oklch, var(--color-accent) 12%, transparent);
   --color-focus: #7d93e8;
   --color-success: oklch(0.8 0.12 155);
   --color-danger: oklch(0.76 0.14 25);
