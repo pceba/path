@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { ViewTransition, type ReactNode } from "react";
 import type { IndustrySlug } from "../../../content/catalog";
 import { CoverArt } from "../marketing/CoverArt";
 import { PageHeader } from "../ui/PageHeader";
@@ -44,9 +44,11 @@ export function GuideHero({
           </ul>
         ) : null}
       </PageHeader>
-      <div className={styles.heroArt}>
-        <CoverArt slug={slug} />
-      </div>
+      <ViewTransition name={`industry-${slug}`} share="morph" default="none">
+        <div className={styles.heroArt}>
+          <CoverArt slug={slug} />
+        </div>
+      </ViewTransition>
     </div>
   );
 }

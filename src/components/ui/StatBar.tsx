@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { CountUp } from "@/lib/motion/CountUp";
 import styles from "./stat-bar.module.css";
 
 export type StatBarItem = {
@@ -20,7 +21,11 @@ export function StatBar({ items, label }: { items: StatBarItem[]; label?: string
         <div key={item.label} className={styles.item}>
           <dt className={styles.label}>{item.label}</dt>
           <dd className={styles.value} data-testid={item.testId}>
-            {item.value}
+            {typeof item.value === "string" || typeof item.value === "number" ? (
+              <CountUp value={String(item.value)} />
+            ) : (
+              item.value
+            )}
           </dd>
           {item.hint ? <dd className={styles.hint}>{item.hint}</dd> : null}
         </div>

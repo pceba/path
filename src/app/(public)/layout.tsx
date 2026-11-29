@@ -1,6 +1,11 @@
 import type { ReactNode } from "react";
+import { PageTransition } from "@/lib/motion/PageTransition";
 import { Shell } from "@/components/ui";
 
 export default function PublicLayout({ children }: { children: ReactNode }) {
-  return <Shell>{children}</Shell>;
+  return (
+    <Shell>
+      <PageTransition>{children}</PageTransition>
+    </Shell>
+  );
 }

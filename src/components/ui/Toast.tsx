@@ -1,9 +1,12 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, type CSSProperties } from "react";
 import styles from "./toast.module.css";
 
-type ToastItem = { id: number; message: string };
+type ToastItem = { id: number; message: string; leaving?: boolean };
+
+/** Matches --dur-base in toast.module.css; the exit plays before the toast leaves the store. */
+const EXIT_MS = 220;
 
 /**
  * Toasts without a provider: a tiny module-level store. `toast("Enlace copiado")` can be called
@@ -19,9 +22,21 @@ function emit() {
   listeners.forEach((l) => l());
 }
 
-export function dismissToast(id: number) {
+function remove(id: number) {
   items = items.filter((t) => t.id !== id);
   emit();
+}
+
+/** Plays the exit (unless motion is reduced) and then removes the toast. */
+export function dismissToast(id: number) {
+  const item = items.find((t) => t.id === id);
+  if (!item || item.leaving) return;
+  const reduced =
+    typeof window === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced) return remove(id);
+  items = items.map((t) => (t.id === id ? { ...t, leaving: true } : t));
+  emit();
+  setTimeout(() => remove(id), EXIT_MS);
 }
 
 export function toast(message: string) {
@@ -45,8 +60,13 @@ export function Toaster() {
   );
   return (
     <div role="region" aria-label="Avisos" aria-live="polite" className={styles.region}>
-      {list.map((t) => (
-        <div key={t.id} className={styles.toast}>
+      {list.map((t, i) => (
+        <div
+          key={t.id}
+          className={styles.toast}
+          data-leaving={t.leaving || undefined}
+          style={{ "--depth": list.length - 1 - i } as CSSProperties}
+        >
           <span>{t.message}</span>
           <button
             type="button"

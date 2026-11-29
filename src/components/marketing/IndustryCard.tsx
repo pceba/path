@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import Link from "next/link";
 import { industryHref, type Industry } from "../../../content/catalog";
 import { CoverArt } from "./CoverArt";
@@ -16,9 +17,11 @@ export function industryFact(i: Industry): string {
 export function IndustryCard({ industry, note }: { industry: Industry; note?: string }) {
   return (
     <Link href={industryHref(industry.slug)} className={styles.card}>
-      <span className={styles.art}>
-        <CoverArt slug={industry.slug} size="card" className={styles.svg} />
-      </span>
+      <ViewTransition name={`industry-${industry.slug}`} share="morph" default="none">
+        <span className={styles.art}>
+          <CoverArt slug={industry.slug} size="card" className={styles.svg} />
+        </span>
+      </ViewTransition>
       <span className={styles.body}>
         <span className={styles.fact} data-live={industry.status === "live" || undefined}>
           {industryFact(industry)}
