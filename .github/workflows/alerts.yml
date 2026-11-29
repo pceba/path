@@ -4,6 +4,12 @@ name: alerts
 # Needs SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY, ALERTS_FROM (a sender on a
 # domain verified in Resend) and SITE_URL (for the unsubscribe link).
 # Without the Supabase pair the job runs on fictional demo data; without the Resend ones it only counts what it would send. The log holds counts only: never addresses.
+#
+# EMAIL GUARD: real emails go out only when the repository variable ALERTS_LIVE is exactly "true"
+# (Settings > Secrets and variables > Actions > Variables). Pablo sets it once Resend shows the
+# sending domain as Verified. Until then every run, scheduled or manual, is a dry run. A manual run
+# with dry_run=true is always a dry run, even when ALERTS_LIVE is "true". To stop sending, delete
+# the variable or set it to anything else.
 on:
   schedule:
     - cron: "17 6 * * *"
@@ -31,6 +37,7 @@ jobs:
       RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
       ALERTS_FROM: ${{ secrets.ALERTS_FROM }}
       SITE_URL: ${{ secrets.SITE_URL }}
+      ALERTS_LIVE: ${{ vars.ALERTS_LIVE }}
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -46,9 +53,18 @@ jobs:
             echo "present=false" >> "$GITHUB_OUTPUT"
             echo "::notice::Supabase or Resend secrets not set: dry run only, nothing is sent."
           fi
+      - name: Email guard
+        id: guard
+        run: |
+          if [ "$ALERTS_LIVE" = "true" ] && [ "${{ steps.secrets.outputs.present }}" = "true" ] && [ "${{ inputs.dry_run }}" != "true" ]; then
+            echo "live=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "live=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Dry run: nothing is sent (needs ALERTS_LIVE=true, all secrets and dry_run off)."
+          fi
       - name: Send digests
-        if: steps.secrets.outputs.present == 'true' && inputs.dry_run != true
+        if: steps.guard.outputs.live == 'true'
         run: ./target/release/cw-alerts run
       - name: Dry run
-        if: steps.secrets.outputs.present != 'true' || inputs.dry_run == true
+        if: steps.guard.outputs.live != 'true'
         run: ./target/release/cw-alerts run --dry-run

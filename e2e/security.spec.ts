@@ -39,6 +39,17 @@ for (const path of HEADER_PAGES) {
   });
 }
 
+test("/alertas/baja keeps no-referrer (its URL carries the unsubscribe token) and one CSP", async ({
+  request,
+}) => {
+  const res = await request.get("/alertas/baja?token=00000000-0000-4000-8000-000000000000");
+  const h = res.headers();
+  expect(h["referrer-policy"]).toBe("no-referrer");
+  expect(h["content-security-policy"]).toBeTruthy();
+  expect(h["content-security-policy"]).not.toContain(",");
+  expect(h["x-frame-options"]).toBe("DENY");
+});
+
 test("CSP: closed by default, connect-src is exactly us plus the three BYOK providers", async ({
   request,
 }) => {

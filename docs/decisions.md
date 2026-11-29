@@ -124,3 +124,28 @@ Consequences:
 
 The site, repo (`pceba/path`), package and Supabase project id are now `path`. The localStorage key
 `carrera-web.profile.v1` keeps its old name on purpose: renaming it would drop profiles users saved.
+
+## ADR-006: Keep the static CSP (`'unsafe-inline'` scripts), no nonce (2026-11-29)
+
+Decision: the Content-Security-Policy stays static, set from `next.config.mjs` `headers()`, with
+`'unsafe-inline'` in `script-src`. We do not add a per-request nonce in `src/proxy.ts`.
+
+Why (checked against `node_modules/next/dist/docs/01-app/02-guides/content-security-policy.md`):
+
+- A nonce only works on dynamically rendered pages: the proxy mints it per request and Next injects
+  it during SSR. Every route, including the the statically generated guide pages from `generateStaticParams`, would
+  lose static HTML and CDN caching and cost one function run per view. Vercel Hobby has a function
+  invocation and CPU quota, and the CDN is what makes a content site free (hard rule 2).
+- The hash alternative, `experimental.sri`, keeps static rendering but is experimental, lives under
+  `experimental` (owned by the perf stream) and does not cover the inline theme script or the
+  differing inline flight payloads (`self.__next_f.push`), so `'unsafe-inline'` would stay anyway.
+
+Trade-off accepted: an injected inline script would run. Today there is no user-generated HTML
+(MDX is ours, React escapes, the only `dangerouslySetInnerHTML` is the static theme script). What
+the policy still stops: any key or form data leaving to a host that is not listed (`connect-src`,
+`form-action`), framing, `<base>` and plugin tricks. The BYOK key lives in `sessionStorage`; an
+XSS bug could read it but could only send it to the three providers.
+
+Revisit when `experimental.sri` is stable and covers inline scripts, or the day any page renders
+user-supplied content (mentor profiles, comments). Then move to hashes or a nonce for that route
+group only.
