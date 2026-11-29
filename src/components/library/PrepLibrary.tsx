@@ -12,6 +12,7 @@ import {
   Tag,
   useFilterParams,
 } from "@/components/ui";
+import { EmptyArt } from "@/components/art";
 import { useSaved } from "./saved";
 import styles from "./library.module.css";
 
@@ -94,7 +95,12 @@ function PrepView({
         Mostrando {shown.length} de {cards.length} guías
       </p>
       {shown.length === 0 ? (
-        <EmptyState title="Nada que mostrar" compact live>
+        <EmptyState
+          title="Nada que mostrar"
+          illustration={onlySaved && !term && !industry ? <EmptyArt kind="saved" /> : undefined}
+          compact
+          live
+        >
           {onlySaved && !term && !industry
             ? "Aún no has guardado ninguna guía. Usa «Guardar» en cualquier tarjeta."
             : "Ninguna guía coincide con tu búsqueda."}

@@ -15,6 +15,7 @@ import {
   Tag,
   toast,
 } from "@/components/ui";
+import { EmptyArt } from "@/components/art";
 import { loadProfile } from "@/components/match/profile-store";
 import { loadLocal, saveLocal } from "@/lib/tracker/store";
 import {
@@ -249,6 +250,7 @@ export function PostingsBrowser({
         {shown.length === 0 ? (
           <EmptyState
             headingLevel="h2"
+            illustration={<EmptyArt kind="postings" />}
             title={
               searching
                 ? "Nada coincide con tu búsqueda"

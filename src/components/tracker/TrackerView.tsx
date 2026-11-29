@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState, type DragEvent, type ReactNode } from "react";
+import { EmptyArt } from "@/components/art";
 import { Button, EmptyState, FilterBar, Notice, SortSelect, StatBar, Tag } from "@/components/ui";
 import { groupByStage, localDate, upcomingSteps } from "@/lib/tracker/derive";
 import {
@@ -162,6 +163,7 @@ export function TrackerView({
       {items.length === 0 && !form ? (
         <EmptyState
           headingLevel="h2"
+          illustration={<EmptyArt kind="tracker" />}
           title="Aún no has añadido ninguna candidatura"
           action={<Button onClick={() => setPanel("new")}>Añadir la primera</Button>}
         >

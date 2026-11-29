@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
+import { EmptyArt } from "@/components/art";
 import { Card, Chip, EmptyState, FilterBar, SearchField } from "@/components/ui";
 import type { ResourceType } from "../../../content/catalog";
 import { TypeIcon } from "./TypeIcon";
@@ -91,7 +92,12 @@ export function ResourceLibrary({
           {emptyText}
         </EmptyState>
       ) : shown.length === 0 ? (
-        <EmptyState title="Nada que mostrar" compact live>
+        <EmptyState
+          title="Nada que mostrar"
+          illustration={onlySaved && !term ? <EmptyArt kind="saved" /> : undefined}
+          compact
+          live
+        >
           {onlySaved && !term
             ? "Aún no has guardado ningún recurso. Usa «Guardar» en cualquier tarjeta."
             : "Ningún recurso coincide con tu búsqueda."}
