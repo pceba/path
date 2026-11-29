@@ -1,4 +1,4 @@
-import { getSupabaseEnv } from "@/lib/supabase/env";
+import { getSupabaseEnv, publicRestHeaders } from "@/lib/supabase/env";
 import type { Filters, Posting } from "./types";
 
 export const PAGE_SIZE = 60;
@@ -32,13 +32,18 @@ export async function fetchPostings(
   if (!env) return [];
   try {
     const res = await fetcher(`${env.url}/rest/v1/postings?${buildQuery(filters)}`, {
-      headers: { apikey: env.anonKey, Authorization: `Bearer ${env.anonKey}` },
+      headers: publicRestHeaders(env.anonKey),
       next: { revalidate: 1800 },
     });
-    if (!res.ok) return [];
+    if (!res.ok) {
+      // Status only (no URL, no key), so an empty /ofertas is diagnosable in the host's logs.
+      console.error("postings fetch failed", { status: res.status });
+      return [];
+    }
     const rows: unknown = await res.json();
     return Array.isArray(rows) ? (rows as Posting[]) : [];
-  } catch {
+  } catch (err) {
+    console.error("postings fetch errored", { name: err instanceof Error ? err.name : "unknown" });
     return [];
   }
 }

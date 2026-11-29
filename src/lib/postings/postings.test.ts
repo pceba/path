@@ -40,10 +40,33 @@ describe("fetchPostings", () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "anon");
     const ok = vi.fn().mockResolvedValue({ ok: true, json: async () => [{ id: "1" }] });
     expect(await fetchPostings({}, ok as unknown as typeof fetch)).toHaveLength(1);
-    const bad = vi.fn().mockResolvedValue({ ok: false });
+    const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+    const bad = vi.fn().mockResolvedValue({ ok: false, status: 401 });
     expect(await fetchPostings({}, bad as unknown as typeof fetch)).toEqual([]);
     const boom = vi.fn().mockRejectedValue(new Error("down"));
     expect(await fetchPostings({}, boom as unknown as typeof fetch)).toEqual([]);
+    quiet.mockRestore();
+  });
+
+  it("normalises a pasted /rest/v1/ suffix and keeps publishable keys out of Bearer", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://p.supabase.co/rest/v1/");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "sb_publishable_test");
+    const ok = vi.fn().mockResolvedValue({ ok: true, json: async () => [] });
+    await fetchPostings({}, ok as unknown as typeof fetch);
+    const [url, init] = ok.mock.calls[0];
+    expect(String(url)).toMatch(/^https:\/\/p\.supabase\.co\/rest\/v1\/postings\?/);
+    expect(init.headers).toEqual({ apikey: "sb_publishable_test" });
+  });
+
+  it("sends legacy JWT anon keys in both headers", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://p.supabase.co");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "eyJtest");
+    const ok = vi.fn().mockResolvedValue({ ok: true, json: async () => [] });
+    await fetchPostings({}, ok as unknown as typeof fetch);
+    expect(ok.mock.calls[0][1].headers).toEqual({
+      apikey: "eyJtest",
+      Authorization: "Bearer eyJtest",
+    });
   });
 });
 
