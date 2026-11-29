@@ -1,6 +1,6 @@
 # R6 security and privacy: handover
 
-Branch `claude/ws4-r6-security-4de044`. Full report: `docs/audit/security.md`.
+Branch `claude/ws4-r6-security-4de044`. Report: `docs/audit/security.md`.
 
 - Headers and a static CSP in `next.config.mjs` (no nonce on purpose: it would make every page
   dynamic; `'unsafe-inline'` for scripts is the known residual, report P1 #2).
