@@ -233,6 +233,8 @@ export const PAIRS: Pair[] = [
   T("--color-support-contrast", "--color-support", "salvia highlight fill"),
   T("--color-text", "--color-support-soft", "salvia marker tint", "--color-bg"),
   T("--color-text", "--color-support-soft", "salvia marker tint", "--color-surface"),
+  T("--color-text-muted", "--texture-grain-ink", "page grain, strongest pixel", "--color-bg"),
+  T("--color-accent", "--texture-grain-ink", "page grain, strongest pixel", "--color-bg"),
   U("--color-focus", "--color-bg", "focus ring"),
   U("--color-focus", "--color-surface"),
   U("--color-border-control", "--color-bg", "input, select, textarea edge"),

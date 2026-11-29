@@ -156,13 +156,13 @@ Utility classes live in [`src/styles/textures.css`](../../src/styles/textures.cs
 
 Both inks become `transparent` under `prefers-reduced-transparency: reduce`, and the textures are
 hidden in forced colours. They sit behind content (`z-index: var(--z-below)` inside an isolated
-block), never behind text with less than the measured contrast: the grain shifts the background
-by less than 1 % luminance.
+block). The page grain is proved like any colour: the contrast table has rows for muted text and
+links over the grain ink at full strength (the darkest pixel in light, the lightest in dark).
 
 ## Contrast proofs
 
 WCAG 2.2, ratios computed from `tokens.css` by `contrast.test.ts`. Minimum 4.5:1 for text and
-3:1 for UI. Translucent backgrounds (`accent-soft`, `support-soft`, the 18 % warning tint) are composited over
+3:1 for UI. Translucent backgrounds (`accent-soft`, `support-soft`, the grain ink, the 18 % warning tint) are composited over
 the surface named after "over" (in sRGB: a close approximation of the oklch mix).
 
 | Foreground                 | Background                                  | Min | Light | Dark  | Inverse | Note                         |
@@ -195,6 +195,8 @@ the surface named after "over" (in sRGB: a close approximation of the oklch mix)
 | `--color-support-contrast` | `--color-support`                           | 4.5 | 9.38  | 11.68 | 11.68   | salvia highlight fill        |
 | `--color-text`             | `--color-support-soft over --color-bg`      | 4.5 | 12.86 | 6.47  | 5.64    | salvia marker tint           |
 | `--color-text`             | `--color-support-soft over --color-surface` | 4.5 | 13.62 | 5.92  | 5.13    | salvia marker tint           |
+| `--color-text-muted`       | `--texture-grain-ink over --color-bg`       | 4.5 | 5.07  | 6.58  | 6.66    | page grain, strongest pixel  |
+| `--color-accent`           | `--texture-grain-ink over --color-bg`       | 4.5 | 5.61  | 8.03  | 6.87    | page grain, strongest pixel  |
 | `--color-focus`            | `--color-bg`                                | 3   | 6.40  | 8.84  | 7.76    | focus ring                   |
 | `--color-focus`            | `--color-surface`                           | 3   | 6.96  | 8.17  | 6.90    |                              |
 | `--color-border-control`   | `--color-bg`                                | 3   | 3.37  | 3.77  | 4.20    | input, select, textarea edge |
