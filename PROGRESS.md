@@ -1,67 +1,46 @@
 # PROGRESS
 
-Last updated: 2026-11-28 evening (Claude Opus 5.5, orchestrator)
+Last updated: 2026-11-29 (Claude Opus 5.5, orchestrator)
 
 ## Current step
 
-Product phase (content paused; `docs/ORCHESTRATOR_PROMPT.md`). On main 2026-11-28 (108 unit,
-142 e2e green; Cargo gates green): P1 `/candidaturas`, P2a `/calendario` (all dates null: no
-official page publishes them), P2b `/cuenta/alertas` + `/alertas/baja`, P3 redesign (dropdowns,
-Ctrl/⌘K palette, dialogs, motion), P4 `/diagnostico`, P5 `/practica` (BYOK Gemini/Anthropic/
-OpenAI, key never hits our server), P6 +12 official boards, P7 `/entrar` tabs + `/cuenta` hub,
-P8 public `/encaje` (old URL redirects), P9 comparison on `/industrias`. Wave 3 (130 unit, 214
-e2e green): P10 `/ofertas` cards/chips/dialog, P11 tracker v2 (drag, stats, CSV, .ics), P12 guide
-TOC/progress, P13 sitemap/robots/manifest/404/OG, P14 library + saved, P15 `/empezar`, P16
-`/contribuir` + issue templates. Briefs `docs/briefs/p*`,
-handovers `docs/handover/p*`. Deployed: https://path-ten-theta.vercel.app (noindex).
+Wave 4 (audit) merged on main except R2: 141 unit, 443 e2e green. Master plan
+`docs/plan-next.md`; orchestrator prompt `docs/ORCHESTRATOR_PROMPT.md`. Briefs
+`docs/briefs/w4_audit.md`, `docs/briefs/w5_u1_primitives.md`; reports in `docs/audit/`.
 
-## Done (on main, CI green)
-
-- Wave 1: calm silver-grey design + catalog IA (WS-IA); six-industry taxonomy, `cw-match`,
-  `cw-cv`, `cw-wasm` (835 KB gz), `/cuenta/encaje` (WS-R2a/b/c); `cw-alerts` dry run, migration
-  `alert_subscriptions` (never run on real Postgres), `alerts.yml` (WS-F1, ADR-005).
-- Gemini Deep Research report: PDF in `docs/research/sources/`, digest
-  `docs/research/gemini-deep-research.md` (a lead, not a citation; US/UK-first).
-- Banca de inversión live: hub, como-funciona, empresas, el-trabajo, sueldos, proceso, recursos,
-  personas (`reviewer: "pendiente"`). Pablo's scope decisions in its dossier §15.
-- Consultoría slices A+B: shorter pages, McKinsey Solve confirmed on its site (BCG Casey and AI
-  case interviews still "según guías de preparación"), estrategia refresh, routes from any uni.
-- Big Law slices A+B: hub, como-funciona (Spain access path), empresas, el-trabajo, proceso,
-  sueldos, recursos, personas; pages ~4.1k px or less. Examen de Estado details and Garrigues not
-  verified (`docs/handover/w2-big-law.md`). IB pages all under 4,000 px.
-
-- Identity "Path" applied (WS-BRAND): Geist/Geist Mono, direction B tokens (AA ratios in
-  `docs/handover/ws-brand.md`), single-step symbol, favicon, OG card, sources collapsed on phones.
-  Screenshots `docs/screenshots/v3/` (light only).
+- R1 `docs/audit/ui.md` + 209 screenshots `docs/screenshots/v5/`: no P0; P1 `/encaje` overflow at
+  375, three h1 sizes, `/calendario` repetition, empty `/ofertas` in prod, heavy phone pages.
+- R3 `docs/audit/code.md`: flaky "proceso lists" fixed (hydration race), dead `PrevNext` + 13 CSS
+  rules gone, First Load JS 152-166 kB per route, WASM only lazily (`/encaje`, `/ofertas` sort).
+- R4 `docs/audit/facts.md`: big-law compare cell softened, mockup dates fictional/relative.
+- R5 `docs/audit/a11y.md` + `e2e/a11y.spec.ts` (axe WCAG 2.2 AA, `@axe-core/playwright` dev
+  dep approved by Pablo): no contrast failures; open states and signed-in pages not covered.
+- R6 `docs/audit/security.md`: static CSP + headers, `e2e/security.spec.ts`, pgTAP RLS tests +
+  CI job `supabase-rls` (never run locally, no Docker), GDPR export now includes alerts,
+  migration `20261129090000_postings_revoke_writes.sql`.
 
 ## Next task
 
-New orchestrator: paste `docs/ORCHESTRATOR_PROMPT.md`. Master plan `docs/plan-next.md`: Track 0
-(Pablo: Supabase custom SMTP via Resend, Vercel env, Resend secrets) → wave 4 audit/verify
-(R1-R6) → U1 primitives consolidation → rest of wave 5 UI → wave 6 product depth.
+U1 primitives consolidation (alone, brief `docs/briefs/w5_u1_primitives.md`), then U2 + U4 in
+parallel. R2 (live signed-in check) when Pablo says "Track 0 hecho".
 
-## Then
+## Open threads
 
-Industry comparison on `/industrias`; real firm logos only from official press kits. Content later: PE, data
-science, AI; WS-F2 (`/cuenta/alertas` + `/alertas/baja`); `config/companies.yaml` for
-the six industries; human review of every page marked `pendiente` (check Michael Page table on
-PDF p. 5); stale `industrias/consultoria/` row in `docs/ownership.md`.
-
-## Open threads (Pablo)
-
-Magic link sends no email: check Supabase Auth logs; built-in SMTP only mails org members, ~2/h;
-leaving the birth year empty on a new email silently skips sign-up; Site URL + redirect
-`https://path-ten-theta.vercel.app/auth/callback`. Failures now logged in Vercel by code. Secrets (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`,
-`RESEND_API_KEY`, `ALERTS_FROM`, `SITE_URL`); legal placeholders; name chosen: **Path** (domain and
-trademark check pending; identity in `docs/naming.md`); Jobicy terms;
-London right-to-work question (IB dossier Q1). 13 stale worktrees in `.claude/worktrees/`.
+- Pablo doing Track 0 (Supabase SMTP/URLs, Vercel env; Resend and domain later).
+- Pending decisions: firm logos, domain, contact email for `/contribuir`.
+- R6 leftovers: `/alertas/baja` GET has a side effect, rename `src/middleware.ts` → `proxy.ts`,
+  `'unsafe-inline'` scripts (nonce would make pages dynamic), `SITE_URL` for `emailRedirectTo`.
+- R4 requests: `/ofertas` "cada día" vs collector schedule; year-of-degree wording in
+  `content/industrias/big-law/{proceso,empresas}.mdx` and Alantra row of `programas.yaml`.
+- R3: `RecruitingCalendar` in `industries/consulting/GuideVisuals.tsx` has no importer (unsure).
+- ~25 stale worktrees in `.claude/worktrees/` + merged `claude/*` branches: ask before removing.
 
 ## Gotchas
 
-- Windows: `cargo +stable-x86_64-pc-windows-gnu` with WinLibs `mingw64/bin` on PATH.
+- Windows Rust: `cargo +stable-x86_64-pc-windows-gnu` with WinLibs `mingw64/bin` on PATH.
 - `cargo test` regenerates `src/lib/generated/`; commit it. Rebuild WASM: `sh crates/cw-wasm/build.sh`.
-- e2e reuses any server on :3000/:3100: kill orphan `next start` from other worktrees first, or
-  you test the wrong build. `rm -rf .next` after route moves.
-- Worktrees may show CRLF `format:check` noise on untouched files; check on main.
-- `consulting.spec.ts` "proceso lists" is flaky under load (passes isolated).
-- Postings have titles only: matching is a sort order, not a verdict. MDX has no GFM tables.
+- e2e reuses any server on :3000/:3100: kill orphan `next start` first, or run your own server
+  and set `BASE_URL`. `rm -rf .next` after route moves. Fresh worktrees need `npm ci`.
+- `format:check` covers `docs/` including JSON in `docs/screenshots/`: prettier new files.
+- Migrations: `npx supabase db push --remote --yes`; additive only without asking.
+- `/calendario` dates are null on purpose; never infer dates. Postings have titles only.
