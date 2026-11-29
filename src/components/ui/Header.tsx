@@ -30,6 +30,7 @@ const TOOL_ICONS = {
   [ROUTES.practice]: "practice",
   [ROUTES.offers]: "offers",
   [ROUTES.calendar]: "calendar",
+  [ROUTES.week]: "calendar",
 } as const;
 
 /** The three header menus. Industries and guides come from the catalog, so they never go stale. */

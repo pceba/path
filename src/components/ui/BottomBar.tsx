@@ -16,6 +16,7 @@ const TOOL_ICONS = {
   [ROUTES.practice]: "practice",
   [ROUTES.offers]: "offers",
   [ROUTES.calendar]: "calendar",
+  [ROUTES.week]: "calendar",
 } as const;
 
 /** Scroll distance (px) before the bar reacts, so a jittery thumb does not make it flicker. */

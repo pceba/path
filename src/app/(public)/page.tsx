@@ -13,6 +13,7 @@ import { LogoWall } from "@/components/marketing/LogoWall";
 import { SectionHead } from "@/components/marketing/SectionHead";
 import { Tour, type TourStep } from "@/components/marketing/tour/Tour";
 import { ToolsBento } from "@/components/marketing/ToolsBento";
+import { WeekCard } from "@/components/week/WeekCard";
 import { TryFit } from "@/components/marketing/TryFit";
 import { ButtonLink, PageHeader, Reveal, ROUTES, WindowFrame } from "@/components/ui";
 import styles from "./home.module.css";
@@ -110,6 +111,9 @@ export default function Home() {
       </section>
 
       <div className={styles.wrap}>
+        {/* Returning visitors only (any data in this browser); renders nothing for everyone else. */}
+        <WeekCard variant="home" />
+
         <div className={styles.block}>
           <Reveal>
             <StatsStrip />
