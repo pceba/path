@@ -38,6 +38,9 @@ no error), but `postings` has no rows: the ingest workflow (`.github/workflows/p
 once by hand, then rerun the spec. The 404 timeout is a test artefact: the 404 page prefetches
 about 78 links (`?_rsc=` requests) so the network never goes idle; the spec now waits for `load`.
 
+Main was merged into this branch before this rerun (`authOrigin`, `SITE.url` = apex); the
+spec only talks to production, so its results do not depend on the merge.
+
 Notes on what the spec asserts, so a later failure is easy to read:
 
 - Check 2 mirrors `e2e/security.spec.ts`, except `connect-src`: in production it may also list the
@@ -79,7 +82,8 @@ route); Resend → Emails (status per message) and Domains (must be Verified).
    Fails: `?error=servicio` → Supabase Auth logs (SMTP error, rate limit) and Resend → Emails.
 3. **Mail arrives (under 2 min).** Check inbox and spam.
    Good: sender `no-responder@mail.pathcareers.app` (not `noreply@mail.app.supabase.io`), the
-   Spanish subject and body from `docs/supabase-email-templates.md`, one button/link.
+   Spanish template from `docs/supabase-email-templates.md`: a new account gets "Confirma tu cuenta en Path",
+   an existing one gets "Tu enlace para entrar en Path"; one button/link.
    Fails: nothing arrives → Resend Domains (verification pending/failed: DNS SPF, DKIM), Resend
    Emails (bounced/blocked), Supabase → Auth → SMTP settings (host, user, port, sender).
    Landing in spam → note it; check DKIM/SPF/DMARC pass on the message headers.
@@ -88,6 +92,13 @@ route); Resend → Emails (status per message) and Domains (must be Verified).
    `/auth/callback` (full target `https://pathcareers.app/auth/callback`), or a `supabase.co/auth/v1/verify` URL that redirects there.
    Fails: `localhost` or a different host → Supabase → Authentication → URL Configuration (Site
    URL `https://pathcareers.app`, redirect `https://pathcareers.app/auth/callback`).
+   4b. **Apex callback from `www`.** In a private window open `https://www.pathcareers.app/entrar`,
+   request a link with the same email, and open it. Good: the link target is still
+   `https://pathcareers.app/auth/callback` (the apex, via `authOrigin` in `src/lib/site.ts`), you
+   end up signed in on `https://pathcareers.app/cuenta`, and the address bar never keeps `www`
+   for the callback. Fails: callback on `www.` or a redirect-URL error → Supabase redirect
+   allow-list (must list the apex callback) and the `emailRedirectTo` built in
+   `src/app/(account)/entrar/actions.ts`.
 5. **Click the link in the same browser.** Good: lands on `/cuenta` (or `/cuenta/bienvenida`
    first time) signed in. Fails: back on `/entrar?error=servicio` → link expired/used or opened in
    another browser; request a new one. Persistent → Vercel logs for `/auth/callback`.
