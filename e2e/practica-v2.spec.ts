@@ -357,7 +357,10 @@ test.describe("voice", () => {
     const before = calls.length;
     const mic = page.getByRole("button", { name: "Hablar" });
     await mic.click();
-    expect(await page.evaluate(() => (window as never as { __starts: number }).__starts)).toBe(1);
+    // The click handler starts recognition after a state update: poll instead of reading once.
+    await expect
+      .poll(() => page.evaluate(() => (window as never as { __starts: number }).__starts))
+      .toBe(1);
     await expect(page.getByRole("button", { name: "Parar de hablar" })).toHaveAttribute(
       "aria-pressed",
       "true",
