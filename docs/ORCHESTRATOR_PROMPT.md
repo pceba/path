@@ -82,6 +82,21 @@ Site URL constant: `SITE.url` in `src/lib/site.ts`.
 - Quality bar (plan principle 6): Lighthouse mobile ≥ 95, axe clean incl. open states, 44 px
   targets, AA both themes, CLS ≤ 0.1, 375 px without horizontal scroll.
 
+## Incoming research (Gemini Deep Research, not here yet)
+
+Pablo is running one Gemini Deep Research per industry with the prompts in
+`docs/research/gemini-prompts.md` (banca de inversión, consultoría and big law as refreshes; private
+equity, data science and roles de IA as new guides). **None has arrived yet**; he will send them one
+by one (PDF or pasted text). For each one that arrives: save it as
+`docs/research/sources/gemini-<industry>-<yyyy-mm>.pdf` (or `.md`), then launch one session
+(Sonnet, effort high) that writes `docs/research/<industry>.md`: a digest where every claim is
+checked against its primary source (URL opened, quote or figure matched), marked verified /
+not found / contradicted, Spain-first, with the product rules applied (no degree-year
+segmentation, no target universities, pay by level from named studies only, no inferred dates).
+Gemini is a lead, never a citation (rule 8). Only verified claims may later reach `content/`,
+and new industry guides still need a named reviewer (wave 7) before they go live. Do not block
+wave 5b or wave 6 waiting for them.
+
 ## Gotchas
 
 - Windows Rust: `cargo +stable-x86_64-pc-windows-gnu` with WinLibs `mingw64/bin` on PATH.
