@@ -2,8 +2,13 @@ import { getSupabaseEnv, publicRestHeaders } from "@/lib/supabase/env";
 import type { Filters, Posting } from "./types";
 
 export const PAGE_SIZE = 60;
-const COLUMNS =
-  "id,source,source_url,company,title,location,city,remote,level,industry,posted_at,first_seen_at";
+/**
+ * Every field of the engine's `Posting` (src/lib/generated/Posting.ts) plus what the database adds.
+ * `/encaje` hands these rows to the Rust engine, whose serde parse rejects a missing field, so a
+ * column dropped here breaks ranking in production only (postings.test.ts guards the list).
+ */
+export const COLUMNS =
+  "id,source,external_id,source_url,company,title,location,city,remote,level,industry,posted_at,first_seen_at";
 
 /** PostgREST query string for the filters. Values come from `parseFilters`, never raw input. */
 export function buildQuery(filters: Filters): string {
@@ -21,6 +26,19 @@ export function buildQuery(filters: Filters): string {
 }
 
 /**
+ * Where postings are read from. `E2E_POSTGREST_URL` is server-only and set by
+ * `playwright.config.ts` for one extra `next start`, which then reads fictional rows from
+ * `e2e/mock-postgrest.mjs`: CI has no Supabase, and this is how the real fetch -> page -> WASM path
+ * gets tested before deploy. It is ignored on Vercel.
+ */
+function postingsSource(): { url: string; headers: Record<string, string> } | null {
+  const mock = process.env.E2E_POSTGREST_URL?.trim();
+  if (mock && !process.env.VERCEL) return { url: mock.replace(/\/+$/, ""), headers: {} };
+  const env = getSupabaseEnv();
+  return env ? { url: env.url, headers: publicRestHeaders(env.anonKey) } : null;
+}
+
+/**
  * Live postings, newest first. Reads with the anon key (RLS only exposes active rows). Returns an
  * empty list when Supabase is not configured or unreachable, so the page always renders.
  */
@@ -28,11 +46,11 @@ export async function fetchPostings(
   filters: Filters,
   fetcher: typeof fetch = fetch,
 ): Promise<Posting[]> {
-  const env = getSupabaseEnv();
-  if (!env) return [];
+  const source = postingsSource();
+  if (!source) return [];
   try {
-    const res = await fetcher(`${env.url}/rest/v1/postings?${buildQuery(filters)}`, {
-      headers: publicRestHeaders(env.anonKey),
+    const res = await fetcher(`${source.url}/rest/v1/postings?${buildQuery(filters)}`, {
+      headers: source.headers,
       next: { revalidate: 1800 },
     });
     if (!res.ok) {

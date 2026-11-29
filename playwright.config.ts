@@ -7,6 +7,12 @@ const baseURL = process.env.BASE_URL ?? "http://localhost:3000";
 // port (see e2e/encaje.spec.ts). Against a deployed BASE_URL those specs are skipped.
 const DEV_URL = "http://localhost:3100";
 
+// CI has no Supabase rows. A second `next start` reads fictional postings from a local PostgREST
+// stand-in (e2e/mock-postgrest.mjs) so the real data path (fetch -> page -> WASM) is tested before
+// deploy; see e2e/data-path.spec.ts. Other specs keep the empty-state server on 3000.
+const FIXTURE_URL = "http://localhost:3250";
+const MOCK_POSTGREST = "http://127.0.0.1:3259";
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
@@ -22,6 +28,17 @@ export default defineConfig({
     ? undefined
     : [
         { command: "npm run start", url: baseURL, reuseExistingServer: !process.env.CI },
+        {
+          command: "node e2e/mock-postgrest.mjs",
+          url: `${MOCK_POSTGREST}/health`,
+          reuseExistingServer: !process.env.CI,
+        },
+        {
+          command: "npx next start -p 3250",
+          url: FIXTURE_URL,
+          reuseExistingServer: !process.env.CI,
+          env: { E2E_POSTGREST_URL: MOCK_POSTGREST },
+        },
         {
           command: "npx next dev -p 3100",
           url: DEV_URL,

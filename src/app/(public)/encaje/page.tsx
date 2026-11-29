@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Encaje } from "@/components/match/Encaje";
 import { Page, PageHeader } from "@/components/ui";
 import { fetchPostings } from "@/lib/postings/query";
@@ -19,6 +20,9 @@ async function isSignedIn(): Promise<boolean> {
 }
 
 export default async function EncajePage() {
+  // Request-time, as in production (where the session check reads cookies). Without Supabase env
+  // the build would otherwise bake an empty list into static HTML, hiding the data path from CI.
+  await connection();
   const [postings, signedIn] = await Promise.all([fetchPostings({}), isSignedIn()]);
   return (
     <Page narrow>

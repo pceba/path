@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildQuery, fetchPostings } from "./query";
+import { buildQuery, COLUMNS, fetchPostings } from "./query";
 import { parseFilters, sourceLabel } from "./types";
 
 describe("parseFilters", () => {
@@ -21,6 +23,21 @@ describe("buildQuery", () => {
     const q = new URLSearchParams(buildQuery({ industry: "data-science", remote: true }));
     expect(q.get("industry")).toBe("eq.data-science");
     expect(q.get("remote")).toBe("eq.true");
+  });
+});
+
+describe("COLUMNS", () => {
+  it("selects every field the Rust engine's Posting requires", () => {
+    // /encaje passes these rows to the WASM `rank`; serde rejects a missing field (wave 5b I0).
+    const generated = readFileSync(
+      path.join(process.cwd(), "src/lib/generated/Posting.ts"),
+      "utf8",
+    );
+    const body = generated.slice(generated.indexOf("export type Posting = {"));
+    const fields = [...body.matchAll(/(\w+): /g)].map((m) => m[1]);
+    expect(fields.length).toBeGreaterThan(5);
+    const selected = COLUMNS.split(",");
+    for (const field of fields) expect(selected).toContain(field);
   });
 });
 
