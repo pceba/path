@@ -67,8 +67,13 @@
   text-transform: uppercase;
 }
 .count {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 1.5rem;
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-sunken);
+  font: 500 var(--text-xs) / 1.5rem var(--font-mono);
   color: var(--color-text-muted);
 }
 .cards {
@@ -78,23 +83,16 @@
   padding: 0;
   list-style: none;
 }
-.card {
-  display: grid;
-  gap: var(--space-2);
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
+/* One kanban entry: a `Card` inside a draggable list item. The deadline state is an outline on the
+   item (the card's own border stays), and the Tag inside says it in words. */
+.item {
   min-inline-size: 0;
   overflow-wrap: anywhere;
+  border-radius: var(--radius-md);
 }
-.card p {
+.item p {
   margin: 0;
   font-size: var(--text-sm);
-}
-.firm {
-  font-weight: 600;
-  font-size: var(--text-base) !important;
 }
 .role {
   color: var(--color-text-body);
@@ -230,7 +228,7 @@
   outline-offset: 4px;
   border-radius: var(--radius-md);
 }
-.card[draggable="true"] {
+.item[draggable="true"] {
   cursor: grab;
 }
 .moveLabel {
@@ -240,25 +238,10 @@
   color: var(--color-text-muted);
 }
 .overdue {
-  border-color: var(--color-danger);
+  box-shadow: 0 0 0 1px var(--color-danger);
 }
 .week {
-  border-color: var(--color-accent);
-}
-.deadlineTag {
-  display: inline-block;
-  margin-inline-start: var(--space-2);
-  padding: 0 var(--space-2);
-  border: 1px solid currentcolor;
-  border-radius: var(--radius-full);
-  font-size: var(--text-xs);
-  font-weight: 600;
-}
-.deadlineTag[data-deadline="overdue"] {
-  color: var(--color-danger);
-}
-.deadlineTag[data-deadline="week"] {
-  color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent);
 }
 .undoRegion {
   position: fixed;

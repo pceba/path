@@ -2,7 +2,16 @@
 
 import { useCallback, useState, type DragEvent, type ReactNode } from "react";
 import { EmptyArt } from "@/components/art";
-import { Button, EmptyState, FilterBar, Notice, SortSelect, StatBar, Tag } from "@/components/ui";
+import {
+  Button,
+  Card,
+  EmptyState,
+  FilterBar,
+  Notice,
+  SortSelect,
+  StatBar,
+  Tag,
+} from "@/components/ui";
 import { groupByStage, localDate, upcomingSteps } from "@/lib/tracker/derive";
 import {
   computeStats,
@@ -268,62 +277,71 @@ export function TrackerView({
                       return (
                         <li
                           key={a.id}
-                          className={`${styles.card} ${deadline ? styles[deadline] : ""}`}
+                          className={`${styles.item} ${deadline ? styles[deadline] : ""}`}
                           data-testid="application"
                           draggable
                           onDragStart={(e) => onDragStart(e, a)}
                         >
-                          <p className={styles.firm}>{a.firm}</p>
-                          {a.role ? <p className={styles.role}>{a.role}</p> : null}
-                          {a.industry ? (
-                            <p>
-                              <Tag tone="muted">{INDUSTRY_LABELS[a.industry]}</Tag>
-                            </p>
-                          ) : null}
-                          {a.next_step || a.next_step_on ? (
-                            <p className={styles.next}>
-                              <span className={styles.mono}>
-                                {a.next_step_on ? formatDay(a.next_step_on) : ""}
-                              </span>{" "}
-                              {a.next_step ?? ""}
-                              {deadline ? (
-                                <span className={styles.deadlineTag} data-deadline={deadline}>
+                          <Card
+                            variant="posting"
+                            headingLevel="h3"
+                            eyebrow={
+                              a.industry ? (
+                                <Tag tone="muted">{INDUSTRY_LABELS[a.industry]}</Tag>
+                              ) : null
+                            }
+                            action={
+                              deadline ? (
+                                <Tag tone={deadline === "overdue" ? "danger" : "warning"}>
                                   {deadline === "overdue" ? "Vencido" : "Esta semana"}
-                                </span>
-                              ) : null}
-                            </p>
-                          ) : null}
-                          {a.url ? (
-                            <p>
-                              <a href={a.url} target="_blank" rel="noopener noreferrer">
-                                Ver oferta
-                              </a>
-                            </p>
-                          ) : null}
-                          <div className={styles.cardActions}>
-                            <label className={styles.stageLabel}>
-                              <span className={styles.moveLabel}>Mover a…</span>
-                              <span className={styles.srOnly}> Fase de {a.firm}</span>
-                              <select
-                                className={styles.select}
-                                value={a.stage}
-                                onChange={(e) => void moveTo(a, e.target.value as Stage)}
-                              >
-                                {STAGES.map((s) => (
-                                  <option key={s.slug} value={s.slug}>
-                                    {STAGE_LABELS[s.slug]}
-                                  </option>
-                                ))}
-                              </select>
-                            </label>
-                            <Button
-                              variant="secondary"
-                              onClick={() => setPanel(a.id)}
-                              aria-label={`Editar ${a.firm}`}
-                            >
-                              Editar
-                            </Button>
-                          </div>
+                                </Tag>
+                              ) : null
+                            }
+                            title={a.firm}
+                            footer={
+                              <div className={styles.cardActions}>
+                                <label className={styles.stageLabel}>
+                                  <span className={styles.moveLabel}>Mover a…</span>
+                                  <span className={styles.srOnly}> Fase de {a.firm}</span>
+                                  <select
+                                    className={styles.select}
+                                    value={a.stage}
+                                    onChange={(e) => void moveTo(a, e.target.value as Stage)}
+                                  >
+                                    {STAGES.map((s) => (
+                                      <option key={s.slug} value={s.slug}>
+                                        {STAGE_LABELS[s.slug]}
+                                      </option>
+                                    ))}
+                                  </select>
+                                </label>
+                                <Button
+                                  variant="secondary"
+                                  onClick={() => setPanel(a.id)}
+                                  aria-label={`Editar ${a.firm}`}
+                                >
+                                  Editar
+                                </Button>
+                              </div>
+                            }
+                          >
+                            {a.role ? <p className={styles.role}>{a.role}</p> : null}
+                            {a.next_step || a.next_step_on ? (
+                              <p className={styles.next}>
+                                <span className={styles.mono}>
+                                  {a.next_step_on ? formatDay(a.next_step_on) : ""}
+                                </span>{" "}
+                                {a.next_step ?? ""}
+                              </p>
+                            ) : null}
+                            {a.url ? (
+                              <p className={styles.role}>
+                                <a href={a.url} target="_blank" rel="noopener noreferrer">
+                                  Ver oferta
+                                </a>
+                              </p>
+                            ) : null}
+                          </Card>
                         </li>
                       );
                     })}

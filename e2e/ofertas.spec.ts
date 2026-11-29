@@ -2,10 +2,24 @@ import { expect, test } from "@playwright/test";
 import { openFilters } from "./helpers";
 
 // The page reads postings on the server, so these tests do not depend on the table having rows:
-// they check the chips, the URL sync, the search box and the calm empty states.
+// they check the chips, the URL sync, the search box and the calm empty states. With no rows and
+// no filter the whole filter panel is hidden (R1 P1-4), so the filter tests start from a URL that
+// already carries a filter (`?nivel=intern`), which keeps the panel on screen.
+
+test("with no rows and no filter, the page is the empty state and nothing to filter", async ({
+  page,
+}) => {
+  await page.goto("/ofertas");
+  const rows = await page.getByTestId("posting").count();
+  test.skip(rows > 0, "this environment has postings: the panel is expected to show");
+  await expect(page.getByRole("heading", { name: "Aún no hay ofertas" })).toBeVisible();
+  await expect(page.getByPlaceholder("Empresa, puesto o ciudad")).toHaveCount(0);
+  await expect(page.getByRole("group", { name: "Industria" })).toHaveCount(0);
+  await expect(page.getByRole("radiogroup", { name: "Densidad de la lista" })).toHaveCount(0);
+});
 
 test("filter chips are links that sync the URL and mark the active one", async ({ page }) => {
-  await page.goto("/ofertas");
+  await page.goto("/ofertas?nivel=intern");
   await expect(page.getByRole("heading", { level: 1, name: /Ofertas junior/ })).toBeVisible();
 
   await openFilters(page);
@@ -34,7 +48,7 @@ test("filter chips are links that sync the URL and mark the active one", async (
 });
 
 test("search writes q to the URL and shows a calm empty state for no match", async ({ page }) => {
-  await page.goto("/ofertas");
+  await page.goto("/ofertas?nivel=intern");
   await page.getByPlaceholder("Empresa, puesto o ciudad").fill("zzzz-no-existe");
   await expect(page).toHaveURL(/q=zzzz-no-existe/);
   await expect(page.getByRole("heading", { name: "Nada coincide con tu búsqueda" })).toBeVisible();
@@ -52,7 +66,7 @@ test("filters and search come back from the URL", async ({ page }) => {
 });
 
 test("'Encaje' sorting only appears with a local profile", async ({ page }) => {
-  await page.goto("/ofertas");
+  await page.goto("/ofertas?nivel=intern");
   await expect(page.getByLabel("Ordenar").locator("option")).toHaveText(["Más recientes"]);
 
   await page.evaluate(() =>

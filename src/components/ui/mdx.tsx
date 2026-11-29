@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import type { MDXComponents } from "mdx/types";
 import { Accordion } from "./Accordion";
 import { Callout } from "./Callout";
@@ -9,6 +10,20 @@ import { Tabs } from "./Tabs";
 import { Tag } from "./Tag";
 import { Timeline } from "./Timeline";
 import { Heading, Prose } from "./Typography";
+import styles from "./mdx.module.css";
+
+/**
+ * Pull quote: a markdown `>` block, or `<PullQuote by="…">` when it needs an attribution.
+ * Semantic <figure>/<blockquote>, so it reads as a quotation to assistive technology.
+ */
+export function PullQuote({ by, children }: { by?: string; children: ReactNode }) {
+  return (
+    <figure className={styles.pull}>
+      <blockquote className={styles.quote}>{children}</blockquote>
+      {by ? <figcaption className={styles.by}>{by}</figcaption> : null}
+    </figure>
+  );
+}
 
 /**
  * Component map for MDX guides. `src/mdx-components.tsx` (WS0) should spread this in:
@@ -30,6 +45,7 @@ export const uiMdxComponents: MDXComponents = {
       {p.children}
     </Heading>
   ),
+  blockquote: (p) => <PullQuote>{p.children}</PullQuote>,
   // Internal links go through next/link (prefetch, client navigation); external ones stay <a>.
   a: ({ href = "", children, ...rest }) =>
     href.startsWith("/") ? (
@@ -44,6 +60,7 @@ export const uiMdxComponents: MDXComponents = {
   Callout,
   Cite,
   Prose,
+  PullQuote,
   ReviewedBy,
   SourceList,
   Stat,

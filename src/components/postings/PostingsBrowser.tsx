@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import {
   Button,
   Card,
@@ -11,6 +11,7 @@ import {
   FilterBar,
   FilterGroup,
   SearchField,
+  Segmented,
   SortSelect,
   Tag,
   toast,
@@ -30,11 +31,14 @@ import {
 } from "@/lib/postings/types";
 import {
   buildHref,
+  DENSITY_KEY,
   isCompanyBoard,
   isNew,
   orderByRanking,
+  parseDensity,
   postingToApplication,
   searchPostings,
+  type Density,
   type SortMode,
 } from "./logic";
 import styles from "./postings.module.css";
@@ -103,6 +107,7 @@ export function PostingsBrowser({
   const [rankError, setRankError] = useState(false);
   const [open, setOpen] = useState<Posting | null>(null);
   const [now, setNow] = useState<number | null>(null);
+  const [density, setDensity] = useState<Density>("comfortable");
   const opener = useRef<HTMLElement | null>(null);
 
   // Browser-only state: the profile (localStorage) and the clock, read after hydration.
@@ -110,6 +115,11 @@ export function PostingsBrowser({
     void Promise.resolve().then(() => {
       setHasProfile(loadProfile() !== null);
       setNow(Date.now());
+      try {
+        setDensity(parseDensity(localStorage.getItem(DENSITY_KEY)));
+      } catch {
+        // Storage blocked: keep the comfortable default.
+      }
     });
   }, []);
 
@@ -155,6 +165,18 @@ export function PostingsBrowser({
   const filtered = Boolean(filters.industry || filters.level || filters.city || filters.remote);
   const searching = query.trim() !== "";
 
+  function chooseDensity(next: Density) {
+    setDensity(next);
+    try {
+      localStorage.setItem(DENSITY_KEY, next);
+    } catch {
+      // Not remembered, still applied for this visit.
+    }
+  }
+
+  // With nothing on the table (no rows, no filter, no search) the filters would filter nothing.
+  const showFilters = postings.length > 0 || filtered || searching;
+
   function addToTracker(p: Posting) {
     const items = loadLocal();
     if (items.some((a) => a.url === p.source_url)) {
@@ -174,66 +196,68 @@ export function PostingsBrowser({
 
   return (
     <>
-      <FilterBar
-        activeCount={
-          [filters.industry, filters.level, filters.city, filters.remote].filter(Boolean).length
-        }
-        search={
-          <SearchField
-            label="Buscar"
-            hideLabel={false}
-            value={query}
-            maxLength={80}
-            placeholder="Empresa, puesto o ciudad"
-            onChange={setQuery}
+      {showFilters ? (
+        <FilterBar
+          activeCount={
+            [filters.industry, filters.level, filters.city, filters.remote].filter(Boolean).length
+          }
+          search={
+            <SearchField
+              label="Buscar"
+              hideLabel={false}
+              value={query}
+              maxLength={80}
+              placeholder="Empresa, puesto o ciudad"
+              onChange={setQuery}
+            />
+          }
+          sort={
+            <SortSelect
+              label="Ordenar"
+              value={effectiveSort}
+              onChange={(v) => setSort(v === "encaje" ? "encaje" : "recientes")}
+              options={[
+                { value: "recientes", label: "Más recientes" },
+                ...(hasProfile ? [{ value: "encaje", label: "Encaje con tu perfil" }] : []),
+              ]}
+            />
+          }
+        >
+          <Chips<Industry>
+            label="Industria"
+            items={Object.entries(INDUSTRY_LABELS).map(([value, label]) => ({
+              value: value as Industry,
+              label,
+            }))}
+            active={filters.industry}
+            hrefFor={(v) => hrefWith({ industry: v })}
           />
-        }
-        sort={
-          <SortSelect
-            label="Ordenar"
-            value={effectiveSort}
-            onChange={(v) => setSort(v === "encaje" ? "encaje" : "recientes")}
-            options={[
-              { value: "recientes", label: "Más recientes" },
-              ...(hasProfile ? [{ value: "encaje", label: "Encaje con tu perfil" }] : []),
-            ]}
+          <Chips<Level>
+            label="Nivel"
+            items={Object.entries(LEVELS).map(([value, label]) => ({
+              value: value as Level,
+              label,
+            }))}
+            active={filters.level}
+            hrefFor={(v) => hrefWith({ level: v })}
           />
-        }
-      >
-        <Chips<Industry>
-          label="Industria"
-          items={Object.entries(INDUSTRY_LABELS).map(([value, label]) => ({
-            value: value as Industry,
-            label,
-          }))}
-          active={filters.industry}
-          hrefFor={(v) => hrefWith({ industry: v })}
-        />
-        <Chips<Level>
-          label="Nivel"
-          items={Object.entries(LEVELS).map(([value, label]) => ({
-            value: value as Level,
-            label,
-          }))}
-          active={filters.level}
-          hrefFor={(v) => hrefWith({ level: v })}
-        />
-        <Chips<string>
-          label="Ciudad"
-          items={CITIES}
-          active={filters.city}
-          hrefFor={(v) => hrefWith({ city: v })}
-        />
-        <FilterGroup label="Modalidad">
-          <Chip
-            href={hrefWith({ remote: filters.remote ? undefined : true })}
-            scroll={false}
-            pressed={Boolean(filters.remote)}
-          >
-            Solo remoto
-          </Chip>
-        </FilterGroup>
-      </FilterBar>
+          <Chips<string>
+            label="Ciudad"
+            items={CITIES}
+            active={filters.city}
+            hrefFor={(v) => hrefWith({ city: v })}
+          />
+          <FilterGroup label="Modalidad">
+            <Chip
+              href={hrefWith({ remote: filters.remote ? undefined : true })}
+              scroll={false}
+              pressed={Boolean(filters.remote)}
+            >
+              Solo remoto
+            </Chip>
+          </FilterGroup>
+        </FilterBar>
+      ) : null}
 
       <section className={styles.results} aria-label="Resultados" aria-live="polite">
         {effectiveSort === "encaje" && ranking && !rankError ? (
@@ -275,12 +299,23 @@ export function PostingsBrowser({
           </EmptyState>
         ) : (
           <>
-            <p className={styles.count}>
-              {postings.length >= pageSize && !searching
-                ? `Las ${pageSize} más recientes`
-                : `${shown.length} ${shown.length === 1 ? "oferta" : "ofertas"}`}
-            </p>
-            <ul className={styles.list}>
+            <div className={styles.listHead}>
+              <p className={styles.count}>
+                {postings.length >= pageSize && !searching
+                  ? `Las ${pageSize} más recientes`
+                  : `${shown.length} ${shown.length === 1 ? "oferta" : "ofertas"}`}
+              </p>
+              <Segmented<Density>
+                label="Densidad de la lista"
+                value={density}
+                onChange={chooseDensity}
+                options={[
+                  { value: "comfortable", label: "Cómodo" },
+                  { value: "compact", label: "Compacto" },
+                ]}
+              />
+            </div>
+            <ul className={density === "compact" ? styles.rows : styles.list}>
               {shown.map((p) => {
                 const src = sourceLabel(p);
                 const posted = formatPosted(p.posted_at);
@@ -290,24 +325,46 @@ export function PostingsBrowser({
                 ]
                   .filter(Boolean)
                   .join(" · ");
+                const fresh = now !== null && isNew(p, now);
+                const openIt = (e: MouseEvent<HTMLButtonElement>) => {
+                  opener.current = e.currentTarget;
+                  setOpen(p);
+                };
+                if (density === "compact") {
+                  return (
+                    <li key={p.id} data-testid="posting">
+                      <article className={styles.row}>
+                        <h2 className={styles.rowTitle}>
+                          <button type="button" className={styles.titleButton} onClick={openIt}>
+                            {p.title}
+                          </button>
+                        </h2>
+                        <p className={styles.rowCompany}>{p.company}</p>
+                        <p className={styles.rowMeta}>
+                          <Tag tone="accent">{LEVELS[p.level] ?? p.level}</Tag>
+                          {fresh ? <Tag tone="success">Nueva</Tag> : null}
+                          {where ? <span>{where}</span> : null}
+                        </p>
+                        <Button variant="secondary" onClick={() => addToTracker(p)}>
+                          Añadir
+                          <span className={styles.sr}>
+                            {" "}
+                            a candidaturas ({p.title}, {p.company})
+                          </span>
+                        </Button>
+                      </article>
+                    </li>
+                  );
+                }
                 return (
                   <li key={p.id} data-testid="posting">
                     <Card
                       variant="posting"
                       headingLevel="h2"
                       eyebrow={<Wordmark name={p.company} />}
-                      action={
-                        now !== null && isNew(p, now) ? <Tag tone="success">Nueva</Tag> : null
-                      }
+                      action={fresh ? <Tag tone="success">Nueva</Tag> : null}
                       title={
-                        <button
-                          type="button"
-                          className={styles.titleButton}
-                          onClick={(e) => {
-                            opener.current = e.currentTarget;
-                            setOpen(p);
-                          }}
-                        >
+                        <button type="button" className={styles.titleButton} onClick={openIt}>
                           {p.title}
                         </button>
                       }

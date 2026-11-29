@@ -1,0 +1,64 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import type { Posting } from "@/lib/postings/types";
+import { parseDensity } from "./logic";
+import { PostingsBrowser } from "./PostingsBrowser";
+
+const row = (n: number): Posting => ({
+  id: `id-${n}`,
+  first_seen_at: "2026-11-01T00:00:00Z",
+  source: "greenhouse",
+  external_id: `${n}`,
+  source_url: `https://boards.example/${n}`,
+  company: `Empresa ${n}`,
+  title: `Analista ${n}`,
+  location: "Madrid, España",
+  city: "Madrid",
+  remote: false,
+  level: "junior",
+  industry: "consulting",
+  posted_at: "2026-11-01",
+});
+
+const render = (postings: Posting[], filters = {}, initialQuery = "") =>
+  renderToStaticMarkup(
+    <PostingsBrowser
+      postings={postings}
+      filters={filters}
+      initialQuery={initialQuery}
+      initialSort="recientes"
+      pageSize={60}
+    />,
+  );
+
+describe("PostingsBrowser", () => {
+  it("hides the filter panel when there is nothing to filter", () => {
+    const out = render([]);
+    expect(out).toContain("Aún no hay ofertas");
+    expect(out).not.toContain("Industria");
+    expect(out).not.toContain("Densidad");
+  });
+
+  it("keeps the filters when a filter or a search is active, even with zero rows", () => {
+    expect(render([], { level: "intern" })).toContain("Industria");
+    expect(render([], {}, "zzz")).toContain("Industria");
+  });
+
+  it("shows the filters and the density toggle (comfortable first) when there are rows", () => {
+    const out = render([row(1), row(2)]);
+    expect(out).toContain("Industria");
+    expect(out).toContain("Densidad de la lista");
+    expect(out).toContain("Cómodo");
+    expect(out).toContain("Compacto");
+    expect(out.match(/data-testid="posting"/g)).toHaveLength(2);
+  });
+});
+
+describe("parseDensity", () => {
+  it("only accepts the two known values", () => {
+    expect(parseDensity("compact")).toBe("compact");
+    expect(parseDensity("comfortable")).toBe("comfortable");
+    expect(parseDensity("tiny")).toBe("comfortable");
+    expect(parseDensity(null)).toBe("comfortable");
+  });
+});
