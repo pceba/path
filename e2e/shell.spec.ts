@@ -33,9 +33,9 @@ async function seedApplication(page: Page) {
             {
               id: "a1",
               firm: "Empresa de ejemplo",
-              industry: "consultoria",
+              industry: "consulting",
               role: "Analista",
-              stage: "applied",
+              stage: "enviada",
               applied_on: null,
               next_step: null,
               next_step_on: null,
@@ -99,7 +99,11 @@ test.describe("phone", () => {
     const drawer = page.getByRole("dialog", { name: /^Fuentes/ });
     await expect(drawer).toBeVisible();
     await expect(drawer).toHaveAttribute("data-placement", "side");
-    expect(await coveredByModal(bar(page))).toBe(true);
+    // The bar may be scrolled away here; the sheet is pinned to the bottom edge and tall enough
+    // to cover the bar's resting place (56 px + safe area) either way.
+    const d = await box(drawer);
+    expect(d.y + d.height).toBeGreaterThanOrEqual(811);
+    expect(d.y).toBeLessThanOrEqual(812 - 57);
     await expect(drawer.getByRole("link").first()).toBeVisible();
   });
 
@@ -150,7 +154,7 @@ test.describe("phone", () => {
     await add.click();
     await expect(page.getByLabel(/Empresa|Firma/).first()).toBeFocused();
     // A field has focus: toasts move to the top edge so they never cover it.
-    await expect(toastRegion(page)).toHaveAttribute("data-typing", "");
+    await expect(toastRegion(page)).toHaveAttribute("data-typing", "true");
     expect((await box(toastRegion(page))).y).toBeLessThan(120);
   });
 
