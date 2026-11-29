@@ -51,7 +51,7 @@ test.describe("bottom bar", () => {
     await opener.click();
     const sheet = page.getByRole("dialog", { name: "Herramientas" });
     await expect(sheet).toBeVisible();
-    await expect(sheet.getByRole("link")).toHaveCount(6);
+    await expect(sheet.getByRole("link")).toHaveCount(7);
     // Pinned to the bottom edge at phone width.
     // The slide-in takes a moment: wait until the sheet rests on the bottom edge.
     await expect

@@ -36,6 +36,20 @@ const BASE: Record<WeekActionKind, number> = {
 
 type Scored = WeekAction & { score: number };
 
+/** Drops the ranking score: callers get the action, not how it was weighed. */
+function toAction(s: Scored): WeekAction {
+  return {
+    id: s.id,
+    kind: s.kind,
+    title: s.title,
+    why: s.why,
+    href: s.href,
+    cta: s.cta,
+    external: s.external,
+    dueOn: s.dueOn,
+  };
+}
+
 const ONBOARDING: Record<StepId, { title: string; why: string; href: string; cta: string }> = {
   diagnostico: {
     title: "Haz el diagnóstico",
@@ -280,7 +294,8 @@ export function buildWeek(input: WeekInput, today: string): WeekAction[] {
   );
   const taken: Partial<Record<WeekActionKind, number>> = {};
   const out: WeekAction[] = [];
-  for (const { score: _score, ...action } of scored) {
+  for (const item of scored) {
+    const action = toAction(item);
     const cap = CAP[action.kind];
     const n = taken[action.kind] ?? 0;
     if (cap !== undefined && n >= cap) continue;

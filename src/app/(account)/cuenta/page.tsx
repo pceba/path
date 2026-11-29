@@ -15,6 +15,7 @@ import {
 } from "@/components/ui";
 import { EncajeCard } from "@/components/account/EncajeCard";
 import { OnboardingCard } from "@/components/account/OnboardingCard";
+import { WeekCard } from "@/components/week/WeekCard";
 import { groupByStage, localDate, upcomingSteps } from "@/lib/tracker/derive";
 import { STAGES, type Application } from "@/lib/tracker/types";
 import ui from "@/components/account/account-ui.module.css";
@@ -74,6 +75,10 @@ export default async function CuentaPage({
       {error && MESSAGES[error] ? <Notice tone="alert">{MESSAGES[error]}</Notice> : null}
 
       <div className={ui.grid}>
+        <div className={ui.wide}>
+          <WeekCard variant="account" remoteApplications={apps} />
+        </div>
+
         <div className={ui.wide}>
           <OnboardingCard remoteApplications={apps.length} />
         </div>

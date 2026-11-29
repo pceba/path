@@ -19,6 +19,8 @@ export const ROUTES = {
   practice: "/practica",
   calendar: "/calendario",
   start: "/empezar",
+  /** "Mi semana": up to five ranked things to do, computed in the browser. */
+  week: "/semana",
   contribute: "/contribuir",
   /** Owned by WS-C: magic-link sign-in, which also creates the account on first use. */
   signIn: "/entrar",
@@ -58,6 +60,11 @@ export const TOOLS = [
     text: "Un tablero para seguir cada solicitud, de guardada a oferta.",
   },
   {
+    href: ROUTES.week,
+    label: "Mi semana",
+    text: "Hasta cinco cosas para esta semana, la más útil primero.",
+  },
+  {
     href: ROUTES.practice,
     label: "Práctica con IA",
     text: "Ensaya un caso o una entrevista con tu propia clave. No sale de tu navegador.",
@@ -82,6 +89,7 @@ export const FOOTER_GROUPS = [
       { href: ROUTES.diagnostic, label: "Diagnóstico" },
       { href: ROUTES.fit, label: "Encaje" },
       { href: ROUTES.tracker, label: "Candidaturas" },
+      { href: ROUTES.week, label: "Mi semana" },
       { href: ROUTES.practice, label: "Práctica con IA" },
       { href: ROUTES.offers, label: "Ofertas" },
       { href: ROUTES.calendar, label: "Calendario" },
