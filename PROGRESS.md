@@ -1,61 +1,57 @@
 # PROGRESS
 
-Last updated: 2026-11-29 night (Claude Opus 5.5, orchestrator 2)
+Last updated: 2026-11-30 (Claude Opus 5.5, orchestrator 2)
 
 ## Current step
 
-Waves 4, 5 and **5b I0-I6** are merged on main (`9945aa9`) and deployed to
-**https://pathcareers.app** (noindex). Local chain 653 passed / 0 failed; live smoke **35/35**.
-Next: I7 (needs Pablo's OK to delete), then **wave 6 first half (F1-F4)** in `docs/plan-next.md`.
+Waves 4, 5, 5b and **wave 6 first half (F1-F4 + P1)** are merged on main (`684e282`) and deployed
+to **https://pathcareers.app** (noindex). Local chain: cargo fmt/clippy/test green, 398 unit tests,
+budget max 184.9 kB, Playwright 769 passed (2 timing flakes, both green alone; voice one fixed);
+live smoke **35/35**. Next: **wave 6 second half (F5-F9)**, brief in `docs/briefs/w6_f5_f9.md`.
 
-- Waves 4-5 summary: audits in `docs/audit/`, primitives `/dev/ui`, tokens 2.0, art `/dev/art`,
-  motion, home demos + tour, mobile bottom bar/sheets, polish, bundle budget + Lighthouse CI.
-- **I0**: `/encaje` failed in prod (PostgREST select lacked `external_id`, required by the Rust
-  `Posting`). Contract test in `postings.test.ts`; CI data path: `e2e/mock-postgrest.mjs` +
-  `e2e/fixtures/postings.json` → second `next start` on 3250 (`E2E_POSTGREST_URL`, server-only,
-  ignored on Vercel) → `e2e/data-path.spec.ts`. `/encaje` calls `connection()`.
-- **I1 perf**: `/candidaturas` CLS 0.26 → ~0 (skeleton in HTML), hero paints at once,
-  `content-visibility` on tour/TryFit. Mobile perf 90-97; LHCI perf stays `warn` (7 routes 90-94:
-  blocking CSS, React floor). `inlineCss` and `browserslist` rejected with numbers.
-- **I2 shell**: viewportFit cover, light/dark themeColor, appleWebApp; toast above bottom bar and
-  sticky actions (`--bottom-inset`, `--sticky-h`); `StickyActions` on `/candidaturas` and
-  `/practica`; SourcesDisclosure on shared Sheet; z-index table in `docs/handover/i2-shell.md`.
-- **I3 a11y**: axe on open states, flows (tour, TryFit, kanban focus), reduced motion; signed-in
-  spec gated on `SUPABASE_E2E=1` (no Docker locally; CI step added, not yet seen green).
-- **I4 visual**: `e2e/visual.spec.ts` (`VISUAL=1`, win32 baselines), `docs/screenshots/v6/`,
-  review `docs/audit/ui-v6.md`.
-- **I5 security**: `/alertas/baja` GET confirm + POST action; `src/proxy.ts`; CSP stays static
-  (ADR-006); `alerts.yml` sends only if repo variable `ALERTS_LIVE=true`.
-- **I6 copy** (done here): `/cuenta` delete scope, `/ofertas` "una vez al día", actionable errors;
-  `docs/audit/copy-v6.md` (one `content/` line to rephrase: `big-law/proceso.mdx:5`).
+- Earlier waves: audits in `docs/audit/`, handovers `docs/handover/i*.md`, ui review `ui-v6.md`.
+- **F1** `/semana`: `buildWeek` (pure, ≤ 5 ranked actions), ticks in `path.week.v1`, "Lo
+  siguiente" card on home (returning visitors only) and `/cuenta`.
+- **F2** `/encaje`: skill gaps from `config/skills.yaml` (frozen into `src/lib/match/skills-data.ts`;
+  regenerate with `UPDATE_SKILLS=1`), plain-Spanish reasons, 3 profile versions
+  (`path.encaje.profiles.v1`), styled CV picker. AI/data/PE skill lists are "provisional".
+- **F3** `/cv`: WASM `cv_sections`, BYOK review with exact preview + redaction, `path.cvreview.v1`;
+  `/cv` CSP allows `wasm-unsafe-eval`. WASM bundle 842 kB gz (lazy).
+- **F4** `/practica`: market sizing / profitability / M&A, history `path.practice.history.v1`,
+  timer, voice (click to start, never auto-sent), one `Segmented` pattern.
+- **P1**: Icon swaps, PageHeader mapping (`ui/README.md`), dismissible announcement
+  (`path.announcement.v1`), `/calendario` grouped by industry, lazy CommandPalette, light OG,
+  alerts on `workflow_run` after scheduled postings, RFC 8058 `POST /alertas/baja/unsubscribe`.
+- Orchestrator: `/cv` in nav/palette/footer, bundle-budget snapshot fix, `/legal/cookies` lists
+  local tool data (cookies version 2026-11-30).
 
 ## Next task
 
-Ask Pablo for I7 deletions; then write `docs/briefs/w6_f1_f4.md` and launch F1-F4 (max 5
-sessions at once; this session can only start sessions on Pablo's own words). Gemini reports
-(`docs/research/sources/gemini-<industry>-*.pdf`): one session per report, verified digest.
+Launch F5-F9 from `docs/briefs/w6_f5_f9.md` (max 5 at once; start sessions only on Pablo's
+words). At merge: wire their nav entries in `site-data.ts`, cookies lines, F9 layout mount, push
+migrations (F7/F8) with `db push --remote --yes` after review.
 
 ## Open threads
 
-- I1 requests: lazy-load `CommandPalette` on first open (18 kB gzip); LHCI `NO_NAVSTART` with COOP.
-- I5: RFC 8058 one-click unsubscribe needs `/alertas/baja/unsubscribe/route.ts` (later).
-- Alerts cron (06:17 UTC) can run before the late postings run: trigger via `workflow_run` (I7).
-- I4 findings in `docs/audit/ui-v6.md` feed wave 6 polish.
+- Small leftovers: `week` icon (reuses calendar), `/semana` and `/cv` not in `a11y.spec.ts`
+  ROUTES (own specs run axe), visual baselines not regenerated after P1, `docs/ownership.md` and
+  stale `src/middleware.ts` mentions, home demo still says "coincide:", `cw-match` structured
+  reasons, `/preparacion/cv-y-carta` has no content.
+- LHCI perf stays `warn`; I3 signed-in spec not yet seen green in CI; `big-law/proceso.mdx:5`.
+- Signed-in paths of `/semana` and `/cuenta` card untested locally (no Docker).
 
 ## Pablo's queue
 
-Resend Verified → set repo variable `ALERTS_LIVE=true` + R2 Part B (`docs/audit/live.md`); paste
-Spanish templates in Supabase; Vercel `www` → apex 308; decisions: firm logos, `/contribuir`
-inbox, I7 deletions.
+Resend Verified → repo variable `ALERTS_LIVE=true` + R2 Part B; paste Supabase email templates;
+Vercel `www` → apex 308; decisions: firm logos, `/contribuir` inbox; for F8: Adzuna app id/key as
+repo secrets `ADZUNA_APP_ID`/`ADZUNA_APP_KEY`; delete `.claude/worktrees/` folders (Settings ›
+Storage or by hand; auto mode blocks it).
 
 ## Gotchas
 
 - Windows Rust: `cargo +stable-x86_64-pc-windows-gnu` with WinLibs `mingw64/bin` on PATH.
 - `cargo test` regenerates `src/lib/generated/`; commit it. Rebuild WASM: `sh crates/cw-wasm/build.sh`.
-- Sessions: own `next start -p 41x0` + `BASE_URL`; killing processes is blocked. Port 3200 is held
-  by a stale U4 server. Fresh worktrees need `npm ci`; new log file per background run.
-- `format:check` covers `docs/` incl. JSON; Python edits on Windows: `newline=''` (CRLF).
-- `e2e/preparacion-library.spec.ts` search can flake under full-suite load (passes alone).
-- Supabase: `npx supabase db query --remote --read-only`; migrations `db push --remote --yes`.
+- Sessions: own `next start` port + `BASE_URL`; stale servers hold 3200, 4200, 4400, 4500, 4510.
+- `format:check` covers `docs/`; Python edits on Windows: `newline=''`.
+- Full-suite flakes under load: `preparacion-library` search, `home-tour` auto-advance.
 - `/calendario` dates are null on purpose; never infer dates. Postings have titles only.
-- ~27 worktrees in `.claude/worktrees/` + merged `claude/*` branches: ask before removing (I7).

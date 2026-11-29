@@ -59,6 +59,10 @@ for numbers). Reports in `docs/audit/` (`ui`, `code`, `facts`, `a11y`, `security
 
 ## Wave 6: product depth (what makes a student come back weekly)
 
+**Status 2026-11-30:** F1-F4 and P1 (polish + I7 leftovers) merged and deployed (`684e282`, live
+smoke 35/35; handovers `docs/handover/{f1-week,f2-encaje,f3-cv,f4-practice,p1-polish}.md`). I7
+done. Next: F5-F9 (`docs/briefs/w6_f5_f9.md`; F9 without web push).
+
 | ID  | Feature                                                                                                                                                                              | Notes                              |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------- |
 | F1  | **Mi semana**: a weekly plan built from the tracker (next steps), calendar windows and onboarding gaps; one "next best action" card on `/cuenta` and home when returning             | local first, synced when signed in |
@@ -96,6 +100,6 @@ only free/self-hostable. Domain renewal: ~November 2027 (Name.com, Student Pack 
 
 ## Suggested order
 
-Now: wave 5b (I1-I6 in parallel, I7 after Pablo's OK) → live smoke test → review pass.
-Then: wave 6 in two halves (F1-F4, then F5-F9); wave 7 when reviewers exist; wave 8 when Pablo
+Now: wave 6 second half (F5-F9) → live smoke test → review pass.
+Then: small polish batch from the open threads in `PROGRESS.md`; wave 7 when reviewers exist; wave 8 when Pablo
 decides to launch.
