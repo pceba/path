@@ -33,6 +33,34 @@ jobs:
           npx playwright install --with-deps chromium
           npm run e2e
 
+  # Row-level security against a real local Postgres (Docker, started by the Supabase CLI that is
+  # already a devDependency). No project secrets: the local stack uses the CLI's fixed dev keys.
+  # `supabase test db` runs the pgTAP files in supabase/tests/database; the vitest suite adds the
+  # age gate and account deletion checks through the same database.
+  supabase-rls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Start local Supabase
+        run: npx supabase start
+      - name: Apply every migration from scratch
+        run: npx supabase db reset
+      - name: pgTAP (anon, user A vs user B, postings, erasure)
+        run: npx supabase test db
+      - name: Vitest RLS and age-gate integration
+        env:
+          SUPABASE_TEST_DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+        run: npx vitest run src/lib/supabase/rls.test.ts
+      - name: Stop local Supabase
+        if: always()
+        run: npx supabase stop --no-backup
+
   # Rust engine (crates/): formatting, lints, tests. `cargo test` also regenerates the TypeScript
   # types of cw-domain into src/lib/generated, so the last step fails if the committed copies are stale.
   rust:

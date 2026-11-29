@@ -52,6 +52,17 @@ select is(
   'every table in public has row level security enabled'
 );
 
+-- Grants, independent of RLS: anon holds no privilege at all on user tables, and nobody but the
+-- service role holds a write privilege on postings.
+select ok(
+  not has_table_privilege('anon', format('public.%I', t), 'select,insert,update,delete,truncate'),
+  t || ': anon holds no privilege'
+) from unnest(array['profiles', 'consents', 'saved_items', 'applications', 'alert_subscriptions']) as x(t);
+select ok(
+  not has_table_privilege(r, 'public.postings', 'insert,update,delete,truncate'),
+  r || ': no write privilege on postings'
+) from unnest(array['anon', 'authenticated']) as x(r);
+
 -- ---------------------------------------------------------------------------------------------
 -- anon: no access to user data, read-only live postings
 -- ---------------------------------------------------------------------------------------------

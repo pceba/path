@@ -42,7 +42,9 @@ for (const path of HEADER_PAGES) {
 test("CSP: closed by default, connect-src is exactly us plus the three BYOK providers", async ({
   request,
 }) => {
-  const csp = parseCsp((await request.get("/industrias")).headers()["content-security-policy"]);
+  const csp = parseCsp(
+    (await request.get("/industrias")).headers()["content-security-policy"] ?? "",
+  );
   expect(csp.get("default-src")).toEqual(["'self'"]);
   expect(csp.get("object-src")).toEqual(["'none'"]);
   expect(csp.get("base-uri")).toEqual(["'self'"]);
@@ -117,7 +119,9 @@ test("no route breaks the CSP (sitemap + account, sign-in, 404)", async ({
   test.skip(isMobile, "the CSP does not depend on the viewport; the desktop run covers it");
   test.setTimeout(240_000);
   const xml = await (await request.get("/sitemap.xml")).text();
-  const fromSitemap = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+  const fromSitemap = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+    (m) => new URL(m[1] ?? "").pathname,
+  );
   const routes = [...new Set([...fromSitemap, ...EXTRA_ROUTES])];
   expect(routes.length).toBeGreaterThan(20);
 
@@ -136,6 +140,7 @@ test("interactive chrome works under the CSP: palette, theme, mobile menu, dialo
   const violations = watchCsp(page);
   await page.goto("/ofertas");
   await page.waitForLoadState("networkidle");
+  if (isMobile) await page.getByRole("button", { name: "Menú" }).click();
   await page.getByRole("button", { name: "Tema oscuro" }).first().click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   if (!isMobile) {
