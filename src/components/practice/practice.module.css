@@ -17,12 +17,14 @@
 
 .layout {
   display: grid;
+  /* minmax(0, ...): a wide child (segmented control) must shrink the column, not stretch the page. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
   align-items: start;
 }
 @media (min-width: 64rem) {
   .layout {
-    grid-template-columns: 24rem 1fr;
+    grid-template-columns: 24rem minmax(0, 1fr);
     gap: var(--space-8);
   }
   .side {
@@ -33,16 +35,25 @@
 .side {
   display: grid;
   gap: var(--space-4);
+  min-width: 0;
+}
+.side > * {
+  min-width: 0;
 }
 
 /* --- Setup cards --------------------------------------------------------------------------- */
 .card {
   display: grid;
   gap: var(--space-4);
-  padding: var(--space-5) var(--space-6) var(--space-6);
+  padding: var(--space-5) var(--space-4) var(--space-6);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
   background: var(--color-surface);
+}
+@media (min-width: 40rem) {
+  .card {
+    padding-inline: var(--space-6);
+  }
 }
 .cardTitle {
   margin: 0;
