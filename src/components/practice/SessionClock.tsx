@@ -1,0 +1,108 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { elapsedSeconds, formatClock, milestoneMessage } from "@/lib/practice/timer";
+import { Button } from "@/components/ui";
+import styles from "./practice.module.css";
+
+/**
+ * A pausable stopwatch that survives background throttling: it stores when the running segment
+ * began and recomputes from `Date.now()`, so a tab that sleeps does not lose time.
+ */
+export function useStopwatch() {
+  const accumulated = useRef(0);
+  const since = useRef<number | null>(null);
+  const lastMilestone = useRef(0);
+  const [seconds, setSeconds] = useState(0);
+  const [running, setRunning] = useState(false);
+  const [announcement, setAnnouncement] = useState("");
+
+  const read = useCallback(
+    () => elapsedSeconds(accumulated.current, since.current, Date.now()),
+    [],
+  );
+
+  useEffect(() => {
+    if (!running) return;
+    const id = window.setInterval(() => {
+      const s = read();
+      setSeconds(s);
+      // One polite message per five minutes; a throttled tab that skips a second still catches up.
+      const minute = Math.floor(s / 60);
+      const message = milestoneMessage(minute * 60);
+      if (message && minute !== lastMilestone.current) {
+        lastMilestone.current = minute;
+        setAnnouncement(message);
+      }
+    }, 500);
+    return () => window.clearInterval(id);
+  }, [running, read]);
+
+  return {
+    seconds,
+    running,
+    announcement,
+    read,
+    start() {
+      accumulated.current = 0;
+      since.current = Date.now();
+      lastMilestone.current = 0;
+      setSeconds(0);
+      setAnnouncement("");
+      setRunning(true);
+    },
+    pause() {
+      if (since.current !== null) {
+        accumulated.current += Date.now() - since.current;
+        since.current = null;
+      }
+      setSeconds(read());
+      setRunning(false);
+      setAnnouncement("Cronómetro en pausa.");
+    },
+    resume() {
+      since.current = Date.now();
+      setRunning(true);
+      setAnnouncement("Cronómetro en marcha.");
+    },
+    /** Freezes the time (end of the session) without announcing anything. */
+    stop() {
+      if (since.current !== null) {
+        accumulated.current += Date.now() - since.current;
+        since.current = null;
+      }
+      setSeconds(read());
+      setRunning(false);
+    },
+    reset() {
+      accumulated.current = 0;
+      since.current = null;
+      lastMilestone.current = 0;
+      setSeconds(0);
+      setRunning(false);
+      setAnnouncement("");
+    },
+  };
+}
+
+export type Stopwatch = ReturnType<typeof useStopwatch>;
+
+/**
+ * The visible timer of a case. The ticking figure is not a live region (it would be read every
+ * second); a separate polite status announces pause, resume and every five minutes.
+ */
+export function SessionClock({ clock }: { clock: Stopwatch }) {
+  return (
+    <div className={styles.clock}>
+      <span role="timer" aria-label="Tiempo de práctica" className={styles.clockTime}>
+        {formatClock(clock.seconds)}
+      </span>
+      <Button variant="ghost" onClick={() => (clock.running ? clock.pause() : clock.resume())}>
+        {clock.running ? "Pausar cronómetro" : "Reanudar cronómetro"}
+      </Button>
+      <span className={styles.srOnly} role="status">
+        {clock.announcement}
+      </span>
+    </div>
+  );
+}

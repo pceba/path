@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { ChatMessage } from "@/lib/byok";
 import { START_MESSAGE } from "@/lib/practice/modes";
+import { appendDictation } from "@/lib/practice/voice";
 import { Button, usePageAction } from "@/components/ui";
 import styles from "./practice.module.css";
+import { useDictation, VoiceBar } from "./Voice";
 
 /** The conversation. The `[INICIO]` marker that opens every session is never shown. */
 export function Bubbles({ messages, streaming }: { messages: ChatMessage[]; streaming?: string }) {
@@ -43,16 +45,23 @@ export function Composer({
   busy,
   onSend,
   onStop,
+  readAloud,
+  onReadAloud,
 }: {
   busy: boolean;
   onSend: (text: string) => void;
   onStop: () => void;
+  readAloud: boolean;
+  onReadAloud: (on: boolean) => void;
 }) {
   const [text, setText] = useState("");
+  const dictation = useDictation((t) => setText((cur) => appendDictation(cur, t)));
 
   function send() {
     const value = text.trim();
     if (!value || busy) return;
+    // The mic closes with the send: dictation never keeps listening into the next turn.
+    dictation.stop();
     setText("");
     onSend(value);
   }
@@ -86,6 +95,7 @@ export function Composer({
         onChange={(e) => setText(e.target.value)}
         onKeyDown={onKeyDown}
       />
+      <VoiceBar d={dictation} readAloud={readAloud} onReadAloud={onReadAloud} />
       <div className={styles.composerActions}>
         {busy ? (
           <Button variant="secondary" onClick={onStop}>

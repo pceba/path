@@ -3,8 +3,15 @@
 import { useState } from "react";
 import { maskKey, PROVIDER_IDS, PROVIDERS, type ProviderId } from "@/lib/byok";
 import { removeKey, storeKey, type StoredKey } from "@/lib/byok/use-key";
-import { Button, Checkbox, Field, Input, toast } from "@/components/ui";
+import { Button, Checkbox, Field, Input, Segmented, toast } from "@/components/ui";
 import styles from "./practice.module.css";
+
+/** Short names for the "choose one" control; the full name appears in the key field label. */
+const SHORT_LABEL: Record<ProviderId, string> = {
+  gemini: "Gemini",
+  anthropic: "Claude",
+  openai: "OpenAI",
+};
 
 /**
  * Provider, key and model. The key is typed into a plain input (no <form>, no `name`), so it can
@@ -45,20 +52,12 @@ export function KeyPanel({
         1. Tu clave de IA
       </h2>
 
-      <div role="radiogroup" aria-label="Proveedor" className={styles.providers}>
-        {PROVIDER_IDS.map((id) => (
-          <button
-            key={id}
-            type="button"
-            role="radio"
-            aria-checked={id === provider}
-            className={styles.provider}
-            onClick={() => onProvider(id)}
-          >
-            {PROVIDERS[id].label}
-          </button>
-        ))}
-      </div>
+      <Segmented
+        label="Proveedor"
+        options={PROVIDER_IDS.map((id) => ({ value: id, label: SHORT_LABEL[id] }))}
+        value={provider}
+        onChange={onProvider}
+      />
       <p className={styles.muted}>{info.blurb}</p>
 
       {stored ? (

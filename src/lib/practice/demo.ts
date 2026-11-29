@@ -20,6 +20,57 @@ export const DEMO: Record<ModeId, ChatMessage[]> = {
         "Buen arranque: has fijado el objetivo y has abierto dos ramas. Te doy datos inventados: los clientes por tienda bajan un 10 % y el ticket medio sube un 2 %. ¿Qué te dice eso y qué mirarías después?",
     },
   ],
+  mercado: [
+    {
+      role: "assistant",
+      content:
+        "Caso ficticio: ¿cuántas bicicletas eléctricas se venden al año en una ciudad española de un millón de habitantes? Antes de calcular: ¿qué quieres medir exactamente y cómo lo descompondrías?",
+    },
+    {
+      role: "user",
+      content:
+        "Mediría unidades vendidas en un año, solo a particulares. Partiría de la población, la dividiría por hogares y estimaría qué parte compra una bicicleta eléctrica cada año.",
+    },
+    {
+      role: "assistant",
+      content:
+        "Buena delimitación. Dime tu primer supuesto: ¿cuántas personas por hogar y qué porcentaje de hogares compraría una al año? Di el número en voz alta y por qué lo eliges.",
+    },
+  ],
+  rentabilidad: [
+    {
+      role: "assistant",
+      content:
+        "Caso ficticio: una cadena de gimnasios de barrio ha pasado de ganar 4 millones a ganar 2,5 en tres años. La dirección no sabe por qué. ¿Cómo ordenarías el problema antes de pedir datos?",
+    },
+    {
+      role: "user",
+      content:
+        "Separaría ingresos y costes. En ingresos miraría socios por precio medio; en costes, fijos como alquiler y personal frente a variables.",
+    },
+    {
+      role: "assistant",
+      content:
+        "Bien, ya tienes dos ramas. Dato inventado: los ingresos han bajado un 8 % y los costes han subido un 12 %. ¿Dónde mirarías primero y qué hipótesis tienes?",
+    },
+  ],
+  fusiones: [
+    {
+      role: "assistant",
+      content:
+        "Caso ficticio: una distribuidora de alimentación regional quiere comprar una cadena de tiendas online más pequeña, también inventada. Te piden opinión. ¿Por qué podría tener sentido comprar y no crecer por su cuenta?",
+    },
+    {
+      role: "user",
+      content:
+        "Compraría para ganar clientes y capacidad de venta online ya hechos, y podría compartir logística. Pero comprobaría que la tienda online no dependa de pocos clientes.",
+    },
+    {
+      role: "assistant",
+      content:
+        "Has separado sinergias y riesgo, buen reflejo. Ahora una valoración sencilla: si te digo que la tienda tiene un resultado operativo ficticio de 5 millones, ¿qué método usarías y qué rango te parecería razonable?",
+    },
+  ],
   tecnicas: [
     {
       role: "assistant",

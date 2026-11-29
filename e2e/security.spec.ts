@@ -223,7 +223,10 @@ for (const id of PROVIDER_IDS) {
     }
 
     await page.goto("/practica");
-    if (id !== "gemini") await page.getByRole("radio", { name: PROVIDERS[id].label }).click();
+    if (id !== "gemini")
+      await page
+        .getByRole("radio", { name: id === "anthropic" ? "Claude" : PROVIDERS[id].label })
+        .click();
     await page.getByLabel(`Clave de ${PROVIDERS[id].label}`).fill(key);
     await page.getByRole("button", { name: "Guardar clave" }).click();
     await page.getByRole("button", { name: "Empezar la práctica" }).click();

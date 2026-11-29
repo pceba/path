@@ -6,7 +6,7 @@ import styles from "./practica.module.css";
 export const metadata: Metadata = {
   title: "Práctica de entrevistas",
   description:
-    "Practica un caso de consultoría, preguntas técnicas de finanzas o una entrevista de comportamiento con tu propia clave de IA. La clave no sale de tu navegador.",
+    "Practica un caso de consultoría (estimación de mercado, rentabilidad o compra de una empresa), preguntas técnicas de finanzas o una entrevista de comportamiento con tu propia clave de IA. La clave no sale de tu navegador.",
 };
 
 export default function PracticePage() {
@@ -17,7 +17,7 @@ export default function PracticePage() {
           size="tool"
           eyebrow="Práctica con IA"
           title="Practica la entrevista antes de la entrevista."
-          lead="Un entrevistador de IA te lleva un caso, te hace preguntas técnicas o de comportamiento y al final te da feedback con una rúbrica. Usas tu propia clave de API: nosotros no la vemos."
+          lead="Un entrevistador de IA te lleva un caso, te hace preguntas técnicas o de comportamiento y al final te da feedback con una rúbrica. Con cronómetro y, si tu navegador lo permite, también por voz. Usas tu propia clave de API: nosotros no la vemos."
         >
           <ul className={styles.points}>
             <li>
@@ -25,8 +25,8 @@ export default function PracticePage() {
               pestaña al proveedor, sin pasar por Path.
             </li>
             <li>
-              <strong>La sesión no se guarda.</strong> La transcripción vive en la página; puedes
-              descargarla tú.
+              <strong>La conversación no se guarda.</strong> Vive en la página y puedes descargarla.
+              Solo se quedan tus puntuaciones, en este navegador, para ver tu progreso.
             </li>
             <li>
               <strong>Paga tu proveedor, no nosotros.</strong> Gemini tiene nivel gratuito; con

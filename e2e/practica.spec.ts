@@ -88,7 +88,7 @@ test("without a key it shows a demo and how to get one, and cannot start", async
   ).toHaveAttribute("href", "https://aistudio.google.com/apikey");
 
   // Other provider and mode change what is shown.
-  await page.getByRole("radio", { name: "Anthropic (Claude)" }).click();
+  await page.getByRole("radio", { name: "Claude" }).click();
   await expect(page.getByLabel("Modelo")).toHaveValue("claude-haiku-5-5");
   await page.getByRole("radio", { name: /Comportamiento/ }).click();
   await expect(page.getByRole("log", { name: "Conversación" })).toContainText("desacuerdo");
@@ -223,7 +223,7 @@ test("Anthropic calls carry the browser-access header and the default model", as
     });
   });
   await page.goto("/practica");
-  await page.getByRole("radio", { name: "Anthropic (Claude)" }).click();
+  await page.getByRole("radio", { name: "Claude" }).click();
   await page.getByLabel("Clave de Anthropic (Claude)").fill("sk-ant-test-0000000000");
   await page.getByRole("button", { name: "Guardar clave" }).click();
   await page.getByRole("button", { name: "Empezar la práctica" }).click();
