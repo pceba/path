@@ -4,57 +4,58 @@ Last updated: 2026-11-29 night (Claude Opus 5.5, orchestrator 2)
 
 ## Current step
 
-Waves 4 and 5 are merged on main and deployed to **https://pathcareers.app** (noindex). Next:
-**wave 5b (I1-I7: integration, fixes, quality bar)** in `docs/plan-next.md`; new orchestrator
-prompt in `docs/ORCHESTRATOR_PROMPT.md`.
+Waves 4, 5 and **5b I0-I6** are merged on main (`9945aa9`) and deployed to
+**https://pathcareers.app** (noindex). Local chain 653 passed / 0 failed; live smoke **35/35**.
+Next: I7 (needs Pablo's OK to delete), then **wave 6 first half (F1-F4)** in `docs/plan-next.md`.
 
-- Wave 4 (reports in `docs/audit/`): R1 UI audit + `docs/screenshots/v5/`, R2 live check
-  (`e2e/live.spec.ts`, `LIVE_URL`), R3 code health, R4 facts, R5 axe, R6 CSP/headers + pgTAP RLS
-  in CI (`supabase-rls` green) + postings revoke migration applied.
-- Wave 5: U1 primitives (`/dev/ui`), U2 tokens 2.0 (`docs/design/tokens.md`, contrast proofs),
-  U4 covers/icons/empty art (`/dev/art`), U3 motion (`motion.css`, view transitions, count-ups),
-  U5 home (live demos with fictional data, "Prueba Encaje aquí" with WASM on click, tour),
-  U6 mobile (bottom bar, Dialog as sheet < 600 px, filter sheet, 44 px targets, manifest),
-  U7 polish (sources drawer, `/ofertas` density, kanban cards, `/calendario` one notice,
-  onboarding ring), U8 perf (bundle budget in CI, Lighthouse CI with perf as `warn`,
-  `docs/audit/perf.md`: mobile perf 71-90, `/candidaturas` CLS 0.28).
-- Domain switch: `SITE.url` (`src/lib/site.ts`), magic-link callback on the canonical origin
-  (`authOrigin`), Spanish auth templates `docs/supabase-email-templates.md`.
-- `/ofertas` was empty in prod (fetch errors swallowed): URL normalised, publishable keys not
-  sent as Bearer, failures logged; prod now shows the 27 postings.
-- Integration fix after merge: 44 px targets for the home tour picker and section links.
-- Live smoke (`e2e/live.spec.ts`): **35/35** after I0 (66b8c26). `/ofertas` React #418 fixed
-  earlier (dates in Europe/Madrid).
-- **I0 done**: `/encaje` failed in prod because the PostgREST select lacked `external_id` (the
-  Rust `Posting` requires it). Contract test in `postings.test.ts`; CI data path with fictional
-  rows: `e2e/mock-postgrest.mjs` + `e2e/fixtures/postings.json` → second `next start` on 3250
-  (`E2E_POSTGREST_URL`, server-only, ignored on Vercel) → `e2e/data-path.spec.ts`. `/encaje`
-  calls `connection()` so CI renders it per request like prod.
-- Gemini deep research prompts per industry: `docs/research/gemini-prompts.md`.
+- Waves 4-5 summary: audits in `docs/audit/`, primitives `/dev/ui`, tokens 2.0, art `/dev/art`,
+  motion, home demos + tour, mobile bottom bar/sheets, polish, bundle budget + Lighthouse CI.
+- **I0**: `/encaje` failed in prod (PostgREST select lacked `external_id`, required by the Rust
+  `Posting`). Contract test in `postings.test.ts`; CI data path: `e2e/mock-postgrest.mjs` +
+  `e2e/fixtures/postings.json` → second `next start` on 3250 (`E2E_POSTGREST_URL`, server-only,
+  ignored on Vercel) → `e2e/data-path.spec.ts`. `/encaje` calls `connection()`.
+- **I1 perf**: `/candidaturas` CLS 0.26 → ~0 (skeleton in HTML), hero paints at once,
+  `content-visibility` on tour/TryFit. Mobile perf 90-97; LHCI perf stays `warn` (7 routes 90-94:
+  blocking CSS, React floor). `inlineCss` and `browserslist` rejected with numbers.
+- **I2 shell**: viewportFit cover, light/dark themeColor, appleWebApp; toast above bottom bar and
+  sticky actions (`--bottom-inset`, `--sticky-h`); `StickyActions` on `/candidaturas` and
+  `/practica`; SourcesDisclosure on shared Sheet; z-index table in `docs/handover/i2-shell.md`.
+- **I3 a11y**: axe on open states, flows (tour, TryFit, kanban focus), reduced motion; signed-in
+  spec gated on `SUPABASE_E2E=1` (no Docker locally; CI step added, not yet seen green).
+- **I4 visual**: `e2e/visual.spec.ts` (`VISUAL=1`, win32 baselines), `docs/screenshots/v6/`,
+  review `docs/audit/ui-v6.md`.
+- **I5 security**: `/alertas/baja` GET confirm + POST action; `src/proxy.ts`; CSP stays static
+  (ADR-006); `alerts.yml` sends only if repo variable `ALERTS_LIVE=true`.
+- **I6 copy** (done here): `/cuenta` delete scope, `/ofertas` "una vez al día", actionable errors;
+  `docs/audit/copy-v6.md` (one `content/` line to rephrase: `big-law/proceso.mdx:5`).
 
 ## Next task
 
-Wave 5b: launch I1-I6 from `docs/briefs/w5b_integration.md` (written, committed; ports 41x0-46x0)
-once Pablo says go (a session started by another session cannot start sessions on its own);
-I7 after Pablo OKs the deletions. Then wave 6 first half (F1-F4). When Gemini reports arrive
-(`docs/research/sources/gemini-<industry>-*.pdf`), one session per report writes a verified digest.
+Ask Pablo for I7 deletions; then write `docs/briefs/w6_f1_f4.md` and launch F1-F4 (max 5
+sessions at once; this session can only start sessions on Pablo's own words). Gemini reports
+(`docs/research/sources/gemini-<industry>-*.pdf`): one session per report, verified digest.
+
+## Open threads
+
+- I1 requests: lazy-load `CommandPalette` on first open (18 kB gzip); LHCI `NO_NAVSTART` with COOP.
+- I5: RFC 8058 one-click unsubscribe needs `/alertas/baja/unsubscribe/route.ts` (later).
+- Alerts cron (06:17 UTC) can run before the late postings run: trigger via `workflow_run` (I7).
+- I4 findings in `docs/audit/ui-v6.md` feed wave 6 polish.
 
 ## Pablo's queue
 
-Resend Verified → R2 Part B (`docs/audit/live.md`); paste Spanish templates in Supabase; Vercel
-`www` → apex 308; decisions: firm logos, `/contribuir` inbox, I7 deletions. Alerts go live on the
-06:17 UTC run (all secrets set; no subscribers yet).
+Resend Verified → set repo variable `ALERTS_LIVE=true` + R2 Part B (`docs/audit/live.md`); paste
+Spanish templates in Supabase; Vercel `www` → apex 308; decisions: firm logos, `/contribuir`
+inbox, I7 deletions.
 
 ## Gotchas
 
 - Windows Rust: `cargo +stable-x86_64-pc-windows-gnu` with WinLibs `mingw64/bin` on PATH.
 - `cargo test` regenerates `src/lib/generated/`; commit it. Rebuild WASM: `sh crates/cw-wasm/build.sh`.
-- Parallel sessions: each runs its own `next start -p 41x0` + `BASE_URL`; killing processes from
-  the orchestrator is blocked. Fresh worktrees need `npm ci`. `rm -rf .next` after route moves.
-- Background suites: use a new log file per run (a wait loop can match an old `EXIT`).
-- `format:check` covers `docs/` including JSON: prettier new files.
+- Sessions: own `next start -p 41x0` + `BASE_URL`; killing processes is blocked. Port 3200 is held
+  by a stale U4 server. Fresh worktrees need `npm ci`; new log file per background run.
+- `format:check` covers `docs/` incl. JSON; Python edits on Windows: `newline=''` (CRLF).
+- `e2e/preparacion-library.spec.ts` search can flake under full-suite load (passes alone).
 - Supabase: `npx supabase db query --remote --read-only`; migrations `db push --remote --yes`.
-- `e2e/preparacion-library.spec.ts` search is still flaky under full-suite load (passes alone).
-- Port 3200 is held by a stale U4 worktree server; the fixture server uses 3250/3259.
 - `/calendario` dates are null on purpose; never infer dates. Postings have titles only.
-- ~21 worktrees in `.claude/worktrees/` + merged `claude/*` branches: ask before removing.
+- ~27 worktrees in `.claude/worktrees/` + merged `claude/*` branches: ask before removing (I7).

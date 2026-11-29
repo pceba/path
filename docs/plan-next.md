@@ -41,7 +41,10 @@ for numbers). Reports in `docs/audit/` (`ui`, `code`, `facts`, `a11y`, `security
    `/contribuir` (Resend only sends: a free forwarding inbox is needed); OK to delete the files
    listed in 5b-I7.
 
-## Wave 5b: integration, fixes, quality bar (next; run in parallel)
+## Wave 5b: integration, fixes, quality bar
+
+**Status 2026-11-29:** I0-I6 done and deployed (`9945aa9`, live smoke 35/35; handovers
+`docs/handover/i*.md`). LHCI performance stays `warn` (seven routes 90-94). I7 waits for Pablo.
 
 | ID  | Task                                                                                                                                                                                                                                                                                                                                                                                                                         | Owner folders (suggested)                                                                    |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
