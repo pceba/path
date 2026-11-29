@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -8,6 +7,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type ComponentType,
   type KeyboardEvent,
   type ReactNode,
 } from "react";
@@ -90,7 +90,30 @@ function useIsMac() {
 // The palette (18 kB gzip with its catalog) loads on the first open, not with the shell. The
 // search buttons warm it on hover/focus so the first tap or Ctrl/⌘K does not wait for the network.
 const loadPalette = () => import("../nav/CommandPalette").then((m) => m.CommandPalette);
-const CommandPalette = dynamic(loadPalette, { ssr: false });
+
+type PaletteProps = { open: boolean; onClose: () => void };
+
+/**
+ * Loads the palette chunk, mounts it closed and opens it a frame later, so the dialog always goes
+ * through the same closed -> open transition as before it was lazy (its entrance motion, and
+ * focus landing after the bar's own button click rather than during mount).
+ */
+function PaletteHost({ open, onClose }: PaletteProps) {
+  const [Palette, setPalette] = useState<ComponentType<PaletteProps> | null>(null);
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void loadPalette().then((C) => {
+      if (!live) return;
+      setPalette(() => C);
+      requestAnimationFrame(() => live && setArmed(true));
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  return Palette ? <Palette open={open && armed} onClose={onClose} /> : null;
+}
 
 const SearchIcon = () => <Icon name="search" className={styles.searchIcon} />;
 
@@ -346,7 +369,7 @@ export function Header() {
         </div>
       </div>
 
-      {paletteUsed ? <CommandPalette open={palette} onClose={() => setPalette(false)} /> : null}
+      {paletteUsed ? <PaletteHost open={palette} onClose={() => setPalette(false)} /> : null}
     </header>
   );
 }
