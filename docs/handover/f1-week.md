@@ -8,3 +8,5 @@ Branch `claude/w6-f1-week-eafaa7`, spec `e2e/semana.spec.ts`, unit tests `src/li
 - "Today" is the visitor's local day; weeks run Monday to Sunday.
 
 Outside owned (small, please keep when merging): `src/components/ui/Header.tsx` and `BottomBar.tsx` (one line each: `[ROUTES.week]: "calendar"` in `TOOL_ICONS`; P1 owns Header), `e2e/mobile.spec.ts` (tools sheet now lists 7 links; F3's `/cv` will make it 8), `site-data.ts` (`ROUTES.week`, TOOLS and footer entries; the order is Candidaturas, Mi semana). Request: a dedicated `week` icon in `src/components/icons/` (P1); it reuses the calendar one for now.
+
+Checks: typecheck, lint, format:check, 311 unit tests, build, bundle budget (max 170.1 kB), full Playwright on :4100 (654 passed, 0 failed; 226 skipped as usual). Screenshots at 375 and 1280, light and dark, were reviewed by hand (not committed). Undone: signed-in path of `/semana` and `/cuenta` is untested locally (no Supabase); `/semana` is not in `e2e/a11y.spec.ts` ROUTES (its own spec runs axe); no `week` icon yet.
