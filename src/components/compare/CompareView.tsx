@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Chip } from "@/components/ui";
+import { Card, Chip } from "@/components/ui";
 import {
   getIndustry,
   industryHref,
@@ -138,25 +138,31 @@ export function CompareView({ initial }: { initial?: IndustrySlug[] }) {
             data-testid="compare-cards"
           >
             {picked.map((i) => (
-              <div role="listitem" key={i.slug} className={styles.card}>
-                <p className={styles.cardTitle}>{i.title}</p>
-                <dl className={styles.dl}>
-                  {DIMENSIONS.map((d) => (
-                    <div key={d.id}>
-                      <dt>{d.label}</dt>
-                      <dd>
-                        <Value cell={COMPARE[i.slug][d.id]} />
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-                {i.status === "live" ? (
-                  <Link href={guideHref(i)} className={styles.guide}>
-                    Ver la guía
-                  </Link>
-                ) : (
-                  <span className={styles.headNote}>Guía en preparación</span>
-                )}
+              <div role="listitem" key={i.slug} className={styles.slot}>
+                <Card
+                  headingLevel="h3"
+                  title={i.title}
+                  footer={
+                    i.status === "live" ? (
+                      <Link href={guideHref(i)} className={styles.guide}>
+                        Ver la guía
+                      </Link>
+                    ) : (
+                      <span className={styles.headNote}>Guía en preparación</span>
+                    )
+                  }
+                >
+                  <dl className={styles.dl}>
+                    {DIMENSIONS.map((d) => (
+                      <div key={d.id}>
+                        <dt>{d.label}</dt>
+                        <dd>
+                          <Value cell={COMPARE[i.slug][d.id]} />
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </Card>
               </div>
             ))}
           </div>

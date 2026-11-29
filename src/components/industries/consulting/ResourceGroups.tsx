@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatDate } from "@/components/ui";
+import { Card, formatDate } from "@/components/ui";
 import { RESOURCE_TYPES, resourcesFor } from "../../../../content/catalog";
 import styles from "./resources.module.css";
 
@@ -32,19 +32,24 @@ export function ResourceGroups({ industry }: { industry: string }) {
             </summary>
             <ul className={styles.list}>
               {g.items.map((r) => (
-                <li key={r.id} className={styles.item}>
-                  <p className={styles.title}>
-                    {r.url.startsWith("/") ? (
-                      <Link href={r.url}>{r.title}</Link>
-                    ) : (
-                      <a href={r.url} rel="noopener noreferrer" target="_blank">
-                        {r.title}
-                        <span className={styles.sr}> (se abre en otra pestaña)</span>
-                      </a>
-                    )}
-                    <span className={styles.publisher}> · {r.publisher}</span>
-                  </p>
-                  <p className={styles.note}>{r.note}</p>
+                <li key={r.id}>
+                  <Card
+                    variant="resource"
+                    headingLevel="h3"
+                    eyebrow={r.publisher}
+                    title={
+                      r.url.startsWith("/") ? (
+                        <Link href={r.url}>{r.title}</Link>
+                      ) : (
+                        <a href={r.url} rel="noopener noreferrer" target="_blank">
+                          {r.title}
+                          <span className={styles.sr}> (se abre en otra pestaña)</span>
+                        </a>
+                      )
+                    }
+                  >
+                    <p className={styles.note}>{r.note}</p>
+                  </Card>
                 </li>
               ))}
             </ul>

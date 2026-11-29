@@ -62,21 +62,10 @@
   scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
 }
-.card {
+.slot {
   flex: 0 0 min(85%, 22rem);
   scroll-snap-align: start;
   display: grid;
-  align-content: start;
-  gap: var(--space-3);
-  padding: var(--space-5);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface);
-}
-.cardTitle {
-  margin: 0;
-  font-size: var(--text-xl);
-  font-weight: 700;
 }
 .dl {
   display: grid;

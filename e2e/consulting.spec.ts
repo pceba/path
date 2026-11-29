@@ -77,9 +77,14 @@ test("segment page estrategia is reachable from the section nav", async ({ page,
 test("firm filter narrows the list", async ({ page }) => {
   await page.goto("/industrias/consultoria/empresas");
   await page.getByText("Filtrar por tipo y oficina").click();
-  await page.getByRole("radio", { name: "Big Four" }).check();
+  // Filters are `Chip`s (aria-pressed buttons) since U7.
+  await page.getByRole("button", { name: "Big Four" }).click();
+  await expect(page.getByRole("button", { name: "Big Four" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await expect(page.getByText("4 empresas")).toBeVisible();
-  await page.getByRole("radio", { name: "Barcelona" }).check();
+  await page.getByRole("button", { name: "Barcelona" }).click();
   await expect(page.getByText("2 empresas")).toBeVisible();
 });
 
@@ -111,15 +116,10 @@ test("proceso lists the 2026 online tests with their sources", async ({ page }) 
   ).toBeVisible();
   await expect(page.getByText(/Sova o TestGorilla/)).toBeVisible();
   const sources = page.getByRole("region", { name: "Fuentes" });
-  // SourcesDisclosure renders <details> closed on the server and only opens it on desktop widths
-  // (>= 40rem) once hydrated. Branch on the viewport instead of sniffing the attribute: reading
-  // `open` before hydration and then clicking races with the effect that opens it, which closed
-  // the list again (the old flake).
-  const details = sources.locator("details");
-  const isDesktop = (page.viewportSize()?.width ?? 0) >= 640;
-  if (isDesktop) await expect(details).toHaveAttribute("open", "");
-  else await sources.locator("summary").click();
-  await expect(sources.getByRole("link", { name: /Digital assessment/ })).toBeVisible();
+  // Sources are a drawer since U7: open it from the button, then read the entry.
+  await sources.getByRole("button", { name: /Ver las \d+ fuentes/ }).click();
+  const drawer = page.getByRole("dialog", { name: /^Fuentes/ });
+  await expect(drawer.getByRole("link", { name: /Digital assessment/ })).toBeVisible();
 });
 
 test("dated programs live on the strategy page", async ({ page }) => {

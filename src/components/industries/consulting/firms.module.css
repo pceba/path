@@ -27,67 +27,10 @@
   outline-offset: -3px;
 }
 
-/* ---------- Filters as chips (native radios) ---------- */
+/* ---------- Filters: `FilterGroup` + `Chip` (U1 primitives) ---------- */
 .filters {
   display: grid;
   gap: var(--space-4);
-}
-.chips {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-.legend {
-  margin-block-end: var(--space-2);
-  padding: 0;
-  font: 500 var(--text-sm) / 1 var(--font-sans);
-  color: var(--color-text-muted);
-}
-.chipRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-.chip {
-  position: relative;
-  display: inline-flex;
-}
-.chip input {
-  position: absolute;
-  inset: 0;
-  z-index: var(--z-raised);
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-.chip span {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: var(--tap);
-  padding-inline: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
-  font-size: var(--text-sm);
-  font-weight: 500;
-}
-.chip input:checked + span {
-  background: var(--color-text);
-  border-color: var(--color-text);
-  color: var(--color-bg);
-}
-.chip input:focus-visible + span {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 2px;
-}
-.chip:active span {
-  scale: 0.97;
-}
-@media (hover: hover) and (pointer: fine) {
-  .chip input:not(:checked):hover + span {
-    border-color: var(--color-text);
-  }
 }
 @media (min-width: 40rem) {
   .filters {
