@@ -53,9 +53,10 @@ describe("fetchPostings", () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "sb_publishable_test");
     const ok = vi.fn().mockResolvedValue({ ok: true, json: async () => [] });
     await fetchPostings({}, ok as unknown as typeof fetch);
-    const [url, init] = ok.mock.calls[0];
-    expect(String(url)).toMatch(/^https:\/\/p\.supabase\.co\/rest\/v1\/postings\?/);
-    expect(init.headers).toEqual({ apikey: "sb_publishable_test" });
+    expect(ok).toHaveBeenCalledWith(
+      expect.stringMatching(/^https:\/\/p\.supabase\.co\/rest\/v1\/postings\?/),
+      expect.objectContaining({ headers: { apikey: "sb_publishable_test" } }),
+    );
   });
 
   it("sends legacy JWT anon keys in both headers", async () => {
@@ -63,10 +64,12 @@ describe("fetchPostings", () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "eyJtest");
     const ok = vi.fn().mockResolvedValue({ ok: true, json: async () => [] });
     await fetchPostings({}, ok as unknown as typeof fetch);
-    expect(ok.mock.calls[0][1].headers).toEqual({
-      apikey: "eyJtest",
-      Authorization: "Bearer eyJtest",
-    });
+    expect(ok).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({
+        headers: { apikey: "eyJtest", Authorization: "Bearer eyJtest" },
+      }),
+    );
   });
 });
 
