@@ -23,11 +23,16 @@ prompt in `docs/ORCHESTRATOR_PROMPT.md`.
 - `/ofertas` was empty in prod (fetch errors swallowed): URL normalised, publishable keys not
   sent as Bearer, failures logged; prod now shows the 27 postings.
 - Integration fix after merge: 44 px targets for the home tour picker and section links.
+- Live smoke (`e2e/live.spec.ts`) after deploy: 33/35. Fixed `/ofertas` React #418 (dates now
+  formatted in Europe/Madrid, which also fixed the search). Still failing: `/encaje` shows no
+  "Por qué aparece aquí" list with real postings → wave 5b **I0**.
+- Gemini deep research prompts per industry: `docs/research/gemini-prompts.md`.
 
 ## Next task
 
-Wave 5b: write `docs/briefs/w5b_integration.md` (I1-I6) and launch in parallel; I7 after Pablo
-OKs the deletions. Then wave 6 first half (F1-F4).
+Wave 5b: write `docs/briefs/w5b_integration.md` (I0 first, then I1-I6 in parallel); I7 after
+Pablo OKs the deletions. Then wave 6 first half (F1-F4). When Gemini reports arrive
+(`docs/research/sources/gemini-<industry>-*.pdf`), one session per report writes a verified digest.
 
 ## Pablo's queue
 

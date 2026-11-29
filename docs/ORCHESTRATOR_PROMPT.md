@@ -20,7 +20,7 @@ faithfully: say what failed and what you did not verify.
 ## Read first (only these)
 
 1. `PROGRESS.md` (state, gotchas) and `AGENTS.md` (hard rules).
-2. **`docs/plan-next.md`**: the roadmap. Next is **wave 5b (I1-I7)**, then wave 6 (F1-F10).
+2. **`docs/plan-next.md`**: the roadmap. Next is **wave 5b (I0-I7; I0 first)**, then wave 6 (F1-F10).
    Start wave 5b without asking (I7 needs Pablo's OK to delete files).
 3. `docs/naming.md` (identity), `docs/design/tokens.md` (tokens 2.0), `src/components/ui/README.md`
    (primitives), `docs/architecture.md` (Rust engine, Next.js face, CV processed in the browser).
@@ -96,5 +96,5 @@ Site URL constant: `SITE.url` in `src/lib/site.ts`.
 
 1. Read the files above; `git status --short`, `git log --oneline -5`, `gh run list --limit 4`.
 2. Tell Pablo in two lines what you are launching; remind him of his queue only if it blocks you.
-3. Write `docs/briefs/w5b_integration.md` (I1-I6) and launch them in parallel; ask Pablo for I7's
+3. Write `docs/briefs/w5b_integration.md` (I0-I6; I0 is a live bug) and launch them in parallel; ask Pablo for I7's
    deletions with one button. Then wave 6 first half (F1-F4).
