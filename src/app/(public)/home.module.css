@@ -76,6 +76,32 @@
   margin: var(--space-4) auto 0;
 }
 
+/* The hero window. Without `animation-timeline` (or with reduced motion) it is a flat window,
+   which is also what the screenshot, the print and the no-support case show. With it, the window
+   tilts back while it enters the viewport and settles flat as it scrolls into place. */
+.heroWindow {
+  transform-origin: 50% 0;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .heroWindow {
+      animation: settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+@keyframes settle {
+  from {
+    opacity: 0.55;
+    transform: perspective(1400px) rotateX(10deg) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1400px) rotateX(0) scale(1);
+  }
+}
+
 /* The window sinks into the page: the hero ends where the stats begin. */
 @media (prefers-reduced-motion: no-preference) {
   .hero > header > * {
@@ -102,17 +128,33 @@
 }
 
 /* --- Industry cards ------------------------------------------------------------------------ */
+/* Phone: one swipeable row (six stacked cards were over 2,000 px). Wider: a grid. */
 .cards {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-5);
-  margin: 0;
-  padding: 0;
+  display: flex;
+  gap: var(--space-4);
+  margin: 0 calc(var(--gutter) * -1);
+  padding: 0 var(--gutter) var(--space-3);
+  overflow-x: auto;
   list-style: none;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: thin;
+}
+.cards > li {
+  flex: 0 0 min(80%, 19rem);
+  scroll-snap-align: start;
 }
 @media (min-width: 40rem) {
   .cards {
+    display: grid;
     grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .cards > li {
+    flex: initial;
   }
 }
 @media (min-width: 64rem) {

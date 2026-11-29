@@ -26,7 +26,8 @@ const BYOK_HOSTS = [
  * script-src, so this CSP does not stop injected inline scripts. It does stop everything else
  * that matters here: any key or form data going to a host that is not listed (connect-src,
  * form-action), framing (frame-ancestors), plugins and <base> hijacking.
- * `wasm` is on only for /encaje, the one route that instantiates the Rust engine.
+ * `wasm` is on only where the Rust engine can be instantiated: /encaje, and the home, whose
+ * "Prueba Encaje aquí" imports the engine after a click (never on load; see e2e/home-tour.spec.ts).
  */
 function csp({ wasm }) {
   const directives = [
@@ -71,14 +72,21 @@ const nextConfig = {
     return [{ source: "/cuenta/encaje", destination: "/encaje", permanent: true }];
   },
   async headers() {
-    // Two disjoint sources so each response carries exactly one CSP (two would be intersected,
+    // Disjoint sources so each response carries exactly one CSP (two would be intersected,
     // and the stricter one would block the WASM engine).
     return [
       {
-        source: "/((?!encaje(?:/|$)).*)",
+        source: "/((?!encaje(?:/|$)).+)",
         headers: [
           ...COMMON_HEADERS,
           { key: "Content-Security-Policy", value: csp({ wasm: false }) },
+        ],
+      },
+      {
+        source: "/",
+        headers: [
+          ...COMMON_HEADERS,
+          { key: "Content-Security-Policy", value: csp({ wasm: true }) },
         ],
       },
       {

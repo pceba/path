@@ -1,12 +1,78 @@
 import { INDUSTRIES } from "../../../content/catalog";
 import { CtaBand, StatsStrip, TrustRow } from "@/components/marketing/Bands";
+import {
+  Demo,
+  DemoBoard,
+  DemoCalendarRow,
+  DemoEncaje,
+  DemoOnboarding,
+  DemoRanking,
+} from "@/components/marketing/demos";
 import { IndustryCard } from "@/components/marketing/IndustryCard";
 import { LogoWall } from "@/components/marketing/LogoWall";
-import { ProductShowcase } from "@/components/marketing/ProductShowcase";
 import { SectionHead } from "@/components/marketing/SectionHead";
+import { Tour, type TourStep } from "@/components/marketing/tour/Tour";
 import { ToolsBento } from "@/components/marketing/ToolsBento";
-import { ButtonLink, PageHeader, Reveal, ROUTES } from "@/components/ui";
+import { TryFit } from "@/components/marketing/TryFit";
+import { ButtonLink, PageHeader, Reveal, ROUTES, WindowFrame } from "@/components/ui";
 import styles from "./home.module.css";
+
+/** The tour: each panel is a read-only render of the real tool with fictional data. */
+const TOUR: TourStep[] = [
+  {
+    id: "empezar",
+    label: "Empezar",
+    address: "path.app/empezar",
+    text: "Un camino de cuatro pasos para arrancar. Marcamos lo que detectamos en este navegador; lo demás lo marcas tú.",
+    href: ROUTES.start,
+    cta: "Empezar",
+    panel: (
+      <Demo>
+        <DemoOnboarding />
+      </Demo>
+    ),
+  },
+  {
+    id: "diagnostico",
+    label: "Diagnóstico",
+    address: "path.app/diagnostico",
+    text: "¿Qué industria encaja contigo? Unas preguntas y una primera idea, sin cuenta.",
+    href: ROUTES.diagnostic,
+    cta: "Hacer el diagnóstico",
+    panel: (
+      <Demo>
+        <DemoRanking />
+      </Demo>
+    ),
+  },
+  {
+    id: "encaje",
+    label: "Encaje",
+    address: "path.app/encaje",
+    text: "Tu CV se analiza en tu navegador y no se sube a ningún sitio.",
+    href: ROUTES.fit,
+    cta: "Probar Encaje",
+    panel: (
+      <Demo>
+        <DemoEncaje />
+      </Demo>
+    ),
+  },
+  {
+    id: "candidaturas",
+    label: "Candidaturas",
+    address: "path.app/candidaturas",
+    text: "Un tablero para seguir cada solicitud, con fechas límite y notas.",
+    href: ROUTES.tracker,
+    cta: "Abrir Candidaturas",
+    panel: (
+      <Demo>
+        <DemoBoard />
+        <DemoCalendarRow />
+      </Demo>
+    ),
+  },
+];
 
 export default function Home() {
   return (
@@ -32,7 +98,14 @@ export default function Home() {
           <p className={styles.mono}>Gratis · Código abierto · Sin rastreo</p>
         </PageHeader>
         <div className={styles.showcase}>
-          <ProductShowcase />
+          {/* Scroll-linked where `animation-timeline` exists; a flat, static window elsewhere. */}
+          <div className={styles.heroWindow}>
+            <WindowFrame address="path.app/encaje">
+              <Demo>
+                <DemoEncaje />
+              </Demo>
+            </WindowFrame>
+          </div>
         </div>
       </section>
 
@@ -46,6 +119,31 @@ export default function Home() {
         <div className={styles.block}>
           <LogoWall />
         </div>
+
+        <section className={styles.block} aria-labelledby="recorrido-titulo">
+          <Reveal>
+            <SectionHead
+              eyebrow="Cómo funciona"
+              id="recorrido-titulo"
+              title="De tu primer paso a tu primera candidatura."
+              lead="Cuatro herramientas, en el orden que quieras. Esto es lo que verás en cada una."
+            />
+          </Reveal>
+          <Tour steps={TOUR} label="Paso del recorrido" />
+        </section>
+
+        <section className={styles.block} aria-labelledby="prueba-titulo">
+          <Reveal>
+            <SectionHead
+              eyebrow="Pruébalo"
+              id="prueba-titulo"
+              title="Prueba Encaje aquí."
+              lead="Un CV ficticio, el motor real de Encaje y unas ofertas de ejemplo. Sin cuenta."
+              link={{ href: ROUTES.fit, label: "Usar mi CV" }}
+            />
+          </Reveal>
+          <TryFit />
+        </section>
 
         <section className={styles.block} aria-labelledby="industrias-titulo">
           <Reveal>
