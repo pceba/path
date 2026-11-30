@@ -24,7 +24,8 @@ function Detail({ kind }: { kind: RouteArtKind }) {
         <g className={styles.rule}>
           <path d="M6 88h228" />
           {Array.from({ length: 12 }, (_, i) => (
-            <path key={i} d={`M${6 + i * 20.7}.5 84v8`} />
+            // x + 0.5 keeps the 1 px tick crisp; rounded so the path stays a valid number.
+            <path key={i} d={`M${(6.5 + i * 20.7).toFixed(1)} 84v8`} />
           ))}
         </g>
       );
