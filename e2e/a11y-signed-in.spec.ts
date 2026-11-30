@@ -88,9 +88,28 @@ test.beforeAll(async () => {
   await rest("/rest/v1/applications", {
     method: "POST",
     body: JSON.stringify([
-      { user_id: ANA, firm: "Consultora Ficticia", stage: "interes", industry: "consulting" },
-      { user_id: ANA, firm: "Bufete Imaginario", stage: "enviada", industry: "big-law" },
-      { user_id: ANA, firm: "Banco de Mentira", stage: "pruebas", next_step: "Test online" },
+      // PostgREST bulk inserts need the same keys in every object.
+      {
+        user_id: ANA,
+        firm: "Consultora Ficticia",
+        stage: "interes",
+        industry: "consulting",
+        next_step: null,
+      },
+      {
+        user_id: ANA,
+        firm: "Bufete Imaginario",
+        stage: "enviada",
+        industry: "big-law",
+        next_step: null,
+      },
+      {
+        user_id: ANA,
+        firm: "Banco de Mentira",
+        stage: "pruebas",
+        industry: null,
+        next_step: "Test online",
+      },
     ]),
   });
   // A subscription (so /cuenta/alertas shows the delete dialog). Consent rows are append-only.
