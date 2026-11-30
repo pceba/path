@@ -103,8 +103,10 @@ export function Onboarding() {
                 {isDone ? "✓" : i + 1}
               </span>
               <div className={styles.body}>
-                <Heading level="h3">{step.title}</Heading>
-                <Text>{step.body}</Text>
+                <div className={styles.text}>
+                  <Heading level="h3">{step.title}</Heading>
+                  <Text>{step.body}</Text>
+                </div>
                 <div className={styles.actions}>
                   <ButtonLink href={step.href} variant={isCurrent ? "accent" : "secondary"} arrow>
                     {step.cta}

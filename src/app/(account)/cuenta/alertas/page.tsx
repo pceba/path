@@ -56,7 +56,7 @@ export default async function AlertasPage({ searchParams }: { searchParams: Sear
   };
 
   return (
-    <Page narrow>
+    <Page wide>
       <PageHeader
         size="tool"
         eyebrow="Cuenta"

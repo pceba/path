@@ -20,18 +20,18 @@ export function LegalDoc({
   children: ReactNode;
 }) {
   return (
-    <Page>
+    <Page wide>
       <PageHeader
         size="page"
         eyebrow={kicker}
         title={title}
         lead={`Versión ${version}. Última actualización: ${date}`}
       />
-      <Callout tone="warning" title="Borrador">
-        Este texto está en revisión. Los datos del responsable aparecen entre llaves hasta que se
-        completen.
-      </Callout>
       <div className={styles.doc}>
+        <Callout tone="warning" title="Borrador">
+          Este texto está en revisión. Los datos del responsable aparecen entre llaves hasta que se
+          completen.
+        </Callout>
         <Prose>{children}</Prose>
       </div>
     </Page>

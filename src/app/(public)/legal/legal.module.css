@@ -1,3 +1,10 @@
+/* Plain and readable: wide page, text at reading measure. */
+.doc {
+  display: grid;
+  gap: var(--space-6);
+  max-width: var(--measure);
+  padding-block-end: var(--space-12);
+}
 /* Keeps wide tables from forcing horizontal page scroll at 375 px. */
 .doc table {
   display: block;

@@ -49,6 +49,8 @@
 .stack {
   display: grid;
   gap: var(--space-4);
+  max-width: 44rem;
+  padding-block-end: var(--space-10);
 }
 .download {
   display: inline-flex;

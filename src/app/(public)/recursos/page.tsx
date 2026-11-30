@@ -48,7 +48,7 @@ export default async function ResourcesPage({ searchParams }: { searchParams: Se
   }));
 
   return (
-    <Page>
+    <Page wide>
       <Breadcrumbs
         items={[
           { href: ROUTES.home, label: "Inicio" },
@@ -57,6 +57,7 @@ export default async function ResourcesPage({ searchParams }: { searchParams: Se
       />
       <PageHeader
         size="tool"
+        eyebrow="Material revisado"
         title="Recursos"
         lead="Material para prepararte, con la fecha en que una persona abrió cada enlace por última vez."
       />

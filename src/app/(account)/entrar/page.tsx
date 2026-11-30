@@ -37,7 +37,7 @@ export default async function EntrarPage({
   const creating = mode === "crear";
 
   return (
-    <Page>
+    <Page wide>
       <div className={styles.split}>
         <PageHeader
           size="tool"
