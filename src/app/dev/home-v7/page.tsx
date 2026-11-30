@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Hero } from "@/components/home/Hero";
+import { HomeBackdrop, TonalBand } from "@/components/home/HomeBackdrop";
+import { RouteSection } from "@/components/home/RouteSection";
 import { Shell } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Inicio v7 (desarrollo)", robots: { index: false } };
@@ -15,7 +17,12 @@ export default function DevHomeV7Page() {
   return (
     <Shell>
       <div data-page-width="wide">
-        <Hero />
+        <HomeBackdrop>
+          <Hero />
+        </HomeBackdrop>
+        <TonalBand>
+          <RouteSection />
+        </TonalBand>
         {/* H2: logos, industries and tools go below this line. */}
       </div>
     </Shell>
