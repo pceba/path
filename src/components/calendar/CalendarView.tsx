@@ -11,7 +11,7 @@ import {
   toast,
   useFilterParams,
 } from "@/components/ui";
-import { EmptyArt } from "@/components/art";
+import { RouteArt } from "@/components/data-views/RouteArt";
 import { buildIcs } from "@/lib/calendar/ics";
 import {
   formatDate,
@@ -241,7 +241,7 @@ function CalendarBody({
       ) : (
         <EmptyState
           title="Aún no hay fechas publicadas"
-          illustration={<EmptyArt kind="dates" />}
+          illustration={<RouteArt kind="dates" />}
           compact
         >
           Ninguna de las webs oficiales que hemos revisado publica todavía fechas de apertura o
