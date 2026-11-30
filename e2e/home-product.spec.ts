@@ -20,11 +20,10 @@ test.describe("home (v7)", () => {
       main.getByRole("navigation", { name: "Por dónde empezar" }).getByRole("link"),
     ).toHaveCount(4);
 
-    // Typographic logo wall with its caption and disclaimer; no images.
-    const wall = page.getByRole("region", { name: "Empresas que analiza la guía" });
-    await expect(wall.getByRole("listitem")).toHaveCount(20);
-    await expect(wall.getByText("Path no está afiliado a ninguna de ellas.")).toBeAttached();
-    await expect(wall.locator("img")).toHaveCount(0);
+    // Moving wall of official logos (H2), with its disclaimer.
+    const wall = page.getByRole("region", { name: /Empresas que analizan las guías/ });
+    await expect(wall.getByRole("link").first()).toBeVisible();
+    await expect(wall.getByText(/Path no está afiliado/)).toBeAttached();
 
     const route = main.getByRole("region", { name: "De tu primer paso a tu primera candidatura" });
     await expect(route.getByRole("listitem")).toHaveCount(6);

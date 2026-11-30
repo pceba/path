@@ -77,7 +77,8 @@ const nextConfig = {
     // and the stricter one would block the WASM engine).
     return [
       {
-        source: "/((?!encaje(?:/|$)|cv(?:/|$)|alertas/baja(?:/|$)).+)",
+        // `.*` (not `.+`) so the home `/` gets these headers too.
+        source: "/((?!encaje(?:/|$)|cv(?:/|$)|alertas/baja(?:/|$)).*)",
         headers: [
           ...commonHeaders(),
           { key: "Content-Security-Policy", value: csp({ wasm: false }) },

@@ -62,6 +62,12 @@ test.describe("logo wall", () => {
       await expect(track).toHaveCSS("animation-play-state", "paused");
       await page.mouse.move(0, 0);
     }
+    // Centre the checkbox first: at 375 px the bottom bar slides back in on scroll and can take a
+    // click aimed at the bottom edge of the viewport.
+    await page
+      .getByLabel("Detener el movimiento")
+      .evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await page.waitForTimeout(400);
     await page.getByLabel("Detener el movimiento").check();
     await expect(track).toHaveCSS("animation-name", "none");
     await expect(page.locator("[data-copy]").first()).toBeHidden();
