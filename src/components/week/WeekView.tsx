@@ -1,7 +1,7 @@
 "use client";
 
-import { EmptyArt } from "@/components/art";
-import { ButtonLink, Card, Checkbox, EmptyState, Progress } from "@/components/ui";
+import { RouteArt } from "@/components/data-views/RouteArt";
+import { ButtonLink, Checkbox, EmptyState, Progress } from "@/components/ui";
 import type { Programme } from "@/lib/calendar/types";
 import type { WeekApplication } from "@/lib/week/types";
 import { ActionLink } from "./ActionLink";
@@ -31,7 +31,7 @@ export function WeekView({
       <div className={styles.wrap}>
         <EmptyState
           headingLevel="h2"
-          illustration={<EmptyArt kind="tracker" />}
+          illustration={<RouteArt kind="week" />}
           title="Tu semana está en blanco"
           action={
             <ButtonLink href="/empezar" variant="accent" arrow>
@@ -51,7 +51,7 @@ export function WeekView({
       <div className={styles.wrap}>
         <EmptyState
           headingLevel="h2"
-          illustration={<EmptyArt kind="dates" />}
+          illustration={<RouteArt kind="dates" />}
           title="Nada urgente esta semana"
           action={
             <div className={styles.row}>
@@ -76,18 +76,16 @@ export function WeekView({
   const { next } = week;
 
   return (
-    <div className={styles.wrap}>
-      <p className={styles.count} aria-live="polite">
-        {doneCount} de {total} {total === 1 ? "hecha" : "hechas"} esta semana
-      </p>
-
-      {next ? (
-        <Card
-          headingLevel="h2"
-          eyebrow="Lo siguiente"
-          title={next.title}
-          footer={
-            next.external ? (
+    <div className={styles.layout}>
+      <section className={styles.feature} aria-labelledby="semana-next">
+        <p className={styles.eyebrow}>Lo siguiente</p>
+        {next ? (
+          <>
+            <h2 id="semana-next" className={styles.featureTitle}>
+              {next.title}
+            </h2>
+            <p className={styles.featureWhy}>{next.why}</p>
+            {next.external ? (
               <ActionLink action={next} />
             ) : (
               <div>
@@ -95,17 +93,16 @@ export function WeekView({
                   {next.cta}
                 </ButtonLink>
               </div>
-            )
-          }
-        >
-          <p className={styles.cardWhy}>{next.why}</p>
-        </Card>
-      ) : (
-        <Card
-          headingLevel="h2"
-          eyebrow="Lo siguiente"
-          title="Semana completada"
-          footer={
+            )}
+          </>
+        ) : (
+          <>
+            <h2 id="semana-next" className={styles.featureTitle}>
+              Semana completada
+            </h2>
+            <p className={styles.featureWhy}>
+              Has hecho todo lo de esta semana. La lista se renueva el lunes.
+            </p>
             <div className={styles.row}>
               <ButtonLink href="/ofertas" variant="secondary">
                 Ver ofertas
@@ -114,13 +111,12 @@ export function WeekView({
                 Practicar
               </ButtonLink>
             </div>
-          }
-        >
-          <p className={styles.cardWhy}>
-            Has hecho todo lo de esta semana. La lista se renueva el lunes.
-          </p>
-        </Card>
-      )}
+          </>
+        )}
+        <p className={styles.count} aria-live="polite">
+          {doneCount} de {total} {total === 1 ? "hecha" : "hechas"} esta semana
+        </p>
+      </section>
 
       <section className={styles.sectionHead} aria-labelledby="semana-lista">
         <h2 id="semana-lista" className={styles.sectionTitle}>
