@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { INDUSTRIES, type IndustrySlug } from "../../../content/catalog";
-import { Icon, type IconName } from "@/components/icons";
 import { ROUTES } from "@/components/ui";
 import { HeroHeadline } from "./HeroHeadline";
 import styles from "./hero.module.css";
 
 /**
- * How each catalog industry reads inside the sentence "Quiero centrar mi carrera en …". Typed
- * by slug, so a seventh industry in the catalog fails the build until it gets a phrase here.
+ * How each catalog industry reads inside the sentence "Path te ayuda a construir tu carrera en …".
+ * Typed by slug, so a seventh industry in the catalog fails the build until it gets a phrase here.
  */
 const PHRASE: Record<IndustrySlug, string> = {
   consultoria: "consultoría",
@@ -33,43 +32,39 @@ export const HERO_WORDS: readonly string[] = [
   ...INDUSTRIES.map((i) => i.slug).filter((s) => !ORDER.includes(s)),
 ].map((s) => PHRASE[s]);
 
-/** The purpose of the app, in one paragraph. Alternatives are in docs/handover/h1-hero.md. */
+/** The purpose of the app, in two sentences (v8 copy from Pablo). */
 export const HERO_LEAD =
-  "Path te cuenta cómo se entra en seis industrias en España: quién contrata, cuándo y qué te piden. Y te da las herramientas para preparar tu candidatura, gratis y sin rastreo.";
+  "Descubre las industrias más ambiciosas en España y prepárate para triunfar en ellas. Path te ofrece todo lo que necesitas para conseguir una oferta.";
 
-type Tile = { href: string; icon: IconName; title: string; line: string };
+type Entry = { href: string; title: string; line: string };
 
-export const HERO_TILES: readonly Tile[] = [
+export const HERO_ENTRIES: readonly Entry[] = [
   {
     href: ROUTES.industries,
-    icon: "type-guide",
     title: "Industrias",
     line: "Seis guías: cómo funciona cada una, sueldos y quién contrata.",
   },
   {
     href: ROUTES.fit,
-    icon: "fit",
     title: "Mi encaje",
     line: "Tu CV frente a ofertas reales, leído en tu navegador.",
   },
   {
     href: ROUTES.prep,
-    icon: "type-cases",
     title: "Procesos de selección",
     line: "Casos, entrevistas y pruebas: qué te piden y cómo prepararlo.",
   },
   {
     href: ROUTES.calendar,
-    icon: "calendar",
     title: "Eventos cerca de mí",
     line: "Plazos de prácticas y programas, con la web oficial de cada firma.",
   },
 ];
 
 /**
- * Home hero (v7): left aligned on the wide container, headline and lead on the left, four entry
- * tiles on the right (stacked under the lead below 64 rem). Server component; only the headline
- * is a client island.
+ * Home hero (v8): left aligned on the wide container, headline and lead on the left, the index
+ * list of four entry rows on the right (stacked under the lead below 64 rem). Server component;
+ * only the headline is a client island.
  */
 export function Hero({ titleId = "titular" }: { titleId?: string }) {
   return (
@@ -80,16 +75,13 @@ export function Hero({ titleId = "titular" }: { titleId?: string }) {
         </HeroHeadline>
       </div>
       <nav className={styles.entries} aria-label="Por dónde empezar">
-        <ul className={styles.tiles}>
-          {HERO_TILES.map((t) => (
-            <li key={t.href}>
-              <Link href={t.href} className={styles.tile}>
-                <span className={styles.tileIcon}>
-                  <Icon name={t.icon} size={24} />
-                </span>
-                <span className={styles.tileTitle}>{t.title}</span>
-                <span className={styles.tileLine}>{t.line}</span>
-                <span className={styles.tileArrow} aria-hidden="true">
+        <ul className={styles.index}>
+          {HERO_ENTRIES.map((e) => (
+            <li key={e.href} className={styles.row}>
+              <Link href={e.href} className={styles.rowLink}>
+                <span className={styles.rowTitle}>{e.title}</span>
+                <span className={styles.rowLine}>{e.line}</span>
+                <span className={styles.rowArrow} aria-hidden="true">
                   →
                 </span>
               </Link>
