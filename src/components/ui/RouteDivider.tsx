@@ -10,16 +10,20 @@ import styles from "./route-divider.module.css";
  * - `dot`: where the stop sits, `start` or `end`.
  * - `inset`: keep the page gutter on both sides (use when the divider is placed in a full-width
  *   region instead of inside a `Page`).
+ * - `space`: `section` (default) adds the section margin above and below; `none` leaves spacing
+ *   to the parent.
  */
 export function RouteDivider({
   tone = "quiet",
   dot = "start",
   inset = false,
+  space = "section",
   className,
 }: {
   tone?: "quiet" | "accent";
   dot?: "start" | "end";
   inset?: boolean;
+  space?: "section" | "none";
   className?: string;
 }) {
   const classes = [
@@ -27,6 +31,7 @@ export function RouteDivider({
     tone === "accent" ? styles.accent : "",
     dot === "end" ? styles.end : "",
     inset ? styles.inset : "",
+    space === "none" ? styles.flush : "",
     className ?? "",
   ]
     .filter(Boolean)

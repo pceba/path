@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { INDUSTRIES, industryHref } from "../../../content/catalog";
+import { RouteDivider } from "./RouteDivider";
 import { FOOTER_GROUPS, REPO_URL, ROUTES } from "./site-data";
 import { Wordmark } from "./Wordmark";
 import styles from "./footer.module.css";
@@ -16,6 +17,9 @@ const COLUMNS = [
 export function Footer() {
   return (
     <footer className={styles.footer}>
+      <div className={styles.route}>
+        <RouteDivider space="none" />
+      </div>
       <div className={styles.inner}>
         <div className={styles.lead}>
           <Link href={ROUTES.home} className={styles.brand} aria-label="Path, inicio">
@@ -24,7 +28,19 @@ export function Footer() {
           <p className={styles.motto}>
             Guía abierta y gratuita para empezar tu carrera en España. Con fuentes y sin rastreo.
           </p>
-          <p className={styles.mono}>Hecho en España, sin anuncios y sin tracking</p>
+          <section className={styles.who} aria-labelledby="footer-who">
+            <h2 id="footer-who" className={styles.whoTitle}>
+              Quién hay detrás
+            </h2>
+            <p className={styles.whoText}>
+              Path es código abierto y lo hace una sola persona desde España, sin anuncios ni
+              rastreo. Si ves un error o falta algo, cuéntalo en{" "}
+              <a href={REPO_URL} rel="noopener noreferrer">
+                el repositorio de GitHub
+              </a>
+              .
+            </p>
+          </section>
         </div>
 
         <nav aria-label="Pie de página" className={styles.groups}>

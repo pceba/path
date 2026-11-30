@@ -12,6 +12,9 @@
 .accent {
   --divider-ink: var(--color-accent);
 }
+.flush {
+  margin-block: 0;
+}
 .inset {
   margin-inline: var(--shell-gutter);
 }
