@@ -25,10 +25,10 @@ import {
   Field,
   Input,
   Notice,
-  Panel,
   Tag,
   toast,
 } from "@/components/ui";
+import { Step, Steps } from "@/components/tool-steps/Steps";
 import { KeyBox } from "./KeyBox";
 import { ReviewResult } from "./ReviewResult";
 import styles from "./cv-review.module.css";
@@ -252,9 +252,9 @@ export function CvReview({ industries }: { industries: IndustryOption[] }) {
   );
 
   return (
-    <div className={styles.stack}>
-      <Panel title="1. Tu CV">
-        <div className={styles.stack}>
+    <div className={styles.page}>
+      <Steps label="Pasos de la revisión del CV">
+        <Step n={1} title="Tu CV" note="Súbelo o pega el texto. Se lee en esta pestaña.">
           <p className={styles.privacy}>
             <strong>Tu CV no se sube a Path.</strong> Lo leemos aquí, en tu navegador. Solo sale de
             tu dispositivo cuando tú pulsas «Enviar», y va directo al proveedor de IA que elijas:
@@ -324,28 +324,11 @@ export function CvReview({ industries }: { industries: IndustryOption[] }) {
               </Button>
             </div>
           ) : null}
-        </div>
-      </Panel>
+        </Step>
 
-      {!sections || !hasText(sections) ? (
-        saved && savedIndustry ? (
-          <SavedBlock saved={saved} industry={savedIndustry} onForget={forgetSaved} />
-        ) : (
-          <EmptyState
-            title="Aquí aparecerá tu revisión"
-            illustration={<EmptyArt kind="saved" />}
-            headingLevel="h2"
-          >
-            <p>
-              Sube tu CV y elige un sector: recibirás feedback por secciones (formación,
-              experiencia, habilidades, idiomas) con cambios concretos y enlaces a la guía.
-            </p>
-          </EmptyState>
-        )
-      ) : (
-        <>
-          <Panel title="2. Sector">
-            <div className={styles.stack}>
+        {sections && hasText(sections) ? (
+          <>
+            <Step n={2} title="Sector" note="Cambia lo que se espera de cada sección.">
               <p className={styles.muted}>
                 Elige para qué sector quieres revisar el CV: cambia lo que se espera de cada
                 sección.
@@ -370,20 +353,22 @@ export function CvReview({ industries }: { industries: IndustryOption[] }) {
                     : "Su guía está en preparación: el criterio será general y solo enlazaremos a su portada."}
                 </p>
               ) : null}
-            </div>
-          </Panel>
+            </Step>
 
-          <KeyBox
-            provider={provider}
-            onProvider={setProvider}
-            model={models[provider]}
-            onModel={(m) => setModels((s) => ({ ...s, [provider]: m }))}
-            stored={stored}
-            disabled={busy}
-          />
+            <KeyBox
+              provider={provider}
+              onProvider={setProvider}
+              model={models[provider]}
+              onModel={(m) => setModels((s) => ({ ...s, [provider]: m }))}
+              stored={stored}
+              disabled={busy}
+            />
 
-          <Panel title="4. Qué se envía">
-            <div className={styles.stack}>
+            <Step
+              n={4}
+              title="Qué se envía"
+              note="Tú decides qué secciones salen y ves el texto exacto antes."
+            >
               <fieldset className={styles.fieldset} disabled={busy}>
                 <legend className={styles.legend}>Secciones que quieres revisar</legend>
                 {SECTION_IDS.map((id) => (
@@ -479,10 +464,27 @@ export function CvReview({ industries }: { industries: IndustryOption[] }) {
                 </p>
               ) : null}
               {error ? <Notice tone="alert">{error}</Notice> : null}
-            </div>
-          </Panel>
-        </>
-      )}
+            </Step>
+          </>
+        ) : null}
+      </Steps>
+
+      {!sections || !hasText(sections) ? (
+        saved && savedIndustry ? (
+          <SavedBlock saved={saved} industry={savedIndustry} onForget={forgetSaved} />
+        ) : (
+          <EmptyState
+            title="Aquí aparecerá tu revisión"
+            illustration={<EmptyArt kind="saved" />}
+            headingLevel="h2"
+          >
+            <p>
+              Sube tu CV y elige un sector: recibirás feedback por secciones (formación,
+              experiencia, habilidades, idiomas) con cambios concretos y enlaces a la guía.
+            </p>
+          </EmptyState>
+        )
+      ) : null}
 
       {hasResult && reviewedFor ? (
         <section className={styles.resultPanel} aria-labelledby="cv-result-title">

@@ -22,16 +22,7 @@ import {
   updateActive,
   type ProfileBook,
 } from "@/lib/match/profiles";
-import {
-  Button,
-  Checkbox,
-  Field,
-  Fieldset,
-  Input,
-  Notice,
-  Tag,
-  toast,
-} from "@/components/ui";
+import { Button, Checkbox, Field, Fieldset, Input, Notice, Tag, toast } from "@/components/ui";
 import { Step, Steps } from "@/components/tool-steps/Steps";
 import { CvDrop } from "./CvDrop";
 import { cvKind, parseCv, rankPostings } from "./engine";
@@ -350,7 +341,7 @@ export function Encaje({
         n={3}
         title="Qué suele pedirse"
         titleId="encaje-gaps"
-        note="Habilidades que describen las guías de cada sector. Sirve para decidir qué practicar primero."
+        note="Para decidir qué practicar primero, sector a sector."
       >
         <SkillGaps industries={profile.industries} profile={profile} links={gapLinks} />
       </Step>

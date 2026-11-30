@@ -24,6 +24,16 @@ export function ReviewResult({
   return (
     <div className={styles.result}>
       {review.summary ? <p className={styles.summary}>{review.summary}</p> : null}
+      {review.nextSteps.length ? (
+        <div className={styles.next}>
+          <h3 className={styles.nextTitle}>Qué hacer ahora</h3>
+          <ol className={styles.nextList}>
+            {review.nextSteps.map((s) => (
+              <li key={s}>{s}</li>
+            ))}
+          </ol>
+        </div>
+      ) : null}
       <ul className={styles.cards} aria-labelledby={headingId}>
         {review.sections.map((s) => {
           const guide = guideBySlug(industry, s.guide);
@@ -50,16 +60,6 @@ export function ReviewResult({
           );
         })}
       </ul>
-      {review.nextSteps.length ? (
-        <div className={styles.steps}>
-          <h3 className={styles.cardTitle}>Qué hacer ahora</h3>
-          <ol>
-            {review.nextSteps.map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ol>
-        </div>
-      ) : null}
       <p className={styles.muted}>
         Lo escribe una IA a partir de tu CV: puede equivocarse y no conoce los procesos reales de
         ninguna firma. Úsalo como pista, no como veredicto.

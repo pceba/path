@@ -66,7 +66,7 @@
 }
 
 .body {
-  grid-column: 2;
+  grid-column: 1 / -1;
   display: grid;
   gap: var(--space-5);
   align-content: start;
@@ -76,17 +76,7 @@
   min-width: 0;
 }
 
-/* The dashed rail down from the numeral to the next step (not after the last). */
-.step:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  inset-block: calc(var(--space-8) + var(--text-3xl) + var(--space-3)) var(--space-3);
-  inset-inline-start: 0.7rem;
-  inline-size: 0;
-  border-inline-start: 2px dotted var(--color-rule);
-  pointer-events: none;
-}
-
+/* Under 56 rem the content takes the full width below the title (a segmented control needs it). */
 /* Wide: numeral | head | content in one row. */
 @media (min-width: 56rem) {
   .step:not(.stack) {
@@ -99,9 +89,15 @@
     grid-column: 3;
     grid-row: 1;
   }
-  .step:not(.stack)::after {
-    inset-block-start: calc(var(--space-10) + var(--text-3xl) + var(--space-3));
+  /* The dotted rail down from the numeral to the next step (not after the last). */
+  .step:not(.stack):not(:last-child)::after {
+    content: "";
+    position: absolute;
+    inset-block: calc(var(--space-10) + var(--text-3xl) + var(--space-3)) var(--space-3);
     inset-inline-start: 1rem;
+    inline-size: 0;
+    border-inline-start: 2px dotted var(--color-rule);
+    pointer-events: none;
   }
 }
 
@@ -119,9 +115,6 @@
 }
 .stack .body {
   grid-column: 1 / -1;
-}
-.stack::after {
-  display: none;
 }
 
 @media (forced-colors: active) {
