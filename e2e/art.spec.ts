@@ -176,17 +176,17 @@ test.describe("axe", () => {
 });
 
 test.describe("where the art is used", () => {
-  test("the industries hub shows one cover per industry, decorative", async ({ page }) => {
+  test("the industries hub shows one photo card per industry", async ({ page }) => {
     await page.goto("/industrias");
     for (const slug of SLUGS) {
-      const cover = page.locator(`svg[data-cover="${slug}"]`).first();
-      await expect(cover).toHaveAttribute("aria-hidden", "true");
+      const photo = page.getByRole("main").locator(`a[href="/industrias/${slug}"] img`).first();
+      await expect(photo).toHaveAttribute("alt", /.+/);
     }
   });
 
-  test("an industry guide opens with its own cover", async ({ page }) => {
+  test("an industry guide opens with its own photo, decorative", async ({ page }) => {
     await page.goto("/industrias/consultoria");
-    await expect(page.locator('svg[data-cover="consultoria"]').first()).toBeVisible();
+    await expect(page.getByRole("main").locator("img[alt='']").first()).toBeVisible();
   });
 
   test("an empty tracker shows its illustration", async ({ page }) => {

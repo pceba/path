@@ -23,7 +23,6 @@
 .compare {
   display: grid;
   gap: var(--space-8);
-  margin-block-start: var(--space-16);
   padding-block-start: var(--space-10);
 }
 .compareHead {
