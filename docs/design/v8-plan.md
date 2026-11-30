@@ -165,9 +165,14 @@ connections** pass Pablo announced. Wave 6 F5-F9 stays parked (`docs/briefs/w6_f
   row about 3 px, nudge the title right and slide the arrow (spring easing); static under reduced
   motion.
 - **G2**: "Inteligencia artificial" (short label "IA").
-- **G6 logo**: not decided. Rejected: any P monogram, a Newsreader wordmark with a dashed t, the
-  current step symbol recoloured, a two-step stair, a teal tile. Pablo wants new ideas **with
-  some green and some beige and bright touches; black as a third colour if needed**.
+- **G6 logo**: **compass rose** ("orientación": Path gives you north), colourway "stone arms,
+  teal north". Master SVG: `docs/design/v8-logo-compass.svg` (48 grid, four faceted arms, light
+  facet `#bfc6bb` / dark facet `#78837b`, north arm `#0f5f5a` / `#0a4541`, four short diagonal
+  rays `#bfc6bb` 1.4 stroke). Lockup: symbol at about 1.1x the cap size, then **"Path" in
+  Newsreader 500**, letter-spacing -0.012em, ink. Favicon: the rose on a stone `#eceee8` tile
+  (rx 10, rose scaled to about 83 %); no animation, no glow. On the dark panel or teal surfaces use
+  stone facets `#f6f7f3` / `#d3d9cf` and a sage north `#c9d27e` / `#a9b45a`. Rejected on the way (seven rounds): P monograms, dashed-t wordmark, step symbol
+  variants, hill and path illustrations, dots and arcs, sage leaf, contour lines, arch.
 - Photo source links (G1): asked, pending.
 
 ## 3. Open threads carried over (not part of v8 unless Pablo asks)
