@@ -62,7 +62,7 @@ test("the theme colour is declared, and the viewport covers the notch", async ({
   );
   await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute(
     "content",
-    "path",
+    "Path",
   );
   await expect(page.locator('meta[name="apple-mobile-web-app-status-bar-style"]')).toHaveAttribute(
     "content",

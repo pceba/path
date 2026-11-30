@@ -40,7 +40,7 @@ grows into.
 | Component                                                                                                             | Use                                                                                                                        |
 | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `Shell`, `Page` (`narrow`)                                                                                            | Skip link, header, main, footer; centred page column                                                                       |
-| `Header`, `Footer`, `Wordmark`                                                                                        | Navigation (Popover API menu on phones), brand mark                                                                        |
+| `Header`, `Footer`, `Wordmark`                                                                                        | Navigation (Popover API menu on phones), brand lockup (compass rose + "Path")                                              |
 | `Heading`, `Kicker`, `Text`, `Prose`                                                                                  | Type scale; `Prose` keeps text at a readable measure, widgets go wide                                                      |
 | `Button`, `ButtonLink` (`primary`/`accent`/`secondary`/`ghost`/`danger`, `arrow`)                                     | Actions; use `accent` once per view                                                                                        |
 | `Card`, `Tag`, `Callout`, `Stat`                                                                                      | Content blocks                                                                                                             |
@@ -69,7 +69,11 @@ One line each: purpose, props, when **not** to use it. Every one is on `/dev/ui`
 | `Sheet`                                                 | `Dialog` that is a bottom sheet under 40 rem and a centred dialog above: `open`, `onClose`, `title`. Not for the main task of a page                                                                                                                                                                                                                                                                  |
 | `Input type="file"`                                     | Styled native file chooser (in `form.module.css`); `Input` accepts `ref`                                                                                                                                                                                                                                                                                                                              |
 
-The wordmark reads `SITE.name`; when the project gets its real name, change `src/lib/site.ts` and,
-if wanted, the three-step mark in `Wordmark.tsx` and `og-template.tsx`.
+Logo (v8): the compass rose with a teal north arm plus "Path" in Newsreader 500. `rose.tsx` holds
+the geometry and the only logo hex values (shared by `PathSymbol`, `og-template.tsx` and
+`og-light.tsx`); `PathSymbol` / `Wordmark` take `variant="inverse"` for the ink panel and teal
+surfaces. Master drawing: `docs/design/v8-logo-compass.svg`. The wordmark reads `SITE.name`; when
+the project gets its real name, change `src/lib/site.ts`, the favicon files if the mark changes,
+and regenerate `og-fonts/newsreader-500-path.woff` (Google Fonts API, `text=` the new letters).
 
 Only the owning stream edits this folder. Anything else is a request in the PR description. See `docs/ownership.md`.

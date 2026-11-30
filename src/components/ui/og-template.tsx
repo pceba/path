@@ -1,15 +1,32 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import type { IndustrySlug } from "../../../content/catalog";
 import { CoverSvg, ToolCoverSvg } from "../art/CoverSvg";
 import { OG_COLORS, OG_PALETTE } from "../art/palettes";
 import type { IconName } from "../icons";
+import { RoseShapes } from "./rose";
 
 /**
  * Share-card template (1200x630) for LinkedIn/TikTok/WhatsApp previews, rendered by next/og.
- * Satori cannot read CSS variables or SVG filters, so the ink-card token values are mirrored
- * here and the symbol's glow is faked with translucent circles. The optional art panel reuses
- * the cover generator (`components/art`) with the literal OG palette.
+ * Satori cannot read CSS variables, so the ink-card token values are mirrored here. The optional
+ * art panel reuses the cover generator (`components/art`) with the literal OG palette. The lockup
+ * is the compass rose (inverse colours, shared with the site via `rose.tsx`) plus the name in
+ * Newsreader 500, drawn from a tiny font subset that ships in the repo (see `loadOgFonts`).
  */
 export const OG_SIZE = { width: 1200, height: 630 } as const;
+
+/**
+ * Font options for `ImageResponse`: Newsreader 500 restricted to the glyphs of the name ("Path",
+ * from the Google Fonts API, OFL, 2 KB), so the share cards need no network at build time. If
+ * `SITE.name` changes, regenerate the subset with the new letters (see `docs/naming.md`).
+ */
+export async function loadOgFonts() {
+  const file = await readFile(
+    join(process.cwd(), "src/components/ui/og-fonts/newsreader-500-path.woff"),
+  );
+  const data = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer;
+  return [{ name: "Newsreader", data, weight: 500 as const, style: "normal" as const }];
+}
 
 /** What the card shows on the right: an industry cover or a tool's icon cover. */
 export type OgArt = { industry: IndustrySlug } | { tool: IconName };
@@ -52,29 +69,7 @@ const BORDER = "#28302c";
 function OgSymbol({ size }: { size: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48">
-      <defs>
-        <linearGradient id="t" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#262C35" />
-          <stop offset="1" stopColor="#06080B" />
-        </linearGradient>
-        <linearGradient id="r" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0" stopColor="#FFFFFF" stopOpacity="0.3" />
-          <stop offset="1" stopColor="#FFFFFF" />
-        </linearGradient>
-      </defs>
-      <rect width="48" height="48" rx="11" fill="url(#t)" stroke={BORDER} strokeWidth="1" />
-      <path
-        d="M14 34 V24 H34 V14"
-        fill="none"
-        stroke="url(#r)"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="14" cy="34" r="3" fill="#8A929C" />
-      <circle cx="34" cy="14" r="8" fill="#FFFFFF" fillOpacity="0.12" />
-      <circle cx="34" cy="14" r="6" fill="#FFFFFF" fillOpacity="0.2" />
-      <circle cx="34" cy="14" r="4" fill="#FFFFFF" />
+      <RoseShapes variant="inverse" />
     </svg>
   );
 }
@@ -134,16 +129,17 @@ export function OgCard({
         style={{
           display: "flex",
           alignItems: "center",
-          gap: 20,
-          fontSize: 56,
-          fontWeight: 700,
-          letterSpacing: -2.5,
+          gap: 18,
+          fontFamily: "Newsreader",
+          fontSize: 64,
+          fontWeight: 500,
+          letterSpacing: -0.8,
           borderTop: `2px solid ${BORDER}`,
           paddingTop: 28,
         }}
       >
-        <OgSymbol size={72} />
-        {siteName.toLowerCase()}
+        <OgSymbol size={54} />
+        {siteName}
       </div>
     </div>
   );

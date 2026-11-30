@@ -9,7 +9,7 @@ import { SITE } from "@/lib/site";
  *
  * `theme_color` is the page background (`--color-bg`), the same value as the in-page
  * `<meta name="theme-color">` from the root layout. The maskable icon is the existing
- * `public/icon-maskable.svg` (full-bleed square, safe zone inside the central 80 %).
+ * `public/icon-maskable.svg` (compass rose on a full-bleed stone square, safe zone inside the central 80 %).
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {

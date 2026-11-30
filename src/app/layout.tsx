@@ -44,7 +44,7 @@ export const metadata: Metadata = {
   // public launch. Set NEXT_PUBLIC_INDEXABLE=true in the production environment to allow indexing.
   // Added to the iOS home screen it opens as an app; "default" keeps the status bar opaque, so no
   // content ever sits under it (no top safe-area handling needed).
-  appleWebApp: { capable: true, title: SITE.name.toLowerCase(), statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: SITE.name, statusBarStyle: "default" },
   robots:
     process.env.NEXT_PUBLIC_INDEXABLE === "true"
       ? { index: true, follow: true }

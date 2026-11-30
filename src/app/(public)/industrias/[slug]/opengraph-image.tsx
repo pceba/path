@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { OG_LIGHT_SIZE, OgLightCard } from "./og-light";
+import { loadOgFonts } from "@/components/ui/og-template";
 import { SITE } from "@/lib/site";
 import { getIndustry, INDUSTRIES } from "../../../../../content/catalog";
 
@@ -22,6 +23,6 @@ export default async function Image({ params }: { params: Promise<{ slug: string
       siteName={SITE.name}
       industry={industry.slug}
     />,
-    size,
+    { ...size, fonts: await loadOgFonts() },
   );
 }
