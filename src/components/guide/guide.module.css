@@ -75,8 +75,8 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-full);
   color: var(--color-text-muted);
-  font: 400 var(--text-eyebrow) / 1.7 var(--font-mono);
-  letter-spacing: 0.02em;
+  font: 400 var(--text-eyebrow) / 1.7 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
 }
 
 .copy {
@@ -127,9 +127,8 @@
 .tocTitle {
   margin: 0 0 var(--space-3);
   color: var(--color-text-muted);
-  font: 500 var(--text-eyebrow) / 1.3 var(--font-mono);
-  letter-spacing: var(--tracking-eyebrow);
-  text-transform: uppercase;
+  font: 500 var(--text-eyebrow) / 1.3 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
 }
 .tocList {
   display: grid;
@@ -185,7 +184,8 @@
 }
 .tocCount {
   color: var(--color-text-muted);
-  font: 400 var(--text-xs) / 1 var(--font-mono);
+  font: 400 var(--text-xs) / 1 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
 }
 .tocCompact .tocList {
   padding: 0 var(--space-3) var(--space-3);
@@ -213,9 +213,8 @@
 }
 .pagerLabel {
   color: var(--color-text-muted);
-  font: 500 var(--text-eyebrow) / 1.4 var(--font-mono);
-  letter-spacing: var(--tracking-eyebrow);
-  text-transform: uppercase;
+  font: 500 var(--text-eyebrow) / 1.4 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
 }
 .pagerTitle {
   color: var(--color-text);

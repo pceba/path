@@ -42,7 +42,7 @@ export function SourceList({
                 {" "}
                 {[s.publisher, s.accessed ? `consultado ${formatDate(s.accessed)}` : null]
                   .filter(Boolean)
-                  .join(" · ")}
+                  .join(", ")}
               </span>
             ) : null}
           </li>
@@ -73,7 +73,7 @@ export function ReviewedBy({
         {nextReview ? (
           <>
             {" "}
-            · próxima revisión <time dateTime={nextReview}>{formatDate(nextReview)}</time>
+            (próxima revisión <time dateTime={nextReview}>{formatDate(nextReview)}</time>)
           </>
         ) : null}
       </span>

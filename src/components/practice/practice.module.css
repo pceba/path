@@ -97,6 +97,10 @@
   font-size: var(--text-sm);
 }
 .how summary {
+  /* Same tap floor as the /cv key box: one line of text is only 24 px tall. */
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
   cursor: pointer;
   color: var(--color-accent);
   font-weight: 600;
@@ -170,10 +174,9 @@
 }
 .who {
   margin: 0 0 var(--space-0-5);
-  font: 500 0.6875rem / 1.4 var(--font-mono);
-  letter-spacing: var(--tracking-eyebrow);
-  text-transform: uppercase;
+  font: 500 0.6875rem / 1.4 var(--font-sans);
   opacity: 0.7;
+  font-variant-numeric: var(--numeric-tabular);
 }
 .said {
   margin: 0;
@@ -291,9 +294,8 @@
 .criterionLabel {
   margin: 0;
   color: var(--color-text-muted);
-  font: 500 var(--text-eyebrow) / 1.4 var(--font-mono);
-  letter-spacing: var(--tracking-eyebrow);
-  text-transform: uppercase;
+  font: 500 var(--text-eyebrow) / 1.4 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
 }
 .score {
   margin: 0;
@@ -369,9 +371,8 @@
 }
 .chosenLabel {
   color: var(--color-text-muted);
-  font: 500 var(--text-eyebrow) / 1.4 var(--font-mono);
-  letter-spacing: var(--tracking-eyebrow);
-  text-transform: uppercase;
+  font: 500 var(--text-eyebrow) / 1.4 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
 }
 .card a {
   color: var(--color-accent);
@@ -386,8 +387,8 @@
 .clockTime {
   min-width: 4.5rem;
   color: var(--color-text);
-  font: 600 var(--text-xl) / 1 var(--font-mono);
-  font-variant-numeric: tabular-nums;
+  font: 600 var(--text-xl) / 1 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
 }
 
 .voice {

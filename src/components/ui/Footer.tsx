@@ -24,7 +24,7 @@ export function Footer() {
           <p className={styles.motto}>
             Guía abierta y gratuita para empezar tu carrera en España. Con fuentes y sin rastreo.
           </p>
-          <p className={styles.mono}>Hecho en España · Sin anuncios · Sin tracking</p>
+          <p className={styles.mono}>Hecho en España, sin anuncios y sin tracking</p>
         </div>
 
         <nav aria-label="Pie de página" className={styles.groups}>
@@ -45,7 +45,7 @@ export function Footer() {
         </nav>
 
         <p className={styles.base}>
-          Código MIT y contenidos CC BY-SA 4.0 ·{" "}
+          Código MIT y contenidos CC BY-SA 4.0.{" "}
           <a href={REPO_URL} rel="noopener noreferrer">
             Código en GitHub
           </a>

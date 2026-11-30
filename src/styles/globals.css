@@ -1,5 +1,6 @@
 /* Base styles on top of tokens. Component styles live next to each component (CSS modules). */
 @import "./motion.css";
+@import "./textures.css";
 
 *,
 *::before,
@@ -38,6 +39,27 @@ body {
   line-height: var(--leading-normal);
 }
 
+/*
+ * v7: the page sits on paper. A fixed, very faint grain (tokens.css --texture-grain) painted
+ * behind everything; cards and panels keep their flat surface on top of it. It goes away under
+ * prefers-reduced-transparency (the ink token turns transparent) and in forced colours.
+ */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-below);
+  pointer-events: none;
+  background-color: var(--texture-grain-ink);
+  mask-image: var(--texture-grain);
+  mask-size: var(--texture-grain-size);
+}
+@media (forced-colors: active) {
+  body::before {
+    display: none;
+  }
+}
+
 h1,
 h2,
 h3,
@@ -46,6 +68,31 @@ h4 {
   font-weight: var(--weight-display);
   letter-spacing: var(--tracking-display);
   text-wrap: balance;
+}
+
+/* v7: h1-h3 in the display serif with optical sizing; h4 and below stay in the text face. */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-variant-numeric: lining-nums;
+}
+h4 {
+  font-weight: 600;
+  letter-spacing: 0;
+}
+:is(h1, h2, h3, [data-face="display"]) :is(em, i) {
+  font-family: var(--font-display-italic);
+  font-style: italic;
+  font-weight: var(--weight-display-light);
+}
+
+code,
+samp,
+pre {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
 }
 
 img,
@@ -129,6 +176,19 @@ a {
   :root[data-bottom-bar="hidden"] {
     --bottom-inset: env(safe-area-inset-bottom);
   }
+}
+
+/*
+ * Shell width: the header and footer line up with the page column. A page rendered with
+ * <Page wide> (tools, listings) widens them to --page-wide with fluid gutters; no JavaScript.
+ */
+:root {
+  --shell-max: var(--page-max);
+  --shell-gutter: var(--gutter);
+}
+:root:has([data-page-width="wide"]) {
+  --shell-max: var(--page-wide);
+  --shell-gutter: var(--gutter-fluid);
 }
 
 /* A modal dialog locks page scroll. */

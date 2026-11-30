@@ -18,9 +18,9 @@
   background: var(--color-accent);
 }
 .value {
-  font: 500 var(--text-xs) / 1 var(--font-mono);
-  font-variant-numeric: tabular-nums;
+  font: 500 var(--text-xs) / 1 var(--font-sans);
   color: var(--color-text-muted);
+  font-variant-numeric: var(--numeric-tabular);
 }
 
 .ring {
@@ -50,9 +50,9 @@
   stroke-linecap: round;
 }
 .ringText {
-  font: 600 var(--text-xs) / 1 var(--font-mono);
-  font-variant-numeric: tabular-nums;
+  font: 600 var(--text-xs) / 1 var(--font-sans);
   color: var(--color-text);
+  font-variant-numeric: var(--numeric-tabular);
 }
 
 @media (prefers-reduced-motion: no-preference) {

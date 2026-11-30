@@ -28,7 +28,7 @@ export default async function SemanaPage() {
   const remote = await loadRemote();
   const programmes = datedProgrammes(loadProgrammes().programmes);
   return (
-    <Page narrow>
+    <Page wide>
       <PageHeader
         size="tool"
         eyebrow="Herramienta"

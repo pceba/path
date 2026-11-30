@@ -8,14 +8,38 @@ so a value that drops below AA fails `npm test`).
 
 ## Type
 
+### Families (v7, 2026-11-30)
+
+| Token                   | Face                         | Use                                                                                         |
+| ----------------------- | ---------------------------- | ------------------------------------------------------------------------------------------- |
+| `--font-display`        | Newsreader, variable, `opsz` | h1-h3, `PageHeader` title, big figures (`Stat`, card values). Weight 500, light 400         |
+| `--font-display-italic` | Newsreader italic            | an emphasised word inside a heading (`h1 em`); separate file, never preloaded               |
+| `--font-serif`          | alias of `--font-display`    | old name, kept                                                                              |
+| `--font-sans`           | Source Sans 3 (400/500/600)  | body, UI, buttons, labels, tables, eyebrows, counters, chapter numbers, badges, h4 and down |
+| `--font-mono`           | system monospace stack       | `code` and `pre` only (no webfont)                                                          |
+
+Both faces are self-hosted by `next/font/google` with `display: swap`; only the two upright files
+are preloaded. Eyebrows, counters and chapter numbers ("01") are sentence case in the text face
+with `font-variant-numeric: var(--numeric-tabular)` (`tabular-nums lining-nums`) and no
+letter-spacing: `--tracking-eyebrow` and `--tracking-label` stay as names at `0`.
+
+| Token                                    | Value                      | Note                                     |
+| ---------------------------------------- | -------------------------- | ---------------------------------------- |
+| `--weight-display` / `-light`            | 500 / 400                  | headings in the serif                    |
+| `--tracking-display` / `-lg` / `-hero`   | -0.005 / -0.012 / -0.02 em | the serif needs little negative tracking |
+| `--leading-hero` / `-display` / `-tight` | 1.02 / 1.06 / 1.18         | hero, page titles, section headings      |
+| `--leading-normal`                       | 1.6                        | body in Source Sans 3                    |
+
+### Scale
+
 Small steps are fixed (body copy must not drift with the viewport). From `xl` up, each step is a
 `clamp()` between its 375 px and 1280 px size.
 
 | Token                                 | 375 px | 768 px | 1280 px | Use                           |
 | ------------------------------------- | ------ | ------ | ------- | ----------------------------- |
 | `--text-2xs`                          | 11     | 11     | 11      | mockup micro labels only      |
-| `--text-caption` (= `--text-eyebrow`) | 12     | 12     | 12      | mono eyebrow, captions        |
-| `--text-xs`                           | 13     | 13     | 13      | meta, tags                    |
+| `--text-caption`                      | 12     | 12     | 12      | captions                      |
+| `--text-xs` (= `--text-eyebrow`)      | 13     | 13     | 13      | meta, tags, eyebrow           |
 | `--text-sm`                           | 15     | 15     | 15      | UI text, buttons, table cells |
 | `--text-base`                         | 17     | 17     | 17      | body                          |
 | `--text-lg`                           | 19     | 19     | 19      | large body                    |
@@ -79,17 +103,23 @@ screen (reveal, slide-in) still live inside `(prefers-reduced-motion: no-prefere
 
 ## Colour
 
+Palette v7 C "Piedra y salvia" (2026-11-30): stone ground `#eceee8` / `#0e1211`, ink
+`#141a17` / `#e8ebe5`, deep teal accent `#0f5f5a` / `#6cc0b5`, salvia support `#b9c46a` /
+`#c9d27e`. Neutrals, borders and shadows carry a faint green-grey cast (oklch hue 160), never
+blue-grey.
+
 Every `--color-*` token is a `light-dark()` pair (or derived from one by `var()` / `color-mix()`);
 the toggle only flips `color-scheme`. The `.inverse` panel re-declares the set as plain dark values
 (light-dark() in a custom property resolves where it is declared) and is covered by the same test.
 
-| Token                                         | Role                                                                      |
-| --------------------------------------------- | ------------------------------------------------------------------------- |
-| `--color-bg / surface / sunken`               | page / raised card, field / well                                          |
-| `--color-text / text-body / text-muted`       | headings, body, secondary (the only muted that is ≥ 4.5:1 everywhere)     |
-| `--color-accent / -hover / -contrast / -soft` | links, cobalt button, active tint                                         |
-| `--color-success / danger / warning`          | state text (success, danger); warning is a hue to tint with `color-mix()` |
-| `--color-focus`                               | focus ring (3 px outline, 3:1 on every surface)                           |
+| Token                                         | Role                                                                         |
+| --------------------------------------------- | ---------------------------------------------------------------------------- |
+| `--color-bg / surface / sunken`               | page / raised card, field / well                                             |
+| `--color-text / text-body / text-muted`       | headings, body, secondary (the only muted that is ≥ 4.5:1 everywhere)        |
+| `--color-accent / -hover / -contrast / -soft` | links, focus, teal button, active tint                                       |
+| `--color-support / -contrast / -soft`         | salvia fill for highlights and markers, never text; ink on it is `-contrast` |
+| `--color-success / danger / warning`          | state text (success, danger); warning is a hue to tint with `color-mix()`    |
+| `--color-focus`                               | focus ring (3 px outline, 3:1 on every surface)                              |
 
 ### Borders: pick by role, not by look
 
@@ -100,53 +130,77 @@ the toggle only flips `color-scheme`. The `.inverse` panel re-declares the set a
 | `--color-border-control` | edge of an interactive control (input, select, textarea). ≥ 3:1 (WCAG 1.4.11).                                                                           |
 | `--color-border-dashed`  | **every** dashed edge (empty state, "not yet" tag, muted card). One token, so the same empty state looks the same on every page. Today = `--color-rule`. |
 
-### Primary button: ink or cobalt
+### Primary button: ink or teal
 
-- **Ink** (`Button variant="primary"`, `--color-text` on `--color-bg`): the default and the one
-  action of a view: submit, save, "Empezar". Calm; the cobalt is kept for links and focus.
-- **Cobalt** (`variant="accent"`, `--color-accent-contrast` on `--color-accent`): a call to action
+- **Ink** (`Button variant="primary"`, `--color-bg` on `--color-text`): the default and the one
+  action of a view: submit, save, "Empezar". Dark ink on the light theme, light ink on the dark
+  one. Calm; the teal is kept for links, focus and the hero's rotating word.
+- **Teal** (`variant="accent"`, `--color-accent-contrast` on `--color-accent`): a call to action
   on an otherwise empty or promotional surface (404, `/contribuir`, the closing CTA of a guide).
   At most one per screen and never next to an ink primary.
 
 Both pass 4.5:1 in light, dark and inverse (rows below).
 
+## Texture (v7)
+
+Two inline-SVG textures, used as masks so their ink is a themed token (no image files, no JS).
+Utility classes live in [`src/styles/textures.css`](../../src/styles/textures.css); a demo is on
+`/dev/ui`.
+
+| Token / class                                           | Use                                                                                 |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `--texture-grain`, `-size`, `-ink`                      | paper grain. On by default behind the page (`body::before`, fixed, 7 % / 4.5 % ink) |
+| `.texture-grain`                                        | the grain over an element's own background (a card, a band)                         |
+| `--texture-route`, `-ink`                               | a dotted route with waypoints, in the accent at 22 %                                |
+| `.texture-route` (+ `--route-size`, `--route-position`) | the route anchored to a corner of a block (default 40 rem, right top)               |
+
+Both inks become `transparent` under `prefers-reduced-transparency: reduce`, and the textures are
+hidden in forced colours. They sit behind content (`z-index: var(--z-below)` inside an isolated
+block). The page grain is proved like any colour: the contrast table has rows for muted text and
+links over the grain ink at full strength (the darkest pixel in light, the lightest in dark).
+
 ## Contrast proofs
 
 WCAG 2.2, ratios computed from `tokens.css` by `contrast.test.ts`. Minimum 4.5:1 for text and
-3:1 for UI. Translucent backgrounds (`accent-soft`, the 18 % warning tint) are composited over
+3:1 for UI. Translucent backgrounds (`accent-soft`, `support-soft`, the grain ink, the 18 % warning tint) are composited over
 the surface named after "over" (in sRGB: a close approximation of the oklch mix).
 
-| Foreground                | Background                             | Min | Light | Dark  | Inverse | Note                         |
-| ------------------------- | -------------------------------------- | --- | ----- | ----- | ------- | ---------------------------- |
-| `--color-text`            | `--color-bg`                           | 4.5 | 14.71 | 16.74 | 14.07   |                              |
-| `--color-text`            | `--color-surface`                      | 4.5 | 15.95 | 15.32 | 12.59   |                              |
-| `--color-text`            | `--color-sunken`                       | 4.5 | 13.66 | 17.24 | 15.62   |                              |
-| `--color-text-body`       | `--color-bg`                           | 4.5 | 10.80 | 12.30 | 10.34   |                              |
-| `--color-text-body`       | `--color-surface`                      | 4.5 | 11.71 | 11.26 | 9.25    |                              |
-| `--color-text-body`       | `--color-sunken`                       | 4.5 | 10.03 | 12.66 | 11.48   |                              |
-| `--color-text-muted`      | `--color-bg`                           | 4.5 | 5.50  | 7.54  | 7.56    | weakest text pair            |
-| `--color-text-muted`      | `--color-surface`                      | 4.5 | 5.96  | 6.90  | 6.77    |                              |
-| `--color-text-muted`      | `--color-sunken`                       | 4.5 | 5.11  | 7.76  | 8.39    |                              |
-| `--color-accent`          | `--color-bg`                           | 4.5 | 6.18  | 6.68  | 5.62    | links                        |
-| `--color-accent`          | `--color-surface`                      | 4.5 | 6.70  | 6.12  | 5.03    |                              |
-| `--color-accent`          | `--color-sunken`                       | 4.5 | 5.73  | 6.88  | 6.24    |                              |
-| `--color-accent-hover`    | `--color-bg`                           | 4.5 | 8.64  | 9.51  | 7.99    | link hover                   |
-| `--color-accent-hover`    | `--color-surface`                      | 4.5 | 9.36  | 8.70  | 7.15    |                              |
-| `--color-accent-contrast` | `--color-accent`                       | 4.5 | 6.70  | 6.68  | 6.68    | cobalt button                |
-| `--color-accent-contrast` | `--color-accent-hover`                 | 4.5 | 9.36  | 9.51  | 9.51    | cobalt button, hover         |
-| `--color-bg`              | `--color-text`                         | 4.5 | 14.71 | 16.74 | 14.07   | ink button (primary)         |
-| `--color-bg`              | `--color-danger`                       | 4.5 | 5.64  | 8.25  | 7.19    | danger button hover          |
-| `--color-success`         | `--color-bg`                           | 4.5 | 5.59  | 10.92 | 9.18    |                              |
-| `--color-success`         | `--color-surface`                      | 4.5 | 6.06  | 10.00 | 8.22    |                              |
-| `--color-danger`          | `--color-bg`                           | 4.5 | 5.64  | 8.25  | 7.19    |                              |
-| `--color-danger`          | `--color-surface`                      | 4.5 | 6.11  | 7.55  | 6.43    |                              |
-| `--color-text`            | `--color-accent-soft over --color-bg`  | 4.5 | 12.73 | 14.88 | 11.69   | active chip                  |
-| `--color-accent`          | `--color-accent-soft over --color-bg`  | 4.5 | 5.34  | 5.94  | 4.67    | active chip                  |
-| `--color-text`            | `--color-warning over --color-surface` | 4.5 | 13.59 | 10.62 | 8.62    | warning tag (18% tint)       |
-| `--color-focus`           | `--color-bg`                           | 3   | 6.18  | 6.68  | 5.62    | focus ring                   |
-| `--color-focus`           | `--color-surface`                      | 3   | 6.70  | 6.12  | 5.03    |                              |
-| `--color-border-control`  | `--color-bg`                           | 3   | 3.22  | 4.04  | 4.37    | input, select, textarea edge |
-| `--color-border-control`  | `--color-surface`                      | 3   | 3.49  | 3.70  | 3.91    |                              |
+| Foreground                 | Background                                  | Min | Light | Dark  | Inverse | Note                         |
+| -------------------------- | ------------------------------------------- | --- | ----- | ----- | ------- | ---------------------------- |
+| `--color-text`             | `--color-bg`                                | 4.5 | 15.10 | 15.67 | 13.76   |                              |
+| `--color-text`             | `--color-surface`                           | 4.5 | 16.40 | 14.48 | 12.22   |                              |
+| `--color-text`             | `--color-sunken`                            | 4.5 | 13.86 | 16.40 | 15.56   |                              |
+| `--color-text-body`        | `--color-bg`                                | 4.5 | 11.15 | 11.53 | 10.12   |                              |
+| `--color-text-body`        | `--color-surface`                           | 4.5 | 12.11 | 10.65 | 8.99    |                              |
+| `--color-text-body`        | `--color-sunken`                            | 4.5 | 10.24 | 12.06 | 11.44   |                              |
+| `--color-text-muted`       | `--color-bg`                                | 4.5 | 5.78  | 7.25  | 7.52    | weakest text pair            |
+| `--color-text-muted`       | `--color-surface`                           | 4.5 | 6.28  | 6.70  | 6.68    |                              |
+| `--color-text-muted`       | `--color-sunken`                            | 4.5 | 5.31  | 7.59  | 8.50    |                              |
+| `--color-accent`           | `--color-bg`                                | 4.5 | 6.40  | 8.84  | 7.76    | links                        |
+| `--color-accent`           | `--color-surface`                           | 4.5 | 6.96  | 8.17  | 6.90    |                              |
+| `--color-accent`           | `--color-sunken`                            | 4.5 | 5.88  | 9.25  | 8.78    |                              |
+| `--color-accent-hover`     | `--color-bg`                                | 4.5 | 9.26  | 11.50 | 10.10   | link hover                   |
+| `--color-accent-hover`     | `--color-surface`                           | 4.5 | 10.06 | 10.63 | 8.97    |                              |
+| `--color-accent-contrast`  | `--color-accent`                            | 4.5 | 6.96  | 8.84  | 8.84    | teal button                  |
+| `--color-accent-contrast`  | `--color-accent-hover`                      | 4.5 | 10.06 | 11.50 | 11.50   | teal button, hover           |
+| `--color-bg`               | `--color-text`                              | 4.5 | 15.10 | 15.67 | 13.76   | ink button (primary)         |
+| `--color-bg`               | `--color-danger`                            | 4.5 | 5.61  | 8.00  | 7.28    | danger button hover          |
+| `--color-success`          | `--color-bg`                                | 4.5 | 5.56  | 10.59 | 9.29    |                              |
+| `--color-success`          | `--color-surface`                           | 4.5 | 6.04  | 9.78  | 8.26    |                              |
+| `--color-danger`           | `--color-bg`                                | 4.5 | 5.61  | 8.00  | 7.28    |                              |
+| `--color-danger`           | `--color-surface`                           | 4.5 | 6.09  | 7.39  | 6.47    |                              |
+| `--color-text`             | `--color-accent-soft over --color-bg`       | 4.5 | 13.02 | 13.37 | 10.95   | active chip                  |
+| `--color-accent`           | `--color-accent-soft over --color-bg`       | 4.5 | 5.52  | 7.54  | 6.18    | active chip                  |
+| `--color-text`             | `--color-warning over --color-surface`      | 4.5 | 13.99 | 9.96  | 8.34    | warning tag (18% tint)       |
+| `--color-support-contrast` | `--color-support`                           | 4.5 | 9.38  | 11.68 | 11.68   | salvia highlight fill        |
+| `--color-text`             | `--color-support-soft over --color-bg`      | 4.5 | 12.86 | 6.47  | 5.64    | salvia marker tint           |
+| `--color-text`             | `--color-support-soft over --color-surface` | 4.5 | 13.62 | 5.92  | 5.13    | salvia marker tint           |
+| `--color-text-muted`       | `--texture-grain-ink over --color-bg`       | 4.5 | 5.07  | 6.58  | 6.66    | page grain, strongest pixel  |
+| `--color-accent`           | `--texture-grain-ink over --color-bg`       | 4.5 | 5.61  | 8.03  | 6.87    | page grain, strongest pixel  |
+| `--color-focus`            | `--color-bg`                                | 3   | 6.40  | 8.84  | 7.76    | focus ring                   |
+| `--color-focus`            | `--color-surface`                           | 3   | 6.96  | 8.17  | 6.90    |                              |
+| `--color-border-control`   | `--color-bg`                                | 3   | 3.37  | 3.77  | 4.20    | input, select, textarea edge |
+| `--color-border-control`   | `--color-surface`                           | 3   | 3.66  | 3.48  | 3.74    |                              |
 
 Decorative, no minimum: `--color-border` on `--color-bg` is about 1.1:1 and `--color-rule` about
 1.4:1 in light. That is deliberate (hairlines, not content); anything the user must find uses
@@ -158,3 +212,6 @@ Decorative, no minimum: `--color-border` on `--color-bg` is about 1.1:1 and `--c
 2. New colour token = new `light-dark()` pair + a row in `PAIRS` in `contrast.test.ts` + a row above.
 3. Colour is never the only carrier of meaning (state tags keep their text).
 4. Text sizes under 12 px are for non-essential micro labels only (`--text-2xs`).
+5. No em dash (U+2014) or middle dot (U+00B7) in UI strings or `content/`: use a comma, colon,
+   period, parentheses or a line break. `src/lib/design/punctuation.test.ts` enforces it. Page
+   titles read `Section | Path`.

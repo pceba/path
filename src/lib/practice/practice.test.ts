@@ -100,7 +100,7 @@ describe("feedbackRequest and transcript", () => {
       mode,
     );
     const text = transcriptText(mode, messages, f, new Date("2026-11-28T10:00:00Z"));
-    expect(text).toContain("Fecha: 2026-11-28 · Guion consultoria.v1");
+    expect(text).toContain("Fecha: 2026-11-28\nGuion: consultoria.v1");
     expect(text).not.toContain(START_MESSAGE);
     expect(text).toContain("TÚ:\nPreguntaría por el objetivo.");
     expect(text).toContain("Estructura: 3/5");

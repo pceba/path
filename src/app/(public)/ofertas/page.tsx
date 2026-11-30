@@ -23,7 +23,7 @@ export default async function OffersPage({ searchParams }: { searchParams: Searc
   const sort = first(params.orden) === "encaje" ? "encaje" : "recientes";
 
   return (
-    <Page>
+    <Page wide>
       <PageHeader
         size="tool"
         eyebrow="Ofertas"

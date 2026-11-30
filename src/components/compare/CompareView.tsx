@@ -38,9 +38,7 @@ function Value({ cell }: { cell: Cell }) {
   if (cell.value === null) {
     return (
       <>
-        <span aria-label="Sin dato" className={styles.dash}>
-          —
-        </span>
+        <span className={styles.dash}>Sin dato</span>
         <span className={styles.reason}>{cell.reason}</span>
       </>
     );
@@ -169,8 +167,8 @@ export function CompareView({ initial }: { initial?: IndustrySlug[] }) {
         </>
       ) : null}
       <p className={styles.foot}>
-        Solo mostramos lo que la guía ya cita; el resto es «—». El sueldo es siempre por nivel y de
-        un estudio con nombre, nunca de una firma concreta.
+        Solo mostramos lo que la guía ya cita; el resto aparece como «sin dato». El sueldo es
+        siempre por nivel y de un estudio con nombre, nunca de una firma concreta.
       </p>
     </div>
   );

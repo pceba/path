@@ -16,14 +16,13 @@
   background: var(--color-surface);
 }
 .label {
-  font: 500 var(--text-eyebrow) / 1.4 var(--font-mono);
-  letter-spacing: var(--tracking-eyebrow);
-  text-transform: uppercase;
+  font: 500 var(--text-eyebrow) / 1.4 var(--font-sans);
   color: var(--color-text-muted);
+  font-variant-numeric: var(--numeric-tabular);
 }
 .value {
   margin: 0;
-  font: 600 var(--text-2xl) / 1.1 var(--font-display);
+  font: var(--weight-display) var(--text-2xl) / 1.1 var(--font-display);
   letter-spacing: -0.02em;
   font-variant-numeric: lining-nums tabular-nums;
   color: var(--color-text);

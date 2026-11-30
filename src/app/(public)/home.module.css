@@ -18,7 +18,7 @@
   overflow: clip;
   padding: 0 var(--gutter);
 }
-/* A thin grid that fades out, and a cobalt glow behind the window: depth without images. */
+/* A thin grid that fades out, and an accent glow behind the window: depth without images. */
 .hero::before {
   content: "";
   position: absolute;
@@ -66,9 +66,8 @@
 .mono {
   margin: 0;
   color: var(--color-text-muted);
-  font: 400 var(--text-eyebrow) / 1.4 var(--font-mono);
-  letter-spacing: var(--tracking-eyebrow);
-  text-transform: uppercase;
+  font: 400 var(--text-eyebrow) / 1.4 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
 }
 
 .showcase {

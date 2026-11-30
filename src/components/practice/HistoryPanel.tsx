@@ -61,7 +61,7 @@ function toItems(trend: CriterionTrend[]): StatBarItem[] {
 }
 
 function sessionLabel(e: HistoryEntry): string {
-  return `${dateFmt.format(new Date(e.date))} · ${getMode(e.mode).title}`;
+  return `${dateFmt.format(new Date(e.date))}, ${getMode(e.mode).title}`;
 }
 
 /**
@@ -140,8 +140,8 @@ export function HistoryPanel({ history }: { history: HistoryEntry[] }) {
                     <p className={styles.sessionTitle}>{sessionLabel(e)}</p>
                     <p className={styles.muted}>
                       Media {scoreFmt.format(averageScore(e))}/5
-                      {e.seconds !== null ? ` · ${formatClock(e.seconds)}` : ""}
-                      {e.turns ? ` · ${e.turns} ${e.turns === 1 ? "respuesta" : "respuestas"}` : ""}
+                      {e.seconds !== null ? `, ${formatClock(e.seconds)}` : ""}
+                      {e.turns ? `, ${e.turns} ${e.turns === 1 ? "respuesta" : "respuestas"}` : ""}
                     </p>
                   </div>
                   <Button

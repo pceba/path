@@ -35,7 +35,7 @@ export function ResourceList({
           showIndustry ? r.industries.map((s) => getIndustry(s)?.title).join(", ") : null,
         ]
           .filter(Boolean)
-          .join(" · ");
+          .join(", ");
         return (
           <li key={r.id} className={styles.resource}>
             <p className={styles.resourceMeta}>{meta}</p>

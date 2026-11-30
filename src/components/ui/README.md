@@ -7,10 +7,12 @@ Shared UI primitives. Read tokens only from `src/styles/tokens.css`; see every p
 
 ## Direction
 
-"Precise tool" (identity in `docs/naming.md`): Geist and Geist Mono, silver-grey ground, ink text,
-one cobalt accent. P3 (2026-11-28) made it feel like a product: pill buttons, a product window
-frame, mono caps eyebrows, thin 1 px grid borders, quiet motion. Fonts are self-hosted by
-`next/font` at build time, so visitors never contact Google.
+v7 (2026-11-30): palette C "Piedra y salvia" (stone ground, ink text, one deep teal accent for
+links and focus, a salvia fill for highlights) and the pair Newsreader (display) + Source Sans 3
+(text). No mono in the UI: eyebrows, counters and chapter numbers are sentence case in the text
+face with tabular figures; `--font-mono` is for `code` and `pre`. Fonts are self-hosted by
+`next/font` at build time, so visitors never contact Google. Earlier direction ("precise tool",
+P3) is in `docs/naming.md`.
 
 ## Theme
 
@@ -20,19 +22,34 @@ frame, mono caps eyebrows, thin 1 px grid borders, quiet motion. Fonts are self-
 - `.inverse` (global, in tokens.css) is a dark panel that stays a lifted charcoal in dark mode.
   Use it for one emphatic block per page (the consulting case, the home closing band).
 
+## Page widths (v7)
+
+Width by page type, never by taste. `Page` sets the column; the header and footer follow it
+(a wide page widens them through `data-page-width` and `:root:has()`, no JavaScript).
+
+| Page type                     | `Page` prop | Max width              | Side gutter      | Routes                                                                                                   |
+| ----------------------------- | ----------- | ---------------------- | ---------------- | -------------------------------------------------------------------------------------------------------- |
+| Reading (guides, legal, hubs) | none        | `--page-max` (72 rem)  | `--gutter`       | `/industrias/*`, `/preparacion/*`, `/recursos`, `/legal/*`, `/contribuir`, `/entrar`, home (own `.wrap`) |
+| Tool or listing               | `wide`      | `--page-wide` (90 rem) | `--gutter-fluid` | `/candidaturas`, `/encaje`, `/ofertas`, `/practica`, `/calendario`, `/semana`, `/cv`, `/cuenta`          |
+| Form                          | `narrow`    | 40 rem                 | `--gutter`       | `/cuenta/alertas`, `/cuenta/bienvenida`                                                                  |
+
+A tool whose widget still caps itself (the `/encaje` steps, the `/cv` form) keeps that inner
+measure until its page is redesigned (home v7 plan, Phase 3); the wide column is the frame it
+grows into.
+
 ## Pieces
 
-| Component                                                                                                             | Use                                                                                                                     |
-| --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `Shell`, `Page` (`narrow`)                                                                                            | Skip link, header, main, footer; centred page column                                                                    |
-| `Header`, `Footer`, `Wordmark`, `ThemeToggle`                                                                         | Navigation (Popover API menu on phones), brand mark, theme switch                                                       |
-| `Heading`, `Kicker`, `Text`, `Prose`                                                                                  | Type scale; `Prose` keeps text at a readable measure, widgets go wide                                                   |
-| `Button`, `ButtonLink` (`primary`/`accent`/`secondary`/`ghost`/`danger`, `arrow`)                                     | Actions; use `accent` once per view                                                                                     |
-| `Card`, `Tag`, `Callout`, `Stat`                                                                                      | Content blocks                                                                                                          |
-| `Accordion`, `Tabs`, `Timeline`                                                                                       | Disclosure, tabbed panels (deep-link a tab with `#<id>`), ordered steps                                                 |
-| `Cite`, `SourceList`, `ReviewedBy`                                                                                    | Sources and review dates (AGENTS.md rule 8)                                                                             |
-| `Dialog`, `Toast` (`toast()` + `Toaster`), `Reveal`/`useReveal`, `WindowFrame`, `Eyebrow`, `ToolIcon`, `Announcement` | P3: native `<dialog>` modal, provider-free toasts, scroll reveal (off under reduced motion), product window, mono label |
-| `Field`, `Input`, `Checkbox`, `Fieldset`, `Notice`, `Panel`                                                           | Forms (account pages)                                                                                                   |
+| Component                                                                                                             | Use                                                                                                                        |
+| --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `Shell`, `Page` (`narrow`)                                                                                            | Skip link, header, main, footer; centred page column                                                                       |
+| `Header`, `Footer`, `Wordmark`, `ThemeToggle`                                                                         | Navigation (Popover API menu on phones), brand mark, theme switch                                                          |
+| `Heading`, `Kicker`, `Text`, `Prose`                                                                                  | Type scale; `Prose` keeps text at a readable measure, widgets go wide                                                      |
+| `Button`, `ButtonLink` (`primary`/`accent`/`secondary`/`ghost`/`danger`, `arrow`)                                     | Actions; use `accent` once per view                                                                                        |
+| `Card`, `Tag`, `Callout`, `Stat`                                                                                      | Content blocks                                                                                                             |
+| `Accordion`, `Tabs`, `Timeline`                                                                                       | Disclosure, tabbed panels (deep-link a tab with `#<id>`), ordered steps                                                    |
+| `Cite`, `SourceList`, `ReviewedBy`                                                                                    | Sources and review dates (AGENTS.md rule 8)                                                                                |
+| `Dialog`, `Toast` (`toast()` + `Toaster`), `Reveal`/`useReveal`, `WindowFrame`, `Eyebrow`, `ToolIcon`, `Announcement` | P3: native `<dialog>` modal, provider-free toasts, scroll reveal (off under reduced motion), product window, eyebrow label |
+| `Field`, `Input`, `Checkbox`, `Fieldset`, `Notice`, `Panel`                                                           | Forms (account pages)                                                                                                      |
 
 ## U1 primitives (wave 5)
 

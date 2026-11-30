@@ -17,7 +17,7 @@ function nextDay(iso: string): string {
  */
 export function buildIcs(p: Programme, stamp = new Date()): string | null {
   const events: { uid: string; date: string; title: string }[] = [];
-  const name = `${p.firm} · ${PROGRAMME_LABELS[p.programme]}`;
+  const name = `${p.firm} (${PROGRAMME_LABELS[p.programme]})`;
   if (p.opens) events.push({ uid: "open", date: p.opens, title: `Abre: ${name}` });
   if (p.closes) events.push({ uid: "close", date: p.closes, title: `Cierra: ${name}` });
   if (events.length === 0) return null;

@@ -219,8 +219,8 @@ export const PAIRS: Pair[] = [
   T("--color-accent", "--color-sunken"),
   T("--color-accent-hover", "--color-bg", "link hover"),
   T("--color-accent-hover", "--color-surface"),
-  T("--color-accent-contrast", "--color-accent", "cobalt button"),
-  T("--color-accent-contrast", "--color-accent-hover", "cobalt button, hover"),
+  T("--color-accent-contrast", "--color-accent", "teal button"),
+  T("--color-accent-contrast", "--color-accent-hover", "teal button, hover"),
   T("--color-bg", "--color-text", "ink button (primary)"),
   T("--color-bg", "--color-danger", "danger button hover"),
   T("--color-success", "--color-bg"),
@@ -230,6 +230,11 @@ export const PAIRS: Pair[] = [
   T("--color-text", "--color-accent-soft", "active chip", "--color-bg"),
   T("--color-accent", "--color-accent-soft", "active chip", "--color-bg"),
   T("--color-text", "--color-warning", "warning tag (18% tint)", "--color-surface"),
+  T("--color-support-contrast", "--color-support", "salvia highlight fill"),
+  T("--color-text", "--color-support-soft", "salvia marker tint", "--color-bg"),
+  T("--color-text", "--color-support-soft", "salvia marker tint", "--color-surface"),
+  T("--color-text-muted", "--texture-grain-ink", "page grain, strongest pixel", "--color-bg"),
+  T("--color-accent", "--texture-grain-ink", "page grain, strongest pixel", "--color-bg"),
   U("--color-focus", "--color-bg", "focus ring"),
   U("--color-focus", "--color-surface"),
   U("--color-border-control", "--color-bg", "input, select, textarea edge"),
@@ -394,6 +399,18 @@ describe("tokens.css structure", () => {
       "--dur-slow",
     ];
     expect(legacy.filter((n) => !rootDecls.has(n))).toEqual([]);
+  });
+
+  it("textures are themed tokens that turn off under reduced transparency", () => {
+    for (const n of ["grain", "route"]) {
+      expect(rootDecls.get(`--texture-${n}`), `--texture-${n}`).toMatch(/^url\("data:image\/svg/);
+      expect(rootDecls.has(`--texture-${n}-ink`), `--texture-${n}-ink`).toBe(true);
+    }
+    const reduced = blocks.find(
+      (b) => b.selector === ":root" && b.media.includes("prefers-reduced-transparency: reduce"),
+    );
+    expect(reduced?.decls.get("--texture-grain-ink")).toBe("transparent");
+    expect(reduced?.decls.get("--texture-route-ink")).toBe("transparent");
   });
 
   it("--radius-pill and --radius-full are one value", () => {

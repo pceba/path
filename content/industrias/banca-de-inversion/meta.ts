@@ -55,7 +55,7 @@ export const sources: Source[] = [
     accessed: "2026-11-27",
   },
   {
-    title: "JPMorgan just capped junior bankers' hours—at 80 per week",
+    title: "JPMorgan just capped junior bankers' hours, at 80 per week",
     url: "https://fortune.com/2024/09/12/jpmorgan-cap-junior-bankers-hours/",
     publisher: "Fortune",
     accessed: "2026-11-27",

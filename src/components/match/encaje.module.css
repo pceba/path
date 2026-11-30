@@ -232,10 +232,9 @@
 }
 .gapKind {
   margin-inline-start: var(--space-2);
-  font: 500 var(--text-caption) / 1 var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font: 500 var(--text-caption) / 1 var(--font-sans);
   color: var(--color-text-muted);
+  font-variant-numeric: var(--numeric-tabular);
 }
 .gapWhy {
   color: var(--color-text-body);

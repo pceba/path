@@ -9,25 +9,25 @@ import type { IndustrySlug } from "../../../../../content/catalog";
  * A guide reads as a document, so it gets the paper look; the tools keep the dark card.
  */
 const L = {
-  bg: "#eceef1",
-  surface: "#f6f7f9",
-  text: "#171c24",
-  body: "#2c3440",
-  muted: "#55606e",
-  border: "#dde1e6",
-  rule: "#c3c9d1",
-  accent: "#3550b0",
+  bg: "#eceee8",
+  surface: "#f6f7f3",
+  text: "#141a17",
+  body: "#2a332e",
+  muted: "#535e57",
+  border: "#d9ddd4",
+  rule: "#bfc6bb",
+  accent: "#0f5f5a",
 };
 
 const COLORS: Record<CoverRole, string> = {
   ink: L.text,
-  inkSoft: "#575b62", // text 70% over bg
+  inkSoft: "#555a56", // text 70% over bg
   mid: L.rule,
   soft: L.bg,
   surface: L.surface,
   accent: L.accent,
   accentSoft: L.accent, // drawn at low opacity
-  edge: "#979a9f", // text 40% over bg
+  edge: "#969994", // text 40% over bg
   grid: L.border,
 };
 

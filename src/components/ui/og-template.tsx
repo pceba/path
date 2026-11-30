@@ -43,11 +43,11 @@ function OgArtPanel({ art }: { art: OgArt }) {
   );
 }
 
-const BG = "#0b0d10";
-const TEXT = "#eceef1";
-const BODY = "#c9ced5";
-const MUTED = "#9aa2ac";
-const BORDER = "#2c333d";
+const BG = "#0e1211";
+const TEXT = "#e8ebe5";
+const BODY = "#c6ccc4";
+const MUTED = "#99a39c";
+const BORDER = "#28302c";
 
 function OgSymbol({ size }: { size: number }) {
   return (

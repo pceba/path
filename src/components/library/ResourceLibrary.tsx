@@ -140,8 +140,8 @@ export function ResourceLibrary({
                   }
                   meta={
                     <>
-                      {r.publisher} · <span className={styles.domain}>{domain(r.url)}</span>
-                      {r.industries ? ` · ${r.industries}` : ""}
+                      {r.publisher}, <span className={styles.domain}>{domain(r.url)}</span>
+                      {r.industries ? `, ${r.industries}` : ""}
                     </>
                   }
                   footer={

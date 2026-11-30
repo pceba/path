@@ -323,8 +323,7 @@ export function Encaje({
 
         {profile.education.length ? (
           <p className={styles.help}>
-            Estudios detectados: {profile.education.join(" · ")}. No cambian el orden de las
-            ofertas.
+            Estudios detectados: {profile.education.join(", ")}. No cambian el orden de las ofertas.
           </p>
         ) : null}
 
@@ -379,7 +378,7 @@ export function Encaje({
                       {posting.title}
                     </a>
                   }
-                  meta={`${posting.city ?? posting.location ?? "Sin ubicación"}${posting.remote ? " · remoto" : ""}`}
+                  meta={`${posting.city ?? posting.location ?? "Sin ubicación"}${posting.remote ? ", remoto" : ""}`}
                   footer={
                     <div>
                       <Button

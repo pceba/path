@@ -35,7 +35,7 @@ test("hero band: eyebrow, h1, reading time, review date and decorative cover art
   await expect(main.getByRole("heading", { level: 1, name: "Empresas en España" })).toBeVisible();
   await expect(main.getByText(/\d+ min de lectura/)).toBeVisible();
   await expect(main.getByText(/Revisada el/).first()).toBeVisible();
-  await expect(main.getByText(/Sección \d+ de \d+/)).toBeVisible();
+  await expect(main.getByText(/sección \d+ de \d+/i)).toBeVisible();
   // Cover art is hidden from assistive technology.
   expect(await main.locator("header svg:not([aria-hidden='true'])").count()).toBe(0);
   expect(await main.locator("header svg[aria-hidden='true']").count()).toBeGreaterThan(0);

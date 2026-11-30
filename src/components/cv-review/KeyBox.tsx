@@ -58,7 +58,7 @@ export function KeyBox({
               <span className={styles.dot} aria-hidden="true" />
               Clave guardada <code>{maskKey(stored.key)}</code>
               <span className={styles.muted}>
-                {stored.remembered ? " · recordada en este navegador" : " · solo en esta pestaña"}
+                {stored.remembered ? ", recordada en este navegador" : ", solo en esta pestaña"}
               </span>
             </p>
             <Button

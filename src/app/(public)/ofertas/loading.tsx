@@ -3,7 +3,7 @@ import { PostingsSkeleton } from "@/components/postings/PostingsSkeleton";
 
 export default function Loading() {
   return (
-    <Page>
+    <Page wide>
       <PageHeader
         size="tool"
         eyebrow="Ofertas"

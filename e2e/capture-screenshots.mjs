@@ -18,6 +18,8 @@ const PAGES = [
   ["preparacion", "/preparacion"],
   ["recursos", "/recursos"],
   ["ofertas", "/ofertas"],
+  ["encaje", "/encaje"],
+  ["candidaturas", "/candidaturas"],
   ["entrar", "/entrar"],
 ];
 const VIEWPORTS = [
@@ -37,6 +39,13 @@ for (const [vpName, viewport] of VIEWPORTS) {
       deviceScaleFactor: 1,
       reducedMotion: "reduce",
     });
+    // Dark is opt-in (theme-script.ts reads localStorage), so the emulated scheme alone is not enough.
+    await context.addInitScript((t) => {
+      try {
+        if (t === "dark") localStorage.setItem("theme", "dark");
+        else localStorage.removeItem("theme");
+      } catch {}
+    }, theme);
     const page = await context.newPage();
     for (const [name, path] of PAGES.filter(([n]) => !only || only.includes(n))) {
       await page.goto(baseURL + path, { waitUntil: "load" });

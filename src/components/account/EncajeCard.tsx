@@ -40,7 +40,7 @@ export function EncajeCard() {
             )}
           </p>
           <p className={styles.muted}>
-            {profile.skills.length} habilidades · {profile.locations.length} ciudades
+            {profile.skills.length} habilidades, {profile.locations.length} ciudades
           </p>
         </>
       ) : (

@@ -307,7 +307,7 @@ export function CvReview({ industries }: { industries: IndustryOption[] }) {
                 {sectionList.map((id) => (
                   <li key={id}>
                     <Tag variant="mono">
-                      {SECTION_LABELS[id]} · {lineCount(sections[id])}{" "}
+                      {SECTION_LABELS[id]}: {lineCount(sections[id])}{" "}
                       {lineCount(sections[id]) === 1 ? "línea" : "líneas"}
                     </Tag>
                   </li>
@@ -487,7 +487,7 @@ export function CvReview({ industries }: { industries: IndustryOption[] }) {
       {hasResult && reviewedFor ? (
         <section className={styles.resultPanel} aria-labelledby="cv-result-title">
           <h2 id="cv-result-title" ref={resultHeading} tabIndex={-1} className={styles.resultTitle}>
-            Tu revisión · {reviewedFor.title}
+            Tu revisión: {reviewedFor.title}
           </h2>
           {review ? (
             <>
@@ -551,7 +551,7 @@ function SavedBlock({
   return (
     <section className={styles.resultPanel} aria-labelledby="cv-saved-title">
       <h2 id="cv-saved-title" className={styles.resultTitle}>
-        Tu última revisión guardada · {industry.title}
+        Tu última revisión guardada: {industry.title}
       </h2>
       <p className={styles.muted}>
         Guardada el {date} en este navegador. Solo el feedback, no tu CV.

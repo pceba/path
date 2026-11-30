@@ -156,8 +156,15 @@ export default function UiShowcase() {
         <Heading level="h3" as="h4">
           Título 3
         </Heading>
-        <p style={{ fontFamily: "var(--font-mono)", fontSize: "var(--text-sm)", margin: 0 }}>
-          Geist Mono: 0123456789 · 12 % · 45.000 € · LABEL
+        <p
+          style={{
+            fontFamily: "var(--font-sans)",
+            fontVariantNumeric: "var(--numeric-tabular)",
+            fontSize: "var(--text-sm)",
+            margin: 0,
+          }}
+        >
+          Cifras tabulares: 0123456789, 12 %, 45.000 €, capítulo 03
         </p>
         <Text variant="lead">Párrafo destacado para abrir una sección.</Text>
         <Text>Párrafo normal con medida de lectura cómoda para textos largos.</Text>
@@ -218,7 +225,7 @@ export default function UiShowcase() {
               variant="posting"
               eyebrow="Empresa de ejemplo"
               title="Analista junior"
-              meta="Madrid · hace 2 días"
+              meta="Madrid, hace 2 días"
               action={
                 <Tag variant="solid" tone="accent">
                   Nueva
@@ -370,6 +377,34 @@ export default function UiShowcase() {
         </Text>
         <div>
           <SheetDemo />
+        </div>
+      </Block>
+
+      <Block name="Texturas (v7)">
+        <Text variant="muted">
+          Opt-in: <code>texture-grain</code> (papel) y <code>texture-route</code> (ruta). La página
+          ya lleva el grano de fondo.
+        </Text>
+        <div
+          className="texture-grain"
+          style={{
+            padding: "var(--space-8)",
+            borderRadius: "var(--radius-xl)",
+            background: "var(--color-surface)",
+          }}
+        >
+          <Text>Superficie con grano de papel.</Text>
+        </div>
+        <div
+          className="texture-route"
+          style={{
+            minHeight: "24rem",
+            padding: "var(--space-8)",
+            borderRadius: "var(--radius-xl)",
+            border: "1px solid var(--color-border)",
+          }}
+        >
+          <Text>Bloque con la línea de ruta en la esquina.</Text>
         </div>
       </Block>
 

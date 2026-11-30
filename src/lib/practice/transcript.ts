@@ -10,8 +10,9 @@ export function transcriptText(
   date = new Date(),
 ): string {
   const lines = [
-    `Práctica de entrevista · ${mode.title}`,
-    `Fecha: ${date.toISOString().slice(0, 10)} · Guion ${mode.promptVersion}`,
+    `Práctica de entrevista: ${mode.title}`,
+    `Fecha: ${date.toISOString().slice(0, 10)}`,
+    `Guion: ${mode.promptVersion}`,
     "Transcripción generada en tu navegador; Path no guarda nada de esta sesión.",
     "",
   ];
@@ -23,7 +24,7 @@ export function transcriptText(
     lines.push("--- FEEDBACK (generado por IA, puede equivocarse) ---", feedback.summary, "");
     for (const c of feedback.criteria) {
       lines.push(
-        `${c.label}: ${c.score ? `${c.score}/5` : "sin evaluar"}${c.comment ? ` · ${c.comment}` : ""}`,
+        `${c.label}: ${c.score ? `${c.score}/5` : "sin evaluar"}${c.comment ? `. ${c.comment}` : ""}`,
       );
     }
     if (feedback.nextSteps.length) {

@@ -6,15 +6,15 @@ import type { CoverPalette, Paint } from "./CoverSvg";
  * the dark-theme token values from `tokens.css`, with the mixes computed by hand.
  */
 export const OG_COLORS: Record<CoverRole, string> = {
-  ink: "#eceef1",
-  inkSoft: "#a9abae", // text 70% over bg
-  mid: "#3d4652", // --color-rule
-  soft: "#0b0d10", // --color-bg
-  surface: "#14181e", // --color-surface
-  accent: "#7d93e8", // --color-accent (dark)
-  accentSoft: "#7d93e8", // drawn at low opacity, see ogFill
-  edge: "#65676a", // text 40% over bg
-  grid: "#2c333d", // --color-border
+  ink: "#e8ebe5",
+  inkSoft: "#a7aaa5", // text 70% over bg
+  mid: "#39433e", // --color-rule
+  soft: "#0e1211", // --color-bg
+  surface: "#161b19", // --color-surface
+  accent: "#6cc0b5", // --color-accent (dark)
+  accentSoft: "#6cc0b5", // drawn at low opacity, see ogFill
+  edge: "#656966", // text 40% over bg
+  grid: "#28302c", // --color-border
 };
 
 const ogFill = (role: CoverRole): Paint => ({

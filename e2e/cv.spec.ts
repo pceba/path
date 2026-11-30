@@ -181,9 +181,9 @@ test("reads the fictional CV into sections in the browser, with no network call"
   await loadCv(page);
 
   for (const label of ["Formación", "Experiencia", "Idiomas", "Otros datos"]) {
-    await expect(page.getByText(new RegExp(`^${label} · \\d+ líneas?$`))).toBeVisible();
+    await expect(page.getByText(new RegExp(`^${label}: \\d+ líneas?$`))).toBeVisible();
   }
-  await expect(page.getByText(/^Habilidades · /)).toHaveCount(0);
+  await expect(page.getByText(/^Habilidades: /)).toHaveCount(0);
   await expect(
     page.getByRole("checkbox", { name: /Habilidades \(no encontrada\)/ }),
   ).toBeDisabled();
@@ -201,8 +201,8 @@ test("pasted text works the same way", async ({ page }) => {
     .getByLabel("Texto de tu CV")
     .fill("FORMACION\nGrado en Economia\nEXPERIENCIA\nBecaria de datos");
   await page.getByRole("button", { name: "Usar este texto" }).click();
-  await expect(page.getByText(/^Formación · 1 línea$/)).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByText(/^Experiencia · 1 línea$/)).toBeVisible();
+  await expect(page.getByText(/^Formación: 1 línea$/)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/^Experiencia: 1 línea$/)).toBeVisible();
 });
 
 test("preview shows exactly what is sent; redaction removes contact data and can be turned off", async ({
@@ -242,7 +242,7 @@ test("preview shows exactly what is sent; redaction removes contact data and can
   // What was previewed is what is sent.
   const previewText = (await preview.textContent()) ?? "";
   await sendButton(page).click();
-  await expect(page.getByRole("heading", { name: /Tu revisión · Consultoría/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Tu revisión: Consultoría/ })).toBeVisible();
   expect(calls).toHaveLength(1);
   const body = JSON.parse(calls[0]!.body) as {
     contents: { parts: { text: string }[] }[];
@@ -264,10 +264,10 @@ test("full review: cards, only real guide links, save, reload, delete; key and C
   await saveKey(page);
   await sendButton(page).click();
 
-  const result = page.getByRole("region", { name: /Tu revisión · Consultoría/ });
+  const result = page.getByRole("region", { name: /Tu revisión: Consultoría/ });
   await expect(result).toBeVisible();
   // Focus moves to the result heading for screen-reader users.
-  await expect(page.getByRole("heading", { name: /Tu revisión · Consultoría/ })).toBeFocused();
+  await expect(page.getByRole("heading", { name: /Tu revisión: Consultoría/ })).toBeFocused();
   await expect(result.getByText("Base sólida; falta cuantificar")).toBeVisible();
   for (const title of ["Formación", "Experiencia", "Idiomas", "Otros datos"]) {
     await expect(result.getByRole("heading", { level: 3, name: title })).toBeVisible();
@@ -297,7 +297,7 @@ test("full review: cards, only real guide links, save, reload, delete; key and C
   // Reload: the saved feedback comes back, without a CV and without a key.
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: /Tu última revisión guardada · Consultoría/ }),
+    page.getByRole("heading", { name: /Tu última revisión guardada: Consultoría/ }),
   ).toBeVisible();
   await expect(page.getByText("Formación clara y ordenada por fechas.")).toBeVisible();
   await page.getByRole("button", { name: "Borrar copia guardada" }).click();

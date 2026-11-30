@@ -55,9 +55,10 @@ test.describe("performance proxies", () => {
       expect(m.cls, "CLS").toBeLessThan(0.1);
       expect(m.tbt, "TBT approximation (ms)").toBeLessThan(600);
 
-      // Only the sans face is preloaded: Geist Mono is small labels and numbers (see layout.tsx).
+      // Only the two upright faces are preloaded (Newsreader and Source Sans 3); the display
+      // italic is never on the critical path (see layout.tsx).
       const preloads = await page.locator('link[rel="preload"][as="font"]').count();
-      expect(preloads, "font preloads").toBeLessThanOrEqual(1);
+      expect(preloads, "font preloads").toBeLessThanOrEqual(2);
     });
   }
 });
