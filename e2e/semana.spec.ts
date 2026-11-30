@@ -50,7 +50,7 @@ test.describe("/semana", () => {
     await page.goto("/semana");
     await expect(page.getByRole("heading", { level: 1, name: "Mi semana" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Tu semana está en blanco" })).toBeVisible();
-    await page.getByRole("link", { name: /Empezar/ }).click();
+    await page.getByRole("main").getByRole("link", { name: /Empezar/ }).click();
     await expect(page).toHaveURL(/\/empezar$/);
   });
 
