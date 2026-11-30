@@ -35,13 +35,12 @@ const ICONS = [
   "drag",
   "close",
   "menu",
-  "theme",
 ];
 const EMPTIES = ["postings", "tracker", "saved", "dates"];
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 test.describe("gallery", () => {
-  test("shows every cover (six industries x three sizes x two themes), icon and illustration", async ({
+  test("shows every cover (six industries x three sizes x two surfaces), icon and illustration", async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -51,8 +50,8 @@ test.describe("gallery", () => {
 
     for (const slug of SLUGS) {
       const row = page.locator(`[data-cover-row="${slug}"]`);
-      for (const theme of ["light", "dark"]) {
-        const sample = row.locator(`[data-theme-sample="${theme}"]`);
+      for (const surface of ["page", "panel"]) {
+        const sample = row.locator(`[data-sample="${surface}"]`);
         for (const size of SIZES) {
           await expect(
             sample.locator(`svg[data-cover="${slug}"][data-size="${size}"]`),
@@ -82,7 +81,7 @@ test.describe("gallery", () => {
     expect(fits).toBe(true);
   });
 
-  test("covers are deterministic: same slug and size, same markup, in both themes and on reload", async ({
+  test("covers are deterministic: same slug and size, same markup, on both surfaces and on reload", async ({
     page,
   }) => {
     await page.goto("/dev/art");
@@ -152,7 +151,7 @@ test.describe("gallery", () => {
         external: svgs.filter((s) => /https?:|url\(/.test(s.outerHTML)).length,
       };
     });
-    expect(found.count).toBe(36 + 67 + 8); // covers + icons (32 x 2 + 3 titled) + illustrations
+    expect(found.count).toBe(36 + 65 + 8); // covers + icons (31 x 2 + 3 titled) + illustrations
     expect(found.foreign).toBe(0);
     expect(found.external).toBe(0);
     const origin = new URL(page.url()).origin;
@@ -160,31 +159,21 @@ test.describe("gallery", () => {
   });
 });
 
-for (const theme of ["light", "dark"] as const) {
-  test.describe(`axe ${theme}`, () => {
-    test.use({ colorScheme: theme });
-    test.beforeEach(async ({ page }) => {
-      await page.addInitScript((t) => {
-        try {
-          if (t === "dark") localStorage.setItem("theme", "dark");
-          else localStorage.removeItem("theme");
-        } catch {}
-      }, theme);
-    });
+test.describe("axe", () => {
+  test.use({});
 
-    test("/dev/art has no WCAG 2.2 AA violations", async ({ page }) => {
-      await page.goto("/dev/art");
-      await page.waitForLoadState("networkidle");
-      await page.waitForTimeout(600);
-      const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
-      const summary = violations.map((v) => ({
-        id: v.id,
-        nodes: v.nodes.slice(0, 4).map((n) => n.target.join(" ")),
-      }));
-      expect(summary, `axe violations on /dev/art (${theme})`).toEqual([]);
-    });
+  test("/dev/art has no WCAG 2.2 AA violations", async ({ page }) => {
+    await page.goto("/dev/art");
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(600);
+    const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+    const summary = violations.map((v) => ({
+      id: v.id,
+      nodes: v.nodes.slice(0, 4).map((n) => n.target.join(" ")),
+    }));
+    expect(summary, `axe violations on /dev/art`).toEqual([]);
   });
-}
+});
 
 test.describe("where the art is used", () => {
   test("the industries hub shows one cover per industry, decorative", async ({ page }) => {

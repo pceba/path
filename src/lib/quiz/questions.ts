@@ -10,7 +10,7 @@ export const QUIZ_INDUSTRIES = [
   { slug: "big-law", label: "Big Law", offersSlug: "big-law" },
   { slug: "private-equity", label: "Private equity", offersSlug: "private-equity" },
   { slug: "data-science", label: "Data science", offersSlug: "data-science" },
-  { slug: "inteligencia-artificial", label: "Roles de IA", offersSlug: "ai" },
+  { slug: "inteligencia-artificial", label: "Inteligencia artificial", offersSlug: "ai" },
 ] as const;
 
 export type QuizIndustry = (typeof QUIZ_INDUSTRIES)[number]["slug"];

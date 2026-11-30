@@ -34,11 +34,11 @@ test.describe("gallery", () => {
     expect(errors).toEqual([]);
   });
 
-  test("shows each variant in a light and a dark sample", async ({ page }) => {
+  test("shows each variant on the page and on the ink panel", async ({ page }) => {
     await page.goto("/dev/ui");
     const block = page.locator('[data-primitive="Tarjeta"]');
-    await expect(block.locator('[data-theme-sample="light"]')).toBeVisible();
-    await expect(block.locator('[data-theme-sample="dark"]')).toBeVisible();
+    await expect(block.locator('[data-sample="page"]')).toBeVisible();
+    await expect(block.locator('[data-sample="panel"]')).toBeVisible();
   });
 
   test("chips toggle aria-pressed", async ({ page }) => {

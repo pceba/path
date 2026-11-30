@@ -2,7 +2,7 @@ import { ROUTES } from "@/components/ui/site-data";
 
 /**
  * The tools on the home, in the order a newcomer meets them. Each has a real screenshot of the
- * running app with fictional data, light and dark, in `public/photos/tools/<id>-<theme>.jpg`
+ * running app with fictional data in `public/photos/tools/<id>-light.jpg`
  * (1200 x 750, taken by `capture-screens.mjs` in this folder). Text about a tool restates what
  * its page says; check it there when the tool changes.
  */
@@ -23,8 +23,7 @@ export type HomeTool = {
 
 export const SCREEN = { width: 1200, height: 750 } as const;
 
-export const screenSrc = (id: string, theme: "light" | "dark") =>
-  `/photos/tools/${id}-${theme}.jpg`;
+export const screenSrc = (id: string) => `/photos/tools/${id}-light.jpg`;
 
 export const HOME_TOOLS: HomeTool[] = [
   {

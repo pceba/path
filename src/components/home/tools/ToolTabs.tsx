@@ -9,8 +9,7 @@ import styles from "./tools.module.css";
 /**
  * Vertical WAI-ARIA tabs: the tools on the left, the selected one's screenshot on the right
  * (stacked on phones). Automatic activation; Up/Down (and Left/Right) move, Home and End jump.
- * Each panel holds the light and the dark screenshot; CSS shows the one for the current theme,
- * and hidden panels' images are lazy, so only the visible one loads.
+ * Each panel holds one screenshot; hidden panels' images are lazy, so only the visible one loads.
  */
 export function ToolTabs({ tools }: { tools: HomeTool[] }) {
   const base = useId();
@@ -80,18 +79,14 @@ export function ToolTabs({ tools }: { tools: HomeTool[] }) {
         >
           <figure className={styles.figure}>
             <div className={styles.frame}>
-              {(["light", "dark"] as const).map((theme) => (
-                <Image
-                  key={theme}
-                  src={screenSrc(t.id, theme)}
-                  alt={t.alt}
-                  width={SCREEN.width}
-                  height={SCREEN.height}
-                  sizes="(min-width: 64rem) 52rem, 100vw"
-                  className={styles.shot}
-                  data-theme-shot={theme}
-                />
-              ))}
+              <Image
+                src={screenSrc(t.id)}
+                alt={t.alt}
+                width={SCREEN.width}
+                height={SCREEN.height}
+                sizes="(min-width: 64rem) 52rem, 100vw"
+                className={styles.shot}
+              />
             </div>
             <figcaption className={styles.caption}>
               {t.sample ? "Captura real con datos ficticios." : "Captura real."}

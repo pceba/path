@@ -86,30 +86,6 @@
   text-wrap: pretty;
 }
 
-/* WCAG 2.2.2: anything that moves on its own for more than 5 s gets a way to stop it. */
-.pause {
-  margin: 0;
-  min-block-size: 2.75rem;
-  padding: var(--space-2) 0;
-  border: 0;
-  background: none;
-  font: 500 var(--text-xs) / 1.4 var(--font-sans);
-  color: var(--color-text-muted);
-  text-decoration: underline;
-  text-decoration-color: var(--color-rule);
-  text-underline-offset: 0.25em;
-  cursor: pointer;
-}
-.pause:active {
-  color: var(--color-text);
-}
-@media (hover: hover) and (pointer: fine) {
-  .pause:hover {
-    color: var(--color-text);
-    text-decoration-color: currentColor;
-  }
-}
-
 /* --- Entry tiles ----------------------------------------------------------------------------- */
 .entries {
   container-type: inline-size;

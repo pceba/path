@@ -30,9 +30,8 @@
 }
 
 .desktopNav,
-.desktopOnly,
 .searchPill,
-.signIn,
+.quiet,
 .cta {
   display: none;
 }
@@ -241,6 +240,7 @@
   flex: none;
 }
 .kbd {
+  white-space: nowrap;
   padding: 0.15rem var(--space-2);
   border-radius: var(--radius-full);
   background: var(--color-bg);
@@ -268,7 +268,7 @@
   }
 }
 
-.signIn,
+.quiet,
 .cta {
   align-items: center;
   min-height: 2.5rem;
@@ -279,19 +279,20 @@
   font-weight: 600;
   text-decoration: none;
 }
-.signIn {
+.quiet {
   color: var(--color-text);
+  white-space: nowrap;
 }
 .cta {
   background: var(--color-text);
   color: var(--color-bg);
 }
-.signIn:active,
+.quiet:active,
 .cta:active {
   scale: 0.97;
 }
 @media (hover: hover) and (pointer: fine) {
-  .signIn:hover {
+  .quiet:hover {
     background: var(--color-sunken);
     color: var(--color-text);
     text-decoration: none;
@@ -330,12 +331,11 @@
 }
 
 @media (min-width: 62rem) {
-  .desktopNav,
-  .desktopOnly {
+  .desktopNav {
     display: block;
   }
   .searchPill,
-  .signIn,
+  .quiet,
   .cta {
     display: inline-flex;
   }
@@ -345,6 +345,17 @@
   }
   .brand {
     margin-inline-end: var(--space-4);
+  }
+}
+
+/* Just above the breakpoint the bar carries three menus, the search and three buttons: the
+   shortcut hint goes first so nothing wraps or overlaps. It comes back from 72rem. */
+@media (min-width: 62rem) and (max-width: 71.99rem) {
+  .kbd {
+    display: none;
+  }
+  .searchPill {
+    padding-inline-end: var(--space-4);
   }
 }
 

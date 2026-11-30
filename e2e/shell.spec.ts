@@ -50,17 +50,12 @@ async function seedApplication(page: Page) {
   );
 }
 
-test("both theme colours are declared, and the viewport covers the notch", async ({ page }) => {
+test("the theme colour is declared, and the viewport covers the notch", async ({ page }) => {
   await page.goto("/");
   const colours = await page.$$eval('meta[name="theme-color"]', (els) =>
     els.map((e) => [e.getAttribute("media"), e.getAttribute("content")]),
   );
-  expect(colours).toEqual(
-    expect.arrayContaining([
-      ["(prefers-color-scheme: light)", "#eceee8"],
-      ["(prefers-color-scheme: dark)", "#0e1211"],
-    ]),
-  );
+  expect(colours).toEqual(expect.arrayContaining([[null, "#eceee8"]]));
   await expect(page.locator('meta[name="viewport"]')).toHaveAttribute(
     "content",
     /viewport-fit=cover/,

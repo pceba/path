@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 /*
  * Reads src/styles/tokens.css and proves WCAG 2.2 contrast for every text/background pair we
- * use, in the three token sets: light, dark, and the `.inverse` panel. 4.5:1 for text, 3:1 for
+ * use, in the two token sets: the light page and the `.inverse` panel (the site has no dark mode). 4.5:1 for text, 3:1 for
  * UI (focus ring, control borders). The same rows are printed in docs/design/tokens.md; run
  * `PRINT_CONTRAST=1 npx vitest run src/lib/design` to regenerate them.
  */
@@ -51,26 +51,10 @@ for (const b of blocks) {
 }
 const inverseDecls = blocks.find((b) => b.selector === ".inverse")?.decls ?? new Map();
 
-type Theme = "light" | "dark" | "inverse";
-const THEMES: Theme[] = ["light", "dark", "inverse"];
+type Theme = "light" | "inverse";
+const THEMES: Theme[] = ["light", "inverse"];
 
-function splitArgs(s: string): string[] {
-  const out: string[] = [];
-  let depth = 0;
-  let cur = "";
-  for (const ch of s) {
-    if (ch === "(") depth++;
-    if (ch === ")") depth--;
-    if (ch === "," && depth === 0) {
-      out.push(cur.trim());
-      cur = "";
-    } else cur += ch;
-  }
-  out.push(cur.trim());
-  return out;
-}
-
-/** Replaces var() and light-dark() until only a concrete colour expression is left. */
+/** Replaces var() until only a concrete colour expression is left. */
 function resolve(value: string, theme: Theme, depth = 0): string {
   if (depth > 20) throw new Error(`token cycle near ${value}`);
   let v = value;
@@ -81,20 +65,6 @@ function resolve(value: string, theme: Theme, depth = 0): string {
   };
   // var(--x) (no fallbacks are used in tokens.css)
   v = v.replace(/var\(\s*(--[\w-]+)\s*\)/g, (_, name: string) => lookup(name));
-  // light-dark(a, b): innermost first
-  for (;;) {
-    const i = v.lastIndexOf("light-dark(");
-    if (i < 0) break;
-    let j = i + "light-dark(".length;
-    let d = 1;
-    while (d > 0) {
-      if (v[j] === "(") d++;
-      if (v[j] === ")") d--;
-      j++;
-    }
-    const [light, dark] = splitArgs(v.slice(i + "light-dark(".length, j - 1));
-    v = v.slice(0, i) + (theme === "light" ? light : dark) + v.slice(j);
-  }
   return v;
 }
 
@@ -268,7 +238,7 @@ export function tableRow(p: Pair): string {
   return `| \`${p.fg}\` | \`${bg}\` | ${p.min} | ${cells.join(" | ")} | ${p.note ?? ""} |`;
 }
 
-describe("contrast: tokens.css (light, dark, .inverse)", () => {
+describe("contrast: tokens.css (light, .inverse)", () => {
   it("parses the file", () => {
     expect(rootDecls.size).toBeGreaterThan(60);
     expect(inverseDecls.size).toBeGreaterThan(10);
@@ -297,23 +267,10 @@ describe("contrast: tokens.css (light, dark, .inverse)", () => {
 });
 
 describe("tokens.css structure", () => {
-  it("every --color-* token in :root is a light-dark() pair or derived from one", () => {
-    const standalone: string[] = [];
-    for (const [name, value] of rootDecls) {
-      if (!name.startsWith("--color-")) continue;
-      if (/light-dark\(|var\(|color-mix\(/.test(value)) continue;
-      standalone.push(`${name}: ${value}`);
-    }
-    expect(standalone).toEqual([]);
-  });
-
-  it("light and dark values of each pair differ in at least one channel", () => {
-    for (const [name, value] of rootDecls) {
-      if (!name.startsWith("--color-") || !value.includes("light-dark(")) continue;
-      const light = resolve(value, "light");
-      const dark = resolve(value, "dark");
-      expect(light, name).not.toBe(dark);
-    }
+  it("has no dark mode left: no light-dark(), data-theme or prefers-color-scheme", () => {
+    const code = css.replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(code).not.toMatch(/light-dark\(|data-theme|prefers-color-scheme/);
+    expect(rootDecls.get("--color-bg")).toMatch(/^#[0-9a-f]{6}$/i);
   });
 
   it("never loses a pre-2.0 token name", () => {

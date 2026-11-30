@@ -1,5 +1,5 @@
-// Takes the home "Herramientas" screenshots from the running app with fictional data, light and
-// dark: public/photos/tools/<id>-<theme>.jpg, 1200 x 750, each under 150 kB.
+// Takes the home "Herramientas" screenshots from the running app with fictional data:
+// public/photos/tools/<id>-light.jpg, 1200 x 750, each under 150 kB.
 //
 // Usage (built app; postings come from the e2e PostgREST stand-in, which serves fictional rows):
 //   MOCK_POSTGREST_PORT=4859 node e2e/mock-postgrest.mjs
@@ -134,25 +134,21 @@ const TOOLS = {
 
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch();
-for (const theme of ["light", "dark"]) {
+{
   const context = await browser.newContext({
     viewport: { width: 1280, height: 800 },
     deviceScaleFactor: 1,
-    colorScheme: theme,
+    colorScheme: "light",
     reducedMotion: "reduce",
   });
-  await context.addInitScript(
-    ([t, apps]) => {
-      try {
-        if (t === "dark") localStorage.setItem("theme", "dark");
-        // The "Nuevo" bar is dismissible; a dismissed bar keeps the shot on the tool.
-        localStorage.setItem("path.announcement.v1", JSON.stringify({ dismissed: ["tracker"] }));
-        if (!localStorage.getItem("path.applications.v1"))
-          localStorage.setItem("path.applications.v1", JSON.stringify({ version: 1, items: apps }));
-      } catch {}
-    },
-    [theme, applications()],
-  );
+  await context.addInitScript((apps) => {
+    try {
+      // The "Nuevo" bar is dismissible; a dismissed bar keeps the shot on the tool.
+      localStorage.setItem("path.announcement.v1", JSON.stringify({ dismissed: ["tracker"] }));
+      if (!localStorage.getItem("path.applications.v1"))
+        localStorage.setItem("path.applications.v1", JSON.stringify({ version: 1, items: apps }));
+    } catch {}
+  }, applications());
   const page = await context.newPage();
   for (const [id, tool] of Object.entries(TOOLS)) {
     if (only && !only.includes(id)) continue;
@@ -173,7 +169,7 @@ for (const theme of ["light", "dark"]) {
       jpg = await sharp(png).resize(1200, 750).jpeg({ quality: q, mozjpeg: true }).toBuffer();
       q -= 4;
     } while (jpg.length >= 150_000 && q > 40);
-    const file = path.join(out, `${id}-${theme}.jpg`);
+    const file = path.join(out, `${id}-light.jpg`);
     writeFileSync(file, jpg);
     console.log(file, jpg.length);
   }

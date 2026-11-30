@@ -7,8 +7,8 @@ import { SITE } from "@/lib/site";
  * colours. No service worker on purpose (offline is a later decision), so the install prompt is
  * the browser's own "Add to home screen" and nothing is cached by us.
  *
- * `theme_color` is the dark ink the standalone title bar uses; the in-page `<meta name="theme-color">`
- * from the root layout still follows the light and dark pages. The maskable icon is the existing
+ * `theme_color` is the page background (`--color-bg`), the same value as the in-page
+ * `<meta name="theme-color">` from the root layout. The maskable icon is the existing
  * `public/icon-maskable.svg` (full-bleed square, safe zone inside the central 80 %).
  */
 export default function manifest(): MetadataRoute.Manifest {
@@ -24,7 +24,7 @@ export default function manifest(): MetadataRoute.Manifest {
     display_override: ["standalone", "minimal-ui"],
     categories: ["education", "business", "productivity"],
     background_color: "#eceee8",
-    theme_color: "#0e1211",
+    theme_color: "#eceee8",
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
       { src: "/icon-maskable.svg", sizes: "any", type: "image/svg+xml", purpose: "maskable" },

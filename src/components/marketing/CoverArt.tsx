@@ -5,7 +5,7 @@ import styles from "./cover-art.module.css";
 
 /**
  * Cover art for an industry: a deterministic SVG (see `art/cover.ts`), no images, no stock.
- * Colours come from tokens through classes, so it follows light and dark mode.
+ * Colours come from tokens through classes, so it follows the design tokens.
  * `size` picks the level of detail: hero (full), card (no grid or minor shapes), thumb (key
  * shapes only, bolder strokes). Purely decorative: `aria-hidden`.
  */

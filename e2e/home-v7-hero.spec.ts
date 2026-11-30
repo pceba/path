@@ -25,11 +25,10 @@ test.describe("hero headline", () => {
     await expect(page.getByTestId("hero-rotator").locator("span")).toHaveCount(6);
   });
 
-  test("rotates, pauses on hover and from the pause control", async ({ page }) => {
+  test("rotates and pauses on hover, with no pause button", async ({ page }) => {
     await page.goto(PATH);
     await page.mouse.move(1, 1);
-    const pause = page.getByRole("button", { name: "Pausar el titular" });
-    await expect(pause).toBeVisible();
+    await expect(page.getByRole("button", { name: /el titular/ })).toHaveCount(0);
     expect(await activeWord(page)).toBe("consultoría");
     await expect.poll(() => activeWord(page), { timeout: 4000 }).not.toBe("consultoría");
 
@@ -39,14 +38,16 @@ test.describe("hero headline", () => {
     await page.waitForTimeout(3000);
     expect(await activeWord(page)).toBe(held);
 
-    // The control stops it for good, also once the pointer leaves.
-    await pause.click();
-    await expect(page.getByRole("button", { name: "Reanudar el titular" })).toBeVisible();
+    // Focus anywhere in the hero holds it too, also once the pointer leaves.
     await page.mouse.move(1, 1);
-    await page.locator("body").focus();
-    const stopped = await activeWord(page);
+    await page
+      .getByRole("navigation", { name: "Por dónde empezar" })
+      .getByRole("link")
+      .first()
+      .focus();
+    const focusedWord = await activeWord(page);
     await page.waitForTimeout(3000);
-    expect(await activeWord(page)).toBe(stopped);
+    expect(await activeWord(page)).toBe(focusedWord);
   });
 
   test("does not rotate under reduced motion", async ({ page }) => {
@@ -105,24 +106,15 @@ test("no horizontal scroll", async ({ page }) => {
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
-for (const theme of ["light", "dark"] as const) {
-  test(`axe ${theme}`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme: theme });
-    await page.addInitScript((t) => {
-      try {
-        if (t === "dark") localStorage.setItem("theme", "dark");
-        else localStorage.removeItem("theme");
-      } catch {}
-    }, theme);
-    await page.goto(PATH);
-    await page.waitForLoadState("networkidle");
-    await page.waitForTimeout(600);
-    const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
-    const summary = violations.map((v) => ({
-      id: v.id,
-      impact: v.impact,
-      nodes: v.nodes.slice(0, 4).map((n) => n.target.join(" ")),
-    }));
-    expect(summary, `axe violations on ${PATH} (${theme})`).toEqual([]);
-  });
-}
+test("axe", async ({ page }) => {
+  await page.goto(PATH);
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(600);
+  const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+  const summary = violations.map((v) => ({
+    id: v.id,
+    impact: v.impact,
+    nodes: v.nodes.slice(0, 4).map((n) => n.target.join(" ")),
+  }));
+  expect(summary, `axe violations on ${PATH}`).toEqual([]);
+});

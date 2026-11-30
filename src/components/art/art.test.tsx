@@ -89,7 +89,6 @@ describe("icons", () => {
       "drag",
       "close",
       "menu",
-      "theme",
     ];
     for (const name of states) expect(ICON_NAMES).toContain(name);
     for (const tool of TOOLS) expect(tool.label.length).toBeGreaterThan(0);

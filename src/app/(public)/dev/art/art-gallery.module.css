@@ -16,7 +16,7 @@
 .sample {
   min-width: 0;
 }
-.dark {
+.panel {
   padding: var(--space-4);
   border-radius: var(--radius-lg);
 }

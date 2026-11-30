@@ -144,7 +144,7 @@ test("no route breaks the CSP (sitemap + account, sign-in, 404)", async ({
   }
 });
 
-test("interactive chrome works under the CSP: palette, theme, mobile menu, dialog", async ({
+test("interactive chrome works under the CSP: palette, mobile menu, dialog", async ({
   page,
   isMobile,
 }) => {
@@ -152,8 +152,6 @@ test("interactive chrome works under the CSP: palette, theme, mobile menu, dialo
   await page.goto("/ofertas");
   await page.waitForLoadState("networkidle");
   if (isMobile) await page.getByRole("button", { name: "Menú" }).click();
-  await page.getByRole("button", { name: "Tema oscuro" }).first().click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   if (!isMobile) {
     await page.keyboard.press("Control+k");
     await expect(page.getByRole("dialog")).toBeVisible();

@@ -1,4 +1,4 @@
-// Visual regression: 12 key routes x 375/1280 x light/dark, first viewport of each page.
+// Visual regression: 12 key routes x 375/1280 (light only), first viewport of each page.
 //
 // Opt-in: run with `VISUAL=1 npx playwright test e2e/visual.spec.ts`. Baselines live in
 // e2e/visual.spec.ts-snapshots/<platform>/ because font rasterisation differs between Windows,
@@ -37,11 +37,11 @@ test.describe("visual regression", () => {
   );
 
   for (const vp of VIEWPORTS) {
-    for (const theme of ["light", "dark"] as const) {
-      test.describe(`${vp.name} ${theme}`, () => {
+    {
+      test.describe(`${vp.name}`, () => {
         test.use({
           viewport: { width: vp.width, height: vp.height },
-          colorScheme: theme,
+          colorScheme: "light",
           reducedMotion: "reduce",
           deviceScaleFactor: 1,
         });
@@ -50,19 +50,13 @@ test.describe("visual regression", () => {
           test(`${route.slug}`, async ({ page, baseURL }, info) => {
             // One browser project is enough: the viewport is set here, not by the project.
             test.skip(info.project.name !== "desktop", "viewport comes from this spec");
-            await page.addInitScript((t) => {
-              try {
-                if (t === "dark") localStorage.setItem("theme", "dark");
-                else localStorage.removeItem("theme");
-              } catch {}
-            }, theme);
             await page.goto((route.fixture ? FIXTURE : (baseURL ?? "")) + route.path, {
               waitUntil: "load",
             });
             await page.evaluate(() => document.fonts.ready);
             // Let one-shot reveals / count-ups settle (reduced motion makes them instant).
             await page.waitForTimeout(400);
-            await expect(page).toHaveScreenshot(`${route.slug}-${vp.name}-${theme}.png`, {
+            await expect(page).toHaveScreenshot(`${route.slug}-${vp.name}.png`, {
               animations: "disabled",
               caret: "hide",
               maxDiffPixelRatio: 0.01,

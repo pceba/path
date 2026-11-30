@@ -28,7 +28,7 @@ export const LEVELS: Record<Level, string> = {
 
 const SIX_INDUSTRIES: Record<Industry, string> = {
   consulting: "Consultoría",
-  ai: "Roles de IA",
+  ai: "Inteligencia artificial",
   "data-science": "Data science",
   "private-equity": "Private equity",
   "investment-banking": "Banca de inversión",

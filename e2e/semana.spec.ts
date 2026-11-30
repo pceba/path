@@ -50,7 +50,7 @@ test.describe("/semana", () => {
     await page.goto("/semana");
     await expect(page.getByRole("heading", { level: 1, name: "Mi semana" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Tu semana está en blanco" })).toBeVisible();
-    await page.getByRole("link", { name: /Empezar/ }).click();
+    await page.getByRole("main").getByRole("link", { name: /Empezar/ }).click();
     await expect(page).toHaveURL(/\/empezar$/);
   });
 
@@ -104,28 +104,24 @@ test.describe("/semana", () => {
     await expect(page.getByTestId("week-item").first()).toContainText("Acme: Entrevista");
   });
 
-  test("axe: empty, with data and finished, light and dark", async ({ page }) => {
-    for (const scheme of ["light", "dark"] as const) {
-      await page.emulateMedia({ colorScheme: scheme });
-      await page.addInitScript((s) => localStorage.setItem("theme", s), scheme);
-      await page.goto("/semana");
-      await expect(page.getByRole("heading", { name: "Tu semana está en blanco" })).toBeVisible();
-      let results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
-      expect(results.violations, `empty ${scheme}`).toEqual([]);
+  test("axe: empty, with data and finished", async ({ page }) => {
+    await page.goto("/semana");
+    await expect(page.getByRole("heading", { name: "Tu semana está en blanco" })).toBeVisible();
+    let results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+    expect(results.violations, "empty").toEqual([]);
 
-      await page.evaluate((items) => {
-        localStorage.setItem("path.applications.v1", JSON.stringify({ version: 1, items }));
-      }, TYPICAL());
-      await page.reload();
-      await expect(page.getByTestId("week-item").first()).toBeVisible();
-      results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
-      expect(results.violations, `list ${scheme}`).toEqual([]);
+    await page.evaluate((items) => {
+      localStorage.setItem("path.applications.v1", JSON.stringify({ version: 1, items }));
+    }, TYPICAL());
+    await page.reload();
+    await expect(page.getByTestId("week-item").first()).toBeVisible();
+    results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+    expect(results.violations, "list").toEqual([]);
 
-      await page.getByTestId("week-item").first().getByRole("checkbox").check();
-      results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
-      expect(results.violations, `ticked ${scheme}`).toEqual([]);
-      await page.evaluate(() => localStorage.clear());
-    }
+    await page.getByTestId("week-item").first().getByRole("checkbox").check();
+    results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+    expect(results.violations, "ticked").toEqual([]);
+    await page.evaluate(() => localStorage.clear());
   });
 
   test("no horizontal scroll at 375 px", async ({ page }) => {
