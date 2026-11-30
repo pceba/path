@@ -154,6 +154,22 @@ Back to `docs/design/home-v7-plan.md` **Phase 3** (roll the new look out page by
 and footer, industry guide pages, tools on the wide layout), then the **navigation, sections and
 connections** pass Pablo announced. Wave 6 F5-F9 stays parked (`docs/briefs/w6_f5_f9.md`).
 
+## Phase A choices (2026-11-30, orchestrator 3)
+
+- **H2 rotating word**: option "letter cascade", **larger than the h1 line, upright, in the
+  current teal** (`--color-accent`), Newsreader 500, on its own line under "Path te ayuda a
+  construir tu carrera en". Letters rise one by one (about 30 ms stagger, slight spring), the old
+  word fades up. Round 1 options (slot roll, sage highlight, wipe) were rejected.
+- **H3 entry blocks**: option A "index list": four full-width rows, large display titles, hairline
+  rules, the one line under each title, an arrow at the right; hover and focus-visible lift the
+  row about 3 px, nudge the title right and slide the arrow (spring easing); static under reduced
+  motion.
+- **G2**: "Inteligencia artificial" (short label "IA").
+- **G6 logo**: not decided. Rejected: any P monogram, a Newsreader wordmark with a dashed t, the
+  current step symbol recoloured, a two-step stair, a teal tile. Pablo wants new ideas **with
+  some green and some beige and bright touches; black as a third colour if needed**.
+- Photo source links (G1): asked, pending.
+
 ## 3. Open threads carried over (not part of v8 unless Pablo asks)
 
 - "Eventos cerca de mí" opens `/calendario` without a city filter.
