@@ -82,7 +82,7 @@ test("without a key it shows a demo and how to get one, and cannot start", async
   await expect(page.getByRole("button", { name: "Empezar la práctica" })).toBeDisabled();
 
   await page.getByText("¿Cómo consigo una clave de Google Gemini?").click();
-  await expect(page.getByRole("listitem").filter({ hasText: "Google AI Studio" })).toBeVisible();
+  await expect(page.getByText("Entra en Google AI Studio")).toBeVisible();
   await expect(
     page.getByRole("link", { name: /Abrir la consola de Google Gemini/ }),
   ).toHaveAttribute("href", "https://aistudio.google.com/apikey");
