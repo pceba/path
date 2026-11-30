@@ -31,7 +31,7 @@ export const INDUSTRY_NOTES: Record<IndustrySlug, IndustryNote> = {
     extra: "Qué es, qué perfiles buscan las empresas y cómo se entra.",
     photo: {
       src: aiPhoto,
-      alt: "Una red de nodos negros conectados sobre un fondo gris.",
+      alt: "Una red de cables negros tensados contra un cielo gris.",
     },
   },
   "data-science": {

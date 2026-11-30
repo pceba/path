@@ -12,11 +12,11 @@ to be recorded and must be filled in before deploy.
 
 | File                           | Shows                                           | Author               | Source                                                                     | Licence          | Retrieved  |
 | ------------------------------ | ----------------------------------------------- | -------------------- | -------------------------------------------------------------------------- | ---------------- | ---------- |
-| `consultoria.webp`             | A team in a meeting around a table with laptops | PENDING              | PENDING: link from Pablo                                                   | PENDING          | 2026-11-30 |
-| `inteligencia-artificial.webp` | A network of black nodes on a grey background   | PENDING              | PENDING: link from Pablo                                                   | PENDING          | 2026-11-30 |
-| `data-science.webp`            | A wave of blue particles                        | PENDING              | PENDING: link from Pablo                                                   | PENDING          | 2026-11-30 |
-| `private-equity.webp`          | Stacked business newspapers ("World Business")  | PENDING              | PENDING: link from Pablo                                                   | PENDING          | 2026-11-30 |
-| `banca-de-inversion.webp`      | Canary Wharf towers seen from below             | PENDING              | PENDING: link from Pablo                                                   | PENDING          | 2026-11-30 |
+| `consultoria.webp`             | A team in a meeting around a table with laptops | Jose Vazquez         | [unsplash.com/photos/Q5RBHz9cu1A](https://unsplash.com/photos/Q5RBHz9cu1A) | Unsplash License | 2026-11-30 |
+| `inteligencia-artificial.webp` | A net of black cables against a grey sky        | Alina Grubnyak       | [unsplash.com/photos/ZiQkhI7417A](https://unsplash.com/photos/ZiQkhI7417A) | Unsplash License | 2026-11-30 |
+| `data-science.webp`            | A wave of blue particles                        | jonakoh              | [unsplash.com/photos/qY-XlCf9Zs4](https://unsplash.com/photos/qY-XlCf9Zs4) | Unsplash License | 2026-11-30 |
+| `private-equity.webp`          | Stacked business newspapers ("World Business")  | AbsolutVision        | [unsplash.com/photos/WYd_PkCa1BY](https://unsplash.com/photos/WYd_PkCa1BY) | Unsplash License | 2026-11-30 |
+| `banca-de-inversion.webp`      | Canary Wharf towers seen from below             | Andrea De Santis     | [unsplash.com/photos/aOve8xFnjdM](https://unsplash.com/photos/aOve8xFnjdM) | Unsplash License | 2026-11-30 |
 | `big-law.jpg`                  | Spines of old law books on a shelf              | Antony Hyson Seltran | [unsplash.com/photos/wPCfwvdTdJs](https://unsplash.com/photos/wPCfwvdTdJs) | Unsplash License | 2026-11-30 |
 
 `public/photos/tools/` holds screenshots of this site taken with fictional data (our own work,
