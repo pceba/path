@@ -86,12 +86,13 @@ describe("punctuation guard: no em dash or middle dot in UI copy", () => {
   it("src/ (string literals, JSX text, CSS outside comments)", () => {
     const hits = scan("src", false);
     expect(hits, report(hits)).toEqual([]);
-  });
+    // Scans every file under src/; slow on Windows when other builds share the machine.
+  }, 60_000);
 
   it("content/ (every file)", () => {
     const hits = scan("content", true);
     expect(hits, report(hits)).toEqual([]);
-  });
+  }, 60_000);
 
   it("the page title template uses a vertical bar", () => {
     const layout = readFileSync(join(root, "src/app/layout.tsx"), "utf8");

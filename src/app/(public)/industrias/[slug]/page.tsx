@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ButtonLink, formatDate, Page, ROUTES, Tag } from "@/components/ui";
+import { ButtonLink, formatDate, Page, ROUTES, Tag, RouteDivider } from "@/components/ui";
 import { CopyLink } from "@/components/guide/CopyLink";
 import { GuideHero } from "@/components/guide/GuideHero";
 import { GuideIndex } from "@/components/guide/GuideIndex";
-import { RouteBreak } from "@/components/guide/RouteBreak";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Related } from "@/components/nav/Related";
 import {
@@ -89,7 +88,7 @@ async function LiveHub({ industry }: { industry: Industry }) {
         }
       />
 
-      <RouteBreak />
+      <RouteDivider tone="accent" dot="end" />
 
       <section aria-labelledby="secciones" className={styles.block}>
         <h2 id="secciones" className={styles.blockTitle}>

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { ButtonLink, Eyebrow, Page, PageHeader, Reveal } from "@/components/ui";
+import { ButtonLink, Eyebrow, Page, PageHeader, Reveal, RouteDivider } from "@/components/ui";
 import { CompareButton } from "@/components/compare/CompareButton";
 import { CompareView } from "@/components/compare/CompareView";
-import { RouteBreak } from "@/components/guide/RouteBreak";
 import { IndustryCard } from "@/components/marketing/IndustryCard";
 import { IndustryFilter } from "@/components/marketing/IndustryFilter";
 import { INDUSTRY_NOTES } from "@/components/home/industries/notes";
@@ -65,7 +64,7 @@ export default function IndustriesPage() {
           <IndustryFilter items={items} />
         </section>
       </Reveal>
-      <RouteBreak />
+      <RouteDivider tone="accent" dot="end" />
       <section aria-labelledby="comparar-titulo" className={styles.compare}>
         <header className={styles.compareHead}>
           <Eyebrow>Comparar</Eyebrow>

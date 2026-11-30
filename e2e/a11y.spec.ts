@@ -50,6 +50,8 @@ const ROUTES = [
   "/diagnostico",
   "/encaje",
   "/candidaturas",
+  "/semana",
+  "/cv",
   "/calendario",
   "/practica",
   "/ofertas",

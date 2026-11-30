@@ -110,7 +110,7 @@
   .sectionRail {
     display: block;
     position: sticky;
-    inset-block-start: var(--space-8);
+    inset-block-start: calc(var(--header-h) + var(--space-6));
     align-self: start;
     border-inline-start: 1px solid var(--color-border);
   }
