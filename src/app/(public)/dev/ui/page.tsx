@@ -20,6 +20,7 @@ import {
   Panel,
   Progress,
   Prose,
+  RouteDivider,
   ReviewedBy,
   Skeleton,
   SourceList,
@@ -304,7 +305,22 @@ export default function UiShowcase() {
               title="Una herramienta."
               lead="Diagnóstico, candidaturas."
               actions={<Button>Acción</Button>}
+              aside={<Stat value="6" label="industrias" />}
             />
+          </div>
+        </Both>
+      </Block>
+
+      <Block name="Divisor de ruta">
+        <Text variant="muted">
+          La línea de ruta como corte de sección: decorativa, sin rol. Silenciosa por defecto, teal
+          una vez por página como máximo.
+        </Text>
+        <Both>
+          <div style={{ display: "grid" }}>
+            <RouteDivider space="none" />
+            <p style={{ margin: "var(--space-4) 0" }}>Entre dos secciones.</p>
+            <RouteDivider space="none" tone="accent" dot="end" />
           </div>
         </Both>
       </Block>

@@ -1,20 +1,44 @@
+/*
+ * PageHeader (v8): the standard top of an inner page. Newsreader title, a short lead, the route
+ * mark in front of the eyebrow, an optional aside on wide screens. Tokens only.
+ */
 .header {
   display: grid;
-  gap: var(--space-4);
-  justify-items: start;
   /* One top-padding rule for every page, whatever the size. */
   padding-block: var(--page-top) var(--space-10);
 }
-.center {
+.body {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  align-content: start;
+  min-inline-size: 0;
+}
+.center .body {
   justify-items: center;
   text-align: center;
 }
 
+/* Eyebrow: the route mark (dotted run ending in a stop) then the section name. */
 .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   margin: 0;
-  font: 500 var(--text-eyebrow) / 1.4 var(--font-sans);
-  color: var(--color-text-muted);
+  font: 600 var(--text-sm) / 1.4 var(--font-sans);
+  color: var(--color-accent);
   font-variant-numeric: var(--numeric-tabular);
+}
+.eyebrow::before {
+  content: "";
+  flex: none;
+  inline-size: 1.75rem;
+  block-size: 0.5rem;
+  background:
+    radial-gradient(circle at 1px 50%, currentColor 1px, transparent 1.2px) 0 0 / 6px 100% repeat-x,
+    radial-gradient(circle at 50% 50%, currentColor 3px, transparent 3.5px) 100% 0 / 0.5rem 100%
+      no-repeat;
+  opacity: 0.85;
 }
 
 .title {
@@ -48,7 +72,7 @@
 
 .lead {
   margin: 0;
-  max-width: 56ch;
+  max-width: 60ch;
   color: var(--color-text-muted);
   line-height: 1.5;
   text-wrap: pretty;
@@ -72,4 +96,33 @@
 }
 .center .actions {
   justify-content: center;
+}
+
+/* Aside: hidden on a phone unless asked for; to the right from 64 rem. */
+.aside {
+  display: none;
+  min-inline-size: 0;
+}
+.asidePhone .aside {
+  display: block;
+  margin-block-start: var(--space-8);
+}
+.aside > :where(img, svg) {
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+@media (min-width: 64rem) {
+  .withAside {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.7fr);
+    column-gap: var(--space-12);
+    align-items: end;
+  }
+  .withAside .aside,
+  .asidePhone .aside {
+    display: block;
+    margin-block-start: 0;
+    justify-self: end;
+    inline-size: min(100%, 28rem);
+  }
 }

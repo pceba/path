@@ -1,32 +1,43 @@
 .tabs {
   max-width: var(--measure);
 }
+/* v8: quiet underline tabs on a hairline, the selected one marked by a teal rule. */
 .list {
   display: flex;
-  gap: var(--space-1);
-  padding: var(--space-1);
+  gap: var(--space-5);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
-  background: var(--color-sunken);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-block-end: 1px solid var(--color-border);
 }
 .tab {
-  flex: 1 0 auto;
+  flex: 0 0 auto;
+  position: relative;
   min-height: var(--tap);
-  padding: var(--space-2) var(--space-4);
-  font: 600 var(--text-sm) / 1.2 var(--font-sans);
+  padding: var(--space-2) 0;
+  font: 500 var(--text-base) / 1.2 var(--font-sans);
   color: var(--color-text-muted);
   background: transparent;
   border: 0;
-  border-radius: calc(var(--radius-md) - 2px);
+  border-radius: var(--radius-sm);
   cursor: pointer;
+}
+.tab::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -1px;
+  block-size: 2px;
+  background: var(--color-accent);
+  scale: 0 1;
+  transform-origin: left;
 }
 .tab[aria-selected="true"] {
   color: var(--color-text);
-  background: var(--color-surface);
-  box-shadow: var(--elevation-1);
+  font-weight: 600;
+}
+.tab[aria-selected="true"]::after {
+  scale: 1 1;
 }
 .tab:active {
   scale: 0.97;
@@ -39,13 +50,15 @@
 @media (prefers-reduced-motion: no-preference) {
   .tab {
     transition:
-      background-color var(--dur-fast) var(--ease-enter),
       color var(--dur-fast) var(--ease-enter),
       scale var(--dur-fast) var(--ease-enter);
   }
+  .tab::after {
+    transition: scale var(--dur-base) var(--ease-enter);
+  }
 }
 .panel {
-  padding: var(--space-5) var(--space-1) 0;
+  padding: var(--space-5) 0 0;
   border-radius: var(--radius-sm);
 }
 .panel > :first-child {

@@ -1,7 +1,17 @@
+/*
+ * Footer (v8): the home's language. The dotted route line opens it, link-group titles are
+ * Newsreader, rules are hairlines, no filled panel. Width follows the page (--shell-max).
+ */
 .footer {
   margin-block-start: var(--space-section);
-  background: var(--color-surface);
-  border-block-start: 1px solid var(--color-border);
+  background: transparent;
+}
+
+/* The route line opens the footer, lined up with the page column. */
+.route {
+  max-width: var(--shell-max);
+  margin-inline: auto;
+  padding-inline: var(--shell-gutter);
 }
 
 .inner {
@@ -9,12 +19,12 @@
   gap: var(--space-8);
   max-width: var(--shell-max);
   margin-inline: auto;
-  padding: var(--space-10) var(--shell-gutter) var(--space-8);
+  padding: var(--space-8) var(--shell-gutter) var(--space-8);
 }
 
 .lead {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-4);
   align-content: start;
 }
 
@@ -32,26 +42,46 @@
   max-width: 34ch;
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+  text-wrap: pretty;
+}
+
+/* "Quién hay detrás": a quiet note under a hairline, not a card. */
+.who {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 38ch;
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--color-border);
+}
+.whoTitle {
+  margin: 0;
+  font: var(--weight-display) var(--text-lg) / 1.2 var(--font-display);
+  color: var(--color-text);
+}
+.whoText {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.whoText a {
+  color: var(--color-accent);
+  text-underline-offset: 0.2em;
 }
 
 .groups {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
-  gap: var(--space-6);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6) var(--space-5);
 }
 
 .groupTitle {
   margin: 0 0 var(--space-2);
-  font: 500 var(--text-eyebrow) / 1.4 var(--font-sans);
-  color: var(--color-text-muted);
-  font-variant-numeric: var(--numeric-tabular);
-}
-
-.mono {
-  margin: var(--space-2) 0 0;
-  font: 400 var(--text-eyebrow) / 1.5 var(--font-sans);
-  color: var(--color-text-muted);
-  font-variant-numeric: var(--numeric-tabular);
+  padding-block-end: var(--space-2);
+  border-block-end: 1px solid var(--color-border);
+  font: var(--weight-display) var(--text-lg) / 1.2 var(--font-display);
+  color: var(--color-text);
 }
 
 .list {
@@ -79,10 +109,15 @@
   .link:hover {
     color: var(--color-text);
     text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 }
 
 .base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-2);
   margin: 0;
   padding-block-start: var(--space-5);
   border-block-start: 1px solid var(--color-border);
@@ -91,6 +126,16 @@
 }
 .base a {
   color: inherit;
+  /* Tap floor for a lone inline link at the very end of the page. */
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+}
+
+@media (min-width: 40rem) {
+  .groups {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media (min-width: 52rem) {
@@ -105,6 +150,6 @@
 
 @media (min-width: 64rem) {
   .groups {
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }

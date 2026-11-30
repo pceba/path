@@ -13,6 +13,7 @@ const noOverflow = (page: Page) =>
 
 const BLOCKS = [
   "Cabecera de página",
+  "Divisor de ruta",
   "Chip y barra de filtros",
   "Estado vacío y esqueleto",
   "Cifras y progreso",
