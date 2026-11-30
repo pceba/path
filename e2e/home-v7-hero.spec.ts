@@ -83,7 +83,7 @@ test("four entry tiles link to their pages", async ({ page }) => {
 
 test("route has six stops, each with a link to the real page", async ({ page }) => {
   await page.goto(PATH);
-  const route = page.getByRole("region", { name: "De tu primer paso a tu primera candidatura" });
+  const route = page.getByRole("region", { name: "Desde el primer paso hasta la oferta" });
   await expect(route.getByRole("listitem")).toHaveCount(6);
   const links: [string, string][] = [
     ["Ver las industrias", "/industrias"],

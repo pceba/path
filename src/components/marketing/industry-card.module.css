@@ -37,27 +37,6 @@
   object-fit: cover;
 }
 
-/* Who hires and when (home): two short labelled lines, a hairline between them. */
-.details {
-  display: grid;
-  gap: var(--space-3);
-  margin: var(--space-2) 0 0;
-  padding-block-start: var(--space-3);
-  padding-inline-end: var(--space-6);
-  border-block-start: 1px solid var(--color-border);
-}
-.details dt {
-  color: var(--color-text);
-  font-size: var(--text-xs);
-  font-weight: 600;
-}
-.details dd {
-  margin: var(--space-0-5) 0 0;
-  color: var(--color-text-body);
-  font-size: var(--text-sm);
-  line-height: 1.5;
-}
-
 .body {
   position: relative;
   display: grid;

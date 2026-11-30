@@ -6,8 +6,6 @@ import { parseProgrammes } from "@/lib/calendar/parse";
 export type FirmLogo = {
   id: string;
   name: string;
-  row: 1 | 2;
-  href: string;
   sourcePage: string;
   asset: string;
   /** Public URL of the SVG (`/logos/<id>.svg`). */
@@ -32,6 +30,16 @@ export function logoBox(ratio: number): { width: number; height: number } {
   return { width: rem(w), height: rem(h) };
 }
 
+/**
+ * The logos in one row of the wall: all of them, starting `offset` places along the list, so each
+ * row shows the same firms in a different order and none looks sparse.
+ */
+export function rotate<T>(items: readonly T[], offset: number): T[] {
+  if (items.length === 0) return [];
+  const n = ((offset % items.length) + items.length) % items.length;
+  return [...items.slice(n), ...items.slice(0, n)];
+}
+
 /** Aspect ratio from the SVG's viewBox. */
 export function svgRatio(svg: string): number {
   const vb = /viewBox="([^"]+)"/
@@ -53,13 +61,9 @@ export function parseLogos(yaml: string, readSvg: (id: string) => string): FirmL
       return v;
     };
     const id = get("id");
-    const row = get("row");
-    if (row !== "1" && row !== "2") throw new Error(`logos.yaml: ${id} row must be 1 or 2`);
     return {
       id,
       name: get("name"),
-      row: row === "1" ? 1 : 2,
-      href: get("href"),
       sourcePage: get("source_page"),
       asset: get("asset"),
       src: `/logos/${id}.svg`,
