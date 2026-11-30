@@ -4,25 +4,21 @@ import { INDUSTRIES } from "../content/catalog";
 const noOverflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
-test.describe("home (P3 redesign)", () => {
-  test("renders every section: announcement, hero, window, logos, tour, try-it, cards, tools, trust, CTA", async ({
+test.describe("home (v7)", () => {
+  test("renders every section: announcement, hero, tiles, logos, route, cards, tools, CTA", async ({
     page,
   }) => {
     await page.goto("/");
     await expect(
       page.getByRole("link", { name: /Tracker de candidaturas/i }).first(),
     ).toHaveAttribute("href", "/candidaturas");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Empieza tu carrera");
-    const main = page.getByRole("main");
-    await expect(main.getByRole("link", { name: "Explorar industrias" }).first()).toBeVisible();
-    await expect(main.getByRole("link", { name: "Probar Encaje" }).first()).toBeVisible();
-
-    // Hero window: a read-only render of Encaje, labelled as fictional; then the four-step tour.
-    await expect(page.getByText("Ejemplo con datos ficticios").first()).toBeVisible();
     await expect(
-      page.getByRole("radiogroup", { name: "Paso del recorrido" }).getByRole("radio"),
+      page.getByRole("heading", { level: 1, name: "Quiero centrar mi carrera en consultoría" }),
+    ).toBeVisible();
+    const main = page.getByRole("main");
+    await expect(
+      main.getByRole("navigation", { name: "Por dónde empezar" }).getByRole("link"),
     ).toHaveCount(4);
-    await expect(main.getByRole("heading", { name: "Prueba Encaje aquí." })).toBeAttached();
 
     // Typographic logo wall with its caption and disclaimer; no images.
     const wall = page.getByRole("region", { name: "Empresas que analiza la guía" });
@@ -30,12 +26,15 @@ test.describe("home (P3 redesign)", () => {
     await expect(wall.getByText("Path no está afiliado a ninguna de ellas.")).toBeAttached();
     await expect(wall.locator("img")).toHaveCount(0);
 
+    const route = main.getByRole("region", { name: "De tu primer paso a tu primera candidatura" });
+    await expect(route.getByRole("listitem")).toHaveCount(6);
     await expect(main.getByRole("heading", { name: /Todo lo que necesitas/ })).toBeAttached();
-    await expect(main.getByText("Sin anuncios ni tracking")).toBeAttached();
     await expect(main.getByRole("heading", { name: /Tu primer paso/ })).toBeAttached();
     for (const i of INDUSTRIES) {
       await expect(main.locator(`a[href="/industrias/${i.slug}"]`).first()).toBeAttached();
     }
+    // The home is a wide page: the header lines up with the hero.
+    await expect(page.locator('[data-page-width="wide"]')).toHaveCount(1);
     // Decorative art is hidden from assistive tech.
     expect(await page.locator("main svg:not([aria-hidden='true'])").count()).toBe(0);
     expect(await noOverflow(page)).toBe(true);
@@ -43,7 +42,7 @@ test.describe("home (P3 redesign)", () => {
 
   test("scroll reveals show their content", async ({ page }) => {
     await page.goto("/");
-    const heading = page.getByRole("heading", { name: /Hecho para ti/ });
+    const heading = page.getByRole("heading", { name: /Todo lo que necesitas/ });
     await heading.scrollIntoViewIfNeeded();
     await expect
       .poll(() =>
@@ -51,21 +50,43 @@ test.describe("home (P3 redesign)", () => {
       )
       .toBe("1");
   });
+
+  test("no WebAssembly is requested on the home", async ({ page }) => {
+    const wasm: string[] = [];
+    page.on("request", (r) => {
+      if (r.url().includes(".wasm")) wasm.push(r.url());
+    });
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    expect(wasm).toEqual([]);
+  });
+
+  test("the home is shorter on a phone than before the redesign (9,139 px)", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(!isMobile, "phone only");
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    expect(height).toBeLessThan(9139);
+    expect(await noOverflow(page)).toBe(true);
+  });
 });
 
 test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
-  test("everything is visible at once and the tour does not auto-advance", async ({ page }) => {
+  test("everything is visible at once and the headline does not rotate", async ({ page }) => {
     await page.goto("/");
     await page.waitForTimeout(800); // let hydration run its effects
     expect(await page.locator('[data-reveal="out"]').count()).toBe(0);
     const cta = page.getByRole("heading", { name: /Tu primer paso/ });
     expect(await cta.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
-    const first = page.getByRole("radio", { name: /Empezar/ });
-    await expect(first).toHaveAttribute("aria-checked", "true");
-    await page.waitForTimeout(1500);
-    await expect(first).toHaveAttribute("aria-checked", "true");
+    const word = page.getByTestId("hero-rotator").locator("[data-active]");
+    await expect(word).toHaveText("consultoría");
+    await page.waitForTimeout(3000);
+    await expect(word).toHaveText("consultoría");
   });
 });
 

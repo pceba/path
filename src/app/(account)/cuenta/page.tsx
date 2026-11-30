@@ -76,7 +76,7 @@ export default async function CuentaPage({
 
       <div className={ui.grid}>
         <div className={ui.wide}>
-          <WeekCard variant="account" remoteApplications={apps} />
+          <WeekCard remoteApplications={apps} />
         </div>
 
         <div className={ui.wide}>

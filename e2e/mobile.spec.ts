@@ -226,7 +226,6 @@ test.describe("PWA manifest", () => {
  * calendar rows U7). Listed in docs/handover/u6-mobile.md; delete an entry when its owner fixes it.
  */
 const OWNED_ELSEWHERE = [
-  /^Probar Encaje →$/,
   /^Ver el mapa →$/,
   /^Fuente: /,
   /^Ver la guía$/,

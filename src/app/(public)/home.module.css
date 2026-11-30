@@ -1,8 +1,11 @@
-/* Home: announcement and header live in the Shell. Everything here reads tokens only. */
+/*
+ * Home v7. The hero, its backdrop and the route section style themselves (src/components/home/);
+ * this file only lays out the sections between them. Tokens only.
+ */
 .wrap {
-  max-width: var(--page-max);
+  max-width: var(--page-wide);
   margin-inline: auto;
-  padding-inline: var(--gutter);
+  padding-inline: var(--gutter-fluid);
 }
 
 .block {
@@ -11,118 +14,12 @@
   padding-block-start: var(--space-section);
 }
 
-/* --- Hero ---------------------------------------------------------------------------------- */
-.hero {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  padding: 0 var(--gutter);
+/* The band carries its own vertical padding; the section after it needs no second gap. */
+.band {
+  margin-block-start: var(--space-section);
 }
-/* A thin grid that fades out, and an accent glow behind the window: depth without images. */
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: calc(var(--z-below) - 1);
-  background-image:
-    linear-gradient(to right, var(--color-border) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--color-border) 1px, transparent 1px);
-  background-size: 4rem 4rem;
-  background-position: center top;
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 20%, transparent 80%);
-  opacity: 0.7;
-}
-.hero::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  inset-block-start: 38%;
-  z-index: var(--z-below);
-  height: 28rem;
-  margin-inline: auto;
-  max-width: 60rem;
-  border-radius: var(--radius-full);
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--color-accent) 22%, transparent),
-    transparent
-  );
-  filter: blur(30px);
-}
-
-/* The hero text is a PageHeader: header > h1, lead, actions, mono line. */
-.hero > header > div {
-  justify-content: center;
-}
-.hero > header > div > * {
-  flex: 1 1 14rem;
-  max-width: 20rem;
-}
-@media (min-width: 40rem) {
-  .hero > header > div > * {
-    flex: 0 0 auto;
-  }
-}
-.mono {
-  margin: 0;
-  color: var(--color-text-muted);
-  font: 400 var(--text-eyebrow) / 1.4 var(--font-sans);
-  font-variant-numeric: var(--numeric-tabular);
-}
-
-.showcase {
-  max-width: 62rem;
-  margin: var(--space-4) auto 0;
-}
-
-/* The hero window. Without `animation-timeline` (or with reduced motion) it is a flat window,
-   which is also what the screenshot, the print and the no-support case show. With it, the window
-   tilts back while it enters the viewport and settles flat as it scrolls into place. */
-.heroWindow {
-  transform-origin: 50% 0;
-}
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .heroWindow {
-      animation: settle linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 90%;
-    }
-  }
-}
-@keyframes settle {
-  from {
-    opacity: 0.55;
-    transform: perspective(1400px) rotateX(10deg) scale(0.94);
-  }
-  to {
-    opacity: 1;
-    transform: perspective(1400px) rotateX(0) scale(1);
-  }
-}
-
-/* The window sinks into the page: the hero ends where the stats begin. */
-/* The title and the lead (the LCP element) are painted at once: a fade would hold the LCP back by its
-   whole duration. Only the buttons and the mono line rise in. */
-@media (prefers-reduced-motion: no-preference) {
-  .hero > header > :nth-child(n + 3) {
-    animation: rise var(--dur-slow) var(--ease-enter) backwards;
-  }
-  .hero > header > :nth-child(3) {
-    animation-delay: var(--stagger);
-  }
-  .hero > header > :nth-child(4) {
-    animation-delay: calc(var(--stagger) * 2);
-  }
-  .showcase {
-    animation: rise var(--dur-slower) var(--ease-enter) var(--dur-base) backwards;
-  }
-}
-@keyframes rise {
-  from {
-    opacity: 0;
-    translate: 0 1rem;
-  }
+.band + .wrap > .block:first-child {
+  padding-block-start: 0;
 }
 
 /* --- Industry cards ------------------------------------------------------------------------ */
@@ -130,12 +27,12 @@
 .cards {
   display: flex;
   gap: var(--space-4);
-  margin: 0 calc(var(--gutter) * -1);
-  padding: 0 var(--gutter) var(--space-3);
+  margin: 0 calc(var(--gutter-fluid) * -1);
+  padding: 0 var(--gutter-fluid) var(--space-3);
   overflow-x: auto;
   list-style: none;
   scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--gutter);
+  scroll-padding-inline: var(--gutter-fluid);
   scrollbar-width: thin;
 }
 .cards > li {

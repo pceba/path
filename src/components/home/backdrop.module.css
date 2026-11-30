@@ -1,0 +1,106 @@
+/*
+ * Home background (v7): the paper wash and route behind the hero, and the tonal band between
+ * sections. Tokens only; masks use an opaque token colour, since a mask reads only alpha.
+ */
+
+/* --- Hero backdrop --------------------------------------------------------------------------- */
+.backdrop {
+  /* .texture-grain (global) makes this an isolated, positioned block with grain on ::before. */
+  overflow: clip;
+  background: radial-gradient(ellipse 80% 70% at 15% 0%, var(--color-surface), transparent 75%);
+}
+
+.route {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: var(--z-below);
+  inline-size: 100%;
+  pointer-events: none;
+}
+.wide {
+  display: none;
+  block-size: 100%;
+}
+.narrow {
+  block-size: 12rem;
+}
+@media (min-width: 64rem) {
+  .wide {
+    display: block;
+  }
+  .narrow {
+    display: none;
+  }
+}
+
+.path {
+  fill: none;
+  stroke: var(--texture-route-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 2 9;
+}
+.stop {
+  fill: var(--color-bg);
+  stroke: var(--texture-route-ink);
+  stroke-width: 2;
+}
+.goal {
+  fill: var(--color-support);
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .route {
+    display: none;
+  }
+}
+
+/* --- Tonal band ------------------------------------------------------------------------------ */
+.band {
+  position: relative;
+  isolation: isolate;
+  padding-block: var(--space-section);
+}
+.band::before,
+.band::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-below);
+  pointer-events: none;
+}
+/* The tone, feathered into the page at both edges. */
+.band::before {
+  background: var(--color-sunken);
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    var(--color-text) var(--space-24),
+    var(--color-text) calc(100% - var(--space-24)),
+    transparent
+  );
+}
+/* Its own grain, with the same feather. */
+.band::after {
+  background-color: var(--texture-grain-ink);
+  mask-image:
+    var(--texture-grain),
+    linear-gradient(
+      to bottom,
+      transparent,
+      var(--color-text) var(--space-24),
+      var(--color-text) calc(100% - var(--space-24)),
+      transparent
+    );
+  mask-size:
+    var(--texture-grain-size),
+    100% 100%;
+  mask-composite: intersect;
+}
+@media (forced-colors: active) {
+  .band::before,
+  .band::after {
+    display: none;
+  }
+}
