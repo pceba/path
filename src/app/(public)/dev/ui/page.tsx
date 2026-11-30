@@ -125,16 +125,28 @@ export default function UiShowcase() {
           style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--space-6)" }}
         >
           <PathSymbol />
-          <PathSymbol variant="flat" />
-          <span style={{ width: 64 }}>
+          <span style={{ fontSize: 72 }}>
             <PathSymbol />
           </span>
-          <span style={{ width: 16 }}>
-            <PathSymbol variant="flat" />
+          <span style={{ fontSize: 18 }}>
+            <PathSymbol />
+          </span>
+          <span
+            className="inverse"
+            style={{ padding: "var(--space-4)", background: "var(--color-bg)" }}
+          >
+            <Wordmark variant="inverse" />
+          </span>
+          <span
+            className="inverse"
+            style={{ padding: "var(--space-4)", background: "var(--color-bg)" }}
+          >
+            <PathSymbol variant="inverse" />
           </span>
         </div>
         <Text variant="muted">
-          Símbolo completo (cabecera, pie, OG) y plano (favicon, menos de 32 px).
+          Rosa de los vientos con norte verde azulado: en el encabezado, el pie y las tarjetas OG.
+          Sobre el panel oscuro y las superficies verde azuladas, variante inverse.
         </Text>
       </Block>
 

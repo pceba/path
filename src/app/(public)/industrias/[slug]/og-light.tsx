@@ -1,6 +1,7 @@
 import { CoverSvg, type CoverPalette, type Paint } from "@/components/art/CoverSvg";
 import type { CoverRole } from "@/components/art/cover";
 import { OG_SIZE } from "@/components/ui/og-template";
+import { roseShapes } from "@/components/ui/rose";
 import type { IndustrySlug } from "../../../../../content/catalog";
 
 /**
@@ -44,17 +45,7 @@ const ART_H = 280;
 function Symbol({ size }: { size: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48">
-      <rect width="48" height="48" rx="11" fill={L.text} />
-      <path
-        d="M14 34 V24 H34 V14"
-        fill="none"
-        stroke="#FFFFFF"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="14" cy="34" r="3" fill="#8A929C" />
-      <circle cx="34" cy="14" r="4" fill="#FFFFFF" />
+      {roseShapes()}
     </svg>
   );
 }
@@ -137,16 +128,17 @@ export function OgLightCard({
         style={{
           display: "flex",
           alignItems: "center",
-          gap: 20,
-          fontSize: 56,
-          fontWeight: 700,
-          letterSpacing: -2.5,
+          gap: 18,
+          fontFamily: "Newsreader",
+          fontSize: 64,
+          fontWeight: 500,
+          letterSpacing: -0.8,
           borderTop: `2px solid ${L.rule}`,
           paddingTop: 28,
         }}
       >
-        <Symbol size={72} />
-        {siteName.toLowerCase()}
+        <Symbol size={58} />
+        {siteName}
       </div>
     </div>
   );

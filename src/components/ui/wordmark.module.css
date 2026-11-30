@@ -1,23 +1,28 @@
 .wordmark {
   display: inline-flex;
   align-items: center;
-  gap: 0.4em;
+  gap: 0.34em;
   font-size: 1.5rem;
   color: var(--color-text);
 }
 
-/* Sized to sit on the cap height of the name (Source Sans 3 600, about 0.66em). */
+/*
+ * The rose is about 1.1x the cap height of the name (Newsreader 500, caps about 0.65em). The
+ * inline-flex centre sits at the middle of the line box; the small drop lines the rose's centre
+ * up with the middle of the x-height instead of the middle of the capitals.
+ */
 .symbol {
   flex: none;
-  width: 0.82em;
-  height: 0.82em;
+  width: 0.88em;
+  height: 0.88em;
+  transform: translateY(0.04em);
 }
 
 .name {
-  font-family: var(--font-sans);
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-weight: 500;
   line-height: 1;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.012em;
 }
 
 .lg {

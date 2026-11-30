@@ -1,12 +1,12 @@
 import { ImageResponse } from "next/og";
-import { OG_SIZE, OgCard } from "@/components/ui/og-template";
+import { loadOgFonts, OG_SIZE, OgCard } from "@/components/ui/og-template";
 import { SITE } from "@/lib/site";
 
 export const alt = "Calendario de procesos de selección";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
-export default function Image() {
+export default async function Image() {
   return new ImageResponse(
     <OgCard
       kicker="Calendario"
@@ -14,6 +14,6 @@ export default function Image() {
       siteName={SITE.name}
       art={{ tool: "calendar" }}
     />,
-    size,
+    { ...size, fonts: await loadOgFonts() },
   );
 }

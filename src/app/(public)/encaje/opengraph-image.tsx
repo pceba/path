@@ -1,12 +1,12 @@
 import { ImageResponse } from "next/og";
-import { OG_SIZE, OgCard } from "@/components/ui/og-template";
+import { loadOgFonts, OG_SIZE, OgCard } from "@/components/ui/og-template";
 import { SITE } from "@/lib/site";
 
 export const alt = "Sube tu CV y mira qué ofertas encajan";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
-export default function Image() {
+export default async function Image() {
   return new ImageResponse(
     <OgCard
       kicker="Encaje"
@@ -14,6 +14,6 @@ export default function Image() {
       siteName={SITE.name}
       art={{ tool: "fit" }}
     />,
-    size,
+    { ...size, fonts: await loadOgFonts() },
   );
 }
