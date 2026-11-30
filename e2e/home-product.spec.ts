@@ -13,7 +13,10 @@ test.describe("home (v7)", () => {
       page.getByRole("link", { name: /Tracker de candidaturas/i }).first(),
     ).toHaveAttribute("href", "/candidaturas");
     await expect(
-      page.getByRole("heading", { level: 1, name: "Quiero centrar mi carrera en consultoría" }),
+      page.getByRole("heading", {
+        level: 1,
+        name: "Path te ayuda a construir tu carrera en consultoría",
+      }),
     ).toBeVisible();
     const main = page.getByRole("main");
     await expect(
