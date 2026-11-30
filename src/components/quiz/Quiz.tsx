@@ -92,11 +92,17 @@ function QuestionScreen({
     <section className={styles.screen} aria-labelledby="q-title">
       <div className={styles.progress}>
         <p className={styles.progressText}>
-          {step + 1} de {total}
+          <span className={styles.bigNum}>{step + 1}</span> de {total}
         </p>
-        <div className={styles.track} aria-hidden="true">
-          <div className={styles.fill} style={{ inlineSize: `${((step + 1) / total) * 100}%` }} />
-        </div>
+        <ol className={styles.route} aria-hidden="true">
+          {QUESTIONS.map((q, i) => (
+            <li
+              key={q.id}
+              className={styles.stop}
+              data-state={i < step ? "done" : i === step ? "now" : "next"}
+            />
+          ))}
+        </ol>
       </div>
       <form
         className={styles.question}
