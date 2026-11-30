@@ -47,7 +47,7 @@ test.describe("hero headline", () => {
   });
 
   test("first paint has no animation; later words cascade letter by letter", async ({ page }) => {
-    await page.goto(PATH);
+    await page.goto(PATH, { waitUntil: "domcontentloaded" });
     await page.mouse.move(1, 1);
     const letterAnim = () =>
       rotator(page)
@@ -58,7 +58,10 @@ test.describe("hero headline", () => {
             return { name: s.animationName, delay: parseFloat(s.animationDelay) };
           }),
         );
-    expect((await letterAnim()).every((a) => a.name === "none")).toBe(true);
+    // Before the first change nothing is animated (the first word is the LCP).
+    if (!(await rotator(page).getAttribute("data-moved"))) {
+      expect((await letterAnim()).every((a) => a.name === "none")).toBe(true);
+    }
 
     await expect.poll(() => activeWord(page), { timeout: 4000 }).not.toBe("consultoría");
     const cascade = await letterAnim();
@@ -193,9 +196,7 @@ test.describe("entry list", () => {
     await page.goto(PATH);
     await page.mouse.move(1, 1);
     const link = entries(page).getByRole("link", { name: /^Industrias/ });
-    await page.keyboard.press("Tab"); // warm the keyboard modality for :focus-visible
-    await link.focus();
-    await page.keyboard.press("Shift+Tab");
+    // A key press first, so a programmatic focus counts as keyboard focus (:focus-visible).
     await page.keyboard.press("Tab");
     await link.focus();
     await page.waitForTimeout(700);

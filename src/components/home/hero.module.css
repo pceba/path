@@ -209,3 +209,10 @@
     translate: 8px 0;
   }
 }
+
+/* The global link hover recolours anchors teal; the rows keep their ink. */
+@media (hover: hover) and (pointer: fine) {
+  .rowLink:hover {
+    color: var(--color-text);
+  }
+}
