@@ -26,7 +26,9 @@ Shared files (`package.json`, `tokens.css`, root layout) change only in WS0 or a
 ## Workflow
 
 - One branch + one PR per session (`ws-a/design-system`), squash-merged, small PRs.
-- Before pushing: `npm run typecheck && npm run lint && npm run format:check && npm test && npm run build`.
+- Before pushing: `npm run verify` (the same steps as CI `check` plus the WASM stamp). CI also runs
+  `supabase-rls` (needs Docker, not run locally): after every push, check `gh run list --limit 3`
+  and do not call a batch done until CI is green.
 - Ask before adding dependencies or deleting files. Commit after each meaningful step.
 - Read `PROGRESS.md` at session start; rewrite it (under ~40 lines) when you stop.
 
