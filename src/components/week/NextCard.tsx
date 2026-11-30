@@ -9,21 +9,17 @@ import { useWeek } from "./useWeek";
 import styles from "./week.module.css";
 
 /**
- * "Lo siguiente": the one best action of the week, with a way to the full list. `variant="home"`
- * renders nothing for a first-time visitor (and until the browser data is read), so the home
- * stays as it is for them; `variant="account"` always shows, with a way in when there is no data.
+ * "Lo siguiente": the one best action of the week, with a way to the full list. Always shows,
+ * with a way in when there is no data yet.
  */
 export function NextCard({
-  variant,
   programmes,
   remote = null,
 }: {
-  variant: "home" | "account";
   programmes: Programme[];
   remote?: WeekApplication[] | null;
 }) {
   const week = useWeek({ programmes, remote });
-  if (variant === "home" && (!week.ready || !week.hasData)) return null;
 
   const total = week.actions.length;
   const doneCount = week.actions.filter((a) => week.done.has(a.id)).length;
