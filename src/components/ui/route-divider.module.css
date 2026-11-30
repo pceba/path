@@ -1,0 +1,59 @@
+/*
+ * RouteDivider: the dashed route line with one dot, as a section break. Drawn with a gradient
+ * and a pseudo-element so it stretches to any width and costs no SVG. Decorative.
+ */
+.divider {
+  --divider-ink: var(--color-rule);
+  position: relative;
+  block-size: 0.75rem;
+  margin-block: var(--space-section);
+  color: var(--divider-ink);
+}
+.accent {
+  --divider-ink: var(--color-accent);
+}
+.inset {
+  margin-inline: var(--shell-gutter);
+}
+
+/* The dotted run: 2 px dots every 8 px, centred in the band. */
+.divider::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(50% - 1px);
+  block-size: 2px;
+  background-image: radial-gradient(circle at 1px 1px, currentColor 1px, transparent 1.2px);
+  background-size: 8px 2px;
+  background-repeat: repeat-x;
+}
+
+/* The stop: a ring with the page colour inside, so the dots end cleanly at it. */
+.divider::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  border: 2px solid currentColor;
+  border-radius: var(--radius-full);
+  background: var(--color-bg);
+  box-sizing: border-box;
+}
+.end::after {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+}
+.divider:not(.end)::before {
+  inset-inline-start: 0.75rem;
+}
+.end::before {
+  inset-inline-end: 0.75rem;
+}
+
+@media (forced-colors: active) {
+  .divider {
+    --divider-ink: CanvasText;
+  }
+}
