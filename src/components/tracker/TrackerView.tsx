@@ -256,31 +256,33 @@ export function TrackerView({
 
           <div className={styles.bar}>
             <div className={styles.filter}>
-              <FilterBar
-                label="Filtros"
-                sort={
-                  <SortSelect
-                    label="Filtrar por sector"
-                    value={sector}
-                    onChange={(v) => setSector(v as SectorFilter)}
-                    options={[
-                      { value: "all", label: "Todos" },
-                      ...INDUSTRY_SLUGS.map((slug) => ({
-                        value: slug,
-                        label: INDUSTRY_LABELS[slug],
-                      })),
-                      { value: "none", label: "Sin sector" },
-                    ]}
-                  />
-                }
-                extras={
-                  sector !== "all" ? (
-                    <span className={styles.filterCount}>
-                      {visible.length} de {items.length}
-                    </span>
-                  ) : null
-                }
-              />
+              {items.length > 0 ? (
+                <FilterBar
+                  label="Filtros"
+                  sort={
+                    <SortSelect
+                      label="Filtrar por sector"
+                      value={sector}
+                      onChange={(v) => setSector(v as SectorFilter)}
+                      options={[
+                        { value: "all", label: "Todos" },
+                        ...INDUSTRY_SLUGS.map((slug) => ({
+                          value: slug,
+                          label: INDUSTRY_LABELS[slug],
+                        })),
+                        { value: "none", label: "Sin sector" },
+                      ]}
+                    />
+                  }
+                  extras={
+                    sector !== "all" ? (
+                      <span className={styles.filterCount}>
+                        {visible.length} de {items.length}
+                      </span>
+                    ) : null
+                  }
+                />
+              ) : null}
             </div>
             <div className={styles.barActions}>
               <span className={styles.addInline}>
