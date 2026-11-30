@@ -125,10 +125,10 @@ export default function UiShowcase() {
           style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--space-6)" }}
         >
           <PathSymbol />
-          <span style={{ width: 64 }}>
+          <span style={{ fontSize: 72 }}>
             <PathSymbol />
           </span>
-          <span style={{ width: 16 }}>
+          <span style={{ fontSize: 18 }}>
             <PathSymbol />
           </span>
           <span

@@ -138,7 +138,7 @@ export function OgCard({
           paddingTop: 28,
         }}
       >
-        <OgSymbol size={54} />
+        <OgSymbol size={58} />
         {siteName}
       </div>
     </div>

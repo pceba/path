@@ -137,7 +137,7 @@ export function OgLightCard({
           paddingTop: 28,
         }}
       >
-        <Symbol size={54} />
+        <Symbol size={58} />
         {siteName}
       </div>
     </div>
