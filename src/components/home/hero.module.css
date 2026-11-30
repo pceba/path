@@ -27,11 +27,12 @@
 /* --- Headline -------------------------------------------------------------------------------- */
 .title {
   margin: 0;
-  max-width: 15ch;
+  max-width: 18ch;
   font-family: var(--font-display);
-  font-size: var(--text-hero);
+  /* One step under --text-hero: the sentence is long, and the lead must stay above the fold. */
+  font-size: var(--text-display);
   font-weight: var(--weight-display);
-  line-height: var(--leading-hero);
+  line-height: var(--leading-display);
   letter-spacing: var(--tracking-hero);
   color: var(--color-text);
   text-wrap: balance;
