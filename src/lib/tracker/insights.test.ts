@@ -62,13 +62,13 @@ describe("toCsv", () => {
   it("quotes cells, escapes quotes and defuses spreadsheet formulas", () => {
     const csv = toCsv(
       [app({ firm: 'A, "B"', notes: "=HYPERLINK(1)", industry: "ai" })],
-      () => "Roles de IA",
+      () => "Inteligencia artificial",
     );
     const [header, row] = csv.trim().split("\r\n");
     expect(header).toContain("Empresa,Sector");
     expect(row).toContain('"A, ""B"""');
     expect(row).toContain("'=HYPERLINK(1)");
-    expect(row).toContain("Roles de IA");
+    expect(row).toContain("Inteligencia artificial");
     expect(row).toContain("Enviada");
   });
 });

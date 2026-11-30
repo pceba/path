@@ -22,7 +22,7 @@ const BYOK_HOSTS = [
 /**
  * Static CSP, no nonce. A nonce makes every page dynamic (no CDN cache, one function call per
  * view), which breaks the zero-cost rule for a content site; see docs/audit/security.md.
- * Trade-off: Next's inline flight scripts and the theme script need `'unsafe-inline'` in
+ * Trade-off: Next's inline flight scripts need `'unsafe-inline'` in
  * script-src, so this CSP does not stop injected inline scripts. It does stop everything else
  * that matters here: any key or form data going to a host that is not listed (connect-src,
  * form-action), framing (frame-ancestors), plugins and <base> hijacking.

@@ -5,7 +5,7 @@ import { Quiz } from "@/components/quiz/Quiz";
 export const metadata: Metadata = {
   title: "¿Qué industria encaja contigo?",
   description:
-    "Ocho preguntas para orientarte entre consultoría, banca de inversión, Big Law, private equity, data science y roles de IA. Sin cuenta y sin guardar nada.",
+    "Ocho preguntas para orientarte entre consultoría, banca de inversión, Big Law, private equity, data science e inteligencia artificial. Sin cuenta y sin guardar nada.",
 };
 
 export default function DiagnosticoPage() {
