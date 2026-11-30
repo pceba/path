@@ -4,7 +4,7 @@
  */
 export const ALERT_INDUSTRIES = [
   { ui: "consultoria", db: "consulting", label: "Consultoría" },
-  { ui: "inteligencia-artificial", db: "ai", label: "Roles de IA" },
+  { ui: "inteligencia-artificial", db: "ai", label: "Inteligencia artificial" },
   { ui: "data-science", db: "data-science", label: "Data science" },
   { ui: "private-equity", db: "private-equity", label: "Private equity" },
   { ui: "banca-de-inversion", db: "investment-banking", label: "Banca de inversión" },

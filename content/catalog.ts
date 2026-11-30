@@ -42,6 +42,8 @@ export type Industry = {
   slug: IndustrySlug;
   title: string;
   rust: RustIndustry;
+  /** Short label for tight spaces (a column head, a chip). Falls back to `title` when absent. */
+  short?: string;
   /** One certain sentence: what the industry is. Shown on the map, the home and the hub. */
   line: string;
   status: Status;
@@ -123,9 +125,10 @@ export const INDUSTRIES: readonly Industry[] = [
   },
   {
     slug: "inteligencia-artificial",
-    title: "Roles de IA",
+    title: "Inteligencia artificial",
+    short: "IA",
     rust: "ai",
-    line: "Puestos que construyen, integran y evalúan sistemas de inteligencia artificial.",
+    line: "Construir, integrar y evaluar sistemas de inteligencia artificial, y los puestos que giran en torno a ellos.",
     status: "preparing",
     sections: [],
     segments: [],

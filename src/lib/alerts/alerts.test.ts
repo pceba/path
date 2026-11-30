@@ -1,6 +1,22 @@
 import { describe, expect, it } from "vitest";
+import { getIndustry } from "../../../content/catalog";
+import { INDUSTRY_LABELS } from "../postings/types";
+import { QUIZ_INDUSTRIES } from "../quiz/questions";
 import { ALERT_INDUSTRIES, toDbIndustries, toDbIndustry, toUiIndustry } from "./industries";
 import { isToken, splitList, validatePreferences } from "./validate";
+
+describe("AI industry name", () => {
+  it("is Inteligencia artificial (short IA) everywhere, with the slug unchanged", () => {
+    const ai = getIndustry("inteligencia-artificial");
+    expect(ai?.title).toBe("Inteligencia artificial");
+    expect(ai?.short).toBe("IA");
+    expect(ALERT_INDUSTRIES.find((i) => i.db === "ai")?.label).toBe(ai?.title);
+    expect(QUIZ_INDUSTRIES.find((i) => i.slug === "inteligencia-artificial")?.label).toBe(
+      ai?.title,
+    );
+    expect(INDUSTRY_LABELS.ai).toBe(ai?.title);
+  });
+});
 
 describe("industry mapping", () => {
   it("maps every UI slug to the English value of the table and back", () => {

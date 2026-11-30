@@ -220,7 +220,7 @@ const scatter: Gen = (rnd) => {
   return out;
 };
 
-/** Roles de IA: a small network, nodes nudged by the seed, one path lit. */
+/** Inteligencia artificial: a small network, nodes nudged by the seed, one path lit. */
 const network: Gen = (rnd) => {
   const xs = [52, 132, 212, 280];
   const counts = [3, 4, 3, 1];
