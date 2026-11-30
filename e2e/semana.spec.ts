@@ -149,19 +149,12 @@ test.describe("/semana", () => {
 });
 
 test.describe("Lo siguiente card", () => {
-  test("home shows nothing for a first-time visitor and the card for a returning one", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByText("Lo siguiente", { exact: true })).toHaveCount(0);
-
+  test("the home does not show it, not even to a returning visitor (home v7)", async ({ page }) => {
     await seed(page, TYPICAL());
     await page.goto("/");
-    const card = page.getByRole("article").filter({ hasText: "Lo siguiente" });
-    await expect(card).toContainText("Acme: Entrevista");
-    await card.getByRole("link", { name: "Ver mi semana" }).click();
-    await expect(page).toHaveURL(/\/semana$/);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    await expect(page.getByText("Lo siguiente", { exact: true })).toHaveCount(0);
   });
 
   test("the tools menu and the command palette list Mi semana", async ({ page, isMobile }) => {
