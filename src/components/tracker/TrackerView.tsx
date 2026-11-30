@@ -90,6 +90,9 @@ export function TrackerView({
   const [dragOver, setDragOver] = useState<Stage | null>(null);
   const [deleted, setDeleted] = useState<Application | null>(null);
   const dismissUndo = useCallback(() => setDeleted(null), []);
+  // After a delete the form (and the focused button) unmounts and the page gets shorter: put focus
+  // on the tracker itself so keyboard users keep their place and nothing ends up under the header.
+  const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!focusId.current) return;
@@ -180,6 +183,10 @@ export function TrackerView({
                 if (!(await run(actions.remove(gone.id)))) {
                   setPanel(null);
                   setDeleted(gone);
+                  requestAnimationFrame(() => {
+                    rootRef.current?.focus({ preventScroll: true });
+                    rootRef.current?.scrollIntoView({ block: "start" });
+                  });
                 }
               }
             : undefined
@@ -188,7 +195,7 @@ export function TrackerView({
     ) : null;
 
   return (
-    <div className={styles.tracker}>
+    <div className={styles.tracker} ref={rootRef} tabIndex={-1}>
       <p className={styles.note}>{storageNote}</p>
       {!persisted ? (
         <Notice tone="alert">
