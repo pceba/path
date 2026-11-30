@@ -1,27 +1,59 @@
-.stack {
-  display: grid;
-  gap: var(--space-6);
-}
-.privacy {
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border-inline-start: 3px solid var(--color-accent);
-  background: var(--color-accent-soft);
-  border-radius: var(--radius-sm);
-}
+/* Encaje. Tokens only; the numbered frame is `tool-steps`, the primitives are never restyled here. */
 .help {
   margin: 0;
   font-size: var(--text-sm);
   color: var(--color-text-muted);
   max-width: 62ch;
+  line-height: 1.5;
 }
-.radio input:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+.meta {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+/* The one line that says what the postings list means: a notch above the muted copy. */
+.lede {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--color-text);
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+
+/* The promise stays visible but quiet: plain text with a hairline, no tinted box. */
+.privacy {
+  margin: 0;
+  max-width: 62ch;
+  padding-inline-start: var(--space-4);
+  border-inline-start: 1px solid var(--color-rule);
+  color: var(--color-text-body);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+.privacy strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.fields {
+  display: grid;
+  gap: var(--space-5);
+}
+@media (min-width: 48rem) {
+  .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-8);
+  }
 }
 .checks {
   display: grid;
   gap: var(--space-1);
+}
+@media (min-width: 40rem) {
+  .checks {
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    column-gap: var(--space-6);
+  }
 }
 .radio {
   display: flex;
@@ -35,48 +67,14 @@
   block-size: 1.25rem;
   accent-color: var(--color-accent);
 }
+.radio input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
-}
-.results {
-  display: grid;
-  gap: var(--space-4);
-}
-.resultsTitle {
-  margin: 0;
-  font-size: var(--text-xl);
-}
-.list {
-  display: grid;
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.meta {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-.reasons {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--text-sm);
-}
-.reasons li {
-  padding-inline-start: var(--space-3);
-  border-inline-start: 2px solid var(--color-accent);
-  max-inline-size: 62ch;
 }
 
 .sr {
@@ -96,7 +94,10 @@
   padding: var(--space-5);
   border: 1px dashed var(--color-border-dashed);
   border-radius: var(--radius-lg);
-  background: var(--color-surface);
+  background: transparent;
+  transition:
+    border-color var(--dur-base) var(--ease-standard),
+    background-color var(--dur-base) var(--ease-standard);
 }
 .dragging {
   border-style: solid;
@@ -120,7 +121,9 @@
   cursor: pointer;
 }
 .dropTitle {
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-display);
   color: var(--color-text);
 }
 .pick {
@@ -149,18 +152,18 @@
   color: var(--color-text-muted);
 }
 
-/* ---- Profile versions ---- */
+/* ---- Profile versions: a hairline band, not a box ---- */
 .versions {
   display: grid;
   gap: var(--space-3);
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
+  padding-block: var(--space-4);
+  border-block: 1px solid var(--color-border);
 }
 .subTitle {
   margin: 0;
+  font-family: var(--font-display);
   font-size: var(--text-lg);
+  font-weight: var(--weight-display);
 }
 .chips {
   display: flex;
@@ -177,15 +180,19 @@
   font-size: var(--text-sm);
 }
 
-/* ---- Skill gaps ---- */
+/* ---- Skill gaps: one hairline row per industry ---- */
+.results {
+  display: grid;
+  gap: var(--space-4);
+}
 .gapList {
   display: grid;
-  gap: var(--space-3);
 }
 .gapBlock {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
+  border-block-start: 1px solid var(--color-border);
+}
+.gapBlock:last-child {
+  border-block-end: 1px solid var(--color-border);
 }
 .gapSummary {
   display: flex;
@@ -193,26 +200,29 @@
   align-items: center;
   gap: var(--space-2) var(--space-3);
   min-block-size: var(--tap);
-  padding: var(--space-3) var(--space-4);
+  padding-block: var(--space-3);
   cursor: pointer;
 }
 .gapSummary:focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-sm);
 }
 .gapName {
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-display);
   color: var(--color-text);
 }
 .gapCount {
   font-size: var(--text-sm);
   color: var(--color-text-muted);
+  font-variant-numeric: var(--numeric-tabular);
 }
 .gapBody {
   display: grid;
   gap: var(--space-3);
-  padding: 0 var(--space-4) var(--space-4);
+  padding-block-end: var(--space-5);
 }
 .gapItems {
   display: grid;
@@ -261,7 +271,82 @@
   list-style: none;
 }
 
-/* Explained ranking reasons: one line each, what matched and from which field. */
+/* ---- Ranked postings: hairline rows; the first one with a reason is the place to start ---- */
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row,
+.rowBest {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  padding-block: var(--space-5);
+  border-block-start: 1px solid var(--color-border);
+}
+.rowBest {
+  padding-block: var(--space-6) var(--space-7);
+  border-block-start: 2px solid var(--color-accent);
+}
+.kicker {
+  margin: 0;
+  color: var(--color-accent);
+  font: 600 var(--text-eyebrow) / 1.4 var(--font-sans);
+}
+.company {
+  margin: 0;
+  color: var(--color-text-muted);
+  font: 500 var(--text-eyebrow) / 1.4 var(--font-sans);
+}
+.postTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-display);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+.rowBest .postTitle {
+  font-size: var(--text-2xl);
+}
+.postTitle a {
+  color: var(--color-text);
+  text-decoration-color: var(--color-rule);
+  text-underline-offset: 0.2em;
+}
+.postTitle a:hover {
+  color: var(--color-accent);
+  text-decoration-color: currentcolor;
+}
+.place {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.reasons {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+.reasons li {
+  padding-inline-start: var(--space-3);
+  border-inline-start: 1px solid var(--color-accent);
+  max-inline-size: 62ch;
+}
 .reasonDetail {
   color: var(--color-text-muted);
+}
+.rowAction {
+  margin-block-start: var(--space-2);
 }

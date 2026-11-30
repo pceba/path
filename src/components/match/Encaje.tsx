@@ -24,16 +24,15 @@ import {
 } from "@/lib/match/profiles";
 import {
   Button,
-  Card,
   Checkbox,
   Field,
   Fieldset,
   Input,
   Notice,
-  Panel,
   Tag,
   toast,
 } from "@/components/ui";
+import { Step, Steps } from "@/components/tool-steps/Steps";
 import { CvDrop } from "./CvDrop";
 import { cvKind, parseCv, rankPostings } from "./engine";
 import { ProfileSwitcher } from "./ProfileSwitcher";
@@ -248,9 +247,17 @@ export function Encaje({
 
   const matched = ranked.slice(0, SHOWN).filter((r) => r.reasons.length > 0).length;
 
+  const shown = ranked.slice(0, SHOWN);
+  // The one thing to do first: the top posting, but only when something in the profile backs it.
+  const bestId = shown[0] && shown[0].reasons.length > 0 ? shown[0].index : null;
+
   return (
-    <div className={styles.stack}>
-      <Panel title="1. Sube tu CV (opcional)">
+    <Steps label="Pasos de Tu encaje">
+      <Step
+        n={1}
+        title="Sube tu CV (opcional)"
+        note="Con el CV rellenamos el perfil por ti. Sin él, lo escribes tú en el paso 2."
+      >
         <p className={styles.privacy}>
           <strong>Tu CV no sale de tu navegador.</strong> Lo leemos aquí mismo, en tu dispositivo, y
           no se envía ni se guarda en ningún servidor. Solo guardamos en este navegador los datos
@@ -264,12 +271,13 @@ export function Encaje({
           onFile={(file) => void onFile(file)}
         />
         {status ? <Notice tone={status.tone}>{status.text}</Notice> : null}
-      </Panel>
+      </Step>
 
-      <Panel title="2. Revisa tu perfil">
-        <p className={styles.help}>
-          Lo detectado es una sugerencia. Corrígelo: es lo que usamos para ordenar las ofertas.
-        </p>
+      <Step
+        n={2}
+        title="Revisa tu perfil"
+        note="Lo detectado es una sugerencia. Corrígelo: es lo que usamos para ordenar las ofertas."
+      >
         <ProfileSwitcher
           book={book}
           message={bookMessage}
@@ -293,16 +301,18 @@ export function Encaje({
           </div>
         </Fieldset>
 
-        {LIST_FIELDS.map(({ key, label, hint }) => (
-          <ListField
-            key={key}
-            id={`encaje-${key}`}
-            label={label}
-            hint={hint}
-            values={profile[key]}
-            onChange={(values) => update({ [key]: values })}
-          />
-        ))}
+        <div className={styles.fields}>
+          {LIST_FIELDS.map(({ key, label, hint }) => (
+            <ListField
+              key={key}
+              id={`encaje-${key}`}
+              label={label}
+              hint={hint}
+              values={profile[key]}
+              onChange={(values) => update({ [key]: values })}
+            />
+          ))}
+        </div>
 
         <Fieldset legend="Trabajo en remoto">
           <div className={styles.checks}>
@@ -334,14 +344,23 @@ export function Encaje({
               : "Borrar mi perfil de este navegador"}
           </Button>
         </div>
-      </Panel>
+      </Step>
 
-      <SkillGaps industries={profile.industries} profile={profile} links={gapLinks} />
+      <Step
+        n={3}
+        title="Qué suele pedirse"
+        titleId="encaje-gaps"
+        note="Habilidades que describen las guías de cada sector. Sirve para decidir qué practicar primero."
+      >
+        <SkillGaps industries={profile.industries} profile={profile} links={gapLinks} />
+      </Step>
 
-      <section aria-labelledby="encaje-orden" className={styles.results}>
-        <h2 id="encaje-orden" className={styles.resultsTitle}>
-          4. Ofertas, ordenadas para ti
-        </h2>
+      <Step
+        n={4}
+        title="Ofertas, ordenadas para ti"
+        titleId="encaje-orden"
+        note="Las que conviene mirar primero, con el motivo de cada una."
+      >
         <p className={styles.help}>
           Es un orden orientativo, no un veredicto: las ofertas solo traen el título, la empresa y
           el lugar, así que no podemos saber si encajas de verdad. Úsalo para decidir por dónde
@@ -353,77 +372,74 @@ export function Encaje({
           </Notice>
         ) : null}
         {!engineError && postings.length === 0 ? (
-          <p>Ahora mismo no hay ofertas publicadas.</p>
+          <p className={styles.help}>Ahora mismo no hay ofertas publicadas.</p>
         ) : null}
         {ranked.length > 0 ? (
-          <p className={styles.meta} role="status">
+          <p className={styles.lede} role="status">
             {matched === 0
               ? "Ninguna oferta coincide claramente con tu perfil todavía. Añade sectores, puestos, habilidades o ciudades y el orden se afina."
               : `${matched} de las ${Math.min(ranked.length, SHOWN)} primeras coinciden claramente con tu perfil; las demás van después, sin motivo que mostrar.`}
           </p>
         ) : null}
         <ol className={styles.list}>
-          {ranked.slice(0, SHOWN).map((item) => {
+          {shown.map((item) => {
             const posting = postings[item.index];
             if (!posting) return null;
+            const featured = item.index === bestId;
             return (
-              <li key={posting.id}>
-                <Card
-                  variant="posting"
-                  headingLevel="h3"
-                  linkedTitle
-                  eyebrow={posting.company}
-                  title={
-                    <a href={posting.source_url} target="_blank" rel="noopener noreferrer">
-                      {posting.title}
-                    </a>
-                  }
-                  meta={`${posting.city ?? posting.location ?? "Sin ubicación"}${posting.remote ? ", remoto" : ""}`}
-                  footer={
-                    <div>
-                      <Button
-                        variant="secondary"
-                        onClick={() => {
-                          const r = addPostingToTracker(posting);
-                          toast(
-                            r === "added"
-                              ? `${posting.company} añadida a tus candidaturas.`
-                              : r === "exists"
-                                ? `${posting.company} ya estaba en tus candidaturas.`
-                                : "No la hemos añadido: tu navegador no deja guardar datos. Prueba en una ventana normal, no privada.",
-                          );
-                        }}
-                      >
-                        Añadir a candidaturas
-                        <span className={styles.sr}>
-                          {" "}
-                          ({posting.title}, {posting.company})
-                        </span>
-                      </Button>
-                    </div>
-                  }
-                >
-                  <div className={styles.tags}>
-                    <Tag tone="muted">{INDUSTRY_LABELS[posting.industry]}</Tag>
-                    <Tag tone="muted">{LEVELS[posting.level]}</Tag>
-                  </div>
-                  {item.reasons.length ? (
-                    <ul className={styles.reasons} aria-label="Por qué aparece aquí">
-                      {explainReasons(item.reasons).map((reason) => (
-                        <li key={reason.title}>
-                          <strong>{reason.title}</strong>
-                          {reason.detail ? (
-                            <span className={styles.reasonDetail}> {reason.detail}</span>
-                          ) : null}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
-                </Card>
+              <li key={posting.id} className={featured ? styles.rowBest : styles.row}>
+                {featured ? <p className={styles.kicker}>Empieza por esta</p> : null}
+                <p className={styles.company}>{posting.company}</p>
+                <h3 className={styles.postTitle}>
+                  <a href={posting.source_url} target="_blank" rel="noopener noreferrer">
+                    {posting.title}
+                  </a>
+                </h3>
+                <p className={styles.place}>
+                  {posting.city ?? posting.location ?? "Sin ubicación"}
+                  {posting.remote ? ", remoto" : ""}
+                </p>
+                <div className={styles.tags}>
+                  <Tag tone="muted">{INDUSTRY_LABELS[posting.industry]}</Tag>
+                  <Tag tone="muted">{LEVELS[posting.level]}</Tag>
+                </div>
+                {item.reasons.length ? (
+                  <ul className={styles.reasons} aria-label="Por qué aparece aquí">
+                    {explainReasons(item.reasons).map((reason) => (
+                      <li key={reason.title}>
+                        <strong>{reason.title}</strong>
+                        {reason.detail ? (
+                          <span className={styles.reasonDetail}> {reason.detail}</span>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                <div className={styles.rowAction}>
+                  <Button
+                    variant={featured ? "primary" : "secondary"}
+                    onClick={() => {
+                      const r = addPostingToTracker(posting);
+                      toast(
+                        r === "added"
+                          ? `${posting.company} añadida a tus candidaturas.`
+                          : r === "exists"
+                            ? `${posting.company} ya estaba en tus candidaturas.`
+                            : "No la hemos añadido: tu navegador no deja guardar datos. Prueba en una ventana normal, no privada.",
+                      );
+                    }}
+                  >
+                    Añadir a candidaturas
+                    <span className={styles.sr}>
+                      {" "}
+                      ({posting.title}, {posting.company})
+                    </span>
+                  </Button>
+                </div>
               </li>
             );
           })}
-        </ol>{" "}
+        </ol>
         <p className={styles.meta}>
           {signedIn ? (
             <>
@@ -436,8 +452,8 @@ export function Encaje({
             </>
           )}
         </p>
-      </section>
-    </div>
+      </Step>
+    </Steps>
   );
 }
 

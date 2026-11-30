@@ -29,7 +29,7 @@ export default async function EncajePage() {
     <Page wide>
       <PageHeader
         size="tool"
-        eyebrow="Herramienta"
+        eyebrow="Herramientas"
         title="Tu encaje"
         lead="Sube tu CV, revisa lo que detectamos y mira qué ofertas te convienen mirar primero. No necesitas cuenta."
       />
