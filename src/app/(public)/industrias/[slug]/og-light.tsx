@@ -1,7 +1,7 @@
 import { CoverSvg, type CoverPalette, type Paint } from "@/components/art/CoverSvg";
 import type { CoverRole } from "@/components/art/cover";
 import { OG_SIZE } from "@/components/ui/og-template";
-import { RoseShapes } from "@/components/ui/rose";
+import { roseShapes } from "@/components/ui/rose";
 import type { IndustrySlug } from "../../../../../content/catalog";
 
 /**
@@ -45,7 +45,7 @@ const ART_H = 280;
 function Symbol({ size }: { size: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48">
-      <RoseShapes />
+      {roseShapes()}
     </svg>
   );
 }

@@ -1,4 +1,4 @@
-import { RoseShapes, type RoseVariant } from "./rose";
+import { roseShapes, type RoseVariant } from "./rose";
 import styles from "./wordmark.module.css";
 
 /**
@@ -16,7 +16,7 @@ export function PathSymbol({
   const cls = [styles.symbol, className].filter(Boolean).join(" ");
   return (
     <svg className={cls} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-      <RoseShapes variant={variant} />
+      {roseShapes(variant)}
     </svg>
   );
 }

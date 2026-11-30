@@ -4,7 +4,7 @@ import type { IndustrySlug } from "../../../content/catalog";
 import { CoverSvg, ToolCoverSvg } from "../art/CoverSvg";
 import { OG_COLORS, OG_PALETTE } from "../art/palettes";
 import type { IconName } from "../icons";
-import { RoseShapes } from "./rose";
+import { roseShapes } from "./rose";
 
 /**
  * Share-card template (1200x630) for LinkedIn/TikTok/WhatsApp previews, rendered by next/og.
@@ -69,7 +69,7 @@ const BORDER = "#28302c";
 function OgSymbol({ size }: { size: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48">
-      <RoseShapes variant="inverse" />
+      {roseShapes("inverse")}
     </svg>
   );
 }
