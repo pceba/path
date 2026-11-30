@@ -89,6 +89,7 @@
 /* WCAG 2.2.2: anything that moves on its own for more than 5 s gets a way to stop it. */
 .pause {
   margin: 0;
+  min-block-size: 2.75rem;
   padding: var(--space-2) 0;
   border: 0;
   background: none;

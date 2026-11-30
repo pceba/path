@@ -122,7 +122,8 @@
 /* A block, not a flex row, so a wrapped label keeps its arrow on the last line. */
 .link {
   justify-self: start;
-  padding-block: var(--space-1);
+  /* 44 px tap height on a single line (the site's own target floor, e2e/mobile.spec.ts). */
+  padding-block: var(--space-3);
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--color-accent);
