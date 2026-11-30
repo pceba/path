@@ -91,9 +91,9 @@ export function HistoryPanel({ history }: { history: HistoryEntry[] }) {
   }
 
   return (
-    <section className={styles.card} aria-labelledby="progreso-titulo">
+    <section className={styles.history} aria-labelledby="progreso-titulo">
       <div className={styles.historyHead}>
-        <h2 id="progreso-titulo" className={styles.cardTitle} ref={heading} tabIndex={-1}>
+        <h2 id="progreso-titulo" className={styles.historyTitle} ref={heading} tabIndex={-1}>
           Tu progreso
         </h2>
         <p className={styles.muted}>

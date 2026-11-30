@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FAMILIES, getMode, modesOf, type FamilyId, type ModeId } from "@/lib/practice/modes";
 import { Segmented } from "@/components/ui";
+import { Step } from "@/components/tool-steps/Steps";
 import styles from "./practice.module.css";
 
 /**
@@ -29,10 +30,13 @@ export function ModePicker({
   }
 
   return (
-    <section className={styles.card} aria-labelledby="modo-titulo">
-      <h2 id="modo-titulo" className={styles.cardTitle}>
-        2. Qué quieres practicar
-      </h2>
+    <Step
+      n={2}
+      size="stack"
+      title="Qué quieres practicar"
+      titleId="modo-titulo"
+      note="Un caso, preguntas técnicas o comportamiento."
+    >
       {locked ? (
         <p className={styles.chosen}>
           <span className={styles.chosenLabel}>Sesión en curso</span>
@@ -40,19 +44,23 @@ export function ModePicker({
         </p>
       ) : (
         <>
-          <Segmented
-            label="Tipo de práctica"
-            options={FAMILIES.map((f) => ({ value: f.id, label: f.label }))}
-            value={mode.family}
-            onChange={pickFamily}
-          />
-          {mode.family === "caso" ? (
+          <div className={styles.segWrap}>
             <Segmented
-              label="Tipo de caso"
-              options={cases.map((m) => ({ value: m.id, label: m.short }))}
-              value={value}
-              onChange={onChange}
+              label="Tipo de práctica"
+              options={FAMILIES.map((f) => ({ value: f.id, label: f.label }))}
+              value={mode.family}
+              onChange={pickFamily}
             />
+          </div>
+          {mode.family === "caso" ? (
+            <div className={styles.segWrap}>
+              <Segmented
+                label="Tipo de caso"
+                options={cases.map((m) => ({ value: m.id, label: m.short }))}
+                value={value}
+                onChange={onChange}
+              />
+            </div>
           ) : null}
           <p className={styles.muted}>
             <strong>{mode.title}.</strong> {mode.summary}
@@ -63,6 +71,6 @@ export function ModePicker({
           </p>
         </>
       )}
-    </section>
+    </Step>
   );
 }

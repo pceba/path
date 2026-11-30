@@ -10,6 +10,7 @@ import { transcriptText } from "@/lib/practice/transcript";
 import { recordSession, useHistory } from "@/lib/practice/use-history";
 import { speak, stopSpeaking } from "@/lib/practice/voice";
 import { Button, Notice, Tag, WindowFrame, toast } from "@/components/ui";
+import { Steps } from "@/components/tool-steps/Steps";
 import { Bubbles, Composer } from "./ChatPanel";
 import { FeedbackCards } from "./FeedbackCards";
 import { HistoryPanel } from "./HistoryPanel";
@@ -184,7 +185,7 @@ export function PracticeApp() {
   return (
     <>
       <div className={styles.layout}>
-        <div className={styles.side}>
+        <Steps label="Antes de empezar">
           <KeyPanel
             provider={provider}
             onProvider={setProvider}
@@ -193,7 +194,7 @@ export function PracticeApp() {
             stored={stored}
           />
           <ModePicker value={mode} onChange={setMode} locked={phase !== "setup"} />
-        </div>
+        </Steps>
 
         <div className={styles.stage}>
           <WindowFrame address={`path.app/practica/${mode}`}>

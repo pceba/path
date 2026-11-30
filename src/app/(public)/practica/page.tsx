@@ -15,7 +15,7 @@ export default function PracticePage() {
       <Page wide>
         <PageHeader
           size="tool"
-          eyebrow="Práctica con IA"
+          eyebrow="Herramientas"
           title="Practica la entrevista antes de la entrevista."
           lead="Un entrevistador de IA te lleva un caso, te hace preguntas técnicas o de comportamiento y al final te da feedback con una rúbrica. Con cronómetro y, si tu navegador lo permite, también por voz. Usas tu propia clave de API: nosotros no la vemos."
         >

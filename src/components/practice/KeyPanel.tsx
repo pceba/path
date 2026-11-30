@@ -4,6 +4,7 @@ import { useState } from "react";
 import { maskKey, PROVIDER_IDS, PROVIDERS, type ProviderId } from "@/lib/byok";
 import { removeKey, storeKey, type StoredKey } from "@/lib/byok/use-key";
 import { Button, Checkbox, Field, Input, Segmented, toast } from "@/components/ui";
+import { Step } from "@/components/tool-steps/Steps";
 import styles from "./practice.module.css";
 
 /** Short names for the "choose one" control; the full name appears in the key field label. */
@@ -47,17 +48,21 @@ export function KeyPanel({
   }
 
   return (
-    <section className={styles.card} aria-labelledby="clave-titulo">
-      <h2 id="clave-titulo" className={styles.cardTitle}>
-        1. Tu clave de IA
-      </h2>
-
-      <Segmented
-        label="Proveedor"
-        options={PROVIDER_IDS.map((id) => ({ value: id, label: SHORT_LABEL[id] }))}
-        value={provider}
-        onChange={onProvider}
-      />
+    <Step
+      n={1}
+      size="stack"
+      title="Tu clave de IA"
+      titleId="clave-titulo"
+      note="Usas tu propia clave. Se queda en tu navegador."
+    >
+      <div className={styles.segWrap}>
+        <Segmented
+          label="Proveedor"
+          options={PROVIDER_IDS.map((id) => ({ value: id, label: SHORT_LABEL[id] }))}
+          value={provider}
+          onChange={onProvider}
+        />
+      </div>
       <p className={styles.muted}>{info.blurb}</p>
 
       {stored ? (
@@ -143,6 +148,6 @@ export function KeyPanel({
         el uso. Una sesión son pocas respuestas cortas, pero pon un límite de gasto en la consola y
         borra la clave cuando termines.
       </p>
-    </section>
+    </Step>
   );
 }

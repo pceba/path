@@ -1,7 +1,7 @@
-/* The three promises use the same panel as the cards below (surface, hairline border, xl radius). */
+/* The three promises: a hairline-separated row, not boxes. The first one is the privacy promise. */
 .points {
   display: grid;
-  gap: var(--space-3);
+  gap: 0;
   margin: var(--space-4) 0 0;
   padding: 0;
   list-style: none;
@@ -9,21 +9,24 @@
   font-size: var(--text-sm);
   line-height: 1.55;
 }
+.points li {
+  padding-block: var(--space-4);
+  border-block-start: 1px solid var(--color-border);
+}
 @media (min-width: 48rem) {
   .points {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--space-8);
+    max-width: 64rem;
   }
-}
-.points li {
-  padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface);
 }
 .points strong {
   display: block;
   margin-block-end: var(--space-1);
   color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-display);
 }
 .fine {
   max-width: 56ch;
