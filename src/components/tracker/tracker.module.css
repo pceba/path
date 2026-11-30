@@ -1,7 +1,7 @@
 .tracker {
-  margin-block-start: var(--space-6);
+  margin-block-start: var(--space-4);
   display: grid;
-  gap: var(--space-5);
+  gap: var(--space-6);
 }
 
 .note {
@@ -10,93 +10,160 @@
   color: var(--color-text-muted);
 }
 
-.toolbar {
-  display: flex;
-  gap: var(--space-3);
+/* Overview: the three figures and the next 14 days, side by side from 900 px. */
+.overview {
+  display: grid;
+  gap: var(--space-6);
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .overview:has(.upcoming) {
+    grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+    gap: var(--space-10);
+  }
 }
 
-/* Upcoming strip */
+/* Upcoming: an editorial list, dates in a tabular column, hairlines between rows. */
 .upcoming {
-  padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--color-border);
-  border-inline-start: 3px solid var(--color-accent);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
+  min-inline-size: 0;
 }
 .upcomingTitle {
   margin: 0 0 var(--space-2);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-text-muted);
+  font: var(--weight-display) var(--text-xl) / 1.2 var(--font-display);
+  letter-spacing: var(--tracking-display);
 }
 .upcomingList {
-  display: grid;
-  gap: var(--space-1);
   margin: 0;
   padding: 0;
   list-style: none;
+  border-block-start: 1px solid var(--color-rule);
   font-size: var(--text-sm);
 }
-.mono {
-  font-family: var(--font-sans);
-  font-size: var(--text-xs);
+.upcomingItem {
+  display: grid;
+  grid-template-columns: 4.25rem minmax(0, 1fr);
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  border-block-end: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+.date {
+  font: 500 var(--text-xs) / 1.6 var(--font-sans);
+  color: var(--color-text-muted);
+  font-variant-numeric: var(--numeric-tabular);
+  white-space: nowrap;
+}
+
+/* One bar: sector filter, then add and export. Hairlines above and below, no box. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  padding-block: var(--space-3);
+  border-block: 1px solid var(--color-rule);
+}
+.filter {
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+}
+.barActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-inline-size: 0;
+}
+.filterCount {
+  font: 500 var(--text-xs) / 1 var(--font-sans);
   color: var(--color-text-muted);
   font-variant-numeric: var(--numeric-tabular);
 }
+/* On phones "Añadir candidatura" is the page's sticky action instead. */
+@media (max-width: 47.99rem) {
+  .addInline {
+    display: none;
+  }
+}
 
-/* Board: a list grouped by stage on phones, one column per stage from 900 px. */
+/* Board: a list grouped by stage on phones, one column per stage from 900 px, on the route line. */
 .board {
+  position: relative;
   display: grid;
-  gap: var(--space-6);
+  gap: var(--space-8);
 }
 .column {
+  position: relative;
   min-inline-size: 0;
 }
 .columnEmpty {
   display: none;
 }
 .columnTitle {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  margin: 0 0 var(--space-3);
-  padding-block-end: var(--space-2);
-  border-block-end: 1px solid var(--color-rule);
-  font-size: var(--text-sm);
-  font-weight: 600;
+  margin: 0 0 var(--space-2);
+  font: var(--weight-display) var(--text-xl) / 1.2 var(--font-display);
+  letter-spacing: var(--tracking-display);
+}
+/* The stop of this stage on the route: hollow while empty, lit once it holds an entry. */
+.stop {
+  display: inline-block;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  margin-inline-end: var(--space-2);
+  border: 1.5px solid var(--color-text-muted);
+  border-radius: var(--radius-full);
+  background: var(--color-bg);
+}
+.columnFilled .stop {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
 }
 .count {
-  display: inline-grid;
-  place-items: center;
-  min-inline-size: 1.5rem;
-  padding-inline: var(--space-2);
-  border-radius: var(--radius-full);
-  background: var(--color-sunken);
-  font: 500 var(--text-xs) / 1.5rem var(--font-sans);
+  font: 500 var(--text-xs) / 1 var(--font-sans);
   color: var(--color-text-muted);
   font-variant-numeric: var(--numeric-tabular);
 }
 .cards {
-  display: grid;
-  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
+  border-block-start: 1px solid var(--color-rule);
 }
-/* One kanban entry: a `Card` inside a draggable list item. The deadline state is an outline on the
-   item (the card's own border stays), and the Tag inside says it in words. */
+
+/* One entry: hairline rows, no card. The deadline shows as a bar on the leading edge and as a
+   Tag in words. */
 .item {
+  display: grid;
+  overflow-wrap: break-word;
+  gap: var(--space-1);
   min-inline-size: 0;
-  overflow-wrap: anywhere;
-  border-radius: var(--radius-md);
+  padding-block: var(--space-3);
+  padding-inline-start: var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+  border-inline-start: 2px solid transparent;
 }
 .item p {
   margin: 0;
   font-size: var(--text-sm);
 }
-.role {
-  color: var(--color-text-body);
+.entryTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
 }
+.firm {
+  margin: 0;
+  font: 600 var(--text-base) / 1.3 var(--font-sans);
+  letter-spacing: -0.01em;
+}
+.sector {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs) !important;
+}
+.role,
 .next {
   color: var(--color-text-body);
 }
@@ -104,11 +171,17 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  align-items: center;
-  margin-block-start: var(--space-1);
+  align-items: end;
+  margin-block-start: var(--space-2);
 }
 .stageLabel {
-  flex: 1 1 8rem;
+  flex: 1 1 7.5rem;
+}
+.moveLabel {
+  display: block;
+  margin-block-end: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
 }
 
 .select {
@@ -135,6 +208,21 @@
   color: var(--color-text);
   font: inherit;
   resize: vertical;
+}
+
+.dropTarget {
+  outline: 2px dashed var(--color-accent);
+  outline-offset: 4px;
+  border-radius: var(--radius-md);
+}
+.item[draggable="true"] {
+  cursor: grab;
+}
+.overdue {
+  border-inline-start-color: var(--color-danger);
+}
+.week {
+  border-inline-start-color: var(--color-accent);
 }
 
 /* Placeholder with the box of the empty state (padding, dashed border, ~394 px tall on a phone,
@@ -166,19 +254,17 @@
   white-space: nowrap;
 }
 
-/* Form panel */
+/* Form: an open panel between two hairlines, fields in a grid, no box. */
 .form {
   display: grid;
   gap: var(--space-4);
-  padding: var(--space-5);
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
+  max-inline-size: 56rem;
+  padding-block: var(--space-6);
+  border-block: 1px solid var(--color-rule);
 }
 .formTitle {
   margin: 0;
-  font-size: var(--text-xl);
-  font-weight: var(--weight-display);
+  font: var(--weight-display) var(--text-2xl) / 1.15 var(--font-display);
   letter-spacing: var(--tracking-display);
 }
 .row {
@@ -195,17 +281,15 @@
   font-weight: 600;
 }
 
+/* Import banner (signed in, entries still in this browser). */
 .banner {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--color-border);
-  border-inline-start: 3px solid var(--color-accent);
-  border-radius: var(--radius-md);
-  background: var(--color-accent-soft);
+  padding-block: var(--space-3);
+  border-block: 1px solid var(--color-rule);
   font-size: var(--text-sm);
 }
 .banner p {
@@ -221,53 +305,44 @@
 @media (min-width: 900px) {
   .board {
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: var(--space-3);
+    gap: var(--space-4);
     align-items: start;
+    padding-block-start: var(--space-4);
+  }
+  /* The route line runs behind the six stage dots. */
+  .board::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: calc(var(--space-4) + 0.25rem - 1px);
+    border-block-start: 2px dotted var(--color-rule);
   }
   .columnEmpty {
     display: block;
   }
   .columnEmpty .cards::before {
     content: "";
+    display: block;
     min-block-size: var(--space-8);
+    margin-block-start: var(--space-2);
     border: 1px dashed var(--color-border-dashed);
     border-radius: var(--radius-md);
   }
+  .columnEmpty .cards {
+    border-block-start: 0;
+  }
   .columnTitle {
-    font-size: var(--text-xs);
+    margin-block-end: var(--space-4);
+    font-size: var(--text-lg);
+  }
+  .stop {
+    position: relative;
+    z-index: var(--z-raised);
+    display: block;
+    margin: 0 0 var(--space-2);
   }
 }
 
-/* v2: stats, filter, drag and drop, deadlines, undo */
-.toolbar {
-  flex-wrap: wrap;
-}
-/* On phones "Añadir candidatura" is the page's sticky action instead. */
-@media (max-width: 47.99rem) {
-  .addInline {
-    display: none;
-  }
-}
-.dropTarget {
-  outline: 2px dashed var(--color-accent);
-  outline-offset: 4px;
-  border-radius: var(--radius-md);
-}
-.item[draggable="true"] {
-  cursor: grab;
-}
-.moveLabel {
-  display: block;
-  margin-block-end: var(--space-1);
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-}
-.overdue {
-  box-shadow: 0 0 0 1px var(--color-danger);
-}
-.week {
-  box-shadow: 0 0 0 1px var(--color-accent);
-}
 .undoRegion {
   position: fixed;
   inset-inline: var(--space-4);

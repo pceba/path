@@ -1,10 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
-import { EmptyArt } from "@/components/art";
+import { RouteArt } from "@/components/data-views/RouteArt";
 import {
   Button,
-  Card,
   EmptyState,
   FilterBar,
   Notice,
@@ -212,7 +211,7 @@ export function TrackerView({
       {items.length === 0 && !form ? (
         <EmptyState
           headingLevel="h2"
-          illustration={<EmptyArt kind="tracker" />}
+          illustration={<RouteArt kind="tracker" />}
           title="Aún no has añadido ninguna candidatura"
           action={<Button onClick={() => setPanel("new")}>Añadir la primera</Button>}
         >
@@ -221,75 +220,79 @@ export function TrackerView({
         </EmptyState>
       ) : (
         <>
-          <div className={styles.toolbar}>
-            <span className={styles.addInline}>
-              <Button onClick={() => setPanel("new")} disabled={panel === "new"}>
-                Añadir candidatura
-              </Button>
-            </span>
-            <ExportBar items={items} />
+          {items.length > 0 ? (
+            <div className={styles.overview}>
+              <StatBar
+                label="Resumen"
+                items={[
+                  { label: "Total", value: stats.total, testId: "stat-total" },
+                  { label: "En proceso", value: stats.inProgress, testId: "stat-progress" },
+                  {
+                    label: "Tasa de respuesta",
+                    value: stats.responseRate === null ? "Sin datos" : `${stats.responseRate}%`,
+                    testId: "stat-rate",
+                  },
+                ]}
+              />
+              {upcoming.length > 0 ? (
+                <section className={styles.upcoming} aria-labelledby="tracker-upcoming">
+                  <h2 id="tracker-upcoming" className={styles.upcomingTitle}>
+                    Próximos 14 días
+                  </h2>
+                  <ul className={styles.upcomingList}>
+                    {upcoming.map((a) => (
+                      <li key={a.id} className={styles.upcomingItem}>
+                        <span className={styles.date}>{formatDay(a.next_step_on!)}</span>
+                        <span>
+                          <strong>{a.firm}</strong>: {a.next_step ?? "Próximo paso"}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
+            </div>
+          ) : null}
+
+          <div className={styles.bar}>
+            <div className={styles.filter}>
+              <FilterBar
+                label="Filtros"
+                sort={
+                  <SortSelect
+                    label="Filtrar por sector"
+                    value={sector}
+                    onChange={(v) => setSector(v as SectorFilter)}
+                    options={[
+                      { value: "all", label: "Todos" },
+                      ...INDUSTRY_SLUGS.map((slug) => ({
+                        value: slug,
+                        label: INDUSTRY_LABELS[slug],
+                      })),
+                      { value: "none", label: "Sin sector" },
+                    ]}
+                  />
+                }
+                extras={
+                  sector !== "all" ? (
+                    <span className={styles.filterCount}>
+                      {visible.length} de {items.length}
+                    </span>
+                  ) : null
+                }
+              />
+            </div>
+            <div className={styles.barActions}>
+              <span className={styles.addInline}>
+                <Button onClick={() => setPanel("new")} disabled={panel === "new"}>
+                  Añadir candidatura
+                </Button>
+              </span>
+              <ExportBar items={items} />
+            </div>
           </div>
 
           {form}
-
-          {items.length > 0 ? (
-            <StatBar
-              label="Resumen"
-              items={[
-                { label: "Total", value: stats.total, testId: "stat-total" },
-                { label: "En proceso", value: stats.inProgress, testId: "stat-progress" },
-                {
-                  label: "Tasa de respuesta",
-                  value: stats.responseRate === null ? "Sin datos" : `${stats.responseRate}%`,
-                  testId: "stat-rate",
-                },
-              ]}
-            />
-          ) : null}
-
-          {upcoming.length > 0 ? (
-            <section className={styles.upcoming} aria-labelledby="tracker-upcoming">
-              <h2 id="tracker-upcoming" className={styles.upcomingTitle}>
-                Próximos 14 días
-              </h2>
-              <ul className={styles.upcomingList}>
-                {upcoming.map((a) => (
-                  <li key={a.id}>
-                    <span className={styles.mono}>{formatDay(a.next_step_on!)}</span>{" "}
-                    <strong>{a.firm}</strong>: {a.next_step ?? "Próximo paso"}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-
-          {items.length > 0 ? (
-            <FilterBar
-              label="Filtros"
-              sort={
-                <SortSelect
-                  label="Filtrar por sector"
-                  value={sector}
-                  onChange={(v) => setSector(v as SectorFilter)}
-                  options={[
-                    { value: "all", label: "Todos" },
-                    ...INDUSTRY_SLUGS.map((slug) => ({
-                      value: slug,
-                      label: INDUSTRY_LABELS[slug],
-                    })),
-                    { value: "none", label: "Sin sector" },
-                  ]}
-                />
-              }
-              extras={
-                sector !== "all" ? (
-                  <span className={styles.note}>
-                    {visible.length} de {items.length}
-                  </span>
-                ) : null
-              }
-            />
-          ) : null}
 
           <div className={styles.board}>
             {STAGES.map(({ slug, label }) => {
@@ -297,7 +300,7 @@ export function TrackerView({
               return (
                 <section
                   key={slug}
-                  className={`${styles.column} ${column.length === 0 ? styles.columnEmpty : ""} ${
+                  className={`${styles.column} ${column.length === 0 ? styles.columnEmpty : styles.columnFilled} ${
                     dragOver === slug ? styles.dropTarget : ""
                   }`}
                   aria-labelledby={`stage-${slug}`}
@@ -311,6 +314,7 @@ export function TrackerView({
                   onDrop={(e) => onDrop(e, slug)}
                 >
                   <h2 id={`stage-${slug}`} className={styles.columnTitle}>
+                    <span className={styles.stop} aria-hidden="true" />
                     {label} <span className={styles.count}>{column.length}</span>
                   </h2>
                   <ul className={styles.cards}>
@@ -325,66 +329,57 @@ export function TrackerView({
                           draggable
                           onDragStart={(e) => onDragStart(e, a)}
                         >
-                          <Card
-                            variant="posting"
-                            headingLevel="h3"
-                            eyebrow={
-                              a.industry ? (
-                                <Tag tone="muted">{INDUSTRY_LABELS[a.industry]}</Tag>
-                              ) : null
-                            }
-                            action={
-                              deadline ? (
-                                <Tag tone={deadline === "overdue" ? "danger" : "warning"}>
-                                  {deadline === "overdue" ? "Vencido" : "Esta semana"}
-                                </Tag>
-                              ) : null
-                            }
-                            title={a.firm}
-                            footer={
-                              <div className={styles.cardActions}>
-                                <label className={styles.stageLabel}>
-                                  <span className={styles.moveLabel}>Mover a…</span>
-                                  <span className={styles.srOnly}> Fase de {a.firm}</span>
-                                  <select
-                                    className={styles.select}
-                                    value={a.stage}
-                                    onChange={(e) => void moveTo(a, e.target.value as Stage)}
-                                  >
-                                    {STAGES.map((s) => (
-                                      <option key={s.slug} value={s.slug}>
-                                        {STAGE_LABELS[s.slug]}
-                                      </option>
-                                    ))}
-                                  </select>
-                                </label>
-                                <Button
-                                  variant="secondary"
-                                  onClick={() => setPanel(a.id)}
-                                  aria-label={`Editar ${a.firm}`}
-                                >
-                                  Editar
-                                </Button>
-                              </div>
-                            }
-                          >
-                            {a.role ? <p className={styles.role}>{a.role}</p> : null}
-                            {a.next_step || a.next_step_on ? (
-                              <p className={styles.next}>
-                                <span className={styles.mono}>
-                                  {a.next_step_on ? formatDay(a.next_step_on) : ""}
-                                </span>{" "}
-                                {a.next_step ?? ""}
-                              </p>
+                          <div className={styles.entryTop}>
+                            <h3 className={styles.firm}>{a.firm}</h3>
+                            {deadline ? (
+                              <Tag tone={deadline === "overdue" ? "danger" : "warning"}>
+                                {deadline === "overdue" ? "Vencido" : "Esta semana"}
+                              </Tag>
                             ) : null}
-                            {a.url ? (
-                              <p className={styles.role}>
-                                <a href={a.url} target="_blank" rel="noopener noreferrer">
-                                  Ver oferta
-                                </a>
-                              </p>
-                            ) : null}
-                          </Card>
+                          </div>
+                          {a.industry ? (
+                            <p className={styles.sector}>{INDUSTRY_LABELS[a.industry]}</p>
+                          ) : null}
+                          {a.role ? <p className={styles.role}>{a.role}</p> : null}
+                          {a.next_step || a.next_step_on ? (
+                            <p className={styles.next}>
+                              {a.next_step_on ? (
+                                <span className={styles.date}>{formatDay(a.next_step_on)}</span>
+                              ) : null}{" "}
+                              {a.next_step ?? ""}
+                            </p>
+                          ) : null}
+                          {a.url ? (
+                            <p className={styles.role}>
+                              <a href={a.url} target="_blank" rel="noopener noreferrer">
+                                Ver oferta
+                              </a>
+                            </p>
+                          ) : null}
+                          <div className={styles.cardActions}>
+                            <label className={styles.stageLabel}>
+                              <span className={styles.moveLabel}>Mover a…</span>
+                              <span className={styles.srOnly}> Fase de {a.firm}</span>
+                              <select
+                                className={styles.select}
+                                value={a.stage}
+                                onChange={(e) => void moveTo(a, e.target.value as Stage)}
+                              >
+                                {STAGES.map((s) => (
+                                  <option key={s.slug} value={s.slug}>
+                                    {STAGE_LABELS[s.slug]}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                            <Button
+                              variant="ghost"
+                              onClick={() => setPanel(a.id)}
+                              aria-label={`Editar ${a.firm}`}
+                            >
+                              Editar
+                            </Button>
+                          </div>
                         </li>
                       );
                     })}
