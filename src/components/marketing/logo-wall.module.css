@@ -1,104 +1,187 @@
-.section {
+.wall {
   display: grid;
-  gap: var(--space-5);
+  gap: var(--space-6);
 }
 
-/* Thin 1 px grid: the gap shows the border colour through the cells. */
-.grid {
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-6);
+}
+.title {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+.fine {
+  flex: 1 1 24rem;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+/* Native checkbox: CSS reads it with :has(), no JavaScript. */
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--tap);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.check {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.rows {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1px;
-  margin: var(--space-5) 0 0;
-  padding: 0;
+  gap: var(--space-3);
+}
+
+.row {
+  --gap: clamp(2rem, 1rem + 4vw, 4.5rem);
   overflow: hidden;
-  list-style: none;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  background: var(--color-border);
-}
-@media (min-width: 64rem) {
-  .grid {
-    grid-template-columns: repeat(5, 1fr);
-  }
+  /* Soft edges: the logos fade in and out instead of being cut. */
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
 }
 
-.cell {
-  display: grid;
+.track {
+  display: flex;
+  inline-size: max-content;
+}
+
+.list {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--gap);
+  margin: 0;
+  /* The trailing gap makes copy 1 + gap exactly half the track: the loop has no seam. */
+  padding: 0 var(--gap) 0 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+}
+
+.link {
+  display: inline-grid;
   place-items: center;
-  min-height: 3.5rem;
-  padding: var(--space-2);
-  background: var(--color-surface);
-  text-align: center;
+  min-block-size: var(--tap);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-md);
+}
+.link:focus-visible {
+  outline-offset: 2px;
 }
 
 .mark {
-  color: var(--color-text-muted);
-  font-size: var(--text-base);
-  line-height: 1.2;
-  user-select: none;
+  display: block;
+  background-color: var(--color-text-muted);
+  mask: var(--logo) center / contain no-repeat;
 }
-@media (prefers-reduced-motion: no-preference) {
+@media (hover: hover) and (pointer: fine) {
+  .link:hover .mark {
+    background-color: var(--color-text);
+  }
+}
+@media (forced-colors: active) {
   .mark {
-    transition: color var(--dur-base) var(--ease-enter);
+    forced-color-adjust: none;
+    background-color: CanvasText;
   }
 }
-.cell:hover .mark {
-  color: var(--color-text);
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-/* Variations: weight, tracking, case, family. Same greyscale, so no firm stands out. */
-.serifless {
-  font-weight: 600;
-  letter-spacing: -0.03em;
-}
-.heavy {
-  font-weight: 600;
-  letter-spacing: -0.045em;
-  font-size: var(--text-lg);
-}
-.tight {
-  font-weight: 500;
-  letter-spacing: -0.04em;
-}
-.light {
-  font-weight: 400;
-  letter-spacing: -0.01em;
-}
-.wide {
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  font-size: var(--text-sm);
-  text-transform: uppercase;
-}
-.caps {
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  font-size: var(--text-sm);
-  text-transform: uppercase;
-}
-.mono {
-  font-family: var(--font-sans);
-  font-weight: 400;
-  font-size: var(--text-sm);
-  font-variant-numeric: var(--numeric-tabular);
-}
-
-.fine {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
-}
-
-/* Phone: four narrow columns of small marks (five rows instead of ten). */
-@media (max-width: 39.99rem) {
-  .cell .mark {
-    font-size: var(--text-xs);
-    overflow-wrap: anywhere;
+/* Motion: only when the visitor has not asked for less, and only until they stop it. */
+@media (prefers-reduced-motion: no-preference) {
+  .track {
+    /* About 5 s per logo: slow enough to read, never a ticker. */
+    animation: marquee calc(var(--count) * 5s) linear infinite;
+  }
+  .row[data-reverse] .track {
+    animation-direction: reverse;
+  }
+  .mark {
+    transition: background-color var(--dur-base) var(--ease-enter);
+  }
+  .rows:hover .track {
+    animation-play-state: paused;
   }
 }
-@media (min-width: 40rem) {
-  .cell {
-    min-height: 4.5rem;
-    padding: var(--space-3) var(--space-4);
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/*
+ * Static layout: reduced motion, the checkbox, or keyboard focus inside the rows (a focused logo
+ * must stay on screen, WCAG 2.4.11). One wrapped list per row, no copy, no fade.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .row {
+    mask-image: none;
+  }
+  .track {
+    inline-size: auto;
+  }
+  .list {
+    flex-wrap: wrap;
+    flex-shrink: 1;
+    justify-content: center;
+    gap: var(--space-4) var(--gap);
+    padding: 0;
+  }
+  .list[data-copy] {
+    display: none;
+  }
+}
+.wall:has(.check:checked) .row,
+.rows:has(:focus-visible) .row {
+  mask-image: none;
+}
+.wall:has(.check:checked) .track,
+.rows:has(:focus-visible) .track {
+  inline-size: auto;
+  animation: none;
+}
+.wall:has(.check:checked) .list,
+.rows:has(:focus-visible) .list {
+  flex-wrap: wrap;
+  flex-shrink: 1;
+  justify-content: center;
+  gap: var(--space-4) var(--gap);
+  padding: 0;
+}
+.wall:has(.check:checked) .list[data-copy],
+.rows:has(:focus-visible) .list[data-copy] {
+  display: none;
+}
+
+/* With reduced motion there is nothing to stop. */
+@media (prefers-reduced-motion: reduce) {
+  .toggle {
+    display: none;
   }
 }
