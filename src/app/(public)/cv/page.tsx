@@ -15,7 +15,7 @@ export default function CvPage() {
     <Page wide>
       <PageHeader
         size="tool"
-        eyebrow="Herramienta (BYOK)"
+        eyebrow="Herramientas"
         title="Revisa tu CV, sección a sección."
         lead="Elige un sector y recibe feedback concreto de formación, experiencia, habilidades e idiomas. Usas tu propia clave de IA: antes de enviar ves el texto exacto y puedes quitar tus datos personales."
       />

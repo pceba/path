@@ -10,10 +10,10 @@ export const metadata: Metadata = {
 
 export default function DiagnosticoPage() {
   return (
-    <Page>
+    <Page wide>
       <PageHeader
         size="tool"
-        eyebrow="Herramienta"
+        eyebrow="Herramientas"
         title="¿Qué industria encaja contigo?"
         lead="Ocho preguntas, un minuto. No guardamos tus respuestas: todo ocurre en tu navegador y no se envía nada."
       />

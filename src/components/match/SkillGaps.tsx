@@ -23,10 +23,7 @@ export function SkillGaps({
   links: Record<string, ResolvedLink>;
 }) {
   return (
-    <section aria-labelledby="encaje-gaps" className={styles.results}>
-      <h2 id="encaje-gaps" className={styles.resultsTitle}>
-        3. Qué suele pedirse
-      </h2>
+    <div className={styles.results}>
       <p className={styles.help}>
         Habilidades que describen las guías de cada sector. No es una lista para entrar ni una
         puntuación: sirve para decidir qué practicar primero. Comparamos con lo que escribiste en
@@ -54,7 +51,7 @@ export function SkillGaps({
           ))}
         </div>
       )}
-    </section>
+    </div>
   );
 }
 

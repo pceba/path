@@ -33,32 +33,21 @@
   }
 }
 .side {
-  display: grid;
-  gap: var(--space-4);
   min-width: 0;
 }
 .side > * {
   min-width: 0;
 }
 
-/* --- Setup cards --------------------------------------------------------------------------- */
-.card {
-  display: grid;
-  gap: var(--space-4);
-  padding: var(--space-5) var(--space-4) var(--space-6);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface);
+/* --- Setup steps (the numbered frame is tool-steps) --------------------------------------------- */
+.segWrap {
+  max-inline-size: 100%;
+  margin: -4px;
+  padding: 4px;
+  overflow-x: auto;
 }
-@media (min-width: 40rem) {
-  .card {
-    padding-inline: var(--space-6);
-  }
-}
-.cardTitle {
-  margin: 0;
-  font-size: var(--text-lg);
-  line-height: 1.3;
+.side a {
+  color: var(--color-accent);
 }
 
 .keyForm,
@@ -117,7 +106,7 @@
 
 .cost {
   margin: 0;
-  padding-block-start: var(--space-4);
+  padding-block-start: var(--space-3);
   border-block-start: 1px solid var(--color-border);
   color: var(--color-text-muted);
   font-size: var(--text-xs);
@@ -252,15 +241,18 @@
   gap: var(--space-3);
 }
 
-/* --- Feedback ------------------------------------------------------------------------------ */
+/* --- Feedback: the next steps come first, then one hairline cell per criterion ------------------ */
 .feedback {
   display: grid;
-  gap: var(--space-5);
+  gap: var(--space-6);
 }
 .feedbackTitle {
   margin: 0;
-  font-size: var(--text-2xl);
-  line-height: 1.1;
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-display);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display-lg);
 }
 .summary {
   margin: 0;
@@ -269,10 +261,49 @@
   font-size: var(--text-lg);
   line-height: 1.5;
 }
+.steps {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 56ch;
+  padding-block: var(--space-4);
+  border-block: 2px solid var(--color-accent);
+}
+.stepsTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-display);
+  color: var(--color-accent);
+}
+.steps ol {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: next;
+}
+.steps li {
+  position: relative;
+  padding-inline-start: var(--space-8);
+  counter-increment: next;
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+.steps li::before {
+  content: counter(next);
+  position: absolute;
+  inset-inline-start: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: 1.2;
+  color: var(--color-accent);
+  font-variant-numeric: var(--numeric-tabular);
+}
 .criteria {
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--space-3);
+  column-gap: var(--space-8);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -286,10 +317,8 @@
   display: grid;
   gap: var(--space-2);
   align-content: start;
-  padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  background: var(--color-bg);
+  padding-block: var(--space-4);
+  border-block-start: 1px solid var(--color-border);
 }
 .criterionLabel {
   margin: 0;
@@ -300,6 +329,7 @@
 .score {
   margin: 0;
   color: var(--color-text);
+  font-family: var(--font-display);
   font-size: var(--text-3xl);
   font-weight: var(--weight-display);
   letter-spacing: var(--tracking-hero);
@@ -307,6 +337,7 @@
 }
 .scoreMax {
   color: var(--color-text-muted);
+  font-family: var(--font-sans);
   font-size: var(--text-sm);
   font-weight: 400;
   letter-spacing: 0;
@@ -326,26 +357,10 @@
 }
 .criterionText {
   margin: 0;
+  max-width: 48ch;
   color: var(--color-text-body);
   font-size: var(--text-sm);
   line-height: 1.5;
-}
-.steps {
-  padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  background: var(--color-bg);
-}
-.stepsTitle {
-  margin: 0 0 var(--space-2);
-  font-size: var(--text-base);
-}
-.steps ol {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-  padding-inline-start: var(--space-5);
-  font-size: var(--text-sm);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -373,9 +388,6 @@
   color: var(--color-text-muted);
   font: 500 var(--text-eyebrow) / 1.4 var(--font-sans);
   font-variant-numeric: var(--numeric-tabular);
-}
-.card a {
-  color: var(--color-accent);
 }
 
 .clock {
@@ -415,6 +427,20 @@
 /* --- History -------------------------------------------------------------------------------- */
 .below {
   margin-block-start: var(--space-8);
+}
+.history {
+  display: grid;
+  gap: var(--space-6);
+  padding-block-start: var(--space-10);
+  border-block-start: 1px solid var(--color-border);
+}
+.historyTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-display);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display-lg);
 }
 .historyHead {
   display: grid;
@@ -477,10 +503,8 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2) var(--space-4);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-bg);
+  padding-block: var(--space-3);
+  border-block-start: 1px solid var(--color-border);
 }
 .sessionMain {
   display: grid;

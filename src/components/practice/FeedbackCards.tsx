@@ -9,6 +9,16 @@ export function FeedbackCards({ feedback }: { feedback: Feedback }) {
         Feedback de la sesión
       </h2>
       {feedback.summary ? <p className={styles.summary}>{feedback.summary}</p> : null}
+      {feedback.nextSteps.length ? (
+        <div className={styles.steps}>
+          <h3 className={styles.stepsTitle}>Siguientes pasos</h3>
+          <ol>
+            {feedback.nextSteps.map((s) => (
+              <li key={s}>{s}</li>
+            ))}
+          </ol>
+        </div>
+      ) : null}
       <ul className={styles.criteria}>
         {feedback.criteria.map((c) => (
           <li key={c.id} className={styles.criterion}>
@@ -33,16 +43,6 @@ export function FeedbackCards({ feedback }: { feedback: Feedback }) {
           </li>
         ))}
       </ul>
-      {feedback.nextSteps.length ? (
-        <div className={styles.steps}>
-          <h3 className={styles.stepsTitle}>Siguientes pasos</h3>
-          <ol>
-            {feedback.nextSteps.map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ol>
-        </div>
-      ) : null}
       <p className={styles.muted}>
         Este feedback lo escribe una IA a partir de la transcripción: úsalo como pista, no como
         veredicto.

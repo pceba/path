@@ -1,0 +1,124 @@
+/*
+ * Numbered steps for the tools (v8 look). Tokens only. The numeral column holds the dashed route
+ * rail that joins one step to the next, like the home route; the hairline above each step keeps
+ * the rhythm without boxes.
+ */
+.steps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  column-gap: var(--space-4);
+  row-gap: var(--space-4);
+  padding-block: var(--space-8) var(--space-10);
+  border-block-start: 1px solid var(--color-border);
+}
+.step:last-child {
+  padding-block-end: var(--space-4);
+}
+
+.num {
+  grid-column: 1;
+  grid-row: 1;
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-display);
+  line-height: 1;
+  letter-spacing: var(--tracking-display-lg);
+  color: var(--color-accent);
+  font-variant-numeric: var(--numeric-tabular);
+}
+
+.head {
+  grid-column: 2;
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  min-width: 0;
+}
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-display);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display-lg);
+  color: var(--color-text);
+  text-wrap: balance;
+}
+.title:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 4px;
+}
+.note {
+  margin: 0;
+  max-width: 44ch;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.body {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+  min-width: 0;
+}
+.body > * {
+  min-width: 0;
+}
+
+/* Under 56 rem the content takes the full width below the title (a segmented control needs it). */
+/* Wide: numeral | head | content in one row. */
+@media (min-width: 56rem) {
+  .step:not(.stack) {
+    grid-template-columns: 3rem minmax(0, 17rem) minmax(0, 1fr);
+    column-gap: var(--space-6);
+    row-gap: 0;
+    padding-block: var(--space-10) var(--space-12);
+  }
+  .step:not(.stack) .body {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  /* The dotted rail down from the numeral to the next step (not after the last). */
+  .step:not(.stack):not(:last-child)::after {
+    content: "";
+    position: absolute;
+    inset-block: calc(var(--space-10) + var(--text-3xl) + var(--space-3)) var(--space-3);
+    inset-inline-start: 1rem;
+    inline-size: 0;
+    border-inline-start: 2px dotted var(--color-rule);
+    pointer-events: none;
+  }
+}
+
+/* The narrow-column variant (practice side): the numeral sits inline with the title. */
+.stack {
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  column-gap: var(--space-3);
+  padding-block: var(--space-6) var(--space-8);
+}
+.stack .num {
+  font-size: var(--text-2xl);
+}
+.stack .title {
+  font-size: var(--text-xl);
+}
+.stack .body {
+  grid-column: 1 / -1;
+}
+
+@media (forced-colors: active) {
+  .step::after {
+    border-inline-start-color: CanvasText;
+  }
+}

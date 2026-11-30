@@ -11,14 +11,24 @@
   line-height: 1.5;
   max-width: 62ch;
 }
+.page {
+  display: grid;
+  gap: var(--space-8);
+  min-width: 0;
+}
+/* The promise stays visible but quiet: plain text with a hairline, no tinted box. */
 .privacy {
   margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border-inline-start: 3px solid var(--color-accent);
-  border-radius: var(--radius-sm);
-  background: var(--color-accent-soft);
+  max-width: 62ch;
+  padding-inline-start: var(--space-4);
+  border-inline-start: 1px solid var(--color-rule);
+  color: var(--color-text-body);
   font-size: var(--text-sm);
   line-height: 1.55;
+}
+.privacy strong {
+  color: var(--color-text);
+  font-weight: 600;
 }
 
 /* --- CV read -------------------------------------------------------------------------------- */
@@ -126,10 +136,10 @@
 }
 .cost {
   margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-lg);
-  background: var(--color-accent-soft);
-  color: var(--color-text-body);
+  max-width: 62ch;
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border);
+  color: var(--color-text-muted);
   font-size: var(--text-xs);
   line-height: 1.55;
 }
@@ -185,19 +195,23 @@
   gap: var(--space-3);
 }
 
-/* --- Result --------------------------------------------------------------------------------- */
+/* --- Result: not a box. The next thing to do comes first, then one hairline row per section --- */
 .resultPanel {
   display: grid;
-  gap: var(--space-5);
-  padding: var(--space-5) var(--space-6) var(--space-6);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface);
+  gap: var(--space-6);
+  margin-block-start: var(--space-4);
+  padding-block-start: var(--space-10);
+  border-block-start: 2px solid var(--color-accent);
 }
 .resultTitle {
   margin: 0;
-  font-size: var(--text-2xl);
-  line-height: 1.15;
+  max-width: 24ch;
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-display);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display-lg);
+  text-wrap: balance;
 }
 .resultTitle:focus-visible {
   outline: 2px solid var(--color-focus);
@@ -205,58 +219,101 @@
 }
 .result {
   display: grid;
-  gap: var(--space-5);
+  gap: var(--space-8);
 }
 .summary {
   margin: 0;
-  max-width: 60ch;
+  max-width: 62ch;
   color: var(--color-text);
-  line-height: 1.6;
+  font-size: var(--text-lg);
+  line-height: 1.55;
 }
-.cards {
+.next {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 62ch;
+}
+.nextTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-display);
+  color: var(--color-accent);
+}
+.nextList {
   display: grid;
   gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
+  counter-reset: next;
 }
-@media (min-width: 48rem) {
-  .cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.nextList li {
+  position: relative;
+  padding-inline-start: var(--space-8);
+  counter-increment: next;
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+.nextList li::before {
+  content: counter(next);
+  position: absolute;
+  inset-inline-start: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: 1.2;
+  color: var(--color-accent);
+  font-variant-numeric: var(--numeric-tabular);
+}
+.cards {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 .card {
   display: grid;
   gap: var(--space-3);
   align-content: start;
   min-width: 0;
-  padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  background: var(--color-bg);
+  padding-block: var(--space-5);
+  border-block-start: 1px solid var(--color-border);
+}
+@media (min-width: 56rem) {
+  .card {
+    grid-template-columns: 14rem minmax(0, 1fr);
+    column-gap: var(--space-8);
+  }
+  .card > :not(.cardHead) {
+    grid-column: 2;
+  }
 }
 .cardHead {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-2);
 }
 .cardTitle {
   margin: 0;
-  font-size: var(--text-lg);
-  line-height: 1.3;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-display);
+  line-height: var(--leading-tight);
 }
 .cardText {
   margin: 0;
+  max-width: 62ch;
   color: var(--color-text-body);
-  font-size: var(--text-sm);
-  line-height: 1.6;
+  font-size: var(--text-base);
+  line-height: 1.55;
   overflow-wrap: anywhere;
 }
 .fixes {
   display: grid;
   gap: var(--space-2);
+  max-width: 62ch;
   margin: 0;
   padding-inline-start: var(--space-5);
   color: var(--color-text);
@@ -274,22 +331,19 @@
   color: var(--color-accent);
   font-weight: 600;
 }
-.steps {
-  display: grid;
-  gap: var(--space-2);
-}
-.steps ol {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-  padding-inline-start: var(--space-5);
-  font-size: var(--text-sm);
-  line-height: 1.55;
-}
 .raw {
   margin: 0;
+  max-width: 62ch;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font-size: var(--text-sm);
   line-height: 1.6;
+}
+
+/* A segmented control wider than a phone column scrolls inside its own box instead of the page. */
+.segWrap {
+  max-inline-size: 100%;
+  margin: -4px;
+  padding: 4px;
+  overflow-x: auto;
 }
