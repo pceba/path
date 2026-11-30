@@ -107,7 +107,7 @@ test("industries: six equal cards with photos and a label for guides in preparat
   await expect(photos).toHaveCount(6);
   for (const img of await photos.all()) {
     await img.scrollIntoViewIfNeeded();
-    await expect(img).toHaveAttribute("alt", /\S{10,}/);
+    await expect(img).toHaveAttribute("alt", /^.{20,}$/);
     await expect(img).toHaveAttribute("src", /\/_next\/image\?url=%2F_next%2Fstatic%2Fmedia%2F/);
     await expect
       .poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth))
