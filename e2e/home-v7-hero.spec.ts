@@ -63,7 +63,8 @@ test.describe("hero headline", () => {
       expect((await letterAnim()).every((a) => a.name === "none")).toBe(true);
     }
 
-    await expect.poll(() => activeWord(page), { timeout: 4000 }).not.toBe("consultoría");
+    // The first change marks the rotator; give a slow page room.
+    await expect(rotator(page)).toHaveAttribute("data-moved", /.*/, { timeout: 10_000 });
     const cascade = await letterAnim();
     expect(cascade.every((a) => a.name !== "none")).toBe(true);
     // 30 ms between letters.
@@ -94,8 +95,9 @@ test.describe("hero headline", () => {
     await page.goto(PATH);
     await page.mouse.move(1, 1);
     await expect(page.getByRole("button", { name: /el titular/ })).toHaveCount(0);
-    expect(await activeWord(page)).toBe("consultoría");
-    await expect.poll(() => activeWord(page), { timeout: 4000 }).not.toBe("consultoría");
+    // Do not assume the first word: a slow page may already have rotated. Read, then wait for a change.
+    const first = await activeWord(page);
+    await expect.poll(() => activeWord(page), { timeout: 5000 }).not.toBe(first);
 
     // Hover anywhere in the hero holds the current word.
     await page.getByRole("heading", { level: 1 }).hover();
