@@ -1,13 +1,11 @@
-import { INDUSTRIES } from "../../../content/catalog";
 import { Hero } from "@/components/home/Hero";
 import { HomeBackdrop, TonalBand } from "@/components/home/HomeBackdrop";
+import { IndustriesSection } from "@/components/home/industries/IndustriesSection";
 import { RouteSection } from "@/components/home/RouteSection";
+import { ToolsSection } from "@/components/home/tools/ToolsSection";
 import { CtaBand } from "@/components/marketing/Bands";
-import { IndustryCard } from "@/components/marketing/IndustryCard";
 import { LogoWall } from "@/components/marketing/LogoWall";
-import { SectionHead } from "@/components/marketing/SectionHead";
-import { ToolsBento } from "@/components/marketing/ToolsBento";
-import { Reveal, ROUTES } from "@/components/ui";
+import { Reveal } from "@/components/ui";
 import styles from "./home.module.css";
 
 /**
@@ -31,39 +29,13 @@ export default function Home() {
       </TonalBand>
 
       <div className={styles.wrap}>
-        <section className={styles.block} aria-labelledby="industrias-titulo">
-          <Reveal>
-            <SectionHead
-              eyebrow="Seis industrias"
-              id="industrias-titulo"
-              title="Una guía para cada puerta de entrada."
-              link={{ href: ROUTES.industries, label: "Ver el mapa" }}
-            />
-          </Reveal>
-          <ul className={styles.cards}>
-            {[...INDUSTRIES]
-              .sort((a, b) => Number(b.status === "live") - Number(a.status === "live"))
-              .map((i, n) => (
-                <Reveal as="li" key={i.slug} delay={(n % 3) * 70}>
-                  <IndustryCard industry={i} />
-                </Reveal>
-              ))}
-          </ul>
-        </section>
+        <div className={styles.block}>
+          <IndustriesSection />
+        </div>
 
-        <section className={styles.block} aria-labelledby="herramientas-titulo">
-          <Reveal>
-            <SectionHead
-              eyebrow="Herramientas"
-              id="herramientas-titulo"
-              title="Todo lo que necesitas para entrar, en un sitio."
-              lead="La guía te dice cómo funciona cada industria. Las herramientas te ayudan a moverte."
-            />
-          </Reveal>
-          <Reveal>
-            <ToolsBento />
-          </Reveal>
-        </section>
+        <div className={styles.block}>
+          <ToolsSection />
+        </div>
 
         <div className={styles.block}>
           <Reveal>

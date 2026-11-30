@@ -1,6 +1,6 @@
 import { Icon } from "../icons";
 
-/** Small line icons for the tools (menu, palette, bento). A thin wrapper over the icon set. */
+/** Small line icons for the tools (menu, palette, bottom bar). A thin wrapper over the icon set. */
 export type ToolIconName =
   "fit" | "diagnostic" | "tracker" | "offers" | "alerts" | "practice" | "calendar" | "type-guide";
 
