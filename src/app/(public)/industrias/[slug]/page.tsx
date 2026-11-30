@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { ButtonLink, formatDate, Page, ROUTES, Tag } from "@/components/ui";
 import { CopyLink } from "@/components/guide/CopyLink";
 import { GuideHero } from "@/components/guide/GuideHero";
+import { GuideIndex } from "@/components/guide/GuideIndex";
+import { RouteBreak } from "@/components/guide/RouteBreak";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Related } from "@/components/nav/Related";
 import {
@@ -14,7 +16,7 @@ import {
   type Industry,
 } from "../../../../../content/catalog";
 import { loadMeta } from "../_lib/content";
-import styles from "../industrias.module.css";
+import styles from "@/components/guide/guide.module.css";
 
 export const dynamicParams = false;
 
@@ -36,7 +38,7 @@ export default async function IndustryHub({ params }: { params: Promise<{ slug: 
   if (!industry) notFound();
 
   return (
-    <Page>
+    <Page wide>
       <Breadcrumbs
         items={[
           { href: ROUTES.home, label: "Inicio" },
@@ -87,23 +89,22 @@ async function LiveHub({ industry }: { industry: Industry }) {
         }
       />
 
+      <RouteBreak />
+
       <section aria-labelledby="secciones" className={styles.block}>
         <h2 id="secciones" className={styles.blockTitle}>
           La guía, en orden
         </h2>
-        <ol className={styles.toc}>
-          {industry.sections.map((s, i) => (
-            <li key={s.slug}>
-              <Link href={pageHref(industry.slug, s.slug)} className={styles.tocLink}>
-                <span className={styles.tocN} aria-hidden="true">
-                  {i + 1}
-                </span>
-                <span className={styles.tocTitle}>{s.title}</span>
-                <span className={styles.tocText}>{s.summary}</span>
-              </Link>
-            </li>
-          ))}
-        </ol>
+        <div className={styles.blockBody}>
+          <GuideIndex
+            numbered
+            items={industry.sections.map((s) => ({
+              href: pageHref(industry.slug, s.slug),
+              title: s.title,
+              summary: s.summary,
+            }))}
+          />
+        </div>
       </section>
 
       {industry.segments.length ? (
@@ -111,24 +112,25 @@ async function LiveHub({ industry }: { industry: Industry }) {
           <h2 id="segmentos" className={styles.blockTitle}>
             Segmentos con página propia
           </h2>
-          <ul className={styles.toc}>
-            {industry.segments.map((s) => (
-              <li key={s.slug}>
-                <Link href={pageHref(industry.slug, s.slug)} className={styles.tocLink}>
-                  <span className={styles.tocN} aria-hidden="true">
-                    →
-                  </span>
-                  <span className={styles.tocTitle}>{s.title}</span>
-                  <span className={styles.tocText}>{s.summary}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <div className={styles.blockBody}>
+            <GuideIndex
+              items={industry.segments.map((s) => ({
+                href: pageHref(industry.slug, s.slug),
+                title: s.title,
+                summary: s.summary,
+              }))}
+            />
+          </div>
         </section>
       ) : null}
 
       <div className={styles.block}>
-        <Related links={related(industry)} title="Preparación que comparte con otras industrias" />
+        <div className={styles.blockBody}>
+          <Related
+            links={related(industry)}
+            title="Preparación que comparte con otras industrias"
+          />
+        </div>
       </div>
     </>
   );
@@ -150,7 +152,9 @@ function PreparingHub({ industry }: { industry: Industry }) {
         de <Link href={ROUTES.consulting}>consultoría</Link> te enseña cómo será.
       </p>
       <div className={styles.block}>
-        <Related links={related(industry)} title="Mientras tanto" />
+        <div className={styles.blockBody}>
+          <Related links={related(industry)} title="Mientras tanto" />
+        </div>
       </div>
     </>
   );

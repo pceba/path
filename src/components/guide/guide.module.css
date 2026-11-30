@@ -1,21 +1,24 @@
-/* Guide reading experience. Tokens only. */
+/* Guide pages: hero with photo, editorial index, reading line, table of contents, pager.
+   Same language as the home (hairlines, Newsreader titles, the dotted route line). Tokens only. */
 
-/* --- Layout: section rail | article | table of contents ------------------------------------ */
+/* --- Section page layout: section rail | article | table of contents ------------------------- */
 .layout {
   display: grid;
   gap: var(--space-6);
-  padding-block: var(--space-6) var(--space-12);
+  padding-block: var(--space-2) var(--space-12);
 }
 @media (min-width: 60rem) {
   .layout {
-    grid-template-columns: 14rem minmax(0, 1fr);
+    grid-template-columns: 13rem minmax(0, 1fr);
     gap: var(--space-12);
     align-items: start;
   }
 }
+/* The article keeps a reading column; the rails sit at the edges of the wide container. */
 @media (min-width: 78rem) {
   .layout {
-    grid-template-columns: 13rem minmax(0, 1fr) 13rem;
+    grid-template-columns: 13rem minmax(0, 46rem) 13rem;
+    justify-content: space-between;
     gap: var(--space-10);
   }
 }
@@ -25,19 +28,49 @@
   min-width: 0;
 }
 
-/* --- Reading progress ---------------------------------------------------------------------- */
+/* --- Reading progress: the route line under the header --------------------------------------- */
+/* Sticky at the header's lower edge, no height of its own (CLS 0). The track is the dotted route
+   line, the drawn part is teal, and the dot advances along it with `--read` (0 to 1). */
 .progress {
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: var(--z-dialog);
-  height: 3px;
+  position: sticky;
+  inset-block-start: var(--header-h);
+  z-index: calc(var(--z-header) + 1);
+  container-type: inline-size;
+  block-size: 0;
+  pointer-events: none;
+}
+.progressTrack,
+.progressDrawn {
+  position: absolute;
+  inset-block-start: -1px;
+  inset-inline: 0;
+  block-size: 2px;
+}
+.progressTrack {
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--color-rule) 0 2px,
+    transparent 2px 9px
+  );
+}
+.progressDrawn {
   background: var(--color-accent);
   transform-origin: 0 50%;
   transform: scaleX(var(--read, 0));
-  pointer-events: none;
+}
+.progressDot {
+  position: absolute;
+  inset-block-start: -0.3125rem;
+  inset-inline-start: 0;
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-bg);
+  translate: calc(var(--read, 0) * (100cqw - 0.625rem)) 0;
 }
 
-/* --- Hero band ----------------------------------------------------------------------------- */
+/* --- Hero: text beside the industry photo, faded into the paper ------------------------------ */
 .hero {
   display: grid;
   gap: var(--space-2) var(--space-10);
@@ -45,68 +78,221 @@
 }
 @media (min-width: 56rem) {
   .hero {
-    grid-template-columns: minmax(0, 1fr) 16rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+  }
+  .hero[data-variant="section"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
   }
 }
-.heroArt {
+@media (min-width: 80rem) {
+  .hero[data-variant="hub"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 38rem);
+  }
+}
+.heroPhoto {
   order: -1;
-  height: 6.5rem;
+  position: relative;
+  aspect-ratio: 5 / 2;
   overflow: hidden;
-  border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
+  background: var(--color-sunken);
+  /* Phones: the photo sits above the title and fades into the paper at its lower edge. */
+  mask-image: linear-gradient(to bottom, var(--color-text) 55%, transparent);
 }
-@media (min-width: 48rem) {
-  .heroArt {
+@media (min-width: 56rem) {
+  .heroPhoto {
     order: 0;
-    height: auto;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 4 / 3;
+    /* Desktop: it fades on the side that touches the text and at the bottom. */
+    mask-image:
+      linear-gradient(to right, transparent, var(--color-text) 38%),
+      linear-gradient(to bottom, var(--color-text) 62%, transparent);
+    mask-composite: intersect;
+  }
+  .hero[data-variant="section"] .heroPhoto {
+    aspect-ratio: 16 / 11;
   }
 }
+.photo {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
 .facts {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: var(--space-1) 0 0;
+  gap: var(--space-1) var(--space-6);
+  margin: var(--space-2) 0 0;
   padding: 0;
   list-style: none;
 }
 .facts li {
-  padding: var(--space-0-5) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
   color: var(--color-text-muted);
-  font: 400 var(--text-eyebrow) / 1.7 var(--font-sans);
+  font: 400 var(--text-sm) / 1.5 var(--font-sans);
   font-variant-numeric: var(--numeric-tabular);
 }
 
-.copy {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--tap);
-  padding: 0 var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  cursor: pointer;
-}
 .copyIcon {
-  width: 1.1rem;
-  height: 1.1rem;
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  margin-inline-end: var(--space-2);
+  vertical-align: -0.2em;
 }
-.copy:active {
-  scale: 0.97;
+
+/* --- Blocks on the industry page: a title column beside the content -------------------------- */
+.block {
+  display: grid;
+  gap: var(--space-5);
+  padding-block-start: var(--space-12);
 }
-@media (hover: hover) and (pointer: fine) {
-  .copy:hover {
-    border-color: var(--color-rule);
+@media (min-width: 64rem) {
+  .block {
+    grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+    gap: var(--space-10);
+  }
+  .blockTitle {
+    position: sticky;
+    inset-block-start: calc(var(--header-h) + var(--space-6));
+    align-self: start;
+  }
+  .blockBody {
+    max-inline-size: 56rem;
+  }
+}
+.blockTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-display);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display-lg);
+  color: var(--color-text);
+  text-wrap: balance;
+}
+.hubMeta {
+  margin: 0;
+  max-inline-size: 60ch;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--color-text-muted);
+}
+
+/* --- Editorial index (the guide in order, the segments) -------------------------------------- */
+.index {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--color-rule);
+}
+.row {
+  border-block-end: 1px solid var(--color-rule);
+}
+.rowLink {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "title arrow"
+    "text arrow";
+  align-items: center;
+  column-gap: var(--space-4);
+  row-gap: var(--space-1);
+  min-block-size: var(--tap);
+  padding-block: var(--space-5);
+  color: var(--color-text);
+  text-decoration: none;
+}
+.rowLink[data-numbered] {
+  grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+  grid-template-areas:
+    "n title arrow"
+    "n text arrow";
+}
+.rowN {
+  grid-area: n;
+  align-self: start;
+  padding-block-start: 0.2em;
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-display);
+  line-height: 1.2;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.rowTitle {
+  grid-area: title;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-display);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+}
+.rowText {
+  grid-area: text;
+  max-inline-size: 52ch;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+.rowArrow {
+  grid-area: arrow;
+  font-size: var(--text-xl);
+  line-height: 1;
+  color: var(--color-text);
+}
+@media (min-width: 40rem) {
+  .rowLink {
+    padding-block: var(--space-6);
+  }
+  .rowLink[data-numbered] {
+    grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  }
+  .rowN {
+    font-size: var(--text-2xl);
+  }
+  .rowTitle {
+    font-size: var(--text-2xl);
   }
 }
 
-/* --- Table of contents ---------------------------------------------------------------------- */
+/* Hover and keyboard focus move the row (lift, title nudge, arrow slide) on the spring easing,
+   they never recolour it. Static under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .rowLink,
+  .rowTitle,
+  .rowArrow {
+    transition: translate var(--dur-slow) var(--ease-spring);
+  }
+  .rowLink:focus-visible {
+    translate: 0 -3px;
+  }
+  .rowLink:focus-visible .rowTitle {
+    translate: 6px 0;
+  }
+  .rowLink:focus-visible .rowArrow {
+    translate: 8px 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .rowLink:hover {
+    translate: 0 -3px;
+  }
+  .rowLink:hover .rowTitle {
+    translate: 6px 0;
+  }
+  .rowLink:hover .rowArrow {
+    translate: 8px 0;
+  }
+}
+/* The global link hover recolours anchors teal; the rows keep their ink. */
+@media (hover: hover) and (pointer: fine) {
+  .rowLink:hover {
+    color: var(--color-text);
+  }
+}
+
+/* --- Table of contents ("En esta página"): the rail is a short route, the dot is you -------- */
 .tocRail {
   display: none;
 }
@@ -115,10 +301,8 @@
     display: block;
     position: sticky;
     inset-block-start: calc(var(--header-h) + var(--space-6));
-    max-height: calc(100svh - var(--header-h) - var(--space-12));
+    max-block-size: calc(100svh - var(--header-h) - var(--space-12));
     overflow-y: auto;
-    padding-inline-start: var(--space-4);
-    border-inline-start: 1px solid var(--color-border);
   }
   .tocCompact {
     display: none;
@@ -132,25 +316,35 @@
 }
 .tocList {
   display: grid;
-  gap: var(--space-0-5);
   margin: 0;
   padding: 0;
   list-style: none;
 }
+.tocRail .tocList {
+  border-inline-start: 1px solid var(--color-rule);
+}
 .tocLink {
+  position: relative;
   display: block;
-  padding: var(--space-1) var(--space-2);
-  margin-inline-start: calc(-1 * var(--space-2));
-  border-radius: var(--radius-sm);
+  padding: var(--space-1-5) var(--space-4);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
   line-height: 1.4;
   text-decoration: none;
 }
 .tocLink[aria-current="location"] {
-  background: var(--color-accent-soft);
   color: var(--color-text);
   font-weight: 600;
+}
+.tocRail .tocLink[aria-current="location"]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -0.25rem;
+  inset-block-start: 0.7em;
+  inline-size: 0.4375rem;
+  block-size: 0.4375rem;
+  border-radius: 50%;
+  background: var(--color-accent);
 }
 @media (hover: hover) and (pointer: fine) {
   .tocLink:hover {
@@ -160,17 +354,14 @@
 }
 
 .tocCompact details {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
+  border-block: 1px solid var(--color-rule);
 }
 .tocCompact summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  min-height: 3rem;
-  padding-inline: var(--space-4);
+  min-block-size: 3rem;
   cursor: pointer;
   list-style: none;
   font-size: var(--text-sm);
@@ -188,25 +379,43 @@
   font-variant-numeric: var(--numeric-tabular);
 }
 .tocCompact .tocList {
-  padding: 0 var(--space-3) var(--space-3);
+  padding-block-end: var(--space-3);
+}
+.tocCompact .tocLink {
+  padding-inline: 0;
 }
 
-/* --- Previous / next cards ------------------------------------------------------------------ */
+/* --- Article --------------------------------------------------------------------------------- */
+.article {
+  display: grid;
+  gap: var(--space-8);
+  min-width: 0;
+}
+.articleFoot {
+  display: grid;
+  gap: var(--space-8);
+  padding-block-start: var(--space-8);
+}
+
+/* --- Previous / next: two hairline-bound entries, not boxes ---------------------------------- */
 .pager {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: var(--space-4);
+  border-block: 1px solid var(--color-rule);
 }
 .pagerCard {
   display: grid;
   gap: var(--space-1);
   align-content: start;
-  padding: var(--space-5) var(--space-6);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface);
+  padding-block: var(--space-6);
   color: var(--color-text-body);
   text-decoration: none;
+}
+@media (min-width: 40rem) {
+  .pagerNext {
+    padding-inline-start: var(--space-6);
+    border-inline-start: 1px solid var(--color-rule);
+  }
 }
 .pagerNext {
   text-align: end;
@@ -218,7 +427,8 @@
 }
 .pagerTitle {
   color: var(--color-text);
-  font-size: var(--text-lg);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
   font-weight: var(--weight-display);
   letter-spacing: var(--tracking-display);
   line-height: 1.25;
@@ -228,22 +438,20 @@
   font-size: var(--text-sm);
   line-height: 1.5;
 }
-@media (hover: hover) and (pointer: fine) {
-  .pagerCard:hover {
-    border-color: var(--color-rule);
-    color: var(--color-text-body);
-    text-decoration: none;
-    box-shadow: var(--elevation-2);
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .pagerTitle {
+    transition: translate var(--dur-slow) var(--ease-spring);
+  }
+  .pagerPrev:hover .pagerTitle {
+    translate: -6px 0;
+  }
+  .pagerNext:hover .pagerTitle {
+    translate: 6px 0;
   }
 }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .pagerCard {
-    transition:
-      translate var(--dur-base) var(--ease-enter),
-      box-shadow var(--dur-base) var(--ease-enter),
-      border-color var(--dur-base) var(--ease-enter);
-  }
+@media (hover: hover) and (pointer: fine) {
   .pagerCard:hover {
-    translate: 0 -3px;
+    color: var(--color-text-body);
+    text-decoration: none;
   }
 }

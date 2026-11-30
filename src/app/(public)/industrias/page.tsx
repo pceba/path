@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { ButtonLink, Eyebrow, Page, PageHeader, Reveal } from "@/components/ui";
 import { CompareButton } from "@/components/compare/CompareButton";
 import { CompareView } from "@/components/compare/CompareView";
+import { RouteBreak } from "@/components/guide/RouteBreak";
 import { IndustryCard } from "@/components/marketing/IndustryCard";
 import { IndustryFilter } from "@/components/marketing/IndustryFilter";
+import { INDUSTRY_NOTES } from "@/components/home/industries/notes";
 import { INDUSTRIES, PREP_GUIDES } from "../../../../content/catalog";
 import styles from "./hub.module.css";
 
@@ -33,6 +35,7 @@ export default function IndustriesPage() {
   );
   const items = ordered.map((i) => {
     const near = sharedWith(i.slug);
+    const { photo, extra } = INDUSTRY_NOTES[i.slug];
     return {
       slug: i.slug,
       status: i.status,
@@ -40,7 +43,8 @@ export default function IndustriesPage() {
         <div className={styles.cardWrap}>
           <IndustryCard
             industry={i}
-            note={near.length ? `Comparte preparación con ${near.join(", ")}.` : undefined}
+            photo={photo}
+            note={near.length ? `Comparte preparación con ${near.join(", ")}.` : extra}
           />
           <CompareButton slug={i.slug} title={i.title} />
         </div>
@@ -49,7 +53,7 @@ export default function IndustriesPage() {
   });
 
   return (
-    <Page>
+    <Page wide>
       <PageHeader
         size="hero"
         eyebrow="El mapa"
@@ -61,6 +65,7 @@ export default function IndustriesPage() {
           <IndustryFilter items={items} />
         </section>
       </Reveal>
+      <RouteBreak />
       <section aria-labelledby="comparar-titulo" className={styles.compare}>
         <header className={styles.compareHead}>
           <Eyebrow>Comparar</Eyebrow>

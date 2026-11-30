@@ -32,7 +32,6 @@ import {
   related,
 } from "../../../../../../content/catalog";
 import { citedOn, loadMeta, loadPage } from "../../_lib/content";
-import styles from "../../industrias.module.css";
 
 type Params = Promise<{ slug: string; seccion: string }>;
 
@@ -91,7 +90,7 @@ export default async function IndustrySection({ params }: { params: Params }) {
       : `${industry.title}, sección ${index + 1} de ${industry.sections.length}`;
 
   return (
-    <Page>
+    <Page wide>
       <ReadingProgress />
       <Breadcrumbs
         items={[
@@ -102,33 +101,34 @@ export default async function IndustrySection({ params }: { params: Params }) {
         ]}
       />
 
+      <GuideHero
+        slug={industry.slug}
+        variant="section"
+        eyebrow={where}
+        title={page.title}
+        titleId="titulo"
+        lead={page.summary}
+        facts={[
+          `${minutes} min de lectura`,
+          <>
+            Revisada el <time dateTime={meta.reviewed_at}>{formatDate(meta.reviewed_at)}</time>
+          </>,
+        ]}
+        actions={<CopyLink />}
+      />
+
       <div className={guide.layout}>
         <SectionNav industry={industry} current={page.slug} />
 
         <div className={guide.main}>
-          <GuideHero
-            slug={industry.slug}
-            eyebrow={where}
-            title={page.title}
-            titleId="titulo"
-            lead={page.summary}
-            facts={[
-              `${minutes} min de lectura`,
-              <>
-                Revisada el <time dateTime={meta.reviewed_at}>{formatDate(meta.reviewed_at)}</time>
-              </>,
-            ]}
-            actions={<CopyLink />}
-          />
-
           <GuideToc items={toc} variant="compact" />
 
-          <article id="guia-articulo" className={styles.article} aria-labelledby="titulo">
+          <article id="guia-articulo" className={guide.article} aria-labelledby="titulo">
             <Prose>
               <Content components={components} />
             </Prose>
 
-            <footer className={styles.articleFoot}>
+            <footer className={guide.articleFoot}>
               {cited.length ? <SourceList sources={sources} only={cited} /> : null}
               <ReviewedBy reviewer={meta.reviewer} reviewedAt={meta.reviewed_at} />
               <PagerCards prev={prev} next={next} />
