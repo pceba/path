@@ -1,5 +1,5 @@
-/* Industry map: same visual language as the home. The shared industrias.module.css still styles
-   the guide pages under [slug]. */
+/* Industry map: same visual language as the home (hairlines, Newsreader titles, the route line).
+   The guide pages under [slug] use src/components/guide/guide.module.css. */
 .lead {
   margin: 0;
   max-width: 50ch;
@@ -19,12 +19,11 @@
 .cardWrap > :first-child {
   justify-self: stretch;
 }
+
 .compare {
   display: grid;
-  gap: var(--space-6);
-  margin-top: var(--space-16);
-  padding-top: var(--space-10);
-  border-top: 1px solid var(--color-border);
+  gap: var(--space-8);
+  padding-block-start: var(--space-10);
 }
 .compareHead {
   display: grid;
@@ -33,16 +32,24 @@
 }
 .compareTitle {
   margin: 0;
-  font-size: var(--text-3xl);
-  letter-spacing: var(--tracking-display);
+  max-inline-size: 22ch;
+  font-size: var(--text-band);
+  line-height: 1.04;
+  letter-spacing: var(--tracking-display-lg);
+  text-wrap: balance;
 }
 .quizCta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-4);
+  padding-block-start: var(--space-6);
+  border-block-start: 1px solid var(--color-rule);
 }
 .quizCta p {
   margin: 0;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-display);
+  color: var(--color-text);
 }

@@ -1,14 +1,13 @@
 "use client";
 
-import { toast } from "@/components/ui";
+import { Button, toast } from "@/components/ui";
 import styles from "./guide.module.css";
 
 /** "Copiar enlace": copies the current page address and says so with a toast. */
 export function CopyLink() {
   return (
-    <button
-      type="button"
-      className={styles.copy}
+    <Button
+      variant="secondary"
       onClick={() => {
         // The address without any #fragment from the table of contents.
         const url = window.location.href.split("#")[0] ?? window.location.href;
@@ -28,6 +27,6 @@ export function CopyLink() {
         />
       </svg>
       Copiar enlace
-    </button>
+    </Button>
   );
 }

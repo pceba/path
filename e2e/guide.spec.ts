@@ -27,7 +27,7 @@ test("every table-of-contents link points at a heading that exists, on every gui
   }
 });
 
-test("hero band: eyebrow, h1, reading time, review date and decorative cover art", async ({
+test("hero band: eyebrow, h1, reading time, review date and the decorative industry photo", async ({
   page,
 }) => {
   await page.goto(LONG);
@@ -36,9 +36,10 @@ test("hero band: eyebrow, h1, reading time, review date and decorative cover art
   await expect(main.getByText(/\d+ min de lectura/)).toBeVisible();
   await expect(main.getByText(/Revisada el/).first()).toBeVisible();
   await expect(main.getByText(/sección \d+ de \d+/i)).toBeVisible();
-  // Cover art is hidden from assistive technology.
-  expect(await main.locator("header svg:not([aria-hidden='true'])").count()).toBe(0);
-  expect(await main.locator("header svg[aria-hidden='true']").count()).toBeGreaterThan(0);
+  // The industry photo is decorative: present, with an empty alt, so it is skipped by screen readers.
+  const photo = main.locator("img[alt='']").first();
+  await expect(photo).toBeVisible();
+  expect(await main.locator("img:not([alt=''])").count()).toBe(0);
 });
 
 test("desktop: sticky table of contents follows the scroll (scroll-spy)", async ({
