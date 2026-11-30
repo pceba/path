@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import {
   Button,
-  Card,
   Chip,
   Dialog,
   EmptyState,
@@ -16,7 +15,7 @@ import {
   Tag,
   toast,
 } from "@/components/ui";
-import { EmptyArt } from "@/components/art";
+import { RouteArt } from "@/components/data-views/RouteArt";
 import { loadProfile } from "@/components/match/profile-store";
 import { loadLocal, saveLocal } from "@/lib/tracker/store";
 import {
@@ -299,7 +298,7 @@ export function PostingsBrowser({
         {shown.length === 0 ? (
           <EmptyState
             headingLevel="h2"
-            illustration={<EmptyArt kind="postings" />}
+            illustration={<RouteArt kind="postings" />}
             title={
               searching
                 ? "Nada coincide con tu búsqueda"
@@ -383,40 +382,37 @@ export function PostingsBrowser({
                 }
                 return (
                   <li key={p.id} data-testid="posting">
-                    <Card
-                      variant="posting"
-                      headingLevel="h2"
-                      eyebrow={<Wordmark name={p.company} />}
-                      action={fresh ? <Tag tone="success">Nueva</Tag> : null}
-                      title={
-                        <button type="button" className={styles.titleButton} onClick={openIt}>
-                          {p.title}
-                        </button>
-                      }
-                      meta={
-                        <>
+                    <article className={styles.entry}>
+                      <div className={styles.entryMain}>
+                        <h2 className={styles.entryTitle}>
+                          <button type="button" className={styles.titleButton} onClick={openIt}>
+                            {p.title}
+                          </button>
+                        </h2>
+                        <Wordmark name={p.company} />
+                        {where ? <p className={styles.where}>{where}</p> : null}
+                      </div>
+                      <div className={styles.entryMeta}>
+                        <p className={styles.chipsRow}>
+                          <Tag tone="accent">{LEVELS[p.level] ?? p.level}</Tag>
+                          <Tag>{INDUSTRY_LABELS[p.industry] ?? INDUSTRY_LABELS.other}</Tag>
+                          {fresh ? <Tag tone="success">Nueva</Tag> : null}
+                        </p>
+                        <p className={styles.source}>
                           Fuente: {src.name}
                           {posted ? `, ${posted}` : ""}
-                        </>
-                      }
-                      footer={
-                        <div className={styles.actions}>
-                          <Button variant="secondary" onClick={() => addToTracker(p)}>
-                            Añadir a candidaturas
-                            <span className={styles.sr}>
-                              {" "}
-                              ({p.title}, {p.company})
-                            </span>
-                          </Button>
-                        </div>
-                      }
-                    >
-                      <p className={styles.chipsRow}>
-                        <Tag tone="accent">{LEVELS[p.level] ?? p.level}</Tag>
-                        <Tag>{INDUSTRY_LABELS[p.industry] ?? INDUSTRY_LABELS.other}</Tag>
-                      </p>
-                      {where ? <p className={styles.where}>{where}</p> : null}
-                    </Card>
+                        </p>
+                      </div>
+                      <div className={styles.entryAction}>
+                        <Button variant="secondary" onClick={() => addToTracker(p)}>
+                          Añadir a candidaturas
+                          <span className={styles.sr}>
+                            {" "}
+                            ({p.title}, {p.company})
+                          </span>
+                        </Button>
+                      </div>
+                    </article>
                   </li>
                 );
               })}

@@ -32,7 +32,7 @@ export default async function OffersPage({ searchParams }: { searchParams: Searc
             Ofertas junior <em>en España</em>
           </>
         }
-        lead="Prácticas, trainee y puestos junior de webs de empleo oficiales de empresas y de portales que permiten mostrar sus anuncios. Se actualizan una vez al día; cada tarjeta enlaza al anuncio original, que es donde se solicita."
+        lead="Prácticas, trainee y puestos junior de webs de empleo oficiales de empresas y de portales que permiten mostrar sus anuncios. Se actualizan una vez al día; cada oferta enlaza al anuncio original, que es donde se solicita."
       />
 
       <PostingsBrowser
