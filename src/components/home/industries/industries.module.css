@@ -22,203 +22,24 @@
   line-height: 1.5;
 }
 
-/* --- Featured guide: photo and text side by side from 64 rem, stacked below. ------------- */
-.featured {
-  display: grid;
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface);
-}
-@media (min-width: 64rem) {
-  .featured {
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  }
-}
-
-.figure {
-  position: relative;
-  margin: 0;
-  aspect-ratio: 16 / 10;
-  background: var(--color-sunken);
-}
-@media (min-width: 64rem) {
-  .figure {
-    aspect-ratio: auto;
-    min-block-size: 30rem;
-  }
-}
-.figure > svg {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-}
-.photo {
-  position: absolute;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
-}
-/* Credit on a solid surface chip so it reads on any part of the photo, in both themes. */
-.credit {
-  position: absolute;
-  inset-inline-end: var(--space-2);
-  inset-block-end: var(--space-2);
-  padding: var(--space-0-5) var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: var(--color-text-body);
-  font-size: var(--text-2xs);
-  line-height: 1.4;
-}
-
-.featuredBody {
-  display: grid;
-  align-content: start;
-  gap: var(--space-3);
-  padding: var(--space-6);
-}
-@media (min-width: 40rem) {
-  .featuredBody {
-    padding: var(--space-8);
-  }
-}
-.fact {
-  margin: 0;
-  color: var(--color-accent);
-  font-size: var(--text-eyebrow);
-  font-weight: 500;
-  font-variant-numeric: var(--numeric-tabular);
-}
-.featuredName {
-  margin: 0;
-  color: var(--color-text);
-  font-family: var(--font-display);
-  font-size: var(--text-3xl);
-  font-weight: var(--weight-display);
-  letter-spacing: var(--tracking-display);
-  line-height: 1.05;
-}
-.featuredLine {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--text-base);
-  line-height: 1.55;
-}
-
-.details {
-  display: grid;
-  gap: var(--space-4);
-  margin: var(--space-2) 0 0;
-  padding-block-start: var(--space-4);
-  border-block-start: 1px solid var(--color-border);
-}
-.details dt {
-  color: var(--color-text);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-.details dd {
-  margin: var(--space-1) 0 0;
-  color: var(--color-text-body);
-  font-size: var(--text-base);
-  line-height: 1.55;
-}
-
-.actions {
-  display: grid;
-  gap: var(--space-4);
-  justify-items: start;
-  margin-block-start: var(--space-3);
-}
-.starts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-5);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--text-sm);
-}
-.starts a {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: var(--tap);
-}
-
-/* --- The other live guides. -------------------------------------------------------------- */
+/* Six equal cards: 3 x 2 from 64 rem, 2 columns from 40 rem, 1 column below. */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  grid-template-columns: 1fr;
   gap: var(--space-6);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-
-/* --- In preparation: a quiet row of thumbnails. ------------------------------------------ */
-.soon {
-  display: grid;
-  gap: var(--space-3);
-}
-.soonTitle {
-  margin: 0;
-  color: var(--color-text);
-  font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  letter-spacing: 0;
-}
-.soonList {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.soonItem {
-  display: grid;
-  grid-template-columns: 4.5rem 1fr;
-  align-items: center;
-  gap: var(--space-4);
-  block-size: 100%;
-  padding: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  color: var(--color-text-body);
-  text-decoration: none;
-}
-@media (hover: hover) and (pointer: fine) {
-  .soonItem:hover {
-    border-color: var(--color-rule);
-    color: var(--color-text-body);
+@media (min-width: 40rem) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-.soonArt {
-  display: block;
-  overflow: hidden;
-  aspect-ratio: 1;
-  border-radius: var(--radius-md);
-}
-.soonArt > svg {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-}
-.soonText {
-  display: grid;
-  gap: var(--space-0-5);
-}
-.soonName {
-  color: var(--color-text);
-  font-weight: 600;
-}
-.soonLine {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  line-height: 1.45;
+@media (min-width: 64rem) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .more {

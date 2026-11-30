@@ -22,10 +22,10 @@ test.describe("home (v7)", () => {
 
     // Moving wall of official logos (H2), with its disclaimer.
     const wall = page.getByRole("region", { name: /Empresas que analizan las guías/ });
-    await expect(wall.getByRole("link").first()).toBeVisible();
+    await expect(wall.getByRole("listitem").first()).toBeAttached();
     await expect(wall.getByText(/Path no está afiliado/)).toBeAttached();
 
-    const route = main.getByRole("region", { name: "De tu primer paso a tu primera candidatura" });
+    const route = main.getByRole("region", { name: "Desde el primer paso hasta la oferta" });
     await expect(route.getByRole("listitem")).toHaveCount(6);
     await expect(main.getByRole("heading", { name: /Todo lo que necesitas/ })).toBeAttached();
     await expect(main.getByRole("heading", { name: /Tu primer paso/ })).toBeAttached();
@@ -151,7 +151,7 @@ test.describe("header menus", () => {
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
     const nav = page.getByRole("navigation", { name: "Principal", exact: true });
     await expect(nav.getByRole("link", { name: /Banca de inversión/ })).toBeVisible();
-    await expect(nav.getByRole("link", { name: /Roles de IA/ })).toContainText("Pronto");
+    await expect(nav.getByRole("link", { name: /Inteligencia artificial/ })).toContainText("Pronto");
     await page.keyboard.press("Escape");
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
     await expect(trigger).toBeFocused();

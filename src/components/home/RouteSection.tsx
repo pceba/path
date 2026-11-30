@@ -54,7 +54,7 @@ const WAVE =
   "M0 32H18C118 32 118 80 218 80S318 32 418 32 518 80 618 80 718 32 818 32 918 80 1018 80H1200";
 
 /**
- * "De tu primer paso a tu primera candidatura": a drawn route with six stops. Under 72 rem it is
+ * "Desde el primer paso hasta la oferta": a drawn route with six stops. Under 72 rem it is
  * a vertical list with a rail; from 72 rem a horizontal wave. The solid line draws itself as the
  * route scrolls into view (`animation-timeline: view()`); without support, or with reduced
  * motion, it is simply drawn. The dotted line under it is the route still ahead.
@@ -64,7 +64,7 @@ export function RouteSection({ titleId = "ruta-titulo" }: { titleId?: string }) 
     <section className={styles.section} aria-labelledby={titleId}>
       <header className={styles.head}>
         <h2 id={titleId} className={styles.title}>
-          De tu primer paso a tu primera candidatura
+          Desde el primer paso hasta la oferta
         </h2>
         <p className={styles.lead}>
           Seis paradas, en el orden que te venga bien. Cada una te lleva a la página que la

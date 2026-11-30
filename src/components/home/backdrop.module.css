@@ -46,8 +46,33 @@
   stroke: var(--texture-route-ink);
   stroke-width: 2;
 }
-.goal {
-  fill: var(--color-support);
+/* The end of every route: a black dot (ink, not a brand colour) with a halo that breathes. */
+.dot {
+  fill: var(--color-text);
+}
+.haloStop {
+  stop-color: var(--color-text);
+}
+.halo {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .halo {
+    animation: halo 5s ease-in-out infinite;
+  }
+}
+@keyframes halo {
+  0%,
+  100% {
+    opacity: 0;
+    scale: 0.6;
+  }
+  50% {
+    opacity: 1;
+    scale: 1;
+  }
 }
 
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {

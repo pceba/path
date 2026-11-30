@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { INDUSTRIES } from "../content/catalog";
 
 // H2 sections of the v7 home (logo wall, industries, tools) on the dev preview page, which only
 // exists under `next dev` (port 3100 in playwright.config.ts; DEV_URL points elsewhere).
@@ -15,34 +16,34 @@ const FIRMS = (
   []
 ).length;
 
-async function open(page: Page, theme: "light" | "dark" = "light") {
-  await page.addInitScript((t) => {
-    if (t === "dark") localStorage.setItem("theme", "dark");
-  }, theme);
+async function open(page: Page) {
   await page.goto("/dev/home-v7");
 }
 
 const wall = (page: Page) => page.getByRole("region", { name: "Empresas que analizan las guías" });
 
 test.describe("logo wall", () => {
-  test("every firm once for assistive tech, linked to its guide page", async ({ page }) => {
+  test("every firm once for assistive tech, in four rows, with no links", async ({ page }) => {
     await open(page);
-    const links = wall(page).getByRole("link");
-    expect(FIRMS).toBeGreaterThan(10);
-    await expect(links).toHaveCount(FIRMS);
-    for (const href of await links.evaluateAll((as) => as.map((a) => a.getAttribute("href")))) {
-      expect(href).toMatch(/^\/industrias\/[a-z-]+\/empresas$/);
+    expect(FIRMS).toBe(16);
+    await expect(wall(page).getByRole("link")).toHaveCount(0);
+    await expect(wall(page).getByRole("checkbox")).toHaveCount(0);
+    await expect(wall(page).getByText("Detener el movimiento")).toHaveCount(0);
+    // Only the first row is exposed; the other rows and the loop copies repeat it.
+    await expect(wall(page).getByRole("listitem")).toHaveCount(FIRMS);
+    await expect(wall(page).getByRole("listitem").first()).toHaveText(/\S/);
+    const rows = page.locator("[data-copy]");
+    await expect(rows).toHaveCount(4);
+    // Each row holds all the firms (twice, for the loop) in its own order.
+    const orders: string[] = [];
+    for (let i = 0; i < 4; i++) {
+      const names = await rows.nth(i).locator("li").allTextContents();
+      expect(names).toHaveLength(FIRMS);
+      orders.push(names.join("|"));
     }
-    await expect(links.first()).toHaveAccessibleName(/\S/);
-    // The loop copy is hidden and out of the tab order.
-    const copies = page.locator("[data-copy] a");
-    await expect(copies).toHaveCount(FIRMS);
-    for (const t of await copies.evaluateAll((as) => as.map((a) => a.getAttribute("tabindex")))) {
-      expect(t).toBe("-1");
-    }
+    expect(new Set(orders).size).toBe(4);
     // Logos are local files painted by a CSS mask: nothing loads from another origin.
-    const masks = await page
-      .locator("[data-copy]")
+    const masks = await rows
       .first()
       .evaluate((ul) =>
         [...ul.querySelectorAll("span[aria-hidden]")].map((s) => getComputedStyle(s).maskImage),
@@ -50,37 +51,19 @@ test.describe("logo wall", () => {
     for (const m of masks) expect(m).toMatch(/url\(".*\/logos\/[a-z]+\.svg"\)/);
   });
 
-  test("moves, pauses on hover, stops with the checkbox and on keyboard focus", async ({
-    page,
-  }, info) => {
+  test("rows 1 and 3 move left, 2 and 4 right; hovering pauses", async ({ page }, info) => {
     await open(page);
-    const track = page.locator("[data-copy]").first().locator("..");
-    await expect(track).toHaveCSS("animation-name", /marquee/);
+    const tracks = page.locator("[data-copy]").locator("..");
+    await expect(tracks).toHaveCount(4);
+    for (let i = 0; i < 4; i++) {
+      await expect(tracks.nth(i)).toHaveCSS("animation-name", /marquee/);
+      await expect(tracks.nth(i)).toHaveCSS("animation-direction", i % 2 ? "reverse" : "normal");
+    }
     if (info.project.name === "desktop") {
       // The row is still while its track moves: hover the row, not a moving logo.
-      await track.locator("..").hover();
-      await expect(track).toHaveCSS("animation-play-state", "paused");
-      await page.mouse.move(0, 0);
+      await tracks.first().locator("..").hover();
+      await expect(tracks.first()).toHaveCSS("animation-play-state", "paused");
     }
-    // Centre the checkbox first: at 375 px the bottom bar slides back in on scroll and can take a
-    // click aimed at the bottom edge of the viewport.
-    await page
-      .getByLabel("Detener el movimiento")
-      .evaluate((el) => el.scrollIntoView({ block: "center" }));
-    await page.waitForTimeout(400);
-    await page.getByLabel("Detener el movimiento").check();
-    await expect(track).toHaveCSS("animation-name", "none");
-    await expect(page.locator("[data-copy]").first()).toBeHidden();
-    await page.getByLabel("Detener el movimiento").uncheck();
-    await expect(track).toHaveCSS("animation-name", /marquee/);
-
-    // Tab into the logos: the rows turn static so the focused logo is on screen.
-    await page.getByLabel("Detener el movimiento").focus();
-    await page.keyboard.press("Tab");
-    const focused = page.locator(":focus");
-    await expect(focused).toHaveAttribute("href", /^\/industrias\//);
-    await expect(track).toHaveCSS("animation-name", "none");
-    await expect(focused).toBeInViewport();
   });
 
   test("static under reduced motion", async ({ page }) => {
@@ -89,24 +72,39 @@ test.describe("logo wall", () => {
     const track = page.locator("[data-copy]").first().locator("..");
     await expect(track).toHaveCSS("animation-name", "none");
     await expect(page.locator("[data-copy]").first()).toBeHidden();
-    await expect(page.getByLabel("Detener el movimiento")).toBeHidden();
+    // One wrapped list is enough: the other three rows are hidden.
+    await expect(wall(page).getByRole("listitem").first()).toBeVisible();
+    await expect(page.locator("[data-extra]:visible")).toHaveCount(0);
   });
 });
 
-test("industries: a featured guide with a photo, who hires and when", async ({ page }) => {
+test("industries: six equal cards with photos and a label for guides in preparation", async ({
+  page,
+}) => {
   await open(page);
-  const section = page.getByRole("region", { name: "Una guía para cada puerta de entrada" });
-  const featured = section.getByRole("article");
-  await expect(featured.getByRole("heading", { level: 3 })).toHaveText("Consultoría");
-  await expect(featured.getByRole("link", { name: "Leer la guía" })).toHaveAttribute(
-    "href",
-    "/industrias/consultoria",
+  const section = page.getByRole("region", { name: "Una guía detallada por cada industria" });
+  const cards = section.getByRole("listitem");
+  await expect(cards).toHaveCount(6);
+  await expect(section.getByRole("article")).toHaveCount(0);
+  await expect(section.getByText("Quién contrata")).toHaveCount(0);
+  await expect(section.getByRole("heading", { name: "En preparación" })).toHaveCount(0);
+  // Every card links to its hub and shares one size.
+  const boxes = await cards.evaluateAll((els) =>
+    els.map((el) => {
+      const r = el.getBoundingClientRect();
+      return { w: Math.round(r.width), h: Math.round(r.height) };
+    }),
   );
-  await expect(section.getByText("Quién contrata", { exact: true })).toHaveCount(3);
-  await expect(section.getByText("Cuándo", { exact: true })).toHaveCount(3);
+  expect(new Set(boxes.map((b) => b.w)).size).toBe(1);
+  for (const i of INDUSTRIES) {
+    await expect(section.locator(`a[href="/industrias/${i.slug}"]`)).toBeVisible();
+  }
+  await expect(section.getByText("En preparación", { exact: true })).toHaveCount(
+    INDUSTRIES.filter((i) => i.status === "preparing").length,
+  );
   // Photos come through next/image from public/photos, with real alt text, and actually load.
   const photos = section.locator("img");
-  await expect(photos).toHaveCount(3);
+  await expect(photos).toHaveCount(6);
   for (const img of await photos.all()) {
     await img.scrollIntoViewIfNeeded();
     await expect(img).toHaveAttribute("alt", /\S{10,}/);
@@ -115,9 +113,6 @@ test("industries: a featured guide with a photo, who hires and when", async ({ p
       .poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth))
       .toBeGreaterThan(0);
   }
-  // Guides in preparation keep their cover art and link to their hub.
-  await expect(section.getByRole("heading", { name: "En preparación" })).toBeVisible();
-  await expect(section.locator('a[href="/industrias/private-equity"]')).toBeVisible();
 });
 
 test.describe("tools", () => {
@@ -154,13 +149,6 @@ test.describe("tools", () => {
       .poll(() => shot.evaluate((i: HTMLImageElement) => i.naturalWidth))
       .toBeGreaterThan(0);
   });
-
-  test("the dark theme shows the dark screenshot", async ({ page }) => {
-    await open(page, "dark");
-    const shot = page.getByRole("tabpanel").locator("img:visible");
-    await expect(shot).toHaveCount(1);
-    await expect(shot).toHaveAttribute("src", /encaje-dark\.jpg/);
-  });
 });
 
 test("no horizontal scroll", async ({ page }) => {
@@ -171,15 +159,12 @@ test("no horizontal scroll", async ({ page }) => {
   expect(over).toBeLessThanOrEqual(0);
 });
 
-for (const theme of ["light", "dark"] as const) {
-  test(`axe: H2 sections, ${theme}`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme: theme });
-    await open(page, theme);
-    // Moving content cannot be measured reliably; check the static layout and the moving one.
-    for (const stopped of [false, true]) {
-      if (stopped) await page.getByLabel("Detener el movimiento").check();
-      const results = await new AxeBuilder({ page }).include("main").withTags(TAGS).analyze();
-      expect(results.violations, `${theme}${stopped ? " stopped" : ""}`).toEqual([]);
-    }
-  });
-}
+test("axe: H2 sections", async ({ page }) => {
+  await open(page);
+  // Moving content cannot be measured reliably; check it with the motion on and emulated off.
+  for (const reducedMotion of ["no-preference", "reduce"] as const) {
+    await page.emulateMedia({ reducedMotion });
+    const results = await new AxeBuilder({ page }).include("main").withTags(TAGS).analyze();
+    expect(results.violations, reducedMotion).toEqual([]);
+  }
+});

@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { loadLogos, logoBox, svgRatio } from "./logos";
+import { loadLogos, logoBox, rotate, svgRatio } from "./logos";
 
 const root = process.cwd();
 const guides = ["consultoria", "banca-de-inversion", "big-law"]
@@ -17,12 +17,11 @@ const guides = ["consultoria", "banca-de-inversion", "big-law"]
 describe("logo wall data", () => {
   const logos = loadLogos();
 
-  it("lists each firm once, with a file, an https source and a guide page", () => {
+  it("lists each firm once, with a file and an https source", () => {
     expect(logos.length).toBeGreaterThan(10);
     expect(new Set(logos.map((l) => l.id)).size).toBe(logos.length);
     for (const l of logos) {
       expect(l.sourcePage).toMatch(/^https:\/\//);
-      expect(l.href).toMatch(/^\/industrias\/(consultoria|banca-de-inversion|big-law)\/empresas$/);
     }
     const files = readdirSync(path.join(root, "public", "logos"));
     expect(files.sort()).toEqual(logos.map((l) => `${l.id}.svg`).sort());
@@ -34,6 +33,16 @@ describe("logo wall data", () => {
       const word = l.name.split(/[\s&-]/)[0]!;
       expect(guides, l.name).toContain(word);
     }
+  });
+
+  it("rotates the list without losing or repeating a firm", () => {
+    const ids = logos.map((l) => l.id);
+    expect(rotate(ids, 0)).toEqual(ids);
+    expect(rotate(ids, 4)[0]).toBe(ids[4]);
+    expect(rotate(ids, -1)[0]).toBe(ids[ids.length - 1]);
+    expect(rotate(ids, ids.length + 3)).toEqual(rotate(ids, 3));
+    for (const o of [1, 5, 9, 13]) expect([...rotate(ids, o)].sort()).toEqual([...ids].sort());
+    expect(rotate([], 3)).toEqual([]);
   });
 
   it("serves plain, self-contained SVGs", () => {

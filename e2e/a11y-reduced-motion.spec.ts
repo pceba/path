@@ -138,7 +138,7 @@ test.describe("reduced motion", () => {
     await page.waitForTimeout(3000);
     await expect(word).toHaveText("consultoría");
     // The route line is static and fully drawn (no scroll-driven clip).
-    const route = page.getByRole("region", { name: "De tu primer paso a tu primera candidatura" });
+    const route = page.getByRole("region", { name: "Desde el primer paso hasta la oferta" });
     const drawn = await route.evaluate((el) =>
       [...el.querySelectorAll("li")].map((li) => getComputedStyle(li, "::after").animationName),
     );
