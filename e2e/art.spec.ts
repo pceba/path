@@ -191,7 +191,7 @@ test.describe("where the art is used", () => {
 
   test("an empty tracker shows its illustration", async ({ page }) => {
     await page.goto("/candidaturas");
-    await expect(page.locator('svg[data-empty-art="tracker"]')).toBeVisible();
+    await expect(page.locator('svg[data-route-art="tracker"]')).toBeVisible();
   });
 
   test("the OG image of an industry is a PNG", async ({ page, request }) => {
