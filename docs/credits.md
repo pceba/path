@@ -10,14 +10,14 @@ permission; credit is not required but we give it; Unsplash+ photos are never us
 WebP photos were chosen and supplied by Pablo on 2026-11-30; their sources and licences are still
 to be recorded and must be filled in before deploy.
 
-| File                          | Shows                                           | Author               | Source                                                                     | Licence          | Retrieved  |
-| ----------------------------- | ----------------------------------------------- | -------------------- | -------------------------------------------------------------------------- | ---------------- | ---------- |
-| `consultoria.webp`            | A team in a meeting around a table with laptops | PENDING              | PENDING: link from Pablo                                                   | PENDING          | 2026-11-30 |
+| File                           | Shows                                           | Author               | Source                                                                     | Licence          | Retrieved  |
+| ------------------------------ | ----------------------------------------------- | -------------------- | -------------------------------------------------------------------------- | ---------------- | ---------- |
+| `consultoria.webp`             | A team in a meeting around a table with laptops | PENDING              | PENDING: link from Pablo                                                   | PENDING          | 2026-11-30 |
 | `inteligencia-artificial.webp` | A network of black nodes on a grey background   | PENDING              | PENDING: link from Pablo                                                   | PENDING          | 2026-11-30 |
-| `data-science.webp`           | A wave of blue particles                        | PENDING              | PENDING: link from Pablo                                                   | PENDING          | 2026-11-30 |
-| `private-equity.webp`         | Stacked business newspapers ("World Business")  | PENDING              | PENDING: link from Pablo                                                   | PENDING          | 2026-11-30 |
-| `banca-de-inversion.webp`     | Canary Wharf towers seen from below             | PENDING              | PENDING: link from Pablo                                                   | PENDING          | 2026-11-30 |
-| `big-law.jpg`                 | Spines of old law books on a shelf              | Antony Hyson Seltran | [unsplash.com/photos/wPCfwvdTdJs](https://unsplash.com/photos/wPCfwvdTdJs) | Unsplash License | 2026-11-30 |
+| `data-science.webp`            | A wave of blue particles                        | PENDING              | PENDING: link from Pablo                                                   | PENDING          | 2026-11-30 |
+| `private-equity.webp`          | Stacked business newspapers ("World Business")  | PENDING              | PENDING: link from Pablo                                                   | PENDING          | 2026-11-30 |
+| `banca-de-inversion.webp`      | Canary Wharf towers seen from below             | PENDING              | PENDING: link from Pablo                                                   | PENDING          | 2026-11-30 |
+| `big-law.jpg`                  | Spines of old law books on a shelf              | Antony Hyson Seltran | [unsplash.com/photos/wPCfwvdTdJs](https://unsplash.com/photos/wPCfwvdTdJs) | Unsplash License | 2026-11-30 |
 
 `public/photos/tools/` holds screenshots of this site taken with fictional data (our own work,
 CC BY-SA like the rest of the content).

@@ -52,7 +52,7 @@ function ExtraLines({ lines, id, r }: { lines: Line[]; id: string; r: number }) 
  * The home background behind the hero: a paper wash and grain (the global `.texture-grain`) plus
  * the route line motif, drawn as inline SVG. On a wide screen the route runs under the lead and
  * climbs behind the entry tiles; on a phone it passes under the last tile. Behind it run a few
- * more dashed lines, each ending in a black dot with a soft halo that breathes (still under
+ * more dashed lines, each ending in a black dot with a soft halo that breathes (no halo under
  * reduced motion). Decoration only: `aria-hidden`, no pointer events, gone in forced colours and
  * under reduced transparency.
  */

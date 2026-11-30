@@ -151,7 +151,9 @@ test.describe("header menus", () => {
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
     const nav = page.getByRole("navigation", { name: "Principal", exact: true });
     await expect(nav.getByRole("link", { name: /Banca de inversión/ })).toBeVisible();
-    await expect(nav.getByRole("link", { name: /Inteligencia artificial/ })).toContainText("Pronto");
+    await expect(nav.getByRole("link", { name: /Inteligencia artificial/ })).toContainText(
+      "Pronto",
+    );
     await page.keyboard.press("Escape");
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
     await expect(trigger).toBeFocused();

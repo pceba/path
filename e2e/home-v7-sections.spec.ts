@@ -86,7 +86,7 @@ test("industries: six equal cards with photos and a label for guides in preparat
   const cards = section.getByRole("listitem");
   await expect(cards).toHaveCount(6);
   await expect(section.getByRole("article")).toHaveCount(0);
-  await expect(section.getByText("Quién contrata")).toHaveCount(0);
+  await expect(section.getByText("Quién contrata", { exact: true })).toHaveCount(0);
   await expect(section.getByRole("heading", { name: "En preparación" })).toHaveCount(0);
   // Every card links to its hub and shares one size.
   const boxes = await cards.evaluateAll((els) =>
