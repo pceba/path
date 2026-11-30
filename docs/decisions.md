@@ -149,3 +149,24 @@ XSS bug could read it but could only send it to the three providers.
 Revisit when `experimental.sri` is stable and covers inline scripts, or the day any page renders
 user-supplied content (mentor profiles, comments). Then move to hashes or a nonce for that route
 group only.
+
+## 010 — Light only, no dark mode (2026-11-30)
+
+Pablo asked for the site to be light only. The theme toggle, the inline theme script, `data-theme`,
+every `light-dark()` pair and all dark baselines and screenshots are gone; `color-scheme` is
+`light` and each colour token holds one plain value. `.inverse` stays as an ink _surface_ on the
+light page (the closing band, the case panel), not as a theme. This also removes the one inline
+script the layout injected (see ADR-006: `'unsafe-inline'` stays for Next's own flight scripts).
+
+## 011 — WCAG 2.2.2 and moving content: hover/focus pause instead of a button (2026-11-30)
+
+WCAG 2.2.2 (Pause, Stop, Hide, level A) asks for a way to pause, stop or hide content that moves on
+its own for more than 5 seconds. The home hero headline rotates a word every 2.5 s, and the logo
+wall scrolls. Pablo chose to remove the "Pausar el titular" button and the "Detener el movimiento"
+checkbox and rely on: pause while the pointer or keyboard focus is inside the hero or the wall,
+no rotation while the tab is hidden, and no motion at all under `prefers-reduced-motion`. A visitor
+who wants it stopped can still hold the pointer on the element or tab into it.
+
+Risk accepted: a visitor who needs the motion stopped but does not use the OS reduced-motion
+setting has no persistent control, so strict 2.2.2 conformance is not claimed for these two
+elements. Revisit if an accessibility audit or a user report asks for the control back.

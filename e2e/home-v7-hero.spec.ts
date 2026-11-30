@@ -25,11 +25,10 @@ test.describe("hero headline", () => {
     await expect(page.getByTestId("hero-rotator").locator("span")).toHaveCount(6);
   });
 
-  test("rotates, pauses on hover and from the pause control", async ({ page }) => {
+  test("rotates and pauses on hover, with no pause button", async ({ page }) => {
     await page.goto(PATH);
     await page.mouse.move(1, 1);
-    const pause = page.getByRole("button", { name: "Pausar el titular" });
-    await expect(pause).toBeVisible();
+    await expect(page.getByRole("button", { name: /el titular/ })).toHaveCount(0);
     expect(await activeWord(page)).toBe("consultoría");
     await expect.poll(() => activeWord(page), { timeout: 4000 }).not.toBe("consultoría");
 
@@ -39,14 +38,16 @@ test.describe("hero headline", () => {
     await page.waitForTimeout(3000);
     expect(await activeWord(page)).toBe(held);
 
-    // The control stops it for good, also once the pointer leaves.
-    await pause.click();
-    await expect(page.getByRole("button", { name: "Reanudar el titular" })).toBeVisible();
+    // Focus anywhere in the hero holds it too, also once the pointer leaves.
     await page.mouse.move(1, 1);
-    await page.locator("body").focus();
-    const stopped = await activeWord(page);
+    await page
+      .getByRole("navigation", { name: "Por dónde empezar" })
+      .getByRole("link")
+      .first()
+      .focus();
+    const focusedWord = await activeWord(page);
     await page.waitForTimeout(3000);
-    expect(await activeWord(page)).toBe(stopped);
+    expect(await activeWord(page)).toBe(focusedWord);
   });
 
   test("does not rotate under reduced motion", async ({ page }) => {

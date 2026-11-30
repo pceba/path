@@ -132,8 +132,6 @@ test.describe("reduced motion", () => {
     await page.waitForLoadState("networkidle");
     const word = page.getByTestId("hero-rotator").locator("[data-active]");
     await expect(word).toHaveText("consultoría");
-    // No rotation, so no control to pause it either.
-    await expect(page.getByRole("button", { name: /el titular/ })).toHaveCount(0);
     await scrollThrough(page);
     await page.waitForTimeout(3000);
     await expect(word).toHaveText("consultoría");

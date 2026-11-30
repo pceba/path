@@ -19,8 +19,9 @@ function subscribeReduced(onChange: () => void) {
  * the full sentence with the first word (a visually hidden copy); the rotating stack is
  * `aria-hidden` decoration. All words sit in one grid cell, so the h1 keeps the height of the
  * tallest one and nothing below it moves. Rotation pauses while the pointer or the focus is
- * inside the hero, while the tab is hidden, and when the visitor presses "Pausar"; it never
- * starts under reduced motion (the server render and no-JS show the first word).
+ * inside the hero and while the tab is hidden; it never starts under reduced motion (the server
+ * render and no-JS show the first word). There is no pause button: see "WCAG 2.2.2 and moving
+ * content" in docs/decisions.md.
  */
 export function HeroHeadline({
   words,
@@ -29,7 +30,7 @@ export function HeroHeadline({
 }: {
   words: readonly string[];
   titleId: string;
-  /** The lead, rendered between the h1 and the pause control. */
+  /** The lead, rendered after the h1. */
   children?: ReactNode;
 }) {
   const ref = useRef<HTMLHeadingElement>(null);
@@ -37,9 +38,8 @@ export function HeroHeadline({
   const [moved, setMoved] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  const [paused, setPaused] = useState(false);
   const [hidden, setHidden] = useState(false);
-  // Server and first client render assume reduced motion: no rotation, no control.
+  // Server and first client render assume reduced motion: no rotation.
   const reduced = useSyncExternalStore(
     subscribeReduced,
     () => window.matchMedia(REDUCED).matches,
@@ -71,7 +71,7 @@ export function HeroHeadline({
     };
   }, []);
 
-  const running = !reduced && !hovered && !focused && !paused && !hidden && words.length > 1;
+  const running = !reduced && !hovered && !focused && !hidden && words.length > 1;
 
   useEffect(() => {
     if (!running) return;
@@ -100,11 +100,6 @@ export function HeroHeadline({
         </span>
       </h1>
       {children}
-      {reduced ? null : (
-        <button type="button" className={styles.pause} onClick={() => setPaused((p) => !p)}>
-          {paused ? "Reanudar el titular" : "Pausar el titular"}
-        </button>
-      )}
     </>
   );
 }
