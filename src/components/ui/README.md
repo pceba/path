@@ -20,9 +20,11 @@ P3) is in `docs/naming.md`.
 - `.inverse` (global, in tokens.css) is an ink panel on the light page.
   Use it for one emphatic block per page (the consulting case, the home closing band).
 
-## Page widths (v7)
+## Page widths (v7, rolled out in Phase 3)
 
-Width by page type, never by taste. `Page` sets the column; the header and footer follow it
+Phase 3 moves every inner page to `Page wide` so header, footer and page share one column; reading
+text keeps its measure with `Prose` (66ch, about 68), wide is for layout. The table below is the
+rule for anything still on the narrower columns. Width by page type, never by taste. `Page` sets the column; the header and footer follow it
 (a wide page widens them through `data-page-width` and `:root:has()`, no JavaScript).
 
 | Page type                     | `Page` prop | Max width              | Side gutter      | Routes                                                                                                   |
@@ -55,7 +57,8 @@ One line each: purpose, props, when **not** to use it. Every one is on `/dev/ui`
 
 | Component                                               | Purpose, props, when not to use                                                                                                                                                                                                                                                                                                                                                                       |
 | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PageHeader`                                            | The only page h1. `size` by page type, never by taste: `hero` (96 px: landings `/`, `/industrias`) / `page` (68: reading pages, i.e. a guide, `preparacion/[guia]`, legal) / `tool` (46: everything you operate or browse: tools, listings `/ofertas` `/recursos` `/preparacion` `/calendario`, account, 404); `eyebrow`, `lead`, `actions`, `align`, `titleId`. Not for section headings (`Heading`) |
+| `PageHeader`                                            | The only page h1 and the standard top of an inner page. `size` by page type, never by taste: `hero` (96 px: landings `/`, `/industrias`) / `page` (68: reading pages, i.e. a guide, `preparacion/[guia]`, legal) / `tool` (46: everything you operate or browse: tools, listings `/ofertas` `/recursos` `/preparacion` `/calendario`, account, 404); `eyebrow` (the section, drawn with the route mark), `lead` (60ch), `actions`, `aside` (right slot from 64 rem; `asidePhone="show"` keeps it on phones), `align`, `titleId`. Not for section headings (`Heading`) |
+| `RouteDivider`                                          | The dotted route line with one stop, as a section break. `tone` quiet/accent (accent once per page), `dot` start/end, `space` section/none, `inset`. Decorative (`aria-hidden`): put the real heading after it. Not a table or list separator (`border`)                                                          |
 | `Chip`                                                  | Filter pill. `pressed`, `count`, `onClick` (button, `aria-pressed`) or `href` (link, `aria-current`, works without JS). Not for navigation (`Tabs`) or one-of-few modes (`Segmented`)                                                                                                                                                                                                                 |
 | `FilterBar`, `FilterGroup`, `SearchField`, `SortSelect` | Filter toolbar: `search`, `sort` and `extras` slots always visible, chip groups behind a "Filtros" disclosure in containers under 40 rem (container query). `activeCount`, `landmark` (`navigation` for link chips). Not for form fields (`Field`)                                                                                                                                                    |
 | `useFilterParams`                                       | Hook: filter state in the URL (`get`, `set` via `history.replaceState`: no navigation, no scroll jump). The caller must sit in `<Suspense>` with the unfiltered view as fallback                                                                                                                                                                                                                      |
@@ -68,6 +71,44 @@ One line each: purpose, props, when **not** to use it. Every one is on `/dev/ui`
 | `Kbd`, `Tooltip`                                        | Keycap; hover/focus hint (`content`, Escape closes, `aria-describedby`). Never put essential info in a tooltip (touch)                                                                                                                                                                                                                                                                                |
 | `Sheet`                                                 | `Dialog` that is a bottom sheet under 40 rem and a centred dialog above: `open`, `onClose`, `title`. Not for the main task of a page                                                                                                                                                                                                                                                                  |
 | `Input type="file"`                                     | Styled native file chooser (in `form.module.css`); `Input` accepts `ref`                                                                                                                                                                                                                                                                                                                              |
+
+## How to build an inner page
+
+The recipe every page follows, so the site reads as one product. Reference: the v8 home.
+
+1. **Frame.** `<Page wide>` (the shell's header and footer widen to match). Pages inside the
+   public layout already get `Shell`.
+2. **Top.** One `PageHeader`: `eyebrow` names the section ("Herramientas", "Industrias",
+   "Preparación"), the title is a short noun phrase or a promise (Newsreader), `lead` is one or
+   two sentences, `actions` holds the one thing to do next (a single `accent` button). Put art, a
+   photo or one `Stat` in `aside` if it earns its place. Size: `hero` landings, `page` reading,
+   `tool` everything else.
+3. **Body.** Sections separated by space and, once or twice, a `RouteDivider`; section titles with
+   `Heading` (Newsreader). Reading text in `Prose` (stays at its measure inside the wide column).
+   Lists of things as hairline rows or `Card`s, steps as `Timeline`, modes as `Tabs` or
+   `Segmented`, filters in one `FilterBar`, "nothing yet" as `EmptyState` with an `action`.
+4. **Sources.** Facts cite a source: `Cite`, `SourceList`, `ReviewedBy`.
+5. **Surfaces.** Hairlines over heavy borders, quiet fills, no shadows on resting cards; one
+   `inverse` panel per page at most. Never restyle a primitive locally: ask for a prop here.
+6. **Checks.** 375 px with no horizontal scroll, 44 px targets, AA contrast, keyboard path,
+   motion off under `prefers-reduced-motion`, no layout shift.
+
+```tsx
+<Page wide>
+  <PageHeader
+    size="tool"
+    eyebrow="Herramientas"
+    title="Revisa tu CV"
+    lead="Comentarios sección a sección, con tu propia clave. Tu CV no sale del navegador."
+    actions={<ButtonLink href="#empezar" variant="accent">Empezar</ButtonLink>}
+  />
+  <RouteDivider />
+  <section aria-labelledby="como">
+    <Heading level="h2" id="como">Cómo funciona</Heading>
+    <Timeline steps={[{ label: "Paso 1", title: "Sube tu CV" }]} />
+  </section>
+</Page>
+```
 
 Logo (v8): the compass rose with a teal north arm plus "Path" in Newsreader 500. `rose.tsx` holds
 the geometry and the only logo hex values (shared by `PathSymbol`, `og-template.tsx` and
