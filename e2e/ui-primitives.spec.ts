@@ -116,9 +116,10 @@ test.describe("layout rules", () => {
 });
 
 const H1_SIZES = {
-  hero: ["/", "/industrias"],
-  // P1: `page` is for reading pages; listings, tools and account pages are `tool`.
-  page: ["/legal/privacidad", "/preparacion/entrevistas-de-caso"],
+  hero: ["/industrias"],
+  // P1: `page` is for reading pages; listings, tools and account pages are `tool`. The home v7
+  // headline is a long sentence and uses the 68 px step (docs/handover/h1-hero.md).
+  page: ["/", "/legal/privacidad", "/preparacion/entrevistas-de-caso"],
   tool: [
     "/preparacion",
     "/recursos",

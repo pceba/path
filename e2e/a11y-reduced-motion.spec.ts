@@ -19,7 +19,6 @@ const LIMIT_MS = 10;
 declare global {
   interface Window {
     __long: string[];
-    __mutations: string[];
   }
 }
 
@@ -27,7 +26,6 @@ declare global {
 async function installSampler(page: Page) {
   await page.addInitScript((limit) => {
     window.__long = [];
-    window.__mutations = [];
     const seen = new Set<string>();
     const describe = (t: Element | null | undefined) =>
       t
@@ -126,46 +124,26 @@ test.describe("reduced motion", () => {
     });
   }
 
-  test("home: tour steps, 'Prueba Encaje aquí' and count-ups stay still", async ({ page }) => {
+  test("home: the headline does not rotate and the route is drawn, not animated", async ({
+    page,
+  }) => {
     await installSampler(page);
-    await page.addInitScript(() => {
-      // Any change to a count-up figure after load would be a tween.
-      document.addEventListener("DOMContentLoaded", () => {
-        const mo = new MutationObserver((records) => {
-          for (const r of records) {
-            const el = r.target.parentElement;
-            if (el?.closest("[aria-live='off']")) window.__mutations.push(el.textContent ?? "");
-          }
-        });
-        mo.observe(document.body, { subtree: true, characterData: true, childList: true });
-      });
-    });
     await page.goto("/");
     await page.waitForLoadState("networkidle");
+    const word = page.getByTestId("hero-rotator").locator("[data-active]");
+    await expect(word).toHaveText("consultoría");
+    // No rotation, so no control to pause it either.
+    await expect(page.getByRole("button", { name: /el titular/ })).toHaveCount(0);
     await scrollThrough(page);
-
-    const next = page.getByRole("button", { name: "Siguiente" }).first();
-    await next.scrollIntoViewIfNeeded();
-    await next.click();
-    await next.click();
-    await page.getByRole("button", { name: "Anterior" }).first().click();
-    // With motion reduced the tour never auto-advances: the progress bar has no animation.
-    const bar = await page.evaluate(() => {
-      const i = document.querySelector("[data-run] i");
-      return i ? getComputedStyle(i).animationName : "none";
-    });
-    expect(bar).toBe("none");
-
-    const analyse = page.getByRole("button", { name: /^Analizar/ });
-    await analyse.scrollIntoViewIfNeeded();
-    await analyse.click();
-    await expect(page.getByRole("status").filter({ hasText: "Análisis hecho" })).toBeVisible({
-      timeout: 15_000,
-    });
-    await page.waitForTimeout(300);
-
+    await page.waitForTimeout(3000);
+    await expect(word).toHaveText("consultoría");
+    // The route line is static and fully drawn (no scroll-driven clip).
+    const route = page.getByRole("region", { name: "De tu primer paso a tu primera candidatura" });
+    const drawn = await route.evaluate((el) =>
+      [...el.querySelectorAll("li")].map((li) => getComputedStyle(li, "::after").animationName),
+    );
+    expect(drawn.every((n) => n === "none")).toBe(true);
     expect(await longAnimations(page), "animations seen running").toEqual([]);
-    expect(await page.evaluate(() => window.__mutations), "count-up text changes").toEqual([]);
   });
 
   test("sheets and dialogs open and close without a transition", async ({ page, isMobile }) => {
