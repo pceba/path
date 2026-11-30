@@ -240,6 +240,7 @@
   flex: none;
 }
 .kbd {
+  white-space: nowrap;
   padding: 0.15rem var(--space-2);
   border-radius: var(--radius-full);
   background: var(--color-bg);
@@ -344,6 +345,17 @@
   }
   .brand {
     margin-inline-end: var(--space-4);
+  }
+}
+
+/* Just above the breakpoint the bar carries three menus, the search and three buttons: the
+   shortcut hint goes first so nothing wraps or overlaps. It comes back from 72rem. */
+@media (min-width: 62rem) and (max-width: 71.99rem) {
+  .kbd {
+    display: none;
+  }
+  .searchPill {
+    padding-inline-end: var(--space-4);
   }
 }
 
