@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function EmpezarPage() {
   return (
-    <Page narrow>
+    <Page wide>
       <PageHeader
         size="tool"
         eyebrow="Empieza aquí"

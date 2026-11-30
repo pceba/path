@@ -25,7 +25,7 @@ export default function PreparationIndex() {
   }));
   const industries = INDUSTRIES.map((i) => ({ slug: i.slug, title: i.title }));
   return (
-    <Page>
+    <Page wide>
       <Breadcrumbs
         items={[
           { href: ROUTES.home, label: "Inicio" },
@@ -35,7 +35,8 @@ export default function PreparationIndex() {
       <PageHeader
         size="tool"
         title="Preparación"
-        lead="Lo que se prepara una vez y sirve en varias industrias. Cada guía dice dónde se usa."
+        eyebrow="Guías transversales"
+        lead="Lo que se prepara una vez y sirve en varias industrias: entrevistas, pruebas y CV. Cada guía dice dónde se usa."
       />
 
       <PrepLibrary cards={cards} industries={industries} />

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import {
-  Card,
   Chip,
   EmptyState,
   FilterBar,
@@ -14,6 +13,7 @@ import {
 } from "@/components/ui";
 import { EmptyArt } from "@/components/art";
 import { useSaved } from "./saved";
+import { LibraryEntry } from "./Entry";
 import styles from "./library.module.css";
 
 export type PrepCard = {
@@ -111,9 +111,7 @@ function PrepView({
             const isSaved = saved.includes(`p:${g.slug}`);
             return (
               <li key={g.slug}>
-                <Card
-                  variant="resource"
-                  headingLevel="h2"
+                <LibraryEntry
                   eyebrow={
                     <Tag variant="mono" tone={g.ready ? "neutral" : "muted"}>
                       {g.ready ? "Guía" : "En preparación"}
@@ -129,11 +127,10 @@ function PrepView({
                     </Chip>
                   }
                   title={<Link href={g.href}>{g.title}</Link>}
-                  linkedTitle
                   meta={g.where}
                 >
                   {g.summary}
-                </Card>
+                </LibraryEntry>
               </li>
             );
           })}

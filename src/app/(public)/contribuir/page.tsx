@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import {
   ButtonLink,
   Callout,
-  Card,
   Heading,
   Page,
   PageHeader,
@@ -66,7 +65,7 @@ const STEPS = [
 
 export default function ContribuirPage() {
   return (
-    <Page>
+    <Page wide>
       <PageHeader
         size="tool"
         eyebrow="Para profesionales"
@@ -88,16 +87,17 @@ export default function ContribuirPage() {
         <Heading level="h2" as="h2" id="que-pedimos">
           Qué pedimos
         </Heading>
-        <div className={styles.grid}>
+        <ul className={styles.asks}>
           {ASKS.map((a) => (
-            <Card key={a.title} title={a.title} headingLevel="h3">
-              <Text>{a.body}</Text>
-            </Card>
+            <li key={a.title} className={styles.ask}>
+              <h3 className={styles.askTitle}>{a.title}</h3>
+              <p className={styles.askBody}>{a.body}</p>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
-      <section aria-labelledby="como-funciona" className={styles.section}>
+      <section aria-labelledby="como-funciona" className={`${styles.section} ${styles.measure}`}>
         <Heading level="h2" as="h2" id="como-funciona">
           Cómo funciona
         </Heading>
@@ -110,7 +110,7 @@ export default function ContribuirPage() {
         </Text>
       </section>
 
-      <section aria-labelledby="que-recibes" className={styles.section}>
+      <section aria-labelledby="que-recibes" className={`${styles.section} ${styles.measure}`}>
         <Heading level="h2" as="h2" id="que-recibes">
           Qué recibes
         </Heading>
@@ -121,18 +121,20 @@ export default function ContribuirPage() {
         </Text>
       </section>
 
-      <Callout tone="info" title="Mentoría">
-        Si más adelante ofreces contacto con estudiantes, será solo con personas de 18 años o más y
-        siempre voluntario. Todavía no está abierto.
-      </Callout>
+      <div className={styles.measure}>
+        <Callout tone="info" title="Mentoría">
+          Si más adelante ofreces contacto con estudiantes, será solo con personas de 18 años o más
+          y siempre voluntario. Todavía no está abierto.
+        </Callout>
 
-      <Text>
-        ¿Prefieres escribir o corregir tú el texto? La guía técnica está en{" "}
-        <a href={`${REPO_URL}/blob/main/docs/contributing-content.md`}>
-          docs/contributing-content.md
-        </a>
-        .
-      </Text>
+        <Text>
+          ¿Prefieres escribir o corregir tú el texto? La guía técnica está en{" "}
+          <a href={`${REPO_URL}/blob/main/docs/contributing-content.md`}>
+            docs/contributing-content.md
+          </a>
+          .
+        </Text>
+      </div>
     </Page>
   );
 }

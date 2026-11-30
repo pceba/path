@@ -12,15 +12,97 @@
 }
 .list {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-@media (min-width: 48rem) {
+.list > li {
+  border-block-start: 1px solid var(--color-rule);
+}
+.list > li:last-child {
+  border-block-end: 1px solid var(--color-rule);
+}
+/* Wide screens: two columns of entries, so the index uses the width without long lines. */
+@media (min-width: 64rem) {
   .list {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(2.5rem, 5vw, 6rem);
+  }
+  .list > li:nth-last-child(2):nth-child(odd) {
+    border-block-end: 1px solid var(--color-rule);
+  }
+}
+
+/* Editorial index row: title and note on the left, the save action on the right. */
+.entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: var(--space-5);
+  padding-block: var(--space-5);
+}
+.entryMain {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: var(--measure);
+}
+.entryEyebrow {
+  display: flex;
+  align-items: center;
+}
+.entryTitle {
+  margin: 0;
+  font: var(--weight-display) var(--text-xl) / var(--leading-tight) var(--font-display);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+.entryTitle a {
+  color: var(--color-text);
+  text-decoration: none;
+}
+/* The whole row is the link; the save chip sits above it. */
+.entryTitle a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.entryTitle a:focus-visible {
+  outline: none;
+}
+.entry:has(.entryTitle a:focus-visible) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: -3px;
+}
+.entryText {
+  margin: 0;
+  color: var(--color-text-body);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.entryMeta {
+  margin: 0;
+  color: var(--color-text-muted);
+  font: 400 var(--text-xs) / 1.4 var(--font-sans);
+}
+.entryAction {
+  position: relative;
+  z-index: var(--z-raised);
+}
+@media (hover: hover) and (pointer: fine) {
+  .entry:hover .entryTitle a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+}
+@media (max-width: 30rem) {
+  .entry {
+    grid-template-columns: 1fr;
+    row-gap: var(--space-3);
   }
 }
 .type {

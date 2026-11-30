@@ -41,7 +41,7 @@ export default async function PreparationGuide({ params }: { params: Params }) {
     .map((g) => ({ href: prepHref(g.slug), title: g.title, summary: g.summary }));
 
   return (
-    <Page>
+    <Page wide>
       <Breadcrumbs
         items={[
           { href: ROUTES.home, label: "Inicio" },
@@ -63,51 +63,54 @@ export default async function PreparationGuide({ params }: { params: Params }) {
         )}
       </PageHeader>
 
-      <section aria-labelledby="industrias" className={styles.block}>
-        <h2 id="industrias" className={styles.blockTitle}>
-          Industrias que la usan
-        </h2>
-        <ul className={styles.chips}>
-          {industries.map((i) => (
-            <li key={i.slug}>
-              <Link href={industryHref(i.slug)} className={styles.chip}>
-                {i.title}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <div className={styles.layout}>
+        <div className={styles.main}>
+          {pages.length ? (
+            <section aria-labelledby="paginas" className={styles.block}>
+              <h2 id="paginas" className={styles.blockTitle}>
+                Dónde la tratan las guías de industria
+              </h2>
+              <ul className={styles.list}>
+                {pages.map((p) => (
+                  <li key={p.href}>
+                    <Link href={p.href} className={styles.row}>
+                      <span className={styles.rowTitle}>{p.title}</span>
+                      <span className={styles.rowText}>{p.summary}</span>
+                      <span className={styles.rowMeta}>{p.industry.title}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
 
-      {pages.length ? (
-        <section aria-labelledby="paginas" className={styles.block}>
-          <h2 id="paginas" className={styles.blockTitle}>
-            Dónde la tratan las guías de industria
-          </h2>
-          <ul className={styles.list}>
-            {pages.map((p) => (
-              <li key={p.href}>
-                <Link href={p.href} className={styles.row}>
-                  <span className={styles.rowTitle}>{p.title}</span>
-                  <span className={styles.rowText}>{p.summary}</span>
-                  <span className={styles.rowMeta}>{p.industry.title}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+          {hasResources ? (
+            <section aria-labelledby="recursos" className={styles.block}>
+              <h2 id="recursos" className={styles.blockTitle}>
+                Recursos para esta preparación
+              </h2>
+              <ResourceList prep={guide.slug} showIndustry />
+            </section>
+          ) : null}
 
-      {hasResources ? (
-        <section aria-labelledby="recursos" className={styles.block}>
-          <h2 id="recursos" className={styles.blockTitle}>
-            Recursos para esta preparación
-          </h2>
-          <ResourceList prep={guide.slug} showIndustry />
-        </section>
-      ) : null}
-
-      <div className={styles.block}>
-        <Related links={others} title="Otras guías de preparación" />
+          <Related links={others} title="Otras guías de preparación" />
+        </div>
+        <aside className={styles.aside} aria-label="Dónde se usa">
+          <section aria-labelledby="industrias" className={styles.block}>
+            <h2 id="industrias" className={styles.blockTitle}>
+              Industrias que la usan
+            </h2>
+            <ul className={styles.chips}>
+              {industries.map((i) => (
+                <li key={i.slug}>
+                  <Link href={industryHref(i.slug)} className={styles.chip}>
+                    {i.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </aside>
       </div>
     </Page>
   );

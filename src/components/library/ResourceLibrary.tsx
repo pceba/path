@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { EmptyArt } from "@/components/art";
-import { Card, Chip, EmptyState, FilterBar, SearchField } from "@/components/ui";
+import { Chip, EmptyState, FilterBar, SearchField } from "@/components/ui";
 import type { ResourceType } from "../../../content/catalog";
 import { TypeIcon } from "./TypeIcon";
 import { useSaved } from "./saved";
+import { LibraryEntry } from "./Entry";
 import styles from "./library.module.css";
 
 /** Serializable card data, built on the server. */
@@ -109,10 +110,7 @@ export function ResourceLibrary({
             const isSaved = saved.includes(`r:${r.id}`);
             return (
               <li key={r.id}>
-                <Card
-                  variant="resource"
-                  headingLevel="h2"
-                  linkedTitle
+                <LibraryEntry
                   eyebrow={
                     <span className={styles.type}>
                       <TypeIcon type={r.type} className={styles.icon} />
@@ -151,7 +149,7 @@ export function ResourceLibrary({
                   }
                 >
                   {r.note}
-                </Card>
+                </LibraryEntry>
               </li>
             );
           })}
