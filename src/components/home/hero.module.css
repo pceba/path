@@ -121,6 +121,35 @@
 /* --- Entry list (index) ---------------------------------------------------------------------- */
 .entries {
   container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+}
+/* A soft paper veil behind the list, feathered on every side, so the background route lines and
+   their dots pass under the rows instead of across the text (the list itself has no surface). */
+.entries::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--space-10)) calc(-1 * var(--space-8));
+  z-index: var(--z-below);
+  background: var(--color-bg);
+  opacity: 0.94;
+  pointer-events: none;
+  mask-image:
+    linear-gradient(
+      to right,
+      transparent,
+      var(--color-text) var(--space-8),
+      var(--color-text) calc(100% - var(--space-8)),
+      transparent
+    ),
+    linear-gradient(
+      to bottom,
+      transparent,
+      var(--color-text) var(--space-10),
+      var(--color-text) calc(100% - var(--space-10)),
+      transparent
+    );
+  mask-composite: intersect;
 }
 .index {
   margin: 0;
