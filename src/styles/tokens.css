@@ -4,25 +4,23 @@
  * and the contrast table are in docs/design/tokens.md; src/lib/design/contrast.test.ts parses this
  * file and fails the build when a text/background pair drops below WCAG AA.
  *
- * Theme: light is the default for everyone. Dark is opt-in: the toggle sets
- * <html data-theme="dark"> before first paint (see src/app/layout.tsx). Every colour token holds
- * both values through light-dark(), so switching theme only changes `color-scheme`.
+ * Theme: light only (v8). There is no dark mode and no theme toggle; `color-scheme` stays light.
  *
  * Naming is append-only: a token is never renamed or removed, a new name gets an alias instead.
  */
 :root {
   color-scheme: light;
 
-  /* ---- Colour (every token is a light-dark() pair, or derived from one) ---------------------- */
+  /* ---- Colour -------------------------------------------------------------------------------- */
 
   /* Neutrals */
   /* v7 palette C "Piedra y salvia": stone ground with a faint green-grey cast, never blue-grey. */
-  --color-bg: light-dark(#eceee8, #0e1211);
-  --color-surface: light-dark(#f6f7f3, #161b19);
-  --color-sunken: light-dark(#e2e5de, #090b0a);
-  --color-text: light-dark(#141a17, #e8ebe5);
-  --color-text-body: light-dark(#2a332e, #c6ccc4);
-  --color-text-muted: light-dark(#535e57, #99a39c);
+  --color-bg: #eceee8;
+  --color-surface: #f6f7f3;
+  --color-sunken: #e2e5de;
+  --color-text: #141a17;
+  --color-text-body: #2a332e;
+  --color-text-muted: #535e57;
 
   /*
    * Borders. Three roles, never mixed:
@@ -32,37 +30,37 @@
    *                           3:1 against bg and surface (WCAG 1.4.11), so a field is findable.
    * Dashed edges (empty states, "not yet" tags and slots) use --color-border-dashed.
    */
-  --color-border: light-dark(#d9ddd4, #28302c);
-  --color-rule: light-dark(#bfc6bb, #39433e);
-  --color-border-control: light-dark(#78837b, #67726b);
+  --color-border: #d9ddd4;
+  --color-rule: #bfc6bb;
+  --color-border-control: #78837b;
   --color-border-dashed: var(--color-rule);
 
   /*
    * Accent: deep teal. For links, focus rings and the hero's rotating word; see "Primary button"
    * in docs/design/tokens.md (the primary button is ink, not teal).
    */
-  --color-accent: light-dark(#0f5f5a, #6cc0b5);
-  --color-accent-hover: light-dark(#0a4541, #97d6cc);
-  --color-accent-contrast: light-dark(#f6f7f3, #0e1211);
+  --color-accent: #0f5f5a;
+  --color-accent-hover: #0a4541;
+  --color-accent-contrast: #f6f7f3;
   --color-accent-soft: color-mix(in oklch, var(--color-accent) 10%, transparent);
   /*
    * Support: salvia. A FILL for highlights, markers and progress only, never a text colour.
-   * Text on the solid fill is --color-support-contrast (dark ink in both themes); text on the
+   * Text on the solid fill is --color-support-contrast (dark ink); text on the
    * soft tint is --color-text. Both pairs are proved in contrast.test.ts.
    */
-  --color-support: light-dark(#b9c46a, #c9d27e);
-  --color-support-contrast: light-dark(#141a17, #0e1211);
+  --color-support: #b9c46a;
+  --color-support-contrast: #141a17;
   --color-support-soft: color-mix(in oklch, var(--color-support) 35%, transparent);
 
   /* States */
   --color-focus: var(--color-accent);
-  --color-success: light-dark(oklch(0.47 0.1 155), oklch(0.8 0.12 155));
-  --color-danger: light-dark(oklch(0.5 0.17 25), oklch(0.75 0.14 25));
+  --color-success: oklch(0.47 0.1 155);
+  --color-danger: oklch(0.5 0.17 25);
   /* A hue, not a text colour: use it through color-mix() as a border or a tint behind --color-text. */
-  --color-warning: light-dark(oklch(0.7 0.15 75), oklch(0.8 0.14 80));
+  --color-warning: oklch(0.7 0.15 75);
 
   --color-glass: color-mix(in srgb, var(--color-bg) 82%, transparent);
-  --color-scrim: light-dark(oklch(0.14 0.01 160 / 0.5), oklch(0.05 0.01 160 / 0.62));
+  --color-scrim: oklch(0.14 0.01 160 / 0.5);
 
   /* ---- Texture (v7): opt-in paper grain and route line, see src/styles/textures.css --------
    * Both are inline SVG used as a mask, so their colour is a token and they follow the theme.
@@ -70,7 +68,7 @@
    */
   --texture-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.8 0 0 0 -.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
   --texture-grain-size: 180px;
-  --texture-grain-ink: light-dark(oklch(0.25 0.02 160 / 0.07), oklch(0.98 0.01 160 / 0.045));
+  --texture-grain-ink: oklch(0.25 0.02 160 / 0.07);
   --texture-route: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 400' fill='none' stroke='%23000'%3E%3Cpath d='M-8 352C70 340 104 276 176 270s128 46 196 8 70-132 140-150 92-6 140-40' stroke-width='1.5' stroke-linecap='round' stroke-dasharray='2 7'/%3E%3Ccircle cx='176' cy='270' r='4' stroke-width='1.5'/%3E%3Ccircle cx='372' cy='278' r='4' stroke-width='1.5'/%3E%3Ccircle cx='512' cy='128' r='6' fill='%23000'/%3E%3C/svg%3E");
   --texture-route-ink: color-mix(in oklch, var(--color-accent) 22%, transparent);
 
@@ -180,17 +178,16 @@
    */
   --elevation-0: none;
   --elevation-0-border: var(--color-border);
-  --elevation-1: 0 1px 2px light-dark(oklch(0.3 0.02 160 / 0.06), oklch(0 0 none / 0.35));
+  --elevation-1: 0 1px 2px oklch(0.3 0.02 160 / 0.06);
   --elevation-1-border: var(--color-border);
-  --elevation-2: 0 14px 32px -14px light-dark(oklch(0.3 0.03 160 / 0.28), oklch(0 0 none / 0.7));
+  --elevation-2: 0 14px 32px -14px oklch(0.3 0.03 160 / 0.28);
   --elevation-2-border: var(--color-rule);
-  --elevation-3: 0 16px 40px -12px light-dark(oklch(0.3 0.03 160 / 0.22), oklch(0 0 none / 0.6));
+  --elevation-3: 0 16px 40px -12px oklch(0.3 0.03 160 / 0.22);
   --elevation-3-border: var(--color-rule);
   /* Window: a soft long shadow plus a 1 px ring, so it reads as a lifted screen. */
   --elevation-4:
-    0 0 0 1px light-dark(oklch(0.3 0.02 160 / 0.08), oklch(1 0 none / 0.06)),
-    0 2px 6px light-dark(oklch(0.3 0.02 160 / 0.06), oklch(0 0 none / 0.4)),
-    0 32px 80px -24px light-dark(oklch(0.3 0.04 160 / 0.35), oklch(0 0 none / 0.8));
+    0 0 0 1px oklch(0.3 0.02 160 / 0.08), 0 2px 6px oklch(0.3 0.02 160 / 0.06),
+    0 32px 80px -24px oklch(0.3 0.04 160 / 0.35);
   --elevation-4-border: var(--color-border);
   /* Pre-2.0 names, kept as aliases. */
   --shadow-sm: var(--elevation-1);
@@ -244,10 +241,6 @@
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
-:root[data-theme="dark"] {
-  color-scheme: dark;
-}
-
 /* Textures are decoration: people who ask for less transparency get flat surfaces. */
 @media (prefers-reduced-transparency: reduce) {
   :root {
@@ -269,23 +262,16 @@
 }
 
 /*
- * Inverse panel. Registered as <color> so light-dark() resolves against the PAGE theme: ink in
- * light mode, a lifted green-black in dark mode. Kept for rare emphatic blocks; v2 pages avoid it.
+ * Inverse panel: the one dark SURFACE on a light page (ink, never a dark theme). Kept for rare
+ * emphatic blocks such as the closing band and the case panel; v2 pages avoid it.
  */
-@property --color-panel {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: black;
-}
 :root {
-  --color-panel: light-dark(#141a17, #1a201d);
+  --color-panel: #141a17;
 }
 
 /*
- * `.inverse`: dark-scheme tokens for a panel inside any page. Browsers resolve light-dark() in
- * custom properties where they are declared (:root), so the panel must re-declare them. Values
- * are the dark pair lifted one step (the panel is lighter than the dark page); the contrast test
- * checks this third set too.
+ * `.inverse`: re-declares the tokens a panel needs so text, borders and focus rings read on the
+ * ink background. The contrast test checks this set too.
  */
 .inverse {
   color-scheme: dark;

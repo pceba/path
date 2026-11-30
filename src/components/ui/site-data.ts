@@ -26,6 +26,8 @@ export const ROUTES = {
   contribute: "/contribuir",
   /** Owned by WS-C: magic-link sign-in, which also creates the account on first use. */
   signIn: "/entrar",
+  /** The same page in create-account mode (`modo=crear`). */
+  signUp: "/entrar?modo=crear",
   account: "/cuenta",
   privacy: "/legal/privacidad",
   terms: "/legal/terminos",

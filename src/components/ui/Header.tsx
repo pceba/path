@@ -16,7 +16,6 @@ import { Icon } from "../icons";
 import { OPEN_PALETTE_EVENT } from "../nav/palette-events";
 import { ROUTES, TOOLS } from "./site-data";
 import { Tag } from "./Tag";
-import { ThemeToggle } from "./ThemeToggle";
 import { ToolIcon } from "./ToolIcon";
 import { Wordmark } from "./Wordmark";
 import styles from "./header.module.css";
@@ -122,7 +121,8 @@ const SearchIcon = () => <Icon name="search" className={styles.searchIcon} />;
 /**
  * Sticky site header. Desktop: three dropdown menus (disclosure pattern: a button with
  * aria-expanded that reveals a panel of links; hover opens, click and keyboard work too),
- * a search button that opens the command palette (Ctrl/⌘K), theme toggle and sign-in.
+ * a search button that opens the command palette (Ctrl/⌘K) and three account buttons:
+ * Registrarse and Iniciar sesión (quiet) and Empezar (the primary ink button).
  * Phone: search icon plus a menu button that opens a full-screen native popover.
  */
 export function Header() {
@@ -296,14 +296,14 @@ export function Header() {
           >
             <SearchIcon />
           </button>
-          <div className={styles.desktopOnly}>
-            <ThemeToggle />
-          </div>
-          <Link href={ROUTES.signIn} className={styles.signIn}>
-            Entrar
+          <Link href={ROUTES.signUp} className={styles.quiet}>
+            Registrarse
+          </Link>
+          <Link href={ROUTES.signIn} className={styles.quiet}>
+            Iniciar sesión
           </Link>
           <Link href={ROUTES.fit} className={styles.cta}>
-            Probar Encaje
+            Empezar
           </Link>
           <button type="button" className={styles.menuButton} popoverTarget="menu-movil">
             <Icon name="menu" />
@@ -362,12 +362,14 @@ export function Header() {
         </nav>
         <div className={styles.sheetFoot}>
           <Link href={ROUTES.fit} className={styles.sheetCta} onClick={closeSheet}>
-            Probar Encaje
+            Empezar
+          </Link>
+          <Link href={ROUTES.signUp} className={styles.sheetSecondary} onClick={closeSheet}>
+            Registrarse
           </Link>
           <Link href={ROUTES.signIn} className={styles.sheetSecondary} onClick={closeSheet}>
-            Entrar o crear cuenta
+            Iniciar sesión
           </Link>
-          <ThemeToggle labels />
         </div>
       </div>
 

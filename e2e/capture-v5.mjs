@@ -1,4 +1,4 @@
-// Wave 4 R1 visual audit capture: every public route at 1280 and 375 px, light and dark,
+// Wave 4 R1 visual audit capture: every public route at 1280 and 375 px, light only,
 // plus open states (header dropdown, mobile menu, palette, posting dialog, toast), and
 // per-page metrics (horizontal overflow, console errors, low-contrast text).
 // Usage: start the built app (`npm run build && npx next start -p 3100`), then
@@ -77,7 +77,7 @@ const VIEWPORTS = [
   ["1280", { width: 1280, height: 800 }],
   ["375", { width: 375, height: 812 }],
 ];
-const THEMES = ["light", "dark"];
+const THEMES = ["light"];
 
 /** Runs in the page: overflow + contrast findings. */
 function measure() {
@@ -185,16 +185,6 @@ mkdirSync(outDir, { recursive: true });
 const metrics = {};
 const browser = await chromium.launch();
 
-async function setup(ctx, theme) {
-  await ctx.addInitScript((t) => {
-    try {
-      if (t === "dark") localStorage.setItem("theme", "dark");
-      else localStorage.removeItem("theme");
-      // keep the cookie banner / announcements from covering captures differently per run
-    } catch {}
-  }, theme);
-}
-
 async function shot(page, name, fullPage = true) {
   await page.screenshot({
     path: join(outDir, `${name}.jpg`),
@@ -213,7 +203,6 @@ for (const [vpName, viewport] of VIEWPORTS) {
       reducedMotion: "reduce",
       hasTouch: vpName === "375",
     });
-    await setup(ctx, theme);
     const page = await ctx.newPage();
     const errors = [];
     page.on("console", (m) => {

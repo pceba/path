@@ -116,22 +116,18 @@ test("the mobile menu closes with Escape", async ({ page, isMobile }) => {
   await expect(menu).toBeHidden();
 });
 
-test("dark theme is opt-in and survives a reload", async ({ page, isMobile }) => {
-  await page.emulateMedia({ colorScheme: "light" });
+test("the site is light only: no theme toggle, and a dark OS preference changes nothing", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
-  // Light by default for everyone.
-  await expect(page.locator("html")).not.toHaveAttribute("data-theme", /.+/);
-
-  if (isMobile) await page.getByRole("button", { name: "Menú" }).click();
-  await page.getByRole("button", { name: "Tema oscuro" }).first().click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-
-  await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-
-  if (isMobile) await page.getByRole("button", { name: "Menú" }).click();
-  const toggle = page.getByRole("button", { name: "Tema oscuro" }).first();
-  await expect(toggle).toHaveAttribute("aria-pressed", "true");
-  await toggle.click();
-  await expect(page.locator("html")).not.toHaveAttribute("data-theme", /.+/);
+  await expect(page.getByRole("button", { name: /Tema (oscuro|claro)/ })).toHaveCount(0);
+  const look = await page.evaluate(() => ({
+    scheme: getComputedStyle(document.documentElement).colorScheme,
+    bg: getComputedStyle(document.body).backgroundColor,
+    theme: document.documentElement.dataset.theme ?? null,
+  }));
+  expect(look.scheme).toBe("light");
+  expect(look.bg).toBe("rgb(236, 238, 232)");
+  expect(look.theme).toBeNull();
 });

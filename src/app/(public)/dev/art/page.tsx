@@ -42,14 +42,14 @@ function Block({ name, children }: { name: string; children: React.ReactNode }) 
   );
 }
 
-/** Same content twice: normal and inside `.inverse` (the dark token set), so both themes show. */
+/** Same content twice: on the page and inside `.inverse` (the ink panel), so both surfaces show. */
 function Both({ children }: { children: React.ReactNode }) {
   return (
     <div className={styles.both}>
-      <div data-theme-sample="light" className={styles.sample}>
+      <div data-sample="page" className={styles.sample}>
         {children}
       </div>
-      <div data-theme-sample="dark" className={`inverse ${styles.sample} ${styles.dark}`}>
+      <div data-sample="panel" className={`inverse ${styles.sample} ${styles.panel}`}>
         {children}
       </div>
     </div>
@@ -67,8 +67,8 @@ export default function ArtShowcase() {
 
       <Block name="Portadas">
         <Text variant="muted">
-          Seis industrias, tres tamaños (hero, tarjeta, miniatura), claro y oscuro. Determinista: la
-          misma industria dibuja siempre lo mismo.
+          Seis industrias, tres tamaños (hero, tarjeta, miniatura), sobre la página y sobre el panel
+          de tinta. Determinista: la misma industria dibuja siempre lo mismo.
         </Text>
         {COVER_SLUGS.map((slug) => (
           <div key={slug} data-cover-row={slug} className={styles.row}>

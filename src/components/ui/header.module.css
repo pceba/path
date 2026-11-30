@@ -30,9 +30,8 @@
 }
 
 .desktopNav,
-.desktopOnly,
 .searchPill,
-.signIn,
+.quiet,
 .cta {
   display: none;
 }
@@ -268,7 +267,7 @@
   }
 }
 
-.signIn,
+.quiet,
 .cta {
   align-items: center;
   min-height: 2.5rem;
@@ -279,19 +278,20 @@
   font-weight: 600;
   text-decoration: none;
 }
-.signIn {
+.quiet {
   color: var(--color-text);
+  white-space: nowrap;
 }
 .cta {
   background: var(--color-text);
   color: var(--color-bg);
 }
-.signIn:active,
+.quiet:active,
 .cta:active {
   scale: 0.97;
 }
 @media (hover: hover) and (pointer: fine) {
-  .signIn:hover {
+  .quiet:hover {
     background: var(--color-sunken);
     color: var(--color-text);
     text-decoration: none;
@@ -330,12 +330,11 @@
 }
 
 @media (min-width: 62rem) {
-  .desktopNav,
-  .desktopOnly {
+  .desktopNav {
     display: block;
   }
   .searchPill,
-  .signIn,
+  .quiet,
   .cta {
     display: inline-flex;
   }

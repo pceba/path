@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Newsreader, Source_Sans_3 } from "next/font/google";
 import type { ReactNode } from "react";
 import { SITE } from "@/lib/site";
-import { THEME_SCRIPT } from "@/components/ui/theme-script";
 import "@/styles/tokens.css";
 import "@/styles/globals.css";
 
@@ -52,32 +51,23 @@ export const metadata: Metadata = {
       : { index: false, follow: false },
 };
 
-// Light is the default for everyone; dark is an opt-in toggle (see theme-script.ts).
+// Light only (v8): no dark mode, no theme toggle.
 // `viewportFit: "cover"` lets the page run under notches and the home indicator; the shell pads
 // itself with env(safe-area-inset-*) (globals.css, BottomBar, Sheet). The browser chrome colour
-// matches --color-bg in each scheme (tokens.css); the manifest keeps the dark ink for the
-// standalone title bar.
+// matches --color-bg (tokens.css), and so does the manifest's title bar colour.
 export const viewport: Viewport = {
   colorScheme: "light",
   viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#eceee8" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e1211" },
-  ],
+  themeColor: "#eceee8",
 };
 
 // Shared root layout. Navigation/footer shell lives in (public)/layout.tsx and (account)/layout.tsx.
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    // The theme script sets data-theme before paint, so React must not complain about it.
     <html
       lang={SITE.locale}
       className={`${sans.variable} ${display.variable} ${displayItalic.variable}`}
-      suppressHydrationWarning
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-      </head>
       <body>{children}</body>
     </html>
   );

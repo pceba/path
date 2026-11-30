@@ -1,5 +1,4 @@
-/* `.inverse` (global, tokens.css) gives this bar the lifted panel colours in both themes, so in
-   dark it is a distinct step above the page instead of the same near-black. */
+/* `.inverse` (global, tokens.css) gives this bar the ink panel colours. */
 .bar {
   position: relative;
   display: flex;

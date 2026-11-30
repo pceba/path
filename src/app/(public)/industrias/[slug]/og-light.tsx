@@ -4,9 +4,9 @@ import { OG_SIZE } from "@/components/ui/og-template";
 import type { IndustrySlug } from "../../../../../content/catalog";
 
 /**
- * Light share card for the guides. Satori cannot read CSS variables, so these are the light-theme
- * values of `src/styles/tokens.css` (mixes computed by hand, like `OG_COLORS` for the dark card).
- * A guide reads as a document, so it gets the paper look; the tools keep the dark card.
+ * Light share card for the guides. Satori cannot read CSS variables, so these are the page
+ * values of `src/styles/tokens.css` (mixes computed by hand, like `OG_COLORS` for the ink card).
+ * A guide reads as a document, so it gets the paper look; the tools keep the ink card.
  */
 const L = {
   bg: "#eceee8",

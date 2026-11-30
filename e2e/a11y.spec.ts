@@ -2,8 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 /**
- * Axe (WCAG 2.2 AA) on every public route, light and dark, in both Playwright projects.
- * Theme is forced the way a visitor would: the stored "theme" key plus the matching colour scheme.
+ * Axe (WCAG 2.2 AA) on every public route, in both Playwright projects (the site is light only).
  */
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -65,35 +64,23 @@ const ROUTES = [
   "/no-existe",
 ];
 
-for (const theme of ["light", "dark"] as const) {
-  test.describe(`axe ${theme}`, () => {
-    test.use({ colorScheme: theme });
-    test.beforeEach(async ({ page }) => {
-      await page.addInitScript((t) => {
-        try {
-          if (t === "dark") localStorage.setItem("theme", "dark");
-          else localStorage.removeItem("theme");
-        } catch {}
-      }, theme);
+test.describe("axe", () => {
+  for (const route of ROUTES) {
+    test(`${route}`, async ({ page }) => {
+      await page.goto(route);
+      await page.waitForLoadState("networkidle");
+      // Let entrance animations (Reveal) settle so contrast is measured on final colours.
+      await page.waitForTimeout(600);
+      const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+      const summary = violations.map((v) => ({
+        id: v.id,
+        impact: v.impact,
+        nodes: v.nodes.slice(0, 4).map((n) => n.target.join(" ")),
+      }));
+      expect(summary, `axe violations on ${route}`).toEqual([]);
     });
-
-    for (const route of ROUTES) {
-      test(`${route}`, async ({ page }) => {
-        await page.goto(route);
-        await page.waitForLoadState("networkidle");
-        // Let entrance animations (Reveal) settle so contrast is measured on final colours.
-        await page.waitForTimeout(600);
-        const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
-        const summary = violations.map((v) => ({
-          id: v.id,
-          impact: v.impact,
-          nodes: v.nodes.slice(0, 4).map((n) => n.target.join(" ")),
-        }));
-        expect(summary, `axe violations on ${route} (${theme})`).toEqual([]);
-      });
-    }
-  });
-}
+  }
+});
 
 test.describe("keyboard and focus", () => {
   test("skip link is the first tab stop and moves focus to the main landmark", async ({ page }) => {

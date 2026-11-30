@@ -110,16 +110,6 @@
   inline-size: 100%;
   block-size: auto;
 }
-/* One screenshot per theme: the dark one only when the site is dark. */
-.shot[data-theme-shot="dark"] {
-  display: none;
-}
-:global(:root[data-theme="dark"]) .shot[data-theme-shot="dark"] {
-  display: block;
-}
-:global(:root[data-theme="dark"]) .shot[data-theme-shot="light"] {
-  display: none;
-}
 .caption {
   color: var(--color-text-muted);
   font-size: var(--text-xs);

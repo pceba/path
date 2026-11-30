@@ -421,18 +421,14 @@ test.describe("voice", () => {
 });
 
 test.describe("accessibility and layout", () => {
-  for (const scheme of ["light", "dark"] as const) {
-    test(`axe: setup with history and open states (${scheme})`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme: scheme });
-      await page.addInitScript((s) => localStorage.setItem("theme", s), scheme);
-      await seedHistory(page);
-      await page.goto("/practica");
-      await expect(page.getByRole("region", { name: "Tu progreso" })).toBeVisible();
-      await page.getByRole("button", { name: "Borrar todo el historial" }).click();
-      const result = await new AxeBuilder({ page }).withTags(TAGS).analyze();
-      expect(result.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
-    });
-  }
+  test("axe: setup with history and open states", async ({ page }) => {
+    await seedHistory(page);
+    await page.goto("/practica");
+    await expect(page.getByRole("region", { name: "Tu progreso" })).toBeVisible();
+    await page.getByRole("button", { name: "Borrar todo el historial" }).click();
+    const result = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+    expect(result.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+  });
 
   test("axe during a session (timer, voice, composer)", async ({ page }) => {
     await page.addInitScript(`

@@ -13,12 +13,6 @@
   height: 0.82em;
 }
 
-/* On dark pages the tile gets a hairline so it does not vanish into the background. */
-:root[data-theme="dark"] .tile {
-  stroke: var(--color-border);
-  stroke-width: 1px;
-}
-
 .name {
   font-family: var(--font-sans);
   font-weight: 600;

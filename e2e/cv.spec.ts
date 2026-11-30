@@ -398,29 +398,17 @@ test("keyboard: the whole flow is reachable and the sector chips are real button
   await expect(page.getByTestId("cv-preview")).toHaveAttribute("tabindex", "0");
 });
 
-for (const colorScheme of ["light", "dark"] as const) {
-  test.describe(`axe ${colorScheme}`, () => {
-    test.use({ colorScheme });
-    test.beforeEach(async ({ page }) => {
-      await page.addInitScript((t) => {
-        try {
-          if (t === "dark") localStorage.setItem("theme", "dark");
-          else localStorage.removeItem("theme");
-        } catch {}
-      }, colorScheme);
-    });
-
-    test("empty, loaded and reviewed states", async ({ page }) => {
-      await mockGemini(page);
-      await page.goto("/cv");
-      await axe(page, `empty (${colorScheme})`);
-      await loadCv(page);
-      await pickConsulting(page);
-      await saveKey(page);
-      await axe(page, `loaded (${colorScheme})`);
-      await sendButton(page).click();
-      await expect(page.getByRole("heading", { name: /Tu revisión/ })).toBeVisible();
-      await axe(page, `reviewed (${colorScheme})`);
-    });
+test.describe("axe", () => {
+  test("empty, loaded and reviewed states", async ({ page }) => {
+    await mockGemini(page);
+    await page.goto("/cv");
+    await axe(page, `empty`);
+    await loadCv(page);
+    await pickConsulting(page);
+    await saveKey(page);
+    await axe(page, `loaded`);
+    await sendButton(page).click();
+    await expect(page.getByRole("heading", { name: /Tu revisión/ })).toBeVisible();
+    await axe(page, `reviewed`);
   });
-}
+});

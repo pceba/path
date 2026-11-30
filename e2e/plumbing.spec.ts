@@ -29,7 +29,7 @@ test("sitemap lists public routes and guide pages, not account or dev pages", as
 test("manifest has Path colours and icons", async ({ request }) => {
   const m = await (await request.get("/manifest.webmanifest")).json();
   expect(m.name).toBe("Path");
-  expect(m.theme_color).toBe("#0e1211");
+  expect(m.theme_color).toBe("#eceee8");
   expect(m.icons.length).toBeGreaterThan(0);
 });
 

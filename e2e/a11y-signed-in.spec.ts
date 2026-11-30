@@ -134,69 +134,61 @@ async function expectClean(page: Page, label: string) {
   expect(summary, `axe violations: ${label}`).toEqual([]);
 }
 
-for (const theme of ["light", "dark"] as const) {
-  test.describe(`signed in ${theme}`, () => {
-    test.use({ colorScheme: theme, reducedMotion: "reduce" });
-    test.beforeEach(async ({ page, context, baseURL }) => {
-      await page.addInitScript((t) => {
-        try {
-          if (t === "dark") localStorage.setItem("theme", "dark");
-          else localStorage.removeItem("theme");
-        } catch {}
-      }, theme);
-      await signIn(context, anaSession, baseURL!);
-    });
-
-    test("/cuenta", async ({ page }) => {
-      await page.goto("/cuenta");
-      await expect(page).toHaveURL(/\/cuenta$/);
-      await expectClean(page, `/cuenta (${theme})`);
-    });
-
-    test("/cuenta/encaje", async ({ page }) => {
-      await page.goto("/cuenta/encaje");
-      await expect(page).toHaveURL(/\/cuenta\/encaje/);
-      await expectClean(page, `/cuenta/encaje (${theme})`);
-    });
-
-    test("/cuenta/alertas and its delete dialog", async ({ page }) => {
-      await page.goto("/cuenta/alertas");
-      await expect(page.getByRole("heading", { name: "Avisos por email" })).toBeVisible();
-      await expectClean(page, `/cuenta/alertas (${theme})`);
-      const opener = page.getByRole("button", { name: "Eliminar suscripción" });
-      await opener.click();
-      const dialog = page.getByRole("dialog", { name: "¿Eliminar tu suscripción?" });
-      await expect(dialog).toBeVisible();
-      await expectClean(page, `delete subscription dialog (${theme})`);
-      await page.keyboard.press("Escape");
-      await expect(dialog).toBeHidden();
-      await expect(opener).toBeFocused();
-    });
-
-    test("/cuenta/exportar downloads a file, not a page", async ({ page }) => {
-      const res = await page.request.get("/cuenta/exportar");
-      expect(res.status()).toBe(200);
-      expect(res.headers()["content-disposition"] ?? "").toContain("attachment");
-    });
-
-    test("synced /candidaturas: board, edit form and the move announcement", async ({ page }) => {
-      await page.goto("/candidaturas");
-      await expect(page.getByTestId("application")).toHaveCount(3);
-      await expectClean(page, `synced /candidaturas (${theme})`);
-
-      await page.getByRole("button", { name: "Editar Consultora Ficticia" }).click();
-      await expect(page.locator("form[aria-labelledby=tracker-form-title]")).toBeVisible();
-      await expectClean(page, `synced edit form (${theme})`);
-      await page.getByRole("button", { name: "Cancelar" }).click();
-
-      // The board is shared by the four runs (themes x projects): always pick a different stage.
-      const stage = page.getByRole("combobox", { name: /Fase de Consultora Ficticia/ });
-      const next = (await stage.inputValue()) === "enviada" ? "pruebas" : "enviada";
-      await stage.selectOption(next);
-      await expect(page.getByRole("status").filter({ hasText: "movida a" })).toBeVisible();
-    });
+test.describe("signed in", () => {
+  test.use({ reducedMotion: "reduce" });
+  test.beforeEach(async ({ context, baseURL }) => {
+    await signIn(context, anaSession, baseURL!);
   });
-}
+
+  test("/cuenta", async ({ page }) => {
+    await page.goto("/cuenta");
+    await expect(page).toHaveURL(/\/cuenta$/);
+    await expectClean(page, `/cuenta`);
+  });
+
+  test("/cuenta/encaje", async ({ page }) => {
+    await page.goto("/cuenta/encaje");
+    await expect(page).toHaveURL(/\/cuenta\/encaje/);
+    await expectClean(page, `/cuenta/encaje`);
+  });
+
+  test("/cuenta/alertas and its delete dialog", async ({ page }) => {
+    await page.goto("/cuenta/alertas");
+    await expect(page.getByRole("heading", { name: "Avisos por email" })).toBeVisible();
+    await expectClean(page, `/cuenta/alertas`);
+    const opener = page.getByRole("button", { name: "Eliminar suscripción" });
+    await opener.click();
+    const dialog = page.getByRole("dialog", { name: "¿Eliminar tu suscripción?" });
+    await expect(dialog).toBeVisible();
+    await expectClean(page, `delete subscription dialog`);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(opener).toBeFocused();
+  });
+
+  test("/cuenta/exportar downloads a file, not a page", async ({ page }) => {
+    const res = await page.request.get("/cuenta/exportar");
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-disposition"] ?? "").toContain("attachment");
+  });
+
+  test("synced /candidaturas: board, edit form and the move announcement", async ({ page }) => {
+    await page.goto("/candidaturas");
+    await expect(page.getByTestId("application")).toHaveCount(3);
+    await expectClean(page, `synced /candidaturas`);
+
+    await page.getByRole("button", { name: "Editar Consultora Ficticia" }).click();
+    await expect(page.locator("form[aria-labelledby=tracker-form-title]")).toBeVisible();
+    await expectClean(page, `synced edit form`);
+    await page.getByRole("button", { name: "Cancelar" }).click();
+
+    // The board is shared by the four runs (projects): always pick a different stage.
+    const stage = page.getByRole("combobox", { name: /Fase de Consultora Ficticia/ });
+    const next = (await stage.inputValue()) === "enviada" ? "pruebas" : "enviada";
+    await stage.selectOption(next);
+    await expect(page.getByRole("status").filter({ hasText: "movida a" })).toBeVisible();
+  });
+});
 
 test.describe("first sign-in", () => {
   test("/cuenta/bienvenida (Beto has not finished onboarding)", async ({

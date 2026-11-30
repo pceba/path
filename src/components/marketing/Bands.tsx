@@ -3,7 +3,7 @@ import { Eyebrow } from "../ui/Typography";
 import { ROUTES } from "../ui/site-data";
 import styles from "./bands.module.css";
 
-/** Closing band: an inverse (dark) panel with one headline and the two main actions. */
+/** Closing band: an inverse (ink) panel with one headline and the two main actions. */
 export function CtaBand() {
   return (
     <section className={`inverse ${styles.band}`} aria-labelledby="cierre-titulo">

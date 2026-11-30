@@ -1,7 +1,7 @@
 /*
  * v7 background system: two opt-in textures, as utility classes. Tokens live in tokens.css
  * (--texture-*). Each texture is an inline SVG used as a mask on a pseudo-element, painted with a
- * themed ink, so it follows light and dark and never sits on top of text:
+ * token ink, and never sits on top of text:
  *
  *   .texture-grain   paper grain over the element's own background (cards, bands, panels).
  *   .texture-route   a faint dotted route with waypoints, anchored to a corner. Tune per use with

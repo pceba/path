@@ -1,4 +1,4 @@
-/* The case sits inside an `.inverse` panel on the page, so tokens here are the dark set. */
+/* The case sits inside an `.inverse` panel on the page, so tokens here are the panel set. */
 .case {
   display: grid;
   gap: var(--space-6);

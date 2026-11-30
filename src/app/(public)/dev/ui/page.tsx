@@ -28,7 +28,6 @@ import {
   Tabs,
   Tag,
   Text,
-  ThemeToggle,
   Timeline,
   PathSymbol,
   Wordmark,
@@ -67,7 +66,7 @@ function Block({ name, children }: { name: string; children: React.ReactNode }) 
   );
 }
 
-/** Same content twice: normal, and inside `.inverse` (the dark token set), so both themes show. */
+/** Same content twice: on the page, and inside `.inverse` (the ink panel), so both surfaces show. */
 function Both({ children }: { children: React.ReactNode }) {
   return (
     <div
@@ -77,12 +76,12 @@ function Both({ children }: { children: React.ReactNode }) {
         gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 22rem), 1fr))",
       }}
     >
-      <div data-theme-sample="light" style={{ minWidth: 0 }}>
+      <div data-sample="page" style={{ minWidth: 0 }}>
         {children}
       </div>
       <div
         className="inverse"
-        data-theme-sample="dark"
+        data-sample="panel"
         style={{ minWidth: 0, padding: "var(--space-4)", borderRadius: "var(--radius-lg)" }}
       >
         {children}
@@ -115,13 +114,12 @@ export default function UiShowcase() {
       <Heading level="h1">Showcase de UI</Heading>
       <Text variant="muted">Página interna: todos los primitivos del sistema de diseño.</Text>
 
-      <Block name="Marca y tema">
+      <Block name="Marca">
         <div
           style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--space-6)" }}
         >
           <Wordmark />
           <Wordmark size="lg" />
-          <ThemeToggle />
         </div>
         <div
           style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--space-6)" }}
@@ -138,9 +136,6 @@ export default function UiShowcase() {
         <Text variant="muted">
           Símbolo completo (cabecera, pie, OG) y plano (favicon, menos de 32 px).
         </Text>
-        <div style={{ maxWidth: "22rem" }}>
-          <ThemeToggle labels />
-        </div>
       </Block>
 
       <Block name="Tipografía">

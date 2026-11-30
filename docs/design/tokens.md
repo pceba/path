@@ -79,8 +79,7 @@ Each level is a shadow plus the border colour that goes with it. Use them as a p
 | `--elevation-3` | 16 px / 40 px      | `--elevation-3-border` | toast, drag preview         |
 | `--elevation-4` | ring + long shadow | `--elevation-4-border` | dialog, product window      |
 
-`--shadow-sm|lift|float|window` still work (aliases of levels 1–4). Dark mode has its own shadow
-value in each pair (dark surfaces need a heavier, black shadow to read at all).
+`--shadow-sm|lift|float|window` still work (aliases of levels 1–4).
 
 ## Stacking
 
@@ -103,14 +102,13 @@ screen (reveal, slide-in) still live inside `(prefers-reduced-motion: no-prefere
 
 ## Colour
 
-Palette v7 C "Piedra y salvia" (2026-11-30): stone ground `#eceee8` / `#0e1211`, ink
-`#141a17` / `#e8ebe5`, deep teal accent `#0f5f5a` / `#6cc0b5`, salvia support `#b9c46a` /
-`#c9d27e`. Neutrals, borders and shadows carry a faint green-grey cast (oklch hue 160), never
+Palette v7 C "Piedra y salvia" (2026-11-30): stone ground `#eceee8`, ink
+`#141a17`, deep teal accent `#0f5f5a`, salvia support `#b9c46a`. Neutrals, borders and shadows carry a faint green-grey cast (oklch hue 160), never
 blue-grey.
 
-Every `--color-*` token is a `light-dark()` pair (or derived from one by `var()` / `color-mix()`);
-the toggle only flips `color-scheme`. The `.inverse` panel re-declares the set as plain dark values
-(light-dark() in a custom property resolves where it is declared) and is covered by the same test.
+The site is light only (v8): there is no dark mode and no theme toggle, so every `--color-*` token
+holds one plain value. The `.inverse` panel re-declares the set as plain dark-surface values and is
+covered by the same test.
 
 | Token                                         | Role                                                                         |
 | --------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -133,13 +131,12 @@ the toggle only flips `color-scheme`. The `.inverse` panel re-declares the set a
 ### Primary button: ink or teal
 
 - **Ink** (`Button variant="primary"`, `--color-bg` on `--color-text`): the default and the one
-  action of a view: submit, save, "Empezar". Dark ink on the light theme, light ink on the dark
-  one. Calm; the teal is kept for links, focus and the hero's rotating word.
+  action of a view: submit, save, "Empezar". Dark ink on the light page. Calm; the teal is kept for links, focus and the hero's rotating word.
 - **Teal** (`variant="accent"`, `--color-accent-contrast` on `--color-accent`): a call to action
   on an otherwise empty or promotional surface (404, `/contribuir`, the closing CTA of a guide).
   At most one per screen and never next to an ink primary.
 
-Both pass 4.5:1 in light, dark and inverse (rows below).
+Both pass 4.5:1 in light and inverse (rows below).
 
 ## Texture (v7)
 
@@ -157,7 +154,7 @@ Utility classes live in [`src/styles/textures.css`](../../src/styles/textures.cs
 Both inks become `transparent` under `prefers-reduced-transparency: reduce`, and the textures are
 hidden in forced colours. They sit behind content (`z-index: var(--z-below)` inside an isolated
 block). The page grain is proved like any colour: the contrast table has rows for muted text and
-links over the grain ink at full strength (the darkest pixel in light, the lightest in dark).
+links over the grain ink at full strength (the darkest pixel).
 
 ## Contrast proofs
 
@@ -165,42 +162,42 @@ WCAG 2.2, ratios computed from `tokens.css` by `contrast.test.ts`. Minimum 4.5:1
 3:1 for UI. Translucent backgrounds (`accent-soft`, `support-soft`, the grain ink, the 18 % warning tint) are composited over
 the surface named after "over" (in sRGB: a close approximation of the oklch mix).
 
-| Foreground                 | Background                                  | Min | Light | Dark  | Inverse | Note                         |
+| Foreground | Background | Min | Light | Inverse | Note |
 | -------------------------- | ------------------------------------------- | --- | ----- | ----- | ------- | ---------------------------- |
-| `--color-text`             | `--color-bg`                                | 4.5 | 15.10 | 15.67 | 13.76   |                              |
-| `--color-text`             | `--color-surface`                           | 4.5 | 16.40 | 14.48 | 12.22   |                              |
-| `--color-text`             | `--color-sunken`                            | 4.5 | 13.86 | 16.40 | 15.56   |                              |
-| `--color-text-body`        | `--color-bg`                                | 4.5 | 11.15 | 11.53 | 10.12   |                              |
-| `--color-text-body`        | `--color-surface`                           | 4.5 | 12.11 | 10.65 | 8.99    |                              |
-| `--color-text-body`        | `--color-sunken`                            | 4.5 | 10.24 | 12.06 | 11.44   |                              |
-| `--color-text-muted`       | `--color-bg`                                | 4.5 | 5.78  | 7.25  | 7.52    | weakest text pair            |
-| `--color-text-muted`       | `--color-surface`                           | 4.5 | 6.28  | 6.70  | 6.68    |                              |
-| `--color-text-muted`       | `--color-sunken`                            | 4.5 | 5.31  | 7.59  | 8.50    |                              |
-| `--color-accent`           | `--color-bg`                                | 4.5 | 6.40  | 8.84  | 7.76    | links                        |
-| `--color-accent`           | `--color-surface`                           | 4.5 | 6.96  | 8.17  | 6.90    |                              |
-| `--color-accent`           | `--color-sunken`                            | 4.5 | 5.88  | 9.25  | 8.78    |                              |
-| `--color-accent-hover`     | `--color-bg`                                | 4.5 | 9.26  | 11.50 | 10.10   | link hover                   |
-| `--color-accent-hover`     | `--color-surface`                           | 4.5 | 10.06 | 10.63 | 8.97    |                              |
-| `--color-accent-contrast`  | `--color-accent`                            | 4.5 | 6.96  | 8.84  | 8.84    | teal button                  |
-| `--color-accent-contrast`  | `--color-accent-hover`                      | 4.5 | 10.06 | 11.50 | 11.50   | teal button, hover           |
-| `--color-bg`               | `--color-text`                              | 4.5 | 15.10 | 15.67 | 13.76   | ink button (primary)         |
-| `--color-bg`               | `--color-danger`                            | 4.5 | 5.61  | 8.00  | 7.28    | danger button hover          |
-| `--color-success`          | `--color-bg`                                | 4.5 | 5.56  | 10.59 | 9.29    |                              |
-| `--color-success`          | `--color-surface`                           | 4.5 | 6.04  | 9.78  | 8.26    |                              |
-| `--color-danger`           | `--color-bg`                                | 4.5 | 5.61  | 8.00  | 7.28    |                              |
-| `--color-danger`           | `--color-surface`                           | 4.5 | 6.09  | 7.39  | 6.47    |                              |
-| `--color-text`             | `--color-accent-soft over --color-bg`       | 4.5 | 13.02 | 13.37 | 10.95   | active chip                  |
-| `--color-accent`           | `--color-accent-soft over --color-bg`       | 4.5 | 5.52  | 7.54  | 6.18    | active chip                  |
-| `--color-text`             | `--color-warning over --color-surface`      | 4.5 | 13.99 | 9.96  | 8.34    | warning tag (18% tint)       |
-| `--color-support-contrast` | `--color-support`                           | 4.5 | 9.38  | 11.68 | 11.68   | salvia highlight fill        |
-| `--color-text`             | `--color-support-soft over --color-bg`      | 4.5 | 12.86 | 6.47  | 5.64    | salvia marker tint           |
-| `--color-text`             | `--color-support-soft over --color-surface` | 4.5 | 13.62 | 5.92  | 5.13    | salvia marker tint           |
-| `--color-text-muted`       | `--texture-grain-ink over --color-bg`       | 4.5 | 5.07  | 6.58  | 6.66    | page grain, strongest pixel  |
-| `--color-accent`           | `--texture-grain-ink over --color-bg`       | 4.5 | 5.61  | 8.03  | 6.87    | page grain, strongest pixel  |
-| `--color-focus`            | `--color-bg`                                | 3   | 6.40  | 8.84  | 7.76    | focus ring                   |
-| `--color-focus`            | `--color-surface`                           | 3   | 6.96  | 8.17  | 6.90    |                              |
-| `--color-border-control`   | `--color-bg`                                | 3   | 3.37  | 3.77  | 4.20    | input, select, textarea edge |
-| `--color-border-control`   | `--color-surface`                           | 3   | 3.66  | 3.48  | 3.74    |                              |
+| `--color-text` | `--color-bg` | 4.5 | 15.10 | 14.66 | |
+| `--color-text` | `--color-surface` | 4.5 | 16.40 | 12.22 | |
+| `--color-text` | `--color-sunken` | 4.5 | 13.86 | 15.56 | |
+| `--color-text-body` | `--color-bg` | 4.5 | 11.15 | 10.79 | |
+| `--color-text-body` | `--color-surface` | 4.5 | 12.11 | 8.99 | |
+| `--color-text-body` | `--color-sunken` | 4.5 | 10.24 | 11.44 | |
+| `--color-text-muted` | `--color-bg` | 4.5 | 5.78 | 8.01 | weakest text pair |
+| `--color-text-muted` | `--color-surface` | 4.5 | 6.28 | 6.68 | |
+| `--color-text-muted` | `--color-sunken` | 4.5 | 5.31 | 8.50 | |
+| `--color-accent` | `--color-bg` | 4.5 | 6.40 | 8.27 | links |
+| `--color-accent` | `--color-surface` | 4.5 | 6.96 | 6.90 | |
+| `--color-accent` | `--color-sunken` | 4.5 | 5.88 | 8.78 | |
+| `--color-accent-hover` | `--color-bg` | 4.5 | 9.26 | 10.76 | link hover |
+| `--color-accent-hover` | `--color-surface` | 4.5 | 10.06 | 8.97 | |
+| `--color-accent-contrast` | `--color-accent` | 4.5 | 6.96 | 8.84 | teal button |
+| `--color-accent-contrast` | `--color-accent-hover` | 4.5 | 10.06 | 11.50 | teal button, hover |
+| `--color-bg` | `--color-text` | 4.5 | 15.10 | 14.66 | ink button (primary) |
+| `--color-bg` | `--color-danger` | 4.5 | 5.61 | 7.76 | danger button hover |
+| `--color-success` | `--color-bg` | 4.5 | 5.56 | 9.91 | |
+| `--color-success` | `--color-surface` | 4.5 | 6.04 | 8.26 | |
+| `--color-danger` | `--color-bg` | 4.5 | 5.61 | 7.76 | |
+| `--color-danger` | `--color-surface` | 4.5 | 6.09 | 6.47 | |
+| `--color-text` | `--color-accent-soft over --color-bg` | 4.5 | 13.02 | 11.79 | active chip |
+| `--color-accent` | `--color-accent-soft over --color-bg` | 4.5 | 5.52 | 6.65 | active chip |
+| `--color-text` | `--color-warning over --color-surface` | 4.5 | 13.99 | 8.34 | warning tag (18% tint) |
+| `--color-support-contrast` | `--color-support` | 4.5 | 9.38 | 11.68 | salvia highlight fill |
+| `--color-text` | `--color-support-soft over --color-bg` | 4.5 | 12.86 | 5.99 | salvia marker tint |
+| `--color-text` | `--color-support-soft over --color-surface` | 4.5 | 13.62 | 5.13 | salvia marker tint |
+| `--color-text-muted` | `--texture-grain-ink over --color-bg` | 4.5 | 5.07 | 7.96 | page grain, strongest pixel |
+| `--color-accent` | `--texture-grain-ink over --color-bg` | 4.5 | 5.61 | 8.22 | page grain, strongest pixel |
+| `--color-focus` | `--color-bg` | 3 | 6.40 | 8.27 | focus ring |
+| `--color-focus` | `--color-surface` | 3 | 6.96 | 6.90 | |
+| `--color-border-control` | `--color-bg` | 3 | 3.37 | 4.48 | input, select, textarea edge |
+| `--color-border-control` | `--color-surface` | 3 | 3.66 | 3.74 | |
 
 Decorative, no minimum: `--color-border` on `--color-bg` is about 1.1:1 and `--color-rule` about
 1.4:1 in light. That is deliberate (hairlines, not content); anything the user must find uses
@@ -209,7 +206,7 @@ Decorative, no minimum: `--color-border` on `--color-bg` is about 1.1:1 and `--c
 ## Rules of thumb
 
 1. Reach for a token; if none fits, ask for one, do not add a literal.
-2. New colour token = new `light-dark()` pair + a row in `PAIRS` in `contrast.test.ts` + a row above.
+2. New colour token = a plain value in `:root` + a row in `PAIRS` in `contrast.test.ts` + a row above.
 3. Colour is never the only carrier of meaning (state tags keep their text).
 4. Text sizes under 12 px are for non-essential micro labels only (`--text-2xs`).
 5. No em dash (U+2014) or middle dot (U+00B7) in UI strings or `content/`: use a comma, colon,

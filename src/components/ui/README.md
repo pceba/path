@@ -16,10 +16,8 @@ P3) is in `docs/naming.md`.
 
 ## Theme
 
-- Colour tokens use `light-dark()`; the theme is chosen by `color-scheme` only.
-- `ThemeToggle` stores `light`/`dark` in `localStorage` (absent = follow the OS) and
-  `theme-script.ts` applies it before first paint.
-- `.inverse` (global, in tokens.css) is a dark panel that stays a lifted charcoal in dark mode.
+- Light only (v8): no dark mode, no theme toggle, one plain value per colour token.
+- `.inverse` (global, in tokens.css) is an ink panel on the light page.
   Use it for one emphatic block per page (the consulting case, the home closing band).
 
 ## Page widths (v7)
@@ -42,7 +40,7 @@ grows into.
 | Component                                                                                                             | Use                                                                                                                        |
 | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `Shell`, `Page` (`narrow`)                                                                                            | Skip link, header, main, footer; centred page column                                                                       |
-| `Header`, `Footer`, `Wordmark`, `ThemeToggle`                                                                         | Navigation (Popover API menu on phones), brand mark, theme switch                                                          |
+| `Header`, `Footer`, `Wordmark`                                                                                        | Navigation (Popover API menu on phones), brand mark                                                                        |
 | `Heading`, `Kicker`, `Text`, `Prose`                                                                                  | Type scale; `Prose` keeps text at a readable measure, widgets go wide                                                      |
 | `Button`, `ButtonLink` (`primary`/`accent`/`secondary`/`ghost`/`danger`, `arrow`)                                     | Actions; use `accent` once per view                                                                                        |
 | `Card`, `Tag`, `Callout`, `Stat`                                                                                      | Content blocks                                                                                                             |
@@ -53,7 +51,7 @@ grows into.
 
 ## U1 primitives (wave 5)
 
-One line each: purpose, props, when **not** to use it. Every one is on `/dev/ui` (light and dark).
+One line each: purpose, props, when **not** to use it. Every one is on `/dev/ui` (on the page and on the ink panel).
 
 | Component                                               | Purpose, props, when not to use                                                                                                                                                                                                                                                                                                                                                                       |
 | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

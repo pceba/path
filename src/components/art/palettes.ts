@@ -3,7 +3,7 @@ import type { CoverPalette, Paint } from "./CoverSvg";
 
 /**
  * Literal palette for OG images. Satori cannot read CSS variables or `color-mix()`, so these are
- * the dark-theme token values from `tokens.css`, with the mixes computed by hand.
+ * the ink-card values taken from `tokens.css`, with the mixes computed by hand.
  */
 export const OG_COLORS: Record<CoverRole, string> = {
   ink: "#e8ebe5",
@@ -11,7 +11,7 @@ export const OG_COLORS: Record<CoverRole, string> = {
   mid: "#39433e", // --color-rule
   soft: "#0e1211", // --color-bg
   surface: "#161b19", // --color-surface
-  accent: "#6cc0b5", // --color-accent (dark)
+  accent: "#6cc0b5", // --color-accent (panel)
   accentSoft: "#6cc0b5", // drawn at low opacity, see ogFill
   edge: "#656966", // text 40% over bg
   grid: "#28302c", // --color-border

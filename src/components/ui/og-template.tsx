@@ -5,7 +5,7 @@ import type { IconName } from "../icons";
 
 /**
  * Share-card template (1200x630) for LinkedIn/TikTok/WhatsApp previews, rendered by next/og.
- * Satori cannot read CSS variables or SVG filters, so the dark-theme token values are mirrored
+ * Satori cannot read CSS variables or SVG filters, so the ink-card token values are mirrored
  * here and the symbol's glow is faked with translucent circles. The optional art panel reuses
  * the cover generator (`components/art`) with the literal OG palette.
  */
