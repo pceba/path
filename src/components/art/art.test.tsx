@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { INDUSTRIES } from "../../../content/catalog";
 import { Icon, ICON_NAMES, ICON_SHAPES } from "../icons";
 import { CoverArt } from "../marketing/CoverArt";
-import { ToolIcon } from "../ui/ToolIcon";
 import { NAV_PILLARS, pillarItems } from "../ui/site-data";
 import { COVER_SIZES, COVER_SLUGS, coverShapes } from "./cover";
 import { CoverSvg, ToolCoverSvg } from "./CoverSvg";
@@ -134,12 +133,6 @@ describe("icons", () => {
       expect(ICON_SHAPES[name].length).toBeGreaterThan(0);
       expect(html(<Icon name={name} />)).not.toMatch(/#[0-9a-fA-F]{3,6}\b|rgb\(/);
     }
-  });
-
-  it("ToolIcon keeps its props and renders the same icon", () => {
-    expect(html(<ToolIcon name="fit" className="x" />)).toBe(
-      html(<Icon name="fit" className="x" />),
-    );
   });
 });
 

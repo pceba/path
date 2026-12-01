@@ -62,7 +62,7 @@ industries:
 expected:
   # --- Consulting
   - { industry: consulting, skill: Excel, why: "El trabajo diario incluye hacer números en hojas de cálculo.", source: consulting-trabajo, link: "page:consultoria/el-trabajo" }
-  - { industry: consulting, skill: Resolución de problemas, why: "Estructurar problemas es la base del trabajo y de los casos.", source: consulting-trabajo, link: "page:consultoria/caso-practico" }
+  - { industry: consulting, skill: Resolución de problemas, why: "Estructurar problemas es la base del trabajo y de los casos.", source: consulting-trabajo, link: "page:consultoria/ejercicio" }
   - { industry: consulting, skill: Casos de consultoría, why: "El proceso de selección incluye entrevistas de caso.", source: consulting-proceso, link: "prep:entrevistas-de-caso" }
 
   # --- Investment banking
