@@ -87,3 +87,4 @@ batch where files do not overlap.
   procesos, Eventos y networking, Aplica y sigue tus candidaturas, Recibe tu oferta.
 - Tools section stays; its screenshots are regenerated after the batch.
 - Briefs: `docs/briefs/home_visual_1.md`.
+- Home industries block (2026-12-01): folded map (concept J v2, "Mapa plegado"), one fold per industry, main green only. Sage leaves the home hero relief and this block; the rest of the site keeps it for now. Brief: `docs/briefs/home_industries.md`.

@@ -1,7 +1,9 @@
 /*
  * Hero relief (home visual pass 1). Tokens only: every tone is a mix of site colours, so the art
  * follows the palette. Geometry is in `relief-data.ts`; each terrace carries `--tone`, the share
- * of ink (stone) or salvia (second summit) in its colour, rising with height.
+ * of ink (stone) or of the lighter green (second summit) in its colour, rising with height.
+ * The palette green is the only green here: the second summit uses it at a lower strength, so the
+ * main summit stays the darkest.
  */
 .relief {
   display: block;
@@ -15,7 +17,11 @@
   --face: color-mix(in oklab, var(--color-text) var(--tone), var(--color-sunken));
 }
 .terrace[data-kind="side"] {
-  --face: color-mix(in oklab, var(--color-support) var(--tone), var(--color-sunken));
+  --face: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--color-accent) 62%, var(--color-surface)) var(--tone),
+    var(--color-sunken)
+  );
 }
 .terrace[data-kind="peak"] {
   --face: color-mix(in oklab, var(--color-accent) var(--tone), var(--color-sunken));
@@ -53,10 +59,10 @@
   stroke-dasharray: 0.1 6.4;
 }
 .route[data-route="side"] .casing {
-  stroke: color-mix(in oklab, var(--color-support) 55%, var(--color-bg));
+  stroke: color-mix(in oklab, var(--color-accent) 22%, var(--color-bg));
 }
 .route[data-route="side"] .dashes {
-  stroke: color-mix(in oklab, var(--color-support) 30%, var(--color-text));
+  stroke: color-mix(in oklab, var(--color-accent) 55%, var(--color-text));
 }
 
 /* --- Markers --------------------------------------------------------------------------------- */
@@ -75,7 +81,7 @@
   fill: var(--color-accent);
 }
 .flag[data-kind="other"] .pennant {
-  fill: var(--color-support);
+  fill: color-mix(in oklab, var(--color-accent) 55%, var(--color-surface));
 }
 .startRing {
   fill: var(--color-bg);
