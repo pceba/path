@@ -15,4 +15,3 @@ Branch `claude/home1-v2-logos-route-7895c8`. Screenshots at 1280, before and aft
 2. `src/components/home/README.md` line 11: «six stops» to «five stops».
 3. **Cleaner gap fix (optional):** in `home.module.css` `.band { margin-block-start }` to about `var(--space-4)`, then drop the `.section` margin at the end of route.module.css. `/dev/home-v7` has no band margin, so there the heading is tight (25 px); only the real home matters.
 4. **Copy to decide (Pablo):** the wall heading «Empresas que analizan las guías» is now only true for the first 16 firms (the guides for private equity, data science, AI and entrepreneurship are outlines). Proposal: «Empresas de cada industria»; it needs the same edit in `e2e/home-product.spec.ts:27`.
-

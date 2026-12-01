@@ -16,6 +16,7 @@ next-step label) and from the «Compara las seis industrias» link in 9 outline 
 preparacion-library, a11y, shell, mobile: all pass. `docs/screenshots/home1/v3-*-after-1280.png` (no «before»: same pages without the card).
 
 **Requests (files I do not own):**
+
 - V1 `Hero.tsx`: `PHRASE: Record<IndustrySlug, string>` needs `emprendimiento` or typecheck fails (messaged V1); `HERO_ENTRIES` line «Seis guías».
   `e2e/home.spec.ts:91` «Mapa de las seis industrias» → «Mapa de las industrias» (fails today); l.16, 25 titles say «six».
 - V2 `RouteSection` «Seis paradas»; `e2e/home-v7-sections.spec.ts:81-102` (skipped here) expects 6 cards and 6 photos: use `INDUSTRIES.length`
