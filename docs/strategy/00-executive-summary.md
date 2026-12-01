@@ -86,5 +86,7 @@ Development runs on **Antigravity CLI (your Google AI Pro) as orchestrator and r
 
 ## Where to read next
 
-`16-open-decisions.md` (decide), `15-90-day-plan.md` (do), `17-agent-briefs/` (launch), then the
-block documents `01`-`14` as needed. Sources and access dates: `sources.md`.
+`16-open-decisions.md` (decide, or let the defaults apply), `18-operating-system.md` (who decides
+what, triggers), `19-backlog.md` (what gets built next), `20-commercial-playbook.md` (how Path
+makes money), `15-90-day-plan.md` (this quarter), `17-agent-briefs/` (launch). Block documents
+`01`-`14` as needed. Sources and access dates: `sources.md`.

@@ -43,7 +43,7 @@ Brief numbers refer to `17-agent-briefs/`. Decisions `D#` are in `16-open-decisi
 | ------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------ |
 | F-content + Agents | Consultoría chapters 1-5 rewritten from the ledger in the template (`07` §4) | Checker: zero unsupported facts                        |
 | Pablo              | 8 beta interviews (`13` §7 script)                                           | Notes in `docs/research/beta/interviews.md` (no names) |
-| Agents (`agy`)     | Write briefs 06 (server-side counters) and 07 (alerts spread over weekdays)  | Briefs committed on `main`                             |
+| Agents (`agy`)     | Run briefs 06 (counters) and 07 (alerts spread), already written             | Both merged, CI green                                  |
 | F-social           | Bank of 12 posts for February                                                | Approved by Pablo                                      |
 
 ## Fortnight 1 · 30 Dec - 12 Jan: finish the guide

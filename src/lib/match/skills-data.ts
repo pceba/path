@@ -69,7 +69,7 @@ export const SKILLS_DATA = {
           link: {
             kind: "page",
             industry: "consultoria",
-            page: "caso-practico",
+            page: "ejercicio",
           },
           terms: ["Resolución de problemas", "problem solving", "resolucion de problemas"],
         },

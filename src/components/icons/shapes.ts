@@ -13,7 +13,7 @@ export const circle = (cx: number, cy: number, r: number) =>
 const dot = (cx: number, cy: number, r = 1.4): IconShape => ({ d: circle(cx, cy, r), fill: true });
 const line = (d: string): IconShape => ({ d });
 
-/** Tools first (same names `ToolIcon` always had), then states and controls. */
+/** Tools first, then states and controls. */
 export const ICON_NAMES = [
   "fit",
   "diagnostic",

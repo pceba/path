@@ -1,6 +1,6 @@
 # 17. First agent briefs for the new stack
 
-Five briefs, ready to run with the stack in `../14-ai-dev-stack.md`: `agy` (Antigravity CLI on
+Seven briefs, ready to run with the stack in `../14-ai-dev-stack.md`: `agy` (Antigravity CLI on
 Google AI Pro) as orchestrator and reviewer, OpenCode + DeepSeek as workers. They follow the
 format of `docs/briefs/` with extra front matter so weaker models know exactly what "done" is.
 
@@ -11,6 +11,8 @@ format of `docs/briefs/` with extra front matter so weaker models know exactly w
 | `03-launch-scope-and-trust.md`      | D1, D12, D13    | After 01, parallel with 02                          | `deepseek-v4-pro`                                | `agy`                       |
 | `04-legal-texts-for-launch.md`      | D4, D12, D16    | After 03 (shares nothing, but needs Pablo's inputs) | `agy` (Spanish legal prose)                      | DeepSeek `reviewer` + Pablo |
 | `05-consulting-claims-ledger.md`    | D2              | After 01, any time                                  | `agy` (research) + `deepseek-flash` (extraction) | Script + Pablo              |
+| `06-aggregate-counters.md`          | D10             | After 01, any time                                  | `deepseek-v4-pro`                                | `agy`                       |
+| `07-alerts-weekday-spread.md`       | D11             | After 01, before `ALERTS_LIVE`                      | `deepseek-v4-pro`                                | `agy`                       |
 
 ## Common rules (every brief)
 
