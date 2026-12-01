@@ -65,3 +65,11 @@ change, and what Pablo decided. It is the source for the Phase 1 implementation 
 Phase 1 implementation briefs: nav source and header, the full route skeleton with redirects,
 Empezar triage, "Siguiente paso" band, industry hub template. Phase 0 leftovers go in the same
 batch where files do not overlap.
+
+## Pablo's answers to the Phase 1 handovers (2026-12-01)
+
+- Outline heading on empty pages: «Qué cubre esta página». Yes.
+- Chapter 5 name: keep «Empresas en España» (Spain first, and concrete). Orchestrator's call.
+- Weekly alerts on Mondays: yes.
+- Keep «Los envíos aún están en pruebas» on `/alertas` until alerts are live: yes.
+- Visual baselines: not regenerated yet; Pablo will change visual details first.
