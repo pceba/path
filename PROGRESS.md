@@ -10,10 +10,10 @@ C1 made `supabase-rls` green (signed-in axe asserts the `/cuenta/encaje` redirec
 **All four CI jobs green for the first time** (run 46578583762), Vercel success, live smoke 35/35.
 Briefs: `docs/briefs/nav_phase0.md`; handovers `docs/handover/nav0_{a1,a2,c1}.md`.
 
-**Severity 4 bug live (A2 F1):** after in-app navigation to `/encaje` or `/cv`, the CSP blocks
-WASM (`wasm-unsafe-eval` only on direct loads, `next.config.mjs` `headers()`); the live smoke
-misses it because it loads `/encaje` directly. Proposed fix: `'wasm-unsafe-eval'` on every route
-(script-src already has `'unsafe-inline'`) + an e2e click-through from `/`. Waits on Pablo's OK.
+**A2 F1 fixed and live** (`main` = `7f76797`, CI run 46582283029 green, smoke 35/35): the CSP
+blocked WASM after in-app navigation to `/encaje` or `/cv`; now `'wasm-unsafe-eval'` is on every
+page (one CSP, `next.config.mjs`), with click-through specs in `e2e/security.spec.ts`. Checked
+on production: home → «Mi encaje» by click compiles WebAssembly. PR #3 closed (landed via main).
 
 ## Next task
 
