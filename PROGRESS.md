@@ -17,11 +17,16 @@ on production: home → «Mi encaje» by click compiles WebAssembly. PR #3 close
 
 ## Next task
 
-**Phase 1 of `docs/design/nav-ux-plan.md`**: diagrams and decisions with Pablo (sitemap, nav
-model, journeys, naming table, what "Empezar" does), inputs = A1/A2 docs (audit section 9 has
-11 recommendations). Record choices in `docs/design/nav-ux-decisions.md`. Open questions from the
-audits: hide or mark the six empty `/preparacion/<guia>` stubs; is `/semana` public; guard
-`/dev/ui` and `/dev/art` in production; is `ALERTS_LIVE` on (alerts are unreachable today).
+**Phase 1 reframed by Pablo (2026-12-01):** before choosing a nav model, map the **whole future
+product** as a skeleton (empty sections are fine, not in production, no "Pronto" labels). His
+pillars: industry hubs (shared + industry tools), offers/events/applications, a community and
+networking zone (Q&A, associations, practice-partner matching with profile and calendar,
+university clubs), a preparation zone (CV, cover letters, fit and technical interviews; shared vs
+per-industry). Pablo is running `docs/design/neon-product-map-prompt.md` in Neon and will bring
+back its stage 3 output; then draw sitemap, desktop nav model, journeys and naming table from it
+and record choices in `docs/design/nav-ux-decisions.md`. "Empezar" decided after that. **Mobile
+parked** until desktop is polished (keep the 375 px no-scroll guard). First IA options board
+(route / content+tools / "Mi ruta") was shown and not chosen.
 
 ## Open threads
 
