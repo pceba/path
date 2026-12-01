@@ -12,7 +12,8 @@
 }
 @media (min-width: 64rem) {
   .hero {
-    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    /* 7:5, so the text column holds the widest word at a size that still reads as a display line. */
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     column-gap: var(--space-12);
     align-items: center;
   }
@@ -42,16 +43,19 @@
 }
 
 /*
- * The rotating word: its own line, upright, about 1.5x the h1 line but never wider than the text
- * column (the longest single word, "inteligencia", is about 6 em wide), so it scales down on a
- * narrow screen instead of overflowing; "inteligencia artificial" may wrap between its words.
- * Sizers and words share one grid cell, so the block keeps the height of the tallest word at any
- * width and nothing below moves.
+ * The rotating word: its own line, upright, about 1.5x the h1 line but sized so the widest
+ * unbreakable word of the rotation always fits the text column: "emprendimiento" is 7.51 em wide
+ * (the longest single word; "inteligencia" is about 6 em), so the size is the column over 7.7, which
+ * leaves a few percent of air and, with the grid gap, a clear strip before the relief. The
+ * two-word phrases ("inteligencia artificial", "derecho de negocios") wrap between their words.
+ * If a longer word is ever added to the catalog, raise 7.7 (e2e/home-v7-hero.spec.ts checks every
+ * word against the relief). Sizers and words share one grid cell, so the block keeps the height
+ * of the tallest word at any width and nothing below moves.
  */
 .rotator {
   display: grid;
   margin-block-start: 0.1em;
-  font-size: min(1.5em, calc(100cqi / 6.2));
+  font-size: min(1.5em, calc(100cqi / 7.7));
   line-height: 1.04;
   color: var(--color-accent);
 }
