@@ -67,7 +67,7 @@ export default function ArtShowcase() {
 
       <Block name="Portadas">
         <Text variant="muted">
-          Seis industrias, tres tamaños (hero, tarjeta, miniatura), sobre la página y sobre el panel
+          Cada industria, tres tamaños (hero, tarjeta, miniatura), sobre la página y sobre el panel
           de tinta. Determinista: la misma industria dibuja siempre lo mismo.
         </Text>
         {COVER_SLUGS.map((slug) => (

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { QUIZ_INDUSTRIES } from "../src/lib/quiz/questions";
 
 test("quiz: complete it by keyboard, see a ranked result, reload restores it", async ({ page }) => {
   const writes: string[] = [];
@@ -23,7 +24,8 @@ test("quiz: complete it by keyboard, see a ranked result, reload restores it", a
   await expect(page.getByRole("heading", { name: "Tu orientación" })).toBeVisible();
   await expect(page.getByText("Es una orientación, no un veredicto.")).toBeVisible();
   const ranked = page.getByTestId("ranked");
-  await expect(ranked).toHaveCount(6);
+  // The quiz ranks the engine's industries; an industry without engine rules is not in it.
+  await expect(ranked).toHaveCount(QUIZ_INDUSTRIES.length);
   await expect(ranked.first()).toContainText("Más cerca");
   await expect(ranked.first().getByRole("listitem")).toHaveCount(2); // two "por qué" lines
   expect(page.url()).toMatch(/#r=\d{8}$/);

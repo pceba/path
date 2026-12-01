@@ -15,7 +15,7 @@ const html = (el: React.ReactElement) => renderToStaticMarkup(el);
 describe("cover generator", () => {
   it("has one composition per industry in the catalog", () => {
     expect([...COVER_SLUGS].sort()).toEqual(INDUSTRIES.map((i) => i.slug).sort());
-    expect(COVER_SLUGS).toHaveLength(6);
+    expect(COVER_SLUGS).toHaveLength(INDUSTRIES.length);
   });
 
   it("is deterministic: the same slug and size give the same shapes and markup", () => {

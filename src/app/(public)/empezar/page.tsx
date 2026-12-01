@@ -17,7 +17,7 @@ const EXITS = [
   {
     answer: "No sé qué industria encaja conmigo",
     name: "Diagnóstico",
-    text: "Ocho preguntas para ordenar las seis industrias según tú. No guardamos tus respuestas.",
+    text: "Ocho preguntas para ordenar las industrias según tú. No guardamos tus respuestas.",
     href: ROUTES.diagnostic,
   },
   {

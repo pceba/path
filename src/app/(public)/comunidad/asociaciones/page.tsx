@@ -5,7 +5,7 @@ import { ROUTES } from "@/components/ui";
 export const metadata: Metadata = {
   title: "Asociaciones y comunidades",
   description:
-    "Directorio de clubes universitarios y comunidades abiertas en torno a las seis industrias.",
+    "Directorio de clubes universitarios y comunidades abiertas en torno a las industrias.",
 };
 
 const CRUMBS = [
@@ -52,7 +52,7 @@ export default function Page() {
       crumbs={CRUMBS}
       eyebrow="Comunidad"
       title="Asociaciones y comunidades"
-      lead="Un directorio de clubes universitarios y comunidades abiertas relacionados con las seis industrias."
+      lead="Un directorio de clubes universitarios y comunidades abiertas relacionados con las industrias."
       sections={SECTIONS}
       links={LINKS}
     />

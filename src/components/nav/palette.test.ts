@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { INDUSTRIES } from "../../../content/catalog";
 import { ROUTES } from "../ui/site-data";
 import { buildPaletteItems, normalize, searchPalette } from "./palette-data";
 
@@ -20,7 +21,7 @@ describe("command palette data", () => {
         "Acciones",
       ]),
     );
-    expect(items.filter((i) => i.id.startsWith("industry-"))).toHaveLength(6);
+    expect(items.filter((i) => i.id.startsWith("industry-"))).toHaveLength(INDUSTRIES.length);
     expect(new Set(items.map((i) => i.id)).size).toBe(items.length);
   });
 

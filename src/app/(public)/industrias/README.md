@@ -3,10 +3,10 @@
 **Owner:** the industry hub stream (nav Phase 1, session H). Earlier: WS-A Design system + shell
 (M1), restyled by Phase 3 P2.
 
-- `page.tsx`: the map and comparison of the six industries (wide layout): the same photo cards as
+- `page.tsx`: the map and comparison of the industries (wide layout): the same photo cards as
   the home (`IndustryCard` plus `INDUSTRY_NOTES`), one "Comparar" button per card, the comparison.
   No status labels: every industry has the same hub and ten chapters.
-- `[slug]/page.tsx`: the hub template, identical for the six industries, four bands in this order:
+- `[slug]/page.tsx`: the hub template, identical for every industry, four bands in this order:
   header (name, one line, chapters, sources and review dates from `meta.ts`), "La guía, en orden"
   (seven numbered chapters plus the Recursos and Personas annexes), the shared tools filtered with
   `?industria=` (`src/components/industries/hub`), and the industry's own exercise.

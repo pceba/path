@@ -40,7 +40,7 @@ const toItem = (industry: Industry) => (p: ChapterPage) => ({
 });
 
 /**
- * One template for the six industries (docs/design/product-map-neon.md §3). Four bands, always in
+ * One template for every industry (docs/design/product-map-neon.md §3). Four bands, always in
  * this order: header, the chapters, the shared tools filtered for the industry, and the
  * industry's own exercise.
  */

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { INDUSTRIES } from "../content/catalog";
 
 test("compare two live guides side by side, with sources", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -43,4 +44,23 @@ test("at 375 px the comparison is swipeable cards with no page scroll", async ({
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
   );
   expect(overflow).toBe(false);
+});
+
+test("the map and the comparison list every industry in the catalogue, with no count in the copy", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/industrias");
+  const map = page.getByRole("region", { name: "Industrias", exact: true });
+  for (const i of INDUSTRIES) {
+    await expect(map.locator(`a[href="/industrias/${i.slug}"]`)).toHaveCount(1);
+    await expect(page.getByRole("button", { name: `Comparar ${i.title}` })).toBeVisible();
+  }
+  await expect(page.getByRole("heading", { level: 1 })).not.toContainText(/seis|6/i);
+  // An industry the engine has no rules for yet still compares, with honest gaps.
+  const section = page.getByRole("region", { name: "Dos o tres industrias, lado a lado." });
+  await section.getByRole("button", { name: "Emprendimiento" }).click();
+  await expect(
+    section.getByTestId("compare-table").getByText("Sin datos citados").first(),
+  ).toBeVisible();
 });

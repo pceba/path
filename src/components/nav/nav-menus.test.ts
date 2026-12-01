@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
+import { INDUSTRIES } from "../../../content/catalog";
 import { currentLink, inPillar, linksOf, resolvePillars } from "./nav-menus";
 
 const pillars = resolvePillars();
 const byId = (id: string) => pillars.find((p) => p.id === id)!;
 
 describe("resolvePillars", () => {
-  it("puts the six industries from the catalog in the Industrias menu", () => {
+  it("puts every industry from the catalog in the Industrias menu", () => {
     const industrias = byId("industrias");
-    expect(industrias.items).toHaveLength(6);
+    expect(industrias.items).toHaveLength(INDUSTRIES.length);
     expect(industrias.items.every((i) => i.href.startsWith("/industrias/"))).toBe(true);
     expect(linksOf(industrias).map((l) => l.href)).toEqual([
       "/industrias",
@@ -48,7 +49,7 @@ describe("resolvePillars", () => {
 describe("currentLink and inPillar", () => {
   it("marks the map only on its own page, and an industry on all of its chapters", () => {
     const industrias = byId("industrias");
-    expect(currentLink(industrias, "/industrias")?.label).toBe("Mapa de las seis industrias");
+    expect(currentLink(industrias, "/industrias")?.label).toBe("Mapa de las industrias");
     expect(currentLink(industrias, "/industrias/consultoria/proceso")?.href).toBe(
       "/industrias/consultoria",
     );

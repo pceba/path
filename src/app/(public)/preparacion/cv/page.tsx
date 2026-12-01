@@ -42,7 +42,7 @@ const LINKS = [
   {
     href: ROUTES.fit,
     label: "Encaje",
-    text: "Tu CV frente a las seis industrias, en tu navegador.",
+    text: "Tu CV frente a cada industria, en tu navegador.",
   },
 ];
 

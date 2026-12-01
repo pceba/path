@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { INDUSTRIES } from "../content/catalog";
 
 /**
  * U4: the `/dev/art` gallery (served by the production build too), the covers where they are
@@ -7,14 +8,8 @@ import { expect, test } from "@playwright/test";
  * unless they carry a title, and nothing the art draws needs a network request (strict CSP).
  */
 
-const SLUGS = [
-  "banca-de-inversion",
-  "consultoria",
-  "big-law",
-  "private-equity",
-  "data-science",
-  "inteligencia-artificial",
-];
+/** Every industry in the catalogue: the art must not assume how many there are. */
+const SLUGS = INDUSTRIES.map((i) => i.slug);
 const SIZES = ["hero", "card", "thumb"];
 const ICONS = [
   "fit",
@@ -46,7 +41,7 @@ test.describe("gallery", () => {
   test.skip(!!process.env.BASE_URL && !process.env.DEV_URL, "dev-only route");
   test.use({ baseURL: DEV_URL });
 
-  test("shows every cover (six industries x three sizes x two surfaces), icon and illustration", async ({
+  test("shows every cover (each industry x three sizes x two surfaces), icon and illustration", async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -183,12 +178,27 @@ test.describe("axe", () => {
 });
 
 test.describe("where the art is used", () => {
-  test("the industries hub shows one photo card per industry", async ({ page }) => {
+  test("the industries hub shows one card per industry, a photo or its cover art", async ({
+    page,
+  }) => {
     await page.goto("/industrias");
     for (const slug of SLUGS) {
-      const photo = page.getByRole("main").locator(`a[href="/industrias/${slug}"] img`).first();
-      await expect(photo).toHaveAttribute("alt", /.+/);
+      const card = page.getByRole("main").locator(`a[href="/industrias/${slug}"]`).first();
+      const photo = card.locator("img").first();
+      // A guide without a photo yet draws its generated cover instead.
+      if (await photo.count()) await expect(photo).toHaveAttribute("alt", /.+/);
+      else await expect(card.locator(`svg[data-cover="${slug}"]`)).toHaveCount(1);
     }
+  });
+
+  test("an industry without a photo opens with its cover art, decorative", async ({ page }) => {
+    await page.goto("/industrias/emprendimiento");
+    const main = page.getByRole("main");
+    await expect(main.locator('svg[data-cover="emprendimiento"][data-size="hero"]')).toBeVisible();
+    await expect(main.locator('svg[data-cover="emprendimiento"]').first()).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
   });
 
   test("an industry guide opens with its own photo, decorative", async ({ page }) => {
