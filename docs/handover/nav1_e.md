@@ -1,5 +1,4 @@
 # nav1 E: Empezar triage and "Siguiente paso" band
-
 Branch `claude/nav1-e-empezar-e0aa12`, not pushed.
 
 **Changed.** `/empezar` is «¿En qué punto estás?»: four plain links (Diagnóstico, Encaje,
