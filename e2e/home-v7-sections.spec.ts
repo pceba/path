@@ -11,10 +11,9 @@ test.skip(!!process.env.BASE_URL && !process.env.DEV_URL, "dev-only route");
 test.use({ baseURL: DEV_URL });
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-const FIRMS = (
-  readFileSync(path.join(__dirname, "..", "config", "logos.yaml"), "utf8").match(/^ {2}- id:/gm) ??
-  []
-).length;
+const LOGOS_YAML = readFileSync(path.join(__dirname, "..", "config", "logos.yaml"), "utf8");
+const FIRMS = (LOGOS_YAML.match(/^ {2}- id:/gm) ?? []).length;
+const FIRM_INDUSTRIES = new Set([...LOGOS_YAML.matchAll(/^ {4}industry: "([^"]+)"/gm)].map((m) => m[1]));
 
 async function open(page: Page) {
   await page.goto("/dev/home-v7");
@@ -23,25 +22,28 @@ async function open(page: Page) {
 const wall = (page: Page) => page.getByRole("region", { name: "Empresas que analizan las guías" });
 
 test.describe("logo wall", () => {
-  test("every firm once for assistive tech, in four rows, with no links", async ({ page }) => {
+  test("every firm once, in four rows with no repeats, no links", async ({ page }) => {
     await open(page);
-    expect(FIRMS).toBe(16);
+    // Never a hard-coded count: the wall grows with the industries.
+    expect(FIRMS).toBeGreaterThanOrEqual(32);
     await expect(wall(page).getByRole("link")).toHaveCount(0);
     await expect(wall(page).getByRole("checkbox")).toHaveCount(0);
     await expect(wall(page).getByText("Detener el movimiento")).toHaveCount(0);
-    // Only the first row is exposed; the other rows and the loop copies repeat it.
+    // Each firm is exposed once (the loop copies are hidden).
     await expect(wall(page).getByRole("listitem")).toHaveCount(FIRMS);
     await expect(wall(page).getByRole("listitem").first()).toHaveText(/\S/);
     const rows = page.locator("[data-copy]");
     await expect(rows).toHaveCount(4);
-    // Each row holds all the firms (twice, for the loop) in its own order.
-    const orders: string[] = [];
+    // The firms are dealt among the rows: none twice in a row, none in two rows.
+    const all: string[] = [];
     for (let i = 0; i < 4; i++) {
       const names = await rows.nth(i).locator("li").allTextContents();
-      expect(names).toHaveLength(FIRMS);
-      orders.push(names.join("|"));
+      expect(names.length).toBeGreaterThanOrEqual(8);
+      expect(new Set(names).size, `row ${i + 1} repeats a firm`).toBe(names.length);
+      all.push(...names);
     }
-    expect(new Set(orders).size).toBe(4);
+    expect(all).toHaveLength(FIRMS);
+    expect(new Set(all).size, "a firm is in two rows").toBe(FIRMS);
     // Logos are local files painted by a CSS mask: nothing loads from another origin.
     const masks = await rows
       .first()
@@ -49,6 +51,10 @@ test.describe("logo wall", () => {
         [...ul.querySelectorAll("span[aria-hidden]")].map((s) => getComputedStyle(s).maskImage),
       );
     for (const m of masks) expect(m).toMatch(/url\(".*\/logos\/[a-z]+\.svg"\)/);
+  });
+
+  test("every industry has firms on the wall", async () => {
+    for (const i of INDUSTRIES) expect(FIRM_INDUSTRIES, i.slug).toContain(i.slug);
   });
 
   test("rows 1 and 3 move left, 2 and 4 right; hovering pauses", async ({ page }, info) => {
@@ -72,17 +78,74 @@ test.describe("logo wall", () => {
     const track = page.locator("[data-copy]").first().locator("..");
     await expect(track).toHaveCSS("animation-name", "none");
     await expect(page.locator("[data-copy]").first()).toBeHidden();
-    // One wrapped list is enough: the other three rows are hidden.
+    // Each firm is in one row only, so all four rows stay, as static wrapped lists.
     await expect(wall(page).getByRole("listitem").first()).toBeVisible();
-    await expect(page.locator("[data-extra]:visible")).toHaveCount(0);
+    await expect(page.locator("[data-extra]:visible")).toHaveCount(3);
   });
 });
 
-test("industries: six equal cards with photos", async ({ page }) => {
+const route = (page: Page) =>
+  page.getByRole("region", { name: "Desde el primer paso hasta la oferta" });
+
+test.describe("route", () => {
+  test("five steps, in order, each with a link to its page", async ({ page }) => {
+    await open(page);
+    const steps = route(page).getByRole("listitem");
+    await expect(steps).toHaveCount(5);
+    const titles = [
+      "Encuentra tu industria",
+      "Prepárate para los procesos",
+      "Eventos y networking",
+      "Aplica y sigue tus candidaturas",
+      "Recibe tu oferta",
+    ];
+    const hrefs = ["/industrias", "/preparacion", "/eventos", "/candidaturas", "/cuenta"];
+    for (let i = 0; i < 5; i++) {
+      await expect(steps.nth(i).getByRole("heading")).toHaveText(titles[i]!);
+      await expect(steps.nth(i).getByRole("link")).toHaveAttribute("href", hrefs[i]!);
+      // One line of text each, no count of industries.
+      await expect(steps.nth(i).locator("p")).toHaveCount(1);
+    }
+    // No step names a number of industries.
+    expect(await route(page).innerText()).not.toMatch(/\b(seis|6)\b/i);
+  });
+
+  test("the heading sits close to the logo wall", async ({ page }, info) => {
+    await open(page);
+    const gap = await page.evaluate(() => {
+      const wallEl = document.querySelector("#empresas-titulo")!.closest("section")!;
+      const h = document.querySelector("#ruta-titulo")!;
+      return h.getBoundingClientRect().top - wallEl.getBoundingClientRect().bottom;
+    });
+    // Was about 200 px at 1280 (two sections of space); now about one section: 7 rem tops.
+    const limit = info.project.name === "desktop" ? 150 : 120;
+    expect(gap).toBeGreaterThan(40);
+    expect(gap).toBeLessThan(limit);
+  });
+
+  test("wide: five stops on a wave, one per column, markers on the line", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await open(page);
+    const box = await route(page).evaluate((el) => {
+      const stops = [...el.querySelectorAll("ol > li")] as HTMLElement[];
+      return stops.map((li) => {
+        const r = li.getBoundingClientRect();
+        const m = li.querySelector("span[aria-hidden]")!.getBoundingClientRect();
+        return { left: Math.round(r.left), width: Math.round(r.width), marker: Math.round(m.left) };
+      });
+    });
+    expect(box).toHaveLength(5);
+    // Equal columns, and each marker at the start of its column (where the wave puts its stop).
+    expect(new Set(box.map((b) => b.width)).size).toBeLessThanOrEqual(2);
+    for (const b of box) expect(Math.abs(b.marker - b.left)).toBeLessThanOrEqual(2);
+  });
+});
+
+test("industries: equal cards with photos", async ({ page }) => {
   await open(page);
   const section = page.getByRole("region", { name: "Una guía detallada por cada industria" });
   const cards = section.getByRole("listitem");
-  await expect(cards).toHaveCount(6);
+  await expect(cards).toHaveCount(INDUSTRIES.length);
   await expect(section.getByRole("article")).toHaveCount(0);
   await expect(section.getByText("Quién contrata", { exact: true })).toHaveCount(0);
   await expect(section.getByRole("heading", { name: "En preparación" })).toHaveCount(0);
@@ -99,7 +162,7 @@ test("industries: six equal cards with photos", async ({ page }) => {
   }
   // Photos come through next/image from public/photos, with real alt text, and actually load.
   const photos = section.locator("img");
-  await expect(photos).toHaveCount(6);
+  await expect(photos).toHaveCount(INDUSTRIES.length);
   for (const img of await photos.all()) {
     await img.scrollIntoViewIfNeeded();
     await expect(img).toHaveAttribute("alt", /^.{20,}$/);

@@ -4,31 +4,25 @@ import styles from "./route.module.css";
 
 type Stop = { title: string; text: string; href: string; link: string };
 
-/** Six stops, in order; each links to the page that does that step. */
+/** Five stops, in order; each links to the page that does that step. */
 export const ROUTE_STOPS: readonly Stop[] = [
   {
-    title: "Explora industrias",
+    title: "Encuentra tu industria",
     text: "Qué se hace en cada una, quién contrata en España y cómo se sube.",
     href: ROUTES.industries,
     link: "Ver las industrias",
   },
   {
-    title: "Prepárate",
-    text: "Guías y casos para entrevistas de caso, técnicas, modelización y assessment centres.",
+    title: "Prepárate para los procesos",
+    text: "Guías y casos para entrevistas, pruebas técnicas y assessment centres.",
     href: ROUTES.prep,
     link: "Abrir las guías",
   },
   {
     title: "Eventos y networking",
-    text: "Los plazos de prácticas y programas de cada firma, con su web oficial.",
-    href: ROUTES.calendar,
-    link: "Ver el calendario",
-  },
-  {
-    title: "Encaja tu perfil",
-    text: "Sube tu CV y mira qué ofertas te encajan. Se lee en tu navegador, no se sube.",
-    href: ROUTES.fit,
-    link: "Probar Encaje",
+    text: "Ferias de empleo y open days, con su fecha y la web oficial de quien los organiza.",
+    href: ROUTES.events,
+    link: "Ver los eventos",
   },
   {
     title: "Aplica y sigue tus candidaturas",
@@ -37,24 +31,24 @@ export const ROUTE_STOPS: readonly Stop[] = [
     link: "Abrir Candidaturas",
   },
   {
-    title: "Entrevistas",
-    text: "Ensaya con un entrevistador de IA que usa tu propia clave y te da feedback.",
-    href: ROUTES.practiceAi,
-    link: "Practicar una entrevista",
+    title: "Recibe tu oferta",
+    text: "Tu cuenta guarda tus candidaturas, tus avisos y tus notas, para que decidas con todo delante.",
+    href: ROUTES.account,
+    link: "Ir a mi cuenta",
   },
 ];
 
 /*
- * The wide route: one wave through six points, in a 1200 x 112 box stretched to the list's width
+ * The wide route: one wave through five points, in a 1200 x 112 box stretched to the list's width
  * (`preserveAspectRatio="none"` with non-scaling strokes). Columns have no gap, so stop i sits at
- * x = 200 i + 18, the centre of a 36 px marker at the start of its column; the y values (32, 80)
+ * x = 240 i + 18, the centre of a 36 px marker at the start of its column; the y values (32, 80)
  * match the marker offsets in route.module.css (2 rem and 5 rem in a 7 rem band).
  */
 const WAVE =
-  "M0 32H18C118 32 118 80 218 80S318 32 418 32 518 80 618 80 718 32 818 32 918 80 1018 80H1200";
+  "M0 32H18C138 32 138 80 258 80S378 32 498 32 618 80 738 80 858 32 978 32H1200";
 
 /**
- * "Desde el primer paso hasta la oferta": a drawn route with six stops. Under 72 rem it is
+ * "Desde el primer paso hasta la oferta": a drawn route with five stops. Under 72 rem it is
  * a vertical list with a rail; from 72 rem a horizontal wave. The solid line draws itself as the
  * route scrolls into view (`animation-timeline: view()`); without support, or with reduced
  * motion, it is simply drawn. The dotted line under it is the route still ahead.
@@ -67,7 +61,7 @@ export function RouteSection({ titleId = "ruta-titulo" }: { titleId?: string }) 
           Desde el primer paso hasta la oferta
         </h2>
         <p className={styles.lead}>
-          Seis paradas, en el orden que te venga bien. Cada una te lleva a la página que la
+          Cinco paradas, en el orden que te venga bien. Cada una te lleva a la página que la
           resuelve.
         </p>
       </header>
@@ -84,7 +78,7 @@ export function RouteSection({ titleId = "ruta-titulo" }: { titleId?: string }) 
         </svg>
         <ol className={styles.stops}>
           {ROUTE_STOPS.map((s, i) => (
-            <li key={s.href} className={styles.stop}>
+            <li key={s.title} className={styles.stop}>
               <span className={styles.marker} aria-hidden="true">
                 {i + 1}
               </span>

@@ -103,13 +103,10 @@
   }
 }
 
-/* Static layout under reduced motion: one wrapped list, no copy, no fade, one row only. */
+/* Static layout under reduced motion: each row a wrapped list, no copy, no fade. Every firm is in one row only, so all rows stay. */
 @media (prefers-reduced-motion: reduce) {
   .row {
     mask-image: none;
-  }
-  .row[data-extra] {
-    display: none;
   }
   .track {
     inline-size: auto;

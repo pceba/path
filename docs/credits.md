@@ -24,8 +24,9 @@ CC BY-SA like the rest of the content).
 
 ## Firm logos (`public/logos/`)
 
-Each firm's own logo, downloaded from its press, media or newsroom page; the page, the file and
-the date are in `config/logos.yaml`. Logos are trademarks of their owners, shown only to say
-which firms the guides analyse. Path is not affiliated with any of
-them. They are painted in one ink colour by CSS; the files are unchanged except for removed
-metadata (and A&O Shearman's vertical mark rotated to horizontal).
+Each firm's own logo, downloaded from its own site (press, media or newsroom page, or the page
+header); the page, the file and the date are in `config/logos.yaml`. Logos are trademarks of their
+owners, shown only to say which firms work in each industry the guides cover. Path is not
+affiliated with any of them. They are painted in one ink colour by CSS; the files are unchanged
+except for removed metadata, classes and inline styles (A&O Shearman's vertical mark rotated to
+horizontal, Inditex's missing viewBox added from its width and height).
