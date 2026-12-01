@@ -1,29 +1,34 @@
 # PROGRESS
 
-Last updated: 2026-12-01 (Claude Opus 5.5, orchestrator 4)
+Last updated: 2026-12-01 (Claude Opus 5.5, orchestrator 4, Phase 1 mid-merge)
 
 ## Current step
 
-**Nav/UX Phase 0 done and shipped** (`main` = `f8c0529`): A1 `docs/ux/inventory.md` +
-`docs/ux/link-graph.md`, A2 `docs/ux/audit.md` (+126 screenshots in `docs/screenshots/ux-audit/`),
-C1 made `supabase-rls` green (signed-in axe asserts the `/cuenta/encaje` redirect, `--workers=1`).
-**All four CI jobs green for the first time** (run 46578583762), Vercel success, live smoke 35/35.
-Briefs: `docs/briefs/nav_phase0.md`; handovers `docs/handover/nav0_{a1,a2,c1}.md`.
-
-**A2 F1 fixed and live** (`main` = `7f76797`, CI run 46582283029 green, smoke 35/35): the CSP
-blocked WASM after in-app navigation to `/encaje` or `/cv`; now `'wasm-unsafe-eval'` is on every
-page (one CSP, `next.config.mjs`), with click-through specs in `e2e/security.spec.ts`. Checked
-on production: home → «Mi encaje» by click compiles WebAssembly. PR #3 closed (landed via main).
+**Nav Phase 1 (full product skeleton) in progress.** Briefs `docs/briefs/nav_phase1.md`, decisions
+`docs/design/nav-ux-decisions.md`. Merged into local `main` (not pushed): R routes (moves with
+308, `/semana` gone, outline pages for Preparación, Eventos, Comunidad), H hubs (six industries,
+ten chapters, legacy slugs 308), E (`/empezar` triage, "Siguiente paso" band), A (`study_year`
+dropped in a new migration, signed-in postings to `applications`, `/alertas`, `/cuenta/practica`,
+weekly alerts on Mondays), plus fixes `9d09de6`. Handovers `docs/handover/nav1_{r,h,e,a}.md`.
+Typecheck green; vitest: only `nav/catalog.test.ts` (4) and `ui/mobile.test.tsx` (1) fail, both
+N's files, requests sent to N.
 
 ## Next task
 
-**Phase 1 structure decided (2026-12-01).** Neon's product map is in
-`docs/design/product-map-neon.md`; what we adopt, change and Pablo's four decisions (Empezar =
-triage, AI tools nested under Preparación with 308s, drop `study_year` field and column, Q&A read
-16+ / post 18+) are in `docs/design/nav-ux-decisions.md`; diagram `docs/design/sitemap-skeleton.html`.
-No "En preparación" badges; mobile parked (keep the 375 px guard). **Next:** write the Phase 1
-implementation briefs (nav source + header, full route skeleton + redirects, Empezar triage,
-"Siguiente paso" band, industry hub template, Phase 0 leftovers) and ask "¿Las lanzo?".
+1. Wait for session **N** (nav shell, branch `claude/nav1-n-shell-*`, worktree); it was told to
+   merge `main` and fix the tests above. Merge it, then delete `ROUTES.week` and
+   `src/lib/onboarding/` if unused (`components/account/OnboardingCard.tsx` imports it).
+2. Leftover requests: add `/alertas` to `sitemap.ts` and `a11y.spec.ts`; drop the
+   `status === "live"` filter in `sitemap.ts:30` (all 60 chapters exist); new chapters into the
+   a11y list; `crates/cw-alerts/src/render.rs` «resumen diario» → «semanal» (+ ADR-005);
+   `src/app/dev/{encaje,home-v7}` still served in production; `/dev/*` specs need `next dev`;
+   `lib/compare` and `Quiz.tsx` «Guía en preparación» → «Sin datos citados»; delete unused
+   `marketing/IndustryFilter.tsx`; `skills-data.ts` still links `caso-practico` (generated).
+3. Then `npm run verify`, regenerate visual baselines, check pages at 1280, push, watch CI
+   (`supabase-rls` is the first run of A's migration), Vercel, live smoke.
+4. Questions for Pablo from handovers: outline heading «Qué cubre esta página»; chapter 5 name
+   «Empresas en España» vs «Tipos de empresas»; alerts on Monday; keep «Los envíos aún están en
+   pruebas» on `/alertas`; `/diagnostico` band generic (quiz stores nothing).
 
 ## Open threads
 
