@@ -1,19 +1,14 @@
 import Link from "next/link";
-import { INDUSTRIES, industryHref } from "../../../content/catalog";
 import { RouteDivider } from "./RouteDivider";
-import { FOOTER_GROUPS, REPO_URL, ROUTES } from "./site-data";
+import { FOOTER_GROUPS, REPO_URL, ROUTES, type FooterLink } from "./site-data";
 import { Wordmark } from "./Wordmark";
 import styles from "./footer.module.css";
 
-/** Link columns: the six industries (from the catalog) first, then the fixed groups. */
-const COLUMNS = [
-  {
-    title: "Industrias",
-    links: INDUSTRIES.map((i) => ({ href: industryHref(i.slug), label: i.title })),
-  },
-  ...FOOTER_GROUPS,
-];
+/** Entrar and Mi cuenta are both in the HTML; the session attribute on `<html>` hides one. */
+const authClass = (l: FooterLink) =>
+  l.auth === "in" ? styles.authIn : l.auth === "out" ? styles.authOut : undefined;
 
+/** Four columns of links (Neon §4), all from `FOOTER_GROUPS`. */
 export function Footer() {
   return (
     <footer className={styles.footer}>
@@ -44,15 +39,21 @@ export function Footer() {
         </div>
 
         <nav aria-label="Pie de página" className={styles.groups}>
-          {COLUMNS.map((g) => (
+          {FOOTER_GROUPS.map((g) => (
             <div key={g.title} className={styles.group}>
               <h2 className={styles.groupTitle}>{g.title}</h2>
               <ul className={styles.list}>
                 {g.links.map((l) => (
-                  <li key={l.href}>
-                    <Link href={l.href} className={styles.link}>
-                      {l.label}
-                    </Link>
+                  <li key={l.href} className={authClass(l)}>
+                    {l.external ? (
+                      <a href={l.href} className={styles.link} rel="noopener noreferrer">
+                        {l.label}
+                      </a>
+                    ) : (
+                      <Link href={l.href} className={styles.link}>
+                        {l.label}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -60,12 +61,7 @@ export function Footer() {
           ))}
         </nav>
 
-        <p className={styles.base}>
-          Código MIT y contenidos CC BY-SA 4.0.{" "}
-          <a href={REPO_URL} rel="noopener noreferrer">
-            Código en GitHub
-          </a>
-        </p>
+        <p className={styles.base}>Código MIT y contenidos CC BY-SA 4.0.</p>
       </div>
     </footer>
   );

@@ -132,12 +132,6 @@
   min-height: var(--tap);
 }
 
-@media (min-width: 40rem) {
-  .groups {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 @media (min-width: 52rem) {
   .inner {
     grid-template-columns: 4fr 8fr;
@@ -150,6 +144,12 @@
 
 @media (min-width: 64rem) {
   .groups {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+}
+
+/* Entrar or Mi cuenta: `<html data-session>` is set before paint by the header (session-state.ts). */
+:global(:root:not([data-session="in"])) .authIn,
+:global(:root[data-session="in"]) .authOut {
+  display: none;
 }

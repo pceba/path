@@ -22,25 +22,20 @@ test("home links the six industries and has no year-of-degree entry", async ({ p
   await expect(page.getByText("¿En qué curso estás?")).toHaveCount(0);
 });
 
-test("industry map lists the six industries and marks the ones in preparation", async ({
-  page,
-}) => {
+test("industry map lists the six industries", async ({ page }) => {
   await page.goto("/industrias");
   const main = page.getByRole("main");
   for (const i of INDUSTRIES) {
     await expect(main.locator(`a[href="/industrias/${i.slug}"]`)).toBeVisible();
   }
-  await expect(main.getByText("En preparación", { exact: true })).toHaveCount(
-    INDUSTRIES.filter((i) => i.status === "preparing").length,
-  );
 });
 
-test("an industry in preparation has a hub and no sections", async ({ page }) => {
-  await page.goto("/industrias/private-equity");
-  await expect(page.getByRole("heading", { level: 1, name: "Private equity" })).toBeVisible();
-  await expect(page.getByText("En preparación").first()).toBeVisible();
-  const missing = await page.goto("/industrias/private-equity/proceso");
-  expect(missing?.status()).toBe(404);
+// What the hubs show (chapters, labels) belongs to the hub template and its own specs.
+test("every industry has a hub, whatever its state", async ({ page }) => {
+  for (const i of INDUSTRIES) {
+    await page.goto(`/industrias/${i.slug}`);
+    await expect(page.getByRole("heading", { level: 1, name: i.title })).toBeVisible();
+  }
 });
 
 test("no horizontal scroll on the main pages", async ({ page }) => {
@@ -79,13 +74,14 @@ test("tabs work with the keyboard", async ({ page }) => {
   await expect(page.getByText("Contenido del segundo panel.")).toBeVisible();
 });
 
-test("header reaches Industrias, Preparación, Recursos and Ofertas", async ({ page, isMobile }) => {
+test("header reaches the four pillars' main pages", async ({ page, isMobile }) => {
   // Each destination lives in a header menu: a dropdown on desktop, the sheet on phones.
   const targets = [
-    ["Industrias", "Ver todas las industrias", /\/industrias$/],
-    ["Recursos", "Todas las guías de preparación", /\/preparacion$/],
-    ["Recursos", "Biblioteca de recursos", /\/recursos$/],
-    ["Herramientas", "Ofertas", /\/ofertas$/],
+    ["Industrias", "Mapa de las seis industrias", /\/industrias$/],
+    ["Preparación", "Portada de Preparación", /\/preparacion$/],
+    ["Preparación", "Recursos", /\/recursos$/],
+    ["Oportunidades", "Ofertas", /\/ofertas$/],
+    ["Comunidad", "Contribuir", /\/contribuir$/],
   ] as const;
 
   for (const [menu, label, url] of targets) {
@@ -94,12 +90,12 @@ test("header reaches Industrias, Preparación, Recursos and Ofertas", async ({ p
       await page.getByRole("button", { name: "Menú" }).click();
       const nav = page.getByRole("navigation", { name: "Principal (móvil)" });
       await expect(nav).toBeVisible();
-      await nav.getByRole("link", { name: label }).click();
+      await nav.getByRole("link", { name: new RegExp(`^${label}`) }).click();
     } else {
       await page.getByRole("button", { name: menu, exact: true }).click();
       await page
         .getByRole("navigation", { name: "Principal", exact: true })
-        .getByRole("link", { name: label })
+        .getByRole("link", { name: new RegExp(`^${label}`) })
         .click();
     }
     await expect(page).toHaveURL(url);

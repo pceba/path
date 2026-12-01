@@ -9,76 +9,17 @@ import {
   useSyncExternalStore,
   type ComponentType,
   type KeyboardEvent,
-  type ReactNode,
 } from "react";
-import { INDUSTRIES, industryHref, PREP_GUIDES, prepHref } from "../../../content/catalog";
 import { Icon } from "../icons";
+import { currentLink, inPillar, linksOf, resolvePillars } from "../nav/nav-menus";
 import { OPEN_PALETTE_EVENT } from "../nav/palette-events";
-import { ROUTES, TOOLS } from "./site-data";
-import { Tag } from "./Tag";
-import { ToolIcon } from "./ToolIcon";
+import { SESSION_SCRIPT, syncSessionAttribute } from "./session-state";
+import { ROUTES, type NavItem } from "./site-data";
 import { Wordmark } from "./Wordmark";
 import styles from "./header.module.css";
 
-type MenuLink = { href: string; title: string; text?: string; badge?: string; icon?: ReactNode };
-type Menu = { id: string; label: string; links: MenuLink[]; all?: MenuLink; cols?: 1 | 2 };
-
-const TOOL_ICONS = {
-  [ROUTES.diagnostic]: "diagnostic",
-  [ROUTES.fit]: "fit",
-  [ROUTES.cv]: "type-guide",
-  [ROUTES.tracker]: "tracker",
-  [ROUTES.practice]: "practice",
-  [ROUTES.offers]: "offers",
-  [ROUTES.calendar]: "calendar",
-  [ROUTES.week]: "calendar",
-} as const;
-
-/** The three header menus. Industries and guides come from the catalog, so they never go stale. */
-const MENUS: Menu[] = [
-  {
-    id: "industrias",
-    label: "Industrias",
-    cols: 2,
-    all: { href: ROUTES.industries, title: "Ver todas las industrias" },
-    links: INDUSTRIES.map((i) => ({
-      href: industryHref(i.slug),
-      title: i.title,
-      text: i.line,
-      badge: i.status === "preparing" ? "Pronto" : undefined,
-    })),
-  },
-  {
-    id: "herramientas",
-    label: "Herramientas",
-    links: TOOLS.map((t) => ({
-      href: t.href,
-      title: t.label,
-      text: t.text,
-      icon: <ToolIcon name={TOOL_ICONS[t.href]} className={styles.itemIcon} />,
-    })),
-  },
-  {
-    id: "recursos",
-    label: "Recursos",
-    all: { href: ROUTES.resources, title: "Biblioteca de recursos" },
-    links: [
-      ...PREP_GUIDES.slice(0, 4).map((g) => ({ href: prepHref(g.slug), title: g.title })),
-      { href: ROUTES.prep, title: "Todas las guías de preparación" },
-    ],
-  },
-];
-
-const isActive = (path: string, href: string) => path === href || path.startsWith(`${href}/`);
-
-/** Most specific link of a menu that contains the current path. */
-function activeHref(menu: Menu, path: string): string | null {
-  const hits = [...menu.links, ...(menu.all ? [menu.all] : [])].filter((l) =>
-    l.href === ROUTES.industries ? path === l.href : isActive(path, l.href),
-  );
-  hits.sort((a, b) => b.href.length - a.href.length);
-  return hits[0]?.href ?? null;
-}
+/** The four pillars with their links; the six industries come from the catalog. */
+const PILLARS = resolvePillars();
 
 function useIsMac() {
   return useSyncExternalStore(
@@ -119,10 +60,12 @@ function PaletteHost({ open, onClose }: PaletteProps) {
 const SearchIcon = () => <Icon name="search" className={styles.searchIcon} />;
 
 /**
- * Sticky site header. Desktop: three dropdown menus (disclosure pattern: a button with
- * aria-expanded that reveals a panel of links; hover opens, click and keyboard work too),
- * a search button that opens the command palette (Ctrl/⌘K) and three account buttons:
- * Registrarse and Iniciar sesión (quiet) and Empezar (the primary ink button).
+ * Sticky site header. Desktop: the four pillars as menus (disclosure pattern: a button with
+ * aria-expanded that reveals a panel of links, each with a line saying what it is), a search
+ * button that opens the command palette (Ctrl/⌘K), Empezar (the primary ink button) and Entrar or
+ * Mi cuenta depending on the session. Menus open on click or keyboard only (Enter, Space or
+ * ArrowDown) and close on Escape, on a click outside or when focus leaves: hovering must never
+ * open them, or a click meant to open one would close it again (audit F9).
  * Phone: search icon plus a menu button that opens a full-screen native popover.
  */
 export function Header() {
@@ -133,10 +76,14 @@ export function Header() {
   const [paletteUsed, setPaletteUsed] = useState(false);
   if (palette && !paletteUsed) setPaletteUsed(true);
   const sheet = useRef<HTMLDivElement>(null);
-  const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const nav = useRef<HTMLElement>(null);
 
   const closeSheet = () => sheet.current?.hidePopover?.();
   const closeMenus = () => setOpen(null);
+
+  // The session hint (Entrar or Mi cuenta) is set before paint by an inline script; this keeps it
+  // right after soft navigations such as signing out.
+  useEffect(syncSessionAttribute, [path]);
 
   // Ctrl/⌘K toggles the palette from anywhere.
   useEffect(() => {
@@ -160,6 +107,28 @@ export function Header() {
     };
   }, []);
 
+  // While a menu is open: Escape closes it (focus goes back to its button when it was inside) and
+  // so does a press anywhere outside the menus.
+  useEffect(() => {
+    if (!open) return;
+    function onKey(e: globalThis.KeyboardEvent) {
+      if (e.key !== "Escape") return;
+      const trigger = nav.current?.querySelector<HTMLElement>(`[data-menu-trigger="${open}"]`);
+      const inside = nav.current?.contains(document.activeElement);
+      setOpen(null);
+      if (inside) trigger?.focus();
+    }
+    function onDown(e: PointerEvent) {
+      if (!nav.current?.contains(e.target as Node)) setOpen(null);
+    }
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onDown);
+    };
+  }, [open]);
+
   function openPalette() {
     closeSheet();
     setOpen(null);
@@ -170,11 +139,7 @@ export function Header() {
     const root = e.currentTarget;
     const items = [...root.querySelectorAll<HTMLElement>("[data-menu-item]")];
     const trigger = root.querySelector<HTMLElement>("[data-menu-trigger]");
-    if (e.key === "Escape" && open === id) {
-      e.preventDefault();
-      setOpen(null);
-      trigger?.focus();
-    } else if (e.key === "ArrowDown") {
+    if (e.key === "ArrowDown") {
       e.preventDefault();
       if (open !== id) {
         setOpen(id);
@@ -192,67 +157,57 @@ export function Header() {
     }
   }
 
-  const desktopMenus = MENUS.map((menu) => {
-    const isOpen = open === menu.id;
-    const current = activeHref(menu, path);
-    const renderLink = (l: MenuLink, extra?: string) => (
+  const desktopMenus = PILLARS.map((pillar) => {
+    const isOpen = open === pillar.id;
+    const current = currentLink(pillar, path);
+    const renderLink = (l: NavItem) => (
       <Link
-        key={l.href}
+        key={`${l.href}|${l.label}`}
         href={l.href}
         data-menu-item
-        className={`${styles.item} ${extra ?? ""}`}
-        aria-current={current === l.href ? "page" : undefined}
+        className={styles.item}
+        aria-current={current === l ? "page" : undefined}
         onClick={closeMenus}
       >
-        {l.icon}
         <span className={styles.itemText}>
-          <span className={styles.itemTitle}>
-            {l.title}
-            {l.badge ? <Tag variant="mono">{l.badge}</Tag> : null}
-          </span>
-          {l.text ? <span className={styles.itemLine}>{l.text}</span> : null}
+          <span className={styles.itemTitle}>{l.label}</span>
+          <span className={styles.itemLine}>{l.text}</span>
         </span>
       </Link>
     );
     return (
       <li
-        key={menu.id}
+        key={pillar.id}
         className={styles.menu}
-        onPointerEnter={(e) => {
-          if (e.pointerType !== "mouse") return;
-          clearTimeout(closeTimer.current);
-          setOpen(menu.id);
-        }}
-        onPointerLeave={(e) => {
-          if (e.pointerType !== "mouse") return;
-          closeTimer.current = setTimeout(() => {
-            setOpen((o) => (o === menu.id ? null : o));
-          }, 140);
-        }}
-        onKeyDown={(e) => onMenuKeyDown(e, menu.id)}
+        onKeyDown={(e) => onMenuKeyDown(e, pillar.id)}
         onBlur={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-            setOpen((o) => (o === menu.id ? null : o));
+            setOpen((o) => (o === pillar.id ? null : o));
           }
         }}
       >
         <button
           type="button"
-          data-menu-trigger
+          data-menu-trigger={pillar.id}
           className={styles.trigger}
           aria-expanded={isOpen}
-          aria-controls={`panel-${menu.id}`}
-          data-current={current ? "" : undefined}
-          onClick={() => setOpen(isOpen ? null : menu.id)}
+          aria-controls={`panel-${pillar.id}`}
+          data-current={inPillar(pillar, path) ? "" : undefined}
+          onClick={() => setOpen(isOpen ? null : pillar.id)}
         >
-          {menu.label}
+          {pillar.label}
           <Icon name="chevron-down" className={styles.chevron} />
         </button>
         {isOpen ? (
-          <div id={`panel-${menu.id}`} className={styles.panel} data-cols={menu.cols ?? 1}>
-            <div className={styles.panelGrid}>{menu.links.map((l) => renderLink(l))}</div>
-            {menu.all ? (
-              <div className={styles.panelFoot}>{renderLink(menu.all, styles.itemAll)}</div>
+          <div
+            id={`panel-${pillar.id}`}
+            className={styles.panel}
+            data-cols={pillar.industries ? 2 : 1}
+          >
+            {pillar.lead ? <div className={styles.panelLead}>{renderLink(pillar.lead)}</div> : null}
+            <div className={styles.panelGrid}>{pillar.items.map(renderLink)}</div>
+            {pillar.foot?.length ? (
+              <div className={styles.panelFoot}>{pillar.foot.map(renderLink)}</div>
             ) : null}
           </div>
         ) : null}
@@ -262,12 +217,13 @@ export function Header() {
 
   return (
     <header className={styles.header}>
+      <script dangerouslySetInnerHTML={{ __html: SESSION_SCRIPT }} />
       <div className={styles.inner}>
         <Link href={ROUTES.home} className={styles.brand} aria-label="Path, inicio">
           <Wordmark />
         </Link>
 
-        <nav aria-label="Principal" className={styles.desktopNav}>
+        <nav ref={nav} aria-label="Principal" className={styles.desktopNav}>
           <ul className={styles.list}>{desktopMenus}</ul>
         </nav>
 
@@ -296,14 +252,14 @@ export function Header() {
           >
             <SearchIcon />
           </button>
-          <Link href={ROUTES.signUp} className={styles.quiet}>
-            Registrarse
-          </Link>
-          <Link href={ROUTES.signIn} className={styles.quiet}>
-            Iniciar sesión
-          </Link>
-          <Link href={ROUTES.fit} className={styles.cta}>
+          <Link href={ROUTES.start} className={styles.cta}>
             Empezar
+          </Link>
+          <Link href={ROUTES.signIn} className={`${styles.quiet} ${styles.authOut}`}>
+            Entrar
+          </Link>
+          <Link href={ROUTES.account} className={`${styles.quiet} ${styles.authIn}`}>
+            Mi cuenta
           </Link>
           <button type="button" className={styles.menuButton} popoverTarget="menu-movil">
             <Icon name="menu" />
@@ -333,25 +289,27 @@ export function Header() {
           </button>
         </div>
         <nav aria-label="Principal (móvil)" className={styles.sheetNav}>
-          {MENUS.map((menu) => {
-            const current = activeHref(menu, path);
-            const links = [...menu.links, ...(menu.all ? [menu.all] : [])];
+          {PILLARS.map((pillar) => {
+            const current = currentLink(pillar, path);
             return (
-              <section key={menu.id} className={styles.sheetGroup} aria-labelledby={`m-${menu.id}`}>
-                <h2 id={`m-${menu.id}`} className={styles.sheetLabel}>
-                  {menu.label}
+              <section
+                key={pillar.id}
+                className={styles.sheetGroup}
+                aria-labelledby={`m-${pillar.id}`}
+              >
+                <h2 id={`m-${pillar.id}`} className={styles.sheetLabel}>
+                  {pillar.label}
                 </h2>
                 <ul className={styles.sheetList}>
-                  {links.map((l) => (
-                    <li key={l.href}>
+                  {linksOf(pillar).map((l) => (
+                    <li key={`${l.href}|${l.label}`}>
                       <Link
                         href={l.href}
                         className={styles.sheetLink}
-                        aria-current={current === l.href ? "page" : undefined}
+                        aria-current={current === l ? "page" : undefined}
                         onClick={closeSheet}
                       >
-                        {l.title}
-                        {l.badge ? <Tag variant="mono">{l.badge}</Tag> : null}
+                        {l.label}
                       </Link>
                     </li>
                   ))}
@@ -361,14 +319,22 @@ export function Header() {
           })}
         </nav>
         <div className={styles.sheetFoot}>
-          <Link href={ROUTES.fit} className={styles.sheetCta} onClick={closeSheet}>
+          <Link href={ROUTES.start} className={styles.sheetCta} onClick={closeSheet}>
             Empezar
           </Link>
-          <Link href={ROUTES.signUp} className={styles.sheetSecondary} onClick={closeSheet}>
-            Registrarse
+          <Link
+            href={ROUTES.signIn}
+            className={`${styles.sheetSecondary} ${styles.authOut}`}
+            onClick={closeSheet}
+          >
+            Entrar
           </Link>
-          <Link href={ROUTES.signIn} className={styles.sheetSecondary} onClick={closeSheet}>
-            Iniciar sesión
+          <Link
+            href={ROUTES.account}
+            className={`${styles.sheetSecondary} ${styles.authIn}`}
+            onClick={closeSheet}
+          >
+            Mi cuenta
           </Link>
         </div>
       </div>

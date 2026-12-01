@@ -14,20 +14,25 @@ const barState = (page: Page) =>
   );
 
 test.describe("bottom bar", () => {
-  test("phone: five destinations, current page marked, no sideways scroll", async ({
+  test("phone: four pillars and Buscar, current section marked, no sideways scroll", async ({
     page,
     isMobile,
   }) => {
     test.skip(!isMobile, "phone only");
     await page.goto("/industrias");
     await expect(bar(page)).toBeVisible();
-    const names = await bar(page).getByRole("link").allInnerTexts();
-    expect(names.map((n) => n.trim())).toEqual(["Inicio", "Industrias", "Candidaturas"]);
-    await expect(bar(page).getByRole("button", { name: "Herramientas" })).toBeVisible();
-    await expect(bar(page).getByRole("button", { name: "Buscar" })).toBeVisible();
-    await expect(bar(page).getByRole("link", { name: "Industrias" })).toHaveAttribute(
-      "aria-current",
-      "page",
+    await expect(bar(page).getByRole("link")).toHaveCount(0);
+    const names = await bar(page).getByRole("button").allInnerTexts();
+    expect(names.map((n) => n.trim())).toEqual([
+      "Industrias",
+      "Preparación",
+      "Oportunidades",
+      "Comunidad",
+      "Buscar",
+    ]);
+    await expect(bar(page).getByRole("button", { name: "Industrias" })).toHaveAttribute(
+      "data-current",
+      "true",
     );
     const fits = await page.evaluate(
       () => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
@@ -41,17 +46,14 @@ test.describe("bottom bar", () => {
     await expect(bar(page)).toBeHidden();
   });
 
-  test("Herramientas opens a sheet with every tool and returns focus", async ({
-    page,
-    isMobile,
-  }) => {
+  test("a pillar opens a sheet with its links and returns focus", async ({ page, isMobile }) => {
     test.skip(!isMobile, "phone only");
     await page.goto("/");
-    const opener = bar(page).getByRole("button", { name: "Herramientas" });
+    const opener = bar(page).getByRole("button", { name: "Oportunidades" });
     await opener.click();
-    const sheet = page.getByRole("dialog", { name: "Herramientas" });
+    const sheet = page.getByRole("dialog", { name: "Oportunidades" });
     await expect(sheet).toBeVisible();
-    await expect(sheet.getByRole("link")).toHaveCount(8);
+    await expect(sheet.getByRole("link")).toHaveCount(6);
     // Pinned to the bottom edge at phone width.
     // The slide-in takes a moment: wait until the sheet rests on the bottom edge.
     await expect
@@ -106,7 +108,7 @@ test.describe("bottom bar", () => {
     await page.goto("/");
     await page.evaluate(() => window.scrollTo(0, 2000));
     await expect.poll(() => barState(page)).toBe("true");
-    await bar(page).getByRole("link", { name: "Inicio" }).focus();
+    await bar(page).getByRole("button", { name: "Industrias" }).focus();
     await expect.poll(() => barState(page)).toBe("false");
   });
 

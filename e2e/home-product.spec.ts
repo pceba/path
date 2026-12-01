@@ -154,9 +154,9 @@ test.describe("header menus", () => {
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
     const nav = page.getByRole("navigation", { name: "Principal", exact: true });
     await expect(nav.getByRole("link", { name: /Banca de inversión/ })).toBeVisible();
-    await expect(nav.getByRole("link", { name: /Inteligencia artificial/ })).toContainText(
-      "Pronto",
-    );
+    // Every item says what it is, and there is no status label.
+    await expect(nav.getByRole("link", { name: /Inteligencia artificial/ })).toBeVisible();
+    await expect(nav.locator("#panel-industrias")).not.toContainText(/Pronto|En preparación/);
     await page.keyboard.press("Escape");
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
     await expect(trigger).toBeFocused();

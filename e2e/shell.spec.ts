@@ -84,8 +84,8 @@ test.describe("phone", () => {
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toBeHidden();
 
-    await bar(page).getByRole("button", { name: "Herramientas" }).click();
-    await expect(page.getByRole("dialog", { name: "Herramientas" })).toBeVisible();
+    await bar(page).getByRole("button", { name: "Oportunidades" }).click();
+    await expect(page.getByRole("dialog", { name: "Oportunidades" })).toBeVisible();
     // Poll: the sheet animates in, so under load the first hit-test can still reach the bar.
     await expect.poll(() => coveredByModal(bar(page))).toBe(true);
   });

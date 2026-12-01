@@ -39,7 +39,7 @@ export const ROUTE_STOPS: readonly Stop[] = [
   {
     title: "Entrevistas",
     text: "Ensaya con un entrevistador de IA que usa tu propia clave y te da feedback.",
-    href: ROUTES.practice,
+    href: ROUTES.practiceAi,
     link: "Practicar una entrevista",
   },
 ];

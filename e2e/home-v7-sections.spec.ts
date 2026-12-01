@@ -78,9 +78,7 @@ test.describe("logo wall", () => {
   });
 });
 
-test("industries: six equal cards with photos and a label for guides in preparation", async ({
-  page,
-}) => {
+test("industries: six equal cards with photos", async ({ page }) => {
   await open(page);
   const section = page.getByRole("region", { name: "Una guía detallada por cada industria" });
   const cards = section.getByRole("listitem");
@@ -99,9 +97,6 @@ test("industries: six equal cards with photos and a label for guides in preparat
   for (const i of INDUSTRIES) {
     await expect(section.locator(`a[href="/industrias/${i.slug}"]`)).toBeVisible();
   }
-  await expect(section.getByText("En preparación", { exact: true })).toHaveCount(
-    INDUSTRIES.filter((i) => i.status === "preparing").length,
-  );
   // Photos come through next/image from public/photos, with real alt text, and actually load.
   const photos = section.locator("img");
   await expect(photos).toHaveCount(6);

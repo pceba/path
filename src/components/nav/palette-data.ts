@@ -5,14 +5,24 @@ import {
   PREP_GUIDES,
   prepHref,
 } from "../../../content/catalog";
-import { ROUTES, TOOLS } from "../ui/site-data";
+import { ROUTES } from "../ui/site-data";
+import { linksOf, resolvePillars } from "./nav-menus";
 
 /**
- * Items of the command palette: everything a visitor can navigate to, built from the catalog so a
- * new industry or guide shows up with no extra work. Pure functions, unit-tested.
+ * Items of the command palette: everything a visitor can navigate to. The four pillars come from
+ * the same navigation data as the header (`site-data.ts`), the industries, their chapters and the
+ * guides from the catalog, so a new page shows up with no extra work. Pure functions, unit-tested.
  */
 export type PaletteGroup =
-  "Herramientas" | "Industrias" | "Guías de industria" | "Preparación" | "Cuenta" | "Acciones";
+  | "Empezar"
+  | "Industrias"
+  | "Guías de industria"
+  | "Preparación"
+  | "Oportunidades"
+  | "Comunidad"
+  | "Cuenta"
+  | "Legal"
+  | "Acciones";
 
 export type PaletteItem = {
   id: string;
@@ -26,90 +36,145 @@ export type PaletteItem = {
   keywords?: string;
 };
 
+/** Words people type that the title and the line do not contain. */
+const KEYWORDS: Record<string, string> = {
+  [ROUTES.start]: "triaje comenzar empezar",
+  [ROUTES.industries]: "mapa sectores comparar",
+  [ROUTES.diagnostic]: "test quiz",
+  [ROUTES.prep]: "preparar procesos",
+  [ROUTES.cvBlock]: "curriculum carta plantillas ats",
+  [ROUTES.cvReview]: "curriculum cv ia clave byok",
+  [ROUTES.exercises]: "casos modelizacion",
+  [ROUTES.questionBank]: "rubrica entrevista",
+  [ROUTES.practiceAi]: "entrevista simulador clave byok",
+  [ROUTES.resources]: "libros podcasts biblioteca",
+  [ROUTES.offers]: "empleo trabajo practicas junior",
+  [ROUTES.fit]: "cv curriculum",
+  [ROUTES.calendar]: "plazos fechas programas",
+  [ROUTES.tracker]: "kanban solicitudes tablero",
+  [ROUTES.alerts]: "email avisos",
+  [ROUTES.peerPractice]: "pareja entrevistas compañero",
+  [ROUTES.associations]: "clubes",
+  [ROUTES.universities]: "campus universidad",
+  [ROUTES.contribute]: "colaborar revisar fuentes",
+};
+
+const key = (href: string, label: string) => `${href}|${label}`;
+
 export function buildPaletteItems(): PaletteItem[] {
   const items: PaletteItem[] = [];
+  const seen = new Set<string>();
+  const add = (item: PaletteItem) => {
+    if (seen.has(item.id)) return;
+    seen.add(item.id);
+    items.push(item);
+  };
 
-  for (const t of TOOLS) {
-    items.push({
-      id: `tool-${t.href}`,
-      group: "Herramientas",
-      title: t.label,
-      hint: t.text,
-      href: t.href,
-    });
-  }
-
-  items.push({
-    id: "industrias",
-    group: "Industrias",
-    title: "Todas las industrias",
-    hint: "El mapa de las seis industrias",
-    href: ROUTES.industries,
-    keywords: "mapa sectores",
+  add({
+    id: "empezar",
+    group: "Empezar",
+    title: "Empezar",
+    hint: "¿En qué punto estás? Te llevamos a lo siguiente.",
+    href: ROUTES.start,
+    keywords: KEYWORDS[ROUTES.start],
   });
-  for (const i of INDUSTRIES) {
-    items.push({
-      id: `industry-${i.slug}`,
-      group: "Industrias",
-      title: i.title,
-      hint: i.status === "preparing" ? "En preparación" : i.line,
-      href: industryHref(i.slug),
-    });
-    for (const p of [...i.sections, ...i.segments]) {
-      items.push({
-        id: `page-${i.slug}-${p.slug}`,
-        group: "Guías de industria",
-        title: `${i.title}: ${p.title}`,
-        hint: p.summary,
-        href: pageHref(i.slug, p.slug),
+
+  for (const pillar of resolvePillars()) {
+    const group = pillar.label as PaletteGroup;
+    for (const l of linksOf(pillar)) {
+      const industry = INDUSTRIES.find((i) => industryHref(i.slug) === l.href);
+      add({
+        id: industry ? `industry-${industry.slug}` : `nav-${key(l.href, l.label)}`,
+        group,
+        title: l.label,
+        hint: l.text,
+        href: l.href,
+        keywords: KEYWORDS[l.href],
       });
+    }
+    // Pages that live inside a pillar but have no menu entry of their own.
+    if (pillar.id === "industrias") {
+      for (const i of INDUSTRIES) {
+        for (const p of [...i.sections, ...i.segments]) {
+          add({
+            id: `page-${i.slug}-${p.slug}`,
+            group: "Guías de industria",
+            title: `${i.title}: ${p.title}`,
+            hint: p.summary,
+            href: pageHref(i.slug, p.slug),
+          });
+        }
+      }
+    }
+    if (pillar.id === "preparacion") {
+      add({
+        id: "revisar-cv",
+        group,
+        title: "Revisar CV",
+        hint: "Comentarios sección a sección con tu propia clave.",
+        href: ROUTES.cvReview,
+        keywords: KEYWORDS[ROUTES.cvReview],
+      });
+      for (const g of PREP_GUIDES) {
+        add({
+          id: `prep-${g.slug}`,
+          group,
+          title: g.title,
+          hint: g.summary,
+          href: prepHref(g.slug),
+        });
+      }
     }
   }
 
-  items.push({
-    id: "preparacion",
-    group: "Preparación",
-    title: "Todas las guías de preparación",
-    hint: "Entrevistas, pruebas, CV y networking",
-    href: ROUTES.prep,
+  add({
+    id: "entrar",
+    group: "Cuenta",
+    title: "Entrar",
+    hint: "Con enlace al correo, sin contraseña.",
+    href: ROUTES.signIn,
+    keywords: "login iniciar sesion",
   });
-  for (const g of PREP_GUIDES) {
-    items.push({
-      id: `prep-${g.slug}`,
-      group: "Preparación",
-      title: g.title,
-      hint: g.summary,
-      href: prepHref(g.slug),
-    });
+  add({
+    id: "crear-cuenta",
+    group: "Cuenta",
+    title: "Crear cuenta",
+    hint: "Para guardar candidaturas y recibir alertas.",
+    href: ROUTES.signUp,
+    keywords: "registro registrarse",
+  });
+  add({
+    id: "cuenta",
+    group: "Cuenta",
+    title: "Mi cuenta",
+    hint: "Tus datos, tus alertas y tu exportación.",
+    href: ROUTES.account,
+  });
+  add({
+    id: "cuenta-alertas",
+    group: "Cuenta",
+    title: "Gestionar alertas",
+    hint: "Ajusta o pausa los avisos de tu cuenta.",
+    href: ROUTES.accountAlerts,
+  });
+  add({
+    id: "cuenta-practica",
+    group: "Cuenta",
+    title: "Perfil de práctica",
+    hint: "Tu perfil y tus franjas para practicar en pareja (18+).",
+    href: ROUTES.accountPractice,
+  });
+
+  for (const [id, title, href] of [
+    ["privacidad", "Privacidad", ROUTES.privacy],
+    ["terminos", "Términos de uso", ROUTES.terms],
+    ["cookies", "Cookies", ROUTES.cookies],
+    ["aviso-legal", "Aviso legal", ROUTES.legalNotice],
+  ] as const) {
+    add({ id, group: "Legal", title, hint: "Páginas legales de Path.", href });
   }
-  items.push({
-    id: "recursos",
-    group: "Preparación",
-    title: "Biblioteca de recursos",
-    hint: "Guías, webs oficiales, casos y libros",
-    href: ROUTES.resources,
-    keywords: "libros podcasts",
-  });
 
-  items.push(
-    {
-      id: "entrar",
-      group: "Cuenta",
-      title: "Entrar o crear cuenta",
-      hint: "Con enlace al correo, sin contraseña",
-      href: ROUTES.signIn,
-      keywords: "login registro",
-    },
-    {
-      id: "cuenta",
-      group: "Cuenta",
-      title: "Mi cuenta",
-      hint: "Tus datos y tu encaje",
-      href: ROUTES.account,
-    },
-  );
-
-  items.push({
+  add({
     id: "copiar-enlace",
     group: "Acciones",
     title: "Copiar enlace de esta página",
