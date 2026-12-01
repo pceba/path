@@ -23,8 +23,8 @@ launches brief `17-agent-briefs/01-agent-workspace.md` (plan: `docs/strategy/15-
 - Check your Google plan in `agy` (`/usage`: AI Pro or Plus) and GitHub Pro via Student Pack.
   Do not make the repo private before brief 02 (CI diet) is merged: Actions minutes run out.
 - Pablo's queue: Resend Verified → `ALERTS_LIVE=true`; Supabase email templates; Vercel `www` → apex
-  308; Adzuna secrets; trademark search; friends' agreements. Old worktrees gone; unmerged
-  branches kept for review: `fix/csp-wasm-soft-nav`, `claude/rs2-ib-pe-ab2aea`, `claude/nav0-c1-rls-*`.
+  308; Adzuna secrets; trademark search; friends' agreements. Old worktrees unregistered (locked
+  folders left in `.claude/worktrees/`: delete after a reboot). Unmerged branches to review: `fix/csp-wasm-soft-nav`, `claude/rs2-ib-pe-ab2aea`, `claude/nav0-c1-rls-*`.
 - Still open (logo heading superseded by D13): relief start dot; second route; Emprendimiento
   photo; «startup» alone tags emprendimiento? Mobile parked (keep the 375 px guard).
 
