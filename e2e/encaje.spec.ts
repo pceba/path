@@ -52,6 +52,25 @@ test("CV is read in the browser, profile is editable and reasons are shown", asy
   expect(stored).not.toContain("lucia.ficticia");
 });
 
+test("a founder CV is read as entrepreneurship and ranks the venture-building posting", async ({
+  page,
+}) => {
+  await page.goto("/dev/encaje");
+  await page
+    .getByLabel("Archivo PDF, DOCX o TXT")
+    .setInputFiles(path.join(__dirname, "fixtures", "cv_fundador_ficticio.txt"));
+  await expect(page.getByText("Hemos leído tu CV en este navegador")).toBeVisible();
+
+  const skills = page.getByLabel("Habilidades");
+  await expect(skills).toHaveValue(/Validación de clientes/);
+  await expect(skills).toHaveValue(/MVP/);
+  await page.getByLabel("Emprendimiento", { exact: true }).check();
+
+  const first = page.getByRole("listitem").filter({ hasText: "Junior Venture Builder" }).first();
+  await expect(first).toBeVisible();
+  await expect(first).toContainText("Sector: emprendimiento");
+});
+
 test("everything is reachable by keyboard", async ({ page }) => {
   await page.goto("/dev/encaje");
   await page.getByLabel("Archivo PDF, DOCX o TXT").focus();

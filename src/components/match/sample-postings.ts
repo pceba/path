@@ -67,4 +67,15 @@ export const SAMPLE_POSTINGS: Posting[] = [
     city: "Madrid",
     industry: "investment-banking",
   },
+  {
+    ...base,
+    id: "s6",
+    external_id: "s6",
+    company: "Estudio de Startups Ficticio",
+    title: "Junior Venture Builder",
+    location: "Madrid",
+    city: "Madrid",
+    level: "junior",
+    industry: "entrepreneurship",
+  },
 ];
