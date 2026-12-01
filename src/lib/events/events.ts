@@ -40,7 +40,11 @@ export function parseEvents(text: string): EventFile {
     need(Boolean(r.id) && /^[a-z0-9-]+$/.test(r.id), id, "`id` must be a lowercase slug");
     need(!ids.has(id), id, "duplicate id");
     ids.add(id);
-    need(Boolean(r.name && r.organiser && r.edition && r.note), id, "name, organiser, edition, note");
+    need(
+      Boolean(r.name && r.organiser && r.edition && r.note),
+      id,
+      "name, organiser, edition, note",
+    );
     need((EVENT_KINDS as readonly string[]).includes(r.kind), id, `unknown kind "${r.kind}"`);
     need(
       r.format === null || (FORMATS as readonly string[]).includes(r.format),
@@ -142,7 +146,8 @@ export function parseEventFilters(
   return {
     industria: industria && INDUSTRY_SLUGS.has(industria) ? (industria as IndustrySlug) : null,
     ciudad: ciudad && events.some((e) => e.city === ciudad) ? ciudad : null,
-    formato: formato && (FORMATS as readonly string[]).includes(formato) ? (formato as EventFormat) : null,
+    formato:
+      formato && (FORMATS as readonly string[]).includes(formato) ? (formato as EventFormat) : null,
   };
 }
 

@@ -97,16 +97,19 @@ describe("status and dates", () => {
 
 describe("filters", () => {
   it("drops values that are not in the data", () => {
-    const f = parseEventFilters({ industria: "nope", ciudad: "Atlantis", formato: "x" }, data.events);
+    const f = parseEventFilters(
+      { industria: "nope", ciudad: "Atlantis", formato: "x" },
+      data.events,
+    );
     expect(f).toEqual({ industria: null, ciudad: null, formato: null });
   });
   it("matches an open-to-all event under any industry", () => {
     const f = parseEventFilters({ industria: "consultoria" }, data.events);
     const out = filterEvents(data.events, f);
     expect(out.some((e) => e.industries.length === 0)).toBe(true);
-    expect(out.every((e) => e.industries.length === 0 || e.industries.includes("consultoria"))).toBe(
-      true,
-    );
+    expect(
+      out.every((e) => e.industries.length === 0 || e.industries.includes("consultoria")),
+    ).toBe(true);
   });
   it("combines city and format and builds plain links", () => {
     const f = parseEventFilters({ ciudad: "Barcelona", formato: "presencial" }, data.events);

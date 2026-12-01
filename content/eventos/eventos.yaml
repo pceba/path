@@ -43,12 +43,12 @@ events:
     organiser: "Universidad Carlos III de Madrid"
     kind: "feria"
     industries: ""
-    city: "Leganés (Madrid)"
+    city: "Madrid"
     format: "presencial"
     starts: null
     ends: null
     edition: "Forempleo 2027"
-    note: "La web de la feria anuncia Forempleo 2027 sin dar fechas. La edición de 2026 fue el 6 y 7 de octubre en el campus de Leganés."
+    note: "La web de la feria anuncia Forempleo 2027 sin dar fechas. La edición de 2026 fue el 6 y 7 de octubre en el campus de Leganés de la Universidad Carlos III de Madrid."
     source_url: "https://forempleo.uc3m.es/"
     reviewed_at: "2026-12-01"
     next_review: "2027-01-15"
