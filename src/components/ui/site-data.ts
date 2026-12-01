@@ -29,6 +29,24 @@ export const ROUTES = {
   /** The same page in create-account mode (`modo=crear`). */
   signUp: "/entrar?modo=crear",
   account: "/cuenta",
+  /**
+   * Phase 1 skeleton (docs/design/nav-ux-decisions.md). Some pages land in later sessions of the
+   * same batch; `cv` and `practice` move to `cvReview` and `practiceAi` with 308 redirects.
+   */
+  cvBlock: "/preparacion/cv",
+  cvReview: "/preparacion/cv/revisar",
+  practiceAi: "/preparacion/practica-ia",
+  exercises: "/preparacion/ejercicios",
+  questionBank: "/preparacion/preguntas",
+  events: "/eventos",
+  alerts: "/alertas",
+  accountAlerts: "/cuenta/alertas",
+  accountPractice: "/cuenta/practica",
+  community: "/comunidad",
+  communityQuestions: "/comunidad/preguntas",
+  peerPractice: "/comunidad/practica-en-pareja",
+  associations: "/comunidad/asociaciones",
+  universities: "/comunidad/universidades",
   privacy: "/legal/privacidad",
   terms: "/legal/terminos",
   cookies: "/legal/cookies",
