@@ -11,8 +11,10 @@ Severity: **P0** broken or unsafe, **P1** wrong or confusing, **P2** polish.
   geolocation, payment, usb off), `Cross-Origin-Opener-Policy: same-origin`, `X-Frame-Options: DENY`.
   Asserted on five page types by `e2e/security.spec.ts`.
 - **CSP**: one policy per response. `connect-src` is `'self'` plus the three BYOK provider hosts
-  (the spec fails if it drifts from `PROVIDERS`). `'wasm-unsafe-eval'` only on `/encaje`
-  (the spec compiles a WebAssembly module there and expects it to be refused elsewhere).
+  (the spec fails if it drifts from `PROVIDERS`). `'wasm-unsafe-eval'` on every page (it allows
+  WebAssembly compilation only, not `eval()`): a client-side navigation keeps the CSP of the page it
+  started from, so scoping it to `/encaje` and `/cv` broke the engine when they were reached by a
+  link. The spec compiles a module on four pages and clicks through to both tools.
   `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'none'`, no
   remote scripts, images or fonts. `upgrade-insecure-requests` ships only on Vercel (it would
   break the http test server). The spec visits every sitemap route plus `/empezar`, `/contribuir`,

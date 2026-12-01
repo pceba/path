@@ -1,3 +1,4 @@
+import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { PROVIDER_IDS, PROVIDERS } from "../src/lib/byok/providers";
 
@@ -76,11 +77,14 @@ test("CSP: closed by default, connect-src is exactly us plus the three BYOK prov
         !s.includes("openai"),
     ),
   ).toEqual([]);
+  // No eval of strings. WebAssembly compilation is allowed everywhere on purpose (next test).
   expect(csp.get("script-src")).not.toContain("'unsafe-eval'");
-  expect(csp.get("script-src")).not.toContain("'wasm-unsafe-eval'");
+  expect(csp.get("script-src")).toContain("'wasm-unsafe-eval'");
 });
 
-test("WebAssembly is allowed on /encaje only", async ({ page }) => {
+test("WebAssembly compiles on every page, so client-side navigation keeps the engine usable", async ({
+  page,
+}) => {
   // Smallest valid module: magic number + version.
   const compile = () =>
     page.evaluate(async () => {
@@ -91,10 +95,39 @@ test("WebAssembly is allowed on /encaje only", async ({ page }) => {
         return String(e);
       }
     });
-  await page.goto("/encaje");
-  expect(await compile()).toBe("ok");
+  for (const path of ["/", "/industrias", "/encaje", "/cv"]) {
+    await page.goto(path);
+    expect(await compile(), path).toBe("ok");
+  }
+});
+
+// A `<Link>` navigation keeps the CSP of the page it started from, so the engine used to fail
+// when /encaje or /cv was reached from another page (a direct load worked). UX audit A2, F1.
+const CV_FIXTURE = path.join(__dirname, "fixtures", "cv_lucia_ficticia.txt");
+
+test("home -> «Mi encaje» by link: the engine loads and a CV is read", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: /^Mi encaje/ }).click();
+  await expect(page).toHaveURL(/\/encaje$/);
+  await page.getByLabel("Archivo PDF, DOCX o TXT").setInputFiles(CV_FIXTURE);
+  await expect(page.getByText("Hemos leído tu CV en este navegador")).toBeVisible({
+    timeout: 20_000,
+  });
+  await expect(page.getByText("No hemos podido cargar el motor de ordenación")).toHaveCount(0);
+});
+
+test("footer -> «Revisar CV» by link: the CV is read, no raw CSP error", async ({ page }) => {
   await page.goto("/industrias");
-  expect(await compile()).toContain("CompileError");
+  await page
+    .getByRole("contentinfo")
+    .getByRole("link", { name: "Revisar CV", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/cv$/);
+  await page.getByLabel("Archivo PDF, DOCX o TXT").setInputFiles(CV_FIXTURE);
+  await expect(page.getByText("Hemos leído tu CV en este navegador")).toBeVisible({
+    timeout: 20_000,
+  });
+  await expect(page.getByText(/WebAssembly\.instantiateStreaming/)).toHaveCount(0);
 });
 
 // --- no CSP violation anywhere -----------------------------------------------------------------

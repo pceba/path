@@ -26,13 +26,16 @@ const BYOK_HOSTS = [
  * script-src, so this CSP does not stop injected inline scripts. It does stop everything else
  * that matters here: any key or form data going to a host that is not listed (connect-src,
  * form-action), framing (frame-ancestors), plugins and <base> hijacking.
- * `wasm` is on only where the Rust engine can be instantiated: /encaje and /cv (reads the CV
- * after a file is chosen). The home no longer runs the engine (v7 removed "Prueba Encaje aquí").
+ * `'wasm-unsafe-eval'` is on every page. It only lets the browser compile WebAssembly (the Rust
+ * engine behind /encaje and /cv); it does not allow `eval()` of strings. It cannot be scoped to
+ * those two routes: a client-side navigation (a `<Link>`, the palette, a router push) keeps the
+ * CSP of the document it started from, so arriving at /encaje from any other page left the engine
+ * blocked until a reload (UX audit A2, finding F1).
  */
-function csp({ wasm }) {
+function csp() {
   const directives = [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline'${wasm || isDev ? " 'wasm-unsafe-eval'" : ""}${isDev ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self'",
@@ -73,37 +76,18 @@ const nextConfig = {
     return [{ source: "/cuenta/encaje", destination: "/encaje", permanent: true }];
   },
   async headers() {
-    // Disjoint sources so each response carries exactly one CSP (two would be intersected,
-    // and the stricter one would block the WASM engine).
+    // Disjoint sources so each response carries exactly one CSP (two would be intersected).
     return [
       {
         // `.*` (not `.+`) so the home `/` gets these headers too.
-        source: "/((?!encaje(?:/|$)|cv(?:/|$)|alertas/baja(?:/|$)).*)",
-        headers: [
-          ...commonHeaders(),
-          { key: "Content-Security-Policy", value: csp({ wasm: false }) },
-        ],
+        source: "/((?!alertas/baja(?:/|$)).*)",
+        headers: [...commonHeaders(), { key: "Content-Security-Policy", value: csp() }],
       },
       {
         source: "/alertas/baja",
         headers: [
           ...commonHeaders("no-referrer"),
-          { key: "Content-Security-Policy", value: csp({ wasm: false }) },
-        ],
-      },
-      {
-        // /cv reads the CV with the same WASM engine (after a file is chosen, never on load).
-        source: "/cv",
-        headers: [
-          ...commonHeaders(),
-          { key: "Content-Security-Policy", value: csp({ wasm: true }) },
-        ],
-      },
-      {
-        source: "/encaje/:path*",
-        headers: [
-          ...commonHeaders(),
-          { key: "Content-Security-Policy", value: csp({ wasm: true }) },
+          { key: "Content-Security-Policy", value: csp() },
         ],
       },
     ];
