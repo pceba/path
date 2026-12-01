@@ -61,9 +61,11 @@ Owned: `docs/ux/audit.md`, `docs/screenshots/ux-audit/` (light, PNG, named
    - T3 prepare a case interview for next week;
    - T4 track an application I just sent;
    - T5 set an alert for new postings (stop at the sign-in step; do not create accounts).
-     For each step: screenshot, URL, what you clicked and why, clicks and scroll screens so far,
-     friction (what was unclear, missing or repeated). A task fails if a reasonable student would
-     give up or land somewhere wrong.
+
+   For each step: screenshot, URL, what you clicked and why, clicks and scroll screens so far,
+   friction (what was unclear, missing or repeated). A task fails if a reasonable student would
+   give up or land somewhere wrong.
+
 2. **Heuristic pass** (Nielsen's ten plus "what do I do next?") over the shell and every page
    type: header, phone menu, bottom bar, palette, breadcrumbs, footer, one landing, one guide,
    each tool, one listing, account pages as seen signed out. Rate each finding by severity
