@@ -36,6 +36,7 @@ const PITCH = (44 * Math.PI) / 180; // camera elevation above the horizon
 const CAMERA_DIST = 210; // camera distance, world units (smaller = stronger perspective)
 const RDP_TOL = 0.28; // polyline simplification, in SVG units
 const MIN_LOOP_AREA = 6; // drop terrace specks smaller than this (SVG units squared)
+const EDGE_FADE = 0.2; // the field falls to zero over this share of the width at the left and right edges
 const SEED = 20261201;
 
 /** The two summits and the start of the main route, in terrain coordinates (0..1, v away). */
@@ -108,6 +109,15 @@ for (let j = 0; j < N; j++) {
 }
 const peak = Math.max(...field);
 for (let k = 0; k < field.length; k++) field[k] /= peak;
+// Left and right, the terrain must end on its own, not on the edge of the grid: a foothill that
+// reaches the grid would be cut by a straight vertical wall. Ease the field down to zero instead,
+// so the lowest terraces close inside the grid with a natural outline.
+for (let j = 0; j < N; j++) {
+  for (let i = 0; i < N; i++) {
+    const d = Math.min(i, N - 1 - i) / ((N - 1) * EDGE_FADE);
+    if (d < 1) field[j * N + i] *= d * d * (3 - 2 * d);
+  }
+}
 // Close every contour: the outer ring is below the lowest cut.
 for (let i = 0; i < N; i++) {
   field[i] = 0;

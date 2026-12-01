@@ -12,8 +12,10 @@ node scripts/hero-relief/generate.mjs --check   # exit 1 if the module on disk i
 Pipeline:
 
 1. **Height field**: a broad base, two gaussian summits (main and side), a foothill, a shoulder,
-   a domain warp and two octaves of value noise, on a 220 x 220 grid; the outer ring is forced low
-   so every contour closes.
+   a domain warp and two octaves of value noise, on a 220 x 220 grid. Left and right the field is
+   eased to zero over `EDGE_FADE` (20 % of the width), so the lowest terraces end inside the grid
+   with a natural outline instead of a straight wall where a foothill used to meet the grid edge;
+   the outer ring is forced to zero so every contour closes.
 2. **Terraces**: 18 cuts between 7 % and 90 % of the main summit, each traced with our own
    marching squares (saddle cells resolved with the centre value; loops stitched by grid-edge id).
 3. **Perspective**: a pinhole camera (44 degrees above the horizon); each loop is projected at
