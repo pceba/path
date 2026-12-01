@@ -20,11 +20,9 @@ function readProfile(formData: FormData) {
       .slice(0, max);
     return v === "" ? null : v;
   };
-  const year = Number(formData.get("study_year"));
   return {
     display_name: text("display_name", 80),
     degree: text("degree", 120),
-    study_year: Number.isInteger(year) && year >= 1 && year <= 8 ? year : null,
     target_industries: String(formData.get("target_industries") ?? "")
       .split(",")
       .map((s) => s.trim().toLowerCase())

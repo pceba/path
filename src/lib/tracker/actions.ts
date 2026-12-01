@@ -36,6 +36,35 @@ export async function addApplication(input: unknown): Promise<ItemResult> {
   return error ? { error: GENERIC } : { error: null, item: data as Application };
 }
 
+/** Result of saving a posting: `signedOut` tells the caller to fall back to the local board. */
+export type PostingResult = {
+  error: string | null;
+  duplicate?: boolean;
+  signedOut?: boolean;
+};
+
+/**
+ * «Añadir a candidaturas» from a posting, signed in. Same validation and limits as any entry; the
+ * posting's own link is the identity, so adding the same posting twice does nothing the second time.
+ */
+export async function addPostingApplication(input: unknown): Promise<PostingResult> {
+  const supabase = await authed();
+  if (!supabase) return { error: NOT_SIGNED_IN, signedOut: true };
+  const checked = validateDraft(input);
+  if (!checked.ok) return { error: GENERIC };
+  if (checked.value.url) {
+    const { data: existing, error: lookupError } = await supabase
+      .from("applications")
+      .select("id")
+      .eq("url", checked.value.url)
+      .limit(1);
+    if (lookupError) return { error: GENERIC };
+    if (existing && existing.length > 0) return { error: null, duplicate: true };
+  }
+  const { error } = await supabase.from("applications").insert(checked.value);
+  return { error: error ? GENERIC : null };
+}
+
 export async function updateApplication(id: string, input: unknown): Promise<ItemResult> {
   const supabase = await authed();
   if (!supabase) return { error: NOT_SIGNED_IN };
