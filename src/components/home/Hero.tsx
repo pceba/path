@@ -46,17 +46,17 @@ export const HERO_ENTRIES: readonly Entry[] = [
   },
   {
     href: ROUTES.fit,
-    title: "Mi encaje",
+    title: "Encaje",
     line: "Tu CV frente a ofertas reales, leído en tu navegador.",
   },
   {
     href: ROUTES.prep,
-    title: "Procesos de selección",
+    title: "Preparación",
     line: "Casos, entrevistas y pruebas: qué te piden y cómo prepararlo.",
   },
   {
     href: ROUTES.calendar,
-    title: "Eventos cerca de mí",
+    title: "Calendario",
     line: "Plazos de prácticas y programas, con la web oficial de cada firma.",
   },
 ];

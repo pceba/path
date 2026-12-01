@@ -112,9 +112,9 @@ test("WebAssembly compiles on every page, so client-side navigation keeps the en
 // when /encaje or the CV review was reached from another page (a direct load worked). UX audit A2, F1.
 const CV_FIXTURE = path.join(__dirname, "fixtures", "cv_lucia_ficticia.txt");
 
-test("home -> «Mi encaje» by link: the engine loads and a CV is read", async ({ page }) => {
+test("home -> «Encaje» by link: the engine loads and a CV is read", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: /^Mi encaje/ }).click();
+  await page.getByRole("link", { name: /^Encaje/ }).click();
   await expect(page).toHaveURL(/\/encaje$/);
   await page.getByLabel("Archivo PDF, DOCX o TXT").setInputFiles(CV_FIXTURE);
   await expect(page.getByText("Hemos leído tu CV en este navegador")).toBeVisible({

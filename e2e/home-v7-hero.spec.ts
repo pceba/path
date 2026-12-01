@@ -129,9 +129,9 @@ test.describe("entry list", () => {
     const nav = entries(page);
     const rows: [RegExp, string][] = [
       [/^Industrias/, "/industrias"],
-      [/^Mi encaje/, "/encaje"],
-      [/^Procesos de selección/, "/preparacion"],
-      [/^Eventos cerca de mí/, "/calendario"],
+      [/^Encaje/, "/encaje"],
+      [/^Preparación/, "/preparacion"],
+      [/^Calendario/, "/calendario"],
     ];
     await expect(nav.getByRole("link")).toHaveCount(4);
     for (const [name, href] of rows) {
@@ -170,7 +170,7 @@ test.describe("entry list", () => {
     test.skip(isMobile, "no hover on a touch device");
     await page.goto(PATH);
     await page.mouse.move(1, 1);
-    const link = entries(page).getByRole("link", { name: /^Mi encaje/ });
+    const link = entries(page).getByRole("link", { name: /^Encaje/ });
     const read = () =>
       link.evaluate((el) => {
         const title = el.querySelector("span:nth-child(1)")!;
@@ -209,7 +209,7 @@ test.describe("entry list", () => {
     test.skip(isMobile, "no hover on a touch device");
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(PATH);
-    const link = entries(page).getByRole("link", { name: /^Mi encaje/ });
+    const link = entries(page).getByRole("link", { name: /^Encaje/ });
     await link.hover();
     await page.waitForTimeout(400);
     expect(await link.evaluate((el) => getComputedStyle(el).translate)).toBe("none");
