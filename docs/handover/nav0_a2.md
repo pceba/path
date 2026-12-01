@@ -7,7 +7,6 @@ Branch `claude/nav0-a2-audit-701382`, commits only (no push). Read-only: no app 
 **Tasks:** T1 success, T2 partial, T3 partial, T4 success, T5 partial (unverified past sign-in).
 
 **Top findings:**
-
 1. **Severity 4, live on pathcareers.app:** after any in-app navigation to `/encaje` or `/cv` the WASM engine is blocked by the CSP (it allows `wasm-unsafe-eval` only for direct loads, `next.config.mjs:81-106`). Home → «Mi encaje» shows «No hemos podido cargar el motor de ordenación. Recarga la página.»; `/cv` upload shows a raw browser error. Worth a small PR before the redesign.
 2. Alerts are unreachable: no public link, palette says «Nada para «alertas».», first mention is the `/entrar` blurb; the page is called «Avisos por email».
 3. `/preparacion` has 6 of 6 guides «En preparación», and 3 of 6 industries are placeholders; the nav and home present them as finished.
