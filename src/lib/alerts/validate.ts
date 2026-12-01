@@ -1,7 +1,7 @@
 import { toDbIndustries, type DbIndustry } from "./industries";
 
 /** Same limits as the `alert_subscriptions` check constraints (plus a per-item length cap). */
-export const LIMITS = { industries: 6, roles: 10, skills: 20, locations: 10, item: 80 } as const;
+export const LIMITS = { industries: 7, roles: 10, skills: 20, locations: 10, item: 80 } as const;
 export const REMOTE_VALUES = ["any", "remote", "onsite"] as const;
 export type RemotePref = (typeof REMOTE_VALUES)[number];
 

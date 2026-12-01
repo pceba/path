@@ -119,10 +119,17 @@ describe("hub tools", () => {
     expect(offers?.href).toBe("/ofertas?industria=investment-banking");
   });
 
-  it("send Ofertas unfiltered when the engine has no rules for the industry", () => {
+  it("send Emprendimiento's Ofertas to its engine name, not the site slug", () => {
     const i = getIndustry("emprendimiento")!;
-    expect(i.rust).toBeUndefined();
     const offers = hubTools(i)
+      .flatMap((g) => g.tools)
+      .find((l) => l.label === "Ofertas");
+    expect(offers?.href).toBe("/ofertas?industria=entrepreneurship");
+  });
+
+  it("send Ofertas unfiltered when the engine has no rules for the industry", () => {
+    const { rust: _rust, ...noEngine } = getIndustry("emprendimiento")!;
+    const offers = hubTools(noEngine)
       .flatMap((g) => g.tools)
       .find((l) => l.label === "Ofertas");
     expect(offers?.href).toBe("/ofertas");

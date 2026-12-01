@@ -10,9 +10,12 @@
 # - An entry is only here when a published guide of this site says it, and that guide cites the
 #   primary source (firm pages, regulators). `source` points at that guide page; the guide's own
 #   source list is the evidence. The UI says "suele pedirse", never "te falta para entrar".
-# - Industries whose guide is not published yet (`ai`, `data-science`, `private-equity`) are
-#   `status: provisional`: a short list from the project's research notes, shown with the label
-#   "lista provisional". Replace it once the guide and its primary sources exist.
+# - Industries whose guide is not published yet (`ai`, `data-science`, `private-equity`,
+#   `entrepreneurship`) are `status: provisional`: a short list from the project's research notes,
+#   shown with the label "lista provisional". Replace it once the guide and its primary sources
+#   exist. `entrepreneurship` has no research note in docs/research yet: its list is the editors'
+#   working draft (what the practice involves, no claim about any employer, no pay, no dates) and
+#   its `why` lines must be replaced by cited ones when the guide is written.
 # - Nothing here is a requirement of any employer; it is what the cited pages describe.
 #
 # Evidence per source (all pages are in this repo, reviewed 2026-11-27):
@@ -28,6 +31,7 @@
 #   docs/research/private-equity.md     timed LBO modelling tests in final rounds (provisional)
 #   docs/research/gemini-deep-research.md  data science / AI role families (provisional, lead
 #                                        only; primary sources still to open)
+#   (none yet)                          entrepreneurship: editors' draft, see the honesty rules
 
 # `href` is a site path; `label` is the link text shown next to the claim.
 sources:
@@ -39,6 +43,7 @@ sources:
   - { id: biglaw-proceso, label: "Derecho (Big Law): proceso de selección", href: /industrias/big-law/proceso }
   - { id: notes-pe, label: "Notas de investigación sobre capital privado (guía en preparación)" }
   - { id: notes-roles, label: "Notas de investigación sobre roles de datos e IA (guía en preparación)" }
+  - { id: notes-startup, label: "Borrador de la redacción sobre emprendimiento (guía y fuentes en preparación)" }
 
 # `reviewed` is the date the list was last checked against its pages (next review in 6 months).
 industries:
@@ -48,6 +53,7 @@ industries:
   - { industry: private-equity, status: provisional, reviewed: 2026-11-29 }
   - { industry: data-science, status: provisional, reviewed: 2026-11-29 }
   - { industry: ai, status: provisional, reviewed: 2026-11-29 }
+  - { industry: entrepreneurship, status: provisional, reviewed: 2026-12-02 }
 
 # `skill` / `language` = a name in the lexicon. `link` = where to start:
 #   prep:<slug>            a /preparacion guide (slug in content/catalog.ts)
@@ -86,3 +92,9 @@ expected:
   - { industry: ai, skill: Python, why: "Es el lenguaje habitual para construir y evaluar sistemas de IA.", source: notes-roles, link: "prep:entrevistas-tecnicas" }
   - { industry: ai, skill: Machine learning, why: "Aparece en varias familias de puestos (ingeniería de ML, aplicada).", source: notes-roles, link: "prep:entrevistas-tecnicas" }
   - { industry: ai, skill: LLM, why: "Los puestos de IA aplicada trabajan con modelos de lenguaje.", source: notes-roles, link: "prep:entrevistas-tecnicas" }
+
+  # --- Entrepreneurship (provisional: editors' draft, no primary source yet)
+  - { industry: entrepreneurship, skill: Validación de clientes, why: "Probar una idea empieza por hablar con quien tendría el problema.", source: notes-startup, link: "prep:networking" }
+  - { industry: entrepreneurship, skill: Modelo de negocio, why: "Explicar quién paga, por qué y cómo se gana dinero es parte de presentar un proyecto.", source: notes-startup, link: "prep:fit-y-comportamiento" }
+  - { industry: entrepreneurship, skill: Pitch a inversores, why: "Contar un proyecto en pocos minutos es una forma habitual de presentarlo.", source: notes-startup, link: "prep:fit-y-comportamiento" }
+  - { industry: entrepreneurship, skill: Ventas B2B, why: "En una startup pequeña, vender a otras empresas suele repartirse entre todo el equipo.", source: notes-startup, link: "prep:networking" }

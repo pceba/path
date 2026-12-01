@@ -28,7 +28,13 @@ export type IndustrySlug =
  * engine's list, not the site's: an industry the engine has no rules for yet has no `rust` value.
  */
 export type RustIndustry =
-  "consulting" | "ai" | "data-science" | "private-equity" | "investment-banking" | "big-law";
+  | "consulting"
+  | "ai"
+  | "data-science"
+  | "private-equity"
+  | "investment-banking"
+  | "big-law"
+  | "entrepreneurship";
 
 /**
  * `live`: the chapters carry cited content. `preparing`: the ten chapters exist as MDX outlines
@@ -50,8 +56,9 @@ export type Industry = {
   slug: IndustrySlug;
   title: string;
   /**
-   * The engine's name for this industry, or absent when the engine has no rules for it yet
-   * (Emprendimiento). Read it through `engineIndustry`; never assume it exists.
+   * The engine's name for this industry, or absent when the engine has no rules for it yet (every
+   * industry has them today; a new one starts without). Read it through `engineIndustry`; never
+   * assume it exists.
    */
   rust?: RustIndustry;
   /** Short label for tight spaces (a column head, a chip). Falls back to `title` when absent. */
@@ -423,6 +430,7 @@ export const INDUSTRIES: readonly Industry[] = [
   {
     slug: "emprendimiento",
     title: "Emprendimiento",
+    rust: "entrepreneurship",
     line: "Montar una empresa propia o crecer dentro de una startup, desde la primera idea hasta el primer cliente.",
     status: "preparing",
     startHere: "como-funciona",

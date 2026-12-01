@@ -23,10 +23,10 @@ describe("catalog data", () => {
     expect(new Set(INDUSTRIES.map((i) => i.slug)).size).toBe(INDUSTRIES.length);
   });
 
-  it("lets an industry have no engine mapping (Emprendimiento has no Rust rules yet)", () => {
-    expect(getIndustry("emprendimiento")).toBeDefined();
-    expect(getIndustry("emprendimiento")?.rust).toBeUndefined();
+  it("maps every industry to the engine's name (the site slug stays Spanish)", () => {
+    expect(getIndustry("emprendimiento")?.rust).toBe("entrepreneurship");
     expect(getIndustry("consultoria")?.rust).toBe("consulting");
+    expect(INDUSTRIES.every((i) => i.rust)).toBe(true);
   });
 
   it("gives every industry the ten chapters, in the same order", () => {
