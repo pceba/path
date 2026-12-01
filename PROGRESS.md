@@ -22,8 +22,11 @@ Last updated: 2026-12-01 (Claude Opus 5.5, orchestrator 4, nav Phase 1 + home vi
 
 ## Next task
 
-Session `industries-ideas` (Pablo talks to it directly) explores a new home industries block and
-writes `docs/briefs/home_industries.md` when he picks; turn that into an implementation session.
+Home industries block shipped as the folded map (`main` = `51efb83`, CI run 46677801685 green,
+Vercel success, live smoke 37/37; brief `docs/briefs/home_industries.md`, handover
+`docs/handover/home_industries.md`). Sage is gone from the hero relief. Next candidates, by
+impact: Emprendimiento in the Encaje/Diagnóstico engine; the logo wall heading; tool screenshots
+once tools are finished; mobile pass.
 
 ## Open threads
 
