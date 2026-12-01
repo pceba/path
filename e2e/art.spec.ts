@@ -152,7 +152,7 @@ test.describe("gallery", () => {
         external: svgs.filter((s) => /https?:|url\(/.test(s.outerHTML)).length,
       };
     });
-    expect(found.count).toBe(36 + 57 + 8); // gallery in <main>: covers + icons (18 x 3 + 3 titled) + illustrations; shell icons are checked below, not counted
+    expect(found.count).toBe(INDUSTRIES.length * 6 + 57 + 8); // gallery in <main>: covers (three sizes x two surfaces per industry) + icons (18 x 3 + 3 titled) + illustrations; shell icons are checked below, not counted
     expect(found.foreign).toBe(0);
     expect(found.external).toBe(0);
     const origin = new URL(page.url()).origin;

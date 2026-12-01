@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
@@ -191,8 +191,12 @@ test("industries: equal cards with photos", async ({ page }) => {
     await expect(section.locator(`a[href="/industrias/${i.slug}"]`)).toBeVisible();
   }
   // Photos come through next/image from public/photos, with real alt text, and actually load.
+  // A guide without a photo yet shows its cover art instead (src/components/home/industries/notes.ts).
+  const withPhoto = INDUSTRIES.filter((i) =>
+    ["webp", "jpg"].some((ext) => existsSync(path.join("public", "photos", `${i.slug}.${ext}`))),
+  );
   const photos = section.locator("img");
-  await expect(photos).toHaveCount(INDUSTRIES.length);
+  await expect(photos).toHaveCount(withPhoto.length);
   for (const img of await photos.all()) {
     await img.scrollIntoViewIfNeeded();
     await expect(img).toHaveAttribute("alt", /^.{20,}$/);
