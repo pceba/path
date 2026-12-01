@@ -19,19 +19,21 @@ const height = (level: number) => (level - 1) / (RELIEF.levels - 1);
 const PEAK_FROM = 0.7;
 
 /**
- * Share of the terrace colour taken by its ink: stone below (ink, or support on the second
- * summit), the accent green on the summits.
+ * Share of the terrace colour taken by its ink: stone below (ink, or a lighter tint of the
+ * accent green on the second summit), the full accent green on the main summit.
  */
 function tone(level: number, kind: ReliefKind): string {
   const f = height(level);
-  if (f >= PEAK_FROM) return `${(55 + 45 * ((f - PEAK_FROM) / (1 - PEAK_FROM))).toFixed(1)}%`;
+  if (f >= PEAK_FROM && kind !== "side")
+    return `${(55 + 45 * ((f - PEAK_FROM) / (1 - PEAK_FROM))).toFixed(1)}%`;
   const pct = kind === "side" ? 34 + 56 * f ** 0.9 : 5 + 95 * f ** 1.7;
   return `${pct.toFixed(1)}%`;
 }
 
 /** Props of the group that carries a terrace's tone (the stylesheet turns it into its colours). */
 function terrace(level: number, kind: ReliefKind) {
-  const peak = height(level) >= PEAK_FROM;
+  // The second summit keeps its own, lighter green all the way up: the main one is the darkest.
+  const peak = height(level) >= PEAK_FROM && kind !== "side";
   return {
     className: styles.terrace,
     "data-kind": peak ? "peak" : kind === "side" ? "side" : "stone",
