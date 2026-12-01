@@ -50,15 +50,16 @@ const f1 = (n: number) => n.toFixed(1);
 function closedBlob(pts: [number, number][]): string {
   const n = pts.length;
   const mid = (i: number): [number, number] => {
-    const a = pts[i % n];
-    const b = pts[(i + 1) % n];
-    return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    const [ax, ay] = pts[i % n]!;
+    const [bx, by] = pts[(i + 1) % n]!;
+    return [(ax + bx) / 2, (ay + by) / 2];
   };
   const start = mid(n - 1);
   let d = `M${f1(start[0])} ${f1(start[1])}`;
   for (let i = 0; i < n; i++) {
     const m = mid(i);
-    d += `Q${f1(pts[i][0])} ${f1(pts[i][1])} ${f1(m[0])} ${f1(m[1])}`;
+    const [px, py] = pts[i]!;
+    d += `Q${f1(px)} ${f1(py)} ${f1(m[0])} ${f1(m[1])}`;
   }
   return `${d}Z`;
 }

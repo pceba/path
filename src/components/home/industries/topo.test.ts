@@ -10,7 +10,7 @@ describe("topoArt", () => {
   });
 
   it("draws different hills for different industries", () => {
-    const shapes = INDUSTRIES.map((i) => topoArt(i.slug, true).levels[0].d);
+    const shapes = INDUSTRIES.map((i) => topoArt(i.slug, true).levels[0]!.d);
     expect(new Set(shapes).size).toBe(INDUSTRIES.length);
   });
 

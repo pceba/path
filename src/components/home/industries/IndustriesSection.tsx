@@ -1,13 +1,9 @@
-import Link from "next/link";
-import { INDUSTRIES } from "../../../../content/catalog";
-import { IndustryCard } from "@/components/marketing/IndustryCard";
-import { ROUTES } from "@/components/ui";
-import { INDUSTRY_NOTES } from "./notes";
+import { FoldedMap } from "./FoldedMap";
 import styles from "./industries.module.css";
 
 /**
- * Home section "Industrias": the guides as equal cards, each with its photo, the one-line
- * description and one short extra line. Every card looks the same: no status labels.
+ * Home section "Industrias": the guides as a folded paper map, one fold per industry of the
+ * catalogue (see `FoldedMap`). The notes and photos in `notes.ts` stay for `/industrias`.
  */
 export function IndustriesSection() {
   return (
@@ -21,23 +17,7 @@ export function IndustriesSection() {
           cuándo abre sus procesos.
         </p>
       </header>
-
-      <ul className={styles.grid}>
-        {INDUSTRIES.map((i) => {
-          const note = INDUSTRY_NOTES[i.slug];
-          return (
-            <li key={i.slug}>
-              <IndustryCard industry={i} photo={note.photo} note={note.extra} />
-            </li>
-          );
-        })}
-      </ul>
-
-      <p className={styles.more}>
-        <Link href={ROUTES.industries} className={styles.moreLink}>
-          Ver el mapa de industrias <span aria-hidden="true">→</span>
-        </Link>
-      </p>
+      <FoldedMap />
     </section>
   );
 }
