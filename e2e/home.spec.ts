@@ -13,7 +13,7 @@ test("home renders in Spanish with landmarks and a single h1", async ({ page }) 
   await expect(page.getByRole("contentinfo")).toBeVisible();
 });
 
-test("home links the six industries and has no year-of-degree entry", async ({ page }) => {
+test("home links every industry and has no year-of-degree entry", async ({ page }) => {
   await page.goto("/");
   const main = page.getByRole("main");
   for (const i of INDUSTRIES) {
@@ -22,7 +22,7 @@ test("home links the six industries and has no year-of-degree entry", async ({ p
   await expect(page.getByText("¿En qué curso estás?")).toHaveCount(0);
 });
 
-test("industry map lists the six industries", async ({ page }) => {
+test("industry map lists every industry", async ({ page }) => {
   await page.goto("/industrias");
   const main = page.getByRole("main");
   for (const i of INDUSTRIES) {

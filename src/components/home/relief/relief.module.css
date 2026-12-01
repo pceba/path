@@ -1,0 +1,120 @@
+/*
+ * Hero relief (home visual pass 1). Tokens only: every tone is a mix of site colours, so the art
+ * follows the palette. Geometry is in `relief-data.ts`; each terrace carries `--tone`, the share
+ * of ink (stone) or salvia (second summit) in its colour, rising with height.
+ */
+.relief {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+}
+
+/* --- Terraces -------------------------------------------------------------------------------- */
+.terrace {
+  --face: color-mix(in oklab, var(--color-text) var(--tone), var(--color-sunken));
+}
+.terrace[data-kind="side"] {
+  --face: color-mix(in oklab, var(--color-support) var(--tone), var(--color-sunken));
+}
+.top {
+  fill: var(--face);
+  stroke: color-mix(in oklab, var(--color-surface) 62%, transparent);
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+}
+/* The side wall is the same outline dropped by one terrace, in a darker mix of its own tone. */
+.wall {
+  fill: color-mix(in oklab, var(--color-text) 30%, var(--face));
+  stroke: color-mix(in oklab, var(--color-text) 40%, var(--face));
+  stroke-width: 0.5;
+  stroke-linejoin: round;
+}
+
+/* --- Routes ---------------------------------------------------------------------------------- */
+/* A light casing under the dots keeps the route readable on stone as well as on ink. */
+.casing {
+  fill: none;
+  stroke: var(--color-bg);
+  stroke-width: 4.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.92;
+}
+.dashes {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 0.1 6.4;
+}
+.route[data-route="side"] .casing {
+  stroke: color-mix(in oklab, var(--color-support) 55%, var(--color-bg));
+}
+.route[data-route="side"] .dashes {
+  stroke: color-mix(in oklab, var(--color-support) 30%, var(--color-text));
+}
+
+/* --- Markers --------------------------------------------------------------------------------- */
+.pole {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.pennant {
+  stroke: var(--color-text);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+.flag[data-kind="offer"] .pennant {
+  fill: var(--color-accent);
+}
+.flag[data-kind="other"] .pennant {
+  fill: var(--color-support);
+}
+.startRing {
+  fill: var(--color-bg);
+  stroke: var(--color-text);
+  stroke-width: 1.4;
+}
+.start {
+  fill: var(--color-text);
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 21px;
+  font-weight: 600;
+  fill: var(--color-text);
+  stroke: var(--color-bg);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+@media (min-width: 64rem) {
+  .label {
+    font-size: 15px;
+    stroke-width: 4px;
+  }
+}
+
+/* --- Entrance: the terraces rise in one after another (never under reduced motion) ----------- */
+@media (prefers-reduced-motion: no-preference) {
+  .layer {
+    animation: rise 640ms var(--ease-enter) calc(var(--k) * 42ms) both;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+@media (forced-colors: active) {
+  .top,
+  .wall {
+    forced-color-adjust: none;
+  }
+}
