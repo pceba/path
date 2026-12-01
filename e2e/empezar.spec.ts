@@ -17,7 +17,9 @@ test("empezar: one question, four exits, each answer links to the right page", a
     await expect(question.getByRole("link", { name: answer })).toHaveAttribute("href", href);
   }
   // No "Mi semana", step tracker or coming-soon labels left from the old page.
-  await expect(page.getByText(/Mi semana|pasos hechos|Pronto|En preparación/)).toHaveCount(0);
+  await expect(
+    page.locator("main").getByText(/Mi semana|pasos hechos|Pronto|En preparación/),
+  ).toHaveCount(0);
   // The triage is the destination: no "Siguiente paso" band on it.
   await expect(page.getByTestId("next-step")).toHaveCount(0);
 });

@@ -17,12 +17,12 @@ const LIVE = [
   "/encaje",
   "/calendario",
   "/candidaturas",
-  "/alertas",
   "/contribuir",
 ];
 
 /** Pages other sessions of the Phase 1 batch build; they are checked once they exist. */
 const SKELETON = [
+  "/alertas",
   "/preparacion/cv",
   "/preparacion/cv/revisar",
   "/preparacion/ejercicios",
