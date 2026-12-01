@@ -49,7 +49,10 @@ function interleave<T extends { industry: string }>(items: readonly T[]): T[] {
  * goes to the next row in turn (the pointer carries over), so every row gets its share of every
  * industry and row sizes differ by at most one. Inside a row the industries alternate.
  */
-export function splitRows<T extends { industry: string }>(items: readonly T[], rows: number): T[][] {
+export function splitRows<T extends { industry: string }>(
+  items: readonly T[],
+  rows: number,
+): T[][] {
   const out: T[][] = Array.from({ length: rows }, () => []);
   let next = 0;
   for (const it of [...items].sort((x, y) => firstIndex(items, x) - firstIndex(items, y))) {

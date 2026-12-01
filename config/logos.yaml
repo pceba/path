@@ -9,8 +9,8 @@
 # page, `asset` is the file or element the logo came from, `retrieved` the date (a firm's own
 # `retrieved` wins over the file's). Nothing is hotlinked; the files live in public/logos/ and are
 # shown in one ink colour through a CSS mask, so their own colours never reach the page. Files are
-# unchanged except for removed metadata, classes and inline styles (and Inditex's missing viewBox
-# added from its width and height). Path is not affiliated with any of these firms.
+# unchanged except for removed metadata, classes and inline styles (and the missing viewBox of
+# Inditex and Ardian added from the file's width and height). Path is not affiliated with any of these firms.
 #
 # Skipped (no usable official SVG found on the firm's own site, 2026-11-30 and 2026-12-01):
 #   McKinsey & Company (icon font), Boston Consulting Group (press page 404, no logo file),
@@ -18,7 +18,8 @@
 #   Clifford Chance (PNG only), Garrigues (site blocks automated access),
 #   Arthur D. Little (SVG wraps an embedded JPEG), Roland Berger, Morgan Stanley (site timed out),
 #   Carlyle and Blackstone (block automated access), CVC and Permira (logo is not an SVG file),
-#   Portobello, Nazca and MCH (no logo file found), Spotify (press kit SVG not reachable),
+#   KKR (the only SVG on its site is the "50 years" mark), Portobello, Nazca and MCH (no logo
+#   file found), Spotify (press kit SVG not reachable),
 #   Telefonica, Google DeepMind and Meta (no standalone logo SVG), Y Combinator (no logo on its
 #   own site), Lanzadera and Wayra (only a symbol, no wordmark).
 #
@@ -139,12 +140,6 @@ firms:
     source_page: "https://www.lw.com/"
     asset: "https://www.lw.com/assets/images/logo/logo-lathamandwatkins.svg"
     retrieved: "2026-12-01"
-  - id: "kkr"
-    name: "KKR"
-    industry: "private-equity"
-    source_page: "https://www.kkr.com/"
-    asset: "https://www.kkr.com/content/dam/kkr/logo/kkr-50th-light-background.svg"
-    retrieved: "2026-12-01"
   - id: "apollo"
     name: "Apollo"
     industry: "private-equity"
@@ -234,4 +229,16 @@ firms:
     industry: "emprendimiento"
     source_page: "https://glovoapp.com/en"
     asset: "inline SVG in the page header (MainLogo, 171 x 56)"
+    retrieved: "2026-12-01"
+  - id: "ardian"
+    name: "Ardian"
+    industry: "private-equity"
+    source_page: "https://www.ardian.com/"
+    asset: "https://www.ardian.com/themes/custom/customer/images/logo.svg (viewBox added from its width and height)"
+    retrieved: "2026-12-01"
+  - id: "advent"
+    name: "Advent International"
+    industry: "private-equity"
+    source_page: "https://www.adventinternational.com/"
+    asset: "https://www.adventinternational.com/wp-content/uploads/2024/08/Advent-logo-black.svg"
     retrieved: "2026-12-01"

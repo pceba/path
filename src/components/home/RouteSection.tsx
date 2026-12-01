@@ -44,8 +44,7 @@ export const ROUTE_STOPS: readonly Stop[] = [
  * x = 240 i + 18, the centre of a 36 px marker at the start of its column; the y values (32, 80)
  * match the marker offsets in route.module.css (2 rem and 5 rem in a 7 rem band).
  */
-const WAVE =
-  "M0 32H18C138 32 138 80 258 80S378 32 498 32 618 80 738 80 858 32 978 32H1200";
+const WAVE = "M0 32H18C138 32 138 80 258 80S378 32 498 32 618 80 738 80 858 32 978 32H1200";
 
 /**
  * "Desde el primer paso hasta la oferta": a drawn route with five stops. Under 72 rem it is

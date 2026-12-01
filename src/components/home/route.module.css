@@ -247,5 +247,5 @@
  * where they were. (Cleaner at the source: shrink `.band` in the home's page styles, owned by V1.)
  */
 .section {
-  margin-block-start: calc(var(--space-section) * -0.55);
+  margin-block-start: calc(var(--space-section) * -0.75);
 }

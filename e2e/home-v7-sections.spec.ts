@@ -7,13 +7,19 @@ import { INDUSTRIES } from "../content/catalog";
 // H2 sections of the v7 home (logo wall, industries, tools) on the dev preview page, which only
 // exists under `next dev` (port 3100 in playwright.config.ts; DEV_URL points elsewhere).
 const DEV_URL = process.env.DEV_URL ?? "http://localhost:3100";
-test.skip(!!process.env.BASE_URL && !process.env.DEV_URL, "dev-only route");
 test.use({ baseURL: DEV_URL });
+// Tests titled "home:" run on the real home (BASE_URL); the rest need the dev-only preview page.
+test.beforeEach(({}, info) => {
+  const onlyBuilt = !!process.env.BASE_URL && !process.env.DEV_URL;
+  test.skip(onlyBuilt && !info.title.startsWith("home:"), "dev-only route");
+});
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const LOGOS_YAML = readFileSync(path.join(__dirname, "..", "config", "logos.yaml"), "utf8");
 const FIRMS = (LOGOS_YAML.match(/^ {2}- id:/gm) ?? []).length;
-const FIRM_INDUSTRIES = new Set([...LOGOS_YAML.matchAll(/^ {4}industry: "([^"]+)"/gm)].map((m) => m[1]));
+const FIRM_INDUSTRIES = new Set(
+  [...LOGOS_YAML.matchAll(/^ {4}industry: "([^"]+)"/gm)].map((m) => m[1]),
+);
 
 async function open(page: Page) {
   await page.goto("/dev/home-v7");
@@ -110,19 +116,6 @@ test.describe("route", () => {
     expect(await route(page).innerText()).not.toMatch(/\b(seis|6)\b/i);
   });
 
-  test("the heading sits close to the logo wall", async ({ page }, info) => {
-    await open(page);
-    const gap = await page.evaluate(() => {
-      const wallEl = document.querySelector("#empresas-titulo")!.closest("section")!;
-      const h = document.querySelector("#ruta-titulo")!;
-      return h.getBoundingClientRect().top - wallEl.getBoundingClientRect().bottom;
-    });
-    // Was about 200 px at 1280 (two sections of space); now about one section: 7 rem tops.
-    const limit = info.project.name === "desktop" ? 150 : 120;
-    expect(gap).toBeGreaterThan(40);
-    expect(gap).toBeLessThan(limit);
-  });
-
   test("wide: five stops on a wave, one per column, markers on the line", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await open(page);
@@ -138,6 +131,43 @@ test.describe("route", () => {
     // Equal columns, and each marker at the start of its column (where the wave puts its stop).
     expect(new Set(box.map((b) => b.width)).size).toBeLessThanOrEqual(2);
     for (const b of box) expect(Math.abs(b.marker - b.left)).toBeLessThanOrEqual(2);
+  });
+});
+
+test.describe("home on the built site", () => {
+  test.use({ baseURL: process.env.BASE_URL ?? "http://localhost:3000" });
+
+  test("home: the route heading sits about one section below the logo wall", async ({
+    page,
+  }, info) => {
+    await page.goto("/");
+    const m = await page.evaluate(() => {
+      const wallEl = document.querySelector("#empresas-titulo")!.closest("section")!;
+      const h = document.querySelector("#ruta-titulo")!;
+      const section = parseFloat(getComputedStyle(h.closest("section")!).marginTop);
+      return {
+        gap: h.getBoundingClientRect().top - wallEl.getBoundingClientRect().bottom,
+        section,
+      };
+    });
+    // Was about 200 px at 1280 (a section of margin plus a section of band padding); the route
+    // section now pulls up by most of the band padding. The limits follow --space-section (56 to 112 px).
+    expect(m.section).toBeLessThan(0);
+    const limit = info.project.name === "desktop" ? 150 : 120;
+    expect(m.gap).toBeGreaterThan(40);
+    expect(m.gap).toBeLessThan(limit);
+  });
+
+  test("home: wall and route are on the page, five steps", async ({ page }) => {
+    await page.goto("/");
+    await expect(route(page).getByRole("listitem")).toHaveCount(5);
+    await expect(wall(page).getByRole("listitem")).toHaveCount(FIRMS);
+    // The wall has no repeats in a row on the real page either.
+    const rows = page.locator("[data-copy]");
+    for (let i = 0; i < 4; i++) {
+      const names = await rows.nth(i).locator("li").allTextContents();
+      expect(new Set(names).size).toBe(names.length);
+    }
   });
 });
 
