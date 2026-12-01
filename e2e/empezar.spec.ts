@@ -1,38 +1,55 @@
 import { expect, test } from "@playwright/test";
 
-test("empezar: four steps, manual tick persists, finish state", async ({ page }) => {
+// The triage: each answer is a plain link to a page of the tree. Nothing is stored.
+const EXITS = [
+  { answer: "No sé qué industria encaja conmigo", href: "/diagnostico" },
+  { answer: "Ya tengo CV y busco ofertas", href: "/encaje" },
+  { answer: "Tengo una entrevista pronto", href: "/preparacion" },
+  { answer: "Quiero conocer gente o clubes", href: "/comunidad" },
+] as const;
+
+test("empezar: one question, four exits, each answer links to the right page", async ({ page }) => {
   await page.goto("/empezar");
+  await expect(page.getByRole("heading", { level: 1, name: "¿En qué punto estás?" })).toBeVisible();
+  const question = page.getByRole("region", { name: "Hoy me pasa esto" });
+  await expect(question.getByRole("link")).toHaveCount(EXITS.length);
+  for (const { answer, href } of EXITS) {
+    await expect(question.getByRole("link", { name: answer })).toHaveAttribute("href", href);
+  }
+  // No "Mi semana", step tracker or coming-soon labels left from the old page.
   await expect(
-    page.getByRole("heading", { level: 1, name: "Cuatro pasos para arrancar" }),
-  ).toBeVisible();
-  await expect(page.getByText("0 de 4 pasos hechos")).toBeVisible();
-  await expect(page.getByTestId("step-diagnostico")).toHaveAttribute("aria-current", "step");
+    page.locator("main").getByText(/Mi semana|pasos hechos|Pronto|En preparación/),
+  ).toHaveCount(0);
+  // The triage is the destination: no "Siguiente paso" band on it.
+  await expect(page.getByTestId("next-step")).toHaveCount(0);
+});
 
-  await page.getByTestId("step-diagnostico").getByRole("checkbox", { name: "Hecho" }).check();
-  await expect(page.getByText("1 de 4 pasos hechos")).toBeVisible();
-  await page.reload();
-  await expect(page.getByText("1 de 4 pasos hechos")).toBeVisible();
+test("empezar: choosing an answer navigates and stores nothing", async ({ page }) => {
+  await page.goto("/empezar");
+  await page.getByRole("link", { name: "No sé qué industria encaja conmigo" }).click();
+  await expect(page).toHaveURL(/\/diagnostico$/);
+  const stored = await page.evaluate(() => ({
+    local: Object.keys(localStorage).filter((k) => /onboarding|empezar/i.test(k)),
+    session: Object.keys(sessionStorage).filter((k) => /onboarding|empezar/i.test(k)),
+  }));
+  expect(stored).toEqual({ local: [], session: [] });
+});
 
-  await page.getByTestId("step-guia").getByRole("checkbox", { name: "Hecho" }).check();
-  await page.getByTestId("step-encaje").getByRole("checkbox", { name: "Hecho" }).check();
-  await expect(page.getByRole("heading", { name: "Ya tienes tu camino en marcha" })).toHaveCount(0);
-
-  // The last step is detected from the tracker's own storage.
-  await page.evaluate(() => {
-    localStorage.setItem(
-      "path.applications.v1",
-      JSON.stringify({ items: [{ id: "a1", firm: "Acme", role: "Analista", stage: "enviada" }] }),
-    );
-  });
-  await page.reload();
-  await expect(page.getByTestId("step-candidatura")).toContainText("Detectado en este navegador");
-  await expect(page.getByRole("heading", { name: "Ya tienes tu camino en marcha" })).toBeVisible();
+test("empezar: reachable by keyboard in reading order", async ({ page }) => {
+  await page.goto("/empezar");
+  const first = page.getByRole("link", { name: EXITS[0].answer });
+  await first.focus();
+  await expect(first).toBeFocused();
+  for (const { answer } of EXITS.slice(1)) {
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: answer })).toBeFocused();
+  }
 });
 
 test("empezar: no horizontal scroll at 375 px", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto("/empezar");
-  await expect(page.getByTestId("step-encaje")).toBeVisible();
+  await expect(page.getByRole("link", { name: EXITS[0].answer })).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   expect(overflow).toBe(false);
 });

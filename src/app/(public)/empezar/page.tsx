@@ -1,23 +1,68 @@
 import type { Metadata } from "next";
-import { Page, PageHeader } from "@/components/ui";
-import { Onboarding } from "@/components/onboarding/Onboarding";
+import { Card, Heading, Page, PageHeader, ROUTES } from "@/components/ui";
+import styles from "./empezar.module.css";
 
 export const metadata: Metadata = {
-  title: "Empieza aquí",
+  title: "¿En qué punto estás?",
   description:
-    "Un camino de cuatro pasos para empezar: diagnóstico, guía de tu industria, Encaje y tu primera candidatura. Todo en tu navegador.",
+    "Cuéntanos en qué punto estás y te llevamos a la página que te sirve: diagnóstico, encaje con tu CV, preparación o comunidad. Sin cuenta y sin guardar nada.",
 };
+
+/**
+ * The triage (docs/design/product-map-neon.md §2 and §5). Four exits, each a plain link: the
+ * answer is the destination, so nothing is stored, no JavaScript is needed, and a keyboard or
+ * screen reader gets a list of four links. Order follows how far along someone is.
+ */
+const EXITS = [
+  {
+    answer: "No sé qué industria encaja conmigo",
+    name: "Diagnóstico",
+    text: "Ocho preguntas para ordenar las seis industrias según tú. No guardamos tus respuestas.",
+    href: ROUTES.diagnostic,
+  },
+  {
+    answer: "Ya tengo CV y busco ofertas",
+    name: "Encaje",
+    text: "Tu CV frente a industrias y ofertas. Se procesa en tu navegador y no sale de él.",
+    href: ROUTES.fit,
+  },
+  {
+    answer: "Tengo una entrevista pronto",
+    name: "Preparación",
+    text: "Guías, ejercicios y práctica para llegar con el proceso claro.",
+    href: ROUTES.prep,
+  },
+  {
+    answer: "Quiero conocer gente o clubes",
+    name: "Comunidad",
+    text: "Preguntas de otros estudiantes, práctica en pareja (18+) y asociaciones.",
+    href: ROUTES.community,
+  },
+] as const;
 
 export default function EmpezarPage() {
   return (
     <Page wide>
       <PageHeader
         size="tool"
-        eyebrow="Empieza aquí"
-        title="Cuatro pasos para arrancar"
-        lead="Sigue el orden o salta al que te sirva. Marcamos lo que detectamos en este navegador; lo demás lo marcas tú. No hay cuenta ni se envía nada."
+        eyebrow="Empezar"
+        title="¿En qué punto estás?"
+        lead="Elige lo que más se parece a tu situación hoy y te llevamos a la página que te sirve. No hace falta cuenta y no guardamos tu respuesta."
       />
-      <Onboarding />
+      <section className={styles.wrap} aria-labelledby="empezar-question">
+        <Heading level="h2" id="empezar-question">
+          Hoy me pasa esto
+        </Heading>
+        <ul className={styles.list}>
+          {EXITS.map((e) => (
+            <li key={e.href}>
+              <Card variant="link" eyebrow={e.name} title={e.answer} href={e.href}>
+                {e.text}
+              </Card>
+            </li>
+          ))}
+        </ul>
+      </section>
     </Page>
   );
 }
