@@ -414,100 +414,7 @@ for (const { level, uv } of allLoops) {
 
 // --- Routes ------------------------------------------------------------------------------------
 
-class Heap {
-  constructor() {
-    this.a = [];
-  }
-  push(item) {
-    const a = this.a;
-    a.push(item);
-    let i = a.length - 1;
-    while (i > 0) {
-      const p = (i - 1) >> 1;
-      if (a[p][0] <= a[i][0]) break;
-      [a[p], a[i]] = [a[i], a[p]];
-      i = p;
-    }
-  }
-  pop() {
-    const a = this.a;
-    const top = a[0];
-    const last = a.pop();
-    if (a.length) {
-      a[0] = last;
-      let i = 0;
-      for (;;) {
-        const l = 2 * i + 1;
-        const r = l + 1;
-        let m = i;
-        if (l < a.length && a[l][0] < a[m][0]) m = l;
-        if (r < a.length && a[r][0] < a[m][0]) m = r;
-        if (m === i) break;
-        [a[m], a[i]] = [a[i], a[m]];
-        i = m;
-      }
-    }
-    return top;
-  }
-  get size() {
-    return this.a.length;
-  }
-}
-
-const SLOPE_COST = 24;
-const BACK_COST = 900;
-const MIN_RUN = 1; // samples a route must stay on a terrace before it counts as a step (1 = exact)
 const MIN_ROUTE_H = thresholds[0] + 0.012;
-
-/** Cells on a slope that faces away from the viewer hide the route behind the terraces. */
-const backFacing = (i, j) => BACK_COST * Math.max(0, hAt(i, j - 1) - hAt(i, j + 1));
-
-/** Cheapest way over the terrain between two cells: gentle slopes win, so routes traverse. */
-function leastCost(from, to, extra = backFacing) {
-  const idx = (i, j) => j * N + i;
-  const dist = new Float64Array(N * N).fill(Infinity);
-  const prev = new Int32Array(N * N).fill(-1);
-  const heap = new Heap();
-  const s = idx(from.i, from.j);
-  dist[s] = 0;
-  heap.push([0, s]);
-  const goal = idx(to.i, to.j);
-  while (heap.size) {
-    const [d, at] = heap.pop();
-    if (d > dist[at]) continue;
-    if (at === goal) break;
-    const ai = at % N;
-    const aj = (at - ai) / N;
-    for (let dj = -1; dj <= 1; dj++) {
-      for (let di = -1; di <= 1; di++) {
-        if (!di && !dj) continue;
-        const bi = ai + di;
-        const bj = aj + dj;
-        if (bi < 1 || bj < 1 || bi >= N - 1 || bj >= N - 1) continue;
-        const hb = hAt(bi, bj);
-        if (hb < MIN_ROUTE_H) continue;
-        const len = Math.hypot(di, dj);
-        const slope = (Math.abs(hb - hAt(ai, aj)) / len) * (N - 1);
-        const cost = len * (1 + SLOPE_COST * slope * slope) + extra(bi, bj);
-        const nd = d + cost;
-        const b = idx(bi, bj);
-        if (nd < dist[b]) {
-          dist[b] = nd;
-          prev[b] = at;
-          heap.push([nd, b]);
-        }
-      }
-    }
-  }
-  const out = [];
-  for (let at = goal; at !== -1; at = prev[at]) {
-    const i = at % N;
-    out.push([i / (N - 1), (at - i) / N / (N - 1)]);
-  }
-  return out.reverse();
-}
-
-const cell = ({ u, v }) => ({ i: Math.round(u * (N - 1)), j: Math.round(v * (N - 1)) });
 
 /** Moving-average smoothing with fixed ends, then an even resample (step in terrain units). */
 function smoothPath(pts, passes, step) {
@@ -553,26 +460,6 @@ function smoothPath(pts, passes, step) {
  */
 function buildRoute(ground) {
   const levels = ground.map(([u, v]) => Math.max(1, levelOf(heightUV(u, v))));
-  // Ignore flicker: a level held for only a few samples is absorbed by the longer neighbour.
-  for (let changed = true; changed;) {
-    changed = false;
-    const spans = [];
-    for (let i = 0; i < levels.length; i++) {
-      const tail = spans[spans.length - 1];
-      if (tail && tail.level === levels[i]) tail.end = i;
-      else spans.push({ level: levels[i], start: i, end: i });
-    }
-    for (let n = 1; n < spans.length - 1; n++) {
-      const sp = spans[n];
-      if (sp.end - sp.start + 1 >= MIN_RUN) continue;
-      const prev = spans[n - 1];
-      const nextSpan = spans[n + 1];
-      const into = prev.end - prev.start >= nextSpan.end - nextSpan.start ? prev : nextSpan;
-      for (let i = sp.start; i <= sp.end; i++) levels[i] = into.level;
-      changed = true;
-      break;
-    }
-  }
   const runs = [];
   let cur = null;
   let travelled = 0;
@@ -753,15 +640,18 @@ export const RELIEF: ReliefData = ${JSON.stringify(data)};
 `;
 
 if (process.argv.includes("--check")) {
-  let disk = "";
+  // The file on disk is formatted by prettier: compare the data it holds, not its text.
+  let onDisk = null;
   try {
-    disk = readFileSync(OUT, "utf8");
+    const text = readFileSync(OUT, "utf8");
+    const literal = text.slice(text.indexOf("export const RELIEF"));
+    onDisk = new Function(
+      `return (${literal.slice(literal.indexOf("=") + 1).replace(/;\s*$/, "")})`,
+    )();
   } catch {
-    /* missing: stale */
+    /* missing or unreadable: stale */
   }
-  // The file on disk is formatted by prettier; compare the data only.
-  const norm = (s) => s.replace(/\s+/g, "");
-  if (norm(disk) !== norm(body)) {
+  if (JSON.stringify(onDisk) !== JSON.stringify(data)) {
     console.error("relief-data.ts is stale: run node scripts/hero-relief/generate.mjs");
     process.exit(1);
   }

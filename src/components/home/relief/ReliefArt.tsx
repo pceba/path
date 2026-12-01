@@ -63,7 +63,8 @@ export function ReliefArt({ titleId }: { titleId: string }) {
       className={styles.relief}
       viewBox={`0 0 ${width} ${height}`}
       role="img"
-      aria-labelledby={`${titleId} ${descId}`}
+      aria-labelledby={titleId}
+      aria-describedby={descId}
       focusable="false"
     >
       <title id={titleId}>Relieve en capas con dos cumbres</title>
