@@ -39,8 +39,8 @@ for (const [route, p] of Object.entries(d.pages)) {
 const shell = [];
 const s1 = crawl[1280].shell;
 const s2 = crawl[375].shell;
-const persistent = new Set(s1.headerAlways.map((l) => l.href)); // brand + 3 buttons are in every menu capture
-for (const [menu, links] of Object.entries(s1.menus)) shell.push([`header:${menu}`, "desktop", links.filter((l) => !persistent.has(l.href))]);
+const persistent = new Set(s1.headerAlways.map((l) => l.href + "|" + l.text)); // brand + 3 buttons are in every menu capture
+for (const [menu, links] of Object.entries(s1.menus)) shell.push([`header:${menu}`, "desktop", links.filter((l) => !persistent.has(l.href + "|" + l.text))]);
 shell.push(["header:buttons", "desktop", s1.headerAlways]);
 shell.push(["phone-menu", "phone", s2.phoneMenu]);
 shell.push(["bottom-bar", "phone", s2.bottomBar]);

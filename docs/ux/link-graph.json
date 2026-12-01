@@ -489,6 +489,10 @@
    "viewport": "desktop",
    "links": [
     {
+     "href": "/encaje",
+     "text": "Encaje Ordena las seis industrias según tu perfil. Tu CV no "
+    },
+    {
      "href": "/cv",
      "text": "Revisar CV Comentarios sección a sección con tu propia clave"
     },
@@ -1460,6 +1464,38 @@
     "Industrias"
    ]
   },
+  "/encaje": {
+   "shell:header:Herramientas": [
+    "Encaje Ordena las seis industrias según tu perfil. Tu CV no "
+   ],
+   "shell:header:buttons": [
+    "Empezar"
+   ],
+   "shell:phone-menu": [
+    "Encaje",
+    "Empezar"
+   ],
+   "shell:tools-sheet": [
+    "Encaje Ordena las seis industrias según tu perfil. Tu CV no "
+   ],
+   "shell:footer": [
+    "Encaje"
+   ],
+   "shell:palette": [
+    "Encaje"
+   ],
+   "page:/": [
+    "Mi encaje Tu CV frente a ofertas reales, leído en tu navegad",
+    "Probar Encaje →",
+    "Probar Encaje"
+   ],
+   "page:/empezar": [
+    "Probar Encaje →"
+   ],
+   "page:/semana": [
+    "Completar mi perfil →"
+   ]
+  },
   "/cv": {
    "shell:header:Herramientas": [
     "Revisar CV Comentarios sección a sección con tu propia clave"
@@ -1963,35 +1999,6 @@
    ],
    "page:/encaje": [
     "Crea una cuenta"
-   ]
-  },
-  "/encaje": {
-   "shell:header:buttons": [
-    "Empezar"
-   ],
-   "shell:phone-menu": [
-    "Encaje",
-    "Empezar"
-   ],
-   "shell:tools-sheet": [
-    "Encaje Ordena las seis industrias según tu perfil. Tu CV no "
-   ],
-   "shell:footer": [
-    "Encaje"
-   ],
-   "shell:palette": [
-    "Encaje"
-   ],
-   "page:/": [
-    "Mi encaje Tu CV frente a ofertas reales, leído en tu navegad",
-    "Probar Encaje →",
-    "Probar Encaje"
-   ],
-   "page:/empezar": [
-    "Probar Encaje →"
-   ],
-   "page:/semana": [
-    "Completar mi perfil →"
    ]
   },
   "/empezar": {
@@ -4219,6 +4226,18 @@
     }
    },
    {
+    "target": "/encaje",
+    "labels": {
+     "Encaje Ordena las seis industrias según tu perfi": 2,
+     "Empezar": 2,
+     "Encaje": 3,
+     "Mi encaje Tu CV frente a ofertas reales, leído e": 1,
+     "Probar Encaje →": 2,
+     "Probar Encaje": 1,
+     "Completar mi perfil →": 1
+    }
+   },
+   {
     "target": "/cv",
     "labels": {
      "Revisar CV Comentarios sección a sección con tu ": 2,
@@ -4304,18 +4323,6 @@
      "Iniciar sesión": 2,
      "Entrar o crear cuenta": 2,
      "Crea una cuenta": 1
-    }
-   },
-   {
-    "target": "/encaje",
-    "labels": {
-     "Empezar": 2,
-     "Encaje": 3,
-     "Encaje Ordena las seis industrias según tu perfi": 1,
-     "Mi encaje Tu CV frente a ofertas reales, leído e": 1,
-     "Probar Encaje →": 2,
-     "Probar Encaje": 1,
-     "Completar mi perfil →": 1
     }
    }
   ],

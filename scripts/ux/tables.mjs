@@ -22,7 +22,7 @@ for (const r of real.filter((x) => !isGuide(x))) {
   const shell = Object.keys(inb).filter((s) => s.startsWith("shell:")).map((s) => ABBR[s] ?? s);
   const pages = Object.keys(inb).filter((s) => s.startsWith("page:") && s !== `page:${r}`).map((s) => s.slice(5));
   const out = Object.keys(g.outbound[r] ?? {});
-  rows.push(`| \`${r}\` | ${shell.join(", ") || "-"} | ${pages.length}${pages.length ? ": " + pages.slice(0, 6).map((p) => "`" + p + "`").join(", ") + (pages.length > 6 ? ", …" : "") : ""} | ${out.length}${out.length ? ": " + out.slice(0, 7).map((p) => "`" + p + "`").join(", ") + (out.length > 7 ? ", …" : "") : ""} |`);
+  rows.push(`| \`${r}\` | ${shell.join(", ") || "-"} | ${pages.length}${pages.length ? ": " + pages.slice(0, 4).map((p) => "`" + p + "`").join(", ") + (pages.length > 4 ? ", …" : "") : ""} | ${out.length}${out.length ? ": " + out.slice(0, 5).map((p) => "`" + p + "`").join(", ") + (out.length > 5 ? ", …" : "") : ""} |`);
 }
 console.log("| Route | Shell entry points | Pages that link here | Content exits (default state) |\n| --- | --- | --- | --- |\n" + rows.join("\n"));
 
@@ -38,3 +38,23 @@ for (const r of gp) {
   (byInd[ind] ??= []).push(`${sec}: shell=${shell.length ? shell.join("+") : "none"}, pages-in=${pages}, exits=${out}`);
 }
 for (const [i, v] of Object.entries(byInd)) console.log(i, "\n  " + v.join("\n  "));
+
+// ---- destination x surface matrix ------------------------------------------------------------
+const COLS = [
+  ["Hd menús", (i) => ["shell:header:Industrias", "shell:header:Herramientas", "shell:header:Recursos"].some((s) => i[s])],
+  ["Hd botones", (i) => i["shell:header:buttons"]],
+  ["Menú móvil", (i) => i["shell:phone-menu"]],
+  ["Barra inf.", (i) => i["shell:bottom-bar"]],
+  ["Hoja Herr.", (i) => i["shell:tools-sheet"]],
+  ["Pie", (i) => i["shell:footer"]],
+  ["Paleta", (i) => i["shell:palette"]],
+  ["Aviso", (i) => i["shell:announcement"]],
+  ["Home", (i) => i["page:/"]],
+  ["Otras págs.", (i) => Object.keys(i).filter((s) => s.startsWith("page:") && s !== "page:/").length],
+];
+const DEST = ["/", "/industrias", "/preparacion", "/recursos", "/empezar", "/diagnostico", "/encaje", "/cv", "/practica", "/candidaturas", "/semana", "/ofertas", "/calendario", "/contribuir", "/entrar", "/cuenta", "/legal/privacidad"];
+console.log("\nMATRIX\n| Destination | " + COLS.map((c) => c[0]).join(" | ") + " |\n| --- |" + COLS.map(() => " --- |").join(""));
+for (const d of DEST) {
+  const i = g.inbound[d] ?? {};
+  console.log(`| \`${d}\` | ` + COLS.map(([, f]) => { const v = f(i); return typeof v === "number" ? String(v) : v ? "x" : "·"; }).join(" | ") + " |");
+}
