@@ -90,7 +90,7 @@ describe("config/skills.yaml", () => {
       "big-law",
     ]) {
       const guide = getIndustry(slug);
-      if (guide) status[guide.rust] = guide.status;
+      if (guide?.rust) status[guide.rust] = guide.status;
     }
     for (const [industry, data] of Object.entries(SKILLS.industries)) {
       expect(data.status === "reviewed", industry).toBe(status[industry] === "live");

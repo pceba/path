@@ -22,7 +22,7 @@
   line-height: 1.5;
 }
 
-/* Six equal cards: 3 x 2 from 64 rem, 2 columns from 40 rem, 1 column below. */
+/* Equal cards in 3 columns from 64 rem, 2 from 40 rem, 1 below; any number of cards wraps. */
 .grid {
   display: grid;
   grid-template-columns: 1fr;

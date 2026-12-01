@@ -47,9 +47,9 @@ describe("rank", () => {
     expect(rank(a)).toEqual(rank([...a]));
   });
 
-  it("returns all six, sorted by score, with percents in 0-100", () => {
+  it("returns every quiz industry, sorted by score, with percents in 0-100", () => {
     const r = rank([0, 3, 0, 0, 0, 0, 0, 2]);
-    expect(r).toHaveLength(6);
+    expect(r).toHaveLength(INDUSTRY_ORDER.length);
     for (let i = 1; i < r.length; i++) expect(r[i - 1]!.score).toBeGreaterThanOrEqual(r[i]!.score);
     for (const x of r) expect(x.percent >= 0 && x.percent <= 100).toBe(true);
   });

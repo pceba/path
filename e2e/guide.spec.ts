@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { INDUSTRIES } from "../content/catalog";
 
-/** All ten chapters of all six industries, outlines included. */
+/** All ten chapters of every industry, outlines included. */
 const PAGES = INDUSTRIES.flatMap((i) =>
   [...i.sections, ...i.segments].map((p) => `/industrias/${i.slug}/${p.slug}`),
 );
@@ -113,7 +113,7 @@ test("Copiar enlace copies the page address and shows a toast", async ({ page, c
   );
 });
 
-test("the six hubs share one template: hero, ten chapters, tools and exercise, no status label", async ({
+test("the hubs share one template: hero, ten chapters, tools and exercise, no status label", async ({
   page,
 }) => {
   for (const [slug, name] of [
@@ -121,6 +121,7 @@ test("the six hubs share one template: hero, ten chapters, tools and exercise, n
     ["private-equity", "Private equity"],
     ["data-science", "Data science"],
     ["inteligencia-artificial", "Inteligencia artificial"],
+    ["emprendimiento", "Emprendimiento"],
   ]) {
     await page.goto(`/industrias/${slug}`);
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();

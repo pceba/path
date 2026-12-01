@@ -56,7 +56,7 @@ export const REPO_URL = "https://github.com/pceba/path";
 
 /**
  * Navigation: one source for the header menus, the footer, the command palette and the phone
- * bottom bar (docs/design/nav-ux-decisions.md, Neon product map §4). The six industries inside
+ * bottom bar (docs/design/nav-ux-decisions.md, Neon product map §4). The industries inside
  * the Industrias menu come from `content/catalog.ts` (`nav/nav-menus.ts` adds them), so a new
  * industry never needs an edit here. Names follow the naming table (§6): one name per concept.
  */
@@ -71,11 +71,11 @@ export type NavPillar = {
   match: readonly string[];
   /** The pillar's own landing page, shown above the list. */
   lead?: NavItem;
-  /** The list. In Industrias the six industries are added in front of it. */
+  /** The list. In Industrias the industries are added in front of it. */
   items: readonly NavItem[];
   /** Below a rule, after the list. */
   foot?: readonly NavItem[];
-  /** True when the catalog's six industries are the list (see `nav/nav-menus.ts`). */
+  /** True when the catalog's industries are the list (see `nav/nav-menus.ts`). */
   industries?: boolean;
 };
 
@@ -88,7 +88,7 @@ export const NAV_PILLARS: readonly NavPillar[] = [
     industries: true,
     lead: {
       href: ROUTES.industries,
-      label: "Mapa de las seis industrias",
+      label: "Mapa de las industrias",
       text: "Cómo se comparan, de un vistazo.",
     },
     items: [],

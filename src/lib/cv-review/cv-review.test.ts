@@ -31,8 +31,8 @@ describe("parseSections", () => {
 });
 
 describe("industryOptions", () => {
-  it("offers the six industries, each with its hub, its pages and the CV guide", () => {
-    expect(OPTIONS).toHaveLength(6);
+  it("offers every industry, each with its hub, its pages and the CV guide", () => {
+    expect(OPTIONS).toHaveLength(INDUSTRIES.length);
     for (const o of OPTIONS) {
       expect(o.guide[0]).toMatchObject({ slug: "hub", href: `/industrias/${o.slug}` });
       expect(o.guide.at(-1)?.href).toBe("/preparacion/cv");

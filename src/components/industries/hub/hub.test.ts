@@ -16,8 +16,8 @@ import { hubTools, withIndustry } from "./tools";
 const dir = (slug: string) => path.join(process.cwd(), "content", "industrias", slug);
 
 describe("the ten chapters", () => {
-  it("are the same slugs, in the same order, in all six industries", () => {
-    expect(INDUSTRIES).toHaveLength(6);
+  it("are the same slugs, in the same order, in every industry", () => {
+    expect(INDUSTRIES.length).toBeGreaterThan(0);
     for (const i of INDUSTRIES) {
       expect(
         i.sections.map((s) => s.slug),
@@ -117,6 +117,15 @@ describe("hub tools", () => {
       .flatMap((g) => g.tools)
       .find((l) => l.label === "Ofertas");
     expect(offers?.href).toBe("/ofertas?industria=investment-banking");
+  });
+
+  it("send Ofertas unfiltered when the engine has no rules for the industry", () => {
+    const i = getIndustry("emprendimiento")!;
+    expect(i.rust).toBeUndefined();
+    const offers = hubTools(i)
+      .flatMap((g) => g.tools)
+      .find((l) => l.label === "Ofertas");
+    expect(offers?.href).toBe("/ofertas");
   });
 
   it("encode the value", () => {

@@ -3,7 +3,7 @@ import { NAV_PILLARS, pillarItems, type NavItem, type NavPillar } from "../ui/si
 
 /**
  * The four pillars with their concrete links: `NAV_PILLARS` (site-data.ts) holds the fixed frame,
- * the six industries come from the catalog. Header, phone bottom bar and palette all read this.
+ * every industry comes from the catalog. Header, phone bottom bar and palette all read this.
  */
 export type Pillar = Omit<NavPillar, "items"> & { items: readonly NavItem[] };
 

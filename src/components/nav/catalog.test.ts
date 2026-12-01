@@ -18,9 +18,15 @@ const consulting = getIndustry("consultoria")!;
 const sections = consulting.sections;
 
 describe("catalog data", () => {
-  it("has the six focus industries with unique slugs", () => {
-    expect(INDUSTRIES).toHaveLength(6);
-    expect(new Set(INDUSTRIES.map((i) => i.slug)).size).toBe(6);
+  it("has industries with unique slugs, whatever their number", () => {
+    expect(INDUSTRIES.length).toBeGreaterThan(0);
+    expect(new Set(INDUSTRIES.map((i) => i.slug)).size).toBe(INDUSTRIES.length);
+  });
+
+  it("lets an industry have no engine mapping (Emprendimiento has no Rust rules yet)", () => {
+    expect(getIndustry("emprendimiento")).toBeDefined();
+    expect(getIndustry("emprendimiento")?.rust).toBeUndefined();
+    expect(getIndustry("consultoria")?.rust).toBe("consulting");
   });
 
   it("gives every industry the ten chapters, in the same order", () => {

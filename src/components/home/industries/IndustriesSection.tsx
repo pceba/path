@@ -6,7 +6,7 @@ import { INDUSTRY_NOTES } from "./notes";
 import styles from "./industries.module.css";
 
 /**
- * Home section "Industrias": the six guides as equal cards, each with its photo, the one-line
+ * Home section "Industrias": the guides as equal cards, each with its photo, the one-line
  * description and one short extra line. Every card looks the same: no status labels.
  */
 export function IndustriesSection() {

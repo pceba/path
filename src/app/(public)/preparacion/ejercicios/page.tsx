@@ -16,7 +16,7 @@ const CRUMBS = [
 const SECTIONS = [
   {
     title: "Un ejercicio por industria",
-    text: "El índice de los seis ejercicios, cada uno enlazado desde la guía de su industria.",
+    text: "El índice de los ejercicios, cada uno enlazado desde la guía de su industria.",
   },
   {
     title: "Sin cuenta y sin clave",
@@ -37,7 +37,7 @@ const LINKS = [
   {
     href: ROUTES.industries,
     label: "Industrias",
-    text: "Las seis industrias y sus guías.",
+    text: "Las industrias y sus guías.",
   },
 ];
 

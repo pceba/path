@@ -196,14 +196,14 @@ test.describe("pillar menus", () => {
     }
   });
 
-  test("Industrias lists the six industries, the map and Diagnóstico", async ({ page }) => {
+  test("Industrias lists every industry, the map and Diagnóstico", async ({ page }) => {
     await page.goto("/");
     await trigger(page, "Industrias").click();
     const panel = page.locator("#panel-industrias");
     for (const i of INDUSTRIES) {
       await expect(panel.locator(`a[href="/industrias/${i.slug}"]`)).toBeVisible();
     }
-    await expect(panel.getByRole("link", { name: /Mapa de las seis industrias/ })).toHaveAttribute(
+    await expect(panel.getByRole("link", { name: /Mapa de las industrias/ })).toHaveAttribute(
       "href",
       "/industrias",
     );

@@ -9,7 +9,7 @@ import styles from "./hub.module.css";
 
 export const metadata: Metadata = {
   title: "Industrias",
-  description: "Las seis industrias, en una línea cada una, cómo se relacionan y cómo se comparan.",
+  description: "Las industrias, en una línea cada una, cómo se relacionan y cómo se comparan.",
 };
 
 /** Industries that share preparation guides with `slug`, to explain how the map connects. */
@@ -55,7 +55,7 @@ export default function IndustriesPage() {
       <PageHeader
         size="hero"
         eyebrow="El mapa"
-        title="Seis industrias, paso a paso"
+        title="Las industrias, paso a paso"
         lead="Cada industria tiene su propia página con los mismos diez capítulos, en el mismo orden, para que puedas compararlas."
       />
       <Reveal>

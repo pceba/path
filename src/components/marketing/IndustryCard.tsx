@@ -8,7 +8,7 @@ import styles from "./industry-card.module.css";
 
 /**
  * Small fact for the card: only what the catalogue itself can count, never an outside number. The
- * six industries share one template, so every card says the same thing.
+ * industries share one template, so every card says the same thing.
  */
 export function industryFact(i: Industry): string {
   return `${i.sections.length + i.segments.length} capítulos`;
