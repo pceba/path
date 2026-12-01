@@ -8,8 +8,9 @@ import { buildPaletteItems, searchPalette, type PaletteItem } from "./palette-da
 import styles from "./palette.module.css";
 
 /**
- * Command palette (Ctrl/⌘K or the header search button): one search field over the whole catalog
- * (tools, industries, guide pages, preparation, account) plus a couple of actions.
+ * Command palette (Ctrl/⌘K or the header search button): one search field over the whole site
+ * (the four pillars, industries and their chapters, guides, account, legal) plus a couple of
+ * actions.
  * ARIA combobox pattern: focus stays in the input, `aria-activedescendant` points at the option.
  */
 export function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -114,8 +115,8 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
               aria-controls={`${uid}-list`}
               aria-activedescendant={current ? optionId(current) : undefined}
               aria-autocomplete="list"
-              aria-label="Buscar industrias, guías y herramientas"
-              placeholder="Busca una industria o guía…"
+              aria-label="Buscar industrias, guías, ofertas, herramientas o alertas"
+              placeholder="Busca industrias, guías, ofertas, herramientas o alertas…"
               autoComplete="off"
               spellCheck={false}
               autoFocus
@@ -140,7 +141,8 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
           >
             {results.length === 0 ? (
               <p className={styles.empty} role="status">
-                Nada para «{query.trim()}». Prueba con el nombre de una industria o de una guía.
+                Nada para «{query.trim()}». Prueba con el nombre de una industria, una guía o una
+                herramienta.
               </p>
             ) : (
               groups.map(([group, items]) => (

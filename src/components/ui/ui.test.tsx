@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { Accordion } from "./Accordion";
 import { Callout } from "./Callout";
 import { Card } from "./Card";
-import { NAV_LINKS } from "./site-data";
+import { FOOTER_GROUPS, NAV_PILLARS, pillarItems, ROUTES } from "./site-data";
 import { formatDate, ReviewedBy, SourceList } from "./Sources";
 import { Tabs } from "./Tabs";
 import { Timeline } from "./Timeline";
@@ -83,12 +83,46 @@ describe("primitives", () => {
 });
 
 describe("site data", () => {
-  it("has exactly four main navigation items", () => {
-    expect(NAV_LINKS.map((l) => l.label)).toEqual([
+  it("has exactly the four pillars of the naming table, in order", () => {
+    expect(NAV_PILLARS.map((p) => p.label)).toEqual([
       "Industrias",
       "Preparación",
-      "Recursos",
-      "Ofertas",
+      "Oportunidades",
+      "Comunidad",
+    ]);
+  });
+
+  it("gives every link a name and a line, and never uses an em dash or a middle dot", () => {
+    for (const p of NAV_PILLARS) {
+      for (const l of pillarItems(p)) {
+        expect(l.label.length).toBeGreaterThan(0);
+        expect(l.text.length).toBeGreaterThan(0);
+        expect(`${l.label} ${l.text}`).not.toMatch(/[—·]/);
+      }
+    }
+  });
+
+  it("points only at routes of ROUTES", () => {
+    const known = new Set<string>(Object.values(ROUTES));
+    for (const p of NAV_PILLARS) {
+      for (const l of pillarItems(p)) expect(known.has(l.href)).toBe(true);
+    }
+    for (const g of FOOTER_GROUPS) {
+      for (const l of g.links) expect(l.external || known.has(l.href)).toBe(true);
+    }
+  });
+
+  it("has four footer columns with one account link per session state", () => {
+    expect(FOOTER_GROUPS.map((g) => g.title)).toEqual([
+      "Explorar",
+      "Preparar y aplicar",
+      "Comunidad",
+      "Path y legal",
+    ]);
+    const auth = FOOTER_GROUPS.flatMap((g) => g.links).filter((l) => l.auth);
+    expect(auth.map((l) => [l.label, l.auth])).toEqual([
+      ["Entrar", "out"],
+      ["Mi cuenta", "in"],
     ]);
   });
 });

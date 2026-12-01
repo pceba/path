@@ -1,18 +1,22 @@
 import { describe, expect, it } from "vitest";
+import { ROUTES } from "../ui/site-data";
 import { buildPaletteItems, normalize, searchPalette } from "./palette-data";
 
 const items = buildPaletteItems();
 
 describe("command palette data", () => {
-  it("covers tools, every industry and the guide pages", () => {
+  it("covers the four pillars, every industry, the account and the legal pages", () => {
     const groups = new Set(items.map((i) => i.group));
     expect(groups).toEqual(
       new Set([
-        "Herramientas",
+        "Empezar",
         "Industrias",
         "Guías de industria",
         "Preparación",
+        "Oportunidades",
+        "Comunidad",
         "Cuenta",
+        "Legal",
         "Acciones",
       ]),
     );
@@ -20,8 +24,24 @@ describe("command palette data", () => {
     expect(new Set(items.map((i) => i.id)).size).toBe(items.length);
   });
 
+  it("indexes every route of the tree", () => {
+    // Old paths that now redirect (cv, practice, week) and the home are not entries of their own.
+    const skip = new Set(["home", "cv", "practice", "week", "consulting"]);
+    const hrefs = new Set(items.map((i) => i.href));
+    for (const [name, href] of Object.entries(ROUTES)) {
+      if (skip.has(name)) continue;
+      expect(hrefs.has(href), `${name} (${href}) is in the palette`).toBe(true);
+    }
+  });
+
   it("gives every item a target or an action id", () => {
     for (const i of items) expect(i.href ?? i.id).toBeTruthy();
+  });
+
+  it("shows no status badge and no em dash or middle dot", () => {
+    for (const i of items) {
+      expect(`${i.title} ${i.hint}`).not.toMatch(/En preparación|Pronto|[—·]/);
+    }
   });
 });
 
@@ -29,7 +49,7 @@ describe("searchPalette", () => {
   it("ignores accents and case", () => {
     expect(normalize("Preparación")).toBe("preparacion");
     const hits = searchPalette(items, "PREPARACION");
-    expect(hits.some((h) => h.id === "preparacion")).toBe(true);
+    expect(hits.some((h) => h.href === ROUTES.prep)).toBe(true);
   });
 
   it("ranks a title that starts with the query first", () => {
@@ -41,5 +61,11 @@ describe("searchPalette", () => {
     expect(hits.length).toBeGreaterThan(0);
     expect(hits[0]?.href).toBe("/industrias/banca-de-inversion/proceso");
     expect(searchPalette(items, "zzzz qqqq")).toEqual([]);
+  });
+
+  it("finds tools by the words people use", () => {
+    expect(searchPalette(items, "curriculum")[0]?.href).toBeTruthy();
+    expect(searchPalette(items, "kanban").some((h) => h.href === ROUTES.tracker)).toBe(true);
+    expect(searchPalette(items, "login").some((h) => h.href === ROUTES.signIn)).toBe(true);
   });
 });

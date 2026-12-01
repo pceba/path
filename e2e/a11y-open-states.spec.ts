@@ -5,7 +5,7 @@ import { openFilters } from "./helpers";
 /**
  * Axe (WCAG 2.2 AA) on the OPEN states the route scan in a11y.spec.ts cannot see: mobile menu,
  * desktop dropdown, command palette, every Dialog / Sheet (centred on desktop, bottom sheet at
- * 375 px), sources drawer, filter sheet, the Herramientas sheet, toasts, the tracker form and the
+ * 375 px), sources drawer, filter sheet, the Oportunidades sheet, toasts, the tracker form and the
  * undo bar. Both Playwright projects. Zero violations of any impact.
  *
  * Reduced motion is on so enter animations (fade, slide) are finished when axe measures colours.
@@ -44,17 +44,21 @@ test.describe(`open states`, () => {
     await expectClean(page, `mobile menu`);
   });
 
-  test("desktop dropdown menu", async ({ page, isMobile }) => {
+  test("desktop dropdown menus, each of the four pillars", async ({ page, isMobile }) => {
     test.skip(isMobile, "desktop only");
     await page.goto("/");
-    const trigger = page
+    const triggers = page
       .getByRole("navigation", { name: "Principal" })
-      .locator("button[aria-expanded]")
-      .first();
-    await trigger.click();
-    await expect(trigger).toHaveAttribute("aria-expanded", "true");
-    await expect(page.locator(`#${await trigger.getAttribute("aria-controls")}`)).toBeVisible();
-    await expectClean(page, `desktop dropdown`);
+      .locator("button[aria-expanded]");
+    await expect(triggers).toHaveCount(4);
+    for (let n = 0; n < 4; n++) {
+      const trigger = triggers.nth(n);
+      await trigger.click();
+      await expect(trigger).toHaveAttribute("aria-expanded", "true");
+      await expect(page.locator(`#${await trigger.getAttribute("aria-controls")}`)).toBeVisible();
+      await expectClean(page, `desktop dropdown ${n + 1}`);
+      await page.keyboard.press("Escape");
+    }
   });
 
   test("command palette: results", async ({ page }) => {
@@ -89,17 +93,17 @@ test.describe(`open states`, () => {
     await expectClean(page, `compare dialog`);
   });
 
-  test("Herramientas sheet in the bottom bar", async ({ page, isMobile }) => {
+  test("Oportunidades sheet in the bottom bar", async ({ page, isMobile }) => {
     test.skip(!isMobile, "phone only");
     await page.goto("/");
     await page.waitForLoadState("networkidle");
     await page
       .getByRole("navigation", { name: "Barra inferior" })
-      .getByRole("button", { name: "Herramientas" })
+      .getByRole("button", { name: "Oportunidades" })
       .click();
-    const sheet = await expectNamedModal(page, "Herramientas");
+    const sheet = await expectNamedModal(page, "Oportunidades");
     await expect(sheet.getByRole("link").first()).toBeVisible();
-    await expectClean(page, `Herramientas sheet`);
+    await expectClean(page, `Oportunidades sheet`);
   });
 
   test("sources drawer on a guide section", async ({ page }) => {

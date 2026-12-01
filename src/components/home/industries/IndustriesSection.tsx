@@ -7,8 +7,7 @@ import styles from "./industries.module.css";
 
 /**
  * Home section "Industrias": the six guides as equal cards, each with its photo, the one-line
- * description and one short extra line. Guides still in preparation look the same and carry a
- * small "En preparación" label (the card's fact line, from `industryFact`).
+ * description and one short extra line. Every card looks the same: no status labels.
  */
 export function IndustriesSection() {
   return (

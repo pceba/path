@@ -8,7 +8,10 @@ import {
   pageHref,
   pagesForPrep,
   PREP_GUIDES,
+  prepHref,
   related,
+  legacySection,
+  SECTION_SLUGS,
 } from "../../../content/catalog";
 
 const consulting = getIndustry("consultoria")!;
@@ -20,9 +23,9 @@ describe("catalog data", () => {
     expect(new Set(INDUSTRIES.map((i) => i.slug)).size).toBe(6);
   });
 
-  it("publishes pages only for live industries", () => {
+  it("gives every industry the ten chapters, in the same order", () => {
     for (const i of INDUSTRIES) {
-      if (i.status === "preparing") expect(i.sections).toHaveLength(0);
+      expect(i.sections.map((p) => p.slug)).toEqual([...SECTION_SLUGS]);
     }
   });
 });
@@ -30,7 +33,11 @@ describe("catalog data", () => {
 describe("getPage", () => {
   it("tells sections from segments", () => {
     expect(getPage(consulting, "proceso")?.kind).toBe("section");
-    expect(getPage(consulting, "estrategia")?.kind).toBe("segment");
+    // An old slug resolves to the chapter that replaced it (the route redirects it with a 308).
+    expect(getPage(consulting, "estrategia")?.page.slug).toBe("subsectores");
+    expect(getPage(consulting, "estrategia")?.kind).toBe("section");
+    expect(legacySection("consultoria", "estrategia")).toBe("subsectores");
+    expect(legacySection("consultoria", "caso-practico")).toBe("ejercicio");
     expect(getPage(consulting, "no-existe")).toBeUndefined();
   });
 });
@@ -61,11 +68,11 @@ describe("neighbours", () => {
     expect(next?.href).toBe(pageHref("consultoria", sections[0]!.slug));
   });
 
-  it("has no next link in an industry without sections", () => {
-    const preparing = INDUSTRIES.find((i) => i.sections.length === 0)!;
-    const { prev, next } = neighbours(preparing, "x");
-    expect(prev?.href).toBe(industryHref(preparing.slug));
-    expect(next).toBeUndefined();
+  it("walks the same ten chapters in an industry that is still an outline", () => {
+    const outline = INDUSTRIES.find((i) => i.status === "preparing")!;
+    const { prev, next } = neighbours(outline, outline.sections[0]!.slug);
+    expect(prev?.href).toBe(industryHref(outline.slug));
+    expect(next?.href).toBe(pageHref(outline.slug, outline.sections[1]!.slug));
   });
 });
 
@@ -75,7 +82,7 @@ describe("related", () => {
     const links = related(consulting, proceso);
     expect(links.length).toBeGreaterThan(0);
     expect(links.length).toBeLessThanOrEqual(5);
-    expect(links[0]!.href).toBe("/preparacion/entrevistas-de-caso");
+    expect(links[0]!.href).toBe(prepHref("entrevistas-de-caso"));
     expect(links.some((l) => l.href === industryHref("private-equity"))).toBe(true);
   });
 

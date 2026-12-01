@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/candidaturas" }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/ofertas" }));
 
 import { BottomBar } from "./BottomBar";
 import { Dialog } from "./Dialog";
@@ -12,22 +12,21 @@ const html = (el: React.ReactElement) => renderToStaticMarkup(el);
 describe("BottomBar", () => {
   const out = html(<BottomBar />);
 
-  it("is a labelled nav with the five destinations in order", () => {
+  it("is a labelled nav with the four pillars and Buscar, in order", () => {
     expect(out).toContain('aria-label="Barra inferior"');
     const labels = [...out.matchAll(/class="[^"]*label[^"]*">([^<]+)</g)].map((m) => m[1]);
-    expect(labels).toEqual(["Inicio", "Industrias", "Herramientas", "Candidaturas", "Buscar"]);
+    expect(labels).toEqual(["Industrias", "Preparación", "Oportunidades", "Comunidad", "Buscar"]);
   });
 
-  it("marks the current page and opens the tools sheet and the palette from buttons", () => {
-    const link = out.match(/<a [^>]*href="\/candidaturas"[^>]*>/)?.[0] ?? "";
-    expect(link).toContain('aria-current="page"');
+  it("opens a sheet per pillar and the palette from buttons", () => {
     expect(out).toContain('aria-haspopup="dialog"');
     expect(out).toContain('aria-keyshortcuts="Control+K Meta+K"');
+    expect(out).not.toContain("Herramientas");
   });
 
-  it("mounts the tools sheet closed with every tool as a link", () => {
+  it("mounts the sheet closed with the first pillar's links", () => {
     expect(out).toMatch(/<dialog /);
-    for (const href of ["/encaje", "/diagnostico", "/practica", "/ofertas", "/calendario"]) {
+    for (const href of ["/industrias", "/industrias/consultoria", "/diagnostico"]) {
       expect(out).toContain(`href="${href}"`);
     }
   });

@@ -4,7 +4,7 @@ import { INDUSTRIES } from "../../../content/catalog";
 import { Icon, ICON_NAMES, ICON_SHAPES } from "../icons";
 import { CoverArt } from "../marketing/CoverArt";
 import { ToolIcon } from "../ui/ToolIcon";
-import { TOOLS } from "../ui/site-data";
+import { NAV_PILLARS, pillarItems } from "../ui/site-data";
 import { COVER_SIZES, COVER_SLUGS, coverShapes } from "./cover";
 import { CoverSvg, ToolCoverSvg } from "./CoverSvg";
 import { EmptyArt, EMPTY_ART_KINDS } from "./EmptyArt";
@@ -91,7 +91,9 @@ describe("icons", () => {
       "menu",
     ];
     for (const name of states) expect(ICON_NAMES).toContain(name);
-    for (const tool of TOOLS) expect(tool.label.length).toBeGreaterThan(0);
+    for (const p of NAV_PILLARS) {
+      for (const l of pillarItems(p)) expect(l.label.length).toBeGreaterThan(0);
+    }
     for (const name of [
       "fit",
       "diagnostic",

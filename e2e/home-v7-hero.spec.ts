@@ -226,7 +226,7 @@ test("route has six stops, each with a link to the real page", async ({ page }) 
     ["Ver el calendario", "/calendario"],
     ["Probar Encaje", "/encaje"],
     ["Abrir Candidaturas", "/candidaturas"],
-    ["Practicar una entrevista", "/practica"],
+    ["Practicar una entrevista", "/preparacion/practica-ia"],
   ];
   for (const [name, href] of links) {
     await expect(route.getByRole("link", { name })).toHaveAttribute("href", href);

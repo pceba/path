@@ -56,95 +56,238 @@ export const ROUTES = {
 /** Public source code. Content is CC BY-SA 4.0, code MIT. */
 export const REPO_URL = "https://github.com/pceba/path";
 
-/** Main navigation: four items. `match` marks the link as current for every path under it. */
-export const NAV_LINKS = [
-  { href: ROUTES.industries, label: "Industrias", match: "/industrias" },
-  { href: ROUTES.prep, label: "Preparación", match: "/preparacion" },
-  { href: ROUTES.resources, label: "Recursos", match: "/recursos" },
-  { href: ROUTES.offers, label: "Ofertas", match: "/ofertas" },
-] as const;
+/**
+ * Navigation: one source for the header menus, the footer, the command palette and the phone
+ * bottom bar (docs/design/nav-ux-decisions.md, Neon product map §4). The six industries inside
+ * the Industrias menu come from `content/catalog.ts` (`nav/nav-menus.ts` adds them), so a new
+ * industry never needs an edit here. Names follow the naming table (§6): one name per concept.
+ */
 
-/** Tools shown in the "Herramientas" menu, the command palette and the footer. */
-export const TOOLS = [
-  {
-    href: ROUTES.fit,
-    label: "Encaje",
-    text: "Ordena las seis industrias según tu perfil. Tu CV no sale del navegador.",
-  },
-  {
-    href: ROUTES.cv,
-    label: "Revisar CV",
-    text: "Comentarios sección a sección con tu propia clave. Ves antes qué texto sale.",
-  },
-  {
-    href: ROUTES.diagnostic,
-    label: "Diagnóstico",
-    text: "¿Qué industria encaja contigo? Unas preguntas y una primera idea.",
-  },
-  {
-    href: ROUTES.tracker,
-    label: "Candidaturas",
-    text: "Un tablero para seguir cada solicitud, de guardada a oferta.",
-  },
-  {
-    href: ROUTES.week,
-    label: "Mi semana",
-    text: "Hasta cinco cosas para esta semana, la más útil primero.",
-  },
-  {
-    href: ROUTES.practice,
-    label: "Práctica con IA",
-    text: "Ensaya un caso o una entrevista con tu propia clave. No sale de tu navegador.",
-  },
-  {
-    href: ROUTES.offers,
-    label: "Ofertas",
-    text: "Prácticas y puestos junior, con enlace al anuncio original.",
-  },
-  {
-    href: ROUTES.calendar,
-    label: "Calendario",
-    text: "Cuándo abre cada programa, con enlace a la web oficial de la empresa.",
-  },
-] as const;
+/** A link in a menu: the name, where it goes and one line saying what it is for. */
+export type NavItem = { href: string; label: string; text: string };
 
-export const FOOTER_GROUPS = [
+export type NavPillar = {
+  id: "industrias" | "preparacion" | "oportunidades" | "comunidad";
+  label: string;
+  /** Path prefixes that mark the pillar as the current section. */
+  match: readonly string[];
+  /** The pillar's own landing page, shown above the list. */
+  lead?: NavItem;
+  /** The list. In Industrias the six industries are added in front of it. */
+  items: readonly NavItem[];
+  /** Below a rule, after the list. */
+  foot?: readonly NavItem[];
+  /** True when the catalog's six industries are the list (see `nav/nav-menus.ts`). */
+  industries?: boolean;
+};
+
+/** The four pillars of the main menu, in order. */
+export const NAV_PILLARS: readonly NavPillar[] = [
   {
-    title: "Herramientas",
+    id: "industrias",
+    label: "Industrias",
+    match: ["/industrias", "/diagnostico"],
+    industries: true,
+    lead: {
+      href: ROUTES.industries,
+      label: "Mapa de las seis industrias",
+      text: "Cómo se comparan, de un vistazo.",
+    },
+    items: [],
+    foot: [
+      {
+        href: ROUTES.diagnostic,
+        label: "Diagnóstico",
+        text: "Descubre qué industria encaja contigo en ocho preguntas.",
+      },
+    ],
+  },
+  {
+    id: "preparacion",
+    label: "Preparación",
+    match: ["/preparacion", "/recursos"],
+    lead: {
+      href: ROUTES.prep,
+      label: "Portada de Preparación",
+      text: "Por dónde empezar a preparar un proceso.",
+    },
+    items: [
+      {
+        href: ROUTES.cvBlock,
+        label: "CV y carta",
+        text: "Guía, plantillas y revisión con IA.",
+      },
+      {
+        href: ROUTES.prep,
+        label: "Guías de selección",
+        text: "Las seis pruebas habituales.",
+      },
+      {
+        href: ROUTES.exercises,
+        label: "Ejercicios sin IA",
+        text: "Practica sin cuenta ni clave.",
+      },
+      {
+        href: ROUTES.questionBank,
+        label: "Banco de preguntas",
+        text: "Preguntas tipo y rúbrica imprimible.",
+      },
+      {
+        href: ROUTES.practiceAi,
+        label: "Práctica con IA",
+        text: "Entrevistas simuladas con tu clave.",
+      },
+      {
+        href: ROUTES.resources,
+        label: "Recursos",
+        text: "Biblioteca de material externo revisado.",
+      },
+    ],
+  },
+  {
+    id: "oportunidades",
+    label: "Oportunidades",
+    match: [
+      "/ofertas",
+      "/encaje",
+      "/eventos",
+      "/calendario",
+      "/candidaturas",
+      "/alertas",
+      "/cuenta/alertas",
+    ],
+    items: [
+      {
+        href: ROUTES.offers,
+        label: "Ofertas",
+        text: "Prácticas y puestos junior de fuentes oficiales.",
+      },
+      {
+        href: ROUTES.fit,
+        label: "Encaje",
+        text: "Tu CV frente a industrias y ofertas, en tu navegador.",
+      },
+      {
+        href: ROUTES.events,
+        label: "Eventos",
+        text: "Ferias, open days y hackathons.",
+      },
+      {
+        href: ROUTES.calendar,
+        label: "Calendario",
+        text: "Cuándo abre cada programa.",
+      },
+      {
+        href: ROUTES.tracker,
+        label: "Candidaturas",
+        text: "Sigue tus solicitudes de guardada a oferta.",
+      },
+      {
+        href: ROUTES.alerts,
+        label: "Alertas",
+        text: "Avisos por email cuando salgan ofertas nuevas.",
+      },
+    ],
+  },
+  {
+    id: "comunidad",
+    label: "Comunidad",
+    match: ["/comunidad", "/contribuir"],
+    lead: {
+      href: ROUTES.community,
+      label: "Portada de Comunidad",
+      text: "Qué hay en Comunidad y cómo se usa.",
+    },
+    items: [
+      {
+        href: ROUTES.communityQuestions,
+        label: "Preguntas y respuestas",
+        text: "Dudas de estudiantes por industria.",
+      },
+      {
+        href: ROUTES.peerPractice,
+        label: "Práctica en pareja",
+        text: "Encuentra pareja para simular entrevistas (18+).",
+      },
+      {
+        href: ROUTES.associations,
+        label: "Asociaciones y comunidades",
+        text: "Clubes universitarios y comunidades abiertas.",
+      },
+      {
+        href: ROUTES.universities,
+        label: "Universidades",
+        text: "Clubes, comunidades y eventos en tu entorno.",
+      },
+      {
+        href: ROUTES.contribute,
+        label: "Contribuir",
+        text: "Revisa guías o propón fuentes, clubes y eventos.",
+      },
+    ],
+  },
+];
+
+/** Every link of a pillar in reading order: landing, list, foot. */
+export const pillarItems = (p: NavPillar): NavItem[] => [
+  ...(p.lead ? [p.lead] : []),
+  ...p.items,
+  ...(p.foot ?? []),
+];
+
+/**
+ * Footer: four columns (Neon §4). An item with `auth` is shown only for that session state
+ * (Entrar without a session, Mi cuenta with one); `external` opens the site's repository.
+ */
+export type FooterLink = {
+  href: string;
+  label: string;
+  auth?: "in" | "out";
+  external?: boolean;
+};
+
+export const FOOTER_GROUPS: readonly { title: string; links: readonly FooterLink[] }[] = [
+  {
+    title: "Explorar",
     links: [
-      { href: ROUTES.start, label: "Empieza aquí" },
+      { href: ROUTES.start, label: "Empezar" },
+      { href: ROUTES.industries, label: "Industrias" },
       { href: ROUTES.diagnostic, label: "Diagnóstico" },
       { href: ROUTES.fit, label: "Encaje" },
-      { href: ROUTES.cv, label: "Revisar CV" },
-      { href: ROUTES.tracker, label: "Candidaturas" },
-      { href: ROUTES.week, label: "Mi semana" },
-      { href: ROUTES.practice, label: "Práctica con IA" },
+    ],
+  },
+  {
+    title: "Preparar y aplicar",
+    links: [
+      { href: ROUTES.prep, label: "Preparación" },
+      { href: ROUTES.cvBlock, label: "CV y carta" },
       { href: ROUTES.offers, label: "Ofertas" },
+      { href: ROUTES.events, label: "Eventos" },
       { href: ROUTES.calendar, label: "Calendario" },
+      { href: ROUTES.tracker, label: "Candidaturas" },
+      { href: ROUTES.alerts, label: "Alertas" },
     ],
   },
   {
-    title: "Preparación",
+    title: "Comunidad",
     links: [
-      { href: ROUTES.prep, label: "Guías de preparación" },
-      { href: ROUTES.resources, label: "Biblioteca de recursos" },
-      { href: ROUTES.contribute, label: "Contribuir como experto" },
+      { href: ROUTES.communityQuestions, label: "Preguntas y respuestas" },
+      { href: ROUTES.peerPractice, label: "Práctica en pareja (18+)" },
+      { href: ROUTES.associations, label: "Asociaciones" },
+      { href: ROUTES.universities, label: "Universidades" },
+      { href: ROUTES.contribute, label: "Contribuir" },
     ],
   },
   {
-    title: "Cuenta",
+    title: "Path y legal",
     links: [
-      { href: ROUTES.signIn, label: "Entrar o crear cuenta" },
-      { href: ROUTES.account, label: "Mi cuenta" },
-    ],
-  },
-  {
-    title: "Legal",
-    links: [
+      { href: ROUTES.signIn, label: "Entrar", auth: "out" },
+      { href: ROUTES.account, label: "Mi cuenta", auth: "in" },
       { href: ROUTES.privacy, label: "Privacidad" },
       { href: ROUTES.terms, label: "Términos de uso" },
       { href: ROUTES.cookies, label: "Cookies" },
       { href: ROUTES.legalNotice, label: "Aviso legal" },
+      { href: REPO_URL, label: "Código en GitHub", external: true },
     ],
   },
-] as const;
+];

@@ -154,9 +154,9 @@ test.describe("header menus", () => {
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
     const nav = page.getByRole("navigation", { name: "Principal", exact: true });
     await expect(nav.getByRole("link", { name: /Banca de inversión/ })).toBeVisible();
-    await expect(nav.getByRole("link", { name: /Inteligencia artificial/ })).toContainText(
-      "Pronto",
-    );
+    // Every item says what it is, and there is no status label.
+    await expect(nav.getByRole("link", { name: /Inteligencia artificial/ })).toBeVisible();
+    await expect(nav.locator("#panel-industrias")).not.toContainText(/Pronto|En preparación/);
     await page.keyboard.press("Escape");
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
     await expect(trigger).toBeFocused();
@@ -181,25 +181,5 @@ test.describe("header menus", () => {
     await page.keyboard.press("Escape");
     await expect(nav).toBeHidden();
     await expect(button).toBeFocused();
-  });
-});
-
-test.describe("/industrias", () => {
-  test("filter chips narrow the cards", async ({ page }) => {
-    await page.goto("/industrias");
-    const main = page.getByRole("main");
-    const live = INDUSTRIES.filter((i) => i.status === "live").length;
-    await main.getByRole("button", { name: /Próximamente/ }).click();
-    await expect(main.getByRole("status")).toContainText(
-      `Mostrando ${INDUSTRIES.length - live} de ${INDUSTRIES.length}`,
-    );
-    await expect(main.getByRole("button", { name: /Próximamente/ })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    await main.getByRole("button", { name: /Con guía/ }).click();
-    await expect(main.locator("ul a")).toHaveCount(live);
-    await main.getByRole("button", { name: /Todas/ }).click();
-    await expect(main.locator("ul a")).toHaveCount(INDUSTRIES.length);
   });
 });
