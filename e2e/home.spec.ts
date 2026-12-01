@@ -65,13 +65,24 @@ test("skip link is the first tab stop and moves focus to main", async ({ page })
   await expect(page).toHaveURL(/#contenido$/);
 });
 
-test("tabs work with the keyboard", async ({ page }) => {
-  await page.goto("/dev/ui");
-  const first = page.getByRole("tab", { name: "Primero" });
-  await first.focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("tab", { name: "Segundo" })).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByText("Contenido del segundo panel.")).toBeVisible();
+// `/dev/*` is not served in production (notFound), so these run against `next dev` (playwright.config.ts).
+const DEV_URL = process.env.DEV_URL ?? "http://localhost:3100";
+
+test.describe("tabs", () => {
+  test.skip(!!process.env.BASE_URL && !process.env.DEV_URL, "dev-only route");
+  test.use({ baseURL: DEV_URL });
+
+  test("work with the keyboard", async ({ page }) => {
+    await page.goto("/dev/ui");
+    const first = page.getByRole("tab", { name: "Primero" });
+    await first.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByRole("tab", { name: "Segundo" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(page.getByText("Contenido del segundo panel.")).toBeVisible();
+  });
 });
 
 test("header reaches the four pillars' main pages", async ({ page, isMobile }) => {

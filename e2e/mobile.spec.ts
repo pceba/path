@@ -128,7 +128,13 @@ test.describe("bottom bar", () => {
   });
 });
 
+// `/dev/*` is not served in production (notFound), so these run against `next dev` (playwright.config.ts).
+const DEV_URL = process.env.DEV_URL ?? "http://localhost:3100";
+
 test.describe("dialog and sheet", () => {
+  test.skip(!!process.env.BASE_URL && !process.env.DEV_URL, "dev-only route");
+  test.use({ baseURL: DEV_URL });
+
   test("Dialog is a bottom sheet under 600 px and a centred modal above", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/dev/ui");

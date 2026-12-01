@@ -2,9 +2,14 @@ import { expect, test, type Page } from "@playwright/test";
 import { openFilters } from "./helpers";
 
 /**
- * U1 primitives: the `/dev/ui` gallery (served by the production build as well) and the layout
+ * U1 primitives: the `/dev/ui` gallery (development only) and the layout
  * rules the primitives enforce: one page header per size, no sideways scroll at 375 px.
  */
+
+// `/dev/*` is not served in production (notFound), so these run against `next dev` (playwright.config.ts).
+const DEV_URL = process.env.DEV_URL ?? "http://localhost:3100";
+test.skip(!!process.env.BASE_URL && !process.env.DEV_URL, "dev-only route");
+test.use({ baseURL: DEV_URL });
 
 const noOverflow = (page: Page) =>
   page.evaluate(
