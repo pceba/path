@@ -11,6 +11,7 @@ export const QUIZ_INDUSTRIES = [
   { slug: "private-equity", label: "Private equity", offersSlug: "private-equity" },
   { slug: "data-science", label: "Data science", offersSlug: "data-science" },
   { slug: "inteligencia-artificial", label: "Inteligencia artificial", offersSlug: "ai" },
+  { slug: "emprendimiento", label: "Emprendimiento", offersSlug: "entrepreneurship" },
 ] as const;
 
 export type QuizIndustry = (typeof QUIZ_INDUSTRIES)[number]["slug"];
@@ -37,6 +38,7 @@ const law = "big-law";
 const pe = "private-equity";
 const ds = "data-science";
 const ai = "inteligencia-artificial";
+const ent = "emprendimiento";
 
 export const QUESTIONS: readonly QuizQuestion[] = [
   {
@@ -46,12 +48,12 @@ export const QUESTIONS: readonly QuizQuestion[] = [
       {
         label: "Las asumo si lo que aprendo compensa",
         because: "Aceptas ritmos muy exigentes a cambio de aprender rápido.",
-        weights: { [bi]: 3, [pe]: 3, [law]: 2, [con]: 1 },
+        weights: { [bi]: 3, [pe]: 3, [law]: 2, [con]: 1, [ent]: 2 },
       },
       {
         label: "Aguanto picos de trabajo, pero necesito rutina el resto del tiempo",
         because: "Toleras picos de trabajo, siempre que no sean la norma.",
-        weights: { [con]: 2, [law]: 1, [pe]: 1, [ds]: 1, [ai]: 1 },
+        weights: { [con]: 2, [law]: 1, [pe]: 1, [ds]: 1, [ai]: 1, [ent]: 1 },
       },
       {
         label: "Prefiero horarios previsibles",
@@ -67,12 +69,12 @@ export const QUESTIONS: readonly QuizQuestion[] = [
       {
         label: "Construir con código y datos",
         because: "Te atrae construir cosas con código y datos.",
-        weights: { [ds]: 3, [ai]: 3 },
+        weights: { [ds]: 3, [ai]: 3, [ent]: 1 },
       },
       {
         label: "Persuadir y asesorar a otras personas",
         because: "Disfrutas persuadiendo y asesorando.",
-        weights: { [con]: 3, [bi]: 1, [pe]: 1 },
+        weights: { [con]: 3, [bi]: 1, [pe]: 1, [ent]: 1 },
       },
       {
         label: "Leer, escribir y argumentar con precisión",
@@ -105,6 +107,11 @@ export const QUESTIONS: readonly QuizQuestion[] = [
         because: "Buscas una base amplia antes de especializarte.",
         weights: { [con]: 1, [bi]: 1, [pe]: 1, [law]: 1, [ds]: 1, [ai]: 1 },
       },
+      {
+        label: "Hacer de todo un poco, según lo que necesite el proyecto",
+        because: "Prefieres hacer de todo un poco, según lo que pida el proyecto.",
+        weights: { [ent]: 3, [con]: 1 },
+      },
     ],
   },
   {
@@ -126,6 +133,11 @@ export const QUESTIONS: readonly QuizQuestion[] = [
         because: "Rindes mejor en trabajo profundo, con poco ruido.",
         weights: { [ds]: 3, [ai]: 3, [law]: 1 },
       },
+      {
+        label: "Hablar con quien usa lo que construyes y venderlo yo mismo",
+        because: "Quieres hablar con quien usa lo que haces y venderlo tú.",
+        weights: { [ent]: 3, [con]: 1 },
+      },
     ],
   },
   {
@@ -145,7 +157,7 @@ export const QUESTIONS: readonly QuizQuestion[] = [
       {
         label: "Me sirven, pero no son lo central",
         because: "Usas los números como apoyo, no como centro.",
-        weights: { [con]: 2, [law]: 1 },
+        weights: { [con]: 2, [law]: 1, [ent]: 1 },
       },
       {
         label: "Prefiero que el peso recaiga en el texto y los argumentos",
@@ -173,6 +185,11 @@ export const QUESTIONS: readonly QuizQuestion[] = [
         because: "Te atrae un campo que cambia rápido.",
         weights: { [ai]: 3, [ds]: 2 },
       },
+      {
+        label: "Algo propio, o una empresa pequeña donde todo está por hacer",
+        because: "Te atrae algo propio o una empresa pequeña donde todo está por hacer.",
+        weights: { [ent]: 3, [ai]: 1 },
+      },
     ],
   },
   {
@@ -193,6 +210,11 @@ export const QUESTIONS: readonly QuizQuestion[] = [
         label: "Casos o productos que evolucionan durante años",
         because: "Te gustan los trabajos que evolucionan durante años.",
         weights: { [law]: 2, [ds]: 2, [ai]: 2 },
+      },
+      {
+        label: "Probar, medir y cambiar de rumbo cada pocas semanas",
+        because: "Te gusta probar, medir y cambiar de rumbo con rapidez.",
+        weights: { [ent]: 3, [ai]: 1, [ds]: 1 },
       },
     ],
   },

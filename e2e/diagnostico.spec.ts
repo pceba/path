@@ -24,7 +24,7 @@ test("quiz: complete it by keyboard, see a ranked result, reload restores it", a
   await expect(page.getByRole("heading", { name: "Tu orientación" })).toBeVisible();
   await expect(page.getByText("Es una orientación, no un veredicto.")).toBeVisible();
   const ranked = page.getByTestId("ranked");
-  // The quiz ranks the engine's industries; an industry without engine rules is not in it.
+  // The quiz ranks the engine's industries (Emprendimiento included).
   await expect(ranked).toHaveCount(QUIZ_INDUSTRIES.length);
   await expect(ranked.first()).toContainText("Más cerca");
   await expect(ranked.first().getByRole("listitem")).toHaveCount(2); // two "por qué" lines
@@ -63,4 +63,16 @@ test("quiz: the guide link points to the guide, or says it is in preparation", a
   await page.goto("/diagnostico#r=22111111");
   const first = page.getByTestId("ranked").first();
   await expect(first.getByRole("link")).toHaveAttribute("href", /^\/(industrias|ofertas)/);
+});
+
+test("quiz: founder-leaning answers put Emprendimiento first, linking to its guide", async ({
+  page,
+}) => {
+  await page.goto("/diagnostico#r=12443441");
+  const first = page.getByTestId("ranked").first();
+  await expect(first).toContainText("Emprendimiento");
+  await expect(first.getByRole("link").first()).toHaveAttribute(
+    "href",
+    /^\/(industrias\/emprendimiento|ofertas\?industria=entrepreneurship)/,
+  );
 });

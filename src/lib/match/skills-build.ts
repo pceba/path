@@ -14,6 +14,7 @@ const INDUSTRY_IDS: Industry[] = [
   "private-equity",
   "investment-banking",
   "big-law",
+  "entrepreneurship",
 ];
 
 const text = (row: FlowRow, key: string): string => {

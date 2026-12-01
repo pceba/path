@@ -88,6 +88,7 @@ describe("config/skills.yaml", () => {
       "private-equity",
       "banca-de-inversion",
       "big-law",
+      "emprendimiento",
     ]) {
       const guide = getIndustry(slug);
       if (guide?.rust) status[guide.rust] = guide.status;

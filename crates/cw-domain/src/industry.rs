@@ -1,12 +1,14 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-/// The six industries the site covers (`docs/roadmap.md`). A posting outside all six is dropped
-/// by the classifier, so there is deliberately no `Other` variant: an untagged posting cannot
-/// exist downstream.
+/// The industries the engine covers (`docs/roadmap.md`; Entrepreneurship joined the original six
+/// later, `docs/briefs/engine_emprendimiento.md`). A posting outside all of them is dropped by the
+/// classifier, so there is deliberately no `Other` variant: an untagged posting cannot exist
+/// downstream.
 ///
 /// The serialised names are kebab-case (`data-science`, `private-equity`...) and are also what
-/// the `postings.industry` column stores.
+/// the `postings.industry` column stores. The site's slug for `Entrepreneurship` is
+/// `emprendimiento` (see `content/catalog.ts`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize, TS)]
 #[serde(rename_all = "kebab-case")]
 #[ts(export)]
@@ -17,17 +19,19 @@ pub enum Industry {
     PrivateEquity,
     InvestmentBanking,
     BigLaw,
+    Entrepreneurship,
 }
 
 impl Industry {
     /// Every industry, in the order the site lists them.
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 7] = [
         Self::Consulting,
         Self::Ai,
         Self::DataScience,
         Self::PrivateEquity,
         Self::InvestmentBanking,
         Self::BigLaw,
+        Self::Entrepreneurship,
     ];
 
     pub const fn as_str(self) -> &'static str {
@@ -38,6 +42,7 @@ impl Industry {
             Self::PrivateEquity => "private-equity",
             Self::InvestmentBanking => "investment-banking",
             Self::BigLaw => "big-law",
+            Self::Entrepreneurship => "entrepreneurship",
         }
     }
 }

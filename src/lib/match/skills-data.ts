@@ -39,6 +39,10 @@ export const SKILLS_DATA = {
       id: "notes-roles",
       label: "Notas de investigación sobre roles de datos e IA (guía en preparación)",
     },
+    {
+      id: "notes-startup",
+      label: "Borrador de la redacción sobre emprendimiento (guía y fuentes en preparación)",
+    },
   ],
   industries: {
     consulting: {
@@ -354,6 +358,81 @@ export const SKILLS_DATA = {
             slug: "entrevistas-tecnicas",
           },
           terms: ["LLM", "llms", "large language models", "modelos de lenguaje"],
+        },
+      ],
+    },
+    entrepreneurship: {
+      status: "provisional",
+      reviewed: "2026-12-02",
+      expected: [
+        {
+          name: "Validación de clientes",
+          kind: "skill",
+          why: "Probar una idea empieza por hablar con quien tendría el problema.",
+          source: "notes-startup",
+          link: {
+            kind: "prep",
+            slug: "networking",
+          },
+          terms: [
+            "Validación de clientes",
+            "customer discovery",
+            "customer development",
+            "validacion de clientes",
+            "validacion de mercado",
+            "entrevistas a clientes",
+          ],
+        },
+        {
+          name: "Modelo de negocio",
+          kind: "skill",
+          why: "Explicar quién paga, por qué y cómo se gana dinero es parte de presentar un proyecto.",
+          source: "notes-startup",
+          link: {
+            kind: "prep",
+            slug: "fit-y-comportamiento",
+          },
+          terms: [
+            "Modelo de negocio",
+            "business model",
+            "business model canvas",
+            "modelos de negocio",
+          ],
+        },
+        {
+          name: "Pitch a inversores",
+          kind: "skill",
+          why: "Contar un proyecto en pocos minutos es una forma habitual de presentarlo.",
+          source: "notes-startup",
+          link: {
+            kind: "prep",
+            slug: "fit-y-comportamiento",
+          },
+          terms: [
+            "Pitch a inversores",
+            "investor pitch",
+            "pitch deck",
+            "pitch a inversores",
+            "demo day",
+          ],
+        },
+        {
+          name: "Ventas B2B",
+          kind: "skill",
+          why: "En una startup pequeña, vender a otras empresas suele repartirse entre todo el equipo.",
+          source: "notes-startup",
+          link: {
+            kind: "prep",
+            slug: "networking",
+          },
+          terms: [
+            "Ventas B2B",
+            "b2b sales",
+            "ventas b2b",
+            "prospeccion comercial",
+            "desarrollo de negocio",
+            "business development",
+          ],
         },
       ],
     },

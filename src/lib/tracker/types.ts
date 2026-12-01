@@ -17,7 +17,7 @@ export const STAGE_LABELS = Object.fromEntries(STAGES.map((s) => [s.slug, s.labe
   string
 >;
 
-/** The six industries of the site (mirrors `Industry`; the DB check uses the same list). */
+/** The engine's industries (mirrors `Industry`; the DB check uses the same list). */
 export const INDUSTRY_SLUGS: readonly Industry[] = [
   "consulting",
   "ai",
@@ -25,6 +25,7 @@ export const INDUSTRY_SLUGS: readonly Industry[] = [
   "private-equity",
   "investment-banking",
   "big-law",
+  "entrepreneurship",
 ];
 
 /** Same limits as the `applications` check constraints. */

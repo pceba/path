@@ -128,7 +128,7 @@ remote_words: [remote, remoto, teletrabajo, "work from home", telecommute]
 
 # Industry by keyword on company + title + department. First match wins, so the order below is a
 # priority: specific industries first, the broad "consulting" bucket last. A posting that matches
-# none of the six is DROPPED (there is no "other"). Company names are keywords too, because most
+# none of the seven is DROPPED (there is no "other"). Company names are keywords too, because most
 # junior titles ("Analyst", "Associate") say nothing about the industry by themselves.
 # Keep phrases specific: a bare word like "legal" or "data" would pull in unrelated roles.
 industries:
@@ -271,6 +271,32 @@ industries:
       statistician,
       estadistica,
       "quantitative analyst",
+    ]
+  # Startups and venture building. Deliberately BELOW the specific tech industries (an ML engineer
+  # at a startup is "ai", a data analyst at one is "data-science") and ABOVE the broad consulting
+  # bucket. Only phrases that name the startup world itself: bare "founder", "accelerator" or
+  # "venture" would pull in family offices, particle physics and venture capital (which is
+  # private-equity, listed earlier). "startup" counts when it is in the company or the title.
+  entrepreneurship:
+    [
+      startup,
+      startups,
+      "start-up",
+      "start-ups",
+      "founders associate",
+      "founder's associate",
+      "founders office",
+      "founder's office",
+      "venture builder",
+      "venture building",
+      "company builder",
+      "startup studio",
+      "venture studio",
+      "entrepreneur in residence",
+      aceleradora,
+      incubadora,
+      emprendimiento,
+      entrepreneurship,
     ]
   consulting:
     [

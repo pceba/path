@@ -26,22 +26,23 @@ export const LEVELS: Record<Level, string> = {
   analyst: "Analista",
 };
 
-const SIX_INDUSTRIES: Record<Industry, string> = {
+const ENGINE_INDUSTRIES: Record<Industry, string> = {
   consulting: "Consultoría",
   ai: "Inteligencia artificial",
   "data-science": "Data science",
   "private-equity": "Private equity",
   "investment-banking": "Banca de inversión",
   "big-law": "Big Law",
+  entrepreneurship: "Emprendimiento",
 };
 
 /**
- * Labels for the six industries. `other` no longer exists as an industry (the classifier drops
- * those postings), but `(public)/ofertas` still reads `INDUSTRY_LABELS.other` as a fallback.
- * It is kept as a non-enumerable property so the filter menus list only the six; remove it when
- * WS-IA's rebuild of that page stops reading it.
+ * Labels for the engine's industries. `other` no longer exists as an industry (the classifier
+ * drops those postings), but `(public)/ofertas` still reads `INDUSTRY_LABELS.other` as a
+ * fallback. It is kept as a non-enumerable property so the filter menus list only the real
+ * industries; remove it when WS-IA's rebuild of that page stops reading it.
  */
-export const INDUSTRY_LABELS = Object.defineProperty({ ...SIX_INDUSTRIES }, "other", {
+export const INDUSTRY_LABELS = Object.defineProperty({ ...ENGINE_INDUSTRIES }, "other", {
   value: "Otras",
   enumerable: false,
 }) as Record<Industry, string> & { other: string };

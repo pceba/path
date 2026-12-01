@@ -170,3 +170,13 @@ who wants it stopped can still hold the pointer on the element or tab into it.
 Risk accepted: a visitor who needs the motion stopped but does not use the OS reduced-motion
 setting has no persistent control, so strict 2.2.2 conformance is not claimed for these two
 elements. Revisit if an accessibility audit or a user report asks for the control back.
+
+## 012 — Entrepreneurship is the seventh engine industry (2026-12-02)
+
+ADR-004 fixed six focus industries; Emprendimiento joined the site as a guide and now also the
+engine (`entrepreneurship` in `cw-domain`, site slug `emprendimiento`). Postings are classified by
+startup-world phrases only (order = priority: a startup's ML or data role stays `ai` or
+`data-science`; venture capital stays `private-equity`), Encaje reads founder CVs through
+`config/lexicon.yaml`, Diagnóstico gained four appended options, and the `applications` and
+`alert_subscriptions` checks were widened by a new migration. The «Qué suele pedirse» list is a
+provisional editors' draft with no primary source (`config/skills.yaml`) until the guide is written.

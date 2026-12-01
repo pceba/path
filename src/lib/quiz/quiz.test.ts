@@ -55,6 +55,44 @@ describe("rank", () => {
   });
 });
 
+/** Option indices per question: horas, trabajo, especializacion, clientes, numeros, estructura, ritmo, lugar. */
+describe("rank by profile", () => {
+  const first = (a: number[]) => rank(a)[0]!;
+
+  it("puts emprendimiento first for founder-leaning answers, with a clear margin", () => {
+    // Long weeks if I learn, selling, do a bit of everything, talk to users, own thing, test fast.
+    const founder = [0, 1, 3, 3, 2, 3, 3, 0];
+    const [top, second] = rank(founder);
+    expect(top!.slug).toBe("emprendimiento");
+    expect(top!.score).toBeGreaterThan(second!.score);
+    expect(reasons(founder, "emprendimiento").length).toBeGreaterThan(0);
+  });
+
+  it("keeps the other industries' typical answers on their own industry", () => {
+    const typical: [string, number[], string[]][] = [
+      ["banking", [0, 3, 0, 0, 0, 0, 0, 2], ["banca-de-inversion", "private-equity"]],
+      ["consulting", [1, 1, 1, 0, 2, 0, 1, 0], ["consultoria"]],
+      ["law", [1, 2, 0, 0, 3, 0, 2, 0], ["big-law"]],
+      ["data and ai", [2, 0, 0, 2, 1, 2, 2, 0], ["data-science", "inteligencia-artificial"]],
+    ];
+    for (const [name, answers, expected] of typical) {
+      expect(expected, name).toContain(first(answers).slug);
+    }
+  });
+
+  it("does not hand emprendimiento the top spot to anyone who picked none of its options", () => {
+    // Every option an old answer set can choose still exists at the same index.
+    for (const a of allAnswers()) {
+      const founderOptions = a.filter(
+        (choice, q) => QUESTIONS[q]!.options[choice]!.weights.emprendimiento === 3,
+      );
+      if (founderOptions.length === 0 && rank(a)[0]!.slug === "emprendimiento") {
+        throw new Error(`emprendimiento won without a founder option: ${a.join("")}`);
+      }
+    }
+  });
+});
+
 describe("reasons", () => {
   it("gives up to two reasons taken from the answers that helped", () => {
     const a = [2, 0, 0, 2, 1, 2, 2, 0];

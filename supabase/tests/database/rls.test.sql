@@ -259,6 +259,27 @@ select lives_ok(
 );
 select is((select count(*) from public.applications), 2::bigint, 'A sees their two applications');
 
+-- Entrepreneurship joined the six industries (migration 20261202090000): both check constraints
+-- accept it, still reject an unknown value, and the alert limit is seven industries.
+select lives_ok(
+  $$update public.applications set industry = 'entrepreneurship' where firm = 'Second firm'$$,
+  'an application can be tagged entrepreneurship'
+);
+select throws_ok(
+  $$update public.applications set industry = 'retail' where firm = 'Second firm'$$,
+  '23514', null, 'an application industry outside the seven is rejected'
+);
+select lives_ok(
+  $$update public.alert_subscriptions
+    set industries = array['entrepreneurship', 'consulting', 'ai', 'data-science',
+                           'private-equity', 'investment-banking', 'big-law']$$,
+  'an alert subscription can list all seven industries'
+);
+select throws_ok(
+  $$update public.alert_subscriptions set industries = array['retail']$$,
+  '23514', null, 'an alert subscription industry outside the seven is rejected'
+);
+
 -- Postings are read-only for signed-in users too.
 select throws_ok(
   $$insert into public.postings (source, external_id, source_url, company, title, level)

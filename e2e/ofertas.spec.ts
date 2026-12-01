@@ -47,6 +47,20 @@ test("filter chips are links that sync the URL and mark the active one", async (
   await expect(page).toHaveURL(/remoto=1/);
 });
 
+test("Emprendimiento is an industry filter that uses the engine's name", async ({ page }) => {
+  await page.goto("/ofertas?nivel=intern");
+  await openFilters(page);
+  await page
+    .getByRole("group", { name: "Industria" })
+    .getByRole("link", { name: "Emprendimiento" })
+    .click();
+  await expect(page).toHaveURL(/industria=entrepreneurship/);
+  await openFilters(page);
+  await expect(
+    page.getByRole("group", { name: "Industria" }).getByRole("link", { name: "Emprendimiento" }),
+  ).toHaveAttribute("aria-current", "true");
+});
+
 test("search writes q to the URL and shows a calm empty state for no match", async ({ page }) => {
   await page.goto("/ofertas?nivel=intern");
   await page.getByPlaceholder("Empresa, puesto o ciudad").fill("zzzz-no-existe");

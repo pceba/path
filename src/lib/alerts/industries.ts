@@ -9,6 +9,7 @@ export const ALERT_INDUSTRIES = [
   { ui: "private-equity", db: "private-equity", label: "Private equity" },
   { ui: "banca-de-inversion", db: "investment-banking", label: "Banca de inversión" },
   { ui: "big-law", db: "big-law", label: "Big Law" },
+  { ui: "emprendimiento", db: "entrepreneurship", label: "Emprendimiento" },
 ] as const;
 
 export type DbIndustry = (typeof ALERT_INDUSTRIES)[number]["db"];

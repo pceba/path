@@ -1,0 +1,14 @@
+MARCOS FICTICIO RUIZ
+marcos.ficticio@example.com | Madrid
+
+FORMACION
+Grado en Administracion de Empresas, Universidad Imaginaria de Navarra (2020-2024)
+
+EXPERIENCIA
+Cofundador de una startup de logistica, proyecto propio (2024-2025)
+- Validacion de clientes con 40 entrevistas y un MVP lanzado en tres meses.
+- Pitch a inversores en un demo day; ronda de fundraising con business angels.
+- Modelo de negocio y unit economics en Excel.
+
+IDIOMAS
+Ingles (C1), Espanol (nativo)

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { getIndustry } from "../../../content/catalog";
+import { getIndustry, INDUSTRIES } from "../../../content/catalog";
 import { INDUSTRY_LABELS } from "../postings/types";
 import { QUIZ_INDUSTRIES } from "../quiz/questions";
 import { ALERT_INDUSTRIES, toDbIndustries, toDbIndustry, toUiIndustry } from "./industries";
-import { isToken, splitList, validatePreferences } from "./validate";
+import { isToken, LIMITS, splitList, validatePreferences } from "./validate";
 
 describe("AI industry name", () => {
   it("is Inteligencia artificial (short IA) everywhere, with the slug unchanged", () => {
@@ -27,8 +27,17 @@ describe("industry mapping", () => {
       "private-equity",
       "investment-banking",
       "big-law",
+      "entrepreneurship",
     ]);
     for (const i of ALERT_INDUSTRIES) expect(toUiIndustry(i.db)).toBe(i.ui);
+  });
+  it("covers every industry of the catalogue, by its engine name", () => {
+    expect(ALERT_INDUSTRIES.map((i) => i.db).sort()).toEqual(INDUSTRIES.map((i) => i.rust!).sort());
+    for (const i of INDUSTRIES) expect(toDbIndustry(i.slug)).toBe(i.rust);
+    expect(toDbIndustries(["emprendimiento", "entrepreneurship"])).toEqual(["entrepreneurship"]);
+  });
+  it("lets someone pick every industry (the DB limit is the number of industries)", () => {
+    expect(LIMITS.industries).toBe(ALERT_INDUSTRIES.length);
   });
   it("accepts English values (Encaje profile), drops unknown and duplicates", () => {
     expect(toDbIndustries(["consultoria", "consulting", "retail", "big-law"])).toEqual([
