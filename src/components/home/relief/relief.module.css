@@ -17,6 +17,9 @@
 .terrace[data-kind="side"] {
   --face: color-mix(in oklab, var(--color-support) var(--tone), var(--color-sunken));
 }
+.terrace[data-kind="peak"] {
+  --face: color-mix(in oklab, var(--color-accent) var(--tone), var(--color-sunken));
+}
 .top {
   fill: var(--face);
   stroke: color-mix(in oklab, var(--color-surface) 62%, transparent);
@@ -81,22 +84,6 @@
 }
 .start {
   fill: var(--color-text);
-}
-.label {
-  font-family: var(--font-sans);
-  font-size: 21px;
-  font-weight: 600;
-  fill: var(--color-text);
-  stroke: var(--color-bg);
-  stroke-width: 5px;
-  stroke-linejoin: round;
-  paint-order: stroke;
-}
-@media (min-width: 64rem) {
-  .label {
-    font-size: 15px;
-    stroke-width: 4px;
-  }
 }
 
 /* --- Entrance: the terraces rise in one after another (never under reduced motion) ----------- */

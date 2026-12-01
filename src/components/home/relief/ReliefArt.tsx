@@ -12,18 +12,29 @@ import styles from "./relief.module.css";
  * pieces that walk over it, so a higher terrace hides the route behind it.
  */
 
-/** Share of the terrace colour that is ink (stone) or salvia (the second summit), by height. */
+/** Height of a terrace as a share of the tallest one (0 at the foot, 1 at the top). */
+const height = (level: number) => (level - 1) / (RELIEF.levels - 1);
+
+/** From this height up, both summits turn to the palette green (Pablo, home visual pass 1). */
+const PEAK_FROM = 0.7;
+
+/**
+ * Share of the terrace colour taken by its ink: stone below (ink, or support on the second
+ * summit), the accent green on the summits.
+ */
 function tone(level: number, kind: ReliefKind): string {
-  const f = (level - 1) / (RELIEF.levels - 1);
+  const f = height(level);
+  if (f >= PEAK_FROM) return `${(55 + 45 * ((f - PEAK_FROM) / (1 - PEAK_FROM))).toFixed(1)}%`;
   const pct = kind === "side" ? 34 + 56 * f ** 0.9 : 5 + 95 * f ** 1.7;
   return `${pct.toFixed(1)}%`;
 }
 
 /** Props of the group that carries a terrace's tone (the stylesheet turns it into its colours). */
 function terrace(level: number, kind: ReliefKind) {
+  const peak = height(level) >= PEAK_FROM;
   return {
     className: styles.terrace,
-    "data-kind": kind === "side" ? "side" : "stone",
+    "data-kind": peak ? "peak" : kind === "side" ? "side" : "stone",
     style: { "--tone": tone(level, kind) } as CSSProperties,
   };
 }
@@ -69,9 +80,9 @@ export function ReliefArt({ titleId }: { titleId: string }) {
     >
       <title id={titleId}>Relieve en capas con dos cumbres</title>
       <desc id={descId}>
-        Un terreno de papel en capas con dos cumbres. Una ruta de puntos sube desde «Tú», al pie,
+        Un terreno de papel en capas con dos cumbres verdes. Una ruta de puntos sube desde el pie
         hasta la cima principal, marcada con una bandera: la oferta. Otra ruta cruza el collado
-        hasta la segunda cima, en salvia: puedes pasar de una industria a otra.
+        hasta la segunda cima: puedes pasar de una industria a otra.
       </desc>
       <defs>
         {layers.flatMap((layer) => [
@@ -111,19 +122,8 @@ export function ReliefArt({ titleId }: { titleId: string }) {
 
       <Flag x={markers.side.x} y={markers.side.y} kind="other" />
       <Flag x={markers.main.x} y={markers.main.y} kind="offer" />
-      <text className={styles.label} x={markers.main.x + FLAG_W + 6} y={markers.main.y - POLE + 9}>
-        Oferta
-      </text>
       <circle className={styles.startRing} cx={markers.start.x} cy={markers.start.y} r="6.5" />
       <circle className={styles.start} cx={markers.start.x} cy={markers.start.y} r="3.6" />
-      <text
-        className={styles.label}
-        x={markers.start.x + 12}
-        y={markers.start.y + 17}
-        data-anchor="start"
-      >
-        Tú
-      </text>
     </svg>
   );
 }

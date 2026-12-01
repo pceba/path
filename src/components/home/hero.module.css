@@ -29,7 +29,8 @@
 /* --- Headline -------------------------------------------------------------------------------- */
 .title {
   margin: 0;
-  max-width: 20ch;
+  /* Narrower than the column so the long middle line stays clear of the relief (Pablo). */
+  max-width: 14ch;
   font-family: var(--font-display);
   /* One step under --text-hero: the sentence is long, and the lead must stay above the fold. */
   font-size: var(--text-display);
