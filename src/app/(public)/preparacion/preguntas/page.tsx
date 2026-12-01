@@ -1,55 +1,34 @@
 import type { Metadata } from "next";
-import { OutlinePage } from "@/components/outline/Outline";
-import { ROUTES } from "@/components/ui";
+import { QuestionBank, type BankParams } from "@/components/question-bank/QuestionBank";
+import { parseType } from "@/lib/question-bank/questions";
+import { getIndustry } from "../../../../../content/catalog";
 
 export const metadata: Metadata = {
   title: "Banco de preguntas",
-  description: "Preguntas tipo por industria y una rúbrica que puedes imprimir.",
+  description:
+    "Las preguntas de la Práctica con IA por industria y por tipo (caso, técnica, comportamiento), con los criterios de una buena respuesta y una vista para imprimir.",
 };
 
-const CRUMBS = [
-  { href: ROUTES.home, label: "Inicio" },
-  { href: ROUTES.prep, label: "Preparación" },
-  { href: ROUTES.questionBank, label: "Banco de preguntas" },
-];
+type Search = Promise<Record<string, string | string[] | undefined>>;
 
-const SECTIONS = [
-  {
-    title: "Preguntas por industria",
-    text: "Preguntas de conocimiento, de caso y de comportamiento, filtrables por industria y por prueba.",
-  },
-  {
-    title: "Rúbrica imprimible",
-    text: "Una hoja para puntuar una respuesta con criterios claros, sola o con otra persona.",
-  },
-  {
-    title: "Cómo usarlo",
-    text: "Un orden para ensayar: elegir preguntas, responder en voz alta y puntuarte con la rúbrica.",
-  },
-];
+/** First value of a query param, trimmed and capped (the page is public: never trust the length). */
+function one(value: string | string[] | undefined): string | undefined {
+  const v = Array.isArray(value) ? value[0] : value;
+  return v?.trim().slice(0, 80) || undefined;
+}
 
-const LINKS = [
-  {
-    href: ROUTES.practiceAi,
-    label: "Práctica con IA",
-    text: "Ensaya una entrevista con tu propia clave.",
-  },
-  {
-    href: ROUTES.prep,
-    label: "Preparación",
-    text: "Las guías de selección, los ejercicios y los recursos.",
-  },
-];
-
-export default function Page() {
+/**
+ * Filters live in the URL: `?industria=<slug>&tipo=<caso|tecnica|comportamiento>&q=<texto>`. An
+ * unknown slug or type is ignored (the page shows the unfiltered bank), never an error.
+ */
+export default async function Page({ searchParams }: { searchParams: Search }) {
+  const sp = await searchParams;
+  const params: BankParams = { industria: one(sp.industria), tipo: one(sp.tipo), q: one(sp.q) };
   return (
-    <OutlinePage
-      crumbs={CRUMBS}
-      eyebrow="Preparación"
-      title="Banco de preguntas y rúbricas"
-      lead="Preguntas tipo de procesos de selección, agrupadas por industria y por tipo de prueba, con una rúbrica para evaluar tus respuestas."
-      sections={SECTIONS}
-      links={LINKS}
+    <QuestionBank
+      industry={params.industria ? getIndustry(params.industria) : undefined}
+      type={parseType(params.tipo)}
+      text={params.q ?? ""}
     />
   );
 }
