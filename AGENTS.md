@@ -37,6 +37,9 @@ Shared files (`package.json`, `tokens.css`, root layout) change only in WS0 or a
 `src/app/` routes (`(public)`, `(account)`, `api`) · `src/components/` · `src/lib/` · `src/styles/` ·
 `content/` (MDX, CC BY-SA) · `supabase/` · `crates/` (Rust engine, see `docs/architecture.md`) · `config/` (YAML rules) · `emails/` · `e2e/` · `docs/`.
 
+Business strategy, roadmap, open decisions and the first briefs for the new agent stack:
+`docs/strategy/` (start at `00-executive-summary.md`; pending decisions in `16-open-decisions.md`).
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
