@@ -16,14 +16,12 @@ Hours not given: plan assumes 8-10 h/week, ~20 at Christmas, ~4 in January exams
 ## Next task
 
 Pablo decides **D1, D2, D4, D5, D9** in `docs/strategy/16-open-decisions.md` (this week), then
-launches brief `docs/strategy/17-agent-briefs/01-agent-workspace.md` with `agy` + OpenCode/DeepSeek.
-Week-by-week plan: `docs/strategy/15-90-day-plan.md`.
+launches brief `17-agent-briefs/01-agent-workspace.md` (plan: `docs/strategy/15-90-day-plan.md`).
 
 ## Open threads
 
-- Checks before brief 01: which Google plan you have in `agy` (`/usage`: AI Pro or AI Plus);
-  GitHub Pro via Student Pack (3,000 Actions minutes for the private repo).
-- Do not switch the repo to private before brief 02 (CI diet) is merged: minutes run out.
+- Check your Google plan in `agy` (`/usage`: AI Pro or Plus) and GitHub Pro via Student Pack.
+  Do not make the repo private before brief 02 (CI diet) is merged: Actions minutes run out.
 - Pablo's queue: Resend Verified → `ALERTS_LIVE=true`; Supabase email templates; Vercel `www` → apex
   308; Adzuna secrets; delete `.claude/worktrees/` folders; trademark search; friends' agreements.
 - Still open (logo heading superseded by D13): relief start dot; second route; Emprendimiento
