@@ -1,0 +1,4566 @@
+{
+ "generated": "scripts/ux/analyse.mjs from scripts/ux/crawl.mjs against a local production build",
+ "base": "http://localhost:5110",
+ "nodes": {
+  "/": {
+   "status": 200,
+   "finalPath": "/",
+   "h1": "Path te ayuda a construir tu carrera en consultoríaconsultoría",
+   "eyebrow": null,
+   "title": "Path"
+  },
+  "/industrias": {
+   "status": 200,
+   "finalPath": "/industrias",
+   "h1": "Seis industrias, cada una con su guía.",
+   "eyebrow": "El mapa",
+   "title": "Industrias | Path"
+  },
+  "/industrias/consultoria": {
+   "status": 200,
+   "finalPath": "/industrias/consultoria",
+   "h1": "Consultoría",
+   "eyebrow": "Guía de industria",
+   "title": "Consultoría | Path"
+  },
+  "/industrias/inteligencia-artificial": {
+   "status": 200,
+   "finalPath": "/industrias/inteligencia-artificial",
+   "h1": "Inteligencia artificial",
+   "eyebrow": "En preparación",
+   "title": "Inteligencia artificial | Path"
+  },
+  "/preparacion": {
+   "status": 200,
+   "finalPath": "/preparacion",
+   "h1": "Preparación",
+   "eyebrow": "Guías transversales",
+   "title": "Preparación | Path"
+  },
+  "/preparacion/cv-y-carta": {
+   "status": 200,
+   "finalPath": "/preparacion/cv-y-carta",
+   "h1": "CV y carta de presentación",
+   "eyebrow": "En preparación",
+   "title": "CV y carta de presentación | Path"
+  },
+  "/recursos": {
+   "status": 200,
+   "finalPath": "/recursos",
+   "h1": "Recursos",
+   "eyebrow": "Material revisado",
+   "title": "Recursos | Path"
+  },
+  "/empezar": {
+   "status": 200,
+   "finalPath": "/empezar",
+   "h1": "Cuatro pasos para arrancar",
+   "eyebrow": "Empieza aquí",
+   "title": "Empieza aquí | Path"
+  },
+  "/diagnostico": {
+   "status": 200,
+   "finalPath": "/diagnostico",
+   "h1": "¿Qué industria encaja contigo?",
+   "eyebrow": "Herramientas",
+   "title": "¿Qué industria encaja contigo? | Path"
+  },
+  "/encaje": {
+   "status": 200,
+   "finalPath": "/encaje",
+   "h1": "Tu encaje",
+   "eyebrow": "Herramientas",
+   "title": "Tu encaje | Path"
+  },
+  "/cv": {
+   "status": 200,
+   "finalPath": "/cv",
+   "h1": "Revisa tu CV, sección a sección.",
+   "eyebrow": "Herramientas",
+   "title": "Revisa tu CV con IA | Path"
+  },
+  "/practica": {
+   "status": 200,
+   "finalPath": "/practica",
+   "h1": "Practica la entrevista antes de la entrevista.",
+   "eyebrow": "Herramientas",
+   "title": "Práctica de entrevistas | Path"
+  },
+  "/candidaturas": {
+   "status": 200,
+   "finalPath": "/candidaturas",
+   "h1": "Mis candidaturas",
+   "eyebrow": "Herramienta",
+   "title": "Mis candidaturas | Path"
+  },
+  "/semana": {
+   "status": 200,
+   "finalPath": "/semana",
+   "h1": "Mi semana",
+   "eyebrow": "Herramienta",
+   "title": "Mi semana | Path"
+  },
+  "/ofertas": {
+   "status": 200,
+   "finalPath": "/ofertas",
+   "h1": "Ofertas junior en España",
+   "eyebrow": "Ofertas",
+   "title": "Ofertas junior | Path"
+  },
+  "/calendario": {
+   "status": 200,
+   "finalPath": "/calendario",
+   "h1": "Calendario de procesos",
+   "eyebrow": "Herramienta",
+   "title": "Calendario de procesos | Path"
+  },
+  "/contribuir": {
+   "status": 200,
+   "finalPath": "/contribuir",
+   "h1": "Ayúdanos a que las guías sean correctas",
+   "eyebrow": "Para profesionales",
+   "title": "Contribuir como profesional | Path"
+  },
+  "/entrar": {
+   "status": 200,
+   "finalPath": "/entrar",
+   "h1": "Entrar",
+   "eyebrow": "Tu cuenta",
+   "title": "Entrar | Path"
+  },
+  "/cuenta": {
+   "status": 200,
+   "finalPath": "/entrar",
+   "h1": "Entrar",
+   "eyebrow": "Tu cuenta",
+   "title": "Entrar | Path"
+  },
+  "/cuenta/alertas": {
+   "status": 200,
+   "finalPath": "/entrar",
+   "h1": "Entrar",
+   "eyebrow": "Tu cuenta",
+   "title": "Entrar | Path"
+  },
+  "/cuenta/bienvenida": {
+   "status": 200,
+   "finalPath": "/entrar",
+   "h1": "Entrar",
+   "eyebrow": "Tu cuenta",
+   "title": "Entrar | Path"
+  },
+  "/cuenta/exportar": {
+   "status": 200,
+   "finalPath": "/entrar",
+   "h1": "Entrar",
+   "eyebrow": "Tu cuenta",
+   "title": "Entrar | Path"
+  },
+  "/cuenta/encaje": {
+   "status": 200,
+   "finalPath": "/encaje",
+   "h1": "Tu encaje",
+   "eyebrow": "Herramientas",
+   "title": "Tu encaje | Path"
+  },
+  "/alertas/baja": {
+   "status": 200,
+   "finalPath": "/alertas/baja",
+   "h1": "Este enlace no es válido",
+   "eyebrow": "Avisos por email",
+   "title": "Darse de baja de los avisos | Path"
+  },
+  "/legal/aviso-legal": {
+   "status": 200,
+   "finalPath": "/legal/aviso-legal",
+   "h1": "Aviso legal",
+   "eyebrow": "Legal",
+   "title": "Aviso legal | Path"
+  },
+  "/legal/cookies": {
+   "status": 200,
+   "finalPath": "/legal/cookies",
+   "h1": "Política de cookies",
+   "eyebrow": "Legal",
+   "title": "Política de cookies | Path"
+  },
+  "/legal/privacidad": {
+   "status": 200,
+   "finalPath": "/legal/privacidad",
+   "h1": "Política de privacidad",
+   "eyebrow": "Legal",
+   "title": "Política de privacidad | Path"
+  },
+  "/legal/terminos": {
+   "status": 200,
+   "finalPath": "/legal/terminos",
+   "h1": "Términos de uso",
+   "eyebrow": "Legal",
+   "title": "Términos de uso | Path"
+  },
+  "/dev/ui": {
+   "status": 200,
+   "finalPath": "/dev/ui",
+   "h1": "Showcase de UI",
+   "eyebrow": null,
+   "title": "Showcase de UI | Path"
+  },
+  "/dev/art": {
+   "status": 200,
+   "finalPath": "/dev/art",
+   "h1": "Showcase de arte",
+   "eyebrow": null,
+   "title": "Showcase de arte | Path"
+  },
+  "/dev/encaje": {
+   "status": 404,
+   "finalPath": "/dev/encaje",
+   "h1": "No encontramos esa página",
+   "eyebrow": "Error 404",
+   "title": "Tu encaje (desarrollo) | Path"
+  },
+  "/dev/home-v7": {
+   "status": 404,
+   "finalPath": "/dev/home-v7",
+   "h1": "No encontramos esa página",
+   "eyebrow": "Error 404",
+   "title": "Inicio v7 (desarrollo) | Path"
+  },
+  "/no-existe": {
+   "status": 404,
+   "finalPath": "/no-existe",
+   "h1": "No encontramos esa página",
+   "eyebrow": "Error 404",
+   "title": "Página no encontrada | Path"
+  },
+  "/industrias/data-science": {
+   "status": 200,
+   "finalPath": "/industrias/data-science",
+   "h1": "Data science",
+   "eyebrow": "En preparación",
+   "title": "Data science | Path"
+  },
+  "/industrias/private-equity": {
+   "status": 200,
+   "finalPath": "/industrias/private-equity",
+   "h1": "Private equity",
+   "eyebrow": "En preparación",
+   "title": "Private equity | Path"
+  },
+  "/industrias/banca-de-inversion": {
+   "status": 200,
+   "finalPath": "/industrias/banca-de-inversion",
+   "h1": "Banca de inversión",
+   "eyebrow": "Guía de industria",
+   "title": "Banca de inversión | Path"
+  },
+  "/industrias/big-law": {
+   "status": 200,
+   "finalPath": "/industrias/big-law",
+   "h1": "Big Law",
+   "eyebrow": "Guía de industria",
+   "title": "Big Law | Path"
+  },
+  "/preparacion/entrevistas-de-caso": {
+   "status": 200,
+   "finalPath": "/preparacion/entrevistas-de-caso",
+   "h1": "Entrevistas de caso",
+   "eyebrow": "En preparación",
+   "title": "Entrevistas de caso | Path"
+  },
+  "/preparacion/entrevistas-tecnicas": {
+   "status": 200,
+   "finalPath": "/preparacion/entrevistas-tecnicas",
+   "h1": "Entrevistas técnicas",
+   "eyebrow": "En preparación",
+   "title": "Entrevistas técnicas | Path"
+  },
+  "/preparacion/pruebas-de-modelizacion": {
+   "status": 200,
+   "finalPath": "/preparacion/pruebas-de-modelizacion",
+   "h1": "Pruebas de modelización",
+   "eyebrow": "En preparación",
+   "title": "Pruebas de modelización | Path"
+  },
+  "/preparacion/assessment-centres": {
+   "status": 200,
+   "finalPath": "/preparacion/assessment-centres",
+   "h1": "Assessment centres",
+   "eyebrow": "En preparación",
+   "title": "Assessment centres | Path"
+  },
+  "/industrias/consultoria/como-funciona": {
+   "status": 200,
+   "finalPath": "/industrias/consultoria/como-funciona",
+   "h1": "Cómo funciona",
+   "eyebrow": "Consultoría, sección 1 de 7",
+   "title": "Cómo funciona (Consultoría) | Path"
+  },
+  "/industrias/banca-de-inversion/como-funciona": {
+   "status": 200,
+   "finalPath": "/industrias/banca-de-inversion/como-funciona",
+   "h1": "Cómo funciona",
+   "eyebrow": "Banca de inversión, sección 1 de 7",
+   "title": "Cómo funciona (Banca de inversión) | Path"
+  },
+  "/industrias/banca-de-inversion/proceso": {
+   "status": 200,
+   "finalPath": "/industrias/banca-de-inversion/proceso",
+   "h1": "Proceso de selección",
+   "eyebrow": "Banca de inversión, sección 5 de 7",
+   "title": "Proceso de selección (Banca de inversión) | Path"
+  },
+  "/industrias/banca-de-inversion/sueldos": {
+   "status": 200,
+   "finalPath": "/industrias/banca-de-inversion/sueldos",
+   "h1": "Sueldos",
+   "eyebrow": "Banca de inversión, sección 4 de 7",
+   "title": "Sueldos (Banca de inversión) | Path"
+  },
+  "/industrias/banca-de-inversion/el-trabajo": {
+   "status": 200,
+   "finalPath": "/industrias/banca-de-inversion/el-trabajo",
+   "h1": "El trabajo",
+   "eyebrow": "Banca de inversión, sección 3 de 7",
+   "title": "El trabajo (Banca de inversión) | Path"
+  },
+  "/industrias/consultoria/estrategia": {
+   "status": 200,
+   "finalPath": "/industrias/consultoria/estrategia",
+   "h1": "Consultoría de estrategia",
+   "eyebrow": "Segmento de Consultoría",
+   "title": "Consultoría de estrategia (Consultoría) | Path"
+  },
+  "/industrias/banca-de-inversion/empresas": {
+   "status": 200,
+   "finalPath": "/industrias/banca-de-inversion/empresas",
+   "h1": "Empresas en España",
+   "eyebrow": "Banca de inversión, sección 2 de 7",
+   "title": "Empresas en España (Banca de inversión) | Path"
+  },
+  "/industrias/consultoria/el-trabajo": {
+   "status": 200,
+   "finalPath": "/industrias/consultoria/el-trabajo",
+   "h1": "El trabajo",
+   "eyebrow": "Consultoría, sección 2 de 7",
+   "title": "El trabajo (Consultoría) | Path"
+  },
+  "/industrias/consultoria/empresas": {
+   "status": 200,
+   "finalPath": "/industrias/consultoria/empresas",
+   "h1": "Empresas en España",
+   "eyebrow": "Consultoría, sección 3 de 7",
+   "title": "Empresas en España (Consultoría) | Path"
+  },
+  "/industrias/consultoria/proceso": {
+   "status": 200,
+   "finalPath": "/industrias/consultoria/proceso",
+   "h1": "Proceso de selección",
+   "eyebrow": "Consultoría, sección 4 de 7",
+   "title": "Proceso de selección (Consultoría) | Path"
+  },
+  "/industrias/consultoria/caso-practico": {
+   "status": 200,
+   "finalPath": "/industrias/consultoria/caso-practico",
+   "h1": "Caso práctico",
+   "eyebrow": "Consultoría, sección 5 de 7",
+   "title": "Caso práctico (Consultoría) | Path"
+  },
+  "/industrias/consultoria/recursos": {
+   "status": 200,
+   "finalPath": "/industrias/consultoria/recursos",
+   "h1": "Recursos",
+   "eyebrow": "Consultoría, sección 6 de 7",
+   "title": "Recursos (Consultoría) | Path"
+  },
+  "/industrias/consultoria/personas": {
+   "status": 200,
+   "finalPath": "/industrias/consultoria/personas",
+   "h1": "Personas",
+   "eyebrow": "Consultoría, sección 7 de 7",
+   "title": "Personas (Consultoría) | Path"
+  },
+  "/preparacion/networking": {
+   "status": 200,
+   "finalPath": "/preparacion/networking",
+   "h1": "Networking",
+   "eyebrow": "En preparación",
+   "title": "Networking | Path"
+  },
+  "/industrias/big-law/proceso": {
+   "status": 200,
+   "finalPath": "/industrias/big-law/proceso",
+   "h1": "Proceso de selección",
+   "eyebrow": "Big Law, sección 5 de 7",
+   "title": "Proceso de selección (Big Law) | Path"
+  },
+  "/industrias/banca-de-inversion/recursos": {
+   "status": 200,
+   "finalPath": "/industrias/banca-de-inversion/recursos",
+   "h1": "Recursos",
+   "eyebrow": "Banca de inversión, sección 6 de 7",
+   "title": "Recursos (Banca de inversión) | Path"
+  },
+  "/industrias/banca-de-inversion/personas": {
+   "status": 200,
+   "finalPath": "/industrias/banca-de-inversion/personas",
+   "h1": "Personas",
+   "eyebrow": "Banca de inversión, sección 7 de 7",
+   "title": "Personas (Banca de inversión) | Path"
+  },
+  "/industrias/big-law/como-funciona": {
+   "status": 200,
+   "finalPath": "/industrias/big-law/como-funciona",
+   "h1": "Cómo funciona",
+   "eyebrow": "Big Law, sección 1 de 7",
+   "title": "Cómo funciona (Big Law) | Path"
+  },
+  "/industrias/big-law/empresas": {
+   "status": 200,
+   "finalPath": "/industrias/big-law/empresas",
+   "h1": "Empresas en España",
+   "eyebrow": "Big Law, sección 2 de 7",
+   "title": "Empresas en España (Big Law) | Path"
+  },
+  "/industrias/big-law/el-trabajo": {
+   "status": 200,
+   "finalPath": "/industrias/big-law/el-trabajo",
+   "h1": "El trabajo",
+   "eyebrow": "Big Law, sección 3 de 7",
+   "title": "El trabajo (Big Law) | Path"
+  },
+  "/industrias/big-law/sueldos": {
+   "status": 200,
+   "finalPath": "/industrias/big-law/sueldos",
+   "h1": "Sueldos",
+   "eyebrow": "Big Law, sección 4 de 7",
+   "title": "Sueldos (Big Law) | Path"
+  },
+  "/industrias/big-law/recursos": {
+   "status": 200,
+   "finalPath": "/industrias/big-law/recursos",
+   "h1": "Recursos",
+   "eyebrow": "Big Law, sección 6 de 7",
+   "title": "Recursos (Big Law) | Path"
+  },
+  "/industrias/big-law/personas": {
+   "status": 200,
+   "finalPath": "/industrias/big-law/personas",
+   "h1": "Personas",
+   "eyebrow": "Big Law, sección 7 de 7",
+   "title": "Personas (Big Law) | Path"
+  }
+ },
+ "shell": {
+  "header:Industrias": {
+   "viewport": "desktop",
+   "links": [
+    {
+     "href": "/",
+     "text": "Path, inicio"
+    },
+    {
+     "href": "/industrias/consultoria",
+     "text": "Consultoría Asesorar a empresas por proyectos: estrategia, g"
+    },
+    {
+     "href": "/industrias/inteligencia-artificial",
+     "text": "Inteligencia artificial Pronto Construir, integrar y evaluar"
+    },
+    {
+     "href": "/industrias/data-science",
+     "text": "Data science Pronto Analizar datos y construir modelos que a"
+    },
+    {
+     "href": "/industrias/private-equity",
+     "text": "Private equity Pronto Fondos que compran participaciones en "
+    },
+    {
+     "href": "/industrias/banca-de-inversion",
+     "text": "Banca de inversión Asesorar a empresas en compras, ventas, f"
+    },
+    {
+     "href": "/industrias/big-law",
+     "text": "Big Law Los grandes despachos de abogados de negocios: opera"
+    },
+    {
+     "href": "/industrias",
+     "text": "Ver todas las industrias"
+    },
+    {
+     "href": "/entrar?modo=crear",
+     "text": "Registrarse"
+    },
+    {
+     "href": "/entrar",
+     "text": "Iniciar sesión"
+    },
+    {
+     "href": "/encaje",
+     "text": "Empezar"
+    }
+   ]
+  },
+  "header:Herramientas": {
+   "viewport": "desktop",
+   "links": [
+    {
+     "href": "/encaje",
+     "text": "Encaje Ordena las seis industrias según tu perfil. Tu CV no "
+    },
+    {
+     "href": "/cv",
+     "text": "Revisar CV Comentarios sección a sección con tu propia clave"
+    },
+    {
+     "href": "/diagnostico",
+     "text": "Diagnóstico ¿Qué industria encaja contigo? Unas preguntas y "
+    },
+    {
+     "href": "/candidaturas",
+     "text": "Candidaturas Un tablero para seguir cada solicitud, de guard"
+    },
+    {
+     "href": "/semana",
+     "text": "Mi semana Hasta cinco cosas para esta semana, la más útil pr"
+    },
+    {
+     "href": "/practica",
+     "text": "Práctica con IA Ensaya un caso o una entrevista con tu propi"
+    },
+    {
+     "href": "/ofertas",
+     "text": "Ofertas Prácticas y puestos junior, con enlace al anuncio or"
+    },
+    {
+     "href": "/calendario",
+     "text": "Calendario Cuándo abre cada programa, con enlace a la web of"
+    },
+    {
+     "href": "/entrar?modo=crear",
+     "text": "Registrarse"
+    },
+    {
+     "href": "/entrar",
+     "text": "Iniciar sesión"
+    },
+    {
+     "href": "/encaje",
+     "text": "Empezar"
+    }
+   ]
+  },
+  "header:Recursos": {
+   "viewport": "desktop",
+   "links": [
+    {
+     "href": "/preparacion/entrevistas-de-caso",
+     "text": "Entrevistas de caso"
+    },
+    {
+     "href": "/preparacion/entrevistas-tecnicas",
+     "text": "Entrevistas técnicas"
+    },
+    {
+     "href": "/preparacion/pruebas-de-modelizacion",
+     "text": "Pruebas de modelización"
+    },
+    {
+     "href": "/preparacion/assessment-centres",
+     "text": "Assessment centres"
+    },
+    {
+     "href": "/preparacion",
+     "text": "Todas las guías de preparación"
+    },
+    {
+     "href": "/recursos",
+     "text": "Biblioteca de recursos"
+    },
+    {
+     "href": "/entrar?modo=crear",
+     "text": "Registrarse"
+    },
+    {
+     "href": "/entrar",
+     "text": "Iniciar sesión"
+    },
+    {
+     "href": "/encaje",
+     "text": "Empezar"
+    }
+   ]
+  },
+  "header:buttons": {
+   "viewport": "desktop",
+   "links": [
+    {
+     "href": "/",
+     "text": "Path, inicio"
+    },
+    {
+     "href": "/entrar?modo=crear",
+     "text": "Registrarse"
+    },
+    {
+     "href": "/entrar",
+     "text": "Iniciar sesión"
+    },
+    {
+     "href": "/encaje",
+     "text": "Empezar"
+    }
+   ]
+  },
+  "phone-menu": {
+   "viewport": "phone",
+   "links": [
+    {
+     "href": "/",
+     "text": "Path, inicio"
+    },
+    {
+     "href": "/industrias/consultoria",
+     "text": "Consultoría"
+    },
+    {
+     "href": "/industrias/inteligencia-artificial",
+     "text": "Inteligencia artificial Pronto"
+    },
+    {
+     "href": "/industrias/data-science",
+     "text": "Data science Pronto"
+    },
+    {
+     "href": "/industrias/private-equity",
+     "text": "Private equity Pronto"
+    },
+    {
+     "href": "/industrias/banca-de-inversion",
+     "text": "Banca de inversión"
+    },
+    {
+     "href": "/industrias/big-law",
+     "text": "Big Law"
+    },
+    {
+     "href": "/industrias",
+     "text": "Ver todas las industrias"
+    },
+    {
+     "href": "/encaje",
+     "text": "Encaje"
+    },
+    {
+     "href": "/cv",
+     "text": "Revisar CV"
+    },
+    {
+     "href": "/diagnostico",
+     "text": "Diagnóstico"
+    },
+    {
+     "href": "/candidaturas",
+     "text": "Candidaturas"
+    },
+    {
+     "href": "/semana",
+     "text": "Mi semana"
+    },
+    {
+     "href": "/practica",
+     "text": "Práctica con IA"
+    },
+    {
+     "href": "/ofertas",
+     "text": "Ofertas"
+    },
+    {
+     "href": "/calendario",
+     "text": "Calendario"
+    },
+    {
+     "href": "/preparacion/entrevistas-de-caso",
+     "text": "Entrevistas de caso"
+    },
+    {
+     "href": "/preparacion/entrevistas-tecnicas",
+     "text": "Entrevistas técnicas"
+    },
+    {
+     "href": "/preparacion/pruebas-de-modelizacion",
+     "text": "Pruebas de modelización"
+    },
+    {
+     "href": "/preparacion/assessment-centres",
+     "text": "Assessment centres"
+    },
+    {
+     "href": "/preparacion",
+     "text": "Todas las guías de preparación"
+    },
+    {
+     "href": "/recursos",
+     "text": "Biblioteca de recursos"
+    },
+    {
+     "href": "/encaje",
+     "text": "Empezar"
+    },
+    {
+     "href": "/entrar?modo=crear",
+     "text": "Registrarse"
+    },
+    {
+     "href": "/entrar",
+     "text": "Iniciar sesión"
+    }
+   ]
+  },
+  "bottom-bar": {
+   "viewport": "phone",
+   "links": [
+    {
+     "href": "/",
+     "text": "Inicio"
+    },
+    {
+     "href": "/industrias",
+     "text": "Industrias"
+    },
+    {
+     "href": "/candidaturas",
+     "text": "Candidaturas"
+    }
+   ]
+  },
+  "tools-sheet": {
+   "viewport": "phone",
+   "links": [
+    {
+     "href": "/encaje",
+     "text": "Encaje Ordena las seis industrias según tu perfil. Tu CV no "
+    },
+    {
+     "href": "/cv",
+     "text": "Revisar CV Comentarios sección a sección con tu propia clave"
+    },
+    {
+     "href": "/diagnostico",
+     "text": "Diagnóstico ¿Qué industria encaja contigo? Unas preguntas y "
+    },
+    {
+     "href": "/candidaturas",
+     "text": "Candidaturas Un tablero para seguir cada solicitud, de guard"
+    },
+    {
+     "href": "/semana",
+     "text": "Mi semana Hasta cinco cosas para esta semana, la más útil pr"
+    },
+    {
+     "href": "/practica",
+     "text": "Práctica con IA Ensaya un caso o una entrevista con tu propi"
+    },
+    {
+     "href": "/ofertas",
+     "text": "Ofertas Prácticas y puestos junior, con enlace al anuncio or"
+    },
+    {
+     "href": "/calendario",
+     "text": "Calendario Cuándo abre cada programa, con enlace a la web of"
+    }
+   ]
+  },
+  "footer": {
+   "viewport": "both",
+   "links": [
+    {
+     "href": "/",
+     "text": "Path, inicio"
+    },
+    {
+     "href": "/industrias/consultoria",
+     "text": "Consultoría"
+    },
+    {
+     "href": "/industrias/inteligencia-artificial",
+     "text": "Inteligencia artificial"
+    },
+    {
+     "href": "/industrias/data-science",
+     "text": "Data science"
+    },
+    {
+     "href": "/industrias/private-equity",
+     "text": "Private equity"
+    },
+    {
+     "href": "/industrias/banca-de-inversion",
+     "text": "Banca de inversión"
+    },
+    {
+     "href": "/industrias/big-law",
+     "text": "Big Law"
+    },
+    {
+     "href": "/empezar",
+     "text": "Empieza aquí"
+    },
+    {
+     "href": "/diagnostico",
+     "text": "Diagnóstico"
+    },
+    {
+     "href": "/encaje",
+     "text": "Encaje"
+    },
+    {
+     "href": "/cv",
+     "text": "Revisar CV"
+    },
+    {
+     "href": "/candidaturas",
+     "text": "Candidaturas"
+    },
+    {
+     "href": "/semana",
+     "text": "Mi semana"
+    },
+    {
+     "href": "/practica",
+     "text": "Práctica con IA"
+    },
+    {
+     "href": "/ofertas",
+     "text": "Ofertas"
+    },
+    {
+     "href": "/calendario",
+     "text": "Calendario"
+    },
+    {
+     "href": "/preparacion",
+     "text": "Guías de preparación"
+    },
+    {
+     "href": "/recursos",
+     "text": "Biblioteca de recursos"
+    },
+    {
+     "href": "/contribuir",
+     "text": "Contribuir como experto"
+    },
+    {
+     "href": "/entrar",
+     "text": "Entrar o crear cuenta"
+    },
+    {
+     "href": "/cuenta",
+     "text": "Mi cuenta"
+    },
+    {
+     "href": "/legal/privacidad",
+     "text": "Privacidad"
+    },
+    {
+     "href": "/legal/terminos",
+     "text": "Términos de uso"
+    },
+    {
+     "href": "/legal/cookies",
+     "text": "Cookies"
+    },
+    {
+     "href": "/legal/aviso-legal",
+     "text": "Aviso legal"
+    }
+   ]
+  },
+  "announcement": {
+   "viewport": "both",
+   "links": [
+    {
+     "href": "/candidaturas",
+     "text": "Nuevo Tracker de candidaturas →"
+    }
+   ]
+  },
+  "palette": {
+   "viewport": "both",
+   "links": [
+    {
+     "href": "/encaje",
+     "text": "Encaje"
+    },
+    {
+     "href": "/cv",
+     "text": "Revisar CV"
+    },
+    {
+     "href": "/diagnostico",
+     "text": "Diagnóstico"
+    },
+    {
+     "href": "/candidaturas",
+     "text": "Candidaturas"
+    },
+    {
+     "href": "/semana",
+     "text": "Mi semana"
+    },
+    {
+     "href": "/practica",
+     "text": "Práctica con IA"
+    },
+    {
+     "href": "/ofertas",
+     "text": "Ofertas"
+    },
+    {
+     "href": "/calendario",
+     "text": "Calendario"
+    },
+    {
+     "href": "/industrias",
+     "text": "Todas las industrias"
+    },
+    {
+     "href": "/industrias/consultoria",
+     "text": "Consultoría"
+    },
+    {
+     "href": "/industrias/consultoria/como-funciona",
+     "text": "Consultoría: Cómo funciona"
+    },
+    {
+     "href": "/industrias/consultoria/el-trabajo",
+     "text": "Consultoría: El trabajo"
+    },
+    {
+     "href": "/industrias/consultoria/empresas",
+     "text": "Consultoría: Empresas en España"
+    },
+    {
+     "href": "/industrias/consultoria/proceso",
+     "text": "Consultoría: Proceso de selección"
+    },
+    {
+     "href": "/industrias/consultoria/caso-practico",
+     "text": "Consultoría: Caso práctico"
+    },
+    {
+     "href": "/industrias/consultoria/recursos",
+     "text": "Consultoría: Recursos"
+    },
+    {
+     "href": "/industrias/consultoria/personas",
+     "text": "Consultoría: Personas"
+    },
+    {
+     "href": "/industrias/consultoria/estrategia",
+     "text": "Consultoría: Consultoría de estrategia"
+    },
+    {
+     "href": "/industrias/inteligencia-artificial",
+     "text": "Inteligencia artificial"
+    },
+    {
+     "href": "/industrias/data-science",
+     "text": "Data science"
+    },
+    {
+     "href": "/industrias/private-equity",
+     "text": "Private equity"
+    },
+    {
+     "href": "/industrias/banca-de-inversion",
+     "text": "Banca de inversión"
+    },
+    {
+     "href": "/industrias/banca-de-inversion/como-funciona",
+     "text": "Banca de inversión: Cómo funciona"
+    },
+    {
+     "href": "/industrias/banca-de-inversion/empresas",
+     "text": "Banca de inversión: Empresas en España"
+    },
+    {
+     "href": "/industrias/banca-de-inversion/el-trabajo",
+     "text": "Banca de inversión: El trabajo"
+    },
+    {
+     "href": "/industrias/banca-de-inversion/sueldos",
+     "text": "Banca de inversión: Sueldos"
+    },
+    {
+     "href": "/industrias/banca-de-inversion/proceso",
+     "text": "Banca de inversión: Proceso de selección"
+    },
+    {
+     "href": "/industrias/banca-de-inversion/recursos",
+     "text": "Banca de inversión: Recursos"
+    },
+    {
+     "href": "/industrias/banca-de-inversion/personas",
+     "text": "Banca de inversión: Personas"
+    },
+    {
+     "href": "/industrias/big-law",
+     "text": "Big Law"
+    },
+    {
+     "href": "/industrias/big-law/como-funciona",
+     "text": "Big Law: Cómo funciona"
+    },
+    {
+     "href": "/industrias/big-law/empresas",
+     "text": "Big Law: Empresas en España"
+    },
+    {
+     "href": "/industrias/big-law/el-trabajo",
+     "text": "Big Law: El trabajo"
+    },
+    {
+     "href": "/industrias/big-law/sueldos",
+     "text": "Big Law: Sueldos"
+    },
+    {
+     "href": "/industrias/big-law/proceso",
+     "text": "Big Law: Proceso de selección"
+    },
+    {
+     "href": "/industrias/big-law/recursos",
+     "text": "Big Law: Recursos"
+    },
+    {
+     "href": "/industrias/big-law/personas",
+     "text": "Big Law: Personas"
+    },
+    {
+     "href": "/preparacion",
+     "text": "Todas las guías de preparación"
+    },
+    {
+     "href": "/preparacion/entrevistas-de-caso",
+     "text": "Entrevistas de caso"
+    },
+    {
+     "href": "/preparacion/entrevistas-tecnicas",
+     "text": "Entrevistas técnicas"
+    },
+    {
+     "href": "/preparacion/pruebas-de-modelizacion",
+     "text": "Pruebas de modelización"
+    },
+    {
+     "href": "/preparacion/assessment-centres",
+     "text": "Assessment centres"
+    },
+    {
+     "href": "/preparacion/cv-y-carta",
+     "text": "CV y carta de presentación"
+    },
+    {
+     "href": "/preparacion/networking",
+     "text": "Networking"
+    },
+    {
+     "href": "/recursos",
+     "text": "Biblioteca de recursos"
+    },
+    {
+     "href": "/entrar",
+     "text": "Entrar o crear cuenta"
+    },
+    {
+     "href": "/cuenta",
+     "text": "Mi cuenta"
+    }
+   ]
+  }
+ },
+ "inbound": {
+  "/": {
+   "shell:header:Industrias": [
+    "Path, inicio"
+   ],
+   "shell:header:buttons": [
+    "Path, inicio"
+   ],
+   "shell:phone-menu": [
+    "Path, inicio"
+   ],
+   "shell:bottom-bar": [
+    "Inicio"
+   ],
+   "shell:footer": [
+    "Path, inicio"
+   ],
+   "page:/industrias/consultoria": [
+    "Inicio"
+   ],
+   "page:/industrias/inteligencia-artificial": [
+    "Inicio"
+   ],
+   "page:/preparacion": [
+    "Inicio"
+   ],
+   "page:/preparacion/cv-y-carta": [
+    "Inicio"
+   ],
+   "page:/recursos": [
+    "Inicio"
+   ],
+   "page:/alertas/baja": [
+    "Volver al inicio"
+   ],
+   "page:/dev/encaje": [
+    "Ir al inicio"
+   ],
+   "page:/dev/home-v7": [
+    "Ir al inicio"
+   ],
+   "page:/no-existe": [
+    "Ir al inicio"
+   ],
+   "page:/industrias/data-science": [
+    "Inicio"
+   ],
+   "page:/industrias/private-equity": [
+    "Inicio"
+   ],
+   "page:/industrias/banca-de-inversion": [
+    "Inicio"
+   ],
+   "page:/industrias/big-law": [
+    "Inicio"
+   ],
+   "page:/preparacion/entrevistas-de-caso": [
+    "Inicio"
+   ],
+   "page:/preparacion/entrevistas-tecnicas": [
+    "Inicio"
+   ],
+   "page:/preparacion/pruebas-de-modelizacion": [
+    "Inicio"
+   ],
+   "page:/preparacion/assessment-centres": [
+    "Inicio"
+   ],
+   "page:/industrias/consultoria/como-funciona": [
+    "Inicio"
+   ],
+   "page:/industrias/banca-de-inversion/como-funciona": [
+    "Inicio"
+   ],
+   "page:/industrias/banca-de-inversion/proceso": [
+    "Inicio"
+   ],
+   "page:/industrias/banca-de-inversion/sueldos": [
+    "Inicio"
+   ],
+   "page:/industrias/banca-de-inversion/el-trabajo": [
+    "Inicio"
+   ],
+   "page:/industrias/consultoria/estrategia": [
+    "Inicio"
+   ],
+   "page:/industrias/banca-de-inversion/empresas": [
+    "Inicio"
+   ],
+   "page:/industrias/consultoria/el-trabajo": [
+    "Inicio"
+   ],
+   "page:/industrias/consultoria/empresas": [
+    "Inicio"
+   ],
+   "page:/industrias/consultoria/proceso": [
+    "Inicio"
+   ],
+   "page:/industrias/consultoria/caso-practico": [
+    "Inicio"
+   ],
+   "page:/industrias/consultoria/recursos": [
+    "Inicio"
+   ],
+   "page:/industrias/consultoria/personas": [
+    "Inicio"
+   ],
+   "page:/preparacion/networking": [
+    "Inicio"
+   ],
+   "page:/industrias/big-law/proceso": [
+    "Inicio"
+   ],
+   "page:/industrias/banca-de-inversion/recursos": [
+    "Inicio"
+   ],
+   "page:/industrias/banca-de-inversion/personas": [
+    "Inicio"
+   ],
+   "page:/industrias/big-law/como-funciona": [
+    "Inicio"
+   ],
+   "page:/industrias/big-law/empresas": [
+    "Inicio"
+   ],
+   "page:/industrias/big-law/el-trabajo": [
+    "Inicio"
+   ],
+   "page:/industrias/big-law/sueldos": [
+    "Inicio"
+   ],
+   "page:/industrias/big-law/recursos": [
+    "Inicio"
+   ],
+   "page:/industrias/big-law/personas": [
+    "Inicio"
+   ]
+  },
+  "/industrias/consultoria": {
+   "shell:header:Industrias": [
+    "Consultoría Asesorar a empresas por proyectos: estrategia, g"
+   ],
+   "shell:phone-menu": [
+    "Consultoría"
+   ],
+   "shell:footer": [
+    "Consultoría"
+   ],
+   "shell:palette": [
+    "Consultoría"
+   ],
+   "page:/": [
+    "8 páginas con fuentes Consultoría Asesorar a empresas por pr"
+   ],
+   "page:/industrias": [
+    "8 páginas con fuentes Consultoría Asesorar a empresas por pr"
+   ],
+   "page:/industrias/inteligencia-artificial": [
+    "consultoría"
+   ],
+   "page:/preparacion/cv-y-carta": [
+    "Consultoría"
+   ],
+   "page:/industrias/data-science": [
+    "consultoría"
+   ],
+   "page:/industrias/private-equity": [
+    "consultoría",
+    "Consultoría"
+   ],
+   "page:/industrias/big-law": [
+    "Consultoría"
+   ],
+   "page:/preparacion/entrevistas-de-caso": [
+    "Consultoría"
+   ],
+   "page:/preparacion/assessment-centres": [
+    "Consultoría"
+   ],
+   "page:/industrias/consultoria/como-funciona": [
+    "Consultoría",
+    "Resumen"
+   ],
+   "page:/industrias/consultoria/estrategia": [
+    "Consultoría",
+    "Resumen"
+   ],
+   "page:/industrias/consultoria/el-trabajo": [
+    "Consultoría",
+    "Resumen"
+   ],
+   "page:/industrias/consultoria/empresas": [
+    "Consultoría",
+    "Resumen"
+   ],
+   "page:/industrias/consultoria/proceso": [
+    "Consultoría",
+    "Resumen"
+   ],
+   "page:/industrias/consultoria/caso-practico": [
+    "Consultoría",
+    "Resumen"
+   ],
+   "page:/industrias/consultoria/recursos": [
+    "Consultoría",
+    "Resumen"
+   ],
+   "page:/industrias/consultoria/personas": [
+    "Consultoría",
+    "Resumen"
+   ],
+   "page:/preparacion/networking": [
+    "Consultoría"
+   ]
+  },
+  "/industrias/inteligencia-artificial": {
+   "shell:header:Industrias": [
+    "Inteligencia artificial Pronto Construir, integrar y evaluar"
+   ],
+   "shell:phone-menu": [
+    "Inteligencia artificial Pronto"
+   ],
+   "shell:footer": [
+    "Inteligencia artificial"
+   ],
+   "shell:palette": [
+    "Inteligencia artificial"
+   ],
+   "page:/": [
+    "En preparación Inteligencia artificial Construir, integrar y"
+   ],
+   "page:/industrias": [
+    "En preparación Inteligencia artificial Construir, integrar y"
+   ],
+   "page:/preparacion/cv-y-carta": [
+    "Inteligencia artificial"
+   ],
+   "page:/industrias/data-science": [
+    "Inteligencia artificial"
+   ],
+   "page:/industrias/banca-de-inversion": [
+    "Inteligencia artificial"
+   ],
+   "page:/preparacion/entrevistas-tecnicas": [
+    "Inteligencia artificial"
+   ],
+   "page:/preparacion/networking": [
+    "Inteligencia artificial"
+   ]
+  },
+  "/industrias/data-science": {
+   "shell:header:Industrias": [
+    "Data science Pronto Analizar datos y construir modelos que a"
+   ],
+   "shell:phone-menu": [
+    "Data science Pronto"
+   ],
+   "shell:footer": [
+    "Data science"
+   ],
+   "shell:palette": [
+    "Data science"
+   ],
+   "page:/": [
+    "En preparación Data science Analizar datos y construir model"
+   ],
+   "page:/industrias": [
+    "En preparación Data science Analizar datos y construir model"
+   ],
+   "page:/industrias/inteligencia-artificial": [
+    "Data science"
+   ],
+   "page:/preparacion/cv-y-carta": [
+    "Data science"
+   ],
+   "page:/industrias/banca-de-inversion": [
+    "Data science"
+   ],
+   "page:/preparacion/entrevistas-tecnicas": [
+    "Data science"
+   ],
+   "page:/preparacion/networking": [
+    "Data science"
+   ]
+  },
+  "/industrias/private-equity": {
+   "shell:header:Industrias": [
+    "Private equity Pronto Fondos que compran participaciones en "
+   ],
+   "shell:phone-menu": [
+    "Private equity Pronto"
+   ],
+   "shell:footer": [
+    "Private equity"
+   ],
+   "shell:palette": [
+    "Private equity"
+   ],
+   "page:/": [
+    "En preparación Private equity Fondos que compran participaci"
+   ],
+   "page:/industrias": [
+    "En preparación Private equity Fondos que compran participaci"
+   ],
+   "page:/industrias/consultoria": [
+    "Private equity"
+   ],
+   "page:/preparacion/cv-y-carta": [
+    "Private equity"
+   ],
+   "page:/preparacion/entrevistas-de-caso": [
+    "Private equity"
+   ],
+   "page:/preparacion/pruebas-de-modelizacion": [
+    "Private equity"
+   ],
+   "page:/preparacion/networking": [
+    "Private equity"
+   ]
+  },
+  "/industrias/banca-de-inversion": {
+   "shell:header:Industrias": [
+    "Banca de inversión Asesorar a empresas en compras, ventas, f"
+   ],
+   "shell:phone-menu": [
+    "Banca de inversión"
+   ],
+   "shell:footer": [
+    "Banca de inversión"
+   ],
+   "shell:palette": [
+    "Banca de inversión"
+   ],
+   "page:/": [
+    "7 páginas con fuentes Banca de inversión Asesorar a empresas"
+   ],
+   "page:/industrias": [
+    "7 páginas con fuentes Banca de inversión Asesorar a empresas"
+   ],
+   "page:/industrias/consultoria": [
+    "Banca de inversión"
+   ],
+   "page:/industrias/inteligencia-artificial": [
+    "Banca de inversión"
+   ],
+   "page:/preparacion/cv-y-carta": [
+    "Banca de inversión"
+   ],
+   "page:/industrias/data-science": [
+    "Banca de inversión"
+   ],
+   "page:/industrias/private-equity": [
+    "Banca de inversión"
+   ],
+   "page:/industrias/big-law": [
+    "Banca de inversión"
+   ],
+   "page:/preparacion/entrevistas-tecnicas": [
+    "Banca de inversión"
+   ],
+   "page:/preparacion/pruebas-de-modelizacion": [
+    "Banca de inversión"
+   ],
+   "page:/preparacion/assessment-centres": [
+    "Banca de inversión"
+   ],
+   "page:/industrias/banca-de-inversion/como-funciona": [
+    "Banca de inversión",
+    "Resumen"
+   ],
+   "page:/industrias/banca-de-inversion/proceso": [
+    "Banca de inversión",
+    "Resumen"
+   ],
+   "page:/industrias/banca-de-inversion/sueldos": [
+    "Banca de inversión",
+    "Resumen"
+   ],
+   "page:/industrias/banca-de-inversion/el-trabajo": [
+    "Banca de inversión",
+    "Resumen"
+   ],
+   "page:/industrias/banca-de-inversion/empresas": [
+    "Banca de inversión",
+    "Resumen"
+   ],
+   "page:/preparacion/networking": [
+    "Banca de inversión"
+   ],
+   "page:/industrias/banca-de-inversion/recursos": [
+    "Banca de inversión",
+    "Resumen"
+   ],
+   "page:/industrias/banca-de-inversion/personas": [
+    "Banca de inversión",
+    "Resumen"
+   ]
+  },
+  "/industrias/big-law": {
+   "shell:header:Industrias": [
+    "Big Law Los grandes despachos de abogados de negocios: opera"
+   ],
+   "shell:phone-menu": [
+    "Big Law"
+   ],
+   "shell:footer": [
+    "Big Law"
+   ],
+   "shell:palette": [
+    "Big Law"
+   ],
+   "page:/": [
+    "7 páginas con fuentes Big Law Los grandes despachos de aboga"
+   ],
+   "page:/industrias": [
+    "7 páginas con fuentes Big Law Los grandes despachos de aboga"
+   ],
+   "page:/preparacion/cv-y-carta": [
+    "Big Law"
+   ],
+   "page:/preparacion/assessment-centres": [
+    "Big Law"
+   ],
+   "page:/preparacion/networking": [
+    "Big Law"
+   ],
+   "page:/industrias/big-law/proceso": [
+    "Big Law",
+    "Resumen"
+   ],
+   "page:/industrias/big-law/como-funciona": [
+    "Big Law",
+    "Resumen"
+   ],
+   "page:/industrias/big-law/empresas": [
+    "Big Law",
+    "Resumen"
+   ],
+   "page:/industrias/big-law/el-trabajo": [
+    "Big Law",
+    "Resumen"
+   ],
+   "page:/industrias/big-law/sueldos": [
+    "Big Law",
+    "Resumen"
+   ],
+   "page:/industrias/big-law/recursos": [
+    "Big Law",
+    "Resumen"
+   ],
+   "page:/industrias/big-law/personas": [
+    "Big Law",
+    "Resumen"
+   ]
+  },
+  "/industrias": {
+   "shell:header:Industrias": [
+    "Ver todas las industrias"
+   ],
+   "shell:phone-menu": [
+    "Ver todas las industrias"
+   ],
+   "shell:bottom-bar": [
+    "Industrias"
+   ],
+   "shell:palette": [
+    "Todas las industrias"
+   ],
+   "page:/": [
+    "Industrias Seis guías: cómo funciona cada una, sueldos y qui",
+    "Ver las industrias →",
+    "Ver el mapa de industrias →",
+    "Explorar industrias →"
+   ],
+   "page:/industrias/consultoria": [
+    "Industrias"
+   ],
+   "page:/industrias/inteligencia-artificial": [
+    "Industrias"
+   ],
+   "page:/empezar": [
+    "Elegir una guía →"
+   ],
+   "page:/dev/ui": [
+    "Enlace con flecha →",
+    "Con enlace",
+    "Variante enlace"
+   ],
+   "page:/dev/encaje": [
+    "Industrias"
+   ],
+   "page:/dev/home-v7": [
+    "Industrias"
+   ],
+   "page:/no-existe": [
+    "Industrias"
+   ],
+   "page:/industrias/data-science": [
+    "Industrias"
+   ],
+   "page:/industrias/private-equity": [
+    "Industrias"
+   ],
+   "page:/industrias/banca-de-inversion": [
+    "Industrias"
+   ],
+   "page:/industrias/big-law": [
+    "Industrias"
+   ],
+   "page:/industrias/consultoria/como-funciona": [
+    "Industrias"
+   ],
+   "page:/industrias/banca-de-inversion/como-funciona": [
+    "Industrias"
+   ],
+   "page:/industrias/banca-de-inversion/proceso": [
+    "Industrias"
+   ],
+   "page:/industrias/banca-de-inversion/sueldos": [
+    "Industrias"
+   ],
+   "page:/industrias/banca-de-inversion/el-trabajo": [
+    "Industrias"
+   ],
+   "page:/industrias/consultoria/estrategia": [
+    "Industrias"
+   ],
+   "page:/industrias/banca-de-inversion/empresas": [
+    "Industrias"
+   ],
+   "page:/industrias/consultoria/el-trabajo": [
+    "Industrias"
+   ],
+   "page:/industrias/consultoria/empresas": [
+    "Industrias"
+   ],
+   "page:/industrias/consultoria/proceso": [
+    "Industrias"
+   ],
+   "page:/industrias/consultoria/caso-practico": [
+    "Industrias"
+   ],
+   "page:/industrias/consultoria/recursos": [
+    "Industrias"
+   ],
+   "page:/industrias/consultoria/personas": [
+    "Industrias"
+   ],
+   "page:/industrias/big-law/proceso": [
+    "Industrias"
+   ],
+   "page:/industrias/banca-de-inversion/recursos": [
+    "Industrias"
+   ],
+   "page:/industrias/banca-de-inversion/personas": [
+    "Industrias"
+   ],
+   "page:/industrias/big-law/como-funciona": [
+    "Industrias"
+   ],
+   "page:/industrias/big-law/empresas": [
+    "Industrias"
+   ],
+   "page:/industrias/big-law/el-trabajo": [
+    "Industrias"
+   ],
+   "page:/industrias/big-law/sueldos": [
+    "Industrias"
+   ],
+   "page:/industrias/big-law/recursos": [
+    "Industrias"
+   ],
+   "page:/industrias/big-law/personas": [
+    "Industrias"
+   ]
+  },
+  "/entrar": {
+   "shell:header:Industrias": [
+    "Registrarse",
+    "Iniciar sesión"
+   ],
+   "shell:header:Herramientas": [
+    "Registrarse",
+    "Iniciar sesión"
+   ],
+   "shell:header:Recursos": [
+    "Registrarse",
+    "Iniciar sesión"
+   ],
+   "shell:header:buttons": [
+    "Registrarse",
+    "Iniciar sesión"
+   ],
+   "shell:phone-menu": [
+    "Registrarse",
+    "Iniciar sesión"
+   ],
+   "shell:footer": [
+    "Entrar o crear cuenta"
+   ],
+   "shell:palette": [
+    "Entrar o crear cuenta"
+   ],
+   "page:/encaje": [
+    "Crea una cuenta"
+   ],
+   "page:/cuenta": [
+    "Entrar",
+    "Crear cuenta"
+   ],
+   "page:/cuenta/alertas": [
+    "Entrar",
+    "Crear cuenta"
+   ],
+   "page:/cuenta/bienvenida": [
+    "Entrar",
+    "Crear cuenta"
+   ],
+   "page:/cuenta/exportar": [
+    "Entrar",
+    "Crear cuenta"
+   ],
+   "page:/cuenta/encaje": [
+    "Crea una cuenta"
+   ]
+  },
+  "/encaje": {
+   "shell:header:Industrias": [
+    "Empezar"
+   ],
+   "shell:header:Herramientas": [
+    "Encaje Ordena las seis industrias según tu perfil. Tu CV no ",
+    "Empezar"
+   ],
+   "shell:header:Recursos": [
+    "Empezar"
+   ],
+   "shell:header:buttons": [
+    "Empezar"
+   ],
+   "shell:phone-menu": [
+    "Encaje",
+    "Empezar"
+   ],
+   "shell:tools-sheet": [
+    "Encaje Ordena las seis industrias según tu perfil. Tu CV no "
+   ],
+   "shell:footer": [
+    "Encaje"
+   ],
+   "shell:palette": [
+    "Encaje"
+   ],
+   "page:/": [
+    "Mi encaje Tu CV frente a ofertas reales, leído en tu navegad",
+    "Probar Encaje →",
+    "Probar Encaje"
+   ],
+   "page:/empezar": [
+    "Probar Encaje →"
+   ],
+   "page:/semana": [
+    "Completar mi perfil →"
+   ]
+  },
+  "/cv": {
+   "shell:header:Herramientas": [
+    "Revisar CV Comentarios sección a sección con tu propia clave"
+   ],
+   "shell:phone-menu": [
+    "Revisar CV"
+   ],
+   "shell:tools-sheet": [
+    "Revisar CV Comentarios sección a sección con tu propia clave"
+   ],
+   "shell:footer": [
+    "Revisar CV"
+   ],
+   "shell:palette": [
+    "Revisar CV"
+   ],
+   "page:/": [
+    "Revisar mi CV→"
+   ]
+  },
+  "/diagnostico": {
+   "shell:header:Herramientas": [
+    "Diagnóstico ¿Qué industria encaja contigo? Unas preguntas y "
+   ],
+   "shell:phone-menu": [
+    "Diagnóstico"
+   ],
+   "shell:tools-sheet": [
+    "Diagnóstico ¿Qué industria encaja contigo? Unas preguntas y "
+   ],
+   "shell:footer": [
+    "Diagnóstico"
+   ],
+   "shell:palette": [
+    "Diagnóstico"
+   ],
+   "page:/industrias": [
+    "Haz el test"
+   ],
+   "page:/empezar": [
+    "Hacer el diagnóstico →"
+   ],
+   "page:/semana": [
+    "Hacer el diagnóstico →"
+   ],
+   "page:/dev/ui": [
+    "Variante herramienta"
+   ],
+   "page:/dev/encaje": [
+    "Diagnóstico"
+   ],
+   "page:/dev/home-v7": [
+    "Diagnóstico"
+   ],
+   "page:/no-existe": [
+    "Diagnóstico"
+   ]
+  },
+  "/candidaturas": {
+   "shell:header:Herramientas": [
+    "Candidaturas Un tablero para seguir cada solicitud, de guard"
+   ],
+   "shell:phone-menu": [
+    "Candidaturas"
+   ],
+   "shell:bottom-bar": [
+    "Candidaturas"
+   ],
+   "shell:tools-sheet": [
+    "Candidaturas Un tablero para seguir cada solicitud, de guard"
+   ],
+   "shell:footer": [
+    "Candidaturas"
+   ],
+   "shell:announcement": [
+    "Nuevo Tracker de candidaturas →"
+   ],
+   "shell:palette": [
+    "Candidaturas"
+   ],
+   "page:/": [
+    "Abrir Candidaturas →",
+    "Abrir Candidaturas→"
+   ],
+   "page:/empezar": [
+    "Abrir candidaturas →"
+   ],
+   "page:/dev/encaje": [
+    "Candidaturas"
+   ],
+   "page:/dev/home-v7": [
+    "Candidaturas"
+   ],
+   "page:/no-existe": [
+    "Candidaturas"
+   ]
+  },
+  "/semana": {
+   "shell:header:Herramientas": [
+    "Mi semana Hasta cinco cosas para esta semana, la más útil pr"
+   ],
+   "shell:phone-menu": [
+    "Mi semana"
+   ],
+   "shell:tools-sheet": [
+    "Mi semana Hasta cinco cosas para esta semana, la más útil pr"
+   ],
+   "shell:footer": [
+    "Mi semana"
+   ],
+   "shell:palette": [
+    "Mi semana"
+   ]
+  },
+  "/practica": {
+   "shell:header:Herramientas": [
+    "Práctica con IA Ensaya un caso o una entrevista con tu propi"
+   ],
+   "shell:phone-menu": [
+    "Práctica con IA"
+   ],
+   "shell:tools-sheet": [
+    "Práctica con IA Ensaya un caso o una entrevista con tu propi"
+   ],
+   "shell:footer": [
+    "Práctica con IA"
+   ],
+   "shell:palette": [
+    "Práctica con IA"
+   ],
+   "page:/": [
+    "Practicar una entrevista →",
+    "Empezar a practicar→"
+   ]
+  },
+  "/ofertas": {
+   "shell:header:Herramientas": [
+    "Ofertas Prácticas y puestos junior, con enlace al anuncio or"
+   ],
+   "shell:phone-menu": [
+    "Ofertas"
+   ],
+   "shell:tools-sheet": [
+    "Ofertas Prácticas y puestos junior, con enlace al anuncio or"
+   ],
+   "shell:footer": [
+    "Ofertas"
+   ],
+   "shell:palette": [
+    "Ofertas"
+   ],
+   "page:/": [
+    "Ver ofertas→"
+   ]
+  },
+  "/calendario": {
+   "shell:header:Herramientas": [
+    "Calendario Cuándo abre cada programa, con enlace a la web of"
+   ],
+   "shell:phone-menu": [
+    "Calendario"
+   ],
+   "shell:tools-sheet": [
+    "Calendario Cuándo abre cada programa, con enlace a la web of"
+   ],
+   "shell:footer": [
+    "Calendario"
+   ],
+   "shell:palette": [
+    "Calendario"
+   ],
+   "page:/": [
+    "Eventos cerca de mí Plazos de prácticas y programas, con la ",
+    "Ver el calendario →",
+    "Ver el calendario→"
+   ]
+  },
+  "/preparacion/entrevistas-de-caso": {
+   "shell:header:Recursos": [
+    "Entrevistas de caso"
+   ],
+   "shell:phone-menu": [
+    "Entrevistas de caso"
+   ],
+   "shell:palette": [
+    "Entrevistas de caso"
+   ],
+   "page:/industrias/consultoria": [
+    "Entrevistas de caso"
+   ],
+   "page:/preparacion": [
+    "Entrevistas de caso"
+   ],
+   "page:/preparacion/cv-y-carta": [
+    "Entrevistas de caso"
+   ],
+   "page:/industrias/private-equity": [
+    "Entrevistas de caso"
+   ],
+   "page:/preparacion/entrevistas-tecnicas": [
+    "Entrevistas de caso"
+   ],
+   "page:/preparacion/pruebas-de-modelizacion": [
+    "Entrevistas de caso"
+   ],
+   "page:/preparacion/assessment-centres": [
+    "Entrevistas de caso"
+   ],
+   "page:/preparacion/networking": [
+    "Entrevistas de caso"
+   ]
+  },
+  "/preparacion/entrevistas-tecnicas": {
+   "shell:header:Recursos": [
+    "Entrevistas técnicas"
+   ],
+   "shell:phone-menu": [
+    "Entrevistas técnicas"
+   ],
+   "shell:palette": [
+    "Entrevistas técnicas"
+   ],
+   "page:/industrias/inteligencia-artificial": [
+    "Entrevistas técnicas"
+   ],
+   "page:/preparacion": [
+    "Entrevistas técnicas"
+   ],
+   "page:/preparacion/cv-y-carta": [
+    "Entrevistas técnicas"
+   ],
+   "page:/industrias/data-science": [
+    "Entrevistas técnicas"
+   ],
+   "page:/industrias/banca-de-inversion": [
+    "Entrevistas técnicas"
+   ],
+   "page:/preparacion/entrevistas-de-caso": [
+    "Entrevistas técnicas"
+   ],
+   "page:/preparacion/pruebas-de-modelizacion": [
+    "Entrevistas técnicas"
+   ],
+   "page:/preparacion/assessment-centres": [
+    "Entrevistas técnicas"
+   ],
+   "page:/preparacion/networking": [
+    "Entrevistas técnicas"
+   ]
+  },
+  "/preparacion/pruebas-de-modelizacion": {
+   "shell:header:Recursos": [
+    "Pruebas de modelización"
+   ],
+   "shell:phone-menu": [
+    "Pruebas de modelización"
+   ],
+   "shell:palette": [
+    "Pruebas de modelización"
+   ],
+   "page:/preparacion": [
+    "Pruebas de modelización"
+   ],
+   "page:/preparacion/cv-y-carta": [
+    "Pruebas de modelización"
+   ],
+   "page:/industrias/private-equity": [
+    "Pruebas de modelización"
+   ],
+   "page:/industrias/banca-de-inversion": [
+    "Pruebas de modelización"
+   ],
+   "page:/preparacion/entrevistas-de-caso": [
+    "Pruebas de modelización"
+   ],
+   "page:/preparacion/entrevistas-tecnicas": [
+    "Pruebas de modelización"
+   ],
+   "page:/preparacion/assessment-centres": [
+    "Pruebas de modelización"
+   ],
+   "page:/preparacion/networking": [
+    "Pruebas de modelización"
+   ]
+  },
+  "/preparacion/assessment-centres": {
+   "shell:header:Recursos": [
+    "Assessment centres"
+   ],
+   "shell:phone-menu": [
+    "Assessment centres"
+   ],
+   "shell:palette": [
+    "Assessment centres"
+   ],
+   "page:/industrias/consultoria": [
+    "Assessment centres"
+   ],
+   "page:/preparacion": [
+    "Assessment centres"
+   ],
+   "page:/preparacion/cv-y-carta": [
+    "Assessment centres"
+   ],
+   "page:/industrias/banca-de-inversion": [
+    "Assessment centres"
+   ],
+   "page:/industrias/big-law": [
+    "Assessment centres"
+   ],
+   "page:/preparacion/entrevistas-de-caso": [
+    "Assessment centres"
+   ],
+   "page:/preparacion/entrevistas-tecnicas": [
+    "Assessment centres"
+   ],
+   "page:/preparacion/pruebas-de-modelizacion": [
+    "Assessment centres"
+   ],
+   "page:/preparacion/networking": [
+    "Assessment centres"
+   ]
+  },
+  "/preparacion": {
+   "shell:header:Recursos": [
+    "Todas las guías de preparación"
+   ],
+   "shell:phone-menu": [
+    "Todas las guías de preparación"
+   ],
+   "shell:footer": [
+    "Guías de preparación"
+   ],
+   "shell:palette": [
+    "Todas las guías de preparación"
+   ],
+   "page:/": [
+    "Procesos de selección Casos, entrevistas y pruebas: qué te p",
+    "Abrir las guías →"
+   ],
+   "page:/preparacion/cv-y-carta": [
+    "Preparación"
+   ],
+   "page:/preparacion/entrevistas-de-caso": [
+    "Preparación"
+   ],
+   "page:/preparacion/entrevistas-tecnicas": [
+    "Preparación"
+   ],
+   "page:/preparacion/pruebas-de-modelizacion": [
+    "Preparación"
+   ],
+   "page:/preparacion/assessment-centres": [
+    "Preparación"
+   ],
+   "page:/preparacion/networking": [
+    "Preparación"
+   ]
+  },
+  "/recursos": {
+   "shell:header:Recursos": [
+    "Biblioteca de recursos"
+   ],
+   "shell:phone-menu": [
+    "Biblioteca de recursos"
+   ],
+   "shell:footer": [
+    "Biblioteca de recursos"
+   ],
+   "shell:palette": [
+    "Biblioteca de recursos"
+   ],
+   "page:/industrias/consultoria/recursos": [
+    "Recursos"
+   ],
+   "page:/industrias/banca-de-inversion/recursos": [
+    "Recursos"
+   ],
+   "page:/industrias/big-law/recursos": [
+    "Recursos"
+   ]
+  },
+  "/empezar": {
+   "shell:footer": [
+    "Empieza aquí"
+   ]
+  },
+  "/contribuir": {
+   "shell:footer": [
+    "Contribuir como experto"
+   ]
+  },
+  "/cuenta": {
+   "shell:footer": [
+    "Mi cuenta"
+   ],
+   "shell:palette": [
+    "Mi cuenta"
+   ]
+  },
+  "/legal/privacidad": {
+   "shell:footer": [
+    "Privacidad"
+   ],
+   "page:/legal/aviso-legal": [
+    "política de privacidad"
+   ],
+   "page:/legal/cookies": [
+    "privacidad"
+   ],
+   "page:/legal/terminos": [
+    "política de privacidad"
+   ]
+  },
+  "/legal/terminos": {
+   "shell:footer": [
+    "Términos de uso"
+   ],
+   "page:/legal/aviso-legal": [
+    "términos de uso"
+   ]
+  },
+  "/legal/cookies": {
+   "shell:footer": [
+    "Cookies"
+   ],
+   "page:/legal/aviso-legal": [
+    "política de cookies"
+   ],
+   "page:/legal/privacidad": [
+    "cookies"
+   ]
+  },
+  "/legal/aviso-legal": {
+   "shell:footer": [
+    "Aviso legal"
+   ],
+   "page:/legal/privacidad": [
+    "aviso legal"
+   ]
+  },
+  "/industrias/consultoria/como-funciona": {
+   "shell:palette": [
+    "Consultoría: Cómo funciona"
+   ],
+   "page:/industrias": [
+    "Ver la guía",
+    "Fuente: Cómo funciona"
+   ],
+   "page:/industrias/consultoria": [
+    "Empieza por «Cómo funciona» →",
+    "01 Cómo funciona Tipos de firma, cómo se organiza el trabajo"
+   ],
+   "page:/industrias/consultoria/estrategia": [
+    "Cómo funciona"
+   ],
+   "page:/industrias/banca-de-inversion/empresas": [
+    "consultoría"
+   ],
+   "page:/industrias/consultoria/el-trabajo": [
+    "Cómo funciona"
+   ],
+   "page:/industrias/consultoria/empresas": [
+    "Cómo funciona"
+   ],
+   "page:/industrias/consultoria/proceso": [
+    "Cómo funciona"
+   ],
+   "page:/industrias/consultoria/caso-practico": [
+    "Cómo funciona"
+   ],
+   "page:/industrias/consultoria/recursos": [
+    "Cómo funciona"
+   ],
+   "page:/industrias/consultoria/personas": [
+    "Cómo funciona"
+   ]
+  },
+  "/industrias/consultoria/el-trabajo": {
+   "shell:palette": [
+    "Consultoría: El trabajo"
+   ],
+   "page:/industrias/consultoria": [
+    "02 El trabajo Una semana de ejemplo, las habilidades que se "
+   ],
+   "page:/industrias/consultoria/como-funciona": [
+    "El trabajo"
+   ],
+   "page:/industrias/consultoria/estrategia": [
+    "El trabajo"
+   ],
+   "page:/industrias/consultoria/empresas": [
+    "El trabajo"
+   ],
+   "page:/industrias/consultoria/proceso": [
+    "El trabajo"
+   ],
+   "page:/industrias/consultoria/caso-practico": [
+    "El trabajo"
+   ],
+   "page:/industrias/consultoria/recursos": [
+    "El trabajo"
+   ],
+   "page:/industrias/consultoria/personas": [
+    "El trabajo"
+   ]
+  },
+  "/industrias/consultoria/empresas": {
+   "shell:palette": [
+    "Consultoría: Empresas en España"
+   ],
+   "page:/industrias/consultoria": [
+    "03 Empresas en España Quién contrata, en qué oficinas y con "
+   ],
+   "page:/industrias/consultoria/como-funciona": [
+    "Empresas en España"
+   ],
+   "page:/industrias/consultoria/estrategia": [
+    "Empresas en España"
+   ],
+   "page:/industrias/consultoria/el-trabajo": [
+    "Empresas en España"
+   ],
+   "page:/industrias/consultoria/proceso": [
+    "Empresas en España",
+    "empresas"
+   ],
+   "page:/industrias/consultoria/caso-practico": [
+    "Empresas en España"
+   ],
+   "page:/industrias/consultoria/recursos": [
+    "Empresas en España"
+   ],
+   "page:/industrias/consultoria/personas": [
+    "Empresas en España"
+   ]
+  },
+  "/industrias/consultoria/proceso": {
+   "shell:palette": [
+    "Consultoría: Proceso de selección"
+   ],
+   "page:/industrias/consultoria": [
+    "04 Proceso de selección Fases, fechas publicadas y cómo prep"
+   ],
+   "page:/preparacion/cv-y-carta": [
+    "Proceso de selección Fases, fechas publicadas y cómo prepara"
+   ],
+   "page:/practica": [
+    "Cómo es el proceso en consultoría"
+   ],
+   "page:/preparacion/entrevistas-de-caso": [
+    "Proceso de selección Fases, fechas publicadas y cómo prepara"
+   ],
+   "page:/industrias/consultoria/como-funciona": [
+    "Proceso de selección"
+   ],
+   "page:/industrias/consultoria/estrategia": [
+    "Proceso de selección",
+    "proceso"
+   ],
+   "page:/industrias/consultoria/el-trabajo": [
+    "Proceso de selección"
+   ],
+   "page:/industrias/consultoria/empresas": [
+    "Proceso de selección"
+   ],
+   "page:/industrias/consultoria/caso-practico": [
+    "Proceso de selección"
+   ],
+   "page:/industrias/consultoria/recursos": [
+    "Proceso de selección"
+   ],
+   "page:/industrias/consultoria/personas": [
+    "Proceso de selección"
+   ]
+  },
+  "/industrias/consultoria/caso-practico": {
+   "shell:palette": [
+    "Consultoría: Caso práctico"
+   ],
+   "page:/industrias/consultoria": [
+    "05 Caso práctico Una estimación de mercado paso a paso, con "
+   ],
+   "page:/recursos": [
+    "Caso práctico: estimación de mercado"
+   ],
+   "page:/preparacion/entrevistas-de-caso": [
+    "Caso práctico Una estimación de mercado paso a paso, con pis",
+    "Caso práctico: estimación de mercado"
+   ],
+   "page:/industrias/consultoria/como-funciona": [
+    "Caso práctico"
+   ],
+   "page:/industrias/consultoria/estrategia": [
+    "Caso práctico",
+    "caso"
+   ],
+   "page:/industrias/consultoria/el-trabajo": [
+    "Caso práctico"
+   ],
+   "page:/industrias/consultoria/empresas": [
+    "Caso práctico"
+   ],
+   "page:/industrias/consultoria/proceso": [
+    "Caso práctico",
+    "caso práctico"
+   ],
+   "page:/industrias/consultoria/recursos": [
+    "Caso práctico",
+    "Caso práctico: estimación de mercado"
+   ],
+   "page:/industrias/consultoria/personas": [
+    "Caso práctico"
+   ]
+  },
+  "/industrias/consultoria/recursos": {
+   "shell:palette": [
+    "Consultoría: Recursos"
+   ],
+   "page:/industrias/consultoria": [
+    "06 Recursos Webs oficiales de las firmas, guías y material p"
+   ],
+   "page:/industrias/consultoria/como-funciona": [
+    "Recursos"
+   ],
+   "page:/industrias/consultoria/estrategia": [
+    "Recursos"
+   ],
+   "page:/industrias/consultoria/el-trabajo": [
+    "Recursos"
+   ],
+   "page:/industrias/consultoria/empresas": [
+    "Recursos"
+   ],
+   "page:/industrias/consultoria/proceso": [
+    "Recursos"
+   ],
+   "page:/industrias/consultoria/caso-practico": [
+    "Recursos"
+   ],
+   "page:/industrias/consultoria/personas": [
+    "Recursos"
+   ]
+  },
+  "/industrias/consultoria/personas": {
+   "shell:palette": [
+    "Consultoría: Personas"
+   ],
+   "page:/industrias/consultoria": [
+    "07 Personas Networking bien hecho y una plantilla de mensaje"
+   ],
+   "page:/industrias/consultoria/como-funciona": [
+    "Personas"
+   ],
+   "page:/industrias/consultoria/estrategia": [
+    "Personas"
+   ],
+   "page:/industrias/consultoria/el-trabajo": [
+    "Personas"
+   ],
+   "page:/industrias/consultoria/empresas": [
+    "Personas"
+   ],
+   "page:/industrias/consultoria/proceso": [
+    "Personas"
+   ],
+   "page:/industrias/consultoria/caso-practico": [
+    "Personas"
+   ],
+   "page:/industrias/consultoria/recursos": [
+    "Personas"
+   ],
+   "page:/preparacion/networking": [
+    "Personas Networking bien hecho y una plantilla de mensaje. C"
+   ]
+  },
+  "/industrias/consultoria/estrategia": {
+   "shell:palette": [
+    "Consultoría: Consultoría de estrategia"
+   ],
+   "page:/industrias": [
+    "Fuente: estrategia"
+   ],
+   "page:/industrias/consultoria": [
+    "Consultoría de estrategia McKinsey, BCG y Bain: qué hacen, d"
+   ],
+   "page:/preparacion/entrevistas-de-caso": [
+    "Consultoría de estrategia McKinsey, BCG y Bain: qué hacen, d"
+   ],
+   "page:/industrias/consultoria/como-funciona": [
+    "Consultoría de estrategia"
+   ],
+   "page:/industrias/consultoria/el-trabajo": [
+    "Consultoría de estrategia"
+   ],
+   "page:/industrias/consultoria/empresas": [
+    "Consultoría de estrategia"
+   ],
+   "page:/industrias/consultoria/proceso": [
+    "Consultoría de estrategia",
+    "estrategia"
+   ],
+   "page:/industrias/consultoria/caso-practico": [
+    "Consultoría de estrategia"
+   ],
+   "page:/industrias/consultoria/recursos": [
+    "Consultoría de estrategia"
+   ],
+   "page:/industrias/consultoria/personas": [
+    "Consultoría de estrategia"
+   ]
+  },
+  "/industrias/banca-de-inversion/como-funciona": {
+   "shell:palette": [
+    "Banca de inversión: Cómo funciona"
+   ],
+   "page:/industrias": [
+    "Ver la guía"
+   ],
+   "page:/industrias/banca-de-inversion": [
+    "Empieza por «Cómo funciona» →",
+    "01 Cómo funciona Qué hace un banco de inversión, quién contr"
+   ],
+   "page:/industrias/banca-de-inversion/proceso": [
+    "Cómo funciona"
+   ],
+   "page:/industrias/banca-de-inversion/sueldos": [
+    "Cómo funciona"
+   ],
+   "page:/industrias/banca-de-inversion/el-trabajo": [
+    "Cómo funciona"
+   ],
+   "page:/industrias/banca-de-inversion/empresas": [
+    "Cómo funciona"
+   ],
+   "page:/industrias/banca-de-inversion/recursos": [
+    "Cómo funciona"
+   ],
+   "page:/industrias/banca-de-inversion/personas": [
+    "Cómo funciona"
+   ]
+  },
+  "/industrias/banca-de-inversion/empresas": {
+   "shell:palette": [
+    "Banca de inversión: Empresas en España"
+   ],
+   "page:/industrias": [
+    "Fuente: Empresas en España"
+   ],
+   "page:/industrias/banca-de-inversion": [
+    "02 Empresas en España Bancos españoles, boutiques, Big Four "
+   ],
+   "page:/industrias/banca-de-inversion/como-funciona": [
+    "Empresas en España"
+   ],
+   "page:/industrias/banca-de-inversion/proceso": [
+    "Empresas en España"
+   ],
+   "page:/industrias/banca-de-inversion/sueldos": [
+    "Empresas en España"
+   ],
+   "page:/industrias/banca-de-inversion/el-trabajo": [
+    "Empresas en España"
+   ],
+   "page:/industrias/banca-de-inversion/recursos": [
+    "Empresas en España"
+   ],
+   "page:/industrias/banca-de-inversion/personas": [
+    "Empresas en España"
+   ]
+  },
+  "/industrias/banca-de-inversion/el-trabajo": {
+   "shell:palette": [
+    "Banca de inversión: El trabajo"
+   ],
+   "page:/industrias": [
+    "Fuente: El trabajo"
+   ],
+   "page:/industrias/banca-de-inversion": [
+    "03 El trabajo La semana de un analista, la escalera de nivel"
+   ],
+   "page:/industrias/banca-de-inversion/como-funciona": [
+    "El trabajo"
+   ],
+   "page:/industrias/banca-de-inversion/proceso": [
+    "El trabajo"
+   ],
+   "page:/industrias/banca-de-inversion/sueldos": [
+    "El trabajo"
+   ],
+   "page:/industrias/banca-de-inversion/empresas": [
+    "El trabajo"
+   ],
+   "page:/industrias/banca-de-inversion/recursos": [
+    "El trabajo"
+   ],
+   "page:/industrias/banca-de-inversion/personas": [
+    "El trabajo"
+   ]
+  },
+  "/industrias/banca-de-inversion/sueldos": {
+   "shell:palette": [
+    "Banca de inversión: Sueldos"
+   ],
+   "page:/industrias": [
+    "Fuente: Sueldos"
+   ],
+   "page:/industrias/banca-de-inversion": [
+    "04 Sueldos Rangos por nivel de un estudio de remuneración, c"
+   ],
+   "page:/industrias/banca-de-inversion/como-funciona": [
+    "Sueldos"
+   ],
+   "page:/industrias/banca-de-inversion/proceso": [
+    "Sueldos"
+   ],
+   "page:/industrias/banca-de-inversion/el-trabajo": [
+    "Sueldos"
+   ],
+   "page:/industrias/banca-de-inversion/empresas": [
+    "Sueldos"
+   ],
+   "page:/industrias/banca-de-inversion/recursos": [
+    "Sueldos"
+   ],
+   "page:/industrias/banca-de-inversion/personas": [
+    "Sueldos"
+   ]
+  },
+  "/industrias/banca-de-inversion/proceso": {
+   "shell:palette": [
+    "Banca de inversión: Proceso de selección"
+   ],
+   "page:/industrias": [
+    "Fuente: Proceso de selección"
+   ],
+   "page:/preparacion/cv-y-carta": [
+    "Proceso de selección Calendario en España, lo que sabemos de"
+   ],
+   "page:/industrias/banca-de-inversion": [
+    "05 Proceso de selección Calendario en España, lo que sabemos"
+   ],
+   "page:/preparacion/entrevistas-tecnicas": [
+    "Proceso de selección Calendario en España, lo que sabemos de"
+   ],
+   "page:/preparacion/pruebas-de-modelizacion": [
+    "Proceso de selección Calendario en España, lo que sabemos de"
+   ],
+   "page:/preparacion/assessment-centres": [
+    "Proceso de selección Calendario en España, lo que sabemos de"
+   ],
+   "page:/industrias/banca-de-inversion/como-funciona": [
+    "Proceso de selección"
+   ],
+   "page:/industrias/banca-de-inversion/sueldos": [
+    "Proceso de selección"
+   ],
+   "page:/industrias/banca-de-inversion/el-trabajo": [
+    "Proceso de selección"
+   ],
+   "page:/industrias/banca-de-inversion/empresas": [
+    "Proceso de selección"
+   ],
+   "page:/industrias/banca-de-inversion/recursos": [
+    "Proceso de selección"
+   ],
+   "page:/industrias/banca-de-inversion/personas": [
+    "Proceso de selección"
+   ]
+  },
+  "/industrias/banca-de-inversion/recursos": {
+   "shell:palette": [
+    "Banca de inversión: Recursos"
+   ],
+   "page:/industrias/banca-de-inversion": [
+    "06 Recursos Webs oficiales, prensa y material para preparart"
+   ],
+   "page:/industrias/banca-de-inversion/como-funciona": [
+    "Recursos"
+   ],
+   "page:/industrias/banca-de-inversion/proceso": [
+    "Recursos",
+    "recursos"
+   ],
+   "page:/industrias/banca-de-inversion/sueldos": [
+    "Recursos"
+   ],
+   "page:/industrias/banca-de-inversion/el-trabajo": [
+    "Recursos"
+   ],
+   "page:/industrias/banca-de-inversion/empresas": [
+    "Recursos"
+   ],
+   "page:/industrias/banca-de-inversion/personas": [
+    "Recursos"
+   ]
+  },
+  "/industrias/banca-de-inversion/personas": {
+   "shell:palette": [
+    "Banca de inversión: Personas"
+   ],
+   "page:/industrias/banca-de-inversion": [
+    "07 Personas Cómo hablar con quien ya trabaja ahí, sin univer"
+   ],
+   "page:/industrias/banca-de-inversion/como-funciona": [
+    "Personas"
+   ],
+   "page:/industrias/banca-de-inversion/proceso": [
+    "Personas"
+   ],
+   "page:/industrias/banca-de-inversion/sueldos": [
+    "Personas"
+   ],
+   "page:/industrias/banca-de-inversion/el-trabajo": [
+    "Personas"
+   ],
+   "page:/industrias/banca-de-inversion/empresas": [
+    "Personas"
+   ],
+   "page:/preparacion/networking": [
+    "Personas Cómo hablar con quien ya trabaja ahí, sin universid"
+   ],
+   "page:/industrias/banca-de-inversion/recursos": [
+    "Personas"
+   ]
+  },
+  "/industrias/big-law/como-funciona": {
+   "shell:palette": [
+    "Big Law: Cómo funciona"
+   ],
+   "page:/industrias/big-law": [
+    "Empieza por «Cómo funciona» →",
+    "01 Cómo funciona Qué hace un despacho de negocios, cómo gana"
+   ],
+   "page:/industrias/big-law/proceso": [
+    "Cómo funciona"
+   ],
+   "page:/industrias/big-law/empresas": [
+    "Cómo funciona"
+   ],
+   "page:/industrias/big-law/el-trabajo": [
+    "Cómo funciona"
+   ],
+   "page:/industrias/big-law/sueldos": [
+    "Cómo funciona"
+   ],
+   "page:/industrias/big-law/recursos": [
+    "Cómo funciona"
+   ],
+   "page:/industrias/big-law/personas": [
+    "Cómo funciona"
+   ]
+  },
+  "/industrias/big-law/empresas": {
+   "shell:palette": [
+    "Big Law: Empresas en España"
+   ],
+   "page:/industrias/big-law": [
+    "02 Empresas en España Despachos españoles e internacionales "
+   ],
+   "page:/industrias/big-law/proceso": [
+    "Empresas en España"
+   ],
+   "page:/industrias/big-law/como-funciona": [
+    "Empresas en España"
+   ],
+   "page:/industrias/big-law/el-trabajo": [
+    "Empresas en España"
+   ],
+   "page:/industrias/big-law/sueldos": [
+    "Empresas en España"
+   ],
+   "page:/industrias/big-law/recursos": [
+    "Empresas en España"
+   ],
+   "page:/industrias/big-law/personas": [
+    "Empresas en España",
+    "Empresas"
+   ]
+  },
+  "/industrias/big-law/el-trabajo": {
+   "shell:palette": [
+    "Big Law: El trabajo"
+   ],
+   "page:/industrias/big-law": [
+    "03 El trabajo La semana de un júnior y la escalera de nivele"
+   ],
+   "page:/industrias/big-law/proceso": [
+    "El trabajo"
+   ],
+   "page:/industrias/big-law/como-funciona": [
+    "El trabajo"
+   ],
+   "page:/industrias/big-law/empresas": [
+    "El trabajo"
+   ],
+   "page:/industrias/big-law/sueldos": [
+    "El trabajo"
+   ],
+   "page:/industrias/big-law/recursos": [
+    "El trabajo"
+   ],
+   "page:/industrias/big-law/personas": [
+    "El trabajo"
+   ]
+  },
+  "/industrias/big-law/sueldos": {
+   "shell:palette": [
+    "Big Law: Sueldos"
+   ],
+   "page:/industrias/big-law": [
+    "04 Sueldos Medias por nivel de un estudio salarial del secto"
+   ],
+   "page:/industrias/big-law/proceso": [
+    "Sueldos"
+   ],
+   "page:/industrias/big-law/como-funciona": [
+    "Sueldos"
+   ],
+   "page:/industrias/big-law/empresas": [
+    "Sueldos"
+   ],
+   "page:/industrias/big-law/el-trabajo": [
+    "Sueldos"
+   ],
+   "page:/industrias/big-law/recursos": [
+    "Sueldos"
+   ],
+   "page:/industrias/big-law/personas": [
+    "Sueldos"
+   ]
+  },
+  "/industrias/big-law/proceso": {
+   "shell:palette": [
+    "Big Law: Proceso de selección"
+   ],
+   "page:/preparacion/cv-y-carta": [
+    "Proceso de selección Del grado al examen de acceso y cómo re"
+   ],
+   "page:/industrias/big-law": [
+    "05 Proceso de selección Del grado al examen de acceso y cómo"
+   ],
+   "page:/preparacion/assessment-centres": [
+    "Proceso de selección Del grado al examen de acceso y cómo re"
+   ],
+   "page:/industrias/big-law/como-funciona": [
+    "Proceso de selección"
+   ],
+   "page:/industrias/big-law/empresas": [
+    "Proceso de selección",
+    "Proceso"
+   ],
+   "page:/industrias/big-law/el-trabajo": [
+    "Proceso de selección"
+   ],
+   "page:/industrias/big-law/sueldos": [
+    "Proceso de selección"
+   ],
+   "page:/industrias/big-law/recursos": [
+    "Proceso de selección"
+   ],
+   "page:/industrias/big-law/personas": [
+    "Proceso de selección"
+   ]
+  },
+  "/industrias/big-law/recursos": {
+   "shell:palette": [
+    "Big Law: Recursos"
+   ],
+   "page:/industrias/big-law": [
+    "06 Recursos La ley, la convocatoria del examen y las páginas"
+   ],
+   "page:/industrias/big-law/proceso": [
+    "Recursos"
+   ],
+   "page:/industrias/big-law/como-funciona": [
+    "Recursos"
+   ],
+   "page:/industrias/big-law/empresas": [
+    "Recursos"
+   ],
+   "page:/industrias/big-law/el-trabajo": [
+    "Recursos"
+   ],
+   "page:/industrias/big-law/sueldos": [
+    "Recursos"
+   ],
+   "page:/industrias/big-law/personas": [
+    "Recursos"
+   ]
+  },
+  "/industrias/big-law/personas": {
+   "shell:palette": [
+    "Big Law: Personas"
+   ],
+   "page:/industrias/big-law": [
+    "07 Personas Cómo hablar con quien ya trabaja ahí, sin univer"
+   ],
+   "page:/preparacion/networking": [
+    "Personas Cómo hablar con quien ya trabaja ahí, sin universid"
+   ],
+   "page:/industrias/big-law/proceso": [
+    "Personas"
+   ],
+   "page:/industrias/big-law/como-funciona": [
+    "Personas"
+   ],
+   "page:/industrias/big-law/empresas": [
+    "Personas"
+   ],
+   "page:/industrias/big-law/el-trabajo": [
+    "Personas"
+   ],
+   "page:/industrias/big-law/sueldos": [
+    "Personas"
+   ],
+   "page:/industrias/big-law/recursos": [
+    "Personas"
+   ]
+  },
+  "/preparacion/cv-y-carta": {
+   "shell:palette": [
+    "CV y carta de presentación"
+   ],
+   "page:/industrias/consultoria": [
+    "CV y carta de presentación"
+   ],
+   "page:/industrias/inteligencia-artificial": [
+    "CV y carta de presentación"
+   ],
+   "page:/preparacion": [
+    "CV y carta de presentación"
+   ],
+   "page:/industrias/data-science": [
+    "CV y carta de presentación"
+   ],
+   "page:/industrias/private-equity": [
+    "CV y carta de presentación"
+   ],
+   "page:/industrias/big-law": [
+    "CV y carta de presentación"
+   ],
+   "page:/preparacion/entrevistas-de-caso": [
+    "CV y carta de presentación"
+   ],
+   "page:/preparacion/entrevistas-tecnicas": [
+    "CV y carta de presentación"
+   ],
+   "page:/preparacion/pruebas-de-modelizacion": [
+    "CV y carta de presentación"
+   ],
+   "page:/preparacion/assessment-centres": [
+    "CV y carta de presentación"
+   ],
+   "page:/industrias/big-law/proceso": [
+    "CV y carta"
+   ]
+  },
+  "/preparacion/networking": {
+   "shell:palette": [
+    "Networking"
+   ],
+   "page:/industrias/inteligencia-artificial": [
+    "Networking"
+   ],
+   "page:/preparacion": [
+    "Networking"
+   ],
+   "page:/industrias/data-science": [
+    "Networking"
+   ],
+   "page:/industrias/big-law": [
+    "Networking"
+   ],
+   "page:/industrias/banca-de-inversion/personas": [
+    "networking"
+   ],
+   "page:/industrias/big-law/personas": [
+    "networking"
+   ]
+  }
+ },
+ "outbound": {
+  "/": {
+   "/industrias": [
+    "Industrias Seis guías: cómo funciona cada una, sueldos y qui",
+    "Ver las industrias →",
+    "Ver el mapa de industrias →",
+    "Explorar industrias →"
+   ],
+   "/encaje": [
+    "Mi encaje Tu CV frente a ofertas reales, leído en tu navegad",
+    "Probar Encaje →",
+    "Probar Encaje"
+   ],
+   "/preparacion": [
+    "Procesos de selección Casos, entrevistas y pruebas: qué te p",
+    "Abrir las guías →"
+   ],
+   "/calendario": [
+    "Eventos cerca de mí Plazos de prácticas y programas, con la ",
+    "Ver el calendario →",
+    "Ver el calendario→"
+   ],
+   "/candidaturas": [
+    "Abrir Candidaturas →",
+    "Abrir Candidaturas→"
+   ],
+   "/practica": [
+    "Practicar una entrevista →",
+    "Empezar a practicar→"
+   ],
+   "/industrias/consultoria": [
+    "8 páginas con fuentes Consultoría Asesorar a empresas por pr"
+   ],
+   "/industrias/inteligencia-artificial": [
+    "En preparación Inteligencia artificial Construir, integrar y"
+   ],
+   "/industrias/data-science": [
+    "En preparación Data science Analizar datos y construir model"
+   ],
+   "/industrias/private-equity": [
+    "En preparación Private equity Fondos que compran participaci"
+   ],
+   "/industrias/banca-de-inversion": [
+    "7 páginas con fuentes Banca de inversión Asesorar a empresas"
+   ],
+   "/industrias/big-law": [
+    "7 páginas con fuentes Big Law Los grandes despachos de aboga"
+   ],
+   "/cv": [
+    "Revisar mi CV→"
+   ],
+   "/ofertas": [
+    "Ver ofertas→"
+   ]
+  },
+  "/industrias": {
+   "/industrias/consultoria": [
+    "8 páginas con fuentes Consultoría Asesorar a empresas por pr"
+   ],
+   "/industrias/banca-de-inversion": [
+    "7 páginas con fuentes Banca de inversión Asesorar a empresas"
+   ],
+   "/industrias/big-law": [
+    "7 páginas con fuentes Big Law Los grandes despachos de aboga"
+   ],
+   "/industrias/inteligencia-artificial": [
+    "En preparación Inteligencia artificial Construir, integrar y"
+   ],
+   "/industrias/data-science": [
+    "En preparación Data science Analizar datos y construir model"
+   ],
+   "/industrias/private-equity": [
+    "En preparación Private equity Fondos que compran participaci"
+   ],
+   "/industrias/consultoria/como-funciona": [
+    "Ver la guía",
+    "Fuente: Cómo funciona"
+   ],
+   "/industrias/banca-de-inversion/como-funciona": [
+    "Ver la guía"
+   ],
+   "/industrias/banca-de-inversion/proceso": [
+    "Fuente: Proceso de selección"
+   ],
+   "/industrias/banca-de-inversion/sueldos": [
+    "Fuente: Sueldos"
+   ],
+   "/industrias/banca-de-inversion/el-trabajo": [
+    "Fuente: El trabajo"
+   ],
+   "/industrias/consultoria/estrategia": [
+    "Fuente: estrategia"
+   ],
+   "/industrias/banca-de-inversion/empresas": [
+    "Fuente: Empresas en España"
+   ],
+   "/diagnostico": [
+    "Haz el test"
+   ]
+  },
+  "/industrias/consultoria": {
+   "/": [
+    "Inicio"
+   ],
+   "/industrias": [
+    "Industrias"
+   ],
+   "/industrias/consultoria/como-funciona": [
+    "Empieza por «Cómo funciona» →",
+    "01 Cómo funciona Tipos de firma, cómo se organiza el trabajo"
+   ],
+   "/industrias/consultoria/el-trabajo": [
+    "02 El trabajo Una semana de ejemplo, las habilidades que se "
+   ],
+   "/industrias/consultoria/empresas": [
+    "03 Empresas en España Quién contrata, en qué oficinas y con "
+   ],
+   "/industrias/consultoria/proceso": [
+    "04 Proceso de selección Fases, fechas publicadas y cómo prep"
+   ],
+   "/industrias/consultoria/caso-practico": [
+    "05 Caso práctico Una estimación de mercado paso a paso, con "
+   ],
+   "/industrias/consultoria/recursos": [
+    "06 Recursos Webs oficiales de las firmas, guías y material p"
+   ],
+   "/industrias/consultoria/personas": [
+    "07 Personas Networking bien hecho y una plantilla de mensaje"
+   ],
+   "/industrias/consultoria/estrategia": [
+    "Consultoría de estrategia McKinsey, BCG y Bain: qué hacen, d"
+   ],
+   "/preparacion/entrevistas-de-caso": [
+    "Entrevistas de caso"
+   ],
+   "/preparacion/assessment-centres": [
+    "Assessment centres"
+   ],
+   "/preparacion/cv-y-carta": [
+    "CV y carta de presentación"
+   ],
+   "/industrias/private-equity": [
+    "Private equity"
+   ],
+   "/industrias/banca-de-inversion": [
+    "Banca de inversión"
+   ]
+  },
+  "/industrias/inteligencia-artificial": {
+   "/": [
+    "Inicio"
+   ],
+   "/industrias": [
+    "Industrias"
+   ],
+   "/industrias/consultoria": [
+    "consultoría"
+   ],
+   "/preparacion/entrevistas-tecnicas": [
+    "Entrevistas técnicas"
+   ],
+   "/preparacion/cv-y-carta": [
+    "CV y carta de presentación"
+   ],
+   "/preparacion/networking": [
+    "Networking"
+   ],
+   "/industrias/data-science": [
+    "Data science"
+   ],
+   "/industrias/banca-de-inversion": [
+    "Banca de inversión"
+   ]
+  },
+  "/preparacion": {
+   "/": [
+    "Inicio"
+   ],
+   "/preparacion/entrevistas-de-caso": [
+    "Entrevistas de caso"
+   ],
+   "/preparacion/entrevistas-tecnicas": [
+    "Entrevistas técnicas"
+   ],
+   "/preparacion/pruebas-de-modelizacion": [
+    "Pruebas de modelización"
+   ],
+   "/preparacion/assessment-centres": [
+    "Assessment centres"
+   ],
+   "/preparacion/cv-y-carta": [
+    "CV y carta de presentación"
+   ],
+   "/preparacion/networking": [
+    "Networking"
+   ]
+  },
+  "/preparacion/cv-y-carta": {
+   "/": [
+    "Inicio"
+   ],
+   "/preparacion": [
+    "Preparación"
+   ],
+   "/industrias/consultoria/proceso": [
+    "Proceso de selección Fases, fechas publicadas y cómo prepara"
+   ],
+   "/industrias/banca-de-inversion/proceso": [
+    "Proceso de selección Calendario en España, lo que sabemos de"
+   ],
+   "/industrias/big-law/proceso": [
+    "Proceso de selección Del grado al examen de acceso y cómo re"
+   ],
+   "/preparacion/entrevistas-de-caso": [
+    "Entrevistas de caso"
+   ],
+   "/preparacion/entrevistas-tecnicas": [
+    "Entrevistas técnicas"
+   ],
+   "/preparacion/pruebas-de-modelizacion": [
+    "Pruebas de modelización"
+   ],
+   "/preparacion/assessment-centres": [
+    "Assessment centres"
+   ],
+   "/industrias/consultoria": [
+    "Consultoría"
+   ],
+   "/industrias/inteligencia-artificial": [
+    "Inteligencia artificial"
+   ],
+   "/industrias/data-science": [
+    "Data science"
+   ],
+   "/industrias/private-equity": [
+    "Private equity"
+   ],
+   "/industrias/banca-de-inversion": [
+    "Banca de inversión"
+   ],
+   "/industrias/big-law": [
+    "Big Law"
+   ]
+  },
+  "/recursos": {
+   "/": [
+    "Inicio"
+   ],
+   "/industrias/consultoria/caso-practico": [
+    "Caso práctico: estimación de mercado"
+   ]
+  },
+  "/empezar": {
+   "/diagnostico": [
+    "Hacer el diagnóstico →"
+   ],
+   "/industrias": [
+    "Elegir una guía →"
+   ],
+   "/encaje": [
+    "Probar Encaje →"
+   ],
+   "/candidaturas": [
+    "Abrir candidaturas →"
+   ]
+  },
+  "/diagnostico": {},
+  "/encaje": {
+   "/entrar": [
+    "Crea una cuenta"
+   ]
+  },
+  "/cv": {},
+  "/practica": {
+   "/industrias/consultoria/proceso": [
+    "Cómo es el proceso en consultoría"
+   ]
+  },
+  "/candidaturas": {},
+  "/semana": {
+   "/diagnostico": [
+    "Hacer el diagnóstico →"
+   ],
+   "/encaje": [
+    "Completar mi perfil →"
+   ]
+  },
+  "/ofertas": {},
+  "/calendario": {},
+  "/contribuir": {},
+  "/entrar": {},
+  "/cuenta": {
+   "/entrar": [
+    "Entrar",
+    "Crear cuenta"
+   ]
+  },
+  "/cuenta/alertas": {
+   "/entrar": [
+    "Entrar",
+    "Crear cuenta"
+   ]
+  },
+  "/cuenta/bienvenida": {
+   "/entrar": [
+    "Entrar",
+    "Crear cuenta"
+   ]
+  },
+  "/cuenta/exportar": {
+   "/entrar": [
+    "Entrar",
+    "Crear cuenta"
+   ]
+  },
+  "/cuenta/encaje": {
+   "/entrar": [
+    "Crea una cuenta"
+   ]
+  },
+  "/alertas/baja": {
+   "/": [
+    "Volver al inicio"
+   ]
+  },
+  "/legal/aviso-legal": {
+   "/legal/terminos": [
+    "términos de uso"
+   ],
+   "/legal/privacidad": [
+    "política de privacidad"
+   ],
+   "/legal/cookies": [
+    "política de cookies"
+   ]
+  },
+  "/legal/cookies": {
+   "/legal/privacidad": [
+    "privacidad"
+   ]
+  },
+  "/legal/privacidad": {
+   "/legal/aviso-legal": [
+    "aviso legal"
+   ],
+   "/legal/cookies": [
+    "cookies"
+   ]
+  },
+  "/legal/terminos": {
+   "/legal/privacidad": [
+    "política de privacidad"
+   ]
+  },
+  "/dev/ui": {
+   "/industrias": [
+    "Enlace con flecha →",
+    "Con enlace",
+    "Variante enlace"
+   ],
+   "/diagnostico": [
+    "Variante herramienta"
+   ]
+  },
+  "/dev/art": {},
+  "/dev/encaje": {
+   "/": [
+    "Ir al inicio"
+   ],
+   "/industrias": [
+    "Industrias"
+   ],
+   "/diagnostico": [
+    "Diagnóstico"
+   ],
+   "/candidaturas": [
+    "Candidaturas"
+   ]
+  },
+  "/dev/home-v7": {
+   "/": [
+    "Ir al inicio"
+   ],
+   "/industrias": [
+    "Industrias"
+   ],
+   "/diagnostico": [
+    "Diagnóstico"
+   ],
+   "/candidaturas": [
+    "Candidaturas"
+   ]
+  },
+  "/no-existe": {
+   "/": [
+    "Ir al inicio"
+   ],
+   "/industrias": [
+    "Industrias"
+   ],
+   "/diagnostico": [
+    "Diagnóstico"
+   ],
+   "/candidaturas": [
+    "Candidaturas"
+   ]
+  },
+  "/industrias/data-science": {
+   "/": [
+    "Inicio"
+   ],
+   "/industrias": [
+    "Industrias"
+   ],
+   "/industrias/consultoria": [
+    "consultoría"
+   ],
+   "/preparacion/entrevistas-tecnicas": [
+    "Entrevistas técnicas"
+   ],
+   "/preparacion/cv-y-carta": [
+    "CV y carta de presentación"
+   ],
+   "/preparacion/networking": [
+    "Networking"
+   ],
+   "/industrias/inteligencia-artificial": [
+    "Inteligencia artificial"
+   ],
+   "/industrias/banca-de-inversion": [
+    "Banca de inversión"
+   ]
+  },
+  "/industrias/private-equity": {
+   "/": [
+    "Inicio"
+   ],
+   "/industrias": [
+    "Industrias"
+   ],
+   "/industrias/consultoria": [
+    "consultoría",
+    "Consultoría"
+   ],
+   "/preparacion/entrevistas-de-caso": [
+    "Entrevistas de caso"
+   ],
+   "/preparacion/pruebas-de-modelizacion": [
+    "Pruebas de modelización"
+   ],
+   "/preparacion/cv-y-carta": [
+    "CV y carta de presentación"
+   ],
+   "/industrias/banca-de-inversion": [
+    "Banca de inversión"
+   ]
+  },
+  "/industrias/banca-de-inversion": {
+   "/": [
+    "Inicio"
+   ],
+   "/industrias": [
+    "Industrias"
+   ],
+   "/industrias/banca-de-inversion/como-funciona": [
+    "Empieza por «Cómo funciona» →",
+    "01 Cómo funciona Qué hace un banco de inversión, quién contr"
+   ],
+   "/industrias/banca-de-inversion/empresas": [
+    "02 Empresas en España Bancos españoles, boutiques, Big Four "
+   ],
+   "/industrias/banca-de-inversion/el-trabajo": [
+    "03 El trabajo La semana de un analista, la escalera de nivel"
+   ],
+   "/industrias/banca-de-inversion/sueldos": [
+    "04 Sueldos Rangos por nivel de un estudio de remuneración, c"
+   ],
+   "/industrias/banca-de-inversion/proceso": [
+    "05 Proceso de selección Calendario en España, lo que sabemos"
+   ],
+   "/industrias/banca-de-inversion/recursos": [
+    "06 Recursos Webs oficiales, prensa y material para preparart"
+   ],
+   "/industrias/banca-de-inversion/personas": [
+    "07 Personas Cómo hablar con quien ya trabaja ahí, sin univer"
+   ],
+   "/preparacion/entrevistas-tecnicas": [
+    "Entrevistas técnicas"
+   ],
+   "/preparacion/pruebas-de-modelizacion": [
+    "Pruebas de modelización"
+   ],
+   "/preparacion/assessment-centres": [
+    "Assessment centres"
+   ],
+   "/industrias/inteligencia-artificial": [
+    "Inteligencia artificial"
+   ],
+   "/industrias/data-science": [
+    "Data science"
+   ]
+  },
+  "/industrias/big-law": {
+   "/": [
+    "Inicio"
+   ],
+   "/industrias": [
+    "Industrias"
+   ],
+   "/industrias/big-law/como-funciona": [
+    "Empieza por «Cómo funciona» →",
+    "01 Cómo funciona Qué hace un despacho de negocios, cómo gana"
+   ],
+   "/industrias/big-law/empresas": [
+    "02 Empresas en España Despachos españoles e internacionales "
+   ],
+   "/industrias/big-law/el-trabajo": [
+    "03 El trabajo La semana de un júnior y la escalera de nivele"
+   ],
+   "/industrias/big-law/sueldos": [
+    "04 Sueldos Medias por nivel de un estudio salarial del secto"
+   ],
+   "/industrias/big-law/proceso": [
+    "05 Proceso de selección Del grado al examen de acceso y cómo"
+   ],
+   "/industrias/big-law/recursos": [
+    "06 Recursos La ley, la convocatoria del examen y las páginas"
+   ],
+   "/industrias/big-law/personas": [
+    "07 Personas Cómo hablar con quien ya trabaja ahí, sin univer"
+   ],
+   "/preparacion/assessment-centres": [
+    "Assessment centres"
+   ],
+   "/preparacion/cv-y-carta": [
+    "CV y carta de presentación"
+   ],
+   "/preparacion/networking": [
+    "Networking"
+   ],
+   "/industrias/consultoria": [
+    "Consultoría"
+   ],
+   "/industrias/banca-de-inversion": [
+    "Banca de inversión"
+   ]
+  },
+  "/preparacion/entrevistas-de-caso": {
+   "/": [
+    "Inicio"
+   ],
+   "/preparacion": [
+    "Preparación"
+   ],
+   "/industrias/consultoria/estrategia": [
+    "Consultoría de estrategia McKinsey, BCG y Bain: qué hacen, d"
+   ],
+   "/industrias/consultoria/proceso": [
+    "Proceso de selección Fases, fechas publicadas y cómo prepara"
+   ],
+   "/industrias/consultoria/caso-practico": [
+    "Caso práctico Una estimación de mercado paso a paso, con pis",
+    "Caso práctico: estimación de mercado"
+   ],
+   "/preparacion/entrevistas-tecnicas": [
+    "Entrevistas técnicas"
+   ],
+   "/preparacion/pruebas-de-modelizacion": [
+    "Pruebas de modelización"
+   ],
+   "/preparacion/assessment-centres": [
+    "Assessment centres"
+   ],
+   "/preparacion/cv-y-carta": [
+    "CV y carta de presentación"
+   ],
+   "/industrias/consultoria": [
+    "Consultoría"
+   ],
+   "/industrias/private-equity": [
+    "Private equity"
+   ]
+  },
+  "/preparacion/entrevistas-tecnicas": {
+   "/": [
+    "Inicio"
+   ],
+   "/preparacion": [
+    "Preparación"
+   ],
+   "/industrias/banca-de-inversion/proceso": [
+    "Proceso de selección Calendario en España, lo que sabemos de"
+   ],
+   "/preparacion/entrevistas-de-caso": [
+    "Entrevistas de caso"
+   ],
+   "/preparacion/pruebas-de-modelizacion": [
+    "Pruebas de modelización"
+   ],
+   "/preparacion/assessment-centres": [
+    "Assessment centres"
+   ],
+   "/preparacion/cv-y-carta": [
+    "CV y carta de presentación"
+   ],
+   "/industrias/inteligencia-artificial": [
+    "Inteligencia artificial"
+   ],
+   "/industrias/data-science": [
+    "Data science"
+   ],
+   "/industrias/banca-de-inversion": [
+    "Banca de inversión"
+   ]
+  },
+  "/preparacion/pruebas-de-modelizacion": {
+   "/": [
+    "Inicio"
+   ],
+   "/preparacion": [
+    "Preparación"
+   ],
+   "/industrias/banca-de-inversion/proceso": [
+    "Proceso de selección Calendario en España, lo que sabemos de"
+   ],
+   "/preparacion/entrevistas-de-caso": [
+    "Entrevistas de caso"
+   ],
+   "/preparacion/entrevistas-tecnicas": [
+    "Entrevistas técnicas"
+   ],
+   "/preparacion/assessment-centres": [
+    "Assessment centres"
+   ],
+   "/preparacion/cv-y-carta": [
+    "CV y carta de presentación"
+   ],
+   "/industrias/banca-de-inversion": [
+    "Banca de inversión"
+   ],
+   "/industrias/private-equity": [
+    "Private equity"
+   ]
+  },
+  "/preparacion/assessment-centres": {
+   "/": [
+    "Inicio"
+   ],
+   "/preparacion": [
+    "Preparación"
+   ],
+   "/industrias/banca-de-inversion/proceso": [
+    "Proceso de selección Calendario en España, lo que sabemos de"
+   ],
+   "/industrias/big-law/proceso": [
+    "Proceso de selección Del grado al examen de acceso y cómo re"
+   ],
+   "/preparacion/entrevistas-de-caso": [
+    "Entrevistas de caso"
+   ],
+   "/preparacion/entrevistas-tecnicas": [
+    "Entrevistas técnicas"
+   ],
+   "/preparacion/pruebas-de-modelizacion": [
+    "Pruebas de modelización"
+   ],
+   "/preparacion/cv-y-carta": [
+    "CV y carta de presentación"
+   ],
+   "/industrias/consultoria": [
+    "Consultoría"
+   ],
+   "/industrias/banca-de-inversion": [
+    "Banca de inversión"
+   ],
+   "/industrias/big-law": [
+    "Big Law"
+   ]
+  },
+  "/industrias/consultoria/como-funciona": {
+   "/": [
+    "Inicio"
+   ],
+   "/industrias": [
+    "Industrias"
+   ],
+   "/industrias/consultoria": [
+    "Consultoría",
+    "Resumen"
+   ],
+   "/industrias/consultoria/el-trabajo": [
+    "El trabajo"
+   ],
+   "/industrias/consultoria/empresas": [
+    "Empresas en España"
+   ],
+   "/industrias/consultoria/proceso": [
+    "Proceso de selección"
+   ],
+   "/industrias/consultoria/caso-practico": [
+    "Caso práctico"
+   ],
+   "/industrias/consultoria/recursos": [
+    "Recursos"
+   ],
+   "/industrias/consultoria/personas": [
+    "Personas"
+   ],
+   "/industrias/consultoria/estrategia": [
+    "Consultoría de estrategia"
+   ]
+  },
+  "/industrias/banca-de-inversion/como-funciona": {
+   "/": [
+    "Inicio"
+   ],
+   "/industrias": [
+    "Industrias"
+   ],
+   "/industrias/banca-de-inversion": [
+    "Banca de inversión",
+    "Resumen"
+   ],
+   "/industrias/banca-de-inversion/empresas": [
+    "Empresas en España"
+   ],
+   "/industrias/banca-de-inversion/el-trabajo": [
+    "El trabajo"
+   ],
+   "/industrias/banca-de-inversion/sueldos": [
+    "Sueldos"
+   ],
+   "/industrias/banca-de-inversion/proceso": [
+    "Proceso de selección"
+   ],
+   "/industrias/banca-de-inversion/recursos": [
+    "Recursos"
+   ],
+   "/industrias/banca-de-inversion/personas": [
+    "Personas"
+   ]
+  },
+  "/industrias/banca-de-inversion/proceso": {
+   "/": [
+    "Inicio"
+   ],
+   "/industrias": [
+    "Industrias"
+   ],
+   "/industrias/banca-de-inversion": [
+    "Banca de inversión",
+    "Resumen"
+   ],
+   "/industrias/banca-de-inversion/como-funciona": [
+    "Cómo funciona"
+   ],
+   "/industrias/banca-de-inversion/empresas": [
+    "Empresas en España"
+   ],
+   "/industrias/banca-de-inversion/el-trabajo": [
+    "El trabajo"
+   ],
+   "/industrias/banca-de-inversion/sueldos": [
+    "Sueldos"
+   ],
+   "/industrias/banca-de-inversion/recursos": [
+    "Recursos",
+    "recursos"
+   ],
+   "/industrias/banca-de-inversion/personas": [
+    "Personas"
+   ]
+  },
+  "/industrias/banca-de-inversion/sueldos": {
+   "/": [
+    "Inicio"
+   ],
+   "/industrias": [
+    "Industrias"
+   ],
+   "/industrias/banca-de-inversion": [
+    "Banca de inversión",
+    "Resumen"
+   ],
+   "/industrias/banca-de-inversion/como-funciona": [
+    "Cómo funciona"
+   ],
+   "/industrias/banca-de-inversion/empresas": [
+    "Empresas en España"
+   ],
+   "/industrias/banca-de-inversion/el-trabajo": [
+    "El trabajo"
+   ],
+   "/industrias/banca-de-inversion/proceso": [
+    "Proceso de selección"
+   ],
+   "/industrias/banca-de-inversion/recursos": [
+    "Recursos"
+   ],
+   "/industrias/banca-de-inversion/personas": [
+    "Personas"
+   ]
+  },
+  "/industrias/banca-de-inversion/el-trabajo": {
+   "/": [
+    "Inicio"
+   ],
+   "/industrias": [
+    "Industrias"
+   ],
+   "/industrias/banca-de-inversion": [
+    "Banca de inversión",
+    "Resumen"
+   ],
+   "/industrias/banca-de-inversion/como-funciona": [
+    "Cómo funciona"
+   ],
+   "/industrias/banca-de-inversion/empresas": [
+    "Empresas en España"
+   ],
+   "/industrias/banca-de-inversion/sueldos": [
+    "Sueldos"
+   ],
+   "/industrias/banca-de-inversion/proceso": [
+    "Proceso de selección"
+   ],
+   "/industrias/banca-de-inversion/recursos": [
+    "Recursos"
+   ],
+   "/industrias/banca-de-inversion/personas": [
+    "Personas"
+   ]
+  },
+  "/industrias/consultoria/estrategia": {
+   "/": [
+    "Inicio"
+   ],
+   "/industrias": [
+    "Industrias"
+   ],
+   "/industrias/consultoria": [
+    "Consultoría",
+    "Resumen"
+   ],
+   "/industrias/consultoria/como-funciona": [
+    "Cómo funciona"
+   ],
+   "/industrias/consultoria/el-trabajo": [
+    "El trabajo"
+   ],
+   "/industrias/consultoria/empresas": [
+    "Empresas en España"
+   ],
+   "/industrias/consultoria/proceso": [
+    "Proceso de selección",
+    "proceso"
+   ],
+   "/industrias/consultoria/caso-practico": [
+    "Caso práctico",
+    "caso"
+   ],
+   "/industrias/consultoria/recursos": [
+    "Recursos"
+   ],
+   "/industrias/consultoria/personas": [
+    "Personas"
+   ]
+  },
+  "/industrias/banca-de-inversion/empresas": {
+   "/": [
+    "Inicio"
+   ],
+   "/industrias": [
+    "Industrias"
+   ],
+   "/industrias/banca-de-inversion": [
+    "Banca de inversión",
+    "Resumen"
+   ],
+   "/industrias/banca-de-inversion/como-funciona": [
+    "Cómo funciona"
+   ],
+   "/industrias/banca-de-inversion/el-trabajo": [
+    "El trabajo"
+   ],
+   "/industrias/banca-de-inversion/sueldos": [
+    "Sueldos"
+   ],
+   "/industrias/banca-de-inversion/proceso": [
+    "Proceso de selección"
+   ],
+   "/industrias/banca-de-inversion/recursos": [
+    "Recursos"
+   ],
+   "/industrias/banca-de-inversion/personas": [
+    "Personas"
+   ],
+   "/industrias/consultoria/como-funciona": [
+    "consultoría"
+   ]
+  },
+  "/industrias/consultoria/el-trabajo": {
+   "/": [
+    "Inicio"
+   ],
+   "/industrias": [
+    "Industrias"
+   ],
+   "/industrias/consultoria": [
+    "Consultoría",
+    "Resumen"
+   ],
+   "/industrias/consultoria/como-funciona": [
+    "Cómo funciona"
+   ],
+   "/industrias/consultoria/empresas": [
+    "Empresas en España"
+   ],
+   "/industrias/consultoria/proceso": [
+    "Proceso de selección"
+   ],
+   "/industrias/consultoria/caso-practico": [
+    "Caso práctico"
+   ],
+   "/industrias/consultoria/recursos": [
+    "Recursos"
+   ],
+   "/industrias/consultoria/personas": [
+    "Personas"
+   ],
+   "/industrias/consultoria/estrategia": [
+    "Consultoría de estrategia"
+   ]
+  },
+  "/industrias/consultoria/empresas": {
+   "/": [
+    "Inicio"
+   ],
+   "/industrias": [
+    "Industrias"
+   ],
+   "/industrias/consultoria": [
+    "Consultoría",
+    "Resumen"
+   ],
+   "/industrias/consultoria/como-funciona": [
+    "Cómo funciona"
+   ],
+   "/industrias/consultoria/el-trabajo": [
+    "El trabajo"
+   ],
+   "/industrias/consultoria/proceso": [
+    "Proceso de selección"
+   ],
+   "/industrias/consultoria/caso-practico": [
+    "Caso práctico"
+   ],
+   "/industrias/consultoria/recursos": [
+    "Recursos"
+   ],
+   "/industrias/consultoria/personas": [
+    "Personas"
+   ],
+   "/industrias/consultoria/estrategia": [
+    "Consultoría de estrategia"
+   ]
+  },
+  "/industrias/consultoria/proceso": {
+   "/": [
+    "Inicio"
+   ],
+   "/industrias": [
+    "Industrias"
+   ],
+   "/industrias/consultoria": [
+    "Consultoría",
+    "Resumen"
+   ],
+   "/industrias/consultoria/como-funciona": [
+    "Cómo funciona"
+   ],
+   "/industrias/consultoria/el-trabajo": [
+    "El trabajo"
+   ],
+   "/industrias/consultoria/empresas": [
+    "Empresas en España",
+    "empresas"
+   ],
+   "/industrias/consultoria/caso-practico": [
+    "Caso práctico",
+    "caso práctico"
+   ],
+   "/industrias/consultoria/recursos": [
+    "Recursos"
+   ],
+   "/industrias/consultoria/personas": [
+    "Personas"
+   ],
+   "/industrias/consultoria/estrategia": [
+    "Consultoría de estrategia",
+    "estrategia"
+   ]
+  },
+  "/industrias/consultoria/caso-practico": {
+   "/": [
+    "Inicio"
+   ],
+   "/industrias": [
+    "Industrias"
+   ],
+   "/industrias/consultoria": [
+    "Consultoría",
+    "Resumen"
+   ],
+   "/industrias/consultoria/como-funciona": [
+    "Cómo funciona"
+   ],
+   "/industrias/consultoria/el-trabajo": [
+    "El trabajo"
+   ],
+   "/industrias/consultoria/empresas": [
+    "Empresas en España"
+   ],
+   "/industrias/consultoria/proceso": [
+    "Proceso de selección"
+   ],
+   "/industrias/consultoria/recursos": [
+    "Recursos"
+   ],
+   "/industrias/consultoria/personas": [
+    "Personas"
+   ],
+   "/industrias/consultoria/estrategia": [
+    "Consultoría de estrategia"
+   ]
+  },
+  "/industrias/consultoria/recursos": {
+   "/": [
+    "Inicio"
+   ],
+   "/industrias": [
+    "Industrias"
+   ],
+   "/industrias/consultoria": [
+    "Consultoría",
+    "Resumen"
+   ],
+   "/industrias/consultoria/como-funciona": [
+    "Cómo funciona"
+   ],
+   "/industrias/consultoria/el-trabajo": [
+    "El trabajo"
+   ],
+   "/industrias/consultoria/empresas": [
+    "Empresas en España"
+   ],
+   "/industrias/consultoria/proceso": [
+    "Proceso de selección"
+   ],
+   "/industrias/consultoria/caso-practico": [
+    "Caso práctico",
+    "Caso práctico: estimación de mercado"
+   ],
+   "/industrias/consultoria/personas": [
+    "Personas"
+   ],
+   "/industrias/consultoria/estrategia": [
+    "Consultoría de estrategia"
+   ],
+   "/recursos": [
+    "Recursos"
+   ]
+  },
+  "/industrias/consultoria/personas": {
+   "/": [
+    "Inicio"
+   ],
+   "/industrias": [
+    "Industrias"
+   ],
+   "/industrias/consultoria": [
+    "Consultoría",
+    "Resumen"
+   ],
+   "/industrias/consultoria/como-funciona": [
+    "Cómo funciona"
+   ],
+   "/industrias/consultoria/el-trabajo": [
+    "El trabajo"
+   ],
+   "/industrias/consultoria/empresas": [
+    "Empresas en España"
+   ],
+   "/industrias/consultoria/proceso": [
+    "Proceso de selección"
+   ],
+   "/industrias/consultoria/caso-practico": [
+    "Caso práctico"
+   ],
+   "/industrias/consultoria/recursos": [
+    "Recursos"
+   ],
+   "/industrias/consultoria/estrategia": [
+    "Consultoría de estrategia"
+   ]
+  },
+  "/preparacion/networking": {
+   "/": [
+    "Inicio"
+   ],
+   "/preparacion": [
+    "Preparación"
+   ],
+   "/industrias/consultoria/personas": [
+    "Personas Networking bien hecho y una plantilla de mensaje. C"
+   ],
+   "/industrias/banca-de-inversion/personas": [
+    "Personas Cómo hablar con quien ya trabaja ahí, sin universid"
+   ],
+   "/industrias/big-law/personas": [
+    "Personas Cómo hablar con quien ya trabaja ahí, sin universid"
+   ],
+   "/preparacion/entrevistas-de-caso": [
+    "Entrevistas de caso"
+   ],
+   "/preparacion/entrevistas-tecnicas": [
+    "Entrevistas técnicas"
+   ],
+   "/preparacion/pruebas-de-modelizacion": [
+    "Pruebas de modelización"
+   ],
+   "/preparacion/assessment-centres": [
+    "Assessment centres"
+   ],
+   "/industrias/consultoria": [
+    "Consultoría"
+   ],
+   "/industrias/inteligencia-artificial": [
+    "Inteligencia artificial"
+   ],
+   "/industrias/data-science": [
+    "Data science"
+   ],
+   "/industrias/private-equity": [
+    "Private equity"
+   ],
+   "/industrias/banca-de-inversion": [
+    "Banca de inversión"
+   ],
+   "/industrias/big-law": [
+    "Big Law"
+   ]
+  },
+  "/industrias/big-law/proceso": {
+   "/": [
+    "Inicio"
+   ],
+   "/industrias": [
+    "Industrias"
+   ],
+   "/industrias/big-law": [
+    "Big Law",
+    "Resumen"
+   ],
+   "/industrias/big-law/como-funciona": [
+    "Cómo funciona"
+   ],
+   "/industrias/big-law/empresas": [
+    "Empresas en España"
+   ],
+   "/industrias/big-law/el-trabajo": [
+    "El trabajo"
+   ],
+   "/industrias/big-law/sueldos": [
+    "Sueldos"
+   ],
+   "/industrias/big-law/recursos": [
+    "Recursos"
+   ],
+   "/industrias/big-law/personas": [
+    "Personas"
+   ],
+   "/preparacion/cv-y-carta": [
+    "CV y carta"
+   ]
+  },
+  "/industrias/banca-de-inversion/recursos": {
+   "/": [
+    "Inicio"
+   ],
+   "/industrias": [
+    "Industrias"
+   ],
+   "/industrias/banca-de-inversion": [
+    "Banca de inversión",
+    "Resumen"
+   ],
+   "/industrias/banca-de-inversion/como-funciona": [
+    "Cómo funciona"
+   ],
+   "/industrias/banca-de-inversion/empresas": [
+    "Empresas en España"
+   ],
+   "/industrias/banca-de-inversion/el-trabajo": [
+    "El trabajo"
+   ],
+   "/industrias/banca-de-inversion/sueldos": [
+    "Sueldos"
+   ],
+   "/industrias/banca-de-inversion/proceso": [
+    "Proceso de selección"
+   ],
+   "/industrias/banca-de-inversion/personas": [
+    "Personas"
+   ],
+   "/recursos": [
+    "Recursos"
+   ]
+  },
+  "/industrias/banca-de-inversion/personas": {
+   "/": [
+    "Inicio"
+   ],
+   "/industrias": [
+    "Industrias"
+   ],
+   "/industrias/banca-de-inversion": [
+    "Banca de inversión",
+    "Resumen"
+   ],
+   "/industrias/banca-de-inversion/como-funciona": [
+    "Cómo funciona"
+   ],
+   "/industrias/banca-de-inversion/empresas": [
+    "Empresas en España"
+   ],
+   "/industrias/banca-de-inversion/el-trabajo": [
+    "El trabajo"
+   ],
+   "/industrias/banca-de-inversion/sueldos": [
+    "Sueldos"
+   ],
+   "/industrias/banca-de-inversion/proceso": [
+    "Proceso de selección"
+   ],
+   "/industrias/banca-de-inversion/recursos": [
+    "Recursos"
+   ],
+   "/preparacion/networking": [
+    "networking"
+   ]
+  },
+  "/industrias/big-law/como-funciona": {
+   "/": [
+    "Inicio"
+   ],
+   "/industrias": [
+    "Industrias"
+   ],
+   "/industrias/big-law": [
+    "Big Law",
+    "Resumen"
+   ],
+   "/industrias/big-law/empresas": [
+    "Empresas en España"
+   ],
+   "/industrias/big-law/el-trabajo": [
+    "El trabajo"
+   ],
+   "/industrias/big-law/sueldos": [
+    "Sueldos"
+   ],
+   "/industrias/big-law/proceso": [
+    "Proceso de selección"
+   ],
+   "/industrias/big-law/recursos": [
+    "Recursos"
+   ],
+   "/industrias/big-law/personas": [
+    "Personas"
+   ]
+  },
+  "/industrias/big-law/empresas": {
+   "/": [
+    "Inicio"
+   ],
+   "/industrias": [
+    "Industrias"
+   ],
+   "/industrias/big-law": [
+    "Big Law",
+    "Resumen"
+   ],
+   "/industrias/big-law/como-funciona": [
+    "Cómo funciona"
+   ],
+   "/industrias/big-law/el-trabajo": [
+    "El trabajo"
+   ],
+   "/industrias/big-law/sueldos": [
+    "Sueldos"
+   ],
+   "/industrias/big-law/proceso": [
+    "Proceso de selección",
+    "Proceso"
+   ],
+   "/industrias/big-law/recursos": [
+    "Recursos"
+   ],
+   "/industrias/big-law/personas": [
+    "Personas"
+   ]
+  },
+  "/industrias/big-law/el-trabajo": {
+   "/": [
+    "Inicio"
+   ],
+   "/industrias": [
+    "Industrias"
+   ],
+   "/industrias/big-law": [
+    "Big Law",
+    "Resumen"
+   ],
+   "/industrias/big-law/como-funciona": [
+    "Cómo funciona"
+   ],
+   "/industrias/big-law/empresas": [
+    "Empresas en España"
+   ],
+   "/industrias/big-law/sueldos": [
+    "Sueldos"
+   ],
+   "/industrias/big-law/proceso": [
+    "Proceso de selección"
+   ],
+   "/industrias/big-law/recursos": [
+    "Recursos"
+   ],
+   "/industrias/big-law/personas": [
+    "Personas"
+   ]
+  },
+  "/industrias/big-law/sueldos": {
+   "/": [
+    "Inicio"
+   ],
+   "/industrias": [
+    "Industrias"
+   ],
+   "/industrias/big-law": [
+    "Big Law",
+    "Resumen"
+   ],
+   "/industrias/big-law/como-funciona": [
+    "Cómo funciona"
+   ],
+   "/industrias/big-law/empresas": [
+    "Empresas en España"
+   ],
+   "/industrias/big-law/el-trabajo": [
+    "El trabajo"
+   ],
+   "/industrias/big-law/proceso": [
+    "Proceso de selección"
+   ],
+   "/industrias/big-law/recursos": [
+    "Recursos"
+   ],
+   "/industrias/big-law/personas": [
+    "Personas"
+   ]
+  },
+  "/industrias/big-law/recursos": {
+   "/": [
+    "Inicio"
+   ],
+   "/industrias": [
+    "Industrias"
+   ],
+   "/industrias/big-law": [
+    "Big Law",
+    "Resumen"
+   ],
+   "/industrias/big-law/como-funciona": [
+    "Cómo funciona"
+   ],
+   "/industrias/big-law/empresas": [
+    "Empresas en España"
+   ],
+   "/industrias/big-law/el-trabajo": [
+    "El trabajo"
+   ],
+   "/industrias/big-law/sueldos": [
+    "Sueldos"
+   ],
+   "/industrias/big-law/proceso": [
+    "Proceso de selección"
+   ],
+   "/industrias/big-law/personas": [
+    "Personas"
+   ],
+   "/recursos": [
+    "Recursos"
+   ]
+  },
+  "/industrias/big-law/personas": {
+   "/": [
+    "Inicio"
+   ],
+   "/industrias": [
+    "Industrias"
+   ],
+   "/industrias/big-law": [
+    "Big Law",
+    "Resumen"
+   ],
+   "/industrias/big-law/como-funciona": [
+    "Cómo funciona"
+   ],
+   "/industrias/big-law/empresas": [
+    "Empresas en España",
+    "Empresas"
+   ],
+   "/industrias/big-law/el-trabajo": [
+    "El trabajo"
+   ],
+   "/industrias/big-law/sueldos": [
+    "Sueldos"
+   ],
+   "/industrias/big-law/proceso": [
+    "Proceso de selección"
+   ],
+   "/industrias/big-law/recursos": [
+    "Recursos"
+   ],
+   "/preparacion/networking": [
+    "networking"
+   ]
+  }
+ },
+ "summary": {
+  "orphans": [
+   "/alertas/baja",
+   "/dev/ui",
+   "/dev/art"
+  ],
+  "shellOnly": [
+   {
+    "route": "/empezar",
+    "via": [
+     "shell:footer"
+    ]
+   },
+   {
+    "route": "/semana",
+    "via": [
+     "shell:header:Herramientas",
+     "shell:phone-menu",
+     "shell:tools-sheet",
+     "shell:footer",
+     "shell:palette"
+    ]
+   },
+   {
+    "route": "/contribuir",
+    "via": [
+     "shell:footer"
+    ]
+   }
+  ],
+  "deadEnds": [
+   "/diagnostico",
+   "/cv",
+   "/candidaturas",
+   "/ofertas",
+   "/calendario",
+   "/contribuir",
+   "/entrar",
+   "/dev/art"
+  ],
+  "dangling": [
+   {
+    "target": "/cuenta",
+    "why": "redirects to /entrar",
+    "from": [
+     "shell:footer",
+     "shell:palette"
+    ]
+   }
+  ],
+  "duplicates": [
+   {
+    "target": "/industrias",
+    "labels": {
+     "Ver todas las industrias": 2,
+     "Industrias": 32,
+     "Todas las industrias": 1,
+     "Industrias Seis guías: cómo funciona cada una, s": 1,
+     "Ver las industrias →": 1,
+     "Ver el mapa de industrias →": 1,
+     "Explorar industrias →": 1,
+     "Elegir una guía →": 1,
+     "Enlace con flecha →": 1,
+     "Con enlace": 1,
+     "Variante enlace": 1
+    }
+   },
+   {
+    "target": "/entrar",
+    "labels": {
+     "Registrarse": 5,
+     "Iniciar sesión": 5,
+     "Entrar o crear cuenta": 2,
+     "Crea una cuenta": 2,
+     "Entrar": 4,
+     "Crear cuenta": 4
+    }
+   },
+   {
+    "target": "/encaje",
+    "labels": {
+     "Empezar": 5,
+     "Encaje Ordena las seis industrias según tu perfi": 2,
+     "Encaje": 3,
+     "Mi encaje Tu CV frente a ofertas reales, leído e": 1,
+     "Probar Encaje →": 2,
+     "Probar Encaje": 1,
+     "Completar mi perfil →": 1
+    }
+   },
+   {
+    "target": "/cv",
+    "labels": {
+     "Revisar CV Comentarios sección a sección con tu ": 2,
+     "Revisar CV": 3,
+     "Revisar mi CV→": 1
+    }
+   },
+   {
+    "target": "/diagnostico",
+    "labels": {
+     "Diagnóstico ¿Qué industria encaja contigo? Unas ": 2,
+     "Diagnóstico": 6,
+     "Haz el test": 1,
+     "Hacer el diagnóstico →": 2,
+     "Variante herramienta": 1
+    }
+   },
+   {
+    "target": "/candidaturas",
+    "labels": {
+     "Candidaturas Un tablero para seguir cada solicit": 2,
+     "Candidaturas": 7,
+     "Nuevo Tracker de candidaturas →": 1,
+     "Abrir Candidaturas →": 1,
+     "Abrir Candidaturas→": 1,
+     "Abrir candidaturas →": 1
+    }
+   },
+   {
+    "target": "/semana",
+    "labels": {
+     "Mi semana Hasta cinco cosas para esta semana, la": 2,
+     "Mi semana": 3
+    }
+   },
+   {
+    "target": "/practica",
+    "labels": {
+     "Práctica con IA Ensaya un caso o una entrevista ": 2,
+     "Práctica con IA": 3,
+     "Practicar una entrevista →": 1,
+     "Empezar a practicar→": 1
+    }
+   },
+   {
+    "target": "/ofertas",
+    "labels": {
+     "Ofertas Prácticas y puestos junior, con enlace a": 2,
+     "Ofertas": 3,
+     "Ver ofertas→": 1
+    }
+   },
+   {
+    "target": "/calendario",
+    "labels": {
+     "Calendario Cuándo abre cada programa, con enlace": 2,
+     "Calendario": 3,
+     "Eventos cerca de mí Plazos de prácticas y progra": 1,
+     "Ver el calendario →": 1,
+     "Ver el calendario→": 1
+    }
+   },
+   {
+    "target": "/preparacion",
+    "labels": {
+     "Todas las guías de preparación": 3,
+     "Guías de preparación": 1,
+     "Procesos de selección Casos, entrevistas y prueb": 1,
+     "Abrir las guías →": 1,
+     "Preparación": 6
+    }
+   },
+   {
+    "target": "/recursos",
+    "labels": {
+     "Biblioteca de recursos": 4,
+     "Recursos": 3
+    }
+   }
+  ],
+  "noContentInbound": [],
+  "viewportDiffs": [
+   {
+    "route": "/recursos",
+    "onlyDesktop": [
+     "/recursos",
+     "/recursos?industria=consultoria",
+     "/recursos?industria=inteligencia-artificial",
+     "/recursos?industria=data-science",
+     "/recursos?industria=private-equity",
+     "/recursos?industria=banca-de-inversion",
+     "/recursos?industria=big-law",
+     "/recursos?tipo=guia",
+     "/recursos?tipo=web-oficial",
+     "/recursos?tipo=casos",
+     "/recursos?tipo=libro",
+     "/recursos?tipo=curso",
+     "/recursos?tipo=podcast",
+     "/recursos?tipo=newsletter",
+     "/recursos?tipo=comunidad"
+    ],
+    "onlyPhone": []
+   }
+  ]
+ }
+}
