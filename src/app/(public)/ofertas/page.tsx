@@ -16,18 +16,24 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
-/** Only decides where «Añadir a candidaturas» saves (account or this browser); postings stay public. */
-async function isSignedIn(): Promise<boolean> {
+/**
+ * Decides where «Guardar oferta» and «Añadir a candidaturas» save (account or this browser) and,
+ * signed in, which postings are already saved. Postings stay public: nothing here filters them.
+ */
+async function savedState(): Promise<{ signedIn: boolean; refs: string[] }> {
   const supabase = await createClient();
-  if (!supabase) return false;
+  if (!supabase) return { signedIn: false, refs: [] };
   const { data } = await supabase.auth.getUser();
-  return Boolean(data.user);
+  if (!data.user) return { signedIn: false, refs: [] };
+  // RLS leaves this user's rows only. A failed read just shows nothing as saved.
+  const { data: rows } = await supabase.from("saved_items").select("ref").eq("kind", "posting");
+  return { signedIn: true, refs: (rows ?? []).map((r) => r.ref as string) };
 }
 
 export default async function OffersPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const filters = parseFilters(params);
-  const [postings, signedIn] = await Promise.all([fetchPostings(filters), isSignedIn()]);
+  const [postings, saved] = await Promise.all([fetchPostings(filters), savedState()]);
   const query = (first(params.q) ?? "").slice(0, 80);
   const sort = first(params.orden) === "encaje" ? "encaje" : "recientes";
 
@@ -50,7 +56,9 @@ export default async function OffersPage({ searchParams }: { searchParams: Searc
         initialQuery={query}
         initialSort={sort}
         pageSize={PAGE_SIZE}
-        signedIn={signedIn}
+        signedIn={saved.signedIn}
+        savedRefs={saved.refs}
+        onlySaved={first(params.guardadas) === "1"}
       />
 
       <p className={styles.note}>

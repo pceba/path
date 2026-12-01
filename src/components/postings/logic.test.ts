@@ -59,6 +59,11 @@ describe("buildHref", () => {
       "/ofertas?industria=ai&remoto=1&q=sql&orden=encaje",
     );
   });
+  it("carries the «Guardadas» filter and leaves it out when off", () => {
+    expect(buildHref({ saved: true })).toBe("/ofertas?guardadas=1");
+    expect(buildHref({ saved: true, level: "intern" })).toBe("/ofertas?nivel=intern&guardadas=1");
+    expect(buildHref({ saved: false })).toBe("/ofertas");
+  });
 });
 
 describe("postingToApplication", () => {

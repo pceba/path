@@ -68,6 +68,9 @@
 }
 .entryAction {
   display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2);
 }
 @media (min-width: 48rem) {
   .entry {
@@ -231,6 +234,12 @@
 .row > :last-child {
   grid-area: action;
 }
+.rowActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
 @media (min-width: 48rem) {
   .row {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.4fr) auto;
@@ -246,4 +255,79 @@
 }
 .skelList > li {
   border-block-end: 1px solid var(--color-border);
+}
+
+.bookmark {
+  flex: none;
+}
+
+/* Import banner (signed in, saves still in this browser). */
+.bannerSlot:not(:empty) {
+  padding-block-start: var(--space-6);
+}
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  padding-block: var(--space-3);
+  border-block: 1px solid var(--color-rule);
+  font-size: var(--text-sm);
+}
+.banner p {
+  margin: 0;
+}
+.bannerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* «Guardadas» in Mi cuenta. */
+.savedList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--color-rule);
+}
+.savedItem {
+  display: grid;
+  gap: var(--space-3);
+  padding-block: var(--space-4);
+  border-block-end: 1px solid var(--color-border);
+}
+.savedMain {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+.savedMain p {
+  margin: 0;
+}
+.savedTitle {
+  font: 600 var(--text-base) / 1.3 var(--font-sans);
+  overflow-wrap: anywhere;
+}
+.savedTitle a {
+  color: var(--color-text);
+}
+.savedCompany {
+  color: var(--color-text-body);
+}
+.savedDate {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.savedActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+@media (min-width: 48rem) {
+  .savedItem {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-6);
+  }
 }

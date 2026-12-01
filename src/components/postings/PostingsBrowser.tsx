@@ -41,40 +41,12 @@ import {
   type Density,
   type SortMode,
 } from "./logic";
+import { formatDay } from "./format";
+import { SavedImportBanner } from "./SavedImportBanner";
+import { useSavedPostings } from "./useSavedPostings";
 import styles from "./postings.module.css";
 
-const MONTHS = [
-  "ene",
-  "feb",
-  "mar",
-  "abr",
-  "may",
-  "jun",
-  "jul",
-  "ago",
-  "sept",
-  "oct",
-  "nov",
-  "dic",
-];
-const MADRID = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Europe/Madrid",
-  year: "numeric",
-  month: "numeric",
-  day: "numeric",
-});
-
-/**
- * Same text on the server (UTC, Node ICU) and in the browser (local zone, browser ICU): the day is
- * taken in Europe/Madrid and the month names are ours, so hydration never sees a different date.
- */
-export function formatPosted(iso: string | null): string | null {
-  if (!iso) return null;
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return null;
-  const parts = Object.fromEntries(MADRID.formatToParts(d).map((p) => [p.type, p.value]));
-  return `${Number(parts.day)} ${MONTHS[Number(parts.month) - 1]} ${parts.year}`;
-}
+export const formatPosted = formatDay;
 
 function Wordmark({ name }: { name: string }) {
   return (
@@ -84,6 +56,51 @@ function Wordmark({ name }: { name: string }) {
       </span>
       <span className={styles.firm}>{name}</span>
     </span>
+  );
+}
+
+/**
+ * «Guardar oferta» / «Guardada». The name changes with the state (a bookmark filled in as well,
+ * so it is not colour alone) and the visible word stays inside the accessible name.
+ */
+function SaveButton({
+  posting,
+  saved,
+  busy,
+  short = false,
+  onToggle,
+}: {
+  posting: Posting;
+  saved: boolean;
+  busy: boolean;
+  /** The compact row has little room: «Guardar» instead of «Guardar oferta». */
+  short?: boolean;
+  onToggle: (p: Posting) => void;
+}) {
+  return (
+    <Button variant="ghost" disabled={busy} onClick={() => onToggle(posting)}>
+      <svg
+        className={styles.bookmark}
+        viewBox="0 0 24 24"
+        width="16"
+        height="16"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path
+          d="M6 3h12v18l-6-4.5L6 21z"
+          fill={saved ? "currentColor" : "none"}
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+      </svg>
+      {saved ? "Guardada" : short ? "Guardar" : "Guardar oferta"}
+      <span className={styles.sr}>
+        {saved ? ". Quitar de guardadas" : short ? " oferta" : ""} ({posting.title},{" "}
+        {posting.company})
+      </span>
+    </Button>
   );
 }
 
@@ -119,6 +136,8 @@ export function PostingsBrowser({
   initialSort,
   pageSize,
   signedIn = false,
+  savedRefs = [],
+  onlySaved = false,
 }: {
   postings: Posting[];
   filters: Filters;
@@ -127,6 +146,10 @@ export function PostingsBrowser({
   pageSize: number;
   /** Decided on the server from the session cookie: true saves to the account, false to this browser. */
   signedIn?: boolean;
+  /** Signed in: the links of the postings already saved in the account (read on the server). */
+  savedRefs?: string[];
+  /** `?guardadas=1`: show only the saved postings among the ones loaded. */
+  onlySaved?: boolean;
 }) {
   const [query, setQuery] = useState(initialQuery);
   const [sort, setSort] = useState<SortMode>(initialSort);
@@ -137,6 +160,7 @@ export function PostingsBrowser({
   const [now, setNow] = useState<number | null>(null);
   const [density, setDensity] = useState<Density>("comfortable");
   const opener = useRef<HTMLElement | null>(null);
+  const saves = useSavedPostings({ signedIn, initialRefs: savedRefs });
 
   // Browser-only state: the profile (localStorage) and the clock, read after hydration.
   useEffect(() => {
@@ -153,11 +177,11 @@ export function PostingsBrowser({
 
   // Keep search and sort in the URL without a server round trip.
   useEffect(() => {
-    const href = buildHref({ ...filters, q: query, sort });
+    const href = buildHref({ ...filters, q: query, sort, saved: onlySaved });
     if (href !== window.location.pathname + window.location.search) {
       window.history.replaceState(window.history.state, "", href);
     }
-  }, [filters, query, sort]);
+  }, [filters, query, sort, onlySaved]);
 
   const effectiveSort: SortMode = sort === "encaje" && hasProfile ? "encaje" : "recientes";
 
@@ -186,11 +210,15 @@ export function PostingsBrowser({
       effectiveSort === "encaje" && ranking && !rankError
         ? orderByRanking(postings, ranking)
         : postings;
-    return searchPostings(ordered, query);
-  }, [postings, ranking, rankError, effectiveSort, query]);
+    const found = searchPostings(ordered, query);
+    return onlySaved ? found.filter((p) => saves.refs.has(p.source_url)) : found;
+  }, [postings, ranking, rankError, effectiveSort, query, onlySaved, saves.refs]);
 
-  const hrefWith = (patch: Partial<Filters>) => buildHref({ ...filters, ...patch, q: query, sort });
-  const filtered = Boolean(filters.industry || filters.level || filters.city || filters.remote);
+  const hrefWith = (patch: Partial<Filters> & { saved?: boolean }) =>
+    buildHref({ saved: onlySaved, ...filters, ...patch, q: query, sort });
+  const filtered = Boolean(
+    filters.industry || filters.level || filters.city || filters.remote || onlySaved,
+  );
   const searching = query.trim() !== "";
 
   function chooseDensity(next: Density) {
@@ -257,7 +285,9 @@ export function PostingsBrowser({
       {showFilters ? (
         <FilterBar
           activeCount={
-            [filters.industry, filters.level, filters.city, filters.remote].filter(Boolean).length
+            [filters.industry, filters.level, filters.city, filters.remote, onlySaved].filter(
+              Boolean,
+            ).length
           }
           search={
             <SearchField
@@ -314,7 +344,18 @@ export function PostingsBrowser({
               Solo remoto
             </Chip>
           </FilterGroup>
+          <FilterGroup label="Guardadas">
+            <Chip href={hrefWith({ saved: !onlySaved })} scroll={false} pressed={onlySaved}>
+              Solo guardadas
+            </Chip>
+          </FilterGroup>
         </FilterBar>
+      ) : null}
+
+      {signedIn ? (
+        <div className={styles.bannerSlot}>
+          <SavedImportBanner onImported={saves.setAccountRefs} />
+        </div>
       ) : null}
 
       <section className={styles.results} aria-label="Resultados" aria-live="polite">
@@ -329,23 +370,33 @@ export function PostingsBrowser({
           </p>
         ) : null}
 
-        {shown.length === 0 ? (
+        {onlySaved && !saves.ready ? (
+          <p className={styles.note}>Buscando tus ofertas guardadas…</p>
+        ) : shown.length === 0 ? (
           <EmptyState
             headingLevel="h2"
             illustration={<RouteArt kind="postings" />}
             title={
-              searching
-                ? "Nada coincide con tu búsqueda"
-                : filtered
-                  ? "Ninguna oferta con esos filtros"
-                  : "Aún no hay ofertas"
+              onlySaved && saves.refs.size === 0 && !searching
+                ? "Aún no has guardado ninguna oferta"
+                : searching
+                  ? "Nada coincide con tu búsqueda"
+                  : filtered
+                    ? "Ninguna oferta con esos filtros"
+                    : "Aún no hay ofertas"
             }
           >
-            {searching
-              ? "Prueba con otra palabra o borra la búsqueda."
-              : filtered
-                ? "Prueba con menos filtros o quita la ciudad. Algunas industrias tienen pocas ofertas públicas."
-                : "Estamos conectando las fuentes. La lista se rellena sola una vez al día: vuelve en unos días."}
+            {onlySaved && saves.refs.size === 0 && !searching
+              ? "Pulsa «Guardar oferta» en cualquier oferta y la verás aquí."
+              : searching
+                ? "Prueba con otra palabra o borra la búsqueda."
+                : onlySaved
+                  ? signedIn
+                    ? "Aquí solo salen las guardadas que siguen entre las ofertas recientes. Todas las demás están en Mi cuenta, en Guardadas."
+                    : "Aquí solo salen las guardadas que siguen entre las ofertas recientes o que encajan con los filtros."
+                  : filtered
+                    ? "Prueba con menos filtros o quita la ciudad. Algunas industrias tienen pocas ofertas públicas."
+                    : "Estamos conectando las fuentes. La lista se rellena sola una vez al día: vuelve en unos días."}
             {filtered || searching ? (
               <>
                 {" "}
@@ -359,7 +410,7 @@ export function PostingsBrowser({
           <>
             <div className={styles.listHead}>
               <p className={styles.count}>
-                {postings.length >= pageSize && !searching
+                {postings.length >= pageSize && !searching && !onlySaved
                   ? `Las ${pageSize} más recientes`
                   : `${shown.length} ${shown.length === 1 ? "oferta" : "ofertas"}`}
               </p>
@@ -403,13 +454,22 @@ export function PostingsBrowser({
                           {fresh ? <Tag tone="success">Nueva</Tag> : null}
                           {where ? <span>{where}</span> : null}
                         </p>
-                        <Button variant="secondary" onClick={() => addToTracker(p)}>
-                          Añadir
-                          <span className={styles.sr}>
-                            {" "}
-                            a candidaturas ({p.title}, {p.company})
-                          </span>
-                        </Button>
+                        <div className={styles.rowActions}>
+                          <SaveButton
+                            posting={p}
+                            saved={saves.refs.has(p.source_url)}
+                            busy={saves.busy === p.source_url}
+                            onToggle={saves.toggle}
+                            short
+                          />
+                          <Button variant="secondary" onClick={() => addToTracker(p)}>
+                            Añadir
+                            <span className={styles.sr}>
+                              {" "}
+                              a candidaturas ({p.title}, {p.company})
+                            </span>
+                          </Button>
+                        </div>
                       </article>
                     </li>
                   );
@@ -438,6 +498,12 @@ export function PostingsBrowser({
                         </p>
                       </div>
                       <div className={styles.entryAction}>
+                        <SaveButton
+                          posting={p}
+                          saved={saves.refs.has(p.source_url)}
+                          busy={saves.busy === p.source_url}
+                          onToggle={saves.toggle}
+                        />
                         <Button variant="secondary" onClick={() => addToTracker(p)}>
                           Añadir a candidaturas
                           <span className={styles.sr}>
@@ -504,6 +570,12 @@ export function PostingsBrowser({
                   : "Ver el anuncio original"}
                 <span className={styles.sr}> (se abre en otra pestaña)</span>
               </a>
+              <SaveButton
+                posting={open}
+                saved={saves.refs.has(open.source_url)}
+                busy={saves.busy === open.source_url}
+                onToggle={saves.toggle}
+              />
               <Button variant="secondary" onClick={() => addToTracker(open)}>
                 Añadir a candidaturas
               </Button>
