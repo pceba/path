@@ -91,8 +91,8 @@ function Fold({ industry }: { industry: Industry }) {
           <ChapterRoute stops={industry.sections.length} full={full} />
           <span className={styles.open}>Abrir la guía →</span>
         </span>
-        {/* The line the link is described by (the card above is hidden from assistive tech). */}
-        <span id={lineId} className={styles.srOnly}>
+        {/* The line the link is described by: `hidden` keeps it out of the link's name. */}
+        <span id={lineId} hidden>
           {industry.line}
         </span>
       </Link>
