@@ -15,6 +15,7 @@ import {
 } from "@/components/ui";
 import { EncajeCard } from "@/components/account/EncajeCard";
 import { OnboardingCard } from "@/components/account/OnboardingCard";
+import { validateSaved } from "@/lib/saved/validate";
 import { groupByStage, localDate, upcomingSteps } from "@/lib/tracker/derive";
 import { STAGES, type Application } from "@/lib/tracker/types";
 import ui from "@/components/account/account-ui.module.css";
@@ -55,6 +56,16 @@ export default async function CuentaPage({
   const apps = (appRows ?? []) as unknown as Application[];
   const byStage = groupByStage(apps);
   const upcoming = upcomingSteps(apps, localDate());
+  const { data: savedRows, count: savedCount } = await supabase
+    .from("saved_items")
+    .select("ref, data", { count: "exact" })
+    .eq("kind", "posting")
+    .order("created_at", { ascending: false })
+    .limit(3);
+  const saved = (savedRows ?? []).flatMap((row) => {
+    const checked = validateSaved(row);
+    return checked.ok ? [checked.value] : [];
+  });
   const { data: alerts } = await supabase
     .from("alert_subscriptions")
     .select("active")
@@ -124,6 +135,40 @@ export default async function CuentaPage({
             )}
           </Card>
         </div>
+
+        <Card
+          headingLevel="h2"
+          title="Guardadas"
+          footer={
+            <div>
+              <ButtonLink href="/cuenta/guardados" variant="secondary">
+                {(savedCount ?? 0) === 0 ? "Ver guardadas" : "Abrir mis guardadas"}
+              </ButtonLink>
+            </div>
+          }
+        >
+          {(savedCount ?? 0) === 0 ? (
+            <p>
+              Pulsa «Guardar oferta» en las ofertas que te interesen y las tendrás aquí, sin
+              apuntarlas todavía a tus candidaturas.
+            </p>
+          ) : (
+            <>
+              <p>
+                <strong>{savedCount}</strong>{" "}
+                {savedCount === 1 ? "oferta guardada" : "ofertas guardadas"}.
+              </p>
+              <ul className={ui.list} aria-label="Últimas guardadas">
+                {saved.map((item) => (
+                  <li key={item.ref}>
+                    <strong>{item.data.title}</strong>
+                    {item.data.company ? `, ${item.data.company}` : ""}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </Card>
 
         <Card
           headingLevel="h2"
@@ -236,7 +281,7 @@ export default async function CuentaPage({
 
         <Panel title="Eliminar mi cuenta" tone="danger">
           <p>
-            Se borrarán tu cuenta, tu perfil, tus consentimientos, tus elementos guardados, las
+            Se borrarán tu cuenta, tu perfil, tus consentimientos, tus ofertas guardadas, las
             candidaturas sincronizadas y tus avisos de ofertas. No se puede deshacer.
           </p>
           <form action={deleteAccount} className={styles.form}>

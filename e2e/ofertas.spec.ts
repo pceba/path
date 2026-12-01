@@ -112,3 +112,151 @@ test("375 px: no horizontal scroll", async ({ page }) => {
   );
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+// «Guardar oferta», signed out: the save lives in this browser (`path.saved.v1`) with the shape of
+// a `saved_items` row. These tests need postings, so they use the fixture server (fictional rows
+// from e2e/mock-postgrest.mjs); with BASE_URL the server you point at must read the same mock.
+test.describe("save a posting, signed out", () => {
+  test.use({ baseURL: process.env.BASE_URL ?? "http://localhost:3250" });
+
+  const SAVE = { name: /^Guardar oferta/ };
+  const SAVED = { name: /^Guardada/ };
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/ofertas");
+    test.skip((await page.getByTestId("posting").count()) === 0, "needs postings (fixture server)");
+  });
+
+  test("the button saves in this browser, shows the saved state and survives a reload", async ({
+    page,
+  }) => {
+    const writes: string[] = [];
+    page.on("request", (r) => {
+      if (r.method() !== "GET") writes.push(`${r.method()} ${r.url()}`);
+    });
+
+    const first = page.getByTestId("posting").first();
+    await first.getByRole("button", SAVE).click();
+    await expect(first.getByRole("button", SAVED)).toBeVisible();
+
+    const stored = await page.evaluate(() => localStorage.getItem("path.saved.v1"));
+    const parsed = JSON.parse(stored ?? "{}") as { items: Record<string, unknown>[] };
+    expect(parsed.items).toHaveLength(1);
+    // The row shape, and nothing beyond the link, the title and the company.
+    expect(Object.keys(parsed.items[0]!).sort()).toEqual(["created_at", "data", "kind", "ref"]);
+    expect(parsed.items[0]).toMatchObject({
+      kind: "posting",
+      ref: expect.stringMatching(/^https:/),
+    });
+    expect(Object.keys(parsed.items[0]!.data as object).sort()).toEqual(["company", "title"]);
+    expect(writes).toEqual([]);
+
+    await page.reload();
+    await expect(page.getByTestId("posting").first().getByRole("button", SAVED)).toBeVisible();
+
+    // Pressing it again removes the save.
+    await page.getByTestId("posting").first().getByRole("button", SAVED).click();
+    await expect(page.getByTestId("posting").first().getByRole("button", SAVE)).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem("path.saved.v1"))).toContain(
+      '"items":[]',
+    );
+  });
+
+  test("works from the keyboard", async ({ page }) => {
+    const button = page.getByTestId("posting").first().getByRole("button", SAVE);
+    await button.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId("posting").first().getByRole("button", SAVED)).toBeFocused();
+  });
+
+  test("«Solo guardadas» is a link that keeps only the saved ones", async ({ page }) => {
+    const total = await page.getByTestId("posting").count();
+    await page.getByTestId("posting").nth(1).getByRole("button", SAVE).click();
+    await expect(page.getByTestId("posting").nth(1).getByRole("button", SAVED)).toBeVisible();
+
+    await openFilters(page);
+    await page
+      .getByRole("group", { name: "Guardadas" })
+      .getByRole("link", { name: "Solo guardadas" })
+      .click();
+    await expect(page).toHaveURL(/guardadas=1/);
+    await expect(page.getByTestId("posting")).toHaveCount(1);
+    expect(total).toBeGreaterThan(1);
+    await openFilters(page);
+    await expect(
+      page.getByRole("group", { name: "Guardadas" }).getByRole("link", { name: "Solo guardadas" }),
+    ).toHaveAttribute("aria-current", "true");
+
+    // The filter comes back from the URL after a reload, and removing the save empties it.
+    await page.reload();
+    await expect(page.getByTestId("posting")).toHaveCount(1);
+    await page.getByTestId("posting").first().getByRole("button", SAVED).click();
+    await expect(
+      page.getByRole("heading", { name: "Aún no has guardado ninguna oferta" }),
+    ).toBeVisible();
+  });
+
+  test("«Solo guardadas» with nothing saved says so and offers the way out", async ({ page }) => {
+    await page.goto("/ofertas?guardadas=1");
+    await expect(
+      page.getByRole("heading", { name: "Aún no has guardado ninguna oferta" }),
+    ).toBeVisible();
+    await page.getByRole("link", { name: "Quitar filtros" }).click();
+    await expect(page).toHaveURL(/\/ofertas$/);
+  });
+
+  test("the detail dialog saves too, and the compact rows keep the button", async ({ page }) => {
+    await page.getByTestId("posting").first().getByRole("button").first().click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("button", SAVE).click();
+    await expect(dialog.getByRole("button", SAVED)).toBeVisible();
+    await page.keyboard.press("Escape");
+
+    await page.getByRole("radio", { name: "Compacto" }).check({ force: true });
+    await expect(page.getByTestId("posting").first().getByRole("button", SAVED)).toBeVisible();
+    await expect(
+      page
+        .getByTestId("posting")
+        .nth(1)
+        .getByRole("button", { name: /^Guardar/ }),
+    ).toBeVisible();
+  });
+
+  test("a hand-edited storage entry cannot put a javascript: link in the page", async ({
+    page,
+  }) => {
+    await page.evaluate(() =>
+      localStorage.setItem(
+        "path.saved.v1",
+        JSON.stringify({
+          version: 1,
+          items: [
+            { kind: "posting", ref: "javascript:alert(1)", data: { title: "x", company: "y" } },
+          ],
+        }),
+      ),
+    );
+    await page.goto("/ofertas?guardadas=1");
+    await expect(page.getByTestId("posting")).toHaveCount(0);
+  });
+
+  test("375 px: still no horizontal scroll with the save buttons", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/ofertas");
+    await page.getByTestId("posting").first().getByRole("button", SAVE).click();
+    for (const density of ["Cómodo", "Compacto"]) {
+      await page.getByRole("radio", { name: density }).check({ force: true });
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, density).toBeLessThanOrEqual(0);
+      // 44 px targets for the save button.
+      const box = await page
+        .getByTestId("posting")
+        .first()
+        .getByRole("button", { name: /^(Guardada|Guardar)/ })
+        .boundingBox();
+      expect(box!.height, density).toBeGreaterThanOrEqual(44);
+    }
+  });
+});

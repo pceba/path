@@ -163,6 +163,30 @@ with d as (
   where user_id = '00000000-0000-0000-0000-00000000bb02' returning 1
 )
 select is((select count(*) from d), 0::bigint, 'A cannot delete B''s saved_items');
+
+-- «Guardar oferta»: ref is the posting link (up to 500 characters), unique per user and kind.
+select lives_ok(
+  $$insert into public.saved_items (user_id, kind, ref, data)
+    values ('00000000-0000-0000-0000-00000000aa01', 'posting', 'https://example.test/' || repeat('x', 479),
+            '{"title": "Analyst", "company": "Firm"}')$$,
+  'A can save a posting whose link is 500 characters'
+);
+select throws_ok(
+  $$insert into public.saved_items (user_id, kind, ref)
+    values ('00000000-0000-0000-0000-00000000aa01', 'posting', 'https://example.test/' || repeat('x', 480))$$,
+  '23514', null, 'a link of 501 characters is refused'
+);
+select throws_ok(
+  $$insert into public.saved_items (user_id, kind, ref)
+    values ('00000000-0000-0000-0000-00000000aa01', 'posting', 'a-item')$$,
+  '23505', null, 'saving the same posting twice is a unique violation'
+);
+select lives_ok(
+  $$insert into public.saved_items (user_id, kind, ref)
+    values ('00000000-0000-0000-0000-00000000aa01', 'posting', 'a-item')
+    on conflict (user_id, kind, ref) do nothing$$,
+  'the import path (on conflict do nothing) skips duplicates without error'
+);
 with u as (
   update public.applications set firm = 'pwned'
   where user_id = '00000000-0000-0000-0000-00000000bb02' returning 1

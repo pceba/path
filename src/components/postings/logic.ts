@@ -54,7 +54,7 @@ export function orderByRanking(postings: Posting[], ranking: { index: number }[]
 
 /** Query string for the page URL; empty values are left out so `/ofertas` stays clean. */
 export function buildHref(
-  state: Filters & { q?: string; sort?: SortMode },
+  state: Filters & { q?: string; sort?: SortMode; saved?: boolean },
   base = "/ofertas",
 ): string {
   const q = new URLSearchParams();
@@ -62,6 +62,7 @@ export function buildHref(
   if (state.level) q.set("nivel", state.level);
   if (state.city) q.set("ciudad", state.city);
   if (state.remote) q.set("remoto", "1");
+  if (state.saved) q.set("guardadas", "1");
   if (state.q?.trim()) q.set("q", state.q.trim());
   if (state.sort === "encaje") q.set("orden", "encaje");
   const s = q.toString();
