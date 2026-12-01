@@ -1,5 +1,5 @@
 /*
- * The route section (v7): six stops on a drawn line. Vertical rail under 72 rem, a horizontal
+ * The route section (v7): five stops on a drawn line. Vertical rail under 72 rem, a horizontal
  * wave from 72 rem. Tokens only. The 2.25 rem marker, the 7 rem wave band and the 2 / 5 rem stop
  * heights are tied to the SVG geometry in RouteSection.tsx: change them together.
  */
@@ -141,7 +141,7 @@
   }
 }
 
-/* --- Wide: a horizontal wave through six columns -------------------------------------------- */
+/* --- Wide: a horizontal wave through five columns -------------------------------------------- */
 @media (min-width: 72rem) {
   .wave {
     display: block;
@@ -155,7 +155,7 @@
   }
   .stops {
     /* No column gap: each column's start is exactly where the wave puts its stop. */
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
   .stop {
     grid-template-columns: minmax(0, 1fr);
@@ -238,4 +238,14 @@
   .stop::after {
     display: none;
   }
+}
+
+/*
+ * Closer to the logo wall: the band above already adds a full section of space before its own
+ * section of padding, so the heading sat about twice as far from the firms as any other pair of
+ * sections. Pulling the section up by about half a section keeps the tonal band and its feather
+ * where they were. (Cleaner at the source: shrink `.band` in the home's page styles, owned by V1.)
+ */
+.section {
+  margin-block-start: calc(var(--space-section) * -0.75);
 }

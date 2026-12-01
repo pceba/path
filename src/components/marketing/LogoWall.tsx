@@ -1,26 +1,25 @@
 import type { CSSProperties } from "react";
-import { loadLogos, rotate, type FirmLogo } from "./logos";
+import { loadLogos, splitRows, type FirmLogo } from "./logos";
 import styles from "./logo-wall.module.css";
 
-/** Rows on the wall and how far each starts along the list (all 16 firms in every row). */
+/** Rows on the wall; the firms are dealt among them, none shown twice. */
 const ROWS = 4;
 
 /**
- * The firms the guides analyse, as four slow rows of logos: rows 1 and 3 move left, rows 2 and 4
- * right. Every row carries all the firms, each starting at a different place in the list, so no
- * row looks sparse and neighbouring rows never line up.
+ * Firms from every industry, as four slow rows of logos: rows 1 and 3 move left, rows 2 and 4
+ * right. Each firm is in exactly one row and each row mixes industries (`splitRows`), so no logo
+ * repeats on the wall and the count can grow with the industries.
  *
  * Logos are the firms' own SVGs (sources in `config/logos.yaml`), painted in one ink colour through
  * a CSS mask so no brand colour reaches the page. They are not links (per-company pages will come
  * later), so nothing on the wall takes focus. Each row holds its list twice for a seamless loop;
- * the copy is `aria-hidden`. Only the first row is read by assistive tech (the others repeat it).
+ * the copy is `aria-hidden`. Each firm is read once by assistive tech (rows differ; the loop copies are hidden).
  * The motion pauses on hover and is replaced by one static wrapped list under reduced motion.
  * Server component, no state.
  */
 export function LogoWall() {
   const logos = loadLogos();
-  const step = Math.floor(logos.length / ROWS);
-  const rows = Array.from({ length: ROWS }, (_, i) => rotate(logos, i * step));
+  const rows = splitRows(logos, ROWS);
 
   return (
     <section className={styles.wall} aria-labelledby="empresas-titulo">
@@ -37,7 +36,6 @@ export function LogoWall() {
             className={styles.row}
             data-reverse={i % 2 === 1 || undefined}
             data-extra={i > 0 || undefined}
-            aria-hidden={i > 0 || undefined}
             style={{ "--count": row.length } as CSSProperties}
           >
             <div className={styles.track}>

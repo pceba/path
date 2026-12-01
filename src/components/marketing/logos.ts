@@ -6,6 +6,8 @@ import { parseProgrammes } from "@/lib/calendar/parse";
 export type FirmLogo = {
   id: string;
   name: string;
+  /** `content/industrias` slug the firm stands for, so the wall covers every industry. */
+  industry: string;
   sourcePage: string;
   asset: string;
   /** Public URL of the SVG (`/logos/<id>.svg`). */
@@ -30,14 +32,38 @@ export function logoBox(ratio: number): { width: number; height: number } {
   return { width: rem(w), height: rem(h) };
 }
 
+/** One of each industry in turn (first-appearance order), so neighbours rarely share an industry. */
+function interleave<T extends { industry: string }>(items: readonly T[]): T[] {
+  const groups = new Map<string, T[]>();
+  for (const it of items) groups.set(it.industry, [...(groups.get(it.industry) ?? []), it]);
+  const queues = [...groups.values()];
+  const mixed: T[] = [];
+  for (let i = 0; queues.some((q) => i < q.length); i++) {
+    for (const q of queues) if (i < q.length) mixed.push(q[i]!);
+  }
+  return mixed;
+}
+
 /**
- * The logos in one row of the wall: all of them, starting `offset` places along the list, so each
- * row shows the same firms in a different order and none looks sparse.
+ * Deals the firms into `rows` rows so that no firm is in two rows: industry by industry, each firm
+ * goes to the next row in turn (the pointer carries over), so every row gets its share of every
+ * industry and row sizes differ by at most one. Inside a row the industries alternate.
  */
-export function rotate<T>(items: readonly T[], offset: number): T[] {
-  if (items.length === 0) return [];
-  const n = ((offset % items.length) + items.length) % items.length;
-  return [...items.slice(n), ...items.slice(0, n)];
+export function splitRows<T extends { industry: string }>(
+  items: readonly T[],
+  rows: number,
+): T[][] {
+  const out: T[][] = Array.from({ length: rows }, () => []);
+  let next = 0;
+  for (const it of [...items].sort((x, y) => firstIndex(items, x) - firstIndex(items, y))) {
+    out[next++ % rows]!.push(it);
+  }
+  return out.map(interleave);
+}
+
+/** Position of an item's industry among the industries, in first-appearance order (stable sort key). */
+function firstIndex<T extends { industry: string }>(items: readonly T[], it: T): number {
+  return items.findIndex((x) => x.industry === it.industry);
 }
 
 /** Aspect ratio from the SVG's viewBox. */
@@ -64,6 +90,7 @@ export function parseLogos(yaml: string, readSvg: (id: string) => string): FirmL
     return {
       id,
       name: get("name"),
+      industry: get("industry"),
       sourcePage: get("source_page"),
       asset: get("asset"),
       src: `/logos/${id}.svg`,
