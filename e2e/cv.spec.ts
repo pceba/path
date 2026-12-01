@@ -144,9 +144,10 @@ test("/cv allows WebAssembly (to read the CV) and still limits connections to th
   const connect = csp.split(";").find((d) => d.trim().startsWith("connect-src")) ?? "";
   expect(connect).toContain("https://generativelanguage.googleapis.com");
   expect(connect).not.toContain("*");
-  // Other pages keep the strict policy.
+  // Other pages carry the same policy: a link click keeps the CSP of the page it started from.
   const other = (await request.get("/practica")).headers()["content-security-policy"] ?? "";
-  expect(other).not.toContain("wasm-unsafe-eval");
+  expect(other).toContain("'wasm-unsafe-eval'");
+  expect(other).not.toContain("'unsafe-eval'");
 
   // Reading a CV raises no CSP violation.
   const problems: string[] = [];
