@@ -23,3 +23,6 @@ supabase/.temp/
 
 # Lighthouse CI local output
 .lighthouseci/
+
+# Local logs from verify and npm runs
+*.log
