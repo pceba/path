@@ -1,25 +1,27 @@
 # PROGRESS
 
-Last updated: 2026-11-30 night (Claude Opus 5.5, orchestrator 3, handing over to orchestrator 4)
+Last updated: 2026-12-01 (Claude Opus 5.5, orchestrator 4)
 
 ## Current step
 
-**v8 + Phase 3 are live** (`main` = `bbc2aa6`, deployed on Vercel): light only, new header
-buttons, "Inteligencia artificial", hero with letter cascade and index list, four-row logo wall,
-six photo cards, compass rose logo, and every page on the wide layout with the restyled
-primitives. All five new photos are credited (`docs/credits.md`); the IA photo was Unsplash+
-(paid) and was swapped for a free one with Pablo's OK.
+**Nav/UX Phase 0 done and shipped** (`main` = `f8c0529`): A1 `docs/ux/inventory.md` +
+`docs/ux/link-graph.md`, A2 `docs/ux/audit.md` (+126 screenshots in `docs/screenshots/ux-audit/`),
+C1 made `supabase-rls` green (signed-in axe asserts the `/cuenta/encaje` redirect, `--workers=1`).
+**All four CI jobs green for the first time** (run 46578583762), Vercel success, live smoke 35/35.
+Briefs: `docs/briefs/nav_phase0.md`; handovers `docs/handover/nav0_{a1,a2,c1}.md`.
 
-CI: `check`, `wasm`, `rust` green again (three config causes, `docs/notes/ci-red-2026-11.md`;
-`npm run verify` now mirrors CI). `supabase-rls` still red in its signed-in axe step only (a spec
-that never passed; diagnosis in `docs/design/nav-ux-plan.md` section 4).
+**Severity 4 bug live (A2 F1):** after in-app navigation to `/encaje` or `/cv`, the CSP blocks
+WASM (`wasm-unsafe-eval` only on direct loads, `next.config.mjs` `headers()`); the live smoke
+misses it because it loads `/encaje` directly. Proposed fix: `'wasm-unsafe-eval'` on every route
+(script-src already has `'unsafe-inline'`) + an e2e click-through from `/`. Waits on Pablo's OK.
 
 ## Next task
 
-**Orchestrator 4: navigation, usability and UX.** Prompt: `docs/ORCHESTRATOR_PROMPT.md`. Brief:
-`docs/design/nav-ux-plan.md` (inventory, problems, phases: audit → diagrams with Pablo →
-implementation → ship). First batch: A1 inventory and flows, A2 heuristic and task audit, plus a
-session to make `supabase-rls` green.
+**Phase 1 of `docs/design/nav-ux-plan.md`**: diagrams and decisions with Pablo (sitemap, nav
+model, journeys, naming table, what "Empezar" does), inputs = A1/A2 docs (audit section 9 has
+11 recommendations). Record choices in `docs/design/nav-ux-decisions.md`. Open questions from the
+audits: hide or mark the six empty `/preparacion/<guia>` stubs; is `/semana` public; guard
+`/dev/ui` and `/dev/art` in production; is `ALERTS_LIVE` on (alerts are unreachable today).
 
 ## Open threads
 
