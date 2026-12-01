@@ -10,7 +10,7 @@ import {
   uiMdxComponents,
 } from "@/components/ui";
 import type { MDXComponents } from "mdx/types";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { CopyLink } from "@/components/guide/CopyLink";
 import { GuideHero } from "@/components/guide/GuideHero";
 import { GuideToc } from "@/components/guide/GuideToc";
@@ -27,6 +27,8 @@ import {
   getPage,
   INDUSTRIES,
   industryHref,
+  legacySection,
+  legacySectionParams,
   neighbours,
   pageHref,
   related,
@@ -37,28 +39,35 @@ type Params = Promise<{ slug: string; seccion: string }>;
 
 export const dynamicParams = false;
 
-/** Every section and segment of every published industry; the rest 404. */
+/**
+ * The ten chapters of every industry, plus the old slugs that now redirect (so they prerender as
+ * 308s instead of 404). Anything else 404s.
+ */
 export function generateStaticParams() {
-  return INDUSTRIES.filter((i) => i.status === "live").flatMap((i) =>
-    [...i.sections, ...i.segments].map((p) => ({ slug: i.slug, seccion: p.slug })),
-  );
+  return [
+    ...INDUSTRIES.flatMap((i) => i.sections.map((p) => ({ slug: i.slug, seccion: p.slug }))),
+    ...legacySectionParams(),
+  ];
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug, seccion } = await params;
   const industry = getIndustry(slug);
-  const found = industry && getPage(industry, seccion);
+  const found = industry && !legacySection(slug, seccion) && getPage(industry, seccion);
   if (!industry || !found) return {};
   return { title: `${found.page.title} (${industry.title})`, description: found.page.summary };
 }
 
 export default async function IndustrySection({ params }: { params: Params }) {
   const { slug, seccion } = await params;
+  // A chapter that moved (`estrategia`, `caso-practico`) keeps working: 308 to its new home.
+  const moved = legacySection(slug, seccion);
+  if (moved) permanentRedirect(pageHref(slug, moved));
   const industry = getIndustry(slug);
   const found = industry && getPage(industry, seccion);
-  if (!industry || !found || industry.status !== "live") notFound();
+  if (!industry || !found) notFound();
 
-  const { page, kind } = found;
+  const { page } = found;
   const [mod, { meta, sources }] = await Promise.all([
     loadPage(industry.slug, page.slug),
     loadMeta(industry.slug),
@@ -84,10 +93,12 @@ export default async function IndustrySection({ params }: { params: Params }) {
   };
 
   const index = industry.sections.findIndex((s) => s.slug === page.slug);
-  const where =
-    kind === "segment"
-      ? `Segmento de ${industry.title}`
-      : `${industry.title}, sección ${index + 1} de ${industry.sections.length}`;
+  const where = `${industry.title}, sección ${index + 1} de ${industry.sections.length}`;
+  // An outline carries no facts, so it has no review to show.
+  const reviewed =
+    !mod.outline && meta.reviewer && meta.reviewed_at
+      ? { by: meta.reviewer, at: meta.reviewed_at }
+      : null;
 
   return (
     <Page wide>
@@ -110,9 +121,13 @@ export default async function IndustrySection({ params }: { params: Params }) {
         lead={page.summary}
         facts={[
           `${minutes} min de lectura`,
-          <>
-            Revisada el <time dateTime={meta.reviewed_at}>{formatDate(meta.reviewed_at)}</time>
-          </>,
+          ...(reviewed
+            ? [
+                <>
+                  Revisada el <time dateTime={reviewed.at}>{formatDate(reviewed.at)}</time>
+                </>,
+              ]
+            : []),
         ]}
         actions={<CopyLink />}
       />
@@ -130,7 +145,7 @@ export default async function IndustrySection({ params }: { params: Params }) {
 
             <footer className={guide.articleFoot}>
               {cited.length ? <SourceList sources={sources} only={cited} /> : null}
-              <ReviewedBy reviewer={meta.reviewer} reviewedAt={meta.reviewed_at} />
+              {reviewed ? <ReviewedBy reviewer={reviewed.by} reviewedAt={reviewed.at} /> : null}
               <PagerCards prev={prev} next={next} />
               <Related links={related(industry, page)} />
             </footer>

@@ -6,10 +6,12 @@ import type { IndustryPhoto } from "../home/industries/notes";
 import { CoverArt } from "./CoverArt";
 import styles from "./industry-card.module.css";
 
-/** Small fact for the card: only what the catalogue itself can count, never an outside number. */
+/**
+ * Small fact for the card: only what the catalogue itself can count, never an outside number. The
+ * six industries share one template, so every card says the same thing.
+ */
 export function industryFact(i: Industry): string {
-  const pages = i.sections.length + i.segments.length;
-  return i.status === "live" ? `${pages} páginas con fuentes` : "En preparación";
+  return `${i.sections.length + i.segments.length} capítulos`;
 }
 
 /**
@@ -47,9 +49,7 @@ export function IndustryCard({
         </span>
       </ViewTransition>
       <span className={styles.body}>
-        <span className={styles.fact} data-live={industry.status === "live" || undefined}>
-          {industryFact(industry)}
-        </span>
+        <span className={styles.fact}>{industryFact(industry)}</span>
         <span className={styles.name}>{industry.title}</span>
         <span className={styles.line}>{industry.line}</span>
         {note ? <span className={styles.note}>{note}</span> : null}

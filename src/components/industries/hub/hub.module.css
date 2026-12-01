@@ -1,0 +1,75 @@
+/* Bands 3 and 4 of an industry hub. Bands 1 and 2 reuse src/components/guide/guide.module.css. */
+.groups {
+  display: grid;
+  gap: var(--space-8);
+}
+@media (min-width: 48rem) {
+  .groups {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+}
+.group {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+}
+.groupTitle {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+.tools {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--color-rule);
+}
+.tools li {
+  border-block-end: 1px solid var(--color-rule);
+}
+.tool {
+  display: grid;
+  gap: var(--space-1);
+  min-block-size: var(--tap);
+  padding-block: var(--space-4);
+  color: var(--color-text);
+  text-decoration: none;
+}
+.toolName {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-display);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+}
+.toolText {
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+.tool:hover .toolName,
+.tool:focus-visible .toolName {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.exercise {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+}
+.exerciseText {
+  margin: 0;
+  max-inline-size: 52ch;
+  font-size: var(--text-lg);
+  line-height: 1.5;
+  color: var(--color-text);
+}
+.annexTitle {
+  margin: var(--space-8) 0 var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}

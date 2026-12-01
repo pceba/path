@@ -13,10 +13,13 @@ type MdxModule = {
   default: ComponentType<{ components?: MDXComponents }>;
   /** Extra source numbers cited by components (e.g. a table), not by inline <Cite>. */
   cites?: number[];
+  /** `true` in an outline: what the chapter will cover, no facts, so no review stamp or sources. */
+  outline?: boolean;
 };
 
 export type IndustryMeta = {
-  meta: { reviewer: string; reviewed_at: string; next_review: string };
+  /** All `null` while every chapter is an outline with nothing to cite. */
+  meta: { reviewer: string | null; reviewed_at: string | null; next_review: string | null };
   sources: Source[];
 };
 
