@@ -22,11 +22,11 @@ Last updated: 2026-12-01 (Claude Opus 5.5, orchestrator 4, nav Phase 1 + home vi
 
 ## Next task
 
-Home industries block shipped as the folded map (`main` = `51efb83`, CI run 46677801685 green,
-Vercel success, live smoke 37/37; brief `docs/briefs/home_industries.md`, handover
-`docs/handover/home_industries.md`). Sage is gone from the hero relief. Next candidates, by
-impact: Emprendimiento in the Encaje/Diagnóstico engine; the logo wall heading; tool screenshots
-once tools are finished; mobile pass.
+Shipped 2026-12-02 (`main` = `f7fc898`, CI run 46701688509 green after rerunning `supabase-rls`
+for a runner port clash, Vercel success, live smoke 37/37): Emprendimiento in the engine
+(`docs/briefs/engine_emprendimiento.md`), hero headline/relief overlap fix, question bank,
+«Guardar oferta» + `/cuenta/guardados`, `/eventos` listing from `content/eventos/`
+(`docs/briefs/advances_1.md`, handovers `docs/handover/adv1_*.md`). Pick the next batch with Pablo.
 
 ## Open threads
 
@@ -35,10 +35,9 @@ once tools are finished; mobile pass.
 - Questions left for Pablo: logo wall heading («Empresas que analizan las guías» is true for only
   16 of 38 firms; proposal «Empresas de cada industria»); start dot under the relief; whether the
   second route should branch mid-way; a photo for the Emprendimiento home card.
-- Engine: Emprendimiento in Encaje/Diagnóstico needs rules + lexicon + WASM rebuild, plus
-  `lib/alerts/industries.ts` and the DB enum.
+- Pablo to answer: «startup» alone tags a posting as emprendimiento?; a research note to cite
+  for its provisional skills.
 - `skills-data.ts` (generated) still links `caso-practico` (308 covers it).
-- `saved_items` never written: needs a «Guardar oferta» design.
 - Mobile parked (keep the 375 px no-scroll guard).
 
 ## Pablo's queue
@@ -51,6 +50,7 @@ secrets; delete `.claude/worktrees/` folders.
 - Before pushing: `npm run verify`; after: CI, Vercel, live smoke. Vercel deploys even when CI is
   red. `supabase-rls` only runs in CI (no Docker here).
 - After merging session branches run `npx prettier --check .` (handovers often fail it).
+- CI `supabase-rls` can fail on a runner port clash (54324 in use): rerun the job.
 - Flaky in CI: `next-step.spec` band position, `practica-v2` axe during a session (mobile).
 - Only one `next dev` per repo: stop the preview dev server before `npm run verify`.
 - `/dev/*` is 404 in production; their specs need a dev server (`DEV_URL`).
