@@ -3,7 +3,11 @@ import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 
 /**
  * Axe (WCAG 2.2 AA) on the signed-in pages: /cuenta, /cuenta/alertas (with its delete dialog),
- * /cuenta/encaje, /cuenta/bienvenida and the synced /candidaturas board.
+ * /cuenta/bienvenida, the synced /candidaturas board and the /cuenta/encaje redirect.
+ *
+ * Run it with `--workers=1`: the desktop and phone projects share the same seeded users and board,
+ * and `beforeAll` resets their passwords and rows, so two workers in parallel invalidate each other
+ * (`invalid_credentials`, "3 cards" counts). One worker runs the projects one after the other.
  *
  * Runs only with SUPABASE_E2E=1 against the LOCAL Supabase stack (`npx supabase start`; the
  * seeded fictional users of supabase/seed.sql, never real data) and a Path server built AND
@@ -165,10 +169,10 @@ test.describe("signed in", () => {
     await expectClean(page, `/cuenta`);
   });
 
-  test("/cuenta/encaje", async ({ page }) => {
+  test("/cuenta/encaje redirects to the public /encaje (the page is gone)", async ({ page }) => {
+    // next.config.mjs: permanent redirect. /encaje itself is covered by a11y.spec.ts.
     await page.goto("/cuenta/encaje");
-    await expect(page).toHaveURL(/\/cuenta\/encaje/);
-    await expectClean(page, `/cuenta/encaje`);
+    await expect(page).toHaveURL(/\/encaje$/);
   });
 
   test("/cuenta/alertas and its delete dialog", async ({ page }) => {
