@@ -45,7 +45,7 @@ test("unknown routes get the designed 404 with a way out", async ({ page }) => {
 for (const route of [
   "candidaturas",
   "diagnostico",
-  "practica",
+  "preparacion/practica-ia",
   "calendario",
   "encaje",
   "ofertas",

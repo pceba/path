@@ -16,9 +16,9 @@ export const ROUTES = {
   diagnostic: "/diagnostico",
   fit: "/encaje",
   /** Section-by-section CV feedback with the visitor's own API key (BYOK). */
-  cv: "/cv",
+  cv: "/preparacion/cv/revisar",
   /** Interview practice with the visitor's own API key (BYOK). */
-  practice: "/practica",
+  practice: "/preparacion/practica-ia",
   calendar: "/calendario",
   start: "/empezar",
   /** "Mi semana": up to five ranked things to do, computed in the browser. */

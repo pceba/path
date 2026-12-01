@@ -125,7 +125,7 @@ export const COMPARE: Record<IndustrySlug, Record<DimensionId, Cell>> = {
     idiomas: none("La guía aún no lo cita"),
     ciudades: {
       value: "McKinsey, BCG y Bain tienen oficina en Madrid; McKinsey y BCG también en Barcelona.",
-      source: "consultoria/estrategia",
+      source: "consultoria/subsectores",
     },
   },
   "private-equity": preparing,

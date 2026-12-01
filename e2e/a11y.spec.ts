@@ -26,11 +26,11 @@ const SECTIONS: Record<string, string[]> = {
     "sueldos",
   ],
   consultoria: [
-    "caso-practico",
+    "ejercicio",
     "como-funciona",
     "el-trabajo",
     "empresas",
-    "estrategia",
+    "subsectores",
     "personas",
     "proceso",
     "recursos",

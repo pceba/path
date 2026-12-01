@@ -72,7 +72,7 @@ export const MODES: readonly Mode[] = [
     short: "Mercado",
     guide: {
       label: "Una estimación de mercado paso a paso",
-      href: "/industrias/consultoria/caso-practico",
+      href: "/industrias/consultoria/ejercicio",
     },
     title: "Caso de estimación de mercado",
     summary: "¿Cuánto vale este mercado? Segmentas, eliges supuestos y compruebas el resultado.",
