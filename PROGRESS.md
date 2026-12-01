@@ -4,7 +4,8 @@ Last updated: 2026-12-01 (Claude Opus 5.5, orchestrator 4, nav Phase 1 + home vi
 
 ## Current step
 
-**Nav Phase 1 (full product skeleton) and home visual pass 1 merged on local `main`, shipping.**
+**Nav Phase 1 (full product skeleton) and home visual pass 1 shipped** (`main` = `b370d84`, CI run
+46646340084 all four jobs green incl. the `study_year` migration, Vercel success, live smoke 37/37).
 
 - Phase 1 (briefs `docs/briefs/nav_phase1.md`, handovers `docs/handover/nav1_*.md`): four-pillar
   header with click-only menus, palette and footer from one nav source; every page in the tree
@@ -21,8 +22,8 @@ Last updated: 2026-12-01 (Claude Opus 5.5, orchestrator 4, nav Phase 1 + home vi
 
 ## Next task
 
-Finish the ship: `npm run verify` green, push, CI (watch `supabase-rls`), Vercel, live smoke
-(`LIVE_URL=https://pathcareers.app npx playwright test e2e/live.spec.ts`).
+Session `industries-ideas` (Pablo talks to it directly) explores a new home industries block and
+writes `docs/briefs/home_industries.md` when he picks; turn that into an implementation session.
 
 ## Open threads
 
@@ -46,6 +47,8 @@ secrets; delete `.claude/worktrees/` folders.
 
 - Before pushing: `npm run verify`; after: CI, Vercel, live smoke. Vercel deploys even when CI is
   red. `supabase-rls` only runs in CI (no Docker here).
+- After merging session branches run `npx prettier --check .` (handovers often fail it).
+- Flaky in CI: `next-step.spec` band position, `practica-v2` axe during a session (mobile).
 - Only one `next dev` per repo: stop the preview dev server before `npm run verify`.
 - `/dev/*` is 404 in production; their specs need a dev server (`DEV_URL`).
 - WASM stamp covers `config/{rules,lexicon,companies}.yaml` + crates; rebuild with
