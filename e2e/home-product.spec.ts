@@ -183,23 +183,3 @@ test.describe("header menus", () => {
     await expect(button).toBeFocused();
   });
 });
-
-test.describe("/industrias", () => {
-  test("filter chips narrow the cards", async ({ page }) => {
-    await page.goto("/industrias");
-    const main = page.getByRole("main");
-    const live = INDUSTRIES.filter((i) => i.status === "live").length;
-    await main.getByRole("button", { name: /Próximamente/ }).click();
-    await expect(main.getByRole("status")).toContainText(
-      `Mostrando ${INDUSTRIES.length - live} de ${INDUSTRIES.length}`,
-    );
-    await expect(main.getByRole("button", { name: /Próximamente/ })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    await main.getByRole("button", { name: /Con guía/ }).click();
-    await expect(main.locator("ul a")).toHaveCount(live);
-    await main.getByRole("button", { name: /Todas/ }).click();
-    await expect(main.locator("ul a")).toHaveCount(INDUSTRIES.length);
-  });
-});

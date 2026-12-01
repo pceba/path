@@ -147,7 +147,10 @@ test.describe("page header sizes (1280 px)", () => {
   test.skip(({ isMobile }) => isMobile, "sizes are asserted at desktop width");
 
   test("hero 96 px, page 68 px, tool 46 px, one top offset per size", async ({ page }) => {
+    // `next dev` compiles each route on its first visit.
+    test.setTimeout(180_000);
     const tops: Record<string, number[]> = { hero: [], page: [], tool: [] };
+    const toolTops: Record<string, number> = {};
     for (const [size, paths] of Object.entries(H1_SIZES)) {
       for (const path of paths) {
         await page.goto(path);
@@ -156,15 +159,17 @@ test.describe("page header sizes (1280 px)", () => {
         const fontSize = await h1.evaluate((el) => getComputedStyle(el).fontSize);
         const expected = { hero: "96px", page: "68px", tool: "46px" }[size];
         expect(fontSize, path).toBe(expected);
-        // Pages with breadcrumbs sit one line lower by design; the rest share one offset.
-        if (path === "/preparacion" || path === "/recursos") continue;
-        tops[size]!.push(
-          await h1.evaluate((el) => Math.round(el.getBoundingClientRect().top + window.scrollY)),
+        // Pages with breadcrumbs (also /practica, which redirects to one, and /contribuir) sit one line lower by design; the rest share one offset.
+        if (["/preparacion", "/recursos", "/practica", "/contribuir"].includes(path)) continue;
+        const top = await h1.evaluate((el) =>
+          Math.round(el.getBoundingClientRect().top + window.scrollY),
         );
+        tops[size]!.push(top);
+        if (size === "tool") toolTops[path] = top;
       }
     }
     // Tools have the same header block, so the h1 sits at the same height on every one.
-    expect(new Set(tops.tool).size).toBe(1);
+    expect(new Set(tops.tool).size, JSON.stringify(toolTops)).toBe(1);
   });
 });
 
