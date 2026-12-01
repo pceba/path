@@ -66,7 +66,7 @@ export default async function BajaPage({ searchParams }: { searchParams: Search 
       <PageHeader size="tool" eyebrow="Avisos por email" title="¿Quieres darte de baja?" />
       <div className={styles.stack}>
         <Text>
-          Dejarás de recibir el resumen diario de ofertas. Puedes volver a activarlo cuando quieras
+          Dejarás de recibir el resumen semanal de ofertas. Puedes volver a activarlo cuando quieras
           desde tu cuenta.
         </Text>
         {error ? (

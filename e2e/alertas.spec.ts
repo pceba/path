@@ -68,6 +68,31 @@ test("a cross-site POST cannot unsubscribe: the server action rejects a foreign 
   expect(res.status()).toBeGreaterThanOrEqual(400);
 });
 
+test("/alertas explains the weekly digest and leads to sign-in with the alerts as destination", async ({
+  page,
+}) => {
+  await page.goto("/alertas");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Alertas de ofertas por email" }),
+  ).toBeVisible();
+  const main = page.getByRole("main");
+  await expect(main).toContainText("Un resumen por semana");
+  await expect(main).not.toContainText(/diario|al día/i);
+  await expect(main.getByRole("link", { name: "Activar alertas" })).toHaveAttribute(
+    "href",
+    "/entrar?next=/cuenta/alertas",
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+    page.viewportSize()!.width,
+  );
+});
+
+test("the unsubscribe page says weekly, not daily", async ({ page }) => {
+  await page.goto(`/alertas/baja?token=${TOKEN}`);
+  await expect(page.getByText("resumen semanal de ofertas")).toBeVisible();
+  await expect(page.getByText(/resumen diario/)).toHaveCount(0);
+});
+
 test("/cuenta/alertas sends a signed-out visitor to sign-in", async ({ page }) => {
   await page.goto("/cuenta/alertas");
   await expect(page).toHaveURL(/\/entrar\?next=%2Fcuenta%2Falertas/);

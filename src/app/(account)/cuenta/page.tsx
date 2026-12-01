@@ -15,7 +15,6 @@ import {
 } from "@/components/ui";
 import { EncajeCard } from "@/components/account/EncajeCard";
 import { OnboardingCard } from "@/components/account/OnboardingCard";
-import { WeekCard } from "@/components/week/WeekCard";
 import { groupByStage, localDate, upcomingSteps } from "@/lib/tracker/derive";
 import { STAGES, type Application } from "@/lib/tracker/types";
 import ui from "@/components/account/account-ui.module.css";
@@ -43,7 +42,7 @@ export default async function CuentaPage({
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("display_name, degree, study_year, target_industries, onboarded_at")
+    .select("display_name, degree, target_industries, onboarded_at")
     .eq("id", auth.user.id)
     .maybeSingle();
   if (!profile?.onboarded_at) redirect("/cuenta/bienvenida");
@@ -75,10 +74,6 @@ export default async function CuentaPage({
       {error && MESSAGES[error] ? <Notice tone="alert">{MESSAGES[error]}</Notice> : null}
 
       <div className={ui.grid}>
-        <div className={ui.wide}>
-          <WeekCard remoteApplications={apps} />
-        </div>
-
         <div className={ui.wide}>
           <OnboardingCard remoteApplications={apps.length} />
         </div>
@@ -148,7 +143,9 @@ export default async function CuentaPage({
               </Tag>
             </p>
           ) : (
-            <p>Recibe un email al día como máximo, solo con ofertas nuevas que encajan contigo.</p>
+            <p>
+              Un resumen por semana como máximo, solo si hay ofertas nuevas que encajan contigo.
+            </p>
           )}
         </Card>
 
@@ -221,16 +218,6 @@ export default async function CuentaPage({
                 name="degree"
                 maxLength={120}
                 defaultValue={profile.degree ?? ""}
-              />
-            </Field>
-            <Field id="study_year" label="Curso">
-              <Input
-                id="study_year"
-                name="study_year"
-                type="number"
-                min={1}
-                max={8}
-                defaultValue={profile.study_year ?? ""}
               />
             </Field>
             <Field id="target_industries" label="Sectores" hint="Separados por comas.">

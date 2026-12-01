@@ -50,9 +50,6 @@ export default async function BienvenidaPage({
             <Field id="degree" label="Estudios">
               <Input id="degree" name="degree" maxLength={120} />
             </Field>
-            <Field id="study_year" label="Curso">
-              <Input id="study_year" name="study_year" type="number" min={1} max={8} />
-            </Field>
             <Field
               id="target_industries"
               label="Sectores que te interesan"

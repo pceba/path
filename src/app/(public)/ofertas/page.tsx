@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Page, PageHeader } from "@/components/ui";
 import { PostingsBrowser } from "@/components/postings/PostingsBrowser";
 import { fetchPostings, PAGE_SIZE } from "@/lib/postings/query";
+import { createClient } from "@/lib/supabase/server";
 import { parseFilters } from "@/lib/postings/types";
 import styles from "./ofertas.module.css";
 
@@ -15,10 +16,18 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
+/** Only decides where «Añadir a candidaturas» saves (account or this browser); postings stay public. */
+async function isSignedIn(): Promise<boolean> {
+  const supabase = await createClient();
+  if (!supabase) return false;
+  const { data } = await supabase.auth.getUser();
+  return Boolean(data.user);
+}
+
 export default async function OffersPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const filters = parseFilters(params);
-  const postings = await fetchPostings(filters);
+  const [postings, signedIn] = await Promise.all([fetchPostings(filters), isSignedIn()]);
   const query = (first(params.q) ?? "").slice(0, 80);
   const sort = first(params.orden) === "encaje" ? "encaje" : "recientes";
 
@@ -41,6 +50,7 @@ export default async function OffersPage({ searchParams }: { searchParams: Searc
         initialQuery={query}
         initialSort={sort}
         pageSize={PAGE_SIZE}
+        signedIn={signedIn}
       />
 
       <p className={styles.note}>

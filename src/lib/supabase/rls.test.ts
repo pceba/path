@@ -146,12 +146,19 @@ suite("accounts schema (RLS, age gate, deletion)", () => {
     );
   });
 
+  it("profiles no longer stores the year of degree (study_year was dropped)", async () => {
+    const { rows } = await db.query(
+      `select 1 from information_schema.columns
+       where table_schema = 'public' and table_name = 'profiles' and column_name = 'study_year'`,
+    );
+    expect(rows).toHaveLength(0);
+  });
+
   it("a user can update their own profile but cannot lower their birth year below 16", async () => {
     await asUser(A, () =>
-      db.query(
-        "update public.profiles set display_name = 'Ana', degree = 'ADE', study_year = 3 where id = $1",
-        [A],
-      ),
+      db.query("update public.profiles set display_name = 'Ana', degree = 'ADE' where id = $1", [
+        A,
+      ]),
     );
     const { rows } = await db.query("select display_name from public.profiles where id = $1", [A]);
     expect(rows[0].display_name).toBe("Ana");
