@@ -58,6 +58,7 @@ const ROUTES = [
   "/calendario",
   "/ofertas",
   "/eventos",
+  "/alertas",
   "/comunidad",
   "/comunidad/preguntas",
   "/comunidad/practica-en-pareja",

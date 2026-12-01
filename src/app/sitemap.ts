@@ -19,6 +19,7 @@ const STATIC_ROUTES = [
   "/ofertas",
   "/encaje",
   "/eventos",
+  "/alertas",
   "/calendario",
   "/candidaturas",
   "/diagnostico",
@@ -39,9 +40,7 @@ export function paths(): string[] {
   const out = [...STATIC_ROUTES];
   for (const i of INDUSTRIES) {
     out.push(`/industrias/${i.slug}`);
-    if (i.status === "live") {
-      for (const p of [...i.sections, ...i.segments]) out.push(`/industrias/${i.slug}/${p.slug}`);
-    }
+    for (const p of [...i.sections, ...i.segments]) out.push(`/industrias/${i.slug}/${p.slug}`);
   }
   // Every guide has a page (an outline until it has content); `cv-y-carta` is /preparacion/cv.
   for (const g of PREP_GUIDES) if (g.slug !== "cv-y-carta") out.push(prepHref(g.slug));

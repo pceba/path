@@ -166,9 +166,9 @@ test.describe("reduced motion", () => {
       await page.getByRole("button", { name: "Cerrar menú" }).click();
       await page
         .getByRole("navigation", { name: "Barra inferior" })
-        .getByRole("button", { name: "Herramientas" })
+        .getByRole("button", { name: "Oportunidades" })
         .click();
-      await expect(page.getByRole("dialog", { name: "Herramientas" })).toBeVisible();
+      await expect(page.getByRole("dialog", { name: "Oportunidades" })).toBeVisible();
       await page.keyboard.press("Escape");
       await page.goto("/calendario");
       await openFilters(page);

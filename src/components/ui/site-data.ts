@@ -21,8 +21,6 @@ export const ROUTES = {
   practice: "/preparacion/practica-ia",
   calendar: "/calendario",
   start: "/empezar",
-  /** "Mi semana": up to five ranked things to do, computed in the browser. */
-  week: "/semana",
   contribute: "/contribuir",
   /** Owned by WS-C: magic-link sign-in, which also creates the account on first use. */
   signIn: "/entrar",
