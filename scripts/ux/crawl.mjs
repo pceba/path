@@ -69,7 +69,8 @@ function collectLinks() {
     if (a.getAttribute("href") === "#contenido") return "skip-link";
     if (a.closest(".inverse") && !a.closest("main") && !a.closest("footer")) return "announcement";
     if (a.closest('nav[aria-label="Barra inferior"]')) return "bottom-bar";
-    if (a.closest("dialog, [role=dialog]")) return a.closest('[aria-label="Resultados"], [role=listbox]') ? "palette" : "dialog";
+    if (a.closest("dialog, [role=dialog]"))
+      return a.closest('[aria-label="Resultados"], [role=listbox]') ? "palette" : "dialog";
     if (a.closest("header") && a.closest("header").className.includes("header")) {
       if (a.closest("main")) return "main";
       return "header";
@@ -85,7 +86,9 @@ function collectLinks() {
     const cs = getComputedStyle(a);
     return {
       href: a.getAttribute("href"),
-      text: (a.getAttribute("aria-label") || a.innerText || a.textContent || "").replace(/\s+/g, " ").trim(),
+      text: (a.getAttribute("aria-label") || a.innerText || a.textContent || "")
+        .replace(/\s+/g, " ")
+        .trim(),
       region: regionOf(a),
       visible: r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && cs.display !== "none",
       external: /^https?:\/\//.test(a.getAttribute("href")),
@@ -97,8 +100,12 @@ function collectLinks() {
 function pageFacts() {
   const h1 = document.querySelector("h1");
   const eb = h1?.previousElementSibling;
-  const crumbs = [...document.querySelectorAll('nav[aria-label="Migas de pan"] li, nav[aria-label*="igas"] li')].map((l) => l.textContent.trim());
-  const heads = [...document.querySelectorAll("main h2")].map((h) => h.textContent.replace(/\s+/g, " ").trim());
+  const crumbs = [
+    ...document.querySelectorAll('nav[aria-label="Migas de pan"] li, nav[aria-label*="igas"] li'),
+  ].map((l) => l.textContent.trim());
+  const heads = [...document.querySelectorAll("main h2")].map((h) =>
+    h.textContent.replace(/\s+/g, " ").trim(),
+  );
   return {
     title: document.title,
     h1: h1 ? h1.textContent.replace(/\s+/g, " ").trim() : null,
@@ -127,26 +134,38 @@ async function openShell(page, vp) {
       const label = (await t.textContent()).trim();
       await t.hover();
       await page.waitForTimeout(250);
-      shell.menus[label] = (await page.evaluate(collectLinks)).filter((l) => l.region === "header" && l.visible);
+      shell.menus[label] = (await page.evaluate(collectLinks)).filter(
+        (l) => l.region === "header" && l.visible,
+      );
       await page.mouse.move(640, 600);
       await page.waitForTimeout(300);
     }
-    shell.headerAlways = (await page.evaluate(collectLinks)).filter((l) => l.region === "header" && l.visible);
+    shell.headerAlways = (await page.evaluate(collectLinks)).filter(
+      (l) => l.region === "header" && l.visible,
+    );
     await page.keyboard.press("Control+k");
   } else {
     await page.locator("header button", { hasText: "Menú" }).click();
     await page.waitForTimeout(300);
-    shell.phoneMenu = (await page.evaluate(collectLinks)).filter((l) => l.region === "phone-menu" && l.visible);
+    shell.phoneMenu = (await page.evaluate(collectLinks)).filter(
+      (l) => l.region === "phone-menu" && l.visible,
+    );
     await page.keyboard.press("Escape");
     await page.waitForTimeout(200);
-    await page.locator('nav[aria-label="Barra inferior"] button', { hasText: "Herramientas" }).click();
+    await page
+      .locator('nav[aria-label="Barra inferior"] button', { hasText: "Herramientas" })
+      .click();
     await page.waitForTimeout(400);
-    shell.toolsSheet = (await page.evaluate(collectLinks)).filter((l) => l.region === "dialog" && l.visible);
+    shell.toolsSheet = (await page.evaluate(collectLinks)).filter(
+      (l) => l.region === "dialog" && l.visible,
+    );
     await page.keyboard.press("Escape");
     await page.waitForTimeout(300);
     shell.bottomBar = (await page.evaluate(collectLinks)).filter((l) => l.region === "bottom-bar");
     shell.bottomBarButtons = await page.evaluate(() =>
-      [...document.querySelectorAll('nav[aria-label="Barra inferior"] button')].map((b) => b.textContent.trim()),
+      [...document.querySelectorAll('nav[aria-label="Barra inferior"] button')].map((b) =>
+        b.textContent.trim(),
+      ),
     );
     await page.locator('nav[aria-label="Barra inferior"] button', { hasText: "Buscar" }).click();
   }
@@ -171,7 +190,9 @@ async function openShell(page, vp) {
     await page.fill('[role="combobox"]', q);
     await page.waitForTimeout(120);
     probes[q] = await page.evaluate(() =>
-      [...document.querySelectorAll('[role="option"]')].slice(0, 6).map((o) => o.innerText.replace(/\s+/g, " ").trim().slice(0, 60)),
+      [...document.querySelectorAll('[role="option"]')]
+        .slice(0, 6)
+        .map((o) => o.innerText.replace(/\s+/g, " ").trim().slice(0, 60)),
     );
   }
   shell.paletteProbes = probes;
@@ -180,7 +201,11 @@ async function openShell(page, vp) {
 }
 
 async function crawlViewport(browser, vp) {
-  const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, hasTouch: vp.mobile, isMobile: vp.mobile });
+  const ctx = await browser.newContext({
+    viewport: { width: vp.width, height: vp.height },
+    hasTouch: vp.mobile,
+    isMobile: vp.mobile,
+  });
   const page = await ctx.newPage();
   const consoleErrors = [];
   page.on("console", (m) => {
@@ -198,22 +223,38 @@ async function crawlViewport(browser, vp) {
     if (!route || seen.has(route)) continue;
     seen.add(route);
     seenPaths.add(route.split("?")[0]);
-    const resp = await page.goto(BASE + route, { waitUntil: "networkidle" }).catch((e) => ({ err: String(e) }));
+    const resp = await page
+      .goto(BASE + route, { waitUntil: "networkidle" })
+      .catch((e) => ({ err: String(e) }));
     if (resp?.err) {
       result.pages[route] = { error: resp.err };
       continue;
     }
     const chain = [];
-    for (let r = resp.request(); r; r = r.redirectedFrom()) chain.unshift(`${r.url().replace(BASE, "")}`);
+    for (let r = resp.request(); r; r = r.redirectedFrom())
+      chain.unshift(`${r.url().replace(BASE, "")}`);
     const status = resp.status();
     const finalUrl = norm(page.url());
     const facts = await page.evaluate(pageFacts);
     const links = await page.evaluate(collectLinks);
-    result.pages[route] = { status, finalUrl, redirectChain: chain.length > 1 ? chain : undefined, ...facts, links };
+    result.pages[route] = {
+      status,
+      finalUrl,
+      redirectChain: chain.length > 1 ? chain : undefined,
+      ...facts,
+      links,
+    };
     for (const l of links) {
       if (l.external) continue;
       const n = norm(l.href);
-      if (n && !seen.has(n) && !seenPaths.has(n.split("?")[0]) && !n.startsWith("/_next") && !/\.(png|jpe?g|svg|webp|ico|xml|txt|webmanifest)$/.test(n.split("?")[0])) queue.push(n);
+      if (
+        n &&
+        !seen.has(n) &&
+        !seenPaths.has(n.split("?")[0]) &&
+        !n.startsWith("/_next") &&
+        !/\.(png|jpe?g|svg|webp|ico|xml|txt|webmanifest)$/.test(n.split("?")[0])
+      )
+        queue.push(n);
     }
   }
   await ctx.close();
@@ -224,6 +265,12 @@ const browser = await chromium.launch();
 for (const vp of VIEWPORTS) {
   const res = await crawlViewport(browser, vp);
   fs.writeFileSync(path.join(OUT, `crawl-${vp.width}.json`), JSON.stringify(res, null, 1));
-  console.log(vp.width, "pages:", Object.keys(res.pages).length, "console errors:", res.errors.length);
+  console.log(
+    vp.width,
+    "pages:",
+    Object.keys(res.pages).length,
+    "console errors:",
+    res.errors.length,
+  );
 }
 await browser.close();
