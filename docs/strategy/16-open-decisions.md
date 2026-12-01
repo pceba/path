@@ -3,6 +3,9 @@
 Each decision: options, recommendation, what unblocks it, deadline. Write your answer under
 "Decision" and move it to `docs/decisions.md` once taken. **Urgent this week: D1, D2, D4, D5.**
 
+**Default rule (`18-operating-system.md` §1): a decision with no answer by its deadline adopts
+the recommended option.** Trigger-based decisions adopt it when the trigger happens.
+
 Already decided by Pablo on 2026-12-02 (recorded here for context): sustainable own business, no
 investors; budget EUR 0-20 a month on top of Google AI Pro; friends help with social media and
 consulting guides; repo private, website free to read; firms may pay if labelled and separate;
