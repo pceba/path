@@ -34,8 +34,10 @@ test.describe("home (v7)", () => {
     }
     // The home is a wide page: the header lines up with the hero.
     await expect(page.locator('[data-page-width="wide"]')).toHaveCount(1);
-    // Decorative art is hidden from assistive tech.
-    expect(await page.locator("main svg:not([aria-hidden='true'])").count()).toBe(0);
+    // Decorative art is hidden from assistive tech; the hero relief is a labelled image.
+    expect(await page.locator("main svg:not([aria-hidden='true']):not([role='img'])").count()).toBe(
+      0,
+    );
     expect(await noOverflow(page)).toBe(true);
   });
 
