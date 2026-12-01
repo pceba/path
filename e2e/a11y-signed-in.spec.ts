@@ -3,7 +3,8 @@ import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 
 /**
  * Axe (WCAG 2.2 AA) on the signed-in pages: /cuenta, /cuenta/alertas (with its delete dialog),
- * /cuenta/bienvenida, the synced /candidaturas board and the /cuenta/encaje redirect.
+ * /cuenta/bienvenida, /cuenta/guardados, the synced /candidaturas board and the /cuenta/encaje
+ * redirect, plus what «Guardar oferta» writes to `saved_items` (list, remove, import, export).
  *
  * Run it with `--workers=1`: the desktop and phone projects share the same seeded users and board,
  * and `beforeAll` resets their passwords and rows, so two workers in parallel invalidate each other
@@ -141,6 +142,36 @@ test.beforeAll(async () => {
   });
 });
 
+const SAVED_A = "https://example.test/ofertas/guardada-a";
+const SAVED_B = "https://example.test/ofertas/guardada-b";
+
+/** Ana's saves, reset to exactly these rows (every test seeds what it needs, none depends on another). */
+async function seedSaved(rows: { ref: string; title: string; company: string }[]) {
+  await rest(`/rest/v1/saved_items?user_id=eq.${ANA}`, { method: "DELETE" });
+  if (rows.length === 0) return;
+  await rest("/rest/v1/saved_items", {
+    method: "POST",
+    body: JSON.stringify(
+      rows.map((r) => ({
+        user_id: ANA,
+        kind: "posting",
+        ref: r.ref,
+        data: { title: r.title, company: r.company },
+      })),
+    ),
+  });
+}
+const TWO = [
+  { ref: SAVED_A, title: "Business Analyst Intern", company: "Consultora Ficticia" },
+  { ref: SAVED_B, title: "Data Analyst", company: "Datos Inventados" },
+];
+const savedRefs = async () =>
+  (
+    (await (
+      await rest(`/rest/v1/saved_items?user_id=eq.${ANA}&kind=eq.posting&select=ref&order=ref`)
+    ).json()) as { ref: string }[]
+  ).map((r) => r.ref);
+
 async function signIn(context: BrowserContext, session: unknown, baseURL: string) {
   await context.addCookies(authCookies(session, baseURL));
 }
@@ -167,6 +198,129 @@ test.describe("signed in", () => {
     await page.goto("/cuenta");
     await expect(page).toHaveURL(/\/cuenta$/);
     await expectClean(page, `/cuenta`);
+  });
+
+  test("/cuenta shows the Guardadas card with the count and the latest titles", async ({
+    page,
+  }) => {
+    await seedSaved(TWO);
+    await page.goto("/cuenta");
+    await expect(page.getByRole("heading", { level: 2, name: "Guardadas" })).toBeVisible();
+    await expect(page.locator("p", { hasText: "2 ofertas guardadas" })).toBeVisible();
+    await expect(
+      page.getByRole("list", { name: "Últimas guardadas" }).getByText("Business Analyst Intern"),
+    ).toBeVisible();
+    await expect(page.getByRole("link", { name: "Abrir mis guardadas" })).toHaveAttribute(
+      "href",
+      "/cuenta/guardados",
+    );
+    await expectClean(page, `/cuenta with saves`);
+  });
+
+  test("/cuenta/guardados lists the saves with their actions", async ({ page }) => {
+    await seedSaved(TWO);
+    await page.goto("/cuenta/guardados");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("guardadas");
+    await expect(page.getByTestId("saved-item")).toHaveCount(2);
+    const first = page.getByTestId("saved-item").filter({ hasText: "Business Analyst Intern" });
+    await expect(first.getByRole("link", { name: /Business Analyst Intern/ })).toHaveAttribute(
+      "href",
+      SAVED_A,
+    );
+    await expect(first.getByRole("button", { name: /Añadir a candidaturas/ })).toBeVisible();
+    await expectClean(page, `/cuenta/guardados`);
+  });
+
+  test("/cuenta/guardados without saves is an honest empty state", async ({ page }) => {
+    await seedSaved([]);
+    await page.goto("/cuenta/guardados");
+    await expect(
+      page.getByRole("heading", { name: "Aún no has guardado ninguna oferta" }),
+    ).toBeVisible();
+    await expect(page.getByRole("link", { name: "Ver ofertas" })).toBeVisible();
+    await expectClean(page, `/cuenta/guardados empty`);
+  });
+
+  test("removing a save deletes the row", async ({ page }) => {
+    await seedSaved(TWO);
+    await page.goto("/cuenta/guardados");
+    await page.getByRole("button", { name: /^Quitar Business Analyst Intern/ }).click();
+    await expect(page.getByTestId("saved-item")).toHaveCount(1);
+    await expect.poll(savedRefs).toEqual([SAVED_B]);
+  });
+
+  test("«Añadir a candidaturas» from a save adds one entry in «Me interesa»", async ({ page }) => {
+    await seedSaved([TWO[0]!]);
+    // Clean slate for this link, and again afterwards: the synced board test counts three cards.
+    const clean = () =>
+      rest(`/rest/v1/applications?user_id=eq.${ANA}&url=eq.${encodeURIComponent(SAVED_A)}`, {
+        method: "DELETE",
+      });
+    await clean();
+    try {
+      await page.goto("/cuenta/guardados");
+      await page.getByRole("button", { name: /^Añadir a candidaturas/ }).click();
+      await expect(page.getByText("añadida a tus candidaturas")).toBeVisible();
+      const rows = (await (
+        await rest(
+          `/rest/v1/applications?user_id=eq.${ANA}&url=eq.${encodeURIComponent(SAVED_A)}&select=firm,role,stage`,
+        )
+      ).json()) as { firm: string; role: string; stage: string }[];
+      expect(rows).toEqual([
+        { firm: "Consultora Ficticia", role: "Business Analyst Intern", stage: "interes" },
+      ]);
+      // The save stays: adding to the board does not unsave.
+      expect(await savedRefs()).toEqual([SAVED_A]);
+    } finally {
+      await clean();
+    }
+  });
+
+  test("saves held in this browser are offered for import, once and without duplicates", async ({
+    page,
+  }) => {
+    await seedSaved([TWO[0]!]);
+    await page.addInitScript(
+      ([a, b]) => {
+        const row = (ref: string, title: string) => ({
+          kind: "posting",
+          ref,
+          data: { title, company: "Datos Inventados" },
+          created_at: new Date().toISOString(),
+        });
+        if (!localStorage.getItem("path.saved.v1")) {
+          localStorage.setItem(
+            "path.saved.v1",
+            JSON.stringify({
+              version: 1,
+              items: [row(a!, "Business Analyst Intern"), row(b!, "Data Analyst")],
+            }),
+          );
+        }
+      },
+      [SAVED_A, SAVED_B],
+    );
+    await page.goto("/cuenta/guardados");
+    const banner = page.getByRole("region", { name: "Importar ofertas guardadas" });
+    await expect(banner).toContainText("2 ofertas guardadas en este navegador");
+    await expectClean(page, `/cuenta/guardados with the import banner`);
+    await banner.getByRole("button", { name: "Pasarlas a mi cuenta" }).click();
+    await expect(banner).toBeHidden();
+    await expect(page.getByTestId("saved-item")).toHaveCount(2);
+    // One row per link in the database, and the browser copy is gone.
+    await expect.poll(savedRefs).toEqual([SAVED_A, SAVED_B]);
+    expect(await page.evaluate(() => localStorage.getItem("path.saved.v1"))).toBeNull();
+  });
+
+  test("/cuenta/exportar includes the saved postings", async ({ page }) => {
+    await seedSaved(TWO);
+    const res = await page.request.get("/cuenta/exportar");
+    const body = (await res.json()) as {
+      saved_items: { kind: string; ref: string; data: { title: string } }[];
+    };
+    expect(body.saved_items.map((i) => i.ref).sort()).toEqual([SAVED_A, SAVED_B]);
+    expect(body.saved_items.every((i) => i.kind === "posting")).toBe(true);
+    expect(body.saved_items.map((i) => i.data.title)).toContain("Data Analyst");
   });
 
   test("/cuenta/encaje redirects to the public /encaje (the page is gone)", async ({ page }) => {
