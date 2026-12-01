@@ -1,92 +1,85 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import styles from "./backdrop.module.css";
 
-/** One extra route: a dashed path ending in a black dot whose halo breathes (staggered by `delay`). */
-type Line = { d: string; x: number; y: number; delay: number };
+/**
+ * Tiles of dashed route lines for the page background. A tile is drawn once and repeats down the
+ * whole page (CSS mask, painted with the route ink token), so the lines run the full length of
+ * the home however tall it gets, with no layout cost. Every line leaves the bottom edge exactly
+ * where it entered the top one, with a vertical tangent, so the tiles join without a visible seam.
+ * The lines cross each other; the dashes are 2 long with 12 between them.
+ */
+type Tile = { width: number; height: number; lines: string[] };
 
-/* Wide version (viewBox 1440 x 800): kept below and to the right of the headline. */
-const WIDE_LINES: Line[] = [
-  { d: "M-20 790C260 800 600 790 840 700S1150 520 1300 330", x: 1300, y: 330, delay: 0 },
-  { d: "M200 810C520 790 800 800 1000 740S1300 690 1400 570", x: 1400, y: 570, delay: 1.1 },
-  { d: "M700 820C880 710 1000 520 1060 380S1120 170 1180 90", x: 1180, y: 90, delay: 2.2 },
-  { d: "M-20 650C150 660 300 710 420 710S700 650 860 650", x: 860, y: 650, delay: 3.3 },
-  { d: "M620 830C800 810 1000 800 1250 750", x: 1250, y: 750, delay: 0.55 },
-];
+const WIDE: Tile = {
+  width: 1440,
+  height: 2000,
+  lines: [
+    "M150 0C150 220 420 330 640 520S1080 760 1190 1080S1130 1480 800 1640S150 1800 150 2000",
+    "M960 0C960 200 700 260 600 460S380 780 520 1040S980 1320 1180 1500S960 1860 960 2000",
+    "M1320 0C1320 240 1000 330 880 640S520 1000 300 1100S100 1300 240 1560S1320 1840 1320 2000",
+    "M560 0C560 160 940 230 1100 380S1360 700 1220 940S700 1100 420 1300S300 1700 560 1860S560 1960 560 2000",
+    "M40 0C40 300 360 500 300 820S100 1080 380 1380S980 1560 1040 1800S40 1860 40 2000",
+  ],
+};
 
-/* Phone version (viewBox 400 x 200), passing under the last entry tile. */
-const NARROW_LINES: Line[] = [
-  { d: "M-10 190C70 190 150 184 230 164S330 134 360 64", x: 360, y: 64, delay: 0 },
-  { d: "M-10 124C40 124 80 154 140 164S250 144 300 154", x: 300, y: 154, delay: 1.4 },
-  { d: "M60 204C140 194 240 204 330 188", x: 330, y: 188, delay: 2.8 },
-  { d: "M-10 74C60 64 100 94 170 94", x: 170, y: 94, delay: 0.7 },
-];
+const NARROW: Tile = {
+  width: 480,
+  height: 1400,
+  lines: [
+    "M60 0C60 160 300 220 340 420S120 640 200 880S440 1100 380 1260S60 1300 60 1400",
+    "M400 0C400 180 180 260 120 460S300 760 340 920S120 1160 220 1280S400 1340 400 1400",
+    "M240 0C240 120 420 200 380 360S80 520 100 740S360 900 300 1100S240 1300 240 1400",
+  ],
+};
 
-function ExtraLines({ lines, id, r }: { lines: Line[]; id: string; r: number }) {
-  return (
-    <>
-      <defs>
-        <radialGradient id={id}>
-          <stop offset="0" className={styles.haloStop} stopOpacity="0.4" />
-          <stop offset="1" className={styles.haloStop} stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      {lines.map((l) => (
-        <g key={l.d}>
-          <path className={styles.path} d={l.d} />
-          <circle
-            className={styles.halo}
-            cx={l.x}
-            cy={l.y}
-            r={r * 4}
-            fill={`url(#${id})`}
-            style={{ animationDelay: `${l.delay}s` }}
-          />
-          <circle className={styles.dot} cx={l.x} cy={l.y} r={r} />
-        </g>
-      ))}
-    </>
-  );
+/** The tile as a CSS `url()`, ready for `mask-image`. Strokes are black: only alpha is read. */
+function tileUrl({ width, height, lines }: Tile): string {
+  const svg =
+    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${width} ${height}' width='${width}' ` +
+    `height='${height}' fill='none' stroke='#000' stroke-width='2' stroke-linecap='round' ` +
+    `stroke-dasharray='2 12'>${lines.map((d) => `<path d='${d}'/>`).join("")}</svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
 /**
- * The home background behind the hero: a paper wash and grain (the global `.texture-grain`) plus
- * the route line motif, drawn as inline SVG. On a wide screen the route runs under the lead and
- * climbs behind the entry tiles; on a phone it passes under the last tile. Behind it run a few
- * more dashed lines, each ending in a black dot with a soft halo that breathes (no halo under
- * reduced motion). Decoration only: `aria-hidden`, no pointer events, gone in forced colours and
- * under reduced transparency.
+ * A stop on one of the lines, wide screens only: a black dot whose halo breathes (still under
+ * reduced motion). Coordinates are in tile space, so each sits exactly on a knot of its line.
+ */
+type Dot = { x: number; y: number; delay: number };
+const DOTS: Dot[] = [{ x: 880, y: 640, delay: 0 }];
+
+const VARS = {
+  "--lines-wide": tileUrl(WIDE),
+  "--lines-narrow": tileUrl(NARROW),
+  "--tile-wide-w": `${WIDE.width}px`,
+  "--tile-wide-h": `${WIDE.height}px`,
+  "--tile-narrow-w": `${NARROW.width}px`,
+  "--tile-narrow-h": `${NARROW.height}px`,
+} as CSSProperties;
+
+/**
+ * The home background, one for the whole page: the paper wash and grain behind the hero, and the
+ * dashed route lines that run from the hero down through every section to the closing band,
+ * quietly behind the content (the route ink is a 22 % tint, and nothing here takes pointer
+ * events). Decoration only: `aria-hidden`, gone in forced colours and under reduced transparency
+ * (the ink token turns transparent). Wrap the whole page in it.
  */
 export function HomeBackdrop({ children }: { children: ReactNode }) {
   return (
-    <div className={`${styles.backdrop} texture-grain`}>
-      <svg
-        className={`${styles.route} ${styles.wide}`}
-        viewBox="0 0 1440 800"
-        preserveAspectRatio="xMaxYMax slice"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <ExtraLines lines={WIDE_LINES} id="halo-wide" r={5} />
-        <path
-          className={styles.path}
-          d="M-20 760C200 760 360 700 560 716S860 770 980 640S1100 360 1220 250S1330 130 1380 110"
-        />
-        <circle className={styles.stop} cx="560" cy="716" r="5" />
-        <circle className={styles.stop} cx="980" cy="640" r="5" />
-        <circle className={styles.dot} cx="1380" cy="110" r="8" />
-      </svg>
-      <svg
-        className={`${styles.route} ${styles.narrow}`}
-        viewBox="0 0 400 200"
-        preserveAspectRatio="xMidYMax slice"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <ExtraLines lines={NARROW_LINES} id="halo-narrow" r={3.5} />
-        <path className={styles.path} d="M-10 160C80 160 120 116 200 124S320 176 380 96" />
-        <circle className={styles.stop} cx="200" cy="124" r="4" />
-        <circle className={styles.dot} cx="380" cy="96" r="6" />
-      </svg>
+    <div className={styles.backdrop} style={VARS}>
+      <div className={styles.wash} aria-hidden="true">
+        <div className="texture-grain" />
+      </div>
+      <div className={styles.lines} aria-hidden="true" data-testid="home-lines" />
+      <div className={styles.dots} aria-hidden="true">
+        {DOTS.map((d) => (
+          <span
+            key={`${d.x}-${d.y}`}
+            className={styles.dot}
+            style={{ left: d.x, top: d.y, animationDelay: `${d.delay}s` }}
+          />
+        ))}
+      </div>
       {children}
     </div>
   );
@@ -95,7 +88,8 @@ export function HomeBackdrop({ children }: { children: ReactNode }) {
 /**
  * A soft tonal band for one home section: the sunken tone with feathered top and bottom edges
  * and its own grain, full bleed. Text on it uses the usual tokens (every text pair is proved on
- * `--color-sunken` and `--color-bg`, the two ends of the fade).
+ * `--color-sunken` and `--color-bg`, the two ends of the fade). Its tone sits below the
+ * backdrop's lines, so the lines still cross it.
  */
 export function TonalBand({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={`${styles.band} ${className ?? ""}`}>{children}</div>;

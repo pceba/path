@@ -9,40 +9,40 @@ import { Reveal } from "@/components/ui";
 import styles from "./home.module.css";
 
 /**
- * Home v7 (docs/design/home-v7-plan.md, Phase 2): hero on the route backdrop, firms, the route,
- * industries, tools and the closing band. The home is a wide page, so the header lines up with
- * the hero's edge.
+ * Home: hero with the relief, firms, the route, industries, tools and the closing band, all on
+ * one backdrop whose dashed lines run the whole length of the page. The home is a wide page, so
+ * the header lines up with the hero's edge.
  */
 export default function Home() {
   return (
     <div data-page-width="wide">
       <HomeBackdrop>
         <Hero />
+
+        <div className={styles.wrap}>
+          <LogoWall />
+        </div>
+
+        <TonalBand className={styles.band}>
+          <RouteSection />
+        </TonalBand>
+
+        <div className={styles.wrap}>
+          <div className={styles.block}>
+            <IndustriesSection />
+          </div>
+
+          <div className={styles.block}>
+            <ToolsSection />
+          </div>
+
+          <div className={styles.block}>
+            <Reveal>
+              <CtaBand />
+            </Reveal>
+          </div>
+        </div>
       </HomeBackdrop>
-
-      <div className={styles.wrap}>
-        <LogoWall />
-      </div>
-
-      <TonalBand className={styles.band}>
-        <RouteSection />
-      </TonalBand>
-
-      <div className={styles.wrap}>
-        <div className={styles.block}>
-          <IndustriesSection />
-        </div>
-
-        <div className={styles.block}>
-          <ToolsSection />
-        </div>
-
-        <div className={styles.block}>
-          <Reveal>
-            <CtaBand />
-          </Reveal>
-        </div>
-      </div>
     </div>
   );
 }

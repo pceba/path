@@ -1,14 +1,15 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-// The home hero (v8): headline with the letter-cascade word, lead and the index list of four
-// entry rows. It is the live home, so this runs against BASE_URL like the other home specs.
+// The home hero (v8, relief pass): headline with the letter-cascade word, the lead, and the
+// layered relief with its title. It is the live home, so this runs against BASE_URL like the other
+// home specs. The route section has its own spec (home-v7-sections.spec.ts).
 const PATH = "/";
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 const rotator = (page: Page) => page.getByTestId("hero-rotator");
 const activeWord = (page: Page) => rotator(page).locator("[data-active]").textContent();
-const entries = (page: Page) => page.getByRole("navigation", { name: "Por dónde empezar" });
+const relief = (page: Page) => page.getByRole("img", { name: /Relieve en capas/ });
 
 test.describe("hero headline", () => {
   test("accessible name is the full sentence with the first industry", async ({ page }) => {
@@ -91,7 +92,7 @@ test.describe("hero headline", () => {
     }
   });
 
-  test("rotates and pauses on hover and on focus, with no pause button", async ({ page }) => {
+  test("rotates and pauses on hover, with no pause button", async ({ page }) => {
     await page.goto(PATH);
     await page.mouse.move(1, 1);
     await expect(page.getByRole("button", { name: /el titular/ })).toHaveCount(0);
@@ -104,13 +105,6 @@ test.describe("hero headline", () => {
     const held = await activeWord(page);
     await page.waitForTimeout(3000);
     expect(await activeWord(page)).toBe(held);
-
-    // Focus anywhere in the hero holds it too, also once the pointer leaves.
-    await page.mouse.move(1, 1);
-    await entries(page).getByRole("link").first().focus();
-    const focusedWord = await activeWord(page);
-    await page.waitForTimeout(3000);
-    expect(await activeWord(page)).toBe(focusedWord);
   });
 
   test("does not rotate under reduced motion", async ({ page }) => {
@@ -123,114 +117,114 @@ test.describe("hero headline", () => {
   });
 });
 
-test.describe("entry list", () => {
-  test("four rows link to their pages, with no icons and no tiles", async ({ page }) => {
+test.describe("relief", () => {
+  test("the four entry rows are gone", async ({ page }) => {
     await page.goto(PATH);
-    const nav = entries(page);
-    const rows: [RegExp, string][] = [
-      [/^Industrias/, "/industrias"],
-      [/^Encaje/, "/encaje"],
-      [/^Preparación/, "/preparacion"],
-      [/^Calendario/, "/calendario"],
-    ];
-    await expect(nav.getByRole("link")).toHaveCount(4);
-    for (const [name, href] of rows) {
-      await expect(nav.getByRole("link", { name })).toHaveAttribute("href", href);
-    }
-    // Index list: a single column of full-width rows, no icons.
-    await expect(nav.locator("svg")).toHaveCount(0);
-    const tops = await nav
-      .getByRole("link")
-      .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)));
-    expect(new Set(tops).size).toBe(1);
-    // Hairlines above, between and below the rows.
-    const rules = await nav.locator("ul").evaluate((ul) => ({
-      top: getComputedStyle(ul).borderTopWidth,
-      rows: [...ul.children].map((li) => getComputedStyle(li).borderBottomWidth),
-    }));
-    expect(rules).toEqual({ top: "1px", rows: ["1px", "1px", "1px", "1px"] });
+    await expect(page.getByRole("navigation", { name: "Por dónde empezar" })).toHaveCount(0);
+    const hero = page.getByRole("region", { name: /Path te ayuda a construir/ });
+    await expect(hero.getByRole("link")).toHaveCount(0);
   });
 
-  test("rows are at least 44 px tall and the first is reachable by keyboard with a ring", async ({
+  test("the title sits above a static, labelled SVG relief", async ({ page }) => {
+    await page.goto(PATH);
+    const figure = page.getByRole("figure").filter({ has: relief(page) });
+    await expect(figure.getByText("Recorre tu camino con Path")).toBeVisible();
+    const art = relief(page);
+    await expect(art).toBeVisible();
+    await expect(art).toHaveAccessibleDescription(/cima principal/);
+    // The title is above the art.
+    const [title, svg] = await Promise.all([
+      figure.locator("figcaption").boundingBox(),
+      art.boundingBox(),
+    ]);
+    expect(title!.y + title!.height).toBeLessThanOrEqual(svg!.y + 1);
+    // A layered terrain: many terraces, each a top face and a darker wall, and two routes.
+    const counts = await art.evaluate((el) => ({
+      tops: el.querySelectorAll("use[class*='top']").length,
+      walls: el.querySelectorAll("use[class*='wall']").length,
+      routes: new Set(
+        [...el.querySelectorAll("[data-route]")].map((n) => n.getAttribute("data-route")),
+      ).size,
+    }));
+    expect(counts.tops).toBeGreaterThanOrEqual(16);
+    expect(counts.walls).toBe(counts.tops);
+    expect(counts.routes).toBe(2);
+    // The weight stays reasonable.
+    const bytes = await art.evaluate((el) => el.outerHTML.length);
+    expect(bytes).toBeLessThan(60_000);
+  });
+
+  test("on a wide screen the relief is on the right; on a phone it is under the lead", async ({
     page,
+    isMobile,
   }) => {
     await page.goto(PATH);
-    const links = entries(page).getByRole("link");
-    for (const box of await links.evaluateAll((els) =>
-      els.map((el) => el.getBoundingClientRect().height),
-    )) {
-      expect(box).toBeGreaterThanOrEqual(44);
+    const lead = await page.getByText(/^Descubre las industrias/).boundingBox();
+    const svg = await relief(page).boundingBox();
+    if (isMobile) {
+      expect(svg!.y).toBeGreaterThan(lead!.y + lead!.height - 1);
+    } else {
+      expect(svg!.x).toBeGreaterThan(lead!.x + lead!.width - 1);
     }
-    await links.first().focus();
-    const outline = await links.first().evaluate((el) => getComputedStyle(el).outlineStyle);
-    expect(outline).not.toBe("none");
   });
 
-  test("hover lifts the row without changing its colour", async ({ page, isMobile }) => {
-    test.skip(isMobile, "no hover on a touch device");
-    await page.goto(PATH);
-    await page.mouse.move(1, 1);
-    const link = entries(page).getByRole("link", { name: /^Encaje/ });
-    const read = () =>
-      link.evaluate((el) => {
-        const title = el.querySelector("span:nth-child(1)")!;
-        const arrow = el.querySelector("span:nth-child(3)")!;
-        return {
-          row: getComputedStyle(el).translate,
-          title: getComputedStyle(title).translate,
-          arrow: getComputedStyle(arrow).translate,
-          color: getComputedStyle(el).color,
-          bg: getComputedStyle(el).backgroundColor,
-        };
-      });
-    const rest = await read();
-    await link.hover();
-    await page.waitForTimeout(700);
-    const hovered = await read();
-    expect(hovered.row).toBe("0px -3px");
-    expect(hovered.title).toBe("6px");
-    expect(hovered.arrow).toBe("8px");
-    expect(hovered.color).toBe(rest.color);
-    expect(hovered.bg).toBe(rest.bg);
-  });
-
-  test("keyboard focus moves the row the same way", async ({ page }) => {
-    await page.goto(PATH);
-    await page.mouse.move(1, 1);
-    const link = entries(page).getByRole("link", { name: /^Industrias/ });
-    // A key press first, so a programmatic focus counts as keyboard focus (:focus-visible).
-    await page.keyboard.press("Tab");
-    await link.focus();
-    await page.waitForTimeout(700);
-    expect(await link.evaluate((el) => getComputedStyle(el).translate)).toBe("0px -3px");
-  });
-
-  test("rows stay still under reduced motion", async ({ page, isMobile }) => {
-    test.skip(isMobile, "no hover on a touch device");
+  test("terraces rise in only without reduced motion", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(PATH);
-    const link = entries(page).getByRole("link", { name: /^Encaje/ });
-    await link.hover();
-    await page.waitForTimeout(400);
-    expect(await link.evaluate((el) => getComputedStyle(el).translate)).toBe("none");
+    const names = await relief(page).evaluate((el) =>
+      [...el.querySelectorAll("g[class*='layer']")].map((g) => getComputedStyle(g).animationName),
+    );
+    expect(names.length).toBeGreaterThan(10);
+    expect(names.every((n) => n === "none")).toBe(true);
   });
 });
 
-test("route has six stops, each with a link to the real page", async ({ page }) => {
-  await page.goto(PATH);
-  const route = page.getByRole("region", { name: "Desde el primer paso hasta la oferta" });
-  await expect(route.getByRole("listitem")).toHaveCount(6);
-  const links: [string, string][] = [
-    ["Ver las industrias", "/industrias"],
-    ["Abrir las guías", "/preparacion"],
-    ["Ver el calendario", "/calendario"],
-    ["Probar Encaje", "/encaje"],
-    ["Abrir Candidaturas", "/candidaturas"],
-    ["Practicar una entrevista", "/preparacion/practica-ia"],
-  ];
-  for (const [name, href] of links) {
-    await expect(route.getByRole("link", { name })).toHaveAttribute("href", href);
-  }
+test.describe("dashed backdrop", () => {
+  test("one set of dashed lines runs the whole length of the home, behind the content", async ({
+    page,
+    isMobile,
+  }) => {
+    await page.goto(PATH);
+    const lines = page.getByTestId("home-lines");
+    await expect(lines).toHaveCount(1);
+    const box = await lines.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const page = el.closest("[data-page-width]")!.getBoundingClientRect();
+      const s = getComputedStyle(el);
+      return {
+        top: Math.round(r.top - page.top),
+        bottom: Math.round(page.bottom - r.bottom),
+        repeat: s.maskRepeat,
+        events: s.pointerEvents,
+        z: s.zIndex,
+      };
+    });
+    // From the top of the page to the closing band and the footer's edge.
+    expect(box.top).toBe(0);
+    expect(box.bottom).toBe(0);
+    expect(box.repeat).toContain("repeat-y");
+    expect(box.events).toBe("none");
+    expect(Number(box.z)).toBeLessThan(0);
+    // Wide screens get the 1440 px tile, phones the narrow one.
+    const tile = await lines.evaluate((el) => getComputedStyle(el).maskSize);
+    expect(tile).toBe(isMobile ? "480px 1400px" : "1440px 2000px");
+  });
+
+  test("the lines are quiet: a tint of the route ink, aria-hidden, no layout shift", async ({
+    page,
+  }) => {
+    await page.goto(PATH);
+    const lines = page.getByTestId("home-lines");
+    await expect(lines).toHaveAttribute("aria-hidden", "true");
+    const before = await page.evaluate(() => document.documentElement.scrollHeight);
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(before);
+    const alpha = await lines.evaluate((el) => {
+      const m = getComputedStyle(el).backgroundColor.match(/\/\s*([\d.]+)\)/);
+      return m ? Number(m[1]) : 1;
+    });
+    expect(alpha).toBeLessThan(0.4);
+  });
 });
 
 test("no horizontal scroll", async ({ page }) => {

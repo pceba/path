@@ -1,6 +1,6 @@
 /*
- * Home hero (v8). Tokens only. The hero sits on the wide container (--page-wide, fluid gutters)
- * so the h1 starts at the same edge as the header on a wide page.
+ * Home hero (v8, relief pass). Tokens only. The hero sits on the wide container (--page-wide, fluid
+ * gutters) so the h1 starts at the same edge as the header on a wide page.
  */
 .hero {
   display: grid;
@@ -118,130 +118,30 @@
   text-wrap: pretty;
 }
 
-/* --- Entry list (index) ---------------------------------------------------------------------- */
-.entries {
-  container-type: inline-size;
-  position: relative;
-  isolation: isolate;
-}
-/* A soft paper veil behind the list, feathered on every side, so the background route lines and
-   their dots pass under the rows instead of across the text (the list itself has no surface). */
-.entries::before {
-  content: "";
-  position: absolute;
-  inset: calc(-1 * var(--space-10)) calc(-1 * var(--space-8));
-  z-index: var(--z-below);
-  background: var(--color-bg);
-  opacity: 0.94;
-  pointer-events: none;
-  mask-image:
-    linear-gradient(
-      to right,
-      transparent,
-      var(--color-text) var(--space-8),
-      var(--color-text) calc(100% - var(--space-8)),
-      transparent
-    ),
-    linear-gradient(
-      to bottom,
-      transparent,
-      var(--color-text) var(--space-10),
-      var(--color-text) calc(100% - var(--space-10)),
-      transparent
-    );
-  mask-composite: intersect;
-}
-.index {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-block-start: 1px solid var(--color-rule);
-}
-.row {
-  border-block-end: 1px solid var(--color-rule);
-}
-
-.rowLink {
+/* --- Relief figure ---------------------------------------------------------------------------- */
+.figure {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "title arrow"
-    "line arrow";
-  align-items: center;
-  column-gap: var(--space-4);
-  row-gap: var(--space-1);
-  min-block-size: 44px;
-  padding-block: var(--space-5);
-  color: var(--color-text);
-  text-decoration: none;
+  gap: var(--space-4);
+  margin: 0;
+  /* Below 64 rem the relief sits under the lead; keep it from growing taller than a screen. */
+  max-inline-size: 40rem;
 }
-.rowTitle {
-  grid-area: title;
+.figureTitle {
   font-family: var(--font-display);
   font-size: var(--text-2xl);
   font-weight: var(--weight-display);
   line-height: var(--leading-tight);
   letter-spacing: var(--tracking-hero);
-}
-.rowLine {
-  grid-area: line;
-  max-width: 44ch;
-  font-size: var(--text-sm);
-  line-height: 1.45;
-  color: var(--color-text-muted);
-}
-.rowArrow {
-  grid-area: arrow;
-  font-size: var(--text-2xl);
-  line-height: 1;
   color: var(--color-text);
+  text-wrap: balance;
 }
-
-/* Roomier rows and a larger title once the column is wide enough. */
-@container (min-width: 28rem) {
-  .rowLink {
-    padding-block: var(--space-6);
-  }
-  .rowTitle {
-    font-size: var(--text-3xl);
-  }
+.figureAccent {
+  color: var(--color-accent);
 }
-
-/*
- * Hover and keyboard focus move the row, never recolour it: the row lifts 3 px, the title nudges
- * 6 px right and the arrow slides 8 px, on the spring easing. Static under reduced motion.
- */
-@media (prefers-reduced-motion: no-preference) {
-  .rowLink,
-  .rowTitle,
-  .rowArrow {
-    transition: translate var(--dur-slow) var(--ease-spring);
-  }
-  .rowLink:focus-visible {
-    translate: 0 -3px;
-  }
-  .rowLink:focus-visible .rowTitle {
-    translate: 6px 0;
-  }
-  .rowLink:focus-visible .rowArrow {
-    translate: 8px 0;
-  }
-}
-@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-  .rowLink:hover {
-    translate: 0 -3px;
-  }
-  .rowLink:hover .rowTitle {
-    translate: 6px 0;
-  }
-  .rowLink:hover .rowArrow {
-    translate: 8px 0;
-  }
-}
-
-/* The global link hover recolours anchors teal; the rows keep their ink. */
-@media (hover: hover) and (pointer: fine) {
-  .rowLink:hover {
-    color: var(--color-text);
+@media (min-width: 64rem) {
+  .figure {
+    max-inline-size: none;
+    justify-self: end;
+    inline-size: 100%;
   }
 }

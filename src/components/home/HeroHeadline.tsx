@@ -84,7 +84,7 @@ export function HeroHeadline({
     () => true,
   );
 
-  // Hover and focus anywhere in the hero (the entry list included) pause the headline.
+  // Hover and focus anywhere in the hero pause the headline.
   useEffect(() => {
     const scope = ref.current?.closest("section") ?? ref.current;
     if (!scope) return;
