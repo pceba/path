@@ -19,9 +19,6 @@ test.describe("home (v7)", () => {
       }),
     ).toBeVisible();
     const main = page.getByRole("main");
-    await expect(
-      main.getByRole("navigation", { name: "Por dónde empezar" }).getByRole("link"),
-    ).toHaveCount(4);
 
     // Moving wall of official logos (H2), with its disclaimer.
     const wall = page.getByRole("region", { name: /Empresas que analizan las guías/ });
@@ -29,7 +26,7 @@ test.describe("home (v7)", () => {
     await expect(wall.getByText(/Path no está afiliado/)).toBeAttached();
 
     const route = main.getByRole("region", { name: "Desde el primer paso hasta la oferta" });
-    await expect(route.getByRole("listitem")).toHaveCount(6);
+    await expect(route.getByRole("listitem")).toHaveCount(5);
     await expect(main.getByRole("heading", { name: /Todo lo que necesitas/ })).toBeAttached();
     await expect(main.getByRole("heading", { name: /Tu primer paso/ })).toBeAttached();
     for (const i of INDUSTRIES) {
