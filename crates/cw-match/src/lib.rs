@@ -103,6 +103,7 @@ pub const fn industry_label(industry: Industry) -> &'static str {
         Industry::PrivateEquity => "private equity",
         Industry::InvestmentBanking => "banca de inversión",
         Industry::BigLaw => "derecho de los grandes despachos",
+        Industry::Entrepreneurship => "emprendimiento",
     }
 }
 
@@ -498,5 +499,34 @@ mod tests {
             ]
         );
         assert!(first[1].score < first[0].score);
+    }
+
+    #[test]
+    fn a_founder_profile_ranks_entrepreneurship_first() {
+        let profile = Profile {
+            industries: vec![Industry::Entrepreneurship, Industry::Consulting],
+            roles: s(&["venture builder"]),
+            skills: s(&["Validación de clientes", "Pitch a inversores"]),
+            locations: s(&["Madrid"]),
+            remote: RemotePreference::Any,
+            ..Profile::default()
+        };
+        let postings = [
+            posting("Junior Consultant", Industry::Consulting),
+            posting("Junior Venture Builder", Industry::Entrepreneurship),
+            posting("Paralegal", Industry::BigLaw),
+        ];
+        let ranked = rank(&profile, &postings, &lexicon());
+        assert_eq!(ranked[0].index, 1);
+        assert_eq!(ranked[0].reasons[0], "sector: emprendimiento");
+        assert_eq!(ranked[1].index, 0);
+        assert_eq!(ranked[2].index, 2);
+        // A skill that helps in the industry is explained even when the title does not name it.
+        assert!(
+            ranked[0]
+                .reasons
+                .iter()
+                .any(|r| r.starts_with("tus habilidades sirven en emprendimiento"))
+        );
     }
 }

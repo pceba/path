@@ -397,6 +397,22 @@ mod tests {
     }
 
     #[test]
+    fn a_founder_cv_is_drafted_as_entrepreneurship_first() {
+        let cv = "Cofundador de una startup de logística (2024-2025)
+                  Validación de clientes con 40 entrevistas, MVP en tres meses.
+                  Pitch a inversores en un demo day; ronda de fundraising con business angels.
+                  Excel, SQL.";
+        let profile = detect_profile(cv, &Lexicon::bundled());
+        assert_eq!(
+            profile.industries.first(),
+            Some(&Industry::Entrepreneurship)
+        );
+        for skill in ["Emprendimiento", "Validación de clientes", "MVP"] {
+            assert!(profile.skills.iter().any(|s| s == skill), "{skill}");
+        }
+    }
+
+    #[test]
     fn empty_and_unrelated_text_gives_an_empty_draft() {
         let profile = detect_profile("Me gusta el senderismo.", &Lexicon::bundled());
         assert_eq!(profile, Profile::default());

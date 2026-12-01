@@ -42,7 +42,7 @@ skills:
 
   # --- Finance: investment banking and private equity ----------------------------------------------
   - { name: Excel, aliases: ["microsoft excel", "excel avanzado"], industries: [investment-banking, private-equity, consulting, data-science] }
-  - { name: Modelización financiera, aliases: ["financial modelling", "financial modeling", "modelizacion financiera", "modelado financiero"], industries: [investment-banking, private-equity, consulting] }
+  - { name: Modelización financiera, aliases: ["financial modelling", "financial modeling", "modelizacion financiera", "modelado financiero"], industries: [investment-banking, private-equity, consulting, entrepreneurship] }
   - { name: Valoración de empresas, aliases: [valoracion, valuation, dcf, "discounted cash flow", "flujos de caja descontados", "valoracion de empresas"], industries: [investment-banking, private-equity] }
   - { name: LBO, exact: true, industries: [private-equity, investment-banking] }
   - { name: M&A, aliases: ["fusiones y adquisiciones", "mergers and acquisitions"], industries: [investment-banking, private-equity, big-law] }
@@ -59,18 +59,33 @@ skills:
   - { name: Finanzas corporativas, aliases: ["corporate finance", "finanzas de empresa"], industries: [investment-banking, private-equity, consulting] }
   - { name: Venture capital, aliases: ["capital riesgo"], industries: [private-equity] }
 
+  # --- Entrepreneurship ----------------------------------------------------------------------------
+  # Terms that name the startup world. Dictionary entries only (what a CV can say), not claims
+  # about the industry; "what is usually asked" lives in config/skills.yaml with its sources.
+  - { name: Emprendimiento, aliases: [entrepreneurship, emprendedor, emprendedora, cofundador, cofundadora, fundador, fundadora, cofounder, "co-founder", founder, startup, startups, "start-up", "start-ups"], industries: [entrepreneurship] }
+  - { name: Validación de clientes, aliases: ["customer discovery", "customer development", "validacion de clientes", "validacion de mercado", "entrevistas a clientes"], industries: [entrepreneurship] }
+  - { name: Lean startup, aliases: ["lean canvas", "metodologia lean startup"], industries: [entrepreneurship] }
+  - { name: Modelo de negocio, aliases: ["business model", "business model canvas", "modelos de negocio"], industries: [entrepreneurship, consulting] }
+  - { name: MVP, exact: true, aliases: ["producto minimo viable", "minimum viable product"], industries: [entrepreneurship] }
+  - { name: Desarrollo de producto, aliases: ["product development", "product management", "gestion de producto", "product discovery"], industries: [entrepreneurship] }
+  - { name: Captación de fondos, aliases: [fundraising, "captacion de fondos", "levantamiento de capital", "rondas de financiacion", "business angels", "cap table"], industries: [entrepreneurship] }
+  - { name: Pitch a inversores, aliases: ["investor pitch", "pitch deck", "pitch a inversores", "demo day"], industries: [entrepreneurship] }
+  - { name: Unit economics, aliases: ["economia unitaria"], industries: [entrepreneurship] }
+  - { name: Ventas B2B, aliases: ["b2b sales", "ventas b2b", "prospeccion comercial", "desarrollo de negocio", "business development"], industries: [entrepreneurship, consulting] }
+  - { name: Growth marketing, aliases: ["growth hacking", "performance marketing", "marketing digital", "digital marketing"], industries: [entrepreneurship] }
+
   # --- Consulting -----------------------------------------------------------------------------------
   - { name: PowerPoint, aliases: ["power point", "microsoft powerpoint"], industries: [consulting, investment-banking, private-equity] }
   - { name: Resolución de problemas, aliases: ["problem solving", "resolucion de problemas"], industries: [consulting] }
   - { name: Análisis estratégico, aliases: ["strategic analysis", "analisis estrategico", "estrategia corporativa"], industries: [consulting] }
-  - { name: Gestión de proyectos, aliases: ["project management", "gestion de proyectos"], industries: [consulting] }
+  - { name: Gestión de proyectos, aliases: ["project management", "gestion de proyectos"], industries: [consulting, entrepreneurship] }
   - { name: Casos de consultoría, aliases: ["case interview", "case interviews", "casos practicos", "case study", "case competition"], industries: [consulting] }
-  - { name: Investigación de mercado, aliases: ["market research", "investigacion de mercado", "market sizing"], industries: [consulting, private-equity] }
+  - { name: Investigación de mercado, aliases: ["market research", "investigacion de mercado", "market sizing"], industries: [consulting, private-equity, entrepreneurship] }
   - { name: Transformación digital, aliases: ["digital transformation", "transformacion digital"], industries: [consulting] }
   - { name: Lean Six Sigma, aliases: ["six sigma", lean], industries: [consulting] }
   - { name: SAP, exact: true, industries: [consulting] }
   - { name: Gestión del cambio, aliases: ["change management", "gestion del cambio"], industries: [consulting] }
-  - { name: Storytelling, aliases: ["comunicacion ejecutiva"], industries: [consulting] }
+  - { name: Storytelling, aliases: ["comunicacion ejecutiva"], industries: [consulting, entrepreneurship] }
 
   # --- Big Law --------------------------------------------------------------------------------------
   - { name: Derecho mercantil, aliases: ["derecho de sociedades", "derecho societario", "corporate law", "commercial law"], industries: [big-law] }

@@ -5,8 +5,9 @@
 //!
 //! Level and location rules still behave exactly like the Python `pipeline/classify.py` this crate
 //! replaced (the parity test in `cw-pipeline` replays those results). The industry taxonomy does
-//! **not**: phase 2 narrowed it to six industries (`docs/roadmap.md`) and drops every posting
-//! outside them, so parity with Python is no longer a goal for industry tags.
+//! **not**: phase 2 narrowed it to six industries (`docs/roadmap.md`), Entrepreneurship joined
+//! later, and every posting outside them is dropped, so parity with Python is no longer a goal
+//! for industry tags.
 
 mod rules;
 mod text;
@@ -107,7 +108,7 @@ impl Rules {
     }
 
     /// First industry (in `rules.yaml` order) with a word in company + title + department.
-    /// `None` means the posting belongs to none of the six industries and is dropped.
+    /// `None` means the posting belongs to none of the industries and is dropped.
     pub fn detect_industry(&self, raw: &RawPosting) -> Option<Industry> {
         let text = norm(&format!(
             "{} {} {}",
@@ -249,6 +250,38 @@ mod tests {
             ("Trainee Lawyer", "Garrigues", Industry::BigLaw),
             ("Paralegal", "Clifford Chance", Industry::BigLaw),
             ("Legal Analyst", "Linklaters", Industry::BigLaw),
+            (
+                "Junior Founder's Associate",
+                "Acme",
+                Industry::Entrepreneurship,
+            ),
+            ("Founders Office Intern", "Acme", Industry::Entrepreneurship),
+            ("Junior Venture Builder", "Acme", Industry::Entrepreneurship),
+            (
+                "Becario/a de Venture Building",
+                "Acme",
+                Industry::Entrepreneurship,
+            ),
+            (
+                "Junior Business Developer",
+                "Startup Weekend Madrid",
+                Industry::Entrepreneurship,
+            ),
+            (
+                "Intern, Startup Programs",
+                "Acme",
+                Industry::Entrepreneurship,
+            ),
+            (
+                "Prácticas en Aceleradora de empresas",
+                "Acme",
+                Industry::Entrepreneurship,
+            ),
+            (
+                "Becario Incubadora de Emprendedores",
+                "Acme",
+                Industry::Entrepreneurship,
+            ),
         ];
         for (title, company, expected) in cases {
             assert_eq!(
@@ -268,7 +301,48 @@ mod tests {
     }
 
     #[test]
-    fn postings_outside_the_six_industries_are_dropped() {
+    fn entrepreneurship_needs_a_phrase_from_the_startup_world() {
+        // Titles that look close but must not become entrepreneurship.
+        let industry = |title: &str, company: &str| {
+            let mut posting = raw(title, Some("Madrid, Spain"));
+            posting.company = company.into();
+            Rules::bundled().classify(&posting).map(|p| p.industry)
+        };
+        // Bare words that also name unrelated jobs are not keywords.
+        for (title, company) in [
+            ("Junior Accelerator Physicist", "Acme"),
+            ("Junior Founder Relations", "Acme"),
+            ("Intern, Venture Operations", "Acme"),
+            ("Becario Marketing Digital", "Acme"),
+            ("Junior Account Manager", "Acme"),
+        ] {
+            assert_eq!(industry(title, company), None, "{title} @ {company}");
+        }
+        // Venture capital is private equity, not entrepreneurship.
+        assert_eq!(
+            industry("Junior Analyst", "Venture Capital Partners"),
+            Some(Industry::PrivateEquity)
+        );
+        // A startup's technical role stays in its own industry (order is priority).
+        assert_eq!(
+            industry("Junior Machine Learning Engineer", "Startup Labs"),
+            Some(Industry::Ai)
+        );
+        assert_eq!(
+            industry("Junior Data Analyst", "Startup Labs"),
+            Some(Industry::DataScience)
+        );
+        // Without a startup phrase, the broad consulting bucket still applies.
+        assert_eq!(
+            industry("Junior Strategy Consultant", "Acme"),
+            Some(Industry::Consulting)
+        );
+        // Senior roles are dropped by the level rules before the industry is looked at.
+        assert_eq!(industry("Senior Founder's Associate", "Acme"), None);
+    }
+
+    #[test]
+    fn postings_outside_the_seven_industries_are_dropped() {
         for (title, company) in [
             ("Junior Software Engineer", "Acme"),
             ("Becario de Producción", "Bosch"),
