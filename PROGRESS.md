@@ -26,9 +26,8 @@ Week-by-week plan: `docs/strategy/15-90-day-plan.md`.
 - Do not switch the repo to private before brief 02 (CI diet) is merged: minutes run out.
 - Pablo's queue: Resend Verified → `ALERTS_LIVE=true`; Supabase email templates; Vercel `www` → apex
   308; Adzuna secrets; delete `.claude/worktrees/` folders; trademark search; friends' agreements.
-- Superseded by D13: the logo-wall heading question. Still open: start dot under the relief;
-  second route branching; Emprendimiento home photo; «startup» alone tags emprendimiento?
-- Mobile parked (keep the 375 px no-scroll guard). Untracked `*.log` files in the root are leftovers.
+- Still open (logo heading superseded by D13): relief start dot; second route; Emprendimiento
+  photo; «startup» alone tags emprendimiento? Mobile parked (keep the 375 px guard).
 
 ## Gotchas
 
@@ -36,8 +35,7 @@ Week-by-week plan: `docs/strategy/15-90-day-plan.md`.
 - **Vercel Hobby is non-commercial only**: Vercel Pro (or a move) the day money comes in.
 - Before pushing: `npm run verify`; after: CI, Vercel, live smoke. Vercel deploys even when CI is red.
   `supabase-rls` only runs in CI (no Docker here); it can fail on a runner port clash: rerun.
-- After merging session branches run `npx prettier --check .` (handovers often fail it).
-- Only one `next dev` per repo; `/dev/*` is 404 in production.
+- After merging run `npx prettier --check .`; only one `next dev` per repo; `/dev/*` is 404 in prod.
 - WASM stamp covers `config/{rules,lexicon,companies}.yaml` + crates; rebuild with
   `sh crates/cw-wasm/build.sh`. Windows Rust: `cargo +stable-x86_64-pc-windows-gnu`.
 - `/calendario` dates are null on purpose; never infer dates. Postings have titles only.
