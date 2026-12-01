@@ -128,7 +128,8 @@ describe("hub tools", () => {
   });
 
   it("send Ofertas unfiltered when the engine has no rules for the industry", () => {
-    const { rust: _rust, ...noEngine } = getIndustry("emprendimiento")!;
+    const noEngine = { ...getIndustry("emprendimiento")! };
+    delete noEngine.rust;
     const offers = hubTools(noEngine)
       .flatMap((g) => g.tools)
       .find((l) => l.label === "Ofertas");
