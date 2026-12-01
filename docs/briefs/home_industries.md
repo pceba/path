@@ -118,3 +118,21 @@ mentions sage. Geometry does not change; do not regenerate `relief-data.ts`.
 3. «Capítulos en esquema» as the status words for outline guides: fine, or another wording?
 4. Sage (`--color-support`) now leaves the home hero and this block. Should it also go from the
    rest of the site (logo dark variant, other uses), or only here?
+
+## Pablo's answers (2026-12-01)
+
+1. Lead: keep the current one.
+2. Many industries: **one row, closed folds get thinner** (not a second row). Keep names legible:
+   set a minimum fold width and say in the handover from how many industries it would need a
+   rethink.
+3. «Capítulos en esquema» for outline guides: yes.
+4. Sage leaves the home hero relief (including its entrance animation) and this block only; the
+   rest of the site keeps it for now.
+
+## Session rules
+
+Own worktree from local `main`, `npm ci` first; owned files are the ones under "Files likely
+touched". Server `next start -p 5610` with `BASE_URL`, never 3000/3100/3250/3400. Do not update
+visual baselines. Before the last commit: lint, typecheck, unit tests, `npx prettier --check .`
+and your specs on desktop and mobile-375. Handover `docs/handover/home_industries.md` (20 lines
+max) with a 1280 screenshot in `docs/screenshots/home1/`. Do not push or open a PR.
