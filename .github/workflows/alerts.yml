@@ -1,6 +1,9 @@
 name: alerts
 
-# Daily digest of new postings by email (crates/cw-alerts), after the postings job.
+# Weekly digest of new postings by email (crates/cw-alerts), after the postings job. The postings
+# job runs daily; this one only does its work on Mondays (UTC), so each person gets at most one
+# email a week, and only when something new matches (the crate never builds an empty digest).
+# A manual dispatch skips the Monday check.
 # Needs SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY, ALERTS_FROM (a sender on a
 # domain verified in Resend) and SITE_URL (for the unsubscribe link).
 # Without the Supabase pair the job runs on fictional demo data; without the Resend ones it only counts what it would send. The log holds counts only: never addresses.
@@ -48,10 +51,24 @@ jobs:
       SITE_URL: ${{ secrets.SITE_URL }}
       ALERTS_LIVE: ${{ vars.ALERTS_LIVE }}
     steps:
+      - name: Weekly gate
+        id: week
+        run: |
+          # `date +%u`: 1 = Monday. Manual runs always go ahead.
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$(date -u +%u)" = "1" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Not Monday (UTC): the weekly digest waits for the next one."
+          fi
       - uses: actions/checkout@v4
+        if: steps.week.outputs.run == 'true'
       - uses: dtolnay/rust-toolchain@stable
+        if: steps.week.outputs.run == 'true'
       - uses: Swatinem/rust-cache@v2
+        if: steps.week.outputs.run == 'true'
       - name: Build (release)
+        if: steps.week.outputs.run == 'true'
         run: cargo build --release --locked -p cw-alerts
       - name: Check secrets
         id: secrets
@@ -72,8 +89,8 @@ jobs:
             echo "::notice::Dry run: nothing is sent (needs ALERTS_LIVE=true, all secrets and dry_run off)."
           fi
       - name: Send digests
-        if: steps.guard.outputs.live == 'true'
+        if: steps.week.outputs.run == 'true' && steps.guard.outputs.live == 'true'
         run: ./target/release/cw-alerts run
       - name: Dry run
-        if: steps.guard.outputs.live != 'true'
+        if: steps.week.outputs.run == 'true' && steps.guard.outputs.live != 'true'
         run: ./target/release/cw-alerts run --dry-run

@@ -9,6 +9,6 @@ values
   ('00000000-0000-0000-0000-0000000000b2', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
    'beto.ficticio@example.test', '{"birth_year": 2003}', now(), now(), '', '', '', '');
 
-update public.profiles set display_name = 'Ana (demo)', degree = 'ADE', study_year = 3,
+update public.profiles set display_name = 'Ana (demo)', degree = 'ADE',
   target_industries = array['consultoria']
 where id = '00000000-0000-0000-0000-0000000000a1';

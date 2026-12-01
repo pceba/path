@@ -112,9 +112,10 @@ function PrepView({
             return (
               <li key={g.slug}>
                 <LibraryEntry
+                  headingLevel="h3"
                   eyebrow={
-                    <Tag variant="mono" tone={g.ready ? "neutral" : "muted"}>
-                      {g.ready ? "Guía" : "En preparación"}
+                    <Tag variant="mono" tone="neutral">
+                      Guía
                     </Tag>
                   }
                   action={

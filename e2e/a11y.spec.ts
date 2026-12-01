@@ -26,11 +26,11 @@ const SECTIONS: Record<string, string[]> = {
     "sueldos",
   ],
   consultoria: [
-    "caso-practico",
+    "ejercicio",
     "como-funciona",
     "el-trabajo",
     "empresas",
-    "estrategia",
+    "subsectores",
     "personas",
     "proceso",
     "recursos",
@@ -44,17 +44,25 @@ const ROUTES = [
     ...secs.map((s) => `/industrias/${i}/${s}`),
   ]),
   "/preparacion",
-  "/preparacion/entrevistas-de-caso",
+  "/preparacion/guias/entrevistas-de-caso",
+  "/preparacion/cv",
+  "/preparacion/cv/revisar",
+  "/preparacion/ejercicios",
+  "/preparacion/preguntas",
+  "/preparacion/practica-ia",
   "/recursos",
   "/empezar",
   "/diagnostico",
   "/encaje",
   "/candidaturas",
-  "/semana",
-  "/cv",
   "/calendario",
-  "/practica",
   "/ofertas",
+  "/eventos",
+  "/comunidad",
+  "/comunidad/preguntas",
+  "/comunidad/practica-en-pareja",
+  "/comunidad/asociaciones",
+  "/comunidad/universidades",
   "/contribuir",
   "/legal/aviso-legal",
   "/legal/privacidad",
@@ -99,7 +107,7 @@ test.describe("keyboard and focus", () => {
     "/",
     "/industrias",
     "/diagnostico",
-    "/practica",
+    "/preparacion/practica-ia",
     "/candidaturas",
     "/ofertas",
   ]) {
@@ -163,7 +171,7 @@ test.describe("keyboard and focus", () => {
   });
 
   test("every practice form control has an accessible name", async ({ page }) => {
-    await page.goto("/practica");
+    await page.goto("/preparacion/practica-ia");
     const unnamed = await page.evaluate(() =>
       [...document.querySelectorAll("main input, main select, main textarea")]
         .filter((el) => {

@@ -3,14 +3,13 @@ import { ButtonLink, Eyebrow, Page, PageHeader, Reveal, RouteDivider } from "@/c
 import { CompareButton } from "@/components/compare/CompareButton";
 import { CompareView } from "@/components/compare/CompareView";
 import { IndustryCard } from "@/components/marketing/IndustryCard";
-import { IndustryFilter } from "@/components/marketing/IndustryFilter";
 import { INDUSTRY_NOTES } from "@/components/home/industries/notes";
 import { INDUSTRIES, PREP_GUIDES } from "../../../../content/catalog";
 import styles from "./hub.module.css";
 
 export const metadata: Metadata = {
   title: "Industrias",
-  description: "Las seis industrias de la guía, en una línea cada una, y cómo se relacionan.",
+  description: "Las seis industrias, en una línea cada una, cómo se relacionan y cómo se comparan.",
 };
 
 /** Industries that share preparation guides with `slug`, to explain how the map connects. */
@@ -28,7 +27,8 @@ function sharedWith(slug: string): string[] {
 }
 
 export default function IndustriesPage() {
-  // Guides that exist come first.
+  // Industries with cited chapters first; the sort is stable, so the catalogue order holds inside
+  // each group. No label tells them apart: every industry has the same hub and ten chapters.
   const ordered = [...INDUSTRIES].sort(
     (a, b) => Number(b.status === "live") - Number(a.status === "live"),
   );
@@ -37,7 +37,6 @@ export default function IndustriesPage() {
     const { photo, extra } = INDUSTRY_NOTES[i.slug];
     return {
       slug: i.slug,
-      status: i.status,
       card: (
         <div className={styles.cardWrap}>
           <IndustryCard
@@ -56,12 +55,16 @@ export default function IndustriesPage() {
       <PageHeader
         size="hero"
         eyebrow="El mapa"
-        title="Seis industrias, cada una con su guía."
-        lead="Las que tienen sello «En preparación» solo muestran lo que ya podemos citar. Las demás tienen guía completa, con fuentes y fecha de revisión."
+        title="Seis industrias, paso a paso"
+        lead="Cada industria tiene su propia página con los mismos diez capítulos, en el mismo orden, para que puedas compararlas."
       />
       <Reveal>
         <section aria-label="Industrias" className={styles.block}>
-          <IndustryFilter items={items} />
+          <ul className={styles.grid}>
+            {items.map((i) => (
+              <li key={i.slug}>{i.card}</li>
+            ))}
+          </ul>
         </section>
       </Reveal>
       <RouteDivider tone="accent" dot="end" />

@@ -103,7 +103,7 @@ test.describe("skill gaps", () => {
     const caso = list.getByRole("listitem").filter({ hasText: "Casos de consultoría" });
     await expect(
       caso.getByRole("link", { name: /Empezar: Guía: Entrevistas de caso/ }),
-    ).toHaveAttribute("href", "/preparacion/entrevistas-de-caso");
+    ).toHaveAttribute("href", "/preparacion/guias/entrevistas-de-caso");
     await expect(
       caso.getByRole("link", { name: "Consultoría: proceso de selección" }),
     ).toHaveAttribute("href", "/industrias/consultoria/proceso");

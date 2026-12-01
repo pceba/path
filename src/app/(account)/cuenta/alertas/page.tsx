@@ -61,7 +61,7 @@ export default async function AlertasPage({ searchParams }: { searchParams: Sear
         size="tool"
         eyebrow="Cuenta"
         title="Avisos por email"
-        lead="Te escribimos como máximo una vez al día, solo si hay ofertas nuevas que encajan con lo que buscas. Cada email lleva un enlace para darte de baja con un clic."
+        lead="Te escribimos como máximo una vez por semana, solo si hay ofertas nuevas que encajan con lo que buscas. Cada email lleva un enlace para darte de baja con un clic."
       />
 
       <div className={styles.stack}>
@@ -109,7 +109,7 @@ export default async function AlertasPage({ searchParams }: { searchParams: Sear
         ) : (
           <Panel title="Paso 1: tu permiso">
             <ul className={styles.points}>
-              <li>Un email al día como máximo, y solo con ofertas nuevas que encajan.</li>
+              <li>Un email por semana como máximo, y solo con ofertas nuevas que encajan.</li>
               <li>Usamos únicamente tus preferencias de aviso, nunca tu CV.</li>
               <li>Puedes pausar o borrar la suscripción cuando quieras.</li>
             </ul>

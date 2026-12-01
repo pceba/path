@@ -40,3 +40,8 @@ test("/cuenta sends a signed-out visitor to sign-in", async ({ page }) => {
   await page.goto("/cuenta");
   await expect(page).toHaveURL(/\/entrar/);
 });
+
+test("/cuenta/practica sends a signed-out visitor to sign-in and back", async ({ page }) => {
+  await page.goto("/cuenta/practica");
+  await expect(page).toHaveURL(/\/entrar\?next=%2Fcuenta%2Fpractica/);
+});

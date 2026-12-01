@@ -189,6 +189,34 @@ test.describe("signed in", () => {
     await expect(opener).toBeFocused();
   });
 
+  test("/cuenta no longer asks for the year of degree or links to Mi semana", async ({ page }) => {
+    await page.goto("/cuenta");
+    const main = page.getByRole("main");
+    await expect(main.getByLabel("Estudios")).toBeVisible();
+    await expect(main.getByLabel("Curso")).toHaveCount(0);
+    await expect(main.getByText("Mi semana")).toHaveCount(0);
+  });
+
+  test("/cuenta/practica outlines the 18+ practice profile", async ({ page }) => {
+    await page.goto("/cuenta/practica");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Práctica en pareja (18+)" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Quién puede participar" }),
+    ).toBeVisible();
+    await expectClean(page, `/cuenta/practica`);
+  });
+
+  test("/alertas points a signed-in visitor straight to their alerts", async ({ page }) => {
+    await page.goto("/alertas");
+    await expect(page.getByRole("link", { name: "Gestionar alertas" })).toHaveAttribute(
+      "href",
+      "/cuenta/alertas",
+    );
+    await expectClean(page, `/alertas signed in`);
+  });
+
   test("/cuenta/exportar downloads a file, not a page", async ({ page }) => {
     const res = await page.request.get("/cuenta/exportar");
     expect(res.status()).toBe(200);

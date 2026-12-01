@@ -1,7 +1,7 @@
 /**
  * Reads a CV into sections with the Rust engine (WebAssembly), in this browser tab. The module
  * is a dynamic `import()`, so it stays its own chunk; `CvReview` imports this file only when a CV
- * is chosen, so even `/cv` ships no WASM glue until then. The CV bytes never leave the tab.
+ * is chosen, so even the CV review ships no WASM glue until then. The CV bytes never leave the tab.
  */
 import { parseSections, type CvKind, type CvSections } from "./sections";
 

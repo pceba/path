@@ -275,7 +275,7 @@ export default function UiShowcase() {
               <Tag variant="solid" tone="accent">
                 Nueva
               </Tag>
-              <Tag variant="solid">Pronto</Tag>
+              <Tag variant="solid">Cerrada</Tag>
             </div>
           </div>
         </Both>

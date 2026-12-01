@@ -17,6 +17,7 @@ import {
 } from "@/components/ui";
 import { RouteArt } from "@/components/data-views/RouteArt";
 import { loadProfile } from "@/components/match/profile-store";
+import { addPostingApplication, type PostingResult } from "@/lib/tracker/actions";
 import { loadLocal, saveLocal } from "@/lib/tracker/store";
 import {
   CITIES,
@@ -117,12 +118,15 @@ export function PostingsBrowser({
   initialQuery,
   initialSort,
   pageSize,
+  signedIn = false,
 }: {
   postings: Posting[];
   filters: Filters;
   initialQuery: string;
   initialSort: SortMode;
   pageSize: number;
+  /** Decided on the server from the session cookie: true saves to the account, false to this browser. */
+  signedIn?: boolean;
 }) {
   const [query, setQuery] = useState(initialQuery);
   const [sort, setSort] = useState<SortMode>(initialSort);
@@ -201,7 +205,8 @@ export function PostingsBrowser({
   // With nothing on the table (no rows, no filter, no search) the filters would filter nothing.
   const showFilters = postings.length > 0 || filtered || searching;
 
-  function addToTracker(p: Posting) {
+  /** Browser board: the only home of a visitor without an account (and the fallback if the session lapsed). */
+  function addToLocalBoard(p: Posting) {
     const items = loadLocal();
     if (items.some((a) => a.url === p.source_url)) {
       toast("Ya está en tus candidaturas.");
@@ -212,6 +217,35 @@ export function PostingsBrowser({
       ok
         ? `${p.company} añadida a tus candidaturas.`
         : "No la hemos añadido: tu navegador no deja guardar datos. Prueba en una ventana normal, no privada.",
+    );
+  }
+
+  /** Signed in: save to the account (`applications`); signed out: keep the local board. */
+  async function addToTracker(p: Posting) {
+    if (!signedIn) {
+      addToLocalBoard(p);
+      return;
+    }
+    let result: PostingResult;
+    try {
+      result = await addPostingApplication(postingToApplication(p));
+    } catch {
+      toast("No hemos podido guardarla en tu cuenta. Inténtalo de nuevo.");
+      return;
+    }
+    if (result.signedOut) {
+      // The session ended while the page was open: do not lose the click.
+      addToLocalBoard(p);
+      return;
+    }
+    if (result.error) {
+      toast(result.error);
+      return;
+    }
+    toast(
+      result.duplicate
+        ? "Ya está en tus candidaturas."
+        : `${p.company} añadida a tus candidaturas.`,
     );
   }
 

@@ -2,9 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("contribuir: explains the ask and links the issue templates", async ({ page }) => {
   await page.goto("/contribuir");
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Ayúdanos a que las guías sean correctas" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Contribuir a Path" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Qué pedimos" })).toBeVisible();
   await expect(page.getByText("Licencia abierta")).toBeVisible();
   await expect(page.getByRole("link", { name: "Revisar una página" })).toHaveAttribute(
