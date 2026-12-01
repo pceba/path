@@ -73,3 +73,17 @@ batch where files do not overlap.
 - Weekly alerts on Mondays: yes.
 - Keep «Los envíos aún están en pruebas» on `/alertas` until alerts are live: yes.
 - Visual baselines: not regenerated yet; Pablo will change visual details first.
+
+## Home visual pass 1 (2026-12-01)
+
+- Industries are not a fixed six any more: **Emprendimiento** joins (hub and menus now; Encaje and
+  Diagnóstico engine rules in a later batch). Nothing in copy, art or tests depends on the count.
+- Hero: the four entry rows go; a layered paper relief in perspective (maquette board option B,
+  more detailed) titled «Recorre tu camino con Path»: a route to the offer summit and a second
+  route across the saddle to another industry.
+- Dashed backdrop lines run the whole home, slightly wider dash spacing, still crossing.
+- Firm wall: more firms, no repeats within a row, every industry represented; smaller gap to the
+  route section. Route section has five steps: Encuentra tu industria, Prepárate para los
+  procesos, Eventos y networking, Aplica y sigue tus candidaturas, Recibe tu oferta.
+- Tools section stays; its screenshots are regenerated after the batch.
+- Briefs: `docs/briefs/home_visual_1.md`.
