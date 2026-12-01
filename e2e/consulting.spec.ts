@@ -1,12 +1,45 @@
 import { expect, test } from "@playwright/test";
 
-test("consulting hub lists the sections and links the first one", async ({ page }) => {
+test("consulting hub lists the chapters and links the first one", async ({ page }) => {
   await page.goto("/industrias/consultoria");
   await expect(page.getByRole("heading", { level: 1, name: "Consultoría" })).toBeVisible();
   const toc = page.getByRole("region", { name: "La guía, en orden" });
-  await expect(toc.getByRole("listitem")).toHaveCount(7);
+  // Seven numbered chapters plus the two annexes (Recursos, Personas). The exercise has its own band.
+  await expect(toc.getByRole("listitem")).toHaveCount(9);
   await page.getByRole("link", { name: /Empieza por/ }).click();
   await expect(page).toHaveURL(/\/industrias\/consultoria\/como-funciona$/);
+});
+
+test("hub has four bands: header, chapters, tools filtered for the industry, the exercise", async ({
+  page,
+}) => {
+  await page.goto("/industrias/consultoria");
+  const main = page.getByRole("main");
+  await expect(main.getByRole("heading", { level: 2 })).toHaveText([
+    "La guía, en orden",
+    "Herramientas para Consultoría",
+    "Ejercicio sin IA",
+  ]);
+  await expect(main.getByText(/\d+ fuentes/)).toBeVisible();
+  await expect(main.getByText(/Revisada el/)).toBeVisible();
+
+  const tools = main.getByRole("region", { name: "Herramientas para Consultoría" });
+  await expect(tools.getByRole("link", { name: /^Encaje/ })).toHaveAttribute(
+    "href",
+    "/encaje?industria=consultoria",
+  );
+  await expect(tools.getByRole("link", { name: /^Calendario/ })).toHaveAttribute(
+    "href",
+    "/calendario?industria=consultoria",
+  );
+  // Ofertas filters by the engine's own industry name.
+  await expect(tools.getByRole("link", { name: /^Ofertas/ })).toHaveAttribute(
+    "href",
+    "/ofertas?industria=consulting",
+  );
+
+  await main.getByRole("link", { name: "Hacer ejercicio" }).click();
+  await expect(page).toHaveURL(/\/industrias\/consultoria\/ejercicio$/);
 });
 
 test("hub -> section -> next -> previous", async ({ page }) => {
@@ -21,8 +54,8 @@ test("hub -> section -> next -> previous", async ({ page }) => {
 
   const pn = page.getByRole("navigation", { name: "Anterior y siguiente" });
   await pn.getByRole("link", { name: /Siguiente/ }).click();
-  await expect(page).toHaveURL(/\/el-trabajo$/);
-  await expect(page.getByRole("heading", { level: 1, name: "El trabajo" })).toBeVisible();
+  await expect(page).toHaveURL(/\/subsectores$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Subsectores y roles" })).toBeVisible();
 
   await page
     .getByRole("navigation", { name: "Anterior y siguiente" })
@@ -55,23 +88,47 @@ test("section nav marks the current page and jumps to another section", async ({
   await expect(page).toHaveURL(/\/empresas$/);
 });
 
-test("segment page estrategia is reachable from the section nav", async ({ page, isMobile }) => {
+test("estrategia lives in Subsectores y roles and is reachable from the section nav", async ({
+  page,
+  isMobile,
+}) => {
   await page.goto("/industrias/consultoria");
   await page
-    .getByRole("link", { name: /Consultoría de estrategia/ })
-    .first()
+    .getByRole("region", { name: "La guía, en orden" })
+    .getByRole("link", { name: /Subsectores y roles/ })
     .click();
-  await expect(page).toHaveURL(/\/industrias\/consultoria\/estrategia$/);
+  await expect(page).toHaveURL(/\/industrias\/consultoria\/subsectores$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Subsectores y roles" })).toBeVisible();
   await expect(
-    page.getByRole("heading", { level: 1, name: "Consultoría de estrategia" }),
+    page.getByRole("heading", { level: 2, name: "Firmas de estrategia en España" }),
   ).toBeVisible();
-  await expect(page.getByText("Segmento de Consultoría")).toBeVisible();
   const nav = page.getByRole("navigation", { name: "En esta guía" });
   if (isMobile) await nav.locator("summary").click();
-  await expect(nav.getByRole("link", { name: "Consultoría de estrategia" })).toHaveAttribute(
+  await expect(nav.getByRole("link", { name: "Subsectores y roles" })).toHaveAttribute(
     "aria-current",
     "page",
   );
+});
+
+test("the old slugs redirect (308) to the chapters that replaced them", async ({ request }) => {
+  for (const [from, to] of [
+    ["estrategia", "subsectores"],
+    ["caso-practico", "ejercicio"],
+  ]) {
+    const res = await request.get(`/industrias/consultoria/${from}`, { maxRedirects: 0 });
+    expect(res.status(), from).toBe(308);
+    expect(res.headers()["location"], from).toMatch(new RegExp(`/industrias/consultoria/${to}$`));
+  }
+  // Other industries never had those slugs: they stay a 404.
+  const gone = await request.get("/industrias/big-law/estrategia", { maxRedirects: 0 });
+  expect(gone.status()).toBe(404);
+});
+
+test("the old addresses end on the new pages when followed", async ({ page }) => {
+  await page.goto("/industrias/consultoria/caso-practico");
+  await expect(page).toHaveURL(/\/industrias\/consultoria\/ejercicio$/);
+  await page.goto("/industrias/consultoria/estrategia");
+  await expect(page).toHaveURL(/\/industrias\/consultoria\/subsectores$/);
 });
 
 test("firm filter narrows the list", async ({ page }) => {
@@ -89,7 +146,7 @@ test("firm filter narrows the list", async ({ page }) => {
 });
 
 test("case happy path with the keyboard-friendly controls", async ({ page }) => {
-  await page.goto("/industrias/consultoria/caso-practico");
+  await page.goto("/industrias/consultoria/ejercicio");
   const next = page.getByRole("button", { name: "Siguiente" });
   await next.click(); // prompt -> questions
   await page.getByLabel(/solo café, o cualquier bebida/).check();
@@ -122,7 +179,7 @@ test("proceso lists the 2026 online tests with their sources", async ({ page }) 
   await expect(drawer.getByRole("link", { name: /Digital assessment/ })).toBeVisible();
 });
 
-test("dated programs live on the strategy page", async ({ page }) => {
-  await page.goto("/industrias/consultoria/estrategia");
+test("dated programs live on the subsectores page", async ({ page }) => {
+  await page.goto("/industrias/consultoria/subsectores");
   await expect(page.getByText(/octava edición/)).toBeVisible();
 });

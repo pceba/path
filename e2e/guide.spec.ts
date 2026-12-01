@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { INDUSTRIES } from "../content/catalog";
 
-const PAGES = INDUSTRIES.filter((i) => i.status === "live").flatMap((i) =>
+/** All ten chapters of all six industries, outlines included. */
+const PAGES = INDUSTRIES.flatMap((i) =>
   [...i.sections, ...i.segments].map((p) => `/industrias/${i.slug}/${p.slug}`),
 );
 /** Three `##` headings, so the table of contents and the scroll-spy have something to do. */
@@ -10,7 +11,7 @@ const LONG = "/industrias/big-law/empresas";
 test("every table-of-contents link points at a heading that exists, on every guide page", async ({
   page,
 }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(240_000);
   for (const path of PAGES) {
     await page.goto(path);
     const missing = await page.evaluate(() =>
@@ -95,12 +96,12 @@ test("reading progress bar fills from 0 to 1 over the article", async ({ page })
 test("previous/next cards show the neighbour's summary and navigate", async ({ page }) => {
   await page.goto("/industrias/big-law/empresas");
   const pager = page.getByRole("navigation", { name: "Anterior y siguiente" });
-  await expect(pager.getByRole("link", { name: /Anterior/ })).toContainText("Cómo funciona");
+  await expect(pager.getByRole("link", { name: /Anterior/ })).toContainText("Perfiles y grados");
   await expect(pager.getByRole("link", { name: /Siguiente/ })).toContainText(
-    "La semana de un júnior",
+    "Medias por nivel de un estudio salarial",
   );
   await pager.getByRole("link", { name: /Siguiente/ }).click();
-  await expect(page).toHaveURL(/\/industrias\/big-law\/el-trabajo$/);
+  await expect(page).toHaveURL(/\/industrias\/big-law\/sueldos$/);
 });
 
 test("Copiar enlace copies the page address and shows a toast", async ({ page, context }) => {
@@ -112,17 +113,30 @@ test("Copiar enlace copies the page address and shows a toast", async ({ page, c
   );
 });
 
-test("the hub has the same hero and an industry in preparation keeps its notice", async ({
+test("the six hubs share one template: hero, ten chapters, tools and exercise, no status label", async ({
   page,
 }) => {
-  await page.goto("/industrias/banca-de-inversion");
-  await expect(page.getByRole("heading", { level: 1, name: "Banca de inversión" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Empieza por/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Copiar enlace" })).toBeVisible();
-
-  await page.goto("/industrias/private-equity");
-  await expect(page.getByRole("heading", { level: 1, name: "Private equity" })).toBeVisible();
-  await expect(page.getByText("En preparación").first()).toBeVisible();
+  for (const [slug, name] of [
+    ["banca-de-inversion", "Banca de inversión"],
+    ["private-equity", "Private equity"],
+    ["data-science", "Data science"],
+    ["inteligencia-artificial", "Inteligencia artificial"],
+  ]) {
+    await page.goto(`/industrias/${slug}`);
+    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Empieza por/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Copiar enlace" })).toBeVisible();
+    const main = page.getByRole("main");
+    await expect(main.getByRole("heading", { level: 2 })).toHaveCount(3);
+    await expect(
+      main.getByRole("region", { name: "La guía, en orden" }).getByRole("listitem"),
+    ).toHaveCount(9);
+    await expect(main.getByRole("link", { name: "Hacer ejercicio" })).toHaveAttribute(
+      "href",
+      `/industrias/${slug}/ejercicio`,
+    );
+    await expect(main.getByText(/en preparación|pronto|próximamente/i)).toHaveCount(0);
+  }
 });
 
 test("no horizontal scroll on guide pages", async ({ page }) => {

@@ -6,7 +6,7 @@
  *
  * Conventions (see content/README.md):
  * - An industry page `/industrias/<slug>/<page>` renders `content/industrias/<slug>/<page>.mdx`.
- *   Every section and segment listed for a `live` industry must have that file.
+ *   Every chapter of every industry must have that file (an outline when nothing is citable yet).
  * - Sources for an industry live in `content/industrias/<slug>/meta.ts` (`meta`, `sources`);
  *   `<Cite n={k} />` in any of its MDX points at `sources[k - 1]`.
  * - A preparation guide with `hasContent: true` renders `content/preparacion/<slug>.mdx`.
@@ -26,7 +26,11 @@ export type IndustrySlug =
 export type RustIndustry =
   "consulting" | "ai" | "data-science" | "private-equity" | "investment-banking" | "big-law";
 
-/** `live`: hub and sections are published. `preparing`: hub only, marked "en preparación". */
+/**
+ * `live`: the chapters carry cited content. `preparing`: the ten chapters exist as MDX outlines
+ * (what each will cover, no facts). The hub and every chapter render in both cases; the status
+ * is never shown to readers as a badge.
+ */
 export type Status = "live" | "preparing";
 
 export type Page = {
@@ -47,24 +51,86 @@ export type Industry = {
   /** One certain sentence: what the industry is. Shown on the map, the home and the hub. */
   line: string;
   status: Status;
-  /** The reading path, in order. Previous/next follows this list. Empty while preparing. */
+  /** The ten chapters in `SECTION_SLUGS` order. Previous/next follows this list. */
   sections: Page[];
-  /** Sub-fields with their own page (e.g. strategy consulting). Same URL level as sections. */
+  /** Pages outside the ten chapters. Empty today: `estrategia` became the `subsectores` chapter. */
   segments: Page[];
   /** Section slug to suggest as the first read on the hub. */
   startHere?: string;
 };
 
-/** Canonical section slugs. Industries may add their own (e.g. `caso-practico`). */
+/**
+ * The ten chapters of every industry hub, in reading order. The same slugs, titles and order in
+ * all six industries (docs/design/product-map-neon.md §3). A chapter with nothing citable yet is
+ * an MDX outline: what it will cover, no facts.
+ */
 export const SECTION_SLUGS = [
   "como-funciona",
+  "subsectores",
   "el-trabajo",
-  "sueldos",
+  "perfiles",
   "empresas",
+  "sueldos",
   "proceso",
+  "ejercicio",
   "recursos",
   "personas",
 ] as const;
+
+export type SectionSlug = (typeof SECTION_SLUGS)[number];
+
+/** One title per chapter, shared by the six industries. */
+export const SECTION_TITLES: Record<SectionSlug, string> = {
+  "como-funciona": "Cómo funciona",
+  subsectores: "Subsectores y roles",
+  "el-trabajo": "El trabajo",
+  perfiles: "Perfiles y grados",
+  empresas: "Empresas en España",
+  sueldos: "Sueldos",
+  proceso: "Proceso de selección",
+  ejercicio: "Ejercicio",
+  recursos: "Recursos",
+  personas: "Personas",
+};
+
+/**
+ * How the hub groups the chapters: the numbered guide, then the industry's own exercise (band 4),
+ * then the annexes. Derived from `SECTION_SLUGS`, so the order stays in one place.
+ */
+export const CHAPTER_GROUPS = {
+  guide: SECTION_SLUGS.slice(0, 7),
+  exercise: "ejercicio",
+  annex: ["recursos", "personas"],
+} as const;
+
+/** Slugs that used to exist and now live elsewhere. The route redirects them (308). */
+const LEGACY_SECTIONS: Partial<Record<IndustrySlug, Record<string, SectionSlug>>> = {
+  consultoria: { estrategia: "subsectores", "caso-practico": "ejercicio" },
+};
+
+/** The current chapter that replaced an old slug, or undefined when `slug` was never moved. */
+export function legacySection(industry: string, slug: string): SectionSlug | undefined {
+  return LEGACY_SECTIONS[industry as IndustrySlug]?.[slug];
+}
+
+/** Every old slug with its industry, for `generateStaticParams` (so the redirects prerender). */
+export function legacySectionParams(): { slug: string; seccion: string }[] {
+  return Object.entries(LEGACY_SECTIONS).flatMap(([slug, map]) =>
+    Object.keys(map ?? {}).map((seccion) => ({ slug, seccion })),
+  );
+}
+
+type Chapter = { summary: string; prep?: PrepSlug[] };
+
+/** Builds the ten chapters of an industry, always in `SECTION_SLUGS` order. */
+function chapters(info: Record<SectionSlug, Chapter>): Page[] {
+  return SECTION_SLUGS.map((slug) => ({
+    slug,
+    title: SECTION_TITLES[slug],
+    summary: info[slug].summary,
+    ...(info[slug].prep ? { prep: info[slug].prep } : {}),
+  }));
+}
 
 export const INDUSTRIES: readonly Industry[] = [
   {
@@ -74,54 +140,45 @@ export const INDUSTRIES: readonly Industry[] = [
     line: "Asesorar a empresas por proyectos: estrategia, gestión y tecnología.",
     status: "live",
     startHere: "como-funciona",
-    sections: [
-      {
-        slug: "como-funciona",
-        title: "Cómo funciona",
+    sections: chapters({
+      "como-funciona": {
         summary: "Tipos de firma, cómo se organiza el trabajo y cómo se sube de nivel.",
       },
-      {
-        slug: "el-trabajo",
-        title: "El trabajo",
+      subsectores: {
+        summary:
+          "Estrategia, operaciones, tecnología y transformación. Por ahora, la consultoría de estrategia: McKinsey, BCG y Bain y los programas que abren.",
+        prep: ["entrevistas-de-caso"],
+      },
+      "el-trabajo": {
         summary: "Una semana de ejemplo, las habilidades que se usan, viajes y horas.",
       },
-      {
-        slug: "empresas",
-        title: "Empresas en España",
+      perfiles: {
+        summary: "Los grados y perfiles de entrada y lo que piden las firmas.",
+      },
+      empresas: {
         summary: "Quién contrata, en qué oficinas y con qué programas de entrada.",
       },
-      {
-        slug: "proceso",
-        title: "Proceso de selección",
+      sueldos: {
+        summary: "Solo estudios citados, con su año y sus límites.",
+      },
+      proceso: {
         summary: "Fases, fechas publicadas y cómo prepararte.",
         prep: ["entrevistas-de-caso", "cv-y-carta"],
       },
-      {
-        slug: "caso-practico",
-        title: "Caso práctico",
-        summary: "Una estimación de mercado paso a paso, con pistas. Sin IA y sin cuenta.",
+      ejercicio: {
+        summary:
+          "Caso práctico guiado: una estimación de mercado paso a paso, con pistas. Sin IA y sin cuenta.",
         prep: ["entrevistas-de-caso"],
       },
-      {
-        slug: "recursos",
-        title: "Recursos",
+      recursos: {
         summary: "Webs oficiales de las firmas, guías y material para practicar.",
       },
-      {
-        slug: "personas",
-        title: "Personas",
+      personas: {
         summary: "Networking bien hecho y una plantilla de mensaje.",
         prep: ["networking"],
       },
-    ],
-    segments: [
-      {
-        slug: "estrategia",
-        title: "Consultoría de estrategia",
-        summary: "McKinsey, BCG y Bain: qué hacen, dónde están en España y qué programas abren.",
-        prep: ["entrevistas-de-caso"],
-      },
-    ],
+    }),
+    segments: [],
   },
   {
     slug: "inteligencia-artificial",
@@ -130,7 +187,44 @@ export const INDUSTRIES: readonly Industry[] = [
     rust: "ai",
     line: "Construir, integrar y evaluar sistemas de inteligencia artificial, y los puestos que giran en torno a ellos.",
     status: "preparing",
-    sections: [],
+    startHere: "como-funciona",
+    sections: chapters({
+      "como-funciona": {
+        summary: "Cómo se organiza el trabajo con IA en las empresas y qué hace cada equipo.",
+      },
+      subsectores: {
+        summary: "Applied AI, ML engineering, investigación y MLOps, con los roles de cada uno.",
+      },
+      "el-trabajo": {
+        summary:
+          "Un día de trabajo, las herramientas que se usan y cómo se mide un buen resultado.",
+      },
+      perfiles: {
+        summary: "Los grados y los conocimientos técnicos que piden los puestos.",
+      },
+      empresas: {
+        summary: "Tipos de empresa que contratan en España y qué buscan en un perfil junior.",
+      },
+      sueldos: {
+        summary: "Solo estudios citados, con su año y sus límites.",
+      },
+      proceso: {
+        summary: "Rondas habituales, pruebas técnicas y cómo prepararte.",
+        prep: ["entrevistas-tecnicas"],
+      },
+      ejercicio: {
+        summary:
+          "Diseño guiado de un sistema ML o LLM: datos, evaluación, latencia y fallos. Sin IA y sin cuenta.",
+        prep: ["entrevistas-tecnicas"],
+      },
+      recursos: {
+        summary: "Cursos, documentación y material oficial para practicar.",
+      },
+      personas: {
+        summary: "Cómo hablar con quien ya trabaja en IA y dónde encontrar comunidades.",
+        prep: ["networking"],
+      },
+    }),
     segments: [],
   },
   {
@@ -139,7 +233,43 @@ export const INDUSTRIES: readonly Industry[] = [
     rust: "data-science",
     line: "Analizar datos y construir modelos que ayudan a tomar decisiones.",
     status: "preparing",
-    sections: [],
+    startHere: "como-funciona",
+    sections: chapters({
+      "como-funciona": {
+        summary: "Cómo trabajan los equipos de datos y dónde encajan dentro de una empresa.",
+      },
+      subsectores: {
+        summary: "Analytics, product data science y ML aplicado, con los roles de cada uno.",
+      },
+      "el-trabajo": {
+        summary: "Un día de trabajo, las herramientas que se usan y cómo se comunica un resultado.",
+      },
+      perfiles: {
+        summary: "Los grados y los conocimientos técnicos que piden los puestos.",
+      },
+      empresas: {
+        summary: "Tipos de empresa que contratan en España y qué buscan en un perfil junior.",
+      },
+      sueldos: {
+        summary: "Solo estudios citados, con su año y sus límites.",
+      },
+      proceso: {
+        summary: "Rondas habituales, pruebas técnicas y cómo prepararte.",
+        prep: ["entrevistas-tecnicas"],
+      },
+      ejercicio: {
+        summary:
+          "Ejercicio guiado de SQL e interpretación de un experimento A/B. Sin IA y sin cuenta.",
+        prep: ["entrevistas-tecnicas"],
+      },
+      recursos: {
+        summary: "Cursos, documentación y conjuntos de datos abiertos para practicar.",
+      },
+      personas: {
+        summary: "Cómo hablar con quien ya trabaja con datos y dónde encontrar comunidades.",
+        prep: ["networking"],
+      },
+    }),
     segments: [],
   },
   {
@@ -148,7 +278,43 @@ export const INDUSTRIES: readonly Industry[] = [
     rust: "private-equity",
     line: "Fondos que compran participaciones en empresas, las gestionan durante años y las venden.",
     status: "preparing",
-    sections: [],
+    startHere: "como-funciona",
+    sections: chapters({
+      "como-funciona": {
+        summary: "Cómo funciona un fondo: de levantar capital a vender las participadas.",
+      },
+      subsectores: {
+        summary: "Buyout, growth, venture capital e infraestructuras, con los roles de cada uno.",
+      },
+      "el-trabajo": {
+        summary: "Una semana de ejemplo, la escalera de niveles y el tipo de tareas de cada uno.",
+      },
+      perfiles: {
+        summary: "La formación y la experiencia que piden los fondos y cómo se entra.",
+      },
+      empresas: {
+        summary: "Tipos de fondo con presencia en España y qué buscan en un perfil junior.",
+      },
+      sueldos: {
+        summary: "Solo estudios citados, con su año y sus límites.",
+      },
+      proceso: {
+        summary: "Rondas habituales, pruebas de modelización y cómo prepararte.",
+        prep: ["entrevistas-de-caso", "pruebas-de-modelizacion"],
+      },
+      ejercicio: {
+        summary:
+          "Mini-caso guiado de inversión: las palancas de retorno de un LBO sencillo. Sin IA y sin cuenta.",
+        prep: ["pruebas-de-modelizacion"],
+      },
+      recursos: {
+        summary: "Asociaciones del sector, informes y material para practicar.",
+      },
+      personas: {
+        summary: "Cómo hablar con quien ya trabaja en un fondo y dónde encontrar comunidades.",
+        prep: ["networking"],
+      },
+    }),
     segments: [],
   },
   {
@@ -158,31 +324,27 @@ export const INDUSTRIES: readonly Industry[] = [
     line: "Asesorar a empresas en compras, ventas, fusiones y salidas a bolsa.",
     status: "live",
     startHere: "como-funciona",
-    sections: [
-      {
-        slug: "como-funciona",
-        title: "Cómo funciona",
+    sections: chapters({
+      "como-funciona": {
         summary:
           "Qué hace un banco de inversión, quién contrata en España y por qué puertas se entra.",
       },
-      {
-        slug: "empresas",
-        title: "Empresas en España",
-        summary: "Bancos españoles, boutiques, Big Four y bancos internacionales: quién contrata.",
+      subsectores: {
+        summary: "M&A, ECM y DCM, mercados y reestructuración, con los roles de cada uno.",
       },
-      {
-        slug: "el-trabajo",
-        title: "El trabajo",
+      "el-trabajo": {
         summary: "La semana de un analista, la escalera de niveles y las horas.",
       },
-      {
-        slug: "sueldos",
-        title: "Sueldos",
+      perfiles: {
+        summary: "Los grados y los conocimientos que piden los bancos.",
+      },
+      empresas: {
+        summary: "Bancos españoles, boutiques, Big Four y bancos internacionales: quién contrata.",
+      },
+      sueldos: {
         summary: "Rangos por nivel de un estudio de remuneración, con su año y sus límites.",
       },
-      {
-        slug: "proceso",
-        title: "Proceso de selección",
+      proceso: {
         summary: "Calendario en España, lo que sabemos de las fases y los temas técnicos.",
         prep: [
           "entrevistas-tecnicas",
@@ -191,18 +353,19 @@ export const INDUSTRIES: readonly Industry[] = [
           "cv-y-carta",
         ],
       },
-      {
-        slug: "recursos",
-        title: "Recursos",
+      ejercicio: {
+        summary:
+          "Lectura guiada de una cuenta de resultados y valoración básica por múltiplos y DCF. Sin IA y sin cuenta.",
+        prep: ["pruebas-de-modelizacion"],
+      },
+      recursos: {
         summary: "Webs oficiales, prensa y material para prepararte.",
       },
-      {
-        slug: "personas",
-        title: "Personas",
+      personas: {
         summary: "Cómo hablar con quien ya trabaja ahí, sin universidad «target».",
         prep: ["networking"],
       },
-    ],
+    }),
     segments: [],
   },
   {
@@ -212,45 +375,41 @@ export const INDUSTRIES: readonly Industry[] = [
     line: "Los grandes despachos de abogados de negocios: operaciones, litigios y regulación.",
     status: "live",
     startHere: "como-funciona",
-    sections: [
-      {
-        slug: "como-funciona",
-        title: "Cómo funciona",
+    sections: chapters({
+      "como-funciona": {
         summary: "Qué hace un despacho de negocios, cómo gana dinero y cómo se entra en España.",
       },
-      {
-        slug: "empresas",
-        title: "Empresas en España",
-        summary: "Despachos españoles e internacionales en Madrid y Barcelona, y qué ofrecen.",
+      subsectores: {
+        summary:
+          "Mercantil y M&A, bancario, fiscal, procesal y laboral, con los roles de cada área.",
       },
-      {
-        slug: "el-trabajo",
-        title: "El trabajo",
+      "el-trabajo": {
         summary: "La semana de un júnior y la escalera de niveles.",
       },
-      {
-        slug: "sueldos",
-        title: "Sueldos",
+      perfiles: {
+        summary: "Los grados y los requisitos de acceso que piden los despachos.",
+      },
+      empresas: {
+        summary: "Despachos españoles e internacionales en Madrid y Barcelona, y qué ofrecen.",
+      },
+      sueldos: {
         summary: "Medias por nivel de un estudio salarial del sector legal, con sus límites.",
       },
-      {
-        slug: "proceso",
-        title: "Proceso de selección",
+      proceso: {
         summary: "Del grado al examen de acceso y cómo reclutan los despachos.",
         prep: ["assessment-centres", "cv-y-carta"],
       },
-      {
-        slug: "recursos",
-        title: "Recursos",
+      ejercicio: {
+        summary: "Análisis guiado de una cláusula o de un supuesto mercantil. Sin IA y sin cuenta.",
+      },
+      recursos: {
         summary: "La ley, la convocatoria del examen y las páginas de talento de los despachos.",
       },
-      {
-        slug: "personas",
-        title: "Personas",
+      personas: {
         summary: "Cómo hablar con quien ya trabaja ahí, sin universidad «target».",
         prep: ["networking"],
       },
-    ],
+    }),
     segments: [],
   },
 ];
@@ -392,7 +551,7 @@ export const RESOURCES: readonly Resource[] = [
   {
     id: "caso-cafeteria",
     title: "Caso práctico: estimación de mercado",
-    url: "/industrias/consultoria/caso-practico",
+    url: "/industrias/consultoria/ejercicio",
     type: "casos",
     industries: ["consultoria"],
     publisher: "Esta guía",
@@ -722,7 +881,10 @@ export function getPage(
   industry: Industry,
   slug: string,
 ): { page: Page; kind: PageKind } | undefined {
-  const section = industry.sections.find((s) => s.slug === slug);
+  // An old slug resolves to the chapter that replaced it, so links written before the move keep
+  // their label. The route still redirects them (308).
+  const current = legacySection(industry.slug, slug) ?? slug;
+  const section = industry.sections.find((s) => s.slug === current);
   if (section) return { page: section, kind: "section" };
   const segment = industry.segments.find((s) => s.slug === slug);
   return segment ? { page: segment, kind: "segment" } : undefined;

@@ -9,10 +9,11 @@ test("compare two live guides side by side, with sources", async ({ page }) => {
   await expect(table.getByRole("columnheader")).toHaveCount(2);
   await expect(table.getByRole("rowheader", { name: "Sueldo de entrada" })).toBeVisible();
   await expect(table.getByRole("link", { name: "Fuente: Sueldos" }).first()).toBeVisible();
-  // Add a guide in preparation: its values are dashes with the reason.
+  // Add an industry with no cited data yet: its values are dashes with the reason. The wording
+  // belongs to `src/components/compare`, so the check only needs a reason, not its exact text.
   await section.getByRole("button", { name: "Private equity" }).click();
   await expect(table.getByRole("columnheader")).toHaveCount(3);
-  await expect(table.getByText("Guía en preparación").first()).toBeVisible();
+  await expect(table.getByText(/Guía en preparación|Sin datos citados/).first()).toBeVisible();
   // Three is the maximum: the remaining chips are disabled.
   await expect(section.getByRole("button", { name: "Big law" })).toBeDisabled();
   await expect(page.getByRole("link", { name: "Haz el test" })).toHaveAttribute(
