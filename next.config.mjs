@@ -67,13 +67,42 @@ const commonHeaders = (referrer = "strict-origin-when-cross-origin") => [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
 ];
 
+/**
+ * Guide slugs that used to live at `/preparacion/<slug>` and now live at
+ * `/preparacion/guias/<slug>`. Keep in step with `PREP_GUIDES` in content/catalog.ts (a redirect
+ * assertion per slug in e2e/preparacion-library.spec.ts fails on drift). `cv-y-carta` became the
+ * CV block and is redirected separately.
+ */
+const GUIDE_SLUGS = [
+  "entrevistas-de-caso",
+  "entrevistas-tecnicas",
+  "pruebas-de-modelizacion",
+  "assessment-centres",
+  "fit-y-comportamiento",
+  "networking",
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   pageExtensions: ["ts", "tsx", "md", "mdx"],
   reactStrictMode: true,
   async redirects() {
-    // Encaje is public; the old account URL must not hit the sign-in wall first.
-    return [{ source: "/cuenta/encaje", destination: "/encaje", permanent: true }];
+    // `permanent: true` is a 308: method and query string survive the move.
+    return [
+      // Encaje is public; the old account URL must not hit the sign-in wall first.
+      { source: "/cuenta/encaje", destination: "/encaje", permanent: true },
+      // Nav Phase 1: the AI tools live under Preparación.
+      { source: "/cv", destination: "/preparacion/cv/revisar", permanent: true },
+      { source: "/practica", destination: "/preparacion/practica-ia", permanent: true },
+      // Mi semana is gone; /empezar is the entry point now.
+      { source: "/semana", destination: "/empezar", permanent: true },
+      { source: "/preparacion/cv-y-carta", destination: "/preparacion/cv", permanent: true },
+      ...GUIDE_SLUGS.map((slug) => ({
+        source: `/preparacion/${slug}`,
+        destination: `/preparacion/guias/${slug}`,
+        permanent: true,
+      })),
+    ];
   },
   async headers() {
     // Disjoint sources so each response carries exactly one CSP (two would be intersected).

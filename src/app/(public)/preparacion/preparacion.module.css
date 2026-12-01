@@ -106,3 +106,62 @@
   color: inherit;
   text-decoration: none;
 }
+
+/* Pillar landing: the areas of Preparación, then the guides library. */
+.areas {
+  display: grid;
+  gap: var(--space-4);
+  padding-block-end: var(--space-10);
+}
+.areasTitle {
+  margin: 0;
+  font: var(--weight-display) var(--text-xl) / var(--leading-tight) var(--font-display);
+  letter-spacing: var(--tracking-display);
+}
+.areaLead {
+  margin: 0;
+  max-width: var(--measure);
+  color: var(--color-text-body);
+}
+.areaList {
+  display: grid;
+  gap: 0 var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--color-rule);
+}
+@media (min-width: 48rem) {
+  .areaList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.areaList > li {
+  border-block-end: 1px solid var(--color-rule);
+}
+.areaLink {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-4);
+  color: inherit;
+  text-decoration: none;
+}
+.areaLink:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.areaName {
+  font: var(--weight-display) var(--text-lg) / 1.3 var(--font-display);
+}
+.areaText {
+  font-size: var(--text-sm);
+  color: var(--color-text-body);
+}
+@media (hover: hover) and (pointer: fine) {
+  .areaLink:hover .areaName {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+}

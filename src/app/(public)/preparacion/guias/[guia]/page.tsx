@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Page, PageHeader, ROUTES, Text } from "@/components/ui";
+import { Page, PageHeader, ROUTES } from "@/components/ui";
+import { Outline } from "@/components/outline/Outline";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Related } from "@/components/nav/Related";
 import { ResourceList } from "@/components/nav/ResourceList";
@@ -13,15 +14,16 @@ import {
   pagesForPrep,
   prepHref,
   resourcesFor,
-} from "../../../../../content/catalog";
-import styles from "../preparacion.module.css";
+} from "../../../../../../content/catalog";
+import styles from "../../preparacion.module.css";
 
 type Params = Promise<{ guia: string }>;
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return PREP_GUIDES.map((g) => ({ guia: g.slug }));
+  // `cv-y-carta` is the CV block at /preparacion/cv, not a guide page.
+  return PREP_GUIDES.filter((g) => g.slug !== "cv-y-carta").map((g) => ({ guia: g.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
@@ -36,7 +38,7 @@ export default async function PreparationGuide({ params }: { params: Params }) {
   const industries = guide.industries.flatMap((s) => getIndustry(s) ?? []);
   const pages = pagesForPrep(guide.slug);
   const hasResources = resourcesFor({ prep: guide.slug }).length > 0;
-  const others = PREP_GUIDES.filter((g) => g.slug !== guide.slug)
+  const others = PREP_GUIDES.filter((g) => g.slug !== guide.slug && g.slug !== "cv-y-carta")
     .slice(0, 4)
     .map((g) => ({ href: prepHref(g.slug), title: g.title, summary: g.summary }));
 
@@ -49,22 +51,28 @@ export default async function PreparationGuide({ params }: { params: Params }) {
           { href: prepHref(guide.slug), label: guide.title },
         ]}
       />
-      <PageHeader
-        size="page"
-        eyebrow={guide.hasContent ? undefined : "En preparación"}
-        title={guide.title}
-        lead={guide.summary}
-      >
-        {guide.hasContent ? null : (
-          <Text variant="muted">
-            Estamos escribiendo esta guía a partir de fuentes citables. Hasta entonces, aquí tienes
-            dónde se usa y qué material enlazamos.
-          </Text>
-        )}
-      </PageHeader>
+      <PageHeader size="page" title={guide.title} lead={guide.summary} />
 
       <div className={styles.layout}>
         <div className={styles.main}>
+          {guide.hasContent ? null : (
+            <Outline
+              sections={[
+                {
+                  title: "Qué es y cuándo se usa",
+                  text: "La prueba o la conversación, en qué momento del proceso aparece y qué mide.",
+                },
+                {
+                  title: "Cómo se prepara",
+                  text: "Un orden de trabajo para llegar con método, de lo básico a lo que más se valora.",
+                },
+                {
+                  title: "Ejemplos y práctica",
+                  text: "Ejemplos resueltos y ejercicios para ensayar sin cuenta y sin clave.",
+                },
+              ]}
+            />
+          )}
           {pages.length ? (
             <section aria-labelledby="paginas" className={styles.block}>
               <h2 id="paginas" className={styles.blockTitle}>

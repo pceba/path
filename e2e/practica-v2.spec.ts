@@ -102,7 +102,7 @@ test.describe("case types and one choose-one pattern", () => {
   test("a case family with four cases, each with its own demo and a guide link", async ({
     page,
   }) => {
-    await page.goto("/practica");
+    await page.goto("/preparacion/practica-ia");
     const log = page.getByRole("log", { name: "Conversación" });
     const cases = page.getByRole("radiogroup", { name: "Tipo de caso" });
     await expect(cases.getByRole("radio")).toHaveCount(4);
@@ -128,7 +128,7 @@ test.describe("case types and one choose-one pattern", () => {
   test("technical and behavioural practice have no case picker; switching back remembers nothing odd", async ({
     page,
   }) => {
-    await page.goto("/practica");
+    await page.goto("/preparacion/practica-ia");
     const types = page.getByRole("radiogroup", { name: "Tipo de práctica" });
     await types.getByRole("radio", { name: "Técnicas" }).click();
     await expect(page.getByRole("radiogroup", { name: "Tipo de caso" })).toHaveCount(0);
@@ -142,7 +142,7 @@ test.describe("case types and one choose-one pattern", () => {
   test("provider and practice type are the same control and the provider is keyboard-operable", async ({
     page,
   }) => {
-    await page.goto("/practica");
+    await page.goto("/preparacion/practica-ia");
     const provider = page.getByRole("radiogroup", { name: "Proveedor" });
     await expect(provider.getByRole("radio")).toHaveCount(3);
     await provider.getByRole("radio", { name: "Gemini" }).focus();
@@ -160,7 +160,7 @@ test.describe("case types and one choose-one pattern", () => {
     page,
   }) => {
     const calls = await mockGemini(page);
-    await page.goto("/practica");
+    await page.goto("/preparacion/practica-ia");
     await page
       .getByRole("radiogroup", { name: "Tipo de caso" })
       .getByRole("radio", { name: "Beneficio" })
@@ -203,7 +203,7 @@ test.describe("case types and one choose-one pattern", () => {
 
 test.describe("history", () => {
   test("empty state explains what will appear and offers no delete", async ({ page }) => {
-    await page.goto("/practica");
+    await page.goto("/preparacion/practica-ia");
     const progress = page.getByRole("region", { name: "Tu progreso" });
     await expect(progress.getByText("Aún no hay sesiones")).toBeVisible();
     await expect(progress.getByRole("button", { name: /Borrar/ })).toHaveCount(0);
@@ -213,7 +213,7 @@ test.describe("history", () => {
     page,
   }) => {
     await seedHistory(page);
-    await page.goto("/practica");
+    await page.goto("/preparacion/practica-ia");
     const progress = page.getByRole("region", { name: "Tu progreso" });
     // Two consulting sessions: estructura went 2 → 3, so the hint says +1; the first one has none.
     const consulting = progress.getByRole("term").filter({ hasText: "Estructura" });
@@ -228,7 +228,7 @@ test.describe("history", () => {
 
   test("a broken stored value never crashes the page", async ({ page }) => {
     await page.addInitScript((k) => localStorage.setItem(k, "{not json"), HISTORY_KEY);
-    await page.goto("/practica");
+    await page.goto("/preparacion/practica-ia");
     await expect(page.getByRole("region", { name: "Tu progreso" })).toContainText(
       "Aún no hay sesiones",
     );
@@ -236,7 +236,7 @@ test.describe("history", () => {
 
   test("deletes one session, then all after a confirmation", async ({ page }) => {
     await seedHistory(page);
-    await page.goto("/practica");
+    await page.goto("/preparacion/practica-ia");
     const progress = page.getByRole("region", { name: "Tu progreso" });
     await expect(progress.getByRole("listitem")).toHaveCount(3);
 
@@ -264,7 +264,7 @@ test.describe("timer", () => {
   test("is visible, pausable and does not advance while paused", async ({ page }) => {
     await mockGemini(page);
     await page.clock.install();
-    await page.goto("/practica");
+    await page.goto("/preparacion/practica-ia");
     await saveKey(page);
     await page.getByRole("button", { name: "Empezar la práctica" }).click();
     const timer = page.getByRole("timer", { name: "Tiempo de práctica" });
@@ -289,7 +289,7 @@ test.describe("timer", () => {
   test("announces politely every five minutes, not every second", async ({ page }) => {
     await mockGemini(page);
     await page.clock.install();
-    await page.goto("/practica");
+    await page.goto("/preparacion/practica-ia");
     await saveKey(page);
     await page.getByRole("button", { name: "Empezar la práctica" }).click();
     const status = page.getByRole("status").filter({ hasText: /Llevas/ });
@@ -331,7 +331,7 @@ test.describe("voice", () => {
       Object.defineProperty(window, "speechSynthesis", { configurable: true, value: undefined });
     `);
     const calls = await mockGemini(page);
-    await page.goto("/practica");
+    await page.goto("/preparacion/practica-ia");
     await saveKey(page);
     await page.getByRole("button", { name: "Empezar la práctica" }).click();
     await expect(page.getByLabel("Tu respuesta")).toBeVisible();
@@ -345,7 +345,7 @@ test.describe("voice", () => {
   }) => {
     await page.addInitScript(FAKES);
     const calls = await mockGemini(page);
-    await page.goto("/practica");
+    await page.goto("/preparacion/practica-ia");
     await saveKey(page);
     await page.getByRole("button", { name: "Empezar la práctica" }).click();
     const box = page.getByLabel("Tu respuesta");
@@ -385,7 +385,7 @@ test.describe("voice", () => {
   test("a denied microphone explains itself and keeps typing available", async ({ page }) => {
     await page.addInitScript(FAKES);
     await mockGemini(page);
-    await page.goto("/practica");
+    await page.goto("/preparacion/practica-ia");
     await saveKey(page);
     await page.getByRole("button", { name: "Empezar la práctica" }).click();
     await page.getByRole("button", { name: "Hablar" }).click();
@@ -403,7 +403,7 @@ test.describe("voice", () => {
   test("read-aloud is off until asked and speaks the next reply when on", async ({ page }) => {
     await page.addInitScript(FAKES);
     await mockGemini(page);
-    await page.goto("/practica");
+    await page.goto("/preparacion/practica-ia");
     await saveKey(page);
     await page.getByRole("button", { name: "Empezar la práctica" }).click();
     await expect(page.getByRole("log", { name: "Conversación" })).toContainText("gimnasio");
@@ -423,7 +423,7 @@ test.describe("voice", () => {
 test.describe("accessibility and layout", () => {
   test("axe: setup with history and open states", async ({ page }) => {
     await seedHistory(page);
-    await page.goto("/practica");
+    await page.goto("/preparacion/practica-ia");
     await expect(page.getByRole("region", { name: "Tu progreso" })).toBeVisible();
     await page.getByRole("button", { name: "Borrar todo el historial" }).click();
     const result = await new AxeBuilder({ page }).withTags(TAGS).analyze();
@@ -438,7 +438,7 @@ test.describe("accessibility and layout", () => {
       });
     `);
     await mockGemini(page);
-    await page.goto("/practica");
+    await page.goto("/preparacion/practica-ia");
     await saveKey(page);
     await page.getByRole("button", { name: "Empezar la práctica" }).click();
     await expect(page.getByLabel("Tu respuesta")).toBeVisible();
@@ -448,7 +448,7 @@ test.describe("accessibility and layout", () => {
 
   test("no horizontal scroll with history, and tap targets stay usable", async ({ page }) => {
     await seedHistory(page);
-    await page.goto("/practica");
+    await page.goto("/preparacion/practica-ia");
     await expect(page.getByRole("region", { name: "Tu progreso" })).toBeVisible();
     expect(
       await page.evaluate(

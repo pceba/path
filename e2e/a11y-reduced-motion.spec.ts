@@ -107,7 +107,7 @@ const ROUTES = [
   "/calendario",
   "/ofertas",
   "/encaje",
-  "/practica",
+  "/preparacion/practica-ia",
 ];
 
 test.describe("reduced motion", () => {

@@ -58,7 +58,7 @@ export default async function ResourcesPage({ searchParams }: { searchParams: Se
       <PageHeader
         size="tool"
         eyebrow="Material revisado"
-        title="Recursos"
+        title="Recursos revisados"
         lead="Material para prepararte, con la fecha en que una persona abrió cada enlace por última vez."
       />
 

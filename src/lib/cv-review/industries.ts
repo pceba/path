@@ -21,7 +21,7 @@ export type IndustryOption = {
 export const CV_GUIDE: GuideLink = {
   slug: "cv-y-carta",
   title: "CV y carta de presentación",
-  href: "/preparacion/cv-y-carta",
+  href: "/preparacion/cv",
   summary: "El primer filtro de casi todos los procesos: qué contar y cómo.",
 };
 

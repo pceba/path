@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { INDUSTRIES, PREP_GUIDES } from "../../content/catalog";
+import { INDUSTRIES, PREP_GUIDES, prepHref } from "../../content/catalog";
 import { SITE } from "@/lib/site";
 
 const BASE = SITE.url;
@@ -8,14 +8,26 @@ const BASE = SITE.url;
 const STATIC_ROUTES = [
   "/",
   "/industrias",
+  "/empezar",
   "/preparacion",
+  "/preparacion/cv",
+  "/preparacion/cv/revisar",
+  "/preparacion/ejercicios",
+  "/preparacion/preguntas",
+  "/preparacion/practica-ia",
   "/recursos",
   "/ofertas",
-  "/candidaturas",
-  "/calendario",
-  "/diagnostico",
   "/encaje",
-  "/practica",
+  "/eventos",
+  "/calendario",
+  "/candidaturas",
+  "/diagnostico",
+  "/comunidad",
+  "/comunidad/preguntas",
+  "/comunidad/practica-en-pareja",
+  "/comunidad/asociaciones",
+  "/comunidad/universidades",
+  "/contribuir",
   "/legal/privacidad",
   "/legal/terminos",
   "/legal/cookies",
@@ -31,7 +43,8 @@ export function paths(): string[] {
       for (const p of [...i.sections, ...i.segments]) out.push(`/industrias/${i.slug}/${p.slug}`);
     }
   }
-  for (const g of PREP_GUIDES) if (g.hasContent) out.push(`/preparacion/${g.slug}`);
+  // Every guide has a page (an outline until it has content); `cv-y-carta` is /preparacion/cv.
+  for (const g of PREP_GUIDES) if (g.slug !== "cv-y-carta") out.push(prepHref(g.slug));
   return out;
 }
 
