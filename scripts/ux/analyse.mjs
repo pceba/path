@@ -39,7 +39,8 @@ for (const [route, p] of Object.entries(d.pages)) {
 const shell = [];
 const s1 = crawl[1280].shell;
 const s2 = crawl[375].shell;
-for (const [menu, links] of Object.entries(s1.menus)) shell.push([`header:${menu}`, "desktop", links.filter((l) => l.text !== "Path, inicio" || menu === "Industrias")]);
+const persistent = new Set(s1.headerAlways.map((l) => l.href)); // brand + 3 buttons are in every menu capture
+for (const [menu, links] of Object.entries(s1.menus)) shell.push([`header:${menu}`, "desktop", links.filter((l) => !persistent.has(l.href))]);
 shell.push(["header:buttons", "desktop", s1.headerAlways]);
 shell.push(["phone-menu", "phone", s2.phoneMenu]);
 shell.push(["bottom-bar", "phone", s2.bottomBar]);
@@ -62,6 +63,8 @@ const regionLinks = (p, region) => p.links.filter((l) => l.region === region);
 for (const [route, p] of Object.entries(d.pages)) {
   const from = pathOf(route);
   if (route.includes("?") && outbound[from]) continue;
+  // Redirects, 404 pages and /dev showcases are not real sources of navigation.
+  if (p.status !== 200 || pathOf(p.finalUrl) !== from || from.startsWith("/dev/")) continue;
   const bag = (outbound[from] ??= {});
   for (const l of p.links) {
     if (!["main", "breadcrumb", "other"].includes(l.region)) continue;

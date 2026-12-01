@@ -456,10 +456,6 @@
    "viewport": "desktop",
    "links": [
     {
-     "href": "/",
-     "text": "Path, inicio"
-    },
-    {
      "href": "/industrias/consultoria",
      "text": "Consultoría Asesorar a empresas por proyectos: estrategia, g"
     },
@@ -486,28 +482,12 @@
     {
      "href": "/industrias",
      "text": "Ver todas las industrias"
-    },
-    {
-     "href": "/entrar?modo=crear",
-     "text": "Registrarse"
-    },
-    {
-     "href": "/entrar",
-     "text": "Iniciar sesión"
-    },
-    {
-     "href": "/encaje",
-     "text": "Empezar"
     }
    ]
   },
   "header:Herramientas": {
    "viewport": "desktop",
    "links": [
-    {
-     "href": "/encaje",
-     "text": "Encaje Ordena las seis industrias según tu perfil. Tu CV no "
-    },
     {
      "href": "/cv",
      "text": "Revisar CV Comentarios sección a sección con tu propia clave"
@@ -535,18 +515,6 @@
     {
      "href": "/calendario",
      "text": "Calendario Cuándo abre cada programa, con enlace a la web of"
-    },
-    {
-     "href": "/entrar?modo=crear",
-     "text": "Registrarse"
-    },
-    {
-     "href": "/entrar",
-     "text": "Iniciar sesión"
-    },
-    {
-     "href": "/encaje",
-     "text": "Empezar"
     }
    ]
   },
@@ -576,18 +544,6 @@
     {
      "href": "/recursos",
      "text": "Biblioteca de recursos"
-    },
-    {
-     "href": "/entrar?modo=crear",
-     "text": "Registrarse"
-    },
-    {
-     "href": "/entrar",
-     "text": "Iniciar sesión"
-    },
-    {
-     "href": "/encaje",
-     "text": "Empezar"
     }
    ]
   },
@@ -1080,143 +1036,6 @@
   }
  },
  "inbound": {
-  "/": {
-   "shell:header:Industrias": [
-    "Path, inicio"
-   ],
-   "shell:header:buttons": [
-    "Path, inicio"
-   ],
-   "shell:phone-menu": [
-    "Path, inicio"
-   ],
-   "shell:bottom-bar": [
-    "Inicio"
-   ],
-   "shell:footer": [
-    "Path, inicio"
-   ],
-   "page:/industrias/consultoria": [
-    "Inicio"
-   ],
-   "page:/industrias/inteligencia-artificial": [
-    "Inicio"
-   ],
-   "page:/preparacion": [
-    "Inicio"
-   ],
-   "page:/preparacion/cv-y-carta": [
-    "Inicio"
-   ],
-   "page:/recursos": [
-    "Inicio"
-   ],
-   "page:/alertas/baja": [
-    "Volver al inicio"
-   ],
-   "page:/dev/encaje": [
-    "Ir al inicio"
-   ],
-   "page:/dev/home-v7": [
-    "Ir al inicio"
-   ],
-   "page:/no-existe": [
-    "Ir al inicio"
-   ],
-   "page:/industrias/data-science": [
-    "Inicio"
-   ],
-   "page:/industrias/private-equity": [
-    "Inicio"
-   ],
-   "page:/industrias/banca-de-inversion": [
-    "Inicio"
-   ],
-   "page:/industrias/big-law": [
-    "Inicio"
-   ],
-   "page:/preparacion/entrevistas-de-caso": [
-    "Inicio"
-   ],
-   "page:/preparacion/entrevistas-tecnicas": [
-    "Inicio"
-   ],
-   "page:/preparacion/pruebas-de-modelizacion": [
-    "Inicio"
-   ],
-   "page:/preparacion/assessment-centres": [
-    "Inicio"
-   ],
-   "page:/industrias/consultoria/como-funciona": [
-    "Inicio"
-   ],
-   "page:/industrias/banca-de-inversion/como-funciona": [
-    "Inicio"
-   ],
-   "page:/industrias/banca-de-inversion/proceso": [
-    "Inicio"
-   ],
-   "page:/industrias/banca-de-inversion/sueldos": [
-    "Inicio"
-   ],
-   "page:/industrias/banca-de-inversion/el-trabajo": [
-    "Inicio"
-   ],
-   "page:/industrias/consultoria/estrategia": [
-    "Inicio"
-   ],
-   "page:/industrias/banca-de-inversion/empresas": [
-    "Inicio"
-   ],
-   "page:/industrias/consultoria/el-trabajo": [
-    "Inicio"
-   ],
-   "page:/industrias/consultoria/empresas": [
-    "Inicio"
-   ],
-   "page:/industrias/consultoria/proceso": [
-    "Inicio"
-   ],
-   "page:/industrias/consultoria/caso-practico": [
-    "Inicio"
-   ],
-   "page:/industrias/consultoria/recursos": [
-    "Inicio"
-   ],
-   "page:/industrias/consultoria/personas": [
-    "Inicio"
-   ],
-   "page:/preparacion/networking": [
-    "Inicio"
-   ],
-   "page:/industrias/big-law/proceso": [
-    "Inicio"
-   ],
-   "page:/industrias/banca-de-inversion/recursos": [
-    "Inicio"
-   ],
-   "page:/industrias/banca-de-inversion/personas": [
-    "Inicio"
-   ],
-   "page:/industrias/big-law/como-funciona": [
-    "Inicio"
-   ],
-   "page:/industrias/big-law/empresas": [
-    "Inicio"
-   ],
-   "page:/industrias/big-law/el-trabajo": [
-    "Inicio"
-   ],
-   "page:/industrias/big-law/sueldos": [
-    "Inicio"
-   ],
-   "page:/industrias/big-law/recursos": [
-    "Inicio"
-   ],
-   "page:/industrias/big-law/personas": [
-    "Inicio"
-   ]
-  },
   "/industrias/consultoria": {
    "shell:header:Industrias": [
     "Consultoría Asesorar a empresas por proyectos: estrategia, g"
@@ -1562,20 +1381,6 @@
    "page:/empezar": [
     "Elegir una guía →"
    ],
-   "page:/dev/ui": [
-    "Enlace con flecha →",
-    "Con enlace",
-    "Variante enlace"
-   ],
-   "page:/dev/encaje": [
-    "Industrias"
-   ],
-   "page:/dev/home-v7": [
-    "Industrias"
-   ],
-   "page:/no-existe": [
-    "Industrias"
-   ],
    "page:/industrias/data-science": [
     "Industrias"
    ],
@@ -1655,95 +1460,6 @@
     "Industrias"
    ]
   },
-  "/entrar": {
-   "shell:header:Industrias": [
-    "Registrarse",
-    "Iniciar sesión"
-   ],
-   "shell:header:Herramientas": [
-    "Registrarse",
-    "Iniciar sesión"
-   ],
-   "shell:header:Recursos": [
-    "Registrarse",
-    "Iniciar sesión"
-   ],
-   "shell:header:buttons": [
-    "Registrarse",
-    "Iniciar sesión"
-   ],
-   "shell:phone-menu": [
-    "Registrarse",
-    "Iniciar sesión"
-   ],
-   "shell:footer": [
-    "Entrar o crear cuenta"
-   ],
-   "shell:palette": [
-    "Entrar o crear cuenta"
-   ],
-   "page:/encaje": [
-    "Crea una cuenta"
-   ],
-   "page:/cuenta": [
-    "Entrar",
-    "Crear cuenta"
-   ],
-   "page:/cuenta/alertas": [
-    "Entrar",
-    "Crear cuenta"
-   ],
-   "page:/cuenta/bienvenida": [
-    "Entrar",
-    "Crear cuenta"
-   ],
-   "page:/cuenta/exportar": [
-    "Entrar",
-    "Crear cuenta"
-   ],
-   "page:/cuenta/encaje": [
-    "Crea una cuenta"
-   ]
-  },
-  "/encaje": {
-   "shell:header:Industrias": [
-    "Empezar"
-   ],
-   "shell:header:Herramientas": [
-    "Encaje Ordena las seis industrias según tu perfil. Tu CV no ",
-    "Empezar"
-   ],
-   "shell:header:Recursos": [
-    "Empezar"
-   ],
-   "shell:header:buttons": [
-    "Empezar"
-   ],
-   "shell:phone-menu": [
-    "Encaje",
-    "Empezar"
-   ],
-   "shell:tools-sheet": [
-    "Encaje Ordena las seis industrias según tu perfil. Tu CV no "
-   ],
-   "shell:footer": [
-    "Encaje"
-   ],
-   "shell:palette": [
-    "Encaje"
-   ],
-   "page:/": [
-    "Mi encaje Tu CV frente a ofertas reales, leído en tu navegad",
-    "Probar Encaje →",
-    "Probar Encaje"
-   ],
-   "page:/empezar": [
-    "Probar Encaje →"
-   ],
-   "page:/semana": [
-    "Completar mi perfil →"
-   ]
-  },
   "/cv": {
    "shell:header:Herramientas": [
     "Revisar CV Comentarios sección a sección con tu propia clave"
@@ -1788,18 +1504,6 @@
    ],
    "page:/semana": [
     "Hacer el diagnóstico →"
-   ],
-   "page:/dev/ui": [
-    "Variante herramienta"
-   ],
-   "page:/dev/encaje": [
-    "Diagnóstico"
-   ],
-   "page:/dev/home-v7": [
-    "Diagnóstico"
-   ],
-   "page:/no-existe": [
-    "Diagnóstico"
    ]
   },
   "/candidaturas": {
@@ -1830,15 +1534,6 @@
    ],
    "page:/empezar": [
     "Abrir candidaturas →"
-   ],
-   "page:/dev/encaje": [
-    "Candidaturas"
-   ],
-   "page:/dev/home-v7": [
-    "Candidaturas"
-   ],
-   "page:/no-existe": [
-    "Candidaturas"
    ]
   },
   "/semana": {
@@ -2124,6 +1819,179 @@
    ],
    "page:/industrias/big-law/recursos": [
     "Recursos"
+   ]
+  },
+  "/": {
+   "shell:header:buttons": [
+    "Path, inicio"
+   ],
+   "shell:phone-menu": [
+    "Path, inicio"
+   ],
+   "shell:bottom-bar": [
+    "Inicio"
+   ],
+   "shell:footer": [
+    "Path, inicio"
+   ],
+   "page:/industrias/consultoria": [
+    "Inicio"
+   ],
+   "page:/industrias/inteligencia-artificial": [
+    "Inicio"
+   ],
+   "page:/preparacion": [
+    "Inicio"
+   ],
+   "page:/preparacion/cv-y-carta": [
+    "Inicio"
+   ],
+   "page:/recursos": [
+    "Inicio"
+   ],
+   "page:/alertas/baja": [
+    "Volver al inicio"
+   ],
+   "page:/industrias/data-science": [
+    "Inicio"
+   ],
+   "page:/industrias/private-equity": [
+    "Inicio"
+   ],
+   "page:/industrias/banca-de-inversion": [
+    "Inicio"
+   ],
+   "page:/industrias/big-law": [
+    "Inicio"
+   ],
+   "page:/preparacion/entrevistas-de-caso": [
+    "Inicio"
+   ],
+   "page:/preparacion/entrevistas-tecnicas": [
+    "Inicio"
+   ],
+   "page:/preparacion/pruebas-de-modelizacion": [
+    "Inicio"
+   ],
+   "page:/preparacion/assessment-centres": [
+    "Inicio"
+   ],
+   "page:/industrias/consultoria/como-funciona": [
+    "Inicio"
+   ],
+   "page:/industrias/banca-de-inversion/como-funciona": [
+    "Inicio"
+   ],
+   "page:/industrias/banca-de-inversion/proceso": [
+    "Inicio"
+   ],
+   "page:/industrias/banca-de-inversion/sueldos": [
+    "Inicio"
+   ],
+   "page:/industrias/banca-de-inversion/el-trabajo": [
+    "Inicio"
+   ],
+   "page:/industrias/consultoria/estrategia": [
+    "Inicio"
+   ],
+   "page:/industrias/banca-de-inversion/empresas": [
+    "Inicio"
+   ],
+   "page:/industrias/consultoria/el-trabajo": [
+    "Inicio"
+   ],
+   "page:/industrias/consultoria/empresas": [
+    "Inicio"
+   ],
+   "page:/industrias/consultoria/proceso": [
+    "Inicio"
+   ],
+   "page:/industrias/consultoria/caso-practico": [
+    "Inicio"
+   ],
+   "page:/industrias/consultoria/recursos": [
+    "Inicio"
+   ],
+   "page:/industrias/consultoria/personas": [
+    "Inicio"
+   ],
+   "page:/preparacion/networking": [
+    "Inicio"
+   ],
+   "page:/industrias/big-law/proceso": [
+    "Inicio"
+   ],
+   "page:/industrias/banca-de-inversion/recursos": [
+    "Inicio"
+   ],
+   "page:/industrias/banca-de-inversion/personas": [
+    "Inicio"
+   ],
+   "page:/industrias/big-law/como-funciona": [
+    "Inicio"
+   ],
+   "page:/industrias/big-law/empresas": [
+    "Inicio"
+   ],
+   "page:/industrias/big-law/el-trabajo": [
+    "Inicio"
+   ],
+   "page:/industrias/big-law/sueldos": [
+    "Inicio"
+   ],
+   "page:/industrias/big-law/recursos": [
+    "Inicio"
+   ],
+   "page:/industrias/big-law/personas": [
+    "Inicio"
+   ]
+  },
+  "/entrar": {
+   "shell:header:buttons": [
+    "Registrarse",
+    "Iniciar sesión"
+   ],
+   "shell:phone-menu": [
+    "Registrarse",
+    "Iniciar sesión"
+   ],
+   "shell:footer": [
+    "Entrar o crear cuenta"
+   ],
+   "shell:palette": [
+    "Entrar o crear cuenta"
+   ],
+   "page:/encaje": [
+    "Crea una cuenta"
+   ]
+  },
+  "/encaje": {
+   "shell:header:buttons": [
+    "Empezar"
+   ],
+   "shell:phone-menu": [
+    "Encaje",
+    "Empezar"
+   ],
+   "shell:tools-sheet": [
+    "Encaje Ordena las seis industrias según tu perfil. Tu CV no "
+   ],
+   "shell:footer": [
+    "Encaje"
+   ],
+   "shell:palette": [
+    "Encaje"
+   ],
+   "page:/": [
+    "Mi encaje Tu CV frente a ofertas reales, leído en tu navegad",
+    "Probar Encaje →",
+    "Probar Encaje"
+   ],
+   "page:/empezar": [
+    "Probar Encaje →"
+   ],
+   "page:/semana": [
+    "Completar mi perfil →"
    ]
   },
   "/empezar": {
@@ -3217,35 +3085,6 @@
   "/calendario": {},
   "/contribuir": {},
   "/entrar": {},
-  "/cuenta": {
-   "/entrar": [
-    "Entrar",
-    "Crear cuenta"
-   ]
-  },
-  "/cuenta/alertas": {
-   "/entrar": [
-    "Entrar",
-    "Crear cuenta"
-   ]
-  },
-  "/cuenta/bienvenida": {
-   "/entrar": [
-    "Entrar",
-    "Crear cuenta"
-   ]
-  },
-  "/cuenta/exportar": {
-   "/entrar": [
-    "Entrar",
-    "Crear cuenta"
-   ]
-  },
-  "/cuenta/encaje": {
-   "/entrar": [
-    "Crea una cuenta"
-   ]
-  },
   "/alertas/baja": {
    "/": [
     "Volver al inicio"
@@ -3278,59 +3117,6 @@
   "/legal/terminos": {
    "/legal/privacidad": [
     "política de privacidad"
-   ]
-  },
-  "/dev/ui": {
-   "/industrias": [
-    "Enlace con flecha →",
-    "Con enlace",
-    "Variante enlace"
-   ],
-   "/diagnostico": [
-    "Variante herramienta"
-   ]
-  },
-  "/dev/art": {},
-  "/dev/encaje": {
-   "/": [
-    "Ir al inicio"
-   ],
-   "/industrias": [
-    "Industrias"
-   ],
-   "/diagnostico": [
-    "Diagnóstico"
-   ],
-   "/candidaturas": [
-    "Candidaturas"
-   ]
-  },
-  "/dev/home-v7": {
-   "/": [
-    "Ir al inicio"
-   ],
-   "/industrias": [
-    "Industrias"
-   ],
-   "/diagnostico": [
-    "Diagnóstico"
-   ],
-   "/candidaturas": [
-    "Candidaturas"
-   ]
-  },
-  "/no-existe": {
-   "/": [
-    "Ir al inicio"
-   ],
-   "/industrias": [
-    "Industrias"
-   ],
-   "/diagnostico": [
-    "Diagnóstico"
-   ],
-   "/candidaturas": [
-    "Candidaturas"
    ]
   },
   "/industrias/data-science": {
@@ -4405,6 +4191,7 @@
    "/calendario",
    "/contribuir",
    "/entrar",
+   "/dev/ui",
    "/dev/art"
   ],
   "dangling": [
@@ -4422,39 +4209,13 @@
     "target": "/industrias",
     "labels": {
      "Ver todas las industrias": 2,
-     "Industrias": 32,
+     "Industrias": 29,
      "Todas las industrias": 1,
      "Industrias Seis guías: cómo funciona cada una, s": 1,
      "Ver las industrias →": 1,
      "Ver el mapa de industrias →": 1,
      "Explorar industrias →": 1,
-     "Elegir una guía →": 1,
-     "Enlace con flecha →": 1,
-     "Con enlace": 1,
-     "Variante enlace": 1
-    }
-   },
-   {
-    "target": "/entrar",
-    "labels": {
-     "Registrarse": 5,
-     "Iniciar sesión": 5,
-     "Entrar o crear cuenta": 2,
-     "Crea una cuenta": 2,
-     "Entrar": 4,
-     "Crear cuenta": 4
-    }
-   },
-   {
-    "target": "/encaje",
-    "labels": {
-     "Empezar": 5,
-     "Encaje Ordena las seis industrias según tu perfi": 2,
-     "Encaje": 3,
-     "Mi encaje Tu CV frente a ofertas reales, leído e": 1,
-     "Probar Encaje →": 2,
-     "Probar Encaje": 1,
-     "Completar mi perfil →": 1
+     "Elegir una guía →": 1
     }
    },
    {
@@ -4469,17 +4230,16 @@
     "target": "/diagnostico",
     "labels": {
      "Diagnóstico ¿Qué industria encaja contigo? Unas ": 2,
-     "Diagnóstico": 6,
+     "Diagnóstico": 3,
      "Haz el test": 1,
-     "Hacer el diagnóstico →": 2,
-     "Variante herramienta": 1
+     "Hacer el diagnóstico →": 2
     }
    },
    {
     "target": "/candidaturas",
     "labels": {
      "Candidaturas Un tablero para seguir cada solicit": 2,
-     "Candidaturas": 7,
+     "Candidaturas": 4,
      "Nuevo Tracker de candidaturas →": 1,
      "Abrir Candidaturas →": 1,
      "Abrir Candidaturas→": 1,
@@ -4535,6 +4295,27 @@
     "labels": {
      "Biblioteca de recursos": 4,
      "Recursos": 3
+    }
+   },
+   {
+    "target": "/entrar",
+    "labels": {
+     "Registrarse": 2,
+     "Iniciar sesión": 2,
+     "Entrar o crear cuenta": 2,
+     "Crea una cuenta": 1
+    }
+   },
+   {
+    "target": "/encaje",
+    "labels": {
+     "Empezar": 2,
+     "Encaje": 3,
+     "Encaje Ordena las seis industrias según tu perfi": 1,
+     "Mi encaje Tu CV frente a ofertas reales, leído e": 1,
+     "Probar Encaje →": 2,
+     "Probar Encaje": 1,
+     "Completar mi perfil →": 1
     }
    }
   ],
