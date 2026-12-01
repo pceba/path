@@ -260,6 +260,30 @@ const network: Gen = (rnd) => {
   return out;
 };
 
+/** Emprendimiento: one idea that grows. Circles of rising size stand on a ground line, each a stage. */
+const venture: Gen = (rnd) => {
+  const nudge = () => Math.round((rnd() - 0.5) * 8);
+  const radii = [9, 15, 25, 36];
+  const xs = [46, 102, 170, 236];
+  const ys = [148, 126, 100, 72].map((y) => y + nudge());
+  const roles: CoverRole[] = ["mid", "inkSoft", "ink", "accent"];
+  const out: CoverShape[] = [path("M24 176H296", { stroke: "mid", sw: 1.5 })];
+  xs.forEach((x, i) => {
+    const y = at(ys, i);
+    const r = at(radii, i);
+    out.push(path(`M${x} ${y + r}V176`, { stroke: "mid", sw: 1.5, dash: "3 4", lvl: 2 }));
+  });
+  const route = xs.map((x, i) => `${i ? "L" : "M"}${x} ${at(ys, i)}`).join("");
+  out.push(path(route, { stroke: "accent", sw: 2, dash: "2 6", lvl: 2 }));
+  xs.forEach((x, i) => {
+    const y = at(ys, i);
+    const r = at(radii, i);
+    if (i === xs.length - 1) out.push(circ(x, y, r * 1.4, { fill: "accentSoft", lvl: 2 }));
+    out.push(circ(x, y, r, { fill: at(roles, i) }));
+  });
+  return out;
+};
+
 const GENERATORS: Record<IndustrySlug, Gen> = {
   "banca-de-inversion": bars,
   consultoria: matrix,
@@ -267,6 +291,7 @@ const GENERATORS: Record<IndustrySlug, Gen> = {
   "private-equity": layers,
   "data-science": scatter,
   "inteligencia-artificial": network,
+  emprendimiento: venture,
 };
 
 export const COVER_SLUGS = Object.keys(GENERATORS) as IndustrySlug[];

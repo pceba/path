@@ -15,9 +15,9 @@ export type IndustryPhoto = {
 /**
  * What the home card adds to the catalogue line: one short extra sentence and the photo. The extra
  * line only says what the guide covers (or will cover), never a number or a date, so it needs no
- * citation. Photo sources and licences are listed in docs/credits.md.
+ * citation. A guide without a photo yet shows its cover art in the card. Photo sources and licences are listed in docs/credits.md.
  */
-export type IndustryNote = { extra: string; photo: IndustryPhoto };
+export type IndustryNote = { extra: string; photo?: IndustryPhoto };
 
 export const INDUSTRY_NOTES: Record<IndustrySlug, IndustryNote> = {
   consultoria: {
@@ -61,5 +61,8 @@ export const INDUSTRY_NOTES: Record<IndustrySlug, IndustryNote> = {
       src: bigLawPhoto,
       alt: "Lomos de libros de derecho antiguos en una estantería.",
     },
+  },
+  emprendimiento: {
+    extra: "Startups propias, aceleradoras y primeros empleos en startups.",
   },
 };

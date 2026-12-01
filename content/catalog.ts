@@ -20,9 +20,13 @@ export type IndustrySlug =
   | "data-science"
   | "private-equity"
   | "banca-de-inversion"
-  | "big-law";
+  | "big-law"
+  | "emprendimiento";
 
-/** Matches the Rust `Industry` enum (crates/cw-domain) used by postings and matching. */
+/**
+ * Matches the Rust `Industry` enum (crates/cw-domain) used by postings and matching. It is the
+ * engine's list, not the site's: an industry the engine has no rules for yet has no `rust` value.
+ */
 export type RustIndustry =
   "consulting" | "ai" | "data-science" | "private-equity" | "investment-banking" | "big-law";
 
@@ -45,7 +49,11 @@ export type Page = {
 export type Industry = {
   slug: IndustrySlug;
   title: string;
-  rust: RustIndustry;
+  /**
+   * The engine's name for this industry, or absent when the engine has no rules for it yet
+   * (Emprendimiento). Read it through `engineIndustry`; never assume it exists.
+   */
+  rust?: RustIndustry;
   /** Short label for tight spaces (a column head, a chip). Falls back to `title` when absent. */
   short?: string;
   /** One certain sentence: what the industry is. Shown on the map, the home and the hub. */
@@ -61,7 +69,7 @@ export type Industry = {
 
 /**
  * The ten chapters of every industry hub, in reading order. The same slugs, titles and order in
- * all six industries (docs/design/product-map-neon.md §3). A chapter with nothing citable yet is
+ * all industries (docs/design/product-map-neon.md §3). A chapter with nothing citable yet is
  * an MDX outline: what it will cover, no facts.
  */
 export const SECTION_SLUGS = [
@@ -79,7 +87,7 @@ export const SECTION_SLUGS = [
 
 export type SectionSlug = (typeof SECTION_SLUGS)[number];
 
-/** One title per chapter, shared by the six industries. */
+/** One title per chapter, shared by all industries. */
 export const SECTION_TITLES: Record<SectionSlug, string> = {
   "como-funciona": "Cómo funciona",
   subsectores: "Subsectores y roles",
@@ -412,6 +420,49 @@ export const INDUSTRIES: readonly Industry[] = [
     }),
     segments: [],
   },
+  {
+    slug: "emprendimiento",
+    title: "Emprendimiento",
+    line: "Montar una empresa propia o crecer dentro de una startup, desde la primera idea hasta el primer cliente.",
+    status: "preparing",
+    startHere: "como-funciona",
+    sections: chapters({
+      "como-funciona": {
+        summary: "Cómo nace y crece una startup, y qué caminos hay para entrar en el ecosistema.",
+      },
+      subsectores: {
+        summary:
+          "Startups propias, venture building, aceleradoras e incubadoras, primeros empleados en startups y emprendimiento social.",
+      },
+      "el-trabajo": {
+        summary: "Un día de trabajo en una startup, las habilidades que se usan y el ritmo.",
+      },
+      perfiles: {
+        summary: "Los grados y la experiencia que ayudan, y cómo compensar lo que falta.",
+      },
+      empresas: {
+        summary: "Tipos de organización del ecosistema en España y qué buscan en un perfil junior.",
+      },
+      sueldos: {
+        summary: "Solo estudios citados, con su año y sus límites.",
+      },
+      proceso: {
+        summary: "Cómo se entra en una startup o en un programa de aceleración y cómo prepararte.",
+        prep: ["fit-y-comportamiento"],
+      },
+      ejercicio: {
+        summary: "Validar una idea con un lienzo sencillo, paso a paso. Sin IA y sin cuenta.",
+      },
+      recursos: {
+        summary: "Programas, guías y material oficial para empezar.",
+      },
+      personas: {
+        summary: "Cómo hablar con quien ya emprende y dónde encontrar comunidades.",
+        prep: ["networking"],
+      },
+    }),
+    segments: [],
+  },
 ];
 
 /* ---------------------------------------------------------------- preparation guides */
@@ -475,6 +526,7 @@ export const PREP_GUIDES: readonly PrepGuide[] = [
       "private-equity",
       "banca-de-inversion",
       "big-law",
+      "emprendimiento",
     ],
     hasContent: false,
   },
@@ -490,6 +542,7 @@ export const PREP_GUIDES: readonly PrepGuide[] = [
       "private-equity",
       "banca-de-inversion",
       "big-law",
+      "emprendimiento",
     ],
     hasContent: false,
   },
@@ -504,6 +557,7 @@ export const PREP_GUIDES: readonly PrepGuide[] = [
       "private-equity",
       "banca-de-inversion",
       "big-law",
+      "emprendimiento",
     ],
     hasContent: false,
   },
@@ -877,6 +931,11 @@ export const RESOURCES: readonly Resource[] = [
 ];
 
 /* ---------------------------------------------------------------- helpers */
+
+/** The engine's name for an industry, or `undefined` when the engine has no rules for it yet. */
+export function engineIndustry(slug: string): RustIndustry | undefined {
+  return getIndustry(slug)?.rust;
+}
 
 export const industryHref = (slug: string) => `/industrias/${slug}`;
 export const pageHref = (industry: string, page: string) => `/industrias/${industry}/${page}`;

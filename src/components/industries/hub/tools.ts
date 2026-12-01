@@ -32,9 +32,12 @@ export function hubTools(industry: Industry): HubToolGroup[] {
           text: `Tu CV frente a las ofertas de ${name}, en tu navegador.`,
         },
         {
-          href: withIndustry(ROUTES.offers, industry.rust),
+          // An industry the engine has no rules for yet (no `rust`) opens the unfiltered list.
+          href: industry.rust ? withIndustry(ROUTES.offers, industry.rust) : ROUTES.offers,
           label: "Ofertas",
-          text: `Prácticas y puestos junior de ${name}, con enlace al anuncio.`,
+          text: industry.rust
+            ? `Prácticas y puestos junior de ${name}, con enlace al anuncio.`
+            : "Prácticas y puestos junior, con enlace al anuncio.",
         },
         {
           href: withIndustry(ROUTES.events, slug),

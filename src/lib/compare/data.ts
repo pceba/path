@@ -131,4 +131,5 @@ export const COMPARE: Record<IndustrySlug, Record<DimensionId, Cell>> = {
   "private-equity": preparing,
   "data-science": preparing,
   "inteligencia-artificial": preparing,
+  emprendimiento: preparing,
 };

@@ -21,7 +21,7 @@ const CHAPTERS = [
 ] as const;
 
 /**
- * The six industries (slug → name). Kept here, not imported from `content/catalog`, because the
+ * The industries (slug → name). Kept here, not imported from `content/catalog`, because the
  * band ships in the client bundle of every public page and the catalog is large. A unit test
  * checks this list against the catalog.
  */
@@ -32,6 +32,7 @@ export const INDUSTRY_NAMES: Readonly<Record<string, string>> = {
   "private-equity": "Private equity",
   "data-science": "Data science",
   "inteligencia-artificial": "Inteligencia artificial",
+  emprendimiento: "Emprendimiento",
 };
 
 /** The most actions the band ever shows. */
@@ -114,7 +115,7 @@ const PREP: NextAction = {
 };
 const INDUSTRIES_MAP: NextAction = {
   href: ROUTES.industries,
-  label: "Explorar las seis industrias",
+  label: "Explorar las industrias",
   text: "Compáralas lado a lado.",
 };
 
