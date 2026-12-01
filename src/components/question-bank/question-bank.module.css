@@ -213,12 +213,14 @@
 
 /*
  * Print view: the page itself, cleaned. The shell (skip link, header, footer, phone bar, toasts)
- * are siblings of <main> in <body>; they are hidden whenever this page is on screen and printed.
+ * are siblings of <main> in <body>, and the "next step" band follows the page inside <main>; they are
+ * hidden when this page is the one printed.
  * Each question is one block that never splits across pages; the rubric becomes a checklist with
  * a 1 to 5 box per criterion, to score an answer by hand, alone or with another person.
  */
 @media print {
-  body:has(.root) > :not(main) {
+  body:has(.root) > :not(main),
+  body:has(.root) main > :not(:has(.root)) {
     display: none !important;
   }
   .noPrint {
