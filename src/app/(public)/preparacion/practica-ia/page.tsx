@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PracticeApp } from "@/components/practice/PracticeApp";
+import { MODES, type ModeId } from "@/lib/practice/modes";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Page, PageActionSlot, PageHeader, ROUTES } from "@/components/ui";
 import styles from "./practica.module.css";
@@ -10,7 +11,16 @@ export const metadata: Metadata = {
     "Practica un caso de consultoría (estimación de mercado, rentabilidad o compra de una empresa), preguntas técnicas de finanzas o una entrevista de comportamiento con tu propia clave de IA. La clave no sale de tu navegador.",
 };
 
-export default function PracticePage() {
+type Search = Promise<{ modo?: string | string[] }>;
+
+/** `?modo=<ModeId>` picks the starting mode; unknown values fall back to the default. */
+function modeFrom(value: string | string[] | undefined): ModeId | undefined {
+  const v = Array.isArray(value) ? value[0] : value;
+  return MODES.find((m) => m.id === v)?.id;
+}
+
+export default async function PracticePage({ searchParams }: { searchParams: Search }) {
+  const { modo } = await searchParams;
   return (
     <>
       <Page wide>
@@ -42,7 +52,7 @@ export default function PracticePage() {
             </li>
           </ul>
         </PageHeader>
-        <PracticeApp />
+        <PracticeApp initialMode={modeFrom(modo)} />
         <section className={styles.fine} aria-label="Límites">
           <p>
             El entrevistador es una IA: puede equivocarse y no conoce los procesos reales de ninguna

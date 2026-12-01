@@ -26,14 +26,15 @@ type Phase = "setup" | "chat" | "feedback";
  * the only thing kept in the browser is the score of each finished session (`HistoryPanel`). The
  * only thing that leaves the tab is the request to the provider the user chose.
  */
-export function PracticeApp() {
+/** `initialMode` comes from `?modo=` on the page (the question bank links here). */
+export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
   const [provider, setProvider] = useState<ProviderId>("gemini");
   const [models, setModels] = useState<Record<ProviderId, string>>({
     gemini: PROVIDERS.gemini.defaultModel,
     anthropic: PROVIDERS.anthropic.defaultModel,
     openai: PROVIDERS.openai.defaultModel,
   });
-  const [mode, setMode] = useState<ModeId>("consultoria");
+  const [mode, setMode] = useState<ModeId>(initialMode ?? "consultoria");
   const [phase, setPhase] = useState<Phase>("setup");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [streaming, setStreaming] = useState("");
