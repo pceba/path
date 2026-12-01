@@ -2,8 +2,8 @@ import path from "node:path";
 import { expect, test } from "@playwright/test";
 
 // `/dev/encaje` is not served in production, so this runs against `next dev` (playwright.config.ts).
-const DEV_URL = "http://localhost:3100";
-test.skip(!!process.env.BASE_URL, "dev-only route");
+const DEV_URL = process.env.DEV_URL ?? "http://localhost:3100";
+test.skip(!!process.env.BASE_URL && !process.env.DEV_URL, "dev-only route");
 test.use({ baseURL: DEV_URL });
 
 const CV = path.join(__dirname, "fixtures", "cv_lucia_ficticia.txt");

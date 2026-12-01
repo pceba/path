@@ -3,9 +3,9 @@ import { expect, test } from "@playwright/test";
 test("/recursos: search narrows the list and says when nothing matches", async ({ page }) => {
   await page.goto("/recursos");
   const main = page.getByRole("main");
-  const all = await main.getByRole("heading", { level: 2 }).count();
+  const all = await main.locator("h2:not(aside h2, dialog h2, [role=dialog] h2)").count();
   await main.getByRole("searchbox", { name: "Buscar recursos" }).fill("estimación");
-  const some = await main.getByRole("heading", { level: 2 }).count();
+  const some = await main.locator("h2:not(aside h2, dialog h2, [role=dialog] h2)").count();
   expect(some).toBeGreaterThan(0);
   expect(some).toBeLessThan(all);
   await main.getByRole("searchbox", { name: "Buscar recursos" }).fill("zzzxxqq");
@@ -30,7 +30,7 @@ test("/recursos: saved items persist, count and filter", async ({ page }) => {
   await page.reload();
   await expect(main.getByRole("button", { name: /^Guardados/ })).toContainText("1");
   await main.getByRole("button", { name: /^Guardados/ }).click();
-  await expect(main.getByRole("heading", { level: 2 })).toHaveCount(1);
+  await expect(main.locator("h2:not(aside h2, dialog h2, [role=dialog] h2)")).toHaveCount(1);
   await expect(main.getByRole("button", { name: /^Quitar de guardados:/ })).toBeVisible();
 });
 

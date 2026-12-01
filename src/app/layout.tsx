@@ -66,6 +66,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang={SITE.locale}
+      // A pre-hydration script sets data-session (see session-state.ts); the server cannot know it.
+      suppressHydrationWarning
       className={`${sans.variable} ${display.variable} ${displayItalic.variable}`}
     >
       <body>{children}</body>

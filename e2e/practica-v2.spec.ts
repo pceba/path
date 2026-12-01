@@ -111,7 +111,7 @@ test.describe("case types and one choose-one pattern", () => {
     await expect(log).toContainText("bicicletas eléctricas");
     await expect(page.getByRole("link", { name: /estimación de mercado/ })).toHaveAttribute(
       "href",
-      "/industrias/consultoria/caso-practico",
+      "/industrias/consultoria/ejercicio",
     );
 
     await cases.getByRole("radio", { name: "Beneficio" }).click();
