@@ -127,6 +127,14 @@ for (let i = 0; i < N; i++) {
 }
 
 const hAt = (i, j) => field[j * N + i];
+
+// Guard: the lowest terrace must close inside the grid on the left and right. If the cell next to
+// the edge is already above the first cut, the contour is cut by the grid (a straight wall).
+for (let j = 0; j < N; j++) {
+  if (hAt(1, j) >= T_FIRST || hAt(N - 2, j) >= T_FIRST) {
+    throw new Error(`relief: terrain reaches the grid edge at row ${j}; raise EDGE_FADE`);
+  }
+}
 const thresholds = Array.from(
   { length: LEVELS },
   (_, k) => T_FIRST + (k * (T_LAST - T_FIRST)) / (LEVELS - 1),

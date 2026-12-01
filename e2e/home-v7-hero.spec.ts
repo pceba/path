@@ -179,6 +179,67 @@ test.describe("relief", () => {
   });
 });
 
+// The headline must never run into the relief, whichever industry the rotator shows. Words are not
+// all in the DOM at once, so each one is laid out in a hidden copy of the rotator (same classes,
+// same width, so it wraps the same way) and its widest line is measured against the relief's
+// visible left edge: the leftmost point of the terraces, not the SVG box.
+for (const width of [1024, 1280]) {
+  test.describe(`headline and relief at ${width}px`, () => {
+    test.use({ viewport: { width, height: 860 } });
+
+    test("every rotating word ends clear of the relief", async ({ page, isMobile }) => {
+      test.skip(isMobile, "stacked layout: the relief is under the lead, not beside it");
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto(PATH);
+      const edges = await page.evaluate(() => {
+        const rot = document.querySelector<HTMLElement>("[data-testid=hero-rotator]")!;
+        const live = rot.querySelector<HTMLElement>("[data-active]")!;
+        const part = live.querySelector<HTMLElement>("span > span")!;
+        const box = rot.getBoundingClientRect();
+        const words = [...rot.querySelectorAll<HTMLElement>("[data-word]")].map(
+          (s) => s.dataset.word!,
+        );
+        const art = document.querySelector("svg[role=img]")!;
+        const relief = Math.min(
+          ...[...art.querySelectorAll("use[class*='top'], use[class*='wall']")].map(
+            (u) => u.getBoundingClientRect().left,
+          ),
+        );
+        const copy = rot.cloneNode(false) as HTMLElement;
+        copy.removeAttribute("data-testid");
+        copy.style.cssText = `position:absolute;visibility:hidden;left:${box.left + scrollX}px;top:${
+          box.top + scrollY
+        }px;width:${box.width}px`;
+        rot.after(copy);
+        const right = words.map((w) => {
+          const line = document.createElement("span");
+          line.className = live.className;
+          line.innerHTML = w
+            .split(" ")
+            .map((p) => `<span class="${part.className}">${p}</span>`)
+            .join(" ");
+          copy.replaceChildren(line);
+          return {
+            word: w,
+            right: Math.max(
+              ...[...line.querySelectorAll("span")].map((s) => s.getBoundingClientRect().right),
+            ),
+          };
+        });
+        copy.remove();
+        return { relief, right };
+      });
+      expect(edges.right.map((e) => e.word)).toContain("emprendimiento");
+      for (const { word, right } of edges.right) {
+        // A clear strip, not a touch: 24 px at least.
+        expect(right, `"${word}" must end left of the relief`).toBeLessThanOrEqual(
+          edges.relief - 24,
+        );
+      }
+    });
+  });
+}
+
 test.describe("dashed backdrop", () => {
   test("one set of dashed lines runs the whole length of the home, behind the content", async ({
     page,
