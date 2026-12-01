@@ -39,7 +39,13 @@ const ICONS = [
 const EMPTIES = ["postings", "tracker", "saved", "dates"];
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
+// `/dev/*` is not served in production (notFound), so these run against `next dev`.
+const DEV_URL = process.env.DEV_URL ?? "http://localhost:3100";
+
 test.describe("gallery", () => {
+  test.skip(!!process.env.BASE_URL && !process.env.DEV_URL, "dev-only route");
+  test.use({ baseURL: DEV_URL });
+
   test("shows every cover (six industries x three sizes x two surfaces), icon and illustration", async ({
     page,
   }) => {
@@ -145,13 +151,13 @@ test.describe("gallery", () => {
         ...document.querySelectorAll("svg[data-cover], svg[data-icon], svg[data-empty-art]"),
       ];
       return {
-        count: svgs.length,
+        count: svgs.filter((s) => s.closest("main")).length,
         foreign: svgs.filter((s) => s.querySelector("image, foreignObject, script, style, use"))
           .length,
         external: svgs.filter((s) => /https?:|url\(/.test(s.outerHTML)).length,
       };
     });
-    expect(found.count).toBe(36 + 65 + 8); // covers + icons (31 x 2 + 3 titled) + illustrations
+    expect(found.count).toBe(36 + 57 + 8); // gallery in <main>: covers + icons (18 x 3 + 3 titled) + illustrations; shell icons are checked below, not counted
     expect(found.foreign).toBe(0);
     expect(found.external).toBe(0);
     const origin = new URL(page.url()).origin;
@@ -160,7 +166,8 @@ test.describe("gallery", () => {
 });
 
 test.describe("axe", () => {
-  test.use({});
+  test.skip(!!process.env.BASE_URL && !process.env.DEV_URL, "dev-only route");
+  test.use({ baseURL: DEV_URL });
 
   test("/dev/art has no WCAG 2.2 AA violations", async ({ page }) => {
     await page.goto("/dev/art");

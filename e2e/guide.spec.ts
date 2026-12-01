@@ -127,7 +127,7 @@ test("the six hubs share one template: hero, ten chapters, tools and exercise, n
     await expect(page.getByRole("link", { name: /Empieza por/ })).toBeVisible();
     await expect(page.getByRole("button", { name: "Copiar enlace" })).toBeVisible();
     const main = page.getByRole("main");
-    await expect(main.getByRole("heading", { level: 2 })).toHaveCount(3);
+    await expect(main.locator("h2:not(aside h2)")).toHaveCount(3);
     await expect(
       main.getByRole("region", { name: "La guía, en orden" }).getByRole("listitem"),
     ).toHaveCount(9);

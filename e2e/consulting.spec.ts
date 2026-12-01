@@ -15,7 +15,7 @@ test("hub has four bands: header, chapters, tools filtered for the industry, the
 }) => {
   await page.goto("/industrias/consultoria");
   const main = page.getByRole("main");
-  await expect(main.getByRole("heading", { level: 2 })).toHaveText([
+  await expect(main.locator("h2:not(aside h2)")).toHaveText([
     "La guía, en orden",
     "Herramientas para Consultoría",
     "Ejercicio sin IA",

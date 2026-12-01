@@ -5,11 +5,15 @@ import { expect, test } from "@playwright/test";
  * motion collapses durations, and a count-up always ends on the value the server rendered.
  */
 
+// `/dev/ui` is 404 in production, so the tests that use it run against `next dev` (DEV_URL).
+const DEV_URL = process.env.DEV_URL ?? "http://localhost:3100";
+
 test("reduced motion collapses every duration token and disables the page transition", async ({
   page,
 }) => {
+  test.skip(!!process.env.BASE_URL && !process.env.DEV_URL, "dev-only route");
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/dev/ui");
+  await page.goto(`${DEV_URL}/dev/ui`);
   const ms = await page.evaluate(() => {
     const root = getComputedStyle(document.documentElement);
     return ["--dur-fast", "--dur-base", "--dur-slow"].map((n) => {
@@ -40,10 +44,11 @@ test("content is fully visible without JavaScript", async ({ browser }) => {
 });
 
 test("a count-up ends on the server-rendered value", async ({ page, request }) => {
-  const html = await (await request.get("/dev/ui")).text();
+  test.skip(!!process.env.BASE_URL && !process.env.DEV_URL, "dev-only route");
+  const html = await (await request.get(`${DEV_URL}/dev/ui`)).text();
   expect(html).toContain("24 %");
 
-  await page.goto("/dev/ui");
+  await page.goto(`${DEV_URL}/dev/ui`);
   const stat = page.locator("figure p span[aria-live='off']", { hasText: /^\d+ %$/ });
   await stat.scrollIntoViewIfNeeded();
   await expect(stat).toHaveText("24 %", { timeout: 4000 });

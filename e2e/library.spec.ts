@@ -14,7 +14,10 @@ test("/preparacion lists the guides and each frame opens", async ({ page }) => {
   await expect(page.getByText("En preparación")).toHaveCount(0);
   // It links back to industry pages that cover it.
   await expect(
-    page.getByRole("main").getByRole("link", { name: /Proceso de selección/ }),
+    page
+      .getByRole("main")
+      .getByRole("link", { name: /Proceso de selección/ })
+      .first(),
   ).toBeVisible();
 });
 
@@ -22,14 +25,14 @@ test("/recursos shows everything, then filters by industry and type with plain l
   page,
 }) => {
   await page.goto("/recursos");
-  const all = await page.getByRole("main").getByRole("heading", { level: 2 }).count();
+  const all = await page.getByRole("main").locator("h2:not(aside h2)").count();
   expect(all).toBeGreaterThan(3);
 
   const filters = page.getByRole("navigation", { name: "Filtros" });
   await openFilters(page);
   await filters.getByRole("link", { name: "Webs oficiales" }).click();
   await expect(page).toHaveURL(/\?tipo=web-oficial$/);
-  const official = await page.getByRole("main").getByRole("heading", { level: 2 }).count();
+  const official = await page.getByRole("main").locator("h2:not(aside h2)").count();
   expect(official).toBeGreaterThan(0);
   expect(official).toBeLessThan(all);
 
@@ -45,7 +48,7 @@ test("/recursos shows everything, then filters by industry and type with plain l
 
 test("/recursos?industria=...&tipo=... works as a direct link", async ({ page }) => {
   await page.goto("/recursos?industria=consultoria&tipo=casos");
-  const items = page.getByRole("main").getByRole("heading", { level: 2 });
+  const items = page.getByRole("main").locator("h2:not(aside h2)");
   await expect(items).toHaveCount(1);
   await expect(items.first()).toContainText("estimación de mercado");
 });
@@ -61,5 +64,5 @@ test("/recursos explains an empty result in Spanish and offers a way out", async
 
 test("/recursos ignores unknown filter values", async ({ page }) => {
   await page.goto("/recursos?industria=nada&tipo=nada");
-  await expect(page.getByRole("main").getByRole("heading", { level: 2 }).first()).toBeVisible();
+  await expect(page.getByRole("main").locator("h2:not(aside h2)").first()).toBeVisible();
 });
