@@ -29,7 +29,7 @@ export type Cell =
     }
   | { value: null; reason: string };
 
-const PREPARING = "Guía en preparación";
+const PREPARING = "Sin datos citados";
 const none = (reason: string): Cell => ({ value: null, reason });
 const preparing: Record<DimensionId, Cell> = {
   horario: none(PREPARING),

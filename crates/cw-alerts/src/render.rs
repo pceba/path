@@ -73,10 +73,10 @@ pub fn render(digest: &Digest<'_>, site_url: &str) -> Email {
         list.push_str("</p></li>\n");
     }
     text.push_str(&format!(
-        "\n{NOTE}\n\nRecibes este resumen diario porque activaste las alertas. Para dejar de recibirlo: {unsubscribe}\n"
+        "\n{NOTE}\n\nRecibes este resumen semanal porque activaste las alertas. Para dejar de recibirlo: {unsubscribe}\n"
     ));
     let html = format!(
-        "<!doctype html>\n<html lang=\"es\"><body>\n<p>Hola,</p>\n<p>Estas son las ofertas nuevas que mejor encajan con tu perfil:</p>\n<ol>\n{list}</ol>\n<p><small>{NOTE}</small></p>\n<p><small>Recibes este resumen diario porque activaste las alertas. <a href=\"{}\">Darme de baja</a>.</small></p>\n</body></html>\n",
+        "<!doctype html>\n<html lang=\"es\"><body>\n<p>Hola,</p>\n<p>Estas son las ofertas nuevas que mejor encajan con tu perfil:</p>\n<ol>\n{list}</ol>\n<p><small>{NOTE}</small></p>\n<p><small>Recibes este resumen semanal porque activaste las alertas. <a href=\"{}\">Darme de baja</a>.</small></p>\n</body></html>\n",
         escape(&unsubscribe)
     );
     Email {

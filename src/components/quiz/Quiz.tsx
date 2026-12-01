@@ -198,7 +198,7 @@ function Result({ answers, onRepeat }: { answers: number[]; onRepeat: () => void
                       <Link href={`/industrias/${r.slug}`}>Leer la guía de {meta.label}</Link>
                     ) : (
                       <>
-                        Guía en preparación.{" "}
+                        Sin datos citados.{" "}
                         <Link href={`/ofertas?industria=${meta.offersSlug}`}>
                           Ver ofertas de {meta.label}
                         </Link>

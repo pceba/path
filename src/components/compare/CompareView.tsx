@@ -105,7 +105,7 @@ export function CompareView({ initial }: { initial?: IndustrySlug[] }) {
                         {i.status === "live" ? (
                           <Link href={guideHref(i)}>Ver la guía</Link>
                         ) : (
-                          "Guía en preparación"
+                          "Sin datos citados"
                         )}
                       </span>
                     </th>
@@ -146,7 +146,7 @@ export function CompareView({ initial }: { initial?: IndustrySlug[] }) {
                         Ver la guía
                       </Link>
                     ) : (
-                      <span className={styles.headNote}>Guía en preparación</span>
+                      <span className={styles.headNote}>Sin datos citados</span>
                     )
                   }
                 >
