@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mapa del sitio de Path</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Source+Sans+3:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "Source Sans 3", system-ui, sans-serif;
+        background: #eceee8;
+        color: #141a17;
+        padding: 3rem 2rem;
+      }
+      .frame {
+        max-width: 1280px;
+        margin: 0 auto;
+      }
+      .diagram-container {
+        width: 100%;
+        overflow-x: auto;
+      }
+      .eyebrow {
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #535e57;
+        margin-bottom: 0.5rem;
+      }
+      h1 {
+        font-family: "Newsreader", Georgia, serif;
+        font-weight: 400;
+        font-size: 2rem;
+        letter-spacing: -0.01em;
+        margin-bottom: 0.4rem;
+      }
+      .lede {
+        color: #535e57;
+        margin-bottom: 1.5rem;
+        max-width: 60ch;
+      }
+      svg {
+        width: 100%;
+        min-width: 1280px;
+        display: block;
+      }
+      @media print {
+        .diagram-container {
+          overflow-x: visible;
+        }
+        svg {
+          min-width: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <p class="eyebrow">Árbol de páginas, fase 1</p>
+      <h1>Mapa del sitio: el esqueleto completo</h1>
+      <p class="lede">
+        Propuesta de Neon (docs/design/product-map-neon.md) con cinco pilares. Cada página existe
+        aunque empiece vacía.
+      </p>
+      <div class="diagram-container">
+        <svg
+          viewBox="0 0 1280 772"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-labelledby="sitemap-skeleton-title sitemap-skeleton-desc"
+        >
+          <title id="sitemap-skeleton-title">Mapa del sitio de Path: esqueleto completo</title>
+          <desc id="sitemap-skeleton-desc">
+            Las páginas de Path agrupadas en cinco pilares (inicio y cuenta, industrias,
+            preparación, oportunidades, comunidad), marcadas como existentes, a ampliar o nuevas.
+          </desc>
+          <style>
+            .ln {
+              stroke: #535e57;
+              stroke-width: 1;
+              fill: none;
+            }
+            text {
+              font-family: "Source Sans 3", system-ui, sans-serif;
+              fill: #2a332e;
+            }
+            .root {
+              font-family: "Newsreader", Georgia, serif;
+              font-size: 20px;
+              fill: #f6f7f3;
+            }
+            .pillar {
+              font-size: 15px;
+              font-weight: 700;
+              fill: #141a17;
+            }
+            .promise {
+              font-size: 11px;
+              fill: #535e57;
+            }
+            .name {
+              font-size: 12px;
+              font-weight: 600;
+              fill: #141a17;
+            }
+            .name.focal {
+              fill: #0f5f5a;
+            }
+            .chap {
+              font-size: 11px;
+              font-weight: 600;
+              fill: #141a17;
+            }
+            .url {
+              font-size: 10px;
+              fill: #535e57;
+            }
+            .strike {
+              text-decoration: line-through;
+              font-size: 11px;
+            }
+            .eyebrow {
+              font-size: 10px;
+              font-weight: 600;
+              letter-spacing: 0.14em;
+              fill: #535e57;
+            }
+            .legend {
+              font-size: 11px;
+              fill: #2a332e;
+            }
+          </style>
+          <rect width="100%" height="100%" fill="#eceee8" />
+          <line x1="640" y1="68" x2="640" y2="96" class="ln" />
+          <line x1="128" y1="96" x2="1152" y2="96" class="ln" />
+          <line x1="128" y1="96" x2="128" y2="116" class="ln" />
+          <line x1="28" y1="202" x2="40" y2="202" class="ln" />
+          <line x1="28" y1="246" x2="40" y2="246" class="ln" />
+          <line x1="28" y1="290" x2="40" y2="290" class="ln" />
+          <line x1="28" y1="334" x2="40" y2="334" class="ln" />
+          <line x1="28" y1="378" x2="40" y2="378" class="ln" />
+          <line x1="28" y1="422" x2="40" y2="422" class="ln" />
+          <line x1="28" y1="466" x2="40" y2="466" class="ln" />
+          <line x1="28" y1="510" x2="40" y2="510" class="ln" />
+          <line x1="28" y1="554" x2="40" y2="554" class="ln" />
+          <line x1="28" y1="168" x2="28" y2="554" class="ln" />
+          <line x1="384" y1="96" x2="384" y2="116" class="ln" />
+          <line x1="284" y1="202" x2="296" y2="202" class="ln" />
+          <line x1="284" y1="246" x2="296" y2="246" class="ln" />
+          <line x1="284" y1="290" x2="296" y2="290" class="ln" />
+          <line x1="284" y1="168" x2="284" y2="290" class="ln" />
+          <line x1="312" y1="334" x2="324" y2="334" class="ln" />
+          <line x1="312" y1="366" x2="324" y2="366" class="ln" />
+          <line x1="312" y1="398" x2="324" y2="398" class="ln" />
+          <line x1="312" y1="430" x2="324" y2="430" class="ln" />
+          <line x1="312" y1="462" x2="324" y2="462" class="ln" />
+          <line x1="312" y1="494" x2="324" y2="494" class="ln" />
+          <line x1="312" y1="526" x2="324" y2="526" class="ln" />
+          <line x1="312" y1="558" x2="324" y2="558" class="ln" />
+          <line x1="312" y1="590" x2="324" y2="590" class="ln" />
+          <line x1="312" y1="622" x2="324" y2="622" class="ln" />
+          <line x1="312" y1="308" x2="312" y2="622" stroke="#0f5f5a" stroke-width="1" />
+          <line x1="640" y1="96" x2="640" y2="116" class="ln" />
+          <line x1="540" y1="202" x2="552" y2="202" class="ln" />
+          <line x1="540" y1="246" x2="552" y2="246" class="ln" />
+          <line x1="540" y1="290" x2="552" y2="290" class="ln" />
+          <line x1="540" y1="334" x2="552" y2="334" class="ln" />
+          <line x1="540" y1="378" x2="552" y2="378" class="ln" />
+          <line x1="540" y1="422" x2="552" y2="422" class="ln" />
+          <line x1="540" y1="466" x2="552" y2="466" class="ln" />
+          <line x1="540" y1="510" x2="552" y2="510" class="ln" />
+          <line x1="540" y1="168" x2="540" y2="510" class="ln" />
+          <line x1="896" y1="96" x2="896" y2="116" class="ln" />
+          <line x1="796" y1="202" x2="808" y2="202" class="ln" />
+          <line x1="796" y1="246" x2="808" y2="246" class="ln" />
+          <line x1="796" y1="290" x2="808" y2="290" class="ln" />
+          <line x1="796" y1="334" x2="808" y2="334" class="ln" />
+          <line x1="796" y1="378" x2="808" y2="378" class="ln" />
+          <line x1="796" y1="422" x2="808" y2="422" class="ln" />
+          <line x1="796" y1="168" x2="796" y2="422" class="ln" />
+          <line x1="1152" y1="96" x2="1152" y2="116" class="ln" />
+          <line x1="1052" y1="202" x2="1064" y2="202" class="ln" />
+          <line x1="1052" y1="246" x2="1064" y2="246" class="ln" />
+          <line x1="1052" y1="290" x2="1064" y2="290" class="ln" />
+          <line x1="1052" y1="334" x2="1064" y2="334" class="ln" />
+          <line x1="1052" y1="378" x2="1064" y2="378" class="ln" />
+          <line x1="1052" y1="422" x2="1064" y2="422" class="ln" />
+          <line x1="1052" y1="168" x2="1052" y2="422" class="ln" />
+          <line x1="12" y1="720" x2="1268" y2="720" stroke="#bfc6bb" stroke-width="1" />
+          <rect x="560" y="24" width="160" height="44" rx="6" fill="#141a17" />
+          <text x="640" y="52" text-anchor="middle" class="root">Path</text>
+          <rect
+            x="12"
+            y="116"
+            width="232"
+            height="52"
+            rx="6"
+            fill="#e2e5de"
+            stroke="#141a17"
+            stroke-width="1.2"
+          />
+          <text x="28" y="138" class="pillar">Inicio y cuenta</text>
+          <text x="28" y="156" class="promise">Por dónde empiezo y mis datos</text>
+          <rect x="40" y="184" width="204" height="36" rx="6" fill="#eceee8" />
+          <rect
+            x="40"
+            y="184"
+            width="204"
+            height="36"
+            rx="6"
+            fill="#f6f7f3"
+            stroke="#141a17"
+            stroke-width="1"
+          />
+          <circle cx="54" cy="197" r="4" fill="#b9c46a" stroke="#141a17" stroke-width="1" />
+          <text x="66" y="200" class="name">Portada</text>
+          <text x="66" y="213" class="url">/</text>
+          <rect x="40" y="228" width="204" height="36" rx="6" fill="#eceee8" />
+          <rect
+            x="40"
+            y="228"
+            width="204"
+            height="36"
+            rx="6"
+            fill="rgba(15,95,90,0.10)"
+            stroke="#0f5f5a"
+            stroke-width="1.6"
+          />
+          <circle cx="54" cy="241" r="4" fill="#b9c46a" stroke="#141a17" stroke-width="1" />
+          <text x="66" y="244" class="name focal">Empezar</text>
+          <text x="66" y="257" class="url">/empezar</text>
+          <rect x="40" y="272" width="204" height="36" rx="6" fill="#eceee8" />
+          <rect
+            x="40"
+            y="272"
+            width="204"
+            height="36"
+            rx="6"
+            fill="#f6f7f3"
+            stroke="#141a17"
+            stroke-width="1"
+          />
+          <circle cx="54" cy="285" r="4" fill="#b9c46a" stroke="#141a17" stroke-width="1" />
+          <text x="66" y="288" class="name">Entrar</text>
+          <text x="66" y="301" class="url">/entrar</text>
+          <rect x="40" y="316" width="204" height="36" rx="6" fill="#eceee8" />
+          <rect
+            x="40"
+            y="316"
+            width="204"
+            height="36"
+            rx="6"
+            fill="#f6f7f3"
+            stroke="#141a17"
+            stroke-width="1"
+          />
+          <circle cx="54" cy="329" r="4" fill="#b9c46a" stroke="#141a17" stroke-width="1" />
+          <text x="66" y="332" class="name">Mi cuenta</text>
+          <text x="66" y="345" class="url">/cuenta</text>
+          <rect x="40" y="360" width="204" height="36" rx="6" fill="#eceee8" />
+          <rect
+            x="40"
+            y="360"
+            width="204"
+            height="36"
+            rx="6"
+            fill="#f6f7f3"
+            stroke="#141a17"
+            stroke-width="1"
+          />
+          <circle cx="54" cy="373" r="4" fill="#b9c46a" stroke="#141a17" stroke-width="1" />
+          <text x="66" y="376" class="name">Bienvenida</text>
+          <text x="66" y="389" class="url">/cuenta/bienvenida</text>
+          <rect x="40" y="404" width="204" height="36" rx="6" fill="#eceee8" />
+          <rect
+            x="40"
+            y="404"
+            width="204"
+            height="36"
+            rx="6"
+            fill="#f6f7f3"
+            stroke="#141a17"
+            stroke-width="1"
+          />
+          <circle cx="54" cy="417" r="4" fill="#b9c46a" stroke="#141a17" stroke-width="1" />
+          <text x="66" y="420" class="name">Mis alertas</text>
+          <text x="66" y="433" class="url">/cuenta/alertas</text>
+          <rect x="40" y="448" width="204" height="36" rx="6" fill="#eceee8" />
+          <rect
+            x="40"
+            y="448"
+            width="204"
+            height="36"
+            rx="6"
+            fill="#eceee8"
+            stroke="#78837b"
+            stroke-width="1"
+            stroke-dasharray="4,3"
+          />
+          <circle cx="54" cy="461" r="4" fill="none" stroke="#78837b" stroke-width="1" />
+          <text x="66" y="464" class="name">Perfil de práctica (18+)</text>
+          <text x="66" y="477" class="url">/cuenta/practica</text>
+          <rect x="40" y="492" width="204" height="36" rx="6" fill="#eceee8" />
+          <rect
+            x="40"
+            y="492"
+            width="204"
+            height="36"
+            rx="6"
+            fill="#f6f7f3"
+            stroke="#141a17"
+            stroke-width="1"
+          />
+          <circle cx="54" cy="505" r="4" fill="#141a17" />
+          <text x="66" y="508" class="name">Exportar datos</text>
+          <text x="66" y="521" class="url">/cuenta/exportar</text>
+          <rect x="40" y="536" width="204" height="36" rx="6" fill="#eceee8" />
+          <rect
+            x="40"
+            y="536"
+            width="204"
+            height="36"
+            rx="6"
+            fill="#f6f7f3"
+            stroke="#141a17"
+            stroke-width="1"
+          />
+          <circle cx="54" cy="549" r="4" fill="#b9c46a" stroke="#141a17" stroke-width="1" />
+          <text x="66" y="552" class="name">Legal (4 páginas)</text>
+          <text x="66" y="565" class="url">/legal/…</text>
+          <rect
+            x="268"
+            y="116"
+            width="232"
+            height="52"
+            rx="6"
+            fill="#e2e5de"
+            stroke="#141a17"
+            stroke-width="1.2"
+          />
+          <text x="284" y="138" class="pillar">Industrias</text>
+          <text x="284" y="156" class="promise">Entiende cada sector</text>
+          <rect x="296" y="184" width="204" height="36" rx="6" fill="#eceee8" />
+          <rect
+            x="296"
+            y="184"
+            width="204"
+            height="36"
+            rx="6"
+            fill="#f6f7f3"
+            stroke="#141a17"
+            stroke-width="1"
+          />
+          <circle cx="310" cy="197" r="4" fill="#b9c46a" stroke="#141a17" stroke-width="1" />
+          <text x="322" y="200" class="name">Mapa de industrias</text>
+          <text x="322" y="213" class="url">/industrias</text>
+          <rect x="296" y="228" width="204" height="36" rx="6" fill="#eceee8" />
+          <rect
+            x="296"
+            y="228"
+            width="204"
+            height="36"
+            rx="6"
+            fill="#f6f7f3"
+            stroke="#141a17"
+            stroke-width="1"
+          />
+          <circle cx="310" cy="241" r="4" fill="#141a17" />
+          <text x="322" y="244" class="name">Diagnóstico</text>
+          <text x="322" y="257" class="url">/diagnostico</text>
+          <rect x="296" y="272" width="204" height="36" rx="6" fill="#eceee8" />
+          <rect
+            x="296"
+            y="272"
+            width="204"
+            height="36"
+            rx="6"
+            fill="rgba(15,95,90,0.10)"
+            stroke="#0f5f5a"
+            stroke-width="1.6"
+          />
+          <circle cx="310" cy="285" r="4" fill="#b9c46a" stroke="#141a17" stroke-width="1" />
+          <text x="322" y="288" class="name focal">Hub de industria (×6)</text>
+          <text x="322" y="301" class="url">/industrias/[industria]/[capítulo]</text>
+          <rect x="324" y="320" width="176" height="28" rx="6" fill="#eceee8" />
+          <rect
+            x="324"
+            y="320"
+            width="176"
+            height="28"
+            rx="6"
+            fill="#f6f7f3"
+            stroke="#141a17"
+            stroke-width="1"
+          />
+          <circle cx="336" cy="334" r="4" fill="#b9c46a" stroke="#141a17" stroke-width="1" />
+          <text x="346" y="338" class="chap">Cómo funciona</text>
+          <rect x="324" y="352" width="176" height="28" rx="6" fill="#eceee8" />
+          <rect
+            x="324"
+            y="352"
+            width="176"
+            height="28"
+            rx="6"
+            fill="#eceee8"
+            stroke="#78837b"
+            stroke-width="1"
+            stroke-dasharray="4,3"
+          />
+          <circle cx="336" cy="366" r="4" fill="none" stroke="#78837b" stroke-width="1" />
+          <text x="346" y="370" class="chap">Subsectores</text>
+          <rect x="324" y="384" width="176" height="28" rx="6" fill="#eceee8" />
+          <rect
+            x="324"
+            y="384"
+            width="176"
+            height="28"
+            rx="6"
+            fill="#f6f7f3"
+            stroke="#141a17"
+            stroke-width="1"
+          />
+          <circle cx="336" cy="398" r="4" fill="#b9c46a" stroke="#141a17" stroke-width="1" />
+          <text x="346" y="402" class="chap">El trabajo</text>
+          <rect x="324" y="416" width="176" height="28" rx="6" fill="#eceee8" />
+          <rect
+            x="324"
+            y="416"
+            width="176"
+            height="28"
+            rx="6"
+            fill="#eceee8"
+            stroke="#78837b"
+            stroke-width="1"
+            stroke-dasharray="4,3"
+          />
+          <circle cx="336" cy="430" r="4" fill="none" stroke="#78837b" stroke-width="1" />
+          <text x="346" y="434" class="chap">Perfiles</text>
+          <rect x="324" y="448" width="176" height="28" rx="6" fill="#eceee8" />
+          <rect
+            x="324"
+            y="448"
+            width="176"
+            height="28"
+            rx="6"
+            fill="#f6f7f3"
+            stroke="#141a17"
+            stroke-width="1"
+          />
+          <circle cx="336" cy="462" r="4" fill="#b9c46a" stroke="#141a17" stroke-width="1" />
+          <text x="346" y="466" class="chap">Empresas</text>
+          <rect x="324" y="480" width="176" height="28" rx="6" fill="#eceee8" />
+          <rect
+            x="324"
+            y="480"
+            width="176"
+            height="28"
+            rx="6"
+            fill="#f6f7f3"
+            stroke="#141a17"
+            stroke-width="1"
+          />
+          <circle cx="336" cy="494" r="4" fill="#b9c46a" stroke="#141a17" stroke-width="1" />
+          <text x="346" y="498" class="chap">Sueldos</text>
+          <rect x="324" y="512" width="176" height="28" rx="6" fill="#eceee8" />
+          <rect
+            x="324"
+            y="512"
+            width="176"
+            height="28"
+            rx="6"
+            fill="#f6f7f3"
+            stroke="#141a17"
+            stroke-width="1"
+          />
+          <circle cx="336" cy="526" r="4" fill="#b9c46a" stroke="#141a17" stroke-width="1" />
+          <text x="346" y="530" class="chap">Proceso</text>
+          <rect x="324" y="544" width="176" height="28" rx="6" fill="#eceee8" />
+          <rect
+            x="324"
+            y="544"
+            width="176"
+            height="28"
+            rx="6"
+            fill="#f6f7f3"
+            stroke="#141a17"
+            stroke-width="1"
+          />
+          <circle cx="336" cy="558" r="4" fill="#b9c46a" stroke="#141a17" stroke-width="1" />
+          <text x="346" y="562" class="chap">Ejercicio sin IA</text>
+          <rect x="324" y="576" width="176" height="28" rx="6" fill="#eceee8" />
+          <rect
+            x="324"
+            y="576"
+            width="176"
+            height="28"
+            rx="6"
+            fill="#f6f7f3"
+            stroke="#141a17"
+            stroke-width="1"
+          />
+          <circle cx="336" cy="590" r="4" fill="#b9c46a" stroke="#141a17" stroke-width="1" />
+          <text x="346" y="594" class="chap">Recursos</text>
+          <rect x="324" y="608" width="176" height="28" rx="6" fill="#eceee8" />
+          <rect
+            x="324"
+            y="608"
+            width="176"
+            height="28"
+            rx="6"
+            fill="#f6f7f3"
+            stroke="#141a17"
+            stroke-width="1"
+          />
+          <circle cx="336" cy="622" r="4" fill="#b9c46a" stroke="#141a17" stroke-width="1" />
+          <text x="346" y="626" class="chap">Personas</text>
+          <rect
+            x="524"
+            y="116"
+            width="232"
+            height="52"
+            rx="6"
+            fill="#e2e5de"
+            stroke="#141a17"
+            stroke-width="1.2"
+          />
+          <text x="540" y="138" class="pillar">Preparación</text>
+          <text x="540" y="156" class="promise">CV, pruebas y entrevistas</text>
+          <rect x="552" y="184" width="204" height="36" rx="6" fill="#eceee8" />
+          <rect
+            x="552"
+            y="184"
+            width="204"
+            height="36"
+            rx="6"
+            fill="#f6f7f3"
+            stroke="#141a17"
+            stroke-width="1"
+          />
+          <circle cx="566" cy="197" r="4" fill="#b9c46a" stroke="#141a17" stroke-width="1" />
+          <text x="578" y="200" class="name">Portada</text>
+          <text x="578" y="213" class="url">/preparacion</text>
+          <rect x="552" y="228" width="204" height="36" rx="6" fill="#eceee8" />
+          <rect
+            x="552"
+            y="228"
+            width="204"
+            height="36"
+            rx="6"
+            fill="#eceee8"
+            stroke="#78837b"
+            stroke-width="1"
+            stroke-dasharray="4,3"
+          />
+          <circle cx="566" cy="241" r="4" fill="none" stroke="#78837b" stroke-width="1" />
+          <text x="578" y="244" class="name">CV y carta</text>
+          <text x="578" y="257" class="url">/preparacion/cv</text>
+          <rect x="552" y="272" width="204" height="36" rx="6" fill="#eceee8" />
+          <rect
+            x="552"
+            y="272"
+            width="204"
+            height="36"
+            rx="6"
+            fill="#f6f7f3"
+            stroke="#141a17"
+            stroke-width="1"
+          />
+          <circle cx="566" cy="285" r="4" fill="#b9c46a" stroke="#141a17" stroke-width="1" />
+          <text x="578" y="288" class="name">Revisar CV (IA)</text>
+          <text x="578" y="301" class="url">/preparacion/cv/revisar</text>
+          <rect x="552" y="316" width="204" height="36" rx="6" fill="#eceee8" />
+          <rect
+            x="552"
+            y="316"
+            width="204"
+            height="36"
+            rx="6"
+            fill="#f6f7f3"
+            stroke="#141a17"
+            stroke-width="1"
+          />
+          <circle cx="566" cy="329" r="4" fill="#b9c46a" stroke="#141a17" stroke-width="1" />
+          <text x="578" y="332" class="name">Guías de selección (×6)</text>
+          <text x="578" y="345" class="url">/preparacion/guias/[guia]</text>
+          <rect x="552" y="360" width="204" height="36" rx="6" fill="#eceee8" />
+          <rect
+            x="552"
+            y="360"
+            width="204"
+            height="36"
+            rx="6"
+            fill="#eceee8"
+            stroke="#78837b"
+            stroke-width="1"
+            stroke-dasharray="4,3"
+          />
+          <circle cx="566" cy="373" r="4" fill="none" stroke="#78837b" stroke-width="1" />
+          <text x="578" y="376" class="name">Ejercicios sin IA</text>
+          <text x="578" y="389" class="url">/preparacion/ejercicios</text>
+          <rect x="552" y="404" width="204" height="36" rx="6" fill="#eceee8" />
+          <rect
+            x="552"
+            y="404"
+            width="204"
+            height="36"
+            rx="6"
+            fill="#eceee8"
+            stroke="#78837b"
+            stroke-width="1"
+            stroke-dasharray="4,3"
+          />
+          <circle cx="566" cy="417" r="4" fill="none" stroke="#78837b" stroke-width="1" />
+          <text x="578" y="420" class="name">Banco de preguntas</text>
+          <text x="578" y="433" class="url">/preparacion/preguntas</text>
+          <rect x="552" y="448" width="204" height="36" rx="6" fill="#eceee8" />
+          <rect
+            x="552"
+            y="448"
+            width="204"
+            height="36"
+            rx="6"
+            fill="#f6f7f3"
+            stroke="#141a17"
+            stroke-width="1"
+          />
+          <circle cx="566" cy="461" r="4" fill="#b9c46a" stroke="#141a17" stroke-width="1" />
+          <text x="578" y="464" class="name">Práctica con IA</text>
+          <text x="578" y="477" class="url">/preparacion/practica-ia</text>
+          <rect x="552" y="492" width="204" height="36" rx="6" fill="#eceee8" />
+          <rect
+            x="552"
+            y="492"
+            width="204"
+            height="36"
+            rx="6"
+            fill="#f6f7f3"
+            stroke="#141a17"
+            stroke-width="1"
+          />
+          <circle cx="566" cy="505" r="4" fill="#141a17" />
+          <text x="578" y="508" class="name">Recursos</text>
+          <text x="578" y="521" class="url">/recursos</text>
+          <rect
+            x="780"
+            y="116"
+            width="232"
+            height="52"
+            rx="6"
+            fill="#e2e5de"
+            stroke="#141a17"
+            stroke-width="1.2"
+          />
+          <text x="796" y="138" class="pillar">Oportunidades</text>
+          <text x="796" y="156" class="promise">Ofertas, eventos y candidaturas</text>
+          <rect x="808" y="184" width="204" height="36" rx="6" fill="#eceee8" />
+          <rect
+            x="808"
+            y="184"
+            width="204"
+            height="36"
+            rx="6"
+            fill="#f6f7f3"
+            stroke="#141a17"
+            stroke-width="1"
+          />
+          <circle cx="822" cy="197" r="4" fill="#b9c46a" stroke="#141a17" stroke-width="1" />
+          <text x="834" y="200" class="name">Ofertas</text>
+          <text x="834" y="213" class="url">/ofertas</text>
+          <rect x="808" y="228" width="204" height="36" rx="6" fill="#eceee8" />
+          <rect
+            x="808"
+            y="228"
+            width="204"
+            height="36"
+            rx="6"
+            fill="#f6f7f3"
+            stroke="#141a17"
+            stroke-width="1"
+          />
+          <circle cx="822" cy="241" r="4" fill="#b9c46a" stroke="#141a17" stroke-width="1" />
+          <text x="834" y="244" class="name">Encaje</text>
+          <text x="834" y="257" class="url">/encaje</text>
+          <rect x="808" y="272" width="204" height="36" rx="6" fill="#eceee8" />
+          <rect
+            x="808"
+            y="272"
+            width="204"
+            height="36"
+            rx="6"
+            fill="#eceee8"
+            stroke="#78837b"
+            stroke-width="1"
+            stroke-dasharray="4,3"
+          />
+          <circle cx="822" cy="285" r="4" fill="none" stroke="#78837b" stroke-width="1" />
+          <text x="834" y="288" class="name">Eventos</text>
+          <text x="834" y="301" class="url">/eventos</text>
+          <rect x="808" y="316" width="204" height="36" rx="6" fill="#eceee8" />
+          <rect
+            x="808"
+            y="316"
+            width="204"
+            height="36"
+            rx="6"
+            fill="#f6f7f3"
+            stroke="#141a17"
+            stroke-width="1"
+          />
+          <circle cx="822" cy="329" r="4" fill="#b9c46a" stroke="#141a17" stroke-width="1" />
+          <text x="834" y="332" class="name">Calendario</text>
+          <text x="834" y="345" class="url">/calendario</text>
+          <rect x="808" y="360" width="204" height="36" rx="6" fill="#eceee8" />
+          <rect
+            x="808"
+            y="360"
+            width="204"
+            height="36"
+            rx="6"
+            fill="#f6f7f3"
+            stroke="#141a17"
+            stroke-width="1"
+          />
+          <circle cx="822" cy="373" r="4" fill="#b9c46a" stroke="#141a17" stroke-width="1" />
+          <text x="834" y="376" class="name">Candidaturas</text>
+          <text x="834" y="389" class="url">/candidaturas</text>
+          <rect x="808" y="404" width="204" height="36" rx="6" fill="#eceee8" />
+          <rect
+            x="808"
+            y="404"
+            width="204"
+            height="36"
+            rx="6"
+            fill="#eceee8"
+            stroke="#78837b"
+            stroke-width="1"
+            stroke-dasharray="4,3"
+          />
+          <circle cx="822" cy="417" r="4" fill="none" stroke="#78837b" stroke-width="1" />
+          <text x="834" y="420" class="name">Alertas</text>
+          <text x="834" y="433" class="url">/alertas</text>
+          <rect
+            x="1036"
+            y="116"
+            width="232"
+            height="52"
+            rx="6"
+            fill="#e2e5de"
+            stroke="#141a17"
+            stroke-width="1.2"
+          />
+          <text x="1052" y="138" class="pillar">Comunidad</text>
+          <text x="1052" y="156" class="promise">Gente, clubes y práctica</text>
+          <rect x="1064" y="184" width="204" height="36" rx="6" fill="#eceee8" />
+          <rect
+            x="1064"
+            y="184"
+            width="204"
+            height="36"
+            rx="6"
+            fill="#eceee8"
+            stroke="#78837b"
+            stroke-width="1"
+            stroke-dasharray="4,3"
+          />
+          <circle cx="1078" cy="197" r="4" fill="none" stroke="#78837b" stroke-width="1" />
+          <text x="1090" y="200" class="name">Portada</text>
+          <text x="1090" y="213" class="url">/comunidad</text>
+          <rect x="1064" y="228" width="204" height="36" rx="6" fill="#eceee8" />
+          <rect
+            x="1064"
+            y="228"
+            width="204"
+            height="36"
+            rx="6"
+            fill="#eceee8"
+            stroke="#78837b"
+            stroke-width="1"
+            stroke-dasharray="4,3"
+          />
+          <circle cx="1078" cy="241" r="4" fill="none" stroke="#78837b" stroke-width="1" />
+          <text x="1090" y="244" class="name">Preguntas y respuestas</text>
+          <text x="1090" y="257" class="url">/comunidad/preguntas</text>
+          <rect x="1064" y="272" width="204" height="36" rx="6" fill="#eceee8" />
+          <rect
+            x="1064"
+            y="272"
+            width="204"
+            height="36"
+            rx="6"
+            fill="#eceee8"
+            stroke="#78837b"
+            stroke-width="1"
+            stroke-dasharray="4,3"
+          />
+          <circle cx="1078" cy="285" r="4" fill="none" stroke="#78837b" stroke-width="1" />
+          <text x="1090" y="288" class="name">Práctica en pareja (18+)</text>
+          <text x="1090" y="301" class="url">/comunidad/practica-en-pareja</text>
+          <rect x="1064" y="316" width="204" height="36" rx="6" fill="#eceee8" />
+          <rect
+            x="1064"
+            y="316"
+            width="204"
+            height="36"
+            rx="6"
+            fill="#eceee8"
+            stroke="#78837b"
+            stroke-width="1"
+            stroke-dasharray="4,3"
+          />
+          <circle cx="1078" cy="329" r="4" fill="none" stroke="#78837b" stroke-width="1" />
+          <text x="1090" y="332" class="name">Asociaciones</text>
+          <text x="1090" y="345" class="url">/comunidad/asociaciones</text>
+          <rect x="1064" y="360" width="204" height="36" rx="6" fill="#eceee8" />
+          <rect
+            x="1064"
+            y="360"
+            width="204"
+            height="36"
+            rx="6"
+            fill="#eceee8"
+            stroke="#78837b"
+            stroke-width="1"
+            stroke-dasharray="4,3"
+          />
+          <circle cx="1078" cy="373" r="4" fill="none" stroke="#78837b" stroke-width="1" />
+          <text x="1090" y="376" class="name">Universidades</text>
+          <text x="1090" y="389" class="url">/comunidad/universidades</text>
+          <rect x="1064" y="404" width="204" height="36" rx="6" fill="#eceee8" />
+          <rect
+            x="1064"
+            y="404"
+            width="204"
+            height="36"
+            rx="6"
+            fill="#f6f7f3"
+            stroke="#141a17"
+            stroke-width="1"
+          />
+          <circle cx="1078" cy="417" r="4" fill="#b9c46a" stroke="#141a17" stroke-width="1" />
+          <text x="1090" y="420" class="name">Contribuir</text>
+          <text x="1090" y="433" class="url">/contribuir</text>
+          <text x="12" y="668" class="eyebrow">RUTAS QUE SE RETIRAN O REDIRIGEN</text>
+          <text x="12" y="690" class="url strike">/semana</text>
+          <text x="12" y="706" class="promise">se elimina (Mi semana)</text>
+          <text x="328" y="690" class="url strike">/cv, /practica</text>
+          <text x="328" y="706" class="promise">308 a sus rutas en Preparación</text>
+          <text x="644" y="690" class="url strike">/cuenta/encaje</text>
+          <text x="644" y="706" class="promise">308 a /encaje, carpeta borrada</text>
+          <text x="960" y="690" class="url strike">/dev/ui, /dev/art</text>
+          <text x="960" y="706" class="promise">bloqueadas en producción</text>
+          <rect x="12" y="732" width="28" height="20" rx="6" fill="#eceee8" />
+          <rect
+            x="12"
+            y="732"
+            width="28"
+            height="20"
+            rx="6"
+            fill="#f6f7f3"
+            stroke="#141a17"
+            stroke-width="1"
+          />
+          <circle cx="26" cy="742" r="4" fill="#141a17" />
+          <text x="50" y="746" class="legend">Existe y funciona</text>
+          <rect x="312" y="732" width="28" height="20" rx="6" fill="#eceee8" />
+          <rect
+            x="312"
+            y="732"
+            width="28"
+            height="20"
+            rx="6"
+            fill="#f6f7f3"
+            stroke="#141a17"
+            stroke-width="1"
+          />
+          <circle cx="326" cy="742" r="4" fill="#b9c46a" stroke="#141a17" stroke-width="1" />
+          <text x="350" y="746" class="legend">Existe, cambia de estructura o alcance</text>
+          <rect x="612" y="732" width="28" height="20" rx="6" fill="#eceee8" />
+          <rect
+            x="612"
+            y="732"
+            width="28"
+            height="20"
+            rx="6"
+            fill="#eceee8"
+            stroke="#78837b"
+            stroke-width="1"
+            stroke-dasharray="4,3"
+          />
+          <circle cx="626" cy="742" r="4" fill="none" stroke="#78837b" stroke-width="1" />
+          <text x="650" y="746" class="legend">Nuevo, empieza vacío</text>
+          <rect x="912" y="732" width="28" height="20" rx="6" fill="#eceee8" />
+          <rect
+            x="912"
+            y="732"
+            width="28"
+            height="20"
+            rx="6"
+            fill="rgba(15,95,90,0.10)"
+            stroke="#0f5f5a"
+            stroke-width="1.6"
+          />
+          <text x="950" y="746" class="legend">Pieza central: plantilla de hub y Empezar</text>
+        </svg>
+      </div>
+    </div>
+  </body>
+</html>

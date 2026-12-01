@@ -1,0 +1,67 @@
+# Nav/UX decisions (Phase 1)
+
+Input: Neon's product map, kept verbatim in `product-map-neon.md` (2026-12-01). Diagram:
+`sitemap-skeleton.html` (open it in a browser). This file records what we take from it, what we
+change, and what Pablo decided. It is the source for the Phase 1 implementation briefs.
+
+## Adopted from Neon
+
+- **Five blocks:** four pillars in the main menu (Industrias, Preparación, Oportunidades,
+  Comunidad) plus a cross-cutting layer (home, Empezar, account, legal). No flat "Herramientas"
+  drawer: each tool lives in the pillar where it solves a problem.
+- **Header:** logo, the four pillars, `Buscar` (Ctrl+K), `Empezar`, `Entrar` or `Mi cuenta`.
+  Submenus open on click or keyboard only (fixes audit F9), each item with a one-line description.
+- **Sitemap:** the tree in `product-map-neon.md` §2, every page created even if empty.
+  `/semana` is removed; `/dev/ui` and `/dev/art` return 404 in production; `/cuenta/encaje` keeps
+  its redirect and its dead folder is deleted.
+- **Industry hub template:** the same four bands in all six industries (header with review
+  date and sources, chapters in a fixed order, shared tools filtered with `?industria=`, the
+  industry's own exercise). New chapters `subsectores` (absorbs consultoría's `estrategia`) and
+  `perfiles`; `caso-practico` becomes `ejercicio`.
+- **No duplicated content:** the base technique lives once in `/preparacion`; the industry's
+  version lives in `/industrias/[industria]/proceso` and `/ejercicio`; both link to each other.
+- **Encaje vs Revisar CV:** Encaje is in Oportunidades (your CV against industries and
+  postings); Revisar CV is in Preparación under CV y carta (improve the writing).
+- **"Siguiente paso" band** at the end of every content and tool page (Neon §4 table).
+- **One nav source** (`site-data.ts`) feeds header, search, footer and later the phone menu.
+- **Naming table:** Neon §6, one name per concept in menu, H1, button and URL.
+
+## Changed from Neon
+
+- **No "En preparación" badges.** Pablo: not in production yet, no coming-soon labels. An empty
+  page shows its own outline (what will go there) as plain content. Revisit before any public
+  launch.
+- **Mobile bottom bar** (Neon §4) is parked with the rest of mobile. Keep the 375 px
+  no-horizontal-scroll guard only.
+- **Phase 0 is partly done:** F1 (CSP/WASM) shipped on 2026-12-01. Still open: F9, `/semana`,
+  `/dev/*`, `study_year`, posting → Candidaturas with a session, signed-in header state.
+- **Universidades:** list every Spanish university from an official registry (RUCT),
+  alphabetical, no ranking or curated subset (rule: never name "target" universities).
+- **Eventos:** only from organisers' official pages or feeds whose terms allow it; dates exactly
+  as published, never inferred.
+
+## Pablo's decisions (2026-12-01)
+
+| Question               | Decision                                                                                            |
+| ---------------------- | --------------------------------------------------------------------------------------------------- |
+| What `/empezar` does   | Neon's triage: one question, three or four exits to existing pages; replaces Mi semana.             |
+| AI tool URLs           | Nest under their pillar: `/preparacion/cv/revisar`, `/preparacion/practica-ia`; 308 from old paths. |
+| `study_year` («Curso») | Remove the field and the column (destructive migration approved; only test data today).             |
+| Q&A age                | Read 16+, post and answer 18+.                                                                      |
+
+## Defaults until Pablo says otherwise (Neon §9)
+
+- 18+ gate for Práctica en pareja: the birth year already collected at sign-up plus an explicit
+  18+ declaration; no ID documents.
+- Legal industry name: **Big Law**, subtitle "grandes despachos de negocios" (the code already
+  uses Big Law).
+- Alerts: weekly digest by default, sent only when there are new matching postings (Resend free
+  tier); the unsubscribe page copy changes from "diario".
+- Encaje stays 100 % local; remove any copy promising account sync.
+- Community moderation (Phase 4): decide when Phase 4 starts.
+
+## Next
+
+Phase 1 implementation briefs: nav source and header, the full route skeleton with redirects,
+Empezar triage, "Siguiente paso" band, industry hub template. Phase 0 leftovers go in the same
+batch where files do not overlap.

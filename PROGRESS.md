@@ -17,16 +17,13 @@ on production: home → «Mi encaje» by click compiles WebAssembly. PR #3 close
 
 ## Next task
 
-**Phase 1 reframed by Pablo (2026-12-01):** before choosing a nav model, map the **whole future
-product** as a skeleton (empty sections are fine, not in production, no "Pronto" labels). His
-pillars: industry hubs (shared + industry tools), offers/events/applications, a community and
-networking zone (Q&A, associations, practice-partner matching with profile and calendar,
-university clubs), a preparation zone (CV, cover letters, fit and technical interviews; shared vs
-per-industry). Pablo is running `docs/design/neon-product-map-prompt.md` in Neon and will bring
-back its stage 3 output; then draw sitemap, desktop nav model, journeys and naming table from it
-and record choices in `docs/design/nav-ux-decisions.md`. "Empezar" decided after that. **Mobile
-parked** until desktop is polished (keep the 375 px no-scroll guard). First IA options board
-(route / content+tools / "Mi ruta") was shown and not chosen.
+**Phase 1 structure decided (2026-12-01).** Neon's product map is in
+`docs/design/product-map-neon.md`; what we adopt, change and Pablo's four decisions (Empezar =
+triage, AI tools nested under Preparación with 308s, drop `study_year` field and column, Q&A read
+16+ / post 18+) are in `docs/design/nav-ux-decisions.md`; diagram `docs/design/sitemap-skeleton.html`.
+No "En preparación" badges; mobile parked (keep the 375 px guard). **Next:** write the Phase 1
+implementation briefs (nav source + header, full route skeleton + redirects, Empezar triage,
+"Siguiente paso" band, industry hub template, Phase 0 leftovers) and ask "¿Las lanzo?".
 
 ## Open threads
 
@@ -39,7 +36,7 @@ parked** until desktop is polished (keep the 375 px no-scroll guard). First IA o
 ## Pablo's queue
 
 Resend Verified → `ALERTS_LIVE=true` + R2 Part B; Supabase email templates; Vercel `www` → apex
-308; firm logos, `/contribuir` inbox; Adzuna secrets for F8; define what "Empezar" does; delete
+308; firm logos, `/contribuir` inbox; Adzuna secrets for F8; delete
 `.claude/worktrees/` folders.
 
 ## Gotchas
