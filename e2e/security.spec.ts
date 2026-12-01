@@ -1,5 +1,6 @@
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
+import { PREP_GUIDES } from "../content/catalog";
 import { PROVIDER_IDS, PROVIDERS } from "../src/lib/byok/providers";
 
 /**
@@ -19,7 +20,13 @@ function parseCsp(value: string): Map<string, string[]> {
   return map;
 }
 
-const HEADER_PAGES = ["/", "/industrias", "/practica", "/legal/privacidad", "/no-existe"];
+const HEADER_PAGES = [
+  "/",
+  "/industrias",
+  "/preparacion/practica-ia",
+  "/legal/privacidad",
+  "/no-existe",
+];
 
 for (const path of HEADER_PAGES) {
   test(`security headers on ${path}`, async ({ request }) => {
@@ -95,14 +102,14 @@ test("WebAssembly compiles on every page, so client-side navigation keeps the en
         return String(e);
       }
     });
-  for (const path of ["/", "/industrias", "/encaje", "/cv"]) {
+  for (const path of ["/", "/industrias", "/encaje", "/preparacion/cv/revisar"]) {
     await page.goto(path);
     expect(await compile(), path).toBe("ok");
   }
 });
 
 // A `<Link>` navigation keeps the CSP of the page it started from, so the engine used to fail
-// when /encaje or /cv was reached from another page (a direct load worked). UX audit A2, F1.
+// when /encaje or the CV review was reached from another page (a direct load worked). UX audit A2, F1.
 const CV_FIXTURE = path.join(__dirname, "fixtures", "cv_lucia_ficticia.txt");
 
 test("home -> «Mi encaje» by link: the engine loads and a CV is read", async ({ page }) => {
@@ -116,13 +123,20 @@ test("home -> «Mi encaje» by link: the engine loads and a CV is read", async (
   await expect(page.getByText("No hemos podido cargar el motor de ordenación")).toHaveCount(0);
 });
 
-test("footer -> «Revisar CV» by link: the CV is read, no raw CSP error", async ({ page }) => {
-  await page.goto("/industrias");
+test("Preparación -> CV y carta -> «Revisar CV» by link: the CV is read, no raw CSP error", async ({
+  page,
+}) => {
+  await page.goto("/preparacion");
   await page
-    .getByRole("contentinfo")
-    .getByRole("link", { name: "Revisar CV", exact: true })
+    .getByRole("main")
+    .getByRole("link", { name: /^CV y carta/ })
     .click();
-  await expect(page).toHaveURL(/\/cv$/);
+  await expect(page).toHaveURL(/\/preparacion\/cv$/);
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: /^Revisar CV/ })
+    .click();
+  await expect(page).toHaveURL(/\/preparacion\/cv\/revisar$/);
   await page.getByLabel("Archivo PDF, DOCX o TXT").setInputFiles(CV_FIXTURE);
   await expect(page.getByText("Hemos leído tu CV en este navegador")).toBeVisible({
     timeout: 20_000,
@@ -253,7 +267,7 @@ for (const id of PROVIDER_IDS) {
       });
     }
 
-    await page.goto("/practica");
+    await page.goto("/preparacion/practica-ia");
     if (id !== "gemini")
       await page
         .getByRole("radio", { name: id === "anthropic" ? "Claude" : PROVIDERS[id].label })
@@ -301,3 +315,40 @@ for (const id of PROVIDER_IDS) {
     expect(violations).toEqual([]);
   });
 }
+
+// --- moved and removed routes (nav Phase 1) ----------------------------------------------------
+
+// One assertion per old path: a 308 (method and query survive) to the new home. The guide slugs
+// are the ones in `GUIDE_SLUGS` of next.config.mjs, so this also catches drift with `PREP_GUIDES`.
+const MOVED: [from: string, to: string][] = [
+  ["/cv", "/preparacion/cv/revisar"],
+  ["/practica", "/preparacion/practica-ia"],
+  ["/semana", "/empezar"],
+  ["/cuenta/encaje", "/encaje"],
+  ["/preparacion/cv-y-carta", "/preparacion/cv"],
+  ...PREP_GUIDES.filter((g) => g.slug !== "cv-y-carta").map((g): [string, string] => [
+    `/preparacion/${g.slug}`,
+    `/preparacion/guias/${g.slug}`,
+  ]),
+];
+
+for (const [from, to] of MOVED) {
+  test(`${from} redirects with a 308 to ${to}`, async ({ request }) => {
+    const res = await request.get(from, { maxRedirects: 0 });
+    expect(res.status()).toBe(308);
+    expect(new URL(res.headers()["location"] ?? "", "http://x").pathname).toBe(to);
+  });
+}
+
+test("a redirect keeps the query string", async ({ request }) => {
+  const res = await request.get("/cv?industria=consultoria", { maxRedirects: 0 });
+  expect(res.status()).toBe(308);
+  expect(res.headers()["location"]).toContain("/preparacion/cv/revisar?industria=consultoria");
+});
+
+test("/dev/ui and /dev/art are not served in production", async ({ request }) => {
+  // `next dev` serves them (their specs run on :3100); the server under test is `next start`.
+  for (const route of ["/dev/ui", "/dev/art"]) {
+    expect((await request.get(route)).status(), route).toBe(404);
+  }
+});

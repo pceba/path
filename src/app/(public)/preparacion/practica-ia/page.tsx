@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { PracticeApp } from "@/components/practice/PracticeApp";
-import { Page, PageActionSlot, PageHeader } from "@/components/ui";
+import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
+import { Page, PageActionSlot, PageHeader, ROUTES } from "@/components/ui";
 import styles from "./practica.module.css";
 
 export const metadata: Metadata = {
-  title: "Práctica de entrevistas",
+  title: "Práctica de entrevistas con IA",
   description:
     "Practica un caso de consultoría (estimación de mercado, rentabilidad o compra de una empresa), preguntas técnicas de finanzas o una entrevista de comportamiento con tu propia clave de IA. La clave no sale de tu navegador.",
 };
@@ -13,11 +14,18 @@ export default function PracticePage() {
   return (
     <>
       <Page wide>
+        <Breadcrumbs
+          items={[
+            { href: ROUTES.home, label: "Inicio" },
+            { href: ROUTES.prep, label: "Preparación" },
+            { href: ROUTES.practiceAi, label: "Práctica con IA" },
+          ]}
+        />
         <PageHeader
           size="tool"
-          eyebrow="Herramientas"
-          title="Practica la entrevista antes de la entrevista."
-          lead="Un entrevistador de IA te lleva un caso, te hace preguntas técnicas o de comportamiento y al final te da feedback con una rúbrica. Con cronómetro y, si tu navegador lo permite, también por voz. Usas tu propia clave de API: nosotros no la vemos."
+          eyebrow="Preparación"
+          title="Práctica de entrevistas con IA"
+          lead="Practica la entrevista antes de la entrevista. Un entrevistador de IA te lleva un caso, te hace preguntas técnicas o de comportamiento y al final te da feedback con una rúbrica. Con cronómetro y, si tu navegador lo permite, también por voz. Usas tu propia clave de API: nosotros no la vemos."
         >
           <ul className={styles.points}>
             <li>

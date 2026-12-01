@@ -35,7 +35,7 @@ describe("industryOptions", () => {
     expect(OPTIONS).toHaveLength(6);
     for (const o of OPTIONS) {
       expect(o.guide[0]).toMatchObject({ slug: "hub", href: `/industrias/${o.slug}` });
-      expect(o.guide.at(-1)?.href).toBe("/preparacion/cv-y-carta");
+      expect(o.guide.at(-1)?.href).toBe("/preparacion/cv");
       expect(new Set(o.guide.map((g) => g.slug)).size).toBe(o.guide.length);
     }
     expect(CONSULTING.live).toBe(true);

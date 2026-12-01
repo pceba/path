@@ -263,6 +263,7 @@ export type PrepSlug =
   | "pruebas-de-modelizacion"
   | "assessment-centres"
   | "cv-y-carta"
+  | "fit-y-comportamiento"
   | "networking";
 
 export type PrepGuide = {
@@ -308,6 +309,21 @@ export const PREP_GUIDES: readonly PrepGuide[] = [
     slug: "cv-y-carta",
     title: "CV y carta de presentación",
     summary: "El primer filtro de casi todos los procesos: qué contar y cómo.",
+    industries: [
+      "consultoria",
+      "inteligencia-artificial",
+      "data-science",
+      "private-equity",
+      "banca-de-inversion",
+      "big-law",
+    ],
+    hasContent: false,
+  },
+  {
+    slug: "fit-y-comportamiento",
+    title: "Fit y comportamiento",
+    summary:
+      "Contar tu trayectoria y responder a preguntas de comportamiento con ejemplos propios.",
     industries: [
       "consultoria",
       "inteligencia-artificial",
@@ -705,7 +721,12 @@ export const RESOURCES: readonly Resource[] = [
 
 export const industryHref = (slug: string) => `/industrias/${slug}`;
 export const pageHref = (industry: string, page: string) => `/industrias/${industry}/${page}`;
-export const prepHref = (slug: string) => `/preparacion/${slug}`;
+/**
+ * Guides live under `/preparacion/guias/<slug>`. `cv-y-carta` is the exception: it became the CV
+ * block (`/preparacion/cv`), which keeps the slug so existing `prep` references still resolve.
+ */
+export const prepHref = (slug: string) =>
+  slug === "cv-y-carta" ? "/preparacion/cv" : `/preparacion/guias/${slug}`;
 
 export function getIndustry(slug: string): Industry | undefined {
   return INDUSTRIES.find((i) => i.slug === slug);

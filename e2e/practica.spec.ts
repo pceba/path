@@ -75,8 +75,10 @@ async function saveKey(page: Page, remember = false) {
 }
 
 test("without a key it shows a demo and how to get one, and cannot start", async ({ page }) => {
-  await page.goto("/practica");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Practica la entrevista");
+  await page.goto("/preparacion/practica-ia");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "Práctica de entrevistas con IA",
+  );
   await expect(page.getByText("Ejemplo", { exact: true })).toBeVisible();
   await expect(page.getByRole("log", { name: "Conversación" })).toContainText("panaderías");
   await expect(page.getByRole("button", { name: "Empezar la práctica" })).toBeDisabled();
@@ -99,7 +101,7 @@ test("full session: key, two turns, feedback cards, download, and the key never 
 }) => {
   const own = watchOwnOrigin(page);
   const calls = await mockGemini(page);
-  await page.goto("/practica");
+  await page.goto("/preparacion/practica-ia");
 
   await saveKey(page);
   await expect(page.getByText("AIza••••zzzz")).toBeVisible();
@@ -163,7 +165,7 @@ test("full session: key, two turns, feedback cards, download, and the key never 
 test("remember puts the key in local storage and Borrar clave removes it everywhere", async ({
   page,
 }) => {
-  await page.goto("/practica");
+  await page.goto("/preparacion/practica-ia");
   await saveKey(page, true);
   await expect(page.getByText("recordada en este navegador")).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("path.byok.key.gemini"))).toBe(KEY);
@@ -181,7 +183,7 @@ test("remember puts the key in local storage and Borrar clave removes it everywh
 
 test("a rejected key explains itself and offers a retry", async ({ page }) => {
   await mockGemini(page, { status: 401 });
-  await page.goto("/practica");
+  await page.goto("/preparacion/practica-ia");
   await saveKey(page);
   await page.getByRole("button", { name: "Empezar la práctica" }).click();
   await expect(page.locator("main [role=alert]")).toContainText("no acepta la clave");
@@ -190,7 +192,7 @@ test("a rejected key explains itself and offers a retry", async ({ page }) => {
 
 test("rate limit and blocked network give their own messages", async ({ page }) => {
   await mockGemini(page, { status: 429 });
-  await page.goto("/practica");
+  await page.goto("/preparacion/practica-ia");
   await saveKey(page);
   await page.getByRole("button", { name: "Empezar la práctica" }).click();
   await expect(page.locator("main [role=alert]")).toContainText("límite");
@@ -222,7 +224,7 @@ test("Anthropic calls carry the browser-access header and the default model", as
         ev({ type: "message_stop" }),
     });
   });
-  await page.goto("/practica");
+  await page.goto("/preparacion/practica-ia");
   await page.getByRole("radio", { name: "Claude" }).click();
   await page.getByLabel("Clave de Anthropic (Claude)").fill("sk-ant-test-0000000000");
   await page.getByRole("button", { name: "Guardar clave" }).click();
@@ -235,22 +237,11 @@ test("Anthropic calls carry the browser-access header and the default model", as
   expect(JSON.parse(s.body).model).toBe("claude-haiku-5-5");
 });
 
-test("no horizontal scroll and the header menu lists the practice page", async ({
-  page,
-  isMobile,
-}) => {
-  await page.goto("/practica");
+test("no horizontal scroll on the practice page", async ({ page }) => {
+  await page.goto("/preparacion/practica-ia");
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
     ),
   ).toBe(true);
-  if (!isMobile) {
-    await page.getByRole("button", { name: "Herramientas", exact: true }).click();
-    await expect(
-      page
-        .getByRole("navigation", { name: "Principal", exact: true })
-        .getByRole("link", { name: /Práctica con IA/ }),
-    ).toHaveAttribute("href", "/practica");
-  }
 });

@@ -3,11 +3,15 @@ import { openFilters } from "./helpers";
 
 test("/preparacion lists the guides and each frame opens", async ({ page }) => {
   await page.goto("/preparacion");
-  await expect(page.getByRole("heading", { level: 1, name: "Preparación" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Preparación de procesos" }),
+  ).toBeVisible();
   await page.getByRole("link", { name: /Entrevistas de caso/ }).click();
-  await expect(page).toHaveURL(/\/preparacion\/entrevistas-de-caso$/);
+  await expect(page).toHaveURL(/\/preparacion\/guias\/entrevistas-de-caso$/);
   await expect(page.getByRole("heading", { level: 1, name: "Entrevistas de caso" })).toBeVisible();
-  await expect(page.getByText("En preparación").first()).toBeVisible();
+  // A guide without text yet shows its outline as plain content, not a status badge.
+  await expect(page.getByRole("heading", { level: 3, name: "Cómo se prepara" })).toBeVisible();
+  await expect(page.getByText("En preparación")).toHaveCount(0);
   // It links back to industry pages that cover it.
   await expect(
     page.getByRole("main").getByRole("link", { name: /Proceso de selección/ }),

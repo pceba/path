@@ -6,9 +6,11 @@ import {
   Page,
   PageHeader,
   REPO_URL,
+  ROUTES,
   Text,
   Timeline,
 } from "@/components/ui";
+import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import styles from "./contribuir.module.css";
 
 export const metadata: Metadata = {
@@ -66,10 +68,17 @@ const STEPS = [
 export default function ContribuirPage() {
   return (
     <Page wide>
+      <Breadcrumbs
+        items={[
+          { href: ROUTES.home, label: "Inicio" },
+          { href: ROUTES.community, label: "Comunidad" },
+          { href: ROUTES.contribute, label: "Contribuir" },
+        ]}
+      />
       <PageHeader
         size="tool"
-        eyebrow="Para profesionales"
-        title="Ayúdanos a que las guías sean correctas"
+        eyebrow="Comunidad"
+        title="Contribuir a Path"
         lead="Path es una guía gratuita y de código abierto para quienes empiezan su carrera en España. Las páginas las ha escrito una persona con fuentes públicas, pero nadie que trabaje en esas industrias las ha revisado todavía. Si eres tú, tu criterio vale más que cualquier búsqueda."
         actions={
           <>

@@ -60,6 +60,23 @@ test("every sitemap route returns 200, with no console errors or CSP violations"
   expect(bad).toEqual([]);
 });
 
+test("moved routes redirect with a 308 and /dev/* is not served", async ({ request }) => {
+  const moved: [string, string][] = [
+    ["/cv", "/preparacion/cv/revisar"],
+    ["/practica", "/preparacion/practica-ia"],
+    ["/semana", "/empezar"],
+    ["/preparacion/entrevistas-de-caso", "/preparacion/guias/entrevistas-de-caso"],
+  ];
+  for (const [from, to] of moved) {
+    const res = await request.get(from, { maxRedirects: 0 });
+    expect(res.status(), from).toBe(308);
+    expect(new URL(res.headers()["location"] ?? "", "http://x").pathname, from).toBe(to);
+  }
+  for (const route of ["/dev/ui", "/dev/art"]) {
+    expect((await request.get(route)).status(), route).toBe(404);
+  }
+});
+
 test("the 404 page returns 404 and stays in the site shell", async ({ page }) => {
   const problems = watch(page);
   const res = await page.goto("/esto-no-existe");
@@ -72,7 +89,13 @@ test("the 404 page returns 404 and stays in the site shell", async ({ page }) =>
 
 // 2. headers -------------------------------------------------------------------------------------
 
-for (const route of ["/", "/industrias", "/practica", "/legal/privacidad", "/no-existe"]) {
+for (const route of [
+  "/",
+  "/industrias",
+  "/preparacion/practica-ia",
+  "/legal/privacidad",
+  "/no-existe",
+]) {
   test(`security headers on ${route}`, async ({ request }) => {
     const h = (await request.get(route)).headers();
     expect(h["x-content-type-options"]).toBe("nosniff");

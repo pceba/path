@@ -124,8 +124,8 @@ async function axe(page: Page, label: string) {
 
 test("without a CV it explains itself and offers nothing to send", async ({ page }) => {
   const own = watchOwnOrigin(page);
-  await page.goto("/cv");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Revisa tu CV");
+  await page.goto("/preparacion/cv/revisar");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Revisar CV con IA");
   await expect(page.getByText("Tu CV no se sube a Path.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Aquí aparecerá tu revisión" })).toBeVisible();
   // The key panel and the send button only appear once there is a CV to review.
@@ -134,11 +134,12 @@ test("without a CV it explains itself and offers nothing to send", async ({ page
   expect(own.filter((r) => r.method() !== "GET")).toHaveLength(0);
 });
 
-test("/cv allows WebAssembly (to read the CV) and still limits connections to the providers", async ({
+test("/preparacion/cv/revisar allows WebAssembly (to read the CV) and still limits connections to the providers", async ({
   page,
   request,
 }) => {
-  const csp = (await request.get("/cv")).headers()["content-security-policy"] ?? "";
+  const csp =
+    (await request.get("/preparacion/cv/revisar")).headers()["content-security-policy"] ?? "";
   expect(csp).toContain("'wasm-unsafe-eval'");
   expect(csp).not.toContain("'unsafe-eval'");
   const connect = csp.split(";").find((d) => d.trim().startsWith("connect-src")) ?? "";
@@ -146,7 +147,8 @@ test("/cv allows WebAssembly (to read the CV) and still limits connections to th
   expect(connect).not.toContain("*");
   // Every page allows WebAssembly compilation: a client-side navigation keeps the CSP of the page
   // it started from, so /cv must work when reached by a link (UX audit A2, F1).
-  const other = (await request.get("/practica")).headers()["content-security-policy"] ?? "";
+  const other =
+    (await request.get("/preparacion/practica-ia")).headers()["content-security-policy"] ?? "";
   expect(other).toContain("'wasm-unsafe-eval'");
   expect(other).not.toContain("'unsafe-eval'");
 
@@ -155,13 +157,13 @@ test("/cv allows WebAssembly (to read the CV) and still limits connections to th
   page.on("console", (m) => {
     if (/Content Security Policy|violates/i.test(m.text())) problems.push(m.text());
   });
-  await page.goto("/cv");
+  await page.goto("/preparacion/cv/revisar");
   await loadCv(page);
   expect(problems).toEqual([]);
 });
 
 test("a wrong file type and an empty text are explained", async ({ page }) => {
-  await page.goto("/cv");
+  await page.goto("/preparacion/cv/revisar");
   await page.getByLabel("Archivo PDF, DOCX o TXT").setInputFiles({
     name: "cv.rtf",
     mimeType: "application/rtf",
@@ -179,7 +181,7 @@ test("reads the fictional CV into sections in the browser, with no network call"
 }) => {
   const own = watchOwnOrigin(page);
   const calls = await mockGemini(page);
-  await page.goto("/cv");
+  await page.goto("/preparacion/cv/revisar");
   await loadCv(page);
 
   for (const label of ["Formación", "Experiencia", "Idiomas", "Otros datos"]) {
@@ -197,7 +199,7 @@ test("reads the fictional CV into sections in the browser, with no network call"
 });
 
 test("pasted text works the same way", async ({ page }) => {
-  await page.goto("/cv");
+  await page.goto("/preparacion/cv/revisar");
   await page.getByText("¿Prefieres pegar el texto?").click();
   await page
     .getByLabel("Texto de tu CV")
@@ -211,7 +213,7 @@ test("preview shows exactly what is sent; redaction removes contact data and can
   page,
 }) => {
   const calls = await mockGemini(page);
-  await page.goto("/cv");
+  await page.goto("/preparacion/cv/revisar");
   await loadCv(page);
   await expect(page.getByText("Elige un sector para ver el texto que se enviaría.")).toBeVisible();
   await pickConsulting(page);
@@ -260,7 +262,7 @@ test("full review: cards, only real guide links, save, reload, delete; key and C
 }) => {
   const own = watchOwnOrigin(page);
   const calls = await mockGemini(page);
-  await page.goto("/cv");
+  await page.goto("/preparacion/cv/revisar");
   await loadCv(page);
   await pickConsulting(page);
   await saveKey(page);
@@ -286,7 +288,7 @@ test("full review: cards, only real guide links, save, reload, delete; key and C
   ).toHaveAttribute("href", "/industrias/consultoria/proceso");
   await expect(
     result.getByRole("link", { name: "Ver en la guía: CV y carta de presentación" }),
-  ).toHaveAttribute("href", "/preparacion/cv-y-carta");
+  ).toHaveAttribute("href", "/preparacion/cv");
   await expect(result.getByRole("link")).toHaveCount(2);
 
   // Nothing is stored until the user asks.
@@ -328,7 +330,7 @@ test("cancel stops the request and keeps nothing", async ({ page }) => {
   let release!: () => void;
   const hold = new Promise<void>((resolve) => (release = resolve));
   const calls = await mockGemini(page, { hold });
-  await page.goto("/cv");
+  await page.goto("/preparacion/cv/revisar");
   await loadCv(page);
   await pickConsulting(page);
   await saveKey(page);
@@ -348,7 +350,7 @@ test("a rejected key, a rate limit and a blocked network each explain themselves
   page,
 }) => {
   await mockGemini(page, { status: 401 });
-  await page.goto("/cv");
+  await page.goto("/preparacion/cv/revisar");
   await loadCv(page);
   await pickConsulting(page);
   await saveKey(page);
@@ -368,7 +370,7 @@ test("a rejected key, a rate limit and a blocked network each explain themselves
 
 test("a reply that is not JSON is shown as plain text, never as broken cards", async ({ page }) => {
   await mockGemini(page, { reply: "Tu CV está bien, pero no puedo darte JSON." });
-  await page.goto("/cv");
+  await page.goto("/preparacion/cv/revisar");
   await loadCv(page);
   await pickConsulting(page);
   await saveKey(page);
@@ -381,7 +383,7 @@ test("a reply that is not JSON is shown as plain text, never as broken cards", a
 });
 
 test("an industry whose guide is still in preparation says so", async ({ page }) => {
-  await page.goto("/cv");
+  await page.goto("/preparacion/cv/revisar");
   await loadCv(page);
   await page.getByRole("button", { name: "Data science", exact: true }).click();
   await expect(page.getByText("Su guía está en preparación")).toBeVisible();
@@ -391,7 +393,7 @@ test("an industry whose guide is still in preparation says so", async ({ page })
 test("keyboard: the whole flow is reachable and the sector chips are real buttons", async ({
   page,
 }) => {
-  await page.goto("/cv");
+  await page.goto("/preparacion/cv/revisar");
   await loadCv(page);
   const chip = page.getByRole("button", { name: "Banca de inversión", exact: true });
   await chip.focus();
@@ -403,7 +405,7 @@ test("keyboard: the whole flow is reachable and the sector chips are real button
 test.describe("axe", () => {
   test("empty, loaded and reviewed states", async ({ page }) => {
     await mockGemini(page);
-    await page.goto("/cv");
+    await page.goto("/preparacion/cv/revisar");
     await axe(page, `empty`);
     await loadCv(page);
     await pickConsulting(page);
