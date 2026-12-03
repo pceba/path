@@ -553,7 +553,7 @@ export const PREP_GUIDES: readonly PrepGuide[] = [
       "big-law",
       "emprendimiento",
     ],
-    hasContent: false,
+    hasContent: true,
   },
   {
     slug: "networking",
@@ -568,7 +568,7 @@ export const PREP_GUIDES: readonly PrepGuide[] = [
       "big-law",
       "emprendimiento",
     ],
-    hasContent: false,
+    hasContent: true,
   },
 ];
 
