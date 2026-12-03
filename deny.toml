@@ -7,7 +7,11 @@ targets = [
 [advisories]
 version = 2
 yanked = "warn"
-ignore = []
+ignore = [
+  # Unmaintained informational advisories (not CVEs); tracked for future Rust crate migration.
+  { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained notice (not a CVE); migration to jiff tracked separately" },
+  { id = "RUSTSEC-2024-0449", reason = "unsafe-libyaml unmaintained notice via serde_yaml (not a CVE); migration tracked separately" },
+]
 
 [licenses]
 version = 2
