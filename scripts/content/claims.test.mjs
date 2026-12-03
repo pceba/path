@@ -260,9 +260,11 @@ claims:
   assert.equal(parsed[0].reviewed_by, null);
 });
 
-test("extractMetaSourceCount counts 22 sources in consulting meta.ts", () => {
+test("extractMetaSourceCount counts every source in consulting meta.ts", () => {
   const metaTs = readFileSync("content/industrias/consultoria/meta.ts", "utf8");
-  assert.equal(extractMetaSourceCount(metaTs), 22);
+  const expected = (metaTs.match(/^\s*url:\s*"https?:\/\//gm) ?? []).length;
+  assert.ok(expected >= 28, `expected at least 28 sources, got ${expected}`);
+  assert.equal(extractMetaSourceCount(metaTs), expected);
 });
 
 test("normalizeForQuoteMatch normalizes curly quotes and spaces while preserving accents", () => {

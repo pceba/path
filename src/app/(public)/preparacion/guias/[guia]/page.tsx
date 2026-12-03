@@ -1,11 +1,29 @@
 import type { Metadata } from "next";
+import type { MDXComponents } from "mdx/types";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Page, PageHeader, ROUTES } from "@/components/ui";
-import { Outline } from "@/components/outline/Outline";
+import { CopyLink } from "@/components/guide/CopyLink";
+import { ErrorReportLink } from "@/components/guide/ErrorReportLink";
+import { GuideToc } from "@/components/guide/GuideToc";
+import { extractHeadings, makeSlugger, readingMinutes, textOf } from "@/components/guide/headings";
+import { ReadingProgress } from "@/components/guide/ReadingProgress";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Related } from "@/components/nav/Related";
 import { ResourceList } from "@/components/nav/ResourceList";
+import { Outline } from "@/components/outline/Outline";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  formatDate,
+  Heading,
+  Page,
+  PageHeader,
+  Prose,
+  ReviewedBy,
+  ROUTES,
+  SourceList,
+  uiMdxComponents,
+} from "@/components/ui";
+import { articleJsonLd, breadcrumbJsonLd, canonicalUrl } from "@/lib/seo/structured-data";
 import {
   getIndustry,
   getPrepGuide,
@@ -15,6 +33,7 @@ import {
   prepHref,
   resourcesFor,
 } from "../../../../../../content/catalog";
+import { citedOnPrep, loadPrepGuide, loadPrepMeta, readPrepGuideSource } from "../_lib/content";
 import styles from "../../preparacion.module.css";
 
 type Params = Promise<{ guia: string }>;
@@ -28,13 +47,20 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const guide = getPrepGuide((await params).guia);
-  return guide ? { title: guide.title, description: guide.summary } : {};
+  if (!guide) return {};
+  const path = prepHref(guide.slug);
+  return {
+    title: guide.title,
+    description: guide.summary,
+    alternates: { canonical: canonicalUrl(path) },
+  };
 }
 
 export default async function PreparationGuide({ params }: { params: Params }) {
   const guide = getPrepGuide((await params).guia);
   if (!guide) notFound();
 
+  const path = prepHref(guide.slug);
   const industries = guide.industries.flatMap((s) => getIndustry(s) ?? []);
   const pages = pagesForPrep(guide.slug);
   const hasResources = resourcesFor({ prep: guide.slug }).length > 0;
@@ -42,20 +68,117 @@ export default async function PreparationGuide({ params }: { params: Params }) {
     .slice(0, 4)
     .map((g) => ({ href: prepHref(g.slug), title: g.title, summary: g.summary }));
 
+  const loaded = guide.hasContent
+    ? await Promise.all([loadPrepGuide(guide.slug), loadPrepMeta(guide.slug)]).then(
+        ([mod, metaMod]) => {
+          const source = readPrepGuideSource(guide.slug);
+          return {
+            Content: mod.default,
+            meta: metaMod.meta,
+            sources: metaMod.sources,
+            cited: citedOnPrep(guide.slug, mod),
+            toc: extractHeadings(source),
+            minutes: readingMinutes(source),
+          };
+        },
+      )
+    : null;
+
+  const Content = loaded?.Content ?? null;
+  const reviewed =
+    loaded && loaded.meta.reviewer && loaded.meta.reviewed_at
+      ? {
+          by: loaded.meta.reviewer,
+          at: loaded.meta.reviewed_at,
+          next: loaded.meta.next_review ?? undefined,
+        }
+      : null;
+
+  // Same slugger rules as `extractHeadings`, applied in document order so every TOC link resolves.
+  const slugFor = makeSlugger();
+  const components: MDXComponents = {
+    ...uiMdxComponents,
+    h2: (p) => (
+      <Heading level="h2" as="h2" id={slugFor(textOf(p.children))}>
+        {p.children}
+      </Heading>
+    ),
+  };
+
   return (
     <Page wide>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Inicio", path: "/" },
+          { name: "Preparación", path: ROUTES.prep },
+          { name: guide.title, path },
+        ])}
+      />
+      {loaded ? (
+        <JsonLd
+          data={articleJsonLd({
+            title: guide.title,
+            description: guide.summary,
+            path,
+            dateModified: loaded.meta.reviewed_at ?? undefined,
+            sectionName: "Preparación",
+          })}
+        />
+      ) : null}
+      {loaded ? <ReadingProgress /> : null}
       <Breadcrumbs
         items={[
           { href: ROUTES.home, label: "Inicio" },
           { href: ROUTES.prep, label: "Preparación" },
-          { href: prepHref(guide.slug), label: guide.title },
+          { href: path, label: guide.title },
         ]}
       />
-      <PageHeader size="page" title={guide.title} lead={guide.summary} />
+      <PageHeader
+        size="page"
+        eyebrow={loaded ? "Guía de preparación" : undefined}
+        title={guide.title}
+        titleId="titulo"
+        lead={guide.summary}
+        actions={loaded ? <CopyLink /> : undefined}
+      >
+        {loaded ? (
+          <ul className={styles.facts}>
+            <li>{loaded.minutes} min de lectura</li>
+            {reviewed ? (
+              <li>
+                Revisada el <time dateTime={reviewed.at}>{formatDate(reviewed.at)}</time>
+              </li>
+            ) : null}
+          </ul>
+        ) : null}
+      </PageHeader>
 
-      <div className={styles.layout}>
+      <div className={styles.layout} data-article={loaded ? "true" : undefined}>
         <div className={styles.main}>
-          {guide.hasContent ? null : (
+          {loaded && Content ? (
+            <>
+              <GuideToc items={loaded.toc} variant="compact" />
+              <article id="guia-articulo" className={styles.article} aria-labelledby="titulo">
+                <Prose>
+                  <Content components={components} />
+                </Prose>
+
+                <footer className={styles.articleFoot}>
+                  {loaded.cited.length ? (
+                    <SourceList sources={loaded.sources} only={loaded.cited} />
+                  ) : null}
+                  {reviewed ? (
+                    <ReviewedBy
+                      reviewer={reviewed.by}
+                      reviewedAt={reviewed.at}
+                      nextReview={reviewed.next}
+                    />
+                  ) : null}
+                  <ErrorReportLink pagePath={path} pageTitle={`Preparación: ${guide.title}`} />
+                </footer>
+              </article>
+            </>
+          ) : (
             <Outline
               sections={[
                 {
@@ -103,8 +226,15 @@ export default async function PreparationGuide({ params }: { params: Params }) {
 
           <Related links={others} title="Otras guías de preparación" />
         </div>
-        <aside className={styles.aside} aria-label="Dónde se usa">
-          <section aria-labelledby="industrias" className={styles.block}>
+        <aside
+          className={styles.aside}
+          aria-label={loaded ? "Resumen e industrias" : "Dónde se usa"}
+        >
+          {loaded ? <GuideToc items={loaded.toc} variant="rail" /> : null}
+          <section
+            aria-labelledby="industrias"
+            className={`${styles.block} ${loaded ? styles.asideSection : ""}`}
+          >
             <h2 id="industrias" className={styles.blockTitle}>
               Industrias que la usan
             </h2>

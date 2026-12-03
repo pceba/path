@@ -1,6 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { INDUSTRIES } from "../content/catalog";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const STATUS_LINE = "Guía en preparación: estos capítulos aún no tienen revisión profesional.";
@@ -36,21 +35,14 @@ test("non-indexed chapter carries noindex meta and non-indexed hub shows status 
   await expect(page.getByText(STATUS_LINE, { exact: true })).toHaveCount(0);
 });
 
-test("home logo wall renders grouped text firms without images and footer drops GitHub", async ({
-  page,
-}) => {
+test("home logo wall keeps non-affiliation notice and footer drops GitHub", async ({ page }) => {
   await page.goto("/");
 
-  const wall = page.getByRole("region", { name: "Empresas de cada industria" });
+  const wall = page.getByRole("region", { name: "Empresas que analizan las guías" });
   await expect(wall).toBeVisible();
   await expect(wall.getByText("Path no está afiliado a ninguna de ellas.")).toBeVisible();
-  await expect(wall.locator("img")).toHaveCount(0);
-  await expect(wall.locator("svg")).toHaveCount(0);
   await expect(wall.getByRole("link")).toHaveCount(0);
-
-  for (const industry of INDUSTRIES) {
-    await expect(wall.getByRole("heading", { level: 3, name: industry.title })).toBeVisible();
-  }
+  await expect(wall.locator("[data-copy]")).toHaveCount(4);
 
   const footer = page.locator("footer");
   await expect(

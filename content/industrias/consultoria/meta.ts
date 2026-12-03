@@ -3,8 +3,8 @@ import type { Source } from "@/components/ui";
 /** Front matter shared by every consulting section (AGENTS.md rule 8). */
 export const meta = {
   reviewer: "founder",
-  reviewed_at: "2026-11-27",
-  next_review: "2027-05-27",
+  reviewed_at: "2026-12-03",
+  next_review: "2027-06-03",
 } as const;
 
 /** Numbered sources: `<Cite n={1} />` points at sources[0], and so on. */
@@ -141,13 +141,52 @@ export const sources: Source[] = [
     publisher: "BCG",
     accessed: "2026-11-27",
   },
+  {
+    title: "Datos sectoriales 2025 (La consultoría española en cifras)",
+    url: "https://aecconsultoras.com/",
+    publisher: "Asociación Española de Empresas de Consultoría (AEC)",
+    accessed: "2026-12-03",
+  },
+  {
+    title: "Our Hiring Process",
+    url: "https://www.bain.com/careers/hiring-process/",
+    publisher: "Bain & Company",
+    accessed: "2026-12-03",
+  },
+  {
+    title: "Interview Preparation",
+    url: "https://www.bain.com/careers/interview-prep/",
+    publisher: "Bain & Company",
+    accessed: "2026-12-03",
+  },
+  {
+    title: "Interviewing and Case Interview",
+    url: "https://www.bain.com/careers/interview-prep/case-interview/",
+    publisher: "Bain & Company",
+    accessed: "2026-12-03",
+  },
+  {
+    title:
+      "XIX Convenio colectivo estatal de empresas de consultoría, tecnologías de la información y estudios de mercado y de la opinión pública (2025-2027)",
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766",
+    publisher: "Boletín Oficial del Estado (BOE)",
+    accessed: "2026-12-03",
+  },
+  {
+    title:
+      "Actualización de tablas salariales 2026-2027 del XIX Convenio colectivo estatal de empresas de consultoría (Resolución de 13 de abril de 2026)",
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024",
+    publisher: "Boletín Oficial del Estado (BOE)",
+    accessed: "2026-12-03",
+  },
 ];
 
 /** Items that still need a source or Pablo's own knowledge. Never publish these as fact. */
 export const todoVerify = [
-  "funcionamiento.mdx: pyramid, ladder and up-or-out are general knowledge; need cited sources.",
-  "trabajo.mdx: the example week is illustrative; junior pay ranges need a dated source.",
+  "como-funciona: internal firm pyramid, up-or-out promotion rates, and staffing mechanics are not published by firms; AEC 2025 sector totals and BOE XIX Convenio areas/groups are now verified.",
+  "sueldos: BOE XIX Convenio statutory minimum salary tables (2026-2027, BOE-A-2026-9024) and allowances are verified; independent Spanish market salary studies (Hays, Michael Page, Robert Walters) remain open.",
+  "el-trabajo: the example week is illustrative (kind: experience); annual hours, vacation days, and telework allowance are verified in BOE-A-2025-7766.",
   "firms.ts: Madrid/Barcelona offices not confirmed for Bain Barcelona, Deloitte, PwC Barcelona, Accenture, Capgemini.",
-  "proceso.mdx: BCG Casey and AI-assisted case interviews are not confirmed by any official page (BCG pages checked name neither).",
-  "firms.ts: McKinsey and PwC sites block scripts, so their URLs were not opened by a script.",
+  "proceso: BCG Casey and AI-assisted case interviews are not confirmed by any official page (BCG pages checked name neither).",
+  "firms.ts: McKinsey and PwC sites block scripts, so their URLs require manual caching.",
 ] as const;

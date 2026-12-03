@@ -498,9 +498,10 @@ export const PREP_GUIDES: readonly PrepGuide[] = [
   {
     slug: "entrevistas-de-caso",
     title: "Entrevistas de caso",
-    summary: "Estructurar un problema de negocio en voz alta, con números y una recomendación.",
+    summary:
+      "Cómo estructurar un problema de negocio en voz alta, analizar datos sin calculadora y cerrar con una recomendación.",
     industries: ["consultoria", "private-equity"],
-    hasContent: false,
+    hasContent: true,
   },
   {
     slug: "entrevistas-tecnicas",

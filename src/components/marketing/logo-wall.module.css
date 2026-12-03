@@ -1,134 +1,124 @@
-/*
- * Editorial firm directory grouped by industry. Calm archival ledger on the stone ground:
- * tabular index + uppercase Source Sans 3 sector rail on the left, Newsreader serif nameplates
- * on warm paper surface on the right. No images, no motion, wraps cleanly down to 375 px.
- */
 .wall {
   display: grid;
   gap: var(--space-6);
-  min-width: 0;
 }
 
 .head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  justify-content: space-between;
   gap: var(--space-2) var(--space-6);
 }
-
 .title {
   margin: 0;
   color: var(--color-text);
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-  font-weight: var(--weight-display);
-  letter-spacing: var(--tracking-display);
-  line-height: var(--leading-tight);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.4;
 }
-
 .fine {
+  flex: 1 1 24rem;
   margin: 0;
   color: var(--color-text-muted);
-  font-family: var(--font-sans);
   font-size: var(--text-sm);
-  line-height: var(--leading-normal);
+  line-height: 1.5;
 }
 
-.groups {
+.rows {
   display: grid;
-  border-top: 1px solid var(--color-rule);
-}
-
-.group {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
-  padding-block: var(--space-4);
-  border-bottom: 1px solid var(--color-border);
-  min-width: 0;
 }
 
-.group:last-child {
-  border-bottom-color: var(--color-rule);
+.row {
+  --gap: clamp(2rem, 1rem + 4vw, 4.5rem);
+  overflow: hidden;
+  /* Soft edges: the logos fade in and out instead of being cut. */
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
 }
 
-.groupHead {
+.track {
   display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
-.groupIndex {
-  flex-shrink: 0;
-  color: var(--color-accent);
-  font-family: var(--font-sans);
-  font-size: var(--text-caption);
-  font-weight: 600;
-  font-variant-numeric: var(--numeric-tabular);
-  line-height: 1.4;
-}
-
-.groupTitle {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-family: var(--font-sans);
-  font-size: var(--text-caption);
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  line-height: 1.4;
-  text-transform: uppercase;
+  inline-size: max-content;
 }
 
 .list {
   display: flex;
-  flex-wrap: wrap;
+  flex-shrink: 0;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--gap);
   margin: 0;
-  padding: 0;
+  /* The trailing gap makes copy 1 + gap exactly half the track: the loop has no seam. */
+  padding: 0 var(--gap) 0 0;
   list-style: none;
-  min-width: 0;
 }
 
 .item {
-  padding: var(--space-1-5) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-display);
-  letter-spacing: var(--tracking-display);
-  line-height: 1.35;
-  overflow-wrap: break-word;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-block-size: var(--tap);
+  padding: var(--space-1) var(--space-2);
 }
 
-@media (min-width: 48rem) {
-  .group {
-    grid-template-columns: minmax(11rem, 13.5rem) minmax(0, 1fr);
-    align-items: start;
-    gap: var(--space-3) var(--space-6);
-    padding-block: var(--space-4);
-  }
-
-  .groupHead {
-    padding-top: var(--space-2);
-  }
+.mark {
+  display: block;
+  background-color: var(--color-text-muted);
+  mask: var(--logo) center / contain no-repeat;
 }
-
 @media (forced-colors: active) {
-  .groups {
-    border-top-color: CanvasText;
+  .mark {
+    forced-color-adjust: none;
+    background-color: CanvasText;
   }
+}
 
-  .group {
-    border-bottom-color: CanvasText;
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Motion: only when the visitor has not asked for less; hovering the wall pauses it. */
+@media (prefers-reduced-motion: no-preference) {
+  .track {
+    /* About 5 s per logo: slow enough to read, never a ticker. */
+    animation: marquee calc(var(--count) * 5s) linear infinite;
   }
+  .row[data-reverse] .track {
+    animation-direction: reverse;
+  }
+  .rows:hover .track {
+    animation-play-state: paused;
+  }
+}
 
-  .item {
-    border-color: CanvasText;
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Static layout under reduced motion: each row a wrapped list, no copy, no fade. Every firm is in one row only, so all rows stay. */
+@media (prefers-reduced-motion: reduce) {
+  .row {
+    mask-image: none;
+  }
+  .track {
+    inline-size: auto;
+  }
+  .list {
+    flex-wrap: wrap;
+    flex-shrink: 1;
+    justify-content: center;
+    gap: var(--space-4) var(--gap);
+    padding: 0;
+  }
+  .list[data-copy] {
+    display: none;
   }
 }

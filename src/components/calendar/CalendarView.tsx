@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { Suspense, useMemo, useState, useSyncExternalStore } from "react";
 import {
   Button,
+  ButtonLink,
   Chip,
   EmptyState,
   FilterBar,
@@ -23,6 +25,13 @@ import {
 } from "@/lib/calendar/status";
 import { addToLocalTracker } from "@/lib/calendar/tracker";
 import { PROGRAMME_LABELS, type Programme, type Status } from "@/lib/calendar/types";
+import {
+  getWatchlistServerSnapshot,
+  getWatchlistSnapshot,
+  programmeKey,
+  subscribeWatchlist,
+  toggleWatched,
+} from "@/lib/calendar/watchlist";
 import { INDUSTRIES, type IndustrySlug } from "../../../content/catalog";
 import styles from "./calendar.module.css";
 
@@ -58,7 +67,63 @@ function addToTracker(p: Programme) {
     );
 }
 
-function Row({ p, status }: { p: Programme; status: Status }) {
+function WatchButton({
+  p,
+  watched,
+  onToggle,
+}: {
+  p: Programme;
+  watched: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={`${styles.watchBtn} ${watched ? styles.watchBtnOn : ""}`}
+      aria-pressed={watched}
+      onClick={onToggle}
+    >
+      <svg viewBox="0 0 20 20" aria-hidden="true" className={styles.watchIcon}>
+        {watched ? (
+          <path
+            d="M4.5 10.5l3.5 3.5 7.5-8"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        ) : (
+          <path
+            d="M10 3a4.5 4.5 0 0 0-4.5 4.5v2.7L4 12.8c-.2.4.1.9.6.9h10.8c.5 0 .8-.5.6-.9l-1.5-2.6V7.5A4.5 4.5 0 0 0 10 3zm-1.8 12.2a2 2 0 0 0 3.6 0"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        )}
+      </svg>
+      {watched ? "Siguiendo" : "Avísame cuando abra"}
+      <span className={styles.sr}>
+        {" "}
+        ({p.firm}, {PROGRAMME_LABELS[p.programme]})
+      </span>
+    </button>
+  );
+}
+
+function Row({
+  p,
+  status,
+  watched,
+  onToggleWatch,
+}: {
+  p: Programme;
+  status: Status;
+  watched: boolean;
+  onToggleWatch: () => void;
+}) {
   const dated = p.opens !== null || p.closes !== null;
   return (
     <li className={styles.row}>
@@ -80,6 +145,7 @@ function Row({ p, status }: { p: Programme; status: Status }) {
       </p>
       <p className={styles.note}>{p.status_note}</p>
       <div className={styles.actions}>
+        <WatchButton p={p} watched={watched} onToggle={onToggleWatch} />
         <Button variant="secondary" onClick={() => addToTracker(p)}>
           Añadir a candidaturas
         </Button>
@@ -102,7 +168,15 @@ function Row({ p, status }: { p: Programme; status: Status }) {
  * Programme without published dates: name, kind, the official page. One line on desktop. No
  * "Sin fechas" tag and no disabled calendar button: the single notice above says it once.
  */
-function CompactRow({ p }: { p: Programme }) {
+function CompactRow({
+  p,
+  watched,
+  onToggleWatch,
+}: {
+  p: Programme;
+  watched: boolean;
+  onToggleWatch: () => void;
+}) {
   return (
     <li className={styles.compact}>
       <div className={styles.compactName}>
@@ -111,6 +185,7 @@ function CompactRow({ p }: { p: Programme }) {
       </div>
       <p className={styles.compactNote}>{p.status_note}</p>
       <div className={styles.compactActions}>
+        <WatchButton p={p} watched={watched} onToggle={onToggleWatch} />
         <Button variant="ghost" onClick={() => addToTracker(p)}>
           Añadir a candidaturas
           <span className={styles.sr}> ({p.firm})</span>
@@ -189,10 +264,49 @@ function CalendarBody({
     () => todayIso(),
     () => null,
   );
+  const watchedKeys = useSyncExternalStore(
+    subscribeWatchlist,
+    getWatchlistSnapshot,
+    getWatchlistServerSnapshot,
+  );
+  const [onlyWatched, setOnlyWatched] = useState(false);
+
+  const watchedSet = useMemo(() => new Set(watchedKeys), [watchedKeys]);
+  const watchedCount = useMemo(
+    () => programmes.filter((p) => watchedSet.has(programmeKey(p))).length,
+    [programmes, watchedSet],
+  );
+  const effectiveOnlyWatched = onlyWatched && watchedCount > 0;
+
+  const handleToggleWatch = (p: Programme) => {
+    const key = programmeKey(p);
+    const result = toggleWatched(key);
+    if (result.watched) {
+      if (result.persisted) {
+        toast(
+          "Guardado en tus programas seguidos. Activa las alertas por email para recibir novedades.",
+        );
+      } else {
+        toast(
+          "Guardado solo para esta visita: tu navegador no deja guardar datos. Prueba en una ventana normal.",
+        );
+      }
+    } else {
+      toast(`${p.firm} quitado de tus programas seguidos.`);
+      const nextSet = new Set(result.items);
+      const remaining = programmes.filter((item) => nextSet.has(programmeKey(item))).length;
+      if (remaining === 0) setOnlyWatched(false);
+    }
+  };
 
   const rows = useMemo(
-    () => programmes.filter((p) => industry === null || p.industry === industry),
-    [programmes, industry],
+    () =>
+      programmes.filter(
+        (p) =>
+          (industry === null || p.industry === industry) &&
+          (!effectiveOnlyWatched || watchedSet.has(programmeKey(p))),
+      ),
+    [programmes, industry, effectiveOnlyWatched, watchedSet],
   );
   const dated = rows.filter((p) => p.opens || p.closes);
   const undated = rows.filter((p) => !p.opens && !p.closes);
@@ -200,78 +314,152 @@ function CalendarBody({
 
   return (
     <div className={styles.view}>
-      <FilterBar activeCount={Number(industry !== null)}>
-        <FilterGroup label="Industria">
-          <Chip pressed={industry === null} onClick={() => onIndustry(null)}>
-            Todas
-          </Chip>
-          {INDUSTRIES.map((i) => (
-            <Chip key={i.slug} pressed={industry === i.slug} onClick={() => onIndustry(i.slug)}>
-              {i.title}
+      <div className={styles.controls}>
+        <FilterBar activeCount={Number(industry !== null)}>
+          <FilterGroup label="Industria">
+            <Chip pressed={industry === null} onClick={() => onIndustry(null)}>
+              Todas
             </Chip>
-          ))}
-        </FilterGroup>
-      </FilterBar>
-      {dated.length > 0 && today ? (
-        <section aria-labelledby="cal-fechas">
-          <h2 id="cal-fechas" className={styles.h2}>
-            Con fechas publicadas
-          </h2>
-          <div className={styles.desktopOnly}>
-            <Timeline rows={dated} today={today} />
-          </div>
-          <div className={styles.mobileOnly}>
-            {groupByMonth(dated).map((g) => (
-              <div key={g.key}>
-                <h3 className={styles.month}>{g.label}</h3>
-                <ul className={styles.list}>
-                  {g.rows.map((p) => (
-                    <Row key={`${p.firm}-${p.programme}`} p={p} status={statusFor(p)} />
-                  ))}
-                </ul>
-              </div>
+            {INDUSTRIES.map((i) => (
+              <Chip key={i.slug} pressed={industry === i.slug} onClick={() => onIndustry(i.slug)}>
+                {i.title}
+              </Chip>
             ))}
-          </div>
-          <ul className={`${styles.list} ${styles.desktopOnly}`}>
-            {dated.map((p) => (
-              <Row key={`${p.firm}-${p.programme}`} p={p} status={statusFor(p)} />
-            ))}
-          </ul>
-        </section>
-      ) : (
-        <EmptyState
-          title="Aún no hay fechas publicadas"
-          illustration={<RouteArt kind="dates" />}
-          compact
-        >
-          Ninguna de las webs oficiales que hemos revisado publica todavía fechas de apertura o
-          cierre para esta selección. Cuando lo hagan, aparecerán aquí. Mientras, añade a tus
-          candidaturas los programas de abajo que te interesen para no perderlos de vista.
-        </EmptyState>
-      )}
+          </FilterGroup>
+        </FilterBar>
 
-      {undated.length > 0 && (
-        <section aria-labelledby="cal-sin-fechas">
-          <h2 id="cal-sin-fechas" className={styles.h2}>
-            Programas que seguimos
-          </h2>
-          {byIndustry(undated).map((g) => (
-            <div key={g.slug} className={styles.group}>
-              <h3 className={styles.groupTitle}>
-                {g.title}
-                <span className={styles.groupCount}> ({g.rows.length})</span>
-              </h3>
-              <ul className={styles.compactList}>
-                {g.rows.map((p) => (
-                  <CompactRow key={`${p.firm}-${p.programme}`} p={p} />
+        {watchedCount > 0 ? (
+          <div className={styles.watchBar} role="region" aria-label="Programas seguidos">
+            <p className={styles.watchSummary}>
+              {watchedCount === 1
+                ? "Sigues 1 programa en este navegador."
+                : `Sigues ${watchedCount} programas en este navegador.`}
+            </p>
+            <div className={styles.watchBarActions}>
+              <Chip
+                pressed={effectiveOnlyWatched}
+                count={watchedCount}
+                onClick={() => setOnlyWatched((prev) => !prev)}
+              >
+                Ver solo seguidos
+              </Chip>
+              <ButtonLink href="/alertas" variant="secondary">
+                Configurar avisos por email
+              </ButtonLink>
+            </div>
+          </div>
+        ) : (
+          <p className={styles.alertPrompt}>
+            ¿Quieres que te avisemos por email cuando salgan ofertas de tu industria?{" "}
+            <Link href="/alertas" className={styles.alertLink}>
+              Activa las alertas semanales.
+            </Link>
+          </p>
+        )}
+      </div>
+
+      {effectiveOnlyWatched && rows.length === 0 ? (
+        <EmptyState
+          title="Ningún programa seguido en esta industria"
+          headingLevel="h2"
+          compact
+          live
+          action={
+            <Button
+              variant="secondary"
+              onClick={() => {
+                onIndustry(null);
+                setOnlyWatched(false);
+              }}
+            >
+              Ver todos los programas
+            </Button>
+          }
+        >
+          No tienes programas seguidos en la industria seleccionada. Cambia el filtro de industria o
+          vuelve a ver la lista completa.
+        </EmptyState>
+      ) : (
+        <>
+          {dated.length > 0 && today ? (
+            <section aria-labelledby="cal-fechas">
+              <h2 id="cal-fechas" className={styles.h2}>
+                Con fechas publicadas
+              </h2>
+              <div className={styles.desktopOnly}>
+                <Timeline rows={dated} today={today} />
+              </div>
+              <div className={styles.mobileOnly}>
+                {groupByMonth(dated).map((g) => (
+                  <div key={g.key}>
+                    <h3 className={styles.month}>{g.label}</h3>
+                    <ul className={styles.list}>
+                      {g.rows.map((p) => (
+                        <Row
+                          key={`${p.firm}-${p.programme}`}
+                          p={p}
+                          status={statusFor(p)}
+                          watched={watchedSet.has(programmeKey(p))}
+                          onToggleWatch={() => handleToggleWatch(p)}
+                        />
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+              <ul className={`${styles.list} ${styles.desktopOnly}`}>
+                {dated.map((p) => (
+                  <Row
+                    key={`${p.firm}-${p.programme}`}
+                    p={p}
+                    status={statusFor(p)}
+                    watched={watchedSet.has(programmeKey(p))}
+                    onToggleWatch={() => handleToggleWatch(p)}
+                  />
                 ))}
               </ul>
-            </div>
-          ))}
-          <p className={styles.checked}>
-            Webs oficiales comprobadas el {formatDate(latestCheck(undated))}.
-          </p>
-        </section>
+            </section>
+          ) : !effectiveOnlyWatched ? (
+            <EmptyState
+              title="Aún no hay fechas publicadas"
+              illustration={<RouteArt kind="dates" />}
+              compact
+            >
+              Ninguna de las webs oficiales que hemos revisado publica todavía fechas de apertura o
+              cierre para esta selección. Cuando lo hagan, aparecerán aquí. Mientras, añade a tus
+              candidaturas los programas de abajo que te interesen para no perderlos de vista.
+            </EmptyState>
+          ) : null}
+
+          {undated.length > 0 && (
+            <section aria-labelledby="cal-sin-fechas">
+              <h2 id="cal-sin-fechas" className={styles.h2}>
+                Programas que seguimos
+              </h2>
+              {byIndustry(undated).map((g) => (
+                <div key={g.slug} className={styles.group}>
+                  <h3 className={styles.groupTitle}>
+                    {g.title}
+                    <span className={styles.groupCount}> ({g.rows.length})</span>
+                  </h3>
+                  <ul className={styles.compactList}>
+                    {g.rows.map((p) => (
+                      <CompactRow
+                        key={`${p.firm}-${p.programme}`}
+                        p={p}
+                        watched={watchedSet.has(programmeKey(p))}
+                        onToggleWatch={() => handleToggleWatch(p)}
+                      />
+                    ))}
+                  </ul>
+                </div>
+              ))}
+              <p className={styles.checked}>
+                Webs oficiales comprobadas el {formatDate(latestCheck(undated))}.
+              </p>
+            </section>
+          )}
+        </>
       )}
     </div>
   );

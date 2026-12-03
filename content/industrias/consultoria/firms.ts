@@ -28,16 +28,18 @@ export const firms: Firm[] = [
     type: "Estrategia",
     madrid: true,
     barcelona: true,
-    entry: "BCG Women's Boot Camp Spain (grado y máster, mujeres).",
+    entry:
+      "Prácticas de 2 a 3 meses (solicitud abierta todo el año, último curso de grado o máster), puesto Associate y BCG Women's Boot Camp Spain.",
     careersUrl: "https://careers.bcg.com/spain",
-    cite: [1, 2],
+    cite: [1, 2, 22],
   },
   {
     name: "Bain & Company",
     type: "Estrategia",
     madrid: true,
     barcelona: null,
-    entry: "Prácticas para grado y posgrado, de unos días a un verano completo.",
+    entry:
+      "Oficina en Madrid (desde 1994); prácticas para grado y posgrado de unos días a un verano completo y eventos en campus.",
     careersUrl: "https://www.bain.com/es/careers/",
     cite: [5, 8],
   },
@@ -46,7 +48,8 @@ export const firms: Firm[] = [
     type: "Estrategia",
     madrid: true,
     barcelona: true,
-    entry: "International Mentorship Program (Spain), con plazas en Madrid.",
+    entry:
+      "Oficinas en Madrid y Barcelona; International Mentorship Program en Madrid (3 a 4 meses, penúltimo y último curso de grado o máster, foco STEM).",
     careersUrl: "https://www.oliverwyman.com/careers.html",
     cite: [13, 14, 15],
   },
@@ -55,7 +58,8 @@ export const firms: Firm[] = [
     type: "Big Four",
     madrid: true,
     barcelona: true,
-    entry: "Prácticas de verano, prácticas de últimos cursos, plazas STEM y programa Sin Límites.",
+    entry:
+      "20 oficinas en España (incluye el hub One Tech Madrid); prácticas de verano y últimos cursos, plazas STEM y programa Sin Límites.",
     careersUrl: "https://www.kpmg.com/es/es/carreras.html",
     cite: [3, 9],
   },
@@ -64,7 +68,8 @@ export const firms: Firm[] = [
     type: "Big Four",
     madrid: null,
     barcelona: null,
-    entry: "Programa de prácticas Glow Up.",
+    entry:
+      "Programa de prácticas Glow up con seguimiento de tutor y formación en Deloitte University EMEA.",
     careersUrl: "https://www.deloitte.com/es/es/careers.html",
     cite: [10],
   },
@@ -74,7 +79,7 @@ export const firms: Firm[] = [
     madrid: true,
     barcelona: true,
     entry:
-      "Prácticas y programas de incorporación de perfiles junior (convocatorias en careers.ey.com).",
+      "15 oficinas en España (más de 5.600 profesionales en 2023); incorporación de perfiles junior a través del programa Onboarding EY.",
     careersUrl: "https://www.ey.com/es_es/careers",
     cite: [11],
   },
@@ -92,7 +97,8 @@ export const firms: Firm[] = [
     type: "Tecnología",
     madrid: null,
     barcelona: null,
-    entry: "Programas de prácticas: consulta la convocatoria en su web.",
+    entry:
+      "Programas de incorporación temprana para estudiantes y titulados universitarios o de ciclo superior de FP, con formación y certificaciones técnicas.",
     careersUrl: "https://www.accenture.com/es-es/careers",
     cite: [12],
   },
@@ -101,7 +107,8 @@ export const firms: Firm[] = [
     type: "Tecnología",
     madrid: null,
     barcelona: null,
-    entry: "Programa de talento junior «Elige futuro».",
+    entry:
+      "Programa de talento junior «Elige futuro» (grado, máster, FP y recién graduados), con prácticas telemáticas y colaboración con más de 100 centros de estudio en España.",
     careersUrl: "https://www.capgemini.com/es-es/talento/carreras-profesionales/elige-futuro/",
     cite: [7],
   },
