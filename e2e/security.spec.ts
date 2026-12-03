@@ -135,6 +135,7 @@ test("Preparación -> CV y carta -> «Revisar CV» by link: the CV is read, no r
   await page
     .getByRole("main")
     .getByRole("link", { name: /^Revisar CV/ })
+    .first()
     .click();
   await expect(page).toHaveURL(/\/preparacion\/cv\/revisar$/);
   await page.getByLabel("Archivo PDF, DOCX o TXT").setInputFiles(CV_FIXTURE);
