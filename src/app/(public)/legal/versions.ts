@@ -10,22 +10,26 @@
  * (or import it directly where consents are written: `src/app/(account)/cuenta/actions.ts`).
  */
 export const LEGAL_VERSIONS = {
-  privacy: "2026-11-27",
-  terms: "2026-11-27",
+  privacy: "2026-12-03",
+  terms: "2026-12-03",
 } as const;
 
 /** Versions of pages that are not recorded in `consents` (informational only). */
 export const OTHER_LEGAL_VERSIONS = {
-  cookies: "2026-11-30",
-  legalNotice: "2026-11-27",
+  cookies: "2026-12-03",
+  legalNotice: "2026-12-03",
+  accessibility: "2026-12-03",
+  sponsorship: "2026-12-03",
 } as const;
 
 /** Human-readable "last updated" dates, same day as the version string. */
 export const LEGAL_DATES = {
-  privacy: "27 de noviembre de 2026",
-  terms: "27 de noviembre de 2026",
-  cookies: "30 de noviembre de 2026",
-  legalNotice: "27 de noviembre de 2026",
+  privacy: "3 de diciembre de 2026",
+  terms: "3 de diciembre de 2026",
+  cookies: "3 de diciembre de 2026",
+  legalNotice: "3 de diciembre de 2026",
+  accessibility: "3 de diciembre de 2026",
+  sponsorship: "3 de diciembre de 2026",
 } as const;
 
 export type LegalVersions = typeof LEGAL_VERSIONS;

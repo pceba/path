@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { SourcesDisclosure } from "./SourcesDisclosure";
+import { Tag } from "./Tag";
 import styles from "./sources.module.css";
 
 export type Source = { title: string; url: string; publisher?: string; accessed?: string };
@@ -52,16 +53,31 @@ export function SourceList({
   );
 }
 
+const ISO_DAY_RE = /^(\d{4}-\d{2}-\d{2})/;
+
+function isoDay(iso: string | undefined): string | null {
+  if (!iso) return null;
+  const match = ISO_DAY_RE.exec(iso);
+  return match ? (match[1] ?? null) : null;
+}
+
 /** "Revisado por X el DD/MM/AAAA" badge; dates are ISO strings from front matter. */
 export function ReviewedBy({
   reviewer,
   reviewedAt,
   nextReview,
+  today = new Date().toISOString().slice(0, 10),
 }: {
   reviewer: string;
   reviewedAt: string;
   nextReview?: string;
+  /** UTC ISO date (`YYYY-MM-DD`) used to detect whether `nextReview` is overdue. */
+  today?: string;
 }): ReactNode {
+  const nextDay = isoDay(nextReview);
+  const currentDay = isoDay(today);
+  const overdue = Boolean(nextDay && currentDay && nextDay < currentDay);
+
   return (
     <p className={styles.reviewed}>
       <span aria-hidden="true" className={styles.seal}>
@@ -77,6 +93,11 @@ export function ReviewedBy({
           </>
         ) : null}
       </span>
+      {overdue ? (
+        <span role="status">
+          <Tag tone="warning">Pendiente de revisión</Tag>
+        </span>
+      ) : null}
     </p>
   );
 }

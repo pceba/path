@@ -113,7 +113,7 @@ test("Copiar enlace copies the page address and shows a toast", async ({ page, c
   );
 });
 
-test("the hubs share one template: hero, ten chapters, tools and exercise, no status label", async ({
+test("the hubs share one template: hero, ten chapters, tools, exercise and D1(b) status line", async ({
   page,
 }) => {
   for (const [slug, name] of [
@@ -136,7 +136,10 @@ test("the hubs share one template: hero, ten chapters, tools and exercise, no st
       "href",
       `/industrias/${slug}/ejercicio`,
     );
-    await expect(main.getByText(/en preparación|pronto|próximamente/i)).toHaveCount(0);
+    await expect(
+      main.getByText("Guía en preparación: estos capítulos aún no tienen revisión profesional."),
+    ).toBeVisible();
+    await expect(main.getByText(/pronto|próximamente/i)).toHaveCount(0);
   }
 });
 

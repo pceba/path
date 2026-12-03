@@ -6,7 +6,8 @@ import { LEGAL_DATES, OTHER_LEGAL_VERSIONS } from "../versions";
 
 export const metadata: Metadata = {
   title: "Política de cookies",
-  description: "Qué cookies usamos y por qué no hay banner.",
+  description:
+    "Qué cookies estrictamente necesarias usamos, contadores sin seguimiento y por qué no hay banner.",
 };
 
 export default function Page() {

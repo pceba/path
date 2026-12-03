@@ -9,16 +9,77 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      web: ${{ steps.filter.outputs.web }}
+      rust: ${{ steps.filter.outputs.rust }}
+      supabase: ${{ steps.filter.outputs.supabase }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: Detect changed paths
+        id: filter
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+            HEAD="HEAD"
+          else
+            BASE="${{ github.event.before }}"
+            HEAD="${{ github.sha }}"
+          fi
+
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "${BASE}^{commit}" 2>/dev/null; then
+            echo "Base commit unavailable ($BASE); running all CI jobs."
+            {
+              echo "web=true"
+              echo "rust=true"
+              echo "supabase=true"
+            } >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          web=false
+          rust=false
+          supabase=false
+
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            case "$file" in
+              docs/*|notes/*|README.md|PROGRESS.md|AGENTS.md|LICENSE) ;;
+              *) web=true ;;
+            esac
+            case "$file" in
+              crates/*|config/*|Cargo.toml|Cargo.lock|rust-toolchain.toml|src/lib/wasm/*|src/lib/generated/*|.github/workflows/ci.yml) rust=true ;;
+            esac
+            case "$file" in
+              supabase/*|src/lib/supabase/*|src/app/\(account\)/*|src/proxy.ts|src/app/api/newsletter/*|e2e/a11y-signed-in.spec.ts|.github/workflows/ci.yml) supabase=true ;;
+            esac
+          done < <(git -c core.quotePath=false diff --name-only "$BASE" "$HEAD")
+
+          echo "Changed outputs: web=$web rust=$rust supabase=$supabase"
+          {
+            echo "web=$web"
+            echo "rust=$rust"
+            echo "supabase=$supabase"
+          } >> "$GITHUB_OUTPUT"
+
   check:
+    needs: changes
+    if: ${{ needs.changes.outputs.web == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: npm
@@ -31,6 +92,7 @@ jobs:
       - name: Bundle budget (First Load JS ≤ 200 kB gzip per route, WASM only on /encaje)
         run: node scripts/bundle-budget.mjs
       - name: Playwright smoke
+        if: ${{ github.ref == 'refs/heads/main' || github.event_name == 'pull_request' }}
         run: |
           npx playwright install --with-deps chromium
           npm run e2e
@@ -40,11 +102,13 @@ jobs:
   # `supabase test db` runs the pgTAP files in supabase/tests/database; the vitest suite adds the
   # age gate and account deletion checks through the same database.
   supabase-rls:
+    needs: changes
+    if: ${{ needs.changes.outputs.supabase == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: npm
@@ -80,14 +144,16 @@ jobs:
   # Rust engine (crates/): formatting, lints, tests. `cargo test` also regenerates the TypeScript
   # types of cw-domain into src/lib/generated, so the last step fails if the committed copies are stale.
   rust:
+    needs: changes
+    if: ${{ needs.changes.outputs.rust == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
           components: rustfmt, clippy
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
@@ -101,17 +167,19 @@ jobs:
           fi
 
   wasm:
+    needs: changes
+    if: ${{ needs.changes.outputs.rust == 'true' }}
     # Vercel has no Rust, so the browser bundle is committed (ADR-001). This job fails if the
     # Rust it is built from changed without rebuilding it, and checks that it still builds.
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
           targets: wasm32-unknown-unknown
-      - uses: Swatinem/rust-cache@v2
-      - uses: taiki-e/install-action@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2
         with:
           tool: wasm-pack
       - name: Committed WASM bundle is up to date

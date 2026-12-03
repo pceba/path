@@ -1,0 +1,209 @@
+import { describe, expect, it } from "vitest";
+import {
+  CATEGORY_LABELS,
+  checkAnswer,
+  DRILL_CATEGORIES,
+  formatSpanishNumber,
+  generateNextQuestion,
+  generateQuestion,
+  parseSpanishNumber,
+  type DrillCategory,
+  type DrillQuestion,
+} from "./math-drill";
+
+const CATEGORIES: readonly DrillCategory[] = ["margenes", "crecimiento", "breakeven", "estimacion"];
+
+describe("math-drill generator", () => {
+  it("is deterministic for a given mode and seed", () => {
+    for (const mode of DRILL_CATEGORIES.map((c) => c.id)) {
+      const a = generateQuestion(mode, 42);
+      const b = generateQuestion(mode, 42);
+      expect(a).toEqual(b);
+    }
+  });
+
+  it("generates finite, clean, valid questions across 100 seeds for every category", () => {
+    for (const category of CATEGORIES) {
+      const ids = new Set<string>();
+      for (let seed = 1; seed <= 100; seed++) {
+        const q = generateQuestion(category, seed);
+        expect(q.category).toBe(category);
+        expect(q.categoryLabel).toBe(CATEGORY_LABELS[category]);
+        expect(q.id.length).toBeGreaterThan(3);
+        expect(q.prompt.length).toBeGreaterThan(20);
+        expect(q.unit.length).toBeGreaterThan(0);
+        expect(q.shortcut.length).toBeGreaterThan(15);
+        expect(q.formula.length).toBeGreaterThan(5);
+        expect(Number.isFinite(q.exactAnswer)).toBe(true);
+        expect(Number.isNaN(q.exactAnswer)).toBe(false);
+        expect(q.exactAnswer).toBeGreaterThan(0);
+        // Clean mental numbers: at most 2 decimal places.
+        expect(Math.abs(Math.round(q.exactAnswer * 100) - q.exactAnswer * 100)).toBeLessThan(1e-6);
+        expect(q.tolerancePct).toBeGreaterThan(0);
+        expect(q.tolerancePct).toBeLessThanOrEqual(0.05);
+        // Guard against banned punctuation in generated copy.
+        expect(`${q.prompt} ${q.shortcut} ${q.formula}`).not.toMatch(/[—·]/);
+        ids.add(q.id);
+      }
+      // Every category should produce meaningful variety across 100 seeds.
+      expect(ids.size).toBeGreaterThanOrEqual(10);
+    }
+  });
+
+  it("covers all four categories in mixto mode across 100 seeds", () => {
+    const seen = new Set<DrillCategory>();
+    for (let seed = 1; seed <= 100; seed++) {
+      const q = generateQuestion("mixto", seed);
+      seen.add(q.category);
+      expect(Number.isFinite(q.exactAnswer)).toBe(true);
+    }
+    expect(seen.size).toBe(4);
+  });
+
+  it("avoids repeating the immediate previous question", () => {
+    for (const category of CATEGORIES) {
+      const first = generateQuestion(category, 7);
+      const next = generateNextQuestion(category, first.id, 7);
+      expect(next.id).not.toBe(first.id);
+      expect(next.category).toBe(category);
+    }
+  });
+});
+
+describe("parseSpanishNumber", () => {
+  it("parses Spanish decimal commas and English decimal dots", () => {
+    expect(parseSpanishNumber("7,2")).toBe(7.2);
+    expect(parseSpanishNumber("7.2")).toBe(7.2);
+    expect(parseSpanishNumber("0,5")).toBe(0.5);
+    expect(parseSpanishNumber("0.125")).toBe(0.125);
+    expect(parseSpanishNumber("-12,25")).toBe(-12.25);
+    expect(parseSpanishNumber("+15")).toBe(15);
+  });
+
+  it("parses thousand separators in Spanish, English and space formats", () => {
+    expect(parseSpanishNumber("4.000")).toBe(4000);
+    expect(parseSpanishNumber("12.500")).toBe(12500);
+    expect(parseSpanishNumber("1.200.000")).toBe(1200000);
+    expect(parseSpanishNumber("1.250,5")).toBe(1250.5);
+    expect(parseSpanishNumber("1,250.5")).toBe(1250.5);
+    expect(parseSpanishNumber("1,200,000")).toBe(1200000);
+    expect(parseSpanishNumber("4 000")).toBe(4000);
+    expect(parseSpanishNumber("1 250 000,5")).toBe(1250000.5);
+  });
+
+  it("strips spaces and trailing % or € symbols", () => {
+    expect(parseSpanishNumber("  15 % ")).toBe(15);
+    expect(parseSpanishNumber("15%")).toBe(15);
+    expect(parseSpanishNumber("7,2 €")).toBe(7.2);
+    expect(parseSpanishNumber("7,2€")).toBe(7.2);
+    expect(parseSpanishNumber("- 12,5 %")).toBe(-12.5);
+  });
+
+  it("returns null for empty or invalid input", () => {
+    for (const bad of [
+      "",
+      "   ",
+      "abc",
+      "%",
+      "€",
+      "1.2.3",
+      "12,,3",
+      "1.25,5",
+      "1,25.5",
+      "--5",
+      "7,2 M€",
+      "NaN",
+      "Infinity",
+    ]) {
+      expect(parseSpanishNumber(bad), bad).toBeNull();
+    }
+  });
+});
+
+describe("formatSpanishNumber", () => {
+  it("formats integers, decimals and thousands cleanly in Spanish", () => {
+    expect(formatSpanishNumber(7.2)).toBe("7,2");
+    expect(formatSpanishNumber(4000)).toBe("4.000");
+    expect(formatSpanishNumber(1250.5)).toBe("1.250,5");
+    expect(formatSpanishNumber(15)).toBe("15");
+    expect(formatSpanishNumber(-12.5)).toBe("-12,5");
+    expect(formatSpanishNumber(0)).toBe("0");
+  });
+});
+
+describe("checkAnswer", () => {
+  const exactQuestion: DrillQuestion = {
+    id: "test-exact",
+    category: "margenes",
+    categoryLabel: "Márgenes",
+    prompt: "48 M€ × 15 %",
+    unit: "M€",
+    exactAnswer: 7.2,
+    tolerancePct: 0.005,
+    shortcut: "10 % + 5 % = 4,8 + 2,4 = 7,2 M€",
+    formula: "48 × 15 % = 7,2 M€",
+  };
+
+  const approxQuestion: DrillQuestion = {
+    id: "test-approx",
+    category: "estimacion",
+    categoryLabel: "Estimación",
+    prompt: "20 M × 30 % × 10 € × 12",
+    unit: "M€",
+    exactAnswer: 720,
+    tolerancePct: 0.02,
+    shortcut: "6 M × 120 € = 720 M€",
+    formula: "20 M × 30 % × 120 € = 720 M€",
+  };
+
+  it("grades exact answers in Spanish and English notation", () => {
+    expect(checkAnswer(exactQuestion, "7,2")).toEqual({
+      valid: true,
+      correct: true,
+      close: false,
+      userValue: 7.2,
+      diffPct: 0,
+    });
+    expect(checkAnswer(exactQuestion, "7.2 €")).toEqual({
+      valid: true,
+      correct: true,
+      close: false,
+      userValue: 7.2,
+      diffPct: 0,
+    });
+  });
+
+  it("accepts approximations inside tolerancePct as correct and close", () => {
+    const res = checkAnswer(approxQuestion, "710");
+    expect(res.valid).toBe(true);
+    expect(res.correct).toBe(true);
+    expect(res.close).toBe(true);
+    expect(res.userValue).toBe(710);
+    expect(res.diffPct).toBeCloseTo(10 / 720, 4);
+  });
+
+  it("flags near misses just outside tolerancePct as not correct yet close", () => {
+    const res = checkAnswer(approxQuestion, "700");
+    expect(res.valid).toBe(true);
+    expect(res.correct).toBe(false);
+    expect(res.close).toBe(true);
+    expect(res.userValue).toBe(700);
+  });
+
+  it("marks distant answers as incorrect and not close", () => {
+    const res = checkAnswer(approxQuestion, "500");
+    expect(res.valid).toBe(true);
+    expect(res.correct).toBe(false);
+    expect(res.close).toBe(false);
+  });
+
+  it("handles invalid input gracefully", () => {
+    expect(checkAnswer(exactQuestion, "no sé")).toEqual({
+      valid: false,
+      correct: false,
+      close: false,
+      userValue: null,
+      diffPct: null,
+    });
+  });
+});

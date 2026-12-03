@@ -22,7 +22,7 @@ faceless brand; launch January-February 2027.
   preparación: estos capítulos aún no tienen revisión profesional»). This revisits your earlier
   "no coming-soon labels" choice, which was explicitly "until any public launch".
 - **Unblocks**: brief 03, the content priorities, the launch message.
-- **Deadline**: 8 Dec. **Decision**: _pending_
+- **Deadline**: 8 Dec. **Decision**: **(b)** adopted 2026-12-03 (delegated to orchestrator).
 
 ## D2. Licence for new content (urgent)
 
@@ -32,14 +32,14 @@ faceless brand; launch January-February 2027.
   lets Path use contributions commercially. Content already published under CC BY-SA stays under
   it (licences granted cannot be withdrawn).
 - **Unblocks**: friends start writing; the private-repo switch; the terms page.
-- **Deadline**: before friends write (9 Dec). **Decision**: _pending_
+- **Deadline**: before friends write (9 Dec). **Decision**: **(b)** adopted 2026-12-03 (delegated to orchestrator).
 
 ## D3. Code licence after going private
 
 - **Options**: (a) keep the MIT `LICENSE` file; (b) replace it with a proprietary notice from the
   switch date.
 - **Recommendation**: **(b)**. Copies already made under MIT stay MIT; that is fine.
-- **Unblocks**: brief 02. **Deadline**: with the switch (week 2). **Decision**: _pending_
+- **Unblocks**: brief 02. **Deadline**: with the switch (week 2). **Decision**: **(b)** staged 2026-12-03 (proprietary notice drafted; apply `LICENSE` change when repo switches to private).
 
 ## D4. Identity in the legal texts (urgent)
 
@@ -47,7 +47,7 @@ faceless brand; launch January-February 2027.
   advice); (b) postpone launch until an SL exists; (c) publish without identity (not compliant).
 - **Recommendation**: **(a)**, with a dedicated contact address on the domain, and the "sin
   ánimo de lucro" wording removed once sponsorship is sought.
-- **Unblocks**: brief 04, public launch. **Deadline**: 15 Dec. **Decision**: _pending_
+- **Unblocks**: brief 04, public launch. **Deadline**: 15 Dec. **Decision**: **(a)** adopted 2026-12-03 (texts drafted with `content/legal/controller.ts` placeholders for Pablo's real name, NIF, and address).
 
 ## D5. How friends take part (urgent)
 
@@ -55,7 +55,7 @@ faceless brand; launch January-February 2027.
   (b) equity now (needs an SL and a shareholders' agreement); (c) paid per piece later.
 - **Recommendation**: **(a)** now. Revisit equity only if someone sustains 5+ hours a week for
   three months; then an SL with vesting (4 years, 1-year cliff).
-- **Unblocks**: consulting writing, social media. **Deadline**: 8 Dec. **Decision**: _pending_
+- **Unblocks**: consulting writing, social media. **Decision**: **(a)** adopted 2026-12-03 (delegated to orchestrator; written confirmation from friends still owned by Pablo).
 
 ## D6. Name and trademark
 
@@ -83,14 +83,14 @@ faceless brand; launch January-February 2027.
 - **Options**: (a) app code and docs may go to DeepSeek/Z.ai; legal docs and partner contracts
   never; (b) only Google models touch the private repo; (c) everything allowed.
 - **Recommendation**: **(a)** (`14` §6).
-- **Unblocks**: brief 01 deny-lists. **Deadline**: 8 Dec. **Decision**: _pending_
+- **Unblocks**: brief 01 deny-lists. **Deadline**: 8 Dec. **Decision**: **(a)** adopted 2026-12-03 (delegated to orchestrator).
 
 ## D10. Measuring traffic
 
 - **Options**: (a) server-side daily counters in Postgres, no device access; (b) a cookieless
   third-party tool; (c) nothing until later.
 - **Recommendation**: **(a)** plus Search Console.
-- **Unblocks**: brief 06. **Deadline**: before launch. **Decision**: _pending_
+- **Unblocks**: brief 06. **Deadline**: before launch. **Decision**: **(a)** adopted 2026-12-03 (delegated to orchestrator).
 
 ## D11. Alerts sending at scale
 
@@ -98,7 +98,7 @@ faceless brand; launch January-February 2027.
   subscribers [S7]; (b) switch to an EU provider with a larger free daily allowance (new vendor);
   (c) daily digests.
 - **Recommendation**: **(a)**.
-- **Unblocks**: brief 07, `ALERTS_LIVE`. **Deadline**: before launch. **Decision**: _pending_
+- **Unblocks**: brief 07, `ALERTS_LIVE`. **Deadline**: before launch. **Decision**: **(a)** adopted 2026-12-03 (delegated to orchestrator).
 
 ## D12. Contact inbox once GitHub issues are private
 
@@ -106,20 +106,20 @@ faceless brand; launch January-February 2027.
   from an EU provider; (c) a form that writes to `submissions` (needs moderation).
 - **Recommendation**: **(a)** now, **(c)** in phase D.
 - **Unblocks**: brief 03 (`/contribuir`), brief 04 (DSA contact point). **Deadline**: week 2.
-  **Decision**: _pending_
+  **Decision**: **(a)** adopted 2026-12-03 (`NEXT_PUBLIC_CONTACT_EMAIL` env var with safe fallback).
 
 ## D13. Logo wall
 
 - **Options**: (a) replace with firm names in text («Empresas de cada industria»); (b) keep logos
   and ask each firm for permission; (c) keep as is.
 - **Recommendation**: **(a)** now; logos later only for partners who agree in writing, labelled.
-- **Unblocks**: brief 03. **Deadline**: week 2. **Decision**: _pending_
+- **Unblocks**: brief 03. **Deadline**: week 2. **Decision**: **(a)** adopted 2026-12-03 (delegated to orchestrator).
 
 ## D14. Sponsorship policy
 
 - **Options**: approve the editorial firewall in `11` §3 as written; edit it; postpone.
 - **Recommendation**: approve now, publish when the first pilot starts.
-- **Unblocks**: employer pilots (April). **Deadline**: March. **Decision**: _pending_
+- **Unblocks**: employer pilots (April). **Deadline**: March. **Decision**: approved 2026-12-03 (editorial firewall live at `/legal/patrocinio`).
 
 ## D15. Community launch timing
 
@@ -133,7 +133,7 @@ faceless brand; launch January-February 2027.
 - **Options**: (a) keep as is; (b) recommend a paid Gemini key in the tool's copy; (c) remove the
   Gemini option until the terms question is answered.
 - **Recommendation**: ask the lawyer (`05` §7); meanwhile **(b)**.
-- **Deadline**: before launch. **Decision**: _pending_
+- **Deadline**: before launch. **Decision**: **(b)** adopted 2026-12-03 (recommend paid Gemini key in BYOK/privacy copy pending lawyer check).
 
 ## Checks (not decisions, but block other work)
 

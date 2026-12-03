@@ -20,6 +20,7 @@
   z-index: calc(var(--z-below) - 2);
   pointer-events: none;
   background: radial-gradient(ellipse 80% 70% at 15% 0%, var(--color-surface), transparent 75%);
+  mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
 }
 .wash > :global(.texture-grain) {
   position: absolute;

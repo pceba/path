@@ -1,0 +1,93 @@
+name: Security
+
+on:
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  # Leave empty to resolve releases/latest with anchored SHA256 checksum verification,
+  # or pin an exact verified release tag (e.g. "v8.x.y" / "v2.x.y"). See docs/ops/README.md.
+  GITLEAKS_VERSION: ""
+  OSV_SCANNER_VERSION: ""
+
+jobs:
+  gitleaks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: Download and verify gitleaks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="${GITLEAKS_VERSION:-$(gh api repos/gitleaks/gitleaks/releases/latest --jq .tag_name)}"
+          ver="${tag#v}"
+          ASSET="gitleaks_${ver}_linux_x64.tar.gz"
+          CHECKSUMS="gitleaks_${ver}_checksums.txt"
+          dir="$RUNNER_TEMP/gitleaks"
+          mkdir -p "$dir"
+          gh release download "$tag" --repo gitleaks/gitleaks \
+            --pattern "$ASSET" \
+            --pattern "$CHECKSUMS" \
+            --dir "$dir"
+          cd "$dir"
+          grep -E "[[:space:]]${ASSET}$" "$CHECKSUMS" | sha256sum -c -
+          tar -xzf "$ASSET" gitleaks
+          sudo install -m 755 gitleaks /usr/local/bin/gitleaks
+      - name: Scan repository for secrets
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="${{ github.event.pull_request.base.sha }}"
+            head="${{ github.event.pull_request.head.sha }}"
+            gitleaks git --config=.gitleaks.toml --redact --log-opts="${base}..${head}" .
+          else
+            gitleaks git --config=.gitleaks.toml --redact .
+          fi
+
+  osv-scanner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Download and verify osv-scanner
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="${OSV_SCANNER_VERSION:-$(gh api repos/google/osv-scanner/releases/latest --jq .tag_name)}"
+          dir="$RUNNER_TEMP/osv"
+          mkdir -p "$dir"
+          gh release download "$tag" --repo google/osv-scanner \
+            --pattern "osv-scanner_linux_amd64" \
+            --pattern "osv-scanner_SHA256SUMS" \
+            --dir "$dir"
+          cd "$dir"
+          grep -E '[[:space:]]osv-scanner_linux_amd64$' osv-scanner_SHA256SUMS | sha256sum -c -
+          sudo install -m 755 osv-scanner_linux_amd64 /usr/local/bin/osv-scanner
+      - name: Scan lockfiles
+        run: osv-scanner scan source --lockfile=package-lock.json --lockfile=Cargo.lock
+
+  cargo-deny:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2
+        with:
+          tool: cargo-deny
+      - name: Check advisories, licenses, and sources
+        run: cargo deny check

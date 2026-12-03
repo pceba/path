@@ -79,6 +79,42 @@ describe("primitives", () => {
     const out = html(<ReviewedBy reviewer="Ana" reviewedAt="2026-11-27" />);
     expect(out).toContain('dateTime="2026-11-27"');
     expect(out).toContain("Ana");
+    expect(out).not.toContain("Pendiente de revisión");
+  });
+
+  it("ReviewedBy marks overdue nextReview as Pendiente de revisión and hides it for future dates", () => {
+    const overdue = html(
+      <ReviewedBy
+        reviewer="Ana"
+        reviewedAt="2026-01-10"
+        nextReview="2026-07-10"
+        today="2026-12-03"
+      />,
+    );
+    expect(overdue).toContain('role="status"');
+    expect(overdue).toContain("Pendiente de revisión");
+    expect(overdue).toContain('dateTime="2026-07-10"');
+
+    const upcoming = html(
+      <ReviewedBy
+        reviewer="Ana"
+        reviewedAt="2026-11-27"
+        nextReview="2027-05-27"
+        today="2026-12-03"
+      />,
+    );
+    expect(upcoming).toContain('dateTime="2027-05-27"');
+    expect(upcoming).not.toContain("Pendiente de revisión");
+
+    const sameDay = html(
+      <ReviewedBy
+        reviewer="Ana"
+        reviewedAt="2026-06-03"
+        nextReview="2026-12-03"
+        today="2026-12-03"
+      />,
+    );
+    expect(sameDay).not.toContain("Pendiente de revisión");
   });
 });
 

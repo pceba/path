@@ -36,6 +36,13 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
   const today = todayInSpain();
   const cities = citiesOf(data.events);
   const activeCount = Object.values(filters).filter(Boolean).length;
+  const activeIndustry = filters.industria
+    ? INDUSTRIES.find((i) => i.slug === filters.industria)
+    : undefined;
+  const icsSlug = filters.industria ?? "todas";
+  const icsLabel = activeIndustry
+    ? `Descargar calendario (.ics) de ${activeIndustry.title}`
+    : "Descargar calendario (.ics) de todos los próximos";
 
   // Each chip links to the same filters with one key toggled, so the page works without scripts.
   const toggle = <K extends keyof EventFilters>(key: K, value: EventFilters[K]): string =>
@@ -92,6 +99,20 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
           ))}
         </FilterGroup>
       </FilterBar>
+      <p style={{ marginBlockEnd: "var(--space-2)" }}>
+        <a
+          href={`/eventos/ics/industria/${icsSlug}`}
+          download={`path-eventos-${icsSlug}.ics`}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            minHeight: "var(--tap)",
+            fontSize: "var(--text-sm)",
+          }}
+        >
+          {icsLabel}
+        </a>
+      </p>
       <EventList events={rows} statusOf={(e) => statusOf(e, today)} clearHref="/eventos" />
       <ReviewedBy
         reviewer={data.reviewer}

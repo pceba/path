@@ -9,9 +9,10 @@ use crate::render::{self, Email};
 use crate::resend::Resend;
 use crate::store::Store;
 
-/// Resend's free tier allows 100 emails a day; stay under it and leave the rest for tomorrow
-/// (their `last_sent_at` does not move, so nobody loses postings).
-pub const DEFAULT_MAX_EMAILS: usize = 90;
+/// Resend's free tier allows 100 emails a day, shared with auth magic links. Cap each weekday
+/// digest run at 80 so magic links keep at least 20/day of headroom; anyone over the cap keeps
+/// their `last_sent_at` and is picked up on their next weekday run without losing postings.
+pub const DEFAULT_MAX_EMAILS: usize = 80;
 
 /// Counts only: this is what ends up in the CI log. No addresses, no names, no postings.
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -120,7 +121,7 @@ mod tests {
 
     const SETTINGS: Settings<'static> = Settings {
         site_url: "https://site.example",
-        max_emails: 90,
+        max_emails: DEFAULT_MAX_EMAILS,
     };
 
     #[tokio::test]
@@ -204,6 +205,7 @@ mod tests {
 
     #[tokio::test]
     async fn the_daily_cap_defers_the_rest() {
+        assert_eq!(DEFAULT_MAX_EMAILS, 80);
         let now = Utc::now();
         let mut recipients = demo::recipients(now);
         recipients.truncate(1);

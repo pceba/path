@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { RouteDivider } from "./RouteDivider";
-import { FOOTER_GROUPS, REPO_URL, ROUTES, type FooterLink } from "./site-data";
+import { FOOTER_GROUPS, ROUTES, type FooterLink } from "./site-data";
 import { Wordmark } from "./Wordmark";
 import styles from "./footer.module.css";
 
@@ -28,12 +28,7 @@ export function Footer() {
               Quién hay detrás
             </h2>
             <p className={styles.whoText}>
-              Path es código abierto y lo hace una sola persona desde España, sin anuncios ni
-              rastreo. Si ves un error o falta algo, cuéntalo en{" "}
-              <a href={REPO_URL} rel="noopener noreferrer">
-                el repositorio de GitHub
-              </a>
-              .
+              Path es una guía gratuita hecha desde España. Cada dato lleva su fuente.
             </p>
           </section>
         </div>
@@ -61,7 +56,7 @@ export function Footer() {
           ))}
         </nav>
 
-        <p className={styles.base}>Código MIT y contenidos CC BY-SA 4.0.</p>
+        <p className={styles.base}>Contenidos bajo licencia abierta. Sin publicidad encubierta.</p>
       </div>
     </footer>
   );

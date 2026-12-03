@@ -38,6 +38,7 @@ export const ROUTES = {
   questionBank: "/preparacion/preguntas",
   events: "/eventos",
   alerts: "/alertas",
+  semanal: "/semanal",
   accountAlerts: "/cuenta/alertas",
   accountPractice: "/cuenta/practica",
   community: "/comunidad",
@@ -45,14 +46,15 @@ export const ROUTES = {
   peerPractice: "/comunidad/practica-en-pareja",
   associations: "/comunidad/asociaciones",
   universities: "/comunidad/universidades",
+  companies: "/empresas",
+  editorialBoard: "/consejo-editorial",
   privacy: "/legal/privacidad",
   terms: "/legal/terminos",
   cookies: "/legal/cookies",
   legalNotice: "/legal/aviso-legal",
+  accessibility: "/legal/accesibilidad",
+  sponsorship: "/legal/patrocinio",
 } as const;
-
-/** Public source code. Content is CC BY-SA 4.0, code MIT. */
-export const REPO_URL = "https://github.com/pceba/path";
 
 /**
  * Navigation: one source for the header menus, the footer, the command palette and the phone
@@ -235,7 +237,7 @@ export const pillarItems = (p: NavPillar): NavItem[] => [
 
 /**
  * Footer: four columns (Neon §4). An item with `auth` is shown only for that session state
- * (Entrar without a session, Mi cuenta with one); `external` opens the site's repository.
+ * (Entrar without a session, Mi cuenta with one); `external` opens in a new tab.
  */
 export type FooterLink = {
   href: string;
@@ -264,6 +266,7 @@ export const FOOTER_GROUPS: readonly { title: string; links: readonly FooterLink
       { href: ROUTES.calendar, label: "Calendario" },
       { href: ROUTES.tracker, label: "Candidaturas" },
       { href: ROUTES.alerts, label: "Alertas" },
+      { href: ROUTES.semanal, label: "Path Semanal" },
     ],
   },
   {
@@ -281,11 +284,14 @@ export const FOOTER_GROUPS: readonly { title: string; links: readonly FooterLink
     links: [
       { href: ROUTES.signIn, label: "Entrar", auth: "out" },
       { href: ROUTES.account, label: "Mi cuenta", auth: "in" },
+      { href: ROUTES.editorialBoard, label: "Consejo editorial" },
+      { href: ROUTES.companies, label: "Empresas" },
       { href: ROUTES.privacy, label: "Privacidad" },
       { href: ROUTES.terms, label: "Términos de uso" },
       { href: ROUTES.cookies, label: "Cookies" },
       { href: ROUTES.legalNotice, label: "Aviso legal" },
-      { href: REPO_URL, label: "Código en GitHub", external: true },
+      { href: ROUTES.accessibility, label: "Accesibilidad" },
+      { href: ROUTES.sponsorship, label: "Patrocinio" },
     ],
   },
 ];

@@ -2,19 +2,24 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ButtonLink, formatDate, Page, ROUTES, RouteDivider } from "@/components/ui";
 import { CopyLink } from "@/components/guide/CopyLink";
+import { ErrorReportLink } from "@/components/guide/ErrorReportLink";
 import { GuideHero } from "@/components/guide/GuideHero";
 import { GuideIndex } from "@/components/guide/GuideIndex";
 import { HubTools } from "@/components/industries/hub/HubTools";
 import hub from "@/components/industries/hub/hub.module.css";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
+import { JsonLd } from "@/components/seo/JsonLd";
 import {
   CHAPTER_GROUPS,
   getIndustry,
   INDUSTRIES,
+  industryHref,
   pageHref,
   type Industry,
   type Page as ChapterPage,
 } from "../../../../../content/catalog";
+import { isIndexablePath } from "@/lib/seo/indexing";
+import { breadcrumbJsonLd, canonicalUrl } from "@/lib/seo/structured-data";
 import { loadMeta } from "../_lib/content";
 import styles from "@/components/guide/guide.module.css";
 
@@ -29,8 +34,16 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  const industry = getIndustry((await params).slug);
-  return industry ? { title: industry.title, description: industry.line } : {};
+  const { slug } = await params;
+  const industry = getIndustry(slug);
+  if (!industry) return {};
+  const path = industryHref(slug);
+  return {
+    title: industry.title,
+    description: industry.line,
+    alternates: { canonical: canonicalUrl(path) },
+    ...(isIndexablePath(path) ? {} : { robots: { index: false, follow: true } }),
+  };
 }
 
 const toItem = (industry: Industry) => (p: ChapterPage) => ({
@@ -45,23 +58,32 @@ const toItem = (industry: Industry) => (p: ChapterPage) => ({
  * industry's own exercise.
  */
 export default async function IndustryHub({ params }: { params: Promise<{ slug: string }> }) {
-  const industry = getIndustry((await params).slug);
+  const { slug } = await params;
+  const industry = getIndustry(slug);
   if (!industry) notFound();
 
   const { meta, sources } = await loadMeta(industry.slug);
-  const chapter = (slug: string) => industry.sections.find((s) => s.slug === slug);
+  const chapter = (chapterSlug: string) => industry.sections.find((s) => s.slug === chapterSlug);
   const guide = CHAPTER_GROUPS.guide.flatMap((s) => chapter(s) ?? []);
   const annex = CHAPTER_GROUPS.annex.flatMap((s) => chapter(s) ?? []);
   const exercise = chapter(CHAPTER_GROUPS.exercise);
   const start = chapter(industry.startHere ?? "") ?? guide[0];
+  const hubPath = industryHref(slug);
 
   return (
     <Page wide>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Inicio", path: "/" },
+          { name: "Industrias", path: "/industrias" },
+          { name: industry.title, path: hubPath },
+        ])}
+      />
       <Breadcrumbs
         items={[
           { href: ROUTES.home, label: "Inicio" },
           { href: ROUTES.industries, label: "Industrias" },
-          { href: `/industrias/${industry.slug}`, label: industry.title },
+          { href: hubPath, label: industry.title },
         ]}
       />
 
@@ -103,6 +125,12 @@ export default async function IndustryHub({ params }: { params: Promise<{ slug: 
         }
       />
 
+      {!isIndexablePath(`/industrias/${industry.slug}`) ? (
+        <p className={styles.hubMeta}>
+          Guía en preparación: estos capítulos aún no tienen revisión profesional.
+        </p>
+      ) : null}
+
       <RouteDivider tone="accent" dot="end" />
 
       {/* Band 2: the chapters, in order */}
@@ -141,6 +169,8 @@ export default async function IndustryHub({ params }: { params: Promise<{ slug: 
           </div>
         </section>
       ) : null}
+
+      <ErrorReportLink pagePath={hubPath} pageTitle={industry.title} />
     </Page>
   );
 }

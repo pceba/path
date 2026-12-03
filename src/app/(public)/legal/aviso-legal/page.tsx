@@ -6,7 +6,7 @@ import { LEGAL_DATES, OTHER_LEGAL_VERSIONS } from "../versions";
 
 export const metadata: Metadata = {
   title: "Aviso legal",
-  description: "Datos del titular del sitio (LSSI).",
+  description: "Datos del titular del sitio (LSSI), punto de contacto DSA y seguridad.",
 };
 
 export default function Page() {

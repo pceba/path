@@ -305,14 +305,15 @@ test.describe("footer", () => {
       ["Práctica en pareja (18+)", "/comunidad/practica-en-pareja"],
       ["Universidades", "/comunidad/universidades"],
       ["Entrar", "/entrar"],
+      ["Consejo editorial", "/consejo-editorial"],
+      ["Empresas", "/empresas"],
       ["Términos de uso", "/legal/terminos"],
+      ["Accesibilidad", "/legal/accesibilidad"],
+      ["Patrocinio", "/legal/patrocinio"],
     ] as const) {
       await expect(columns.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
     }
-    await expect(columns.getByRole("link", { name: "Código en GitHub" })).toHaveAttribute(
-      "href",
-      /github\.com/,
-    );
+    await expect(footer.locator('a[href*="github.com"]')).toHaveCount(0);
     await expect(footer).not.toContainText(/Mi semana|Herramientas/);
   });
 });

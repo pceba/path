@@ -25,7 +25,7 @@ export { Header } from "./Header";
 export { uiMdxComponents } from "./mdx";
 export { Page, Shell, StickyActions } from "./Shell";
 export { PageActionSlot, usePageAction } from "./PageAction";
-export { FOOTER_GROUPS, NAV_PILLARS, REPO_URL, ROUTES } from "./site-data";
+export { FOOTER_GROUPS, NAV_PILLARS, ROUTES } from "./site-data";
 export { Wordmark } from "./Wordmark";
 export { Cite, formatDate, ReviewedBy, SourceList, type Source } from "./Sources";
 export { Stat } from "./Stat";

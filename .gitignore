@@ -26,3 +26,6 @@ supabase/.temp/
 
 # Local logs from verify and npm runs
 *.log
+
+# Claims verification cache
+.cache/claims/

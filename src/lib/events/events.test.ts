@@ -11,7 +11,7 @@ import {
   statusOf,
   todayInSpain,
 } from "./events";
-import { buildEventIcs } from "./ics";
+import { buildEventIcs, buildEventsIcs } from "./ics";
 
 const file = readFileSync(path.join(process.cwd(), "content", "eventos", "eventos.yaml"), "utf8");
 const data = parseEvents(file);
@@ -133,5 +133,72 @@ describe("buildEventIcs", () => {
     expect(ics).toContain(`URL:${e.source_url}`);
     expect(ics.split("\r\n").filter((l) => l === "BEGIN:VEVENT")).toHaveLength(1);
     expect(ics.endsWith("\r\n")).toBe(true);
+  });
+});
+
+describe("buildEventsIcs", () => {
+  const stamp = new Date("2026-12-02T10:00:00Z");
+
+  it("wraps multiple dated events in a valid RFC 5545 calendar and omits undated ones", () => {
+    const dated = data.events.filter((e) => e.starts !== null);
+    const undated = data.events.filter((e) => e.starts === null);
+    expect(dated.length).toBeGreaterThanOrEqual(2);
+    expect(undated.length).toBeGreaterThanOrEqual(1);
+
+    const ics = buildEventsIcs(data.events, "Path: Eventos", stamp);
+    const lines = ics.split("\r\n");
+
+    expect(lines[0]).toBe("BEGIN:VCALENDAR");
+    expect(lines).toContain("VERSION:2.0");
+    expect(lines).toContain("PRODID:-//Path//Eventos//ES");
+    expect(lines).toContain("CALSCALE:GREGORIAN");
+    expect(lines).toContain("X-WR-CALNAME:Path: Eventos");
+    expect(lines[lines.length - 2]).toBe("END:VCALENDAR");
+    expect(ics.endsWith("\r\n")).toBe(true);
+    expect(lines.filter((l) => l === "BEGIN:VEVENT")).toHaveLength(dated.length);
+    expect(lines.filter((l) => l === "END:VEVENT")).toHaveLength(dated.length);
+  });
+
+  it("handles an empty event list cleanly", () => {
+    const ics = buildEventsIcs([], "Path: Consultoría", stamp);
+    const lines = ics.split("\r\n");
+    expect(lines).toContain("BEGIN:VCALENDAR");
+    expect(lines).toContain("X-WR-CALNAME:Path: Consultoría");
+    expect(lines).toContain("END:VCALENDAR");
+    expect(lines.filter((l) => l === "BEGIN:VEVENT")).toHaveLength(0);
+    expect(ics.endsWith("\r\n")).toBe(true);
+  });
+
+  it("escapes commas, semicolons, and newlines in calendar name and event fields", () => {
+    const sample = {
+      ...data.events.find((e) => e.starts !== null)!,
+      name: "Foro A, B; C\nEdición",
+      organiser: "Org, S.L.; Dept\nCampus",
+      city: "Madrid, Centro",
+    };
+    const ics = buildEventsIcs([sample], "Eventos, Path; 2027\nTest", stamp);
+    expect(ics).toContain("X-WR-CALNAME:Eventos\\, Path\\; 2027\\nTest");
+    expect(ics).toContain("SUMMARY:Foro A\\, B\\; C\\nEdición");
+    expect(ics).toContain("LOCATION:Madrid\\, Centro");
+    expect(ics).toContain("DESCRIPTION:Organiza: Org\\, S.L.\\; Dept\\nCampus.");
+  });
+
+  it("strips bare CR in escaped text fields and strips CR/LF in URL", () => {
+    const sample = {
+      ...data.events.find((e) => e.starts !== null)!,
+      name: "Foro\rInjected",
+      edition: "2027",
+      organiser: "Org\rDept",
+      source_url: "https://example.org/evento\r\nBEGIN:VALARM\nTRIGGER:PT0S",
+    };
+    const ics = buildEventsIcs([sample], "Path\rEventos", stamp);
+    const lines = ics.split("\r\n");
+
+    expect(lines.every((line) => !line.includes("\r") && !line.includes("\n"))).toBe(true);
+    expect(lines).toContain("X-WR-CALNAME:PathEventos");
+    expect(lines).toContain("SUMMARY:ForoInjected (2027)");
+    expect(lines).toContain("URL:https://example.org/eventoBEGIN:VALARMTRIGGER:PT0S");
+    expect(lines).not.toContain("BEGIN:VALARM");
+    expect(lines).not.toContain("TRIGGER:PT0S");
   });
 });

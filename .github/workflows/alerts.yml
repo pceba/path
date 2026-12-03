@@ -1,9 +1,11 @@
 name: alerts
 
 # Weekly digest of new postings by email (crates/cw-alerts), after the postings job. The postings
-# job runs daily; this one only does its work on Mondays (UTC), so each person gets at most one
-# email a week, and only when something new matches (the crate never builds an empty digest).
-# A manual dispatch skips the Monday check.
+# job runs daily; this one runs Monday-Friday (UTC) and skips Saturday and Sunday. Each subscriber
+# is assigned to one stable weekday bucket by `alert_recipients()` (at most 80 emails per run,
+# leaving 20/day of Resend Free headroom for magic links), so each person gets at most one email
+# a week, and only when something new matches (the crate never builds an empty digest).
+# A manual dispatch skips the weekday check.
 # Needs SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY, ALERTS_FROM (a sender on a
 # domain verified in Resend) and SITE_URL (for the unsubscribe link).
 # Without the Supabase pair the job runs on fictional demo data; without the Resend ones it only counts what it would send. The log holds counts only: never addresses.
@@ -51,21 +53,22 @@ jobs:
       SITE_URL: ${{ secrets.SITE_URL }}
       ALERTS_LIVE: ${{ vars.ALERTS_LIVE }}
     steps:
-      - name: Weekly gate
+      - name: Weekday gate
         id: week
         run: |
-          # `date +%u`: 1 = Monday. Manual runs always go ahead.
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$(date -u +%u)" = "1" ]; then
+          # `date +%u`: 1 = Monday .. 5 = Friday (6 = Saturday, 7 = Sunday). Manual runs always go ahead.
+          dow="$(date -u +%u)"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$dow" -le 5 ]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Not Monday (UTC): the weekly digest waits for the next one."
+            echo "::notice::Weekend (UTC day $dow): the weekly digest runs Monday-Friday only."
           fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         if: steps.week.outputs.run == 'true'
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         if: steps.week.outputs.run == 'true'
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         if: steps.week.outputs.run == 'true'
       - name: Build (release)
         if: steps.week.outputs.run == 'true'

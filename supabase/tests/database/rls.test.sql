@@ -119,6 +119,10 @@ select throws_ok(
 select throws_ok(
   $$select * from public.alert_recipients()$$, '42501', null, 'anon cannot call alert_recipients'
 );
+select throws_ok(
+  $$select public.alert_weekday_bucket('00000000-0000-0000-0000-000000000001'::uuid)$$,
+  '42501', null, 'anon cannot call alert_weekday_bucket'
+);
 
 reset role;
 select is(
@@ -323,6 +327,10 @@ select throws_ok(
   $$select * from public.alert_recipients()$$, '42501', null,
   'authenticated cannot call alert_recipients (it exposes e-mail addresses)'
 );
+select throws_ok(
+  $$select public.alert_weekday_bucket('00000000-0000-0000-0000-000000000001'::uuid)$$, '42501', null,
+  'authenticated cannot call alert_weekday_bucket'
+);
 
 reset role;
 select is(
@@ -379,6 +387,83 @@ select is(
   1::bigint,
   'B''s data is untouched'
 );
+
+-- ---------------------------------------------------------------------------------------------
+-- alert_recipients weekday spread: one bucket (1..5) per subscription, empty on weekends
+-- ---------------------------------------------------------------------------------------------
+insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data)
+select
+  ('00000000-0000-0000-0000-00000000cc0' || b::text)::uuid,
+  '00000000-0000-0000-0000-000000000000',
+  'authenticated',
+  'authenticated',
+  'sub' || b::text || '@example.test',
+  '{"birth_year": 2004}'::jsonb
+from generate_series(1, 5) as b;
+
+insert into public.consents (id, user_id, privacy_version, terms_version, marketing_opt_in)
+select
+  ('00000000-0000-0000-0000-0000000c0c0' || b::text)::uuid,
+  ('00000000-0000-0000-0000-00000000cc0' || b::text)::uuid,
+  'v1', 'v1', true
+from generate_series(1, 5) as b;
+
+with candidates as (
+  select
+    ('00000000-0000-0000-0000-10000000' || lpad(to_hex(g), 4, '0'))::uuid as sub_id,
+    public.alert_weekday_bucket(('00000000-0000-0000-0000-10000000' || lpad(to_hex(g), 4, '0'))::uuid) as bucket
+  from generate_series(1, 500) as g
+),
+one_per_bucket as (
+  select distinct on (bucket)
+    bucket,
+    sub_id
+  from candidates
+  order by bucket, sub_id
+)
+insert into public.alert_subscriptions (id, user_id, consent_id, active)
+select
+  sub_id,
+  ('00000000-0000-0000-0000-00000000cc0' || bucket::text)::uuid,
+  ('00000000-0000-0000-0000-0000000c0c0' || bucket::text)::uuid,
+  true
+from one_per_bucket;
+
+set local role service_role;
+
+select is(
+  (select count(*) from public.alert_subscriptions where active),
+  5::bigint,
+  'five active subscriptions exist for the weekday spread test'
+);
+select is(
+  (select count(distinct public.alert_weekday_bucket(id)) from public.alert_subscriptions where active),
+  5::bigint,
+  'the five subscriptions cover every weekday bucket 1..5'
+);
+select ok(
+  (select bool_and(
+     (select count(*) from generate_series(1, 7) as d where public.alert_weekday_bucket(s.id) = d) = 1
+   ) from public.alert_subscriptions s where s.active),
+  'each subscription maps to exactly one day in 1..7 (never Saturday or Sunday)'
+);
+select is(
+  (select count(*) from public.alert_recipients()),
+  case
+    when extract(isodow from (now() at time zone 'UTC'))::integer between 1 and 5 then 1::bigint
+    else 0::bigint
+  end,
+  'alert_recipients returns only today''s bucket on weekdays and nothing on weekends'
+);
+select is(
+  (select count(*) from public.alert_recipients() r
+   where public.alert_weekday_bucket(r.subscription_id)
+      <> extract(isodow from (now() at time zone 'UTC'))::integer),
+  0::bigint,
+  'alert_recipients never returns a subscription from another weekday'
+);
+
+reset role;
 
 select * from finish();
 rollback;

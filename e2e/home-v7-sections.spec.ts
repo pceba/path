@@ -25,68 +25,51 @@ async function open(page: Page) {
   await page.goto("/dev/home-v7");
 }
 
-const wall = (page: Page) => page.getByRole("region", { name: "Empresas que analizan las guías" });
+const wall = (page: Page) => page.getByRole("region", { name: "Empresas de cada industria" });
 
 test.describe("logo wall", () => {
-  test("every firm once, in four rows with no repeats, no links", async ({ page }) => {
+  test("every firm once, grouped by industry as plain text with no images or links", async ({
+    page,
+  }) => {
     await open(page);
     // Never a hard-coded count: the wall grows with the industries.
     expect(FIRMS).toBeGreaterThanOrEqual(32);
     await expect(wall(page).getByRole("link")).toHaveCount(0);
     await expect(wall(page).getByRole("checkbox")).toHaveCount(0);
-    await expect(wall(page).getByText("Detener el movimiento")).toHaveCount(0);
-    // Each firm is exposed once (the loop copies are hidden).
+    await expect(wall(page).locator("img")).toHaveCount(0);
+    await expect(wall(page).locator("svg")).toHaveCount(0);
+    await expect(wall(page).getByText("Path no está afiliado a ninguna de ellas.")).toBeVisible();
     await expect(wall(page).getByRole("listitem")).toHaveCount(FIRMS);
     await expect(wall(page).getByRole("listitem").first()).toHaveText(/\S/);
-    const rows = page.locator("[data-copy]");
-    await expect(rows).toHaveCount(4);
-    // The firms are dealt among the rows: none twice in a row, none in two rows.
+
     const all: string[] = [];
-    for (let i = 0; i < 4; i++) {
-      const names = await rows.nth(i).locator("li").allTextContents();
-      expect(names.length).toBeGreaterThanOrEqual(8);
-      expect(new Set(names).size, `row ${i + 1} repeats a firm`).toBe(names.length);
-      all.push(...names);
+    for (const industry of INDUSTRIES) {
+      await expect(
+        wall(page).getByRole("heading", { level: 3, name: industry.title }),
+      ).toBeVisible();
+      const names = await wall(page)
+        .locator(`[data-industry="${industry.slug}"] li`)
+        .allTextContents();
+      expect(names.length, industry.slug).toBeGreaterThan(0);
+      all.push(...names.map((n) => n.trim()));
     }
     expect(all).toHaveLength(FIRMS);
-    expect(new Set(all).size, "a firm is in two rows").toBe(FIRMS);
-    // Logos are local files painted by a CSS mask: nothing loads from another origin.
-    const masks = await rows
-      .first()
-      .evaluate((ul) =>
-        [...ul.querySelectorAll("span[aria-hidden]")].map((s) => getComputedStyle(s).maskImage),
-      );
-    for (const m of masks) expect(m).toMatch(/url\(".*\/logos\/[a-z]+\.svg"\)/);
+    expect(new Set(all).size, "a firm is listed twice").toBe(FIRMS);
   });
 
   test("every industry has firms on the wall", async () => {
     for (const i of INDUSTRIES) expect(FIRM_INDUSTRIES, i.slug).toContain(i.slug);
   });
 
-  test("rows 1 and 3 move left, 2 and 4 right; hovering pauses", async ({ page }, info) => {
-    await open(page);
-    const tracks = page.locator("[data-copy]").locator("..");
-    await expect(tracks).toHaveCount(4);
-    for (let i = 0; i < 4; i++) {
-      await expect(tracks.nth(i)).toHaveCSS("animation-name", /marquee/);
-      await expect(tracks.nth(i)).toHaveCSS("animation-direction", i % 2 ? "reverse" : "normal");
-    }
-    if (info.project.name === "desktop") {
-      // The row is still while its track moves: hover the row, not a moving logo.
-      await tracks.first().locator("..").hover();
-      await expect(tracks.first()).toHaveCSS("animation-play-state", "paused");
-    }
-  });
-
-  test("static under reduced motion", async ({ page }) => {
+  test("calm under reduced motion with no running animations", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await open(page);
-    const track = page.locator("[data-copy]").first().locator("..");
-    await expect(track).toHaveCSS("animation-name", "none");
-    await expect(page.locator("[data-copy]").first()).toBeHidden();
-    // Each firm is in one row only, so all four rows stay, as static wrapped lists.
+    await expect(wall(page).getByRole("listitem")).toHaveCount(FIRMS);
     await expect(wall(page).getByRole("listitem").first()).toBeVisible();
-    await expect(page.locator("[data-extra]:visible")).toHaveCount(3);
+    const animations = await wall(page).evaluate((el) =>
+      [...el.querySelectorAll("*")].map((n) => getComputedStyle(n).animationName),
+    );
+    expect(animations.every((a) => a === "none")).toBe(true);
   });
 });
 
@@ -285,12 +268,9 @@ test.describe("home on the built site", () => {
     await page.goto("/");
     await expect(route(page).getByRole("listitem")).toHaveCount(5);
     await expect(wall(page).getByRole("listitem")).toHaveCount(FIRMS);
-    // The wall has no repeats in a row on the real page either.
-    const rows = page.locator("[data-copy]");
-    for (let i = 0; i < 4; i++) {
-      const names = await rows.nth(i).locator("li").allTextContents();
-      expect(new Set(names).size).toBe(names.length);
-    }
+    await expect(wall(page).locator("img")).toHaveCount(0);
+    const names = (await wall(page).getByRole("listitem").allTextContents()).map((n) => n.trim());
+    expect(new Set(names).size).toBe(FIRMS);
   });
 });
 

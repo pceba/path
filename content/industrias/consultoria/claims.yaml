@@ -1,0 +1,846 @@
+# Claims ledger: Consultoria en Espana
+# Schema defined in docs/strategy/07-content-system.md §2 and validated by scripts/content/check-claims.mjs.
+#
+# Extracted from 15 cached Tier 1-2 official pages in .cache/claims/ matching meta.ts indices:
+# 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 19, 20, 22.
+
+claims:
+  - id: cons-001
+    chapter: perfiles
+    claim: "Bain contrata perfiles de casi todos los campos académicos, incluidos consultores, especialistas en marketing, tecnólogos y abogados."
+    kind: fact
+    tier: 1
+    source: 5
+    quote: "Contratamos consultores, especialistas en marketing, tecnólogos, abogados y mucho más."
+    url: "https://bain.com/es-cl/careers/work-with-us/students/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-002
+    chapter: empresas
+    claim: "Bain ofrece prácticas para estudiantes de grado y posgrado con duraciones que van desde unos días hasta un verano completo."
+    kind: fact
+    tier: 1
+    source: 5
+    quote: "Tenemos prácticas para programas de grado y posgrado que van desde unos pocos días a un verano completo."
+    url: "https://bain.com/es-cl/careers/work-with-us/students/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-003
+    chapter: recursos
+    claim: "BCG ofrece la experiencia virtual gratuita OneDay@BCG para que los estudiantes exploren cómo es trabajar en la firma."
+    kind: fact
+    tier: 1
+    source: 22
+    quote: "OneDay@BCG Step into a BCGer’s shoes through our virtual experiences and explore what it’s like to work at BCG."
+    url: "https://careers.bcg.com/global/en/locations/spain"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-004
+    chapter: personas
+    claim: "Bain organiza eventos presenciales en campus universitarios y sesiones virtuales durante el año para resolver dudas de estudiantes."
+    kind: fact
+    tier: 1
+    source: 5
+    quote: "Estamos presentes en muchos campus, donde puedes asistir a un evento y preguntar a alguien en persona."
+    url: "https://bain.com/es-cl/careers/work-with-us/students/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-005
+    chapter: como-funciona
+    claim: "Las Big 4 (Deloitte, PwC, EY y KPMG) alcanzaron una facturación global conjunta de 219.000 millones de dólares en 2025."
+    kind: fact
+    tier: 2
+    source: 6
+    quote: "los 219.000 millones de dólares."
+    url: "https://www.ie.edu/uncover-ie/es/las-big-4-ie-business-school/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-006
+    chapter: subsectores
+    claim: "Las Big 4 prestan servicios de auditoría, assurance, consultoría, asesoría financiera, gestión de riesgos y cumplimiento fiscal."
+    kind: fact
+    tier: 2
+    source: 6
+    quote: "Las Big 4 ofrecen una amplia gama de servicios: auditoría, assurance, consultoría, asesoría financiera, gestión de riesgos y cumplimiento fiscal."
+    url: "https://www.ie.edu/uncover-ie/es/las-big-4-ie-business-school/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-007
+    chapter: empresas
+    claim: "Deloitte registró ingresos globales de 70.500 millones de dólares en el ejercicio fiscal 2025 y cuenta con unos 473.000 empleados."
+    kind: fact
+    tier: 2
+    source: 6
+    quote: "En el ejercicio fiscal de 2025 alcanzó unos ingresos de 70.500 millones de dólares y cuenta con aproximadamente 473.000 empleados."
+    url: "https://www.ie.edu/uncover-ie/es/las-big-4-ie-business-school/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-008
+    chapter: empresas
+    claim: "PwC opera en más de 155 países con áreas de consultoría que cubren estrategia, gestión, riesgo y tecnología."
+    kind: fact
+    tier: 2
+    source: 6
+    quote: "opera en más de 155 países. Sus áreas de consultoría incluyen estrategia, gestión, riesgo y tecnología."
+    url: "https://www.ie.edu/uncover-ie/es/las-big-4-ie-business-school/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-009
+    chapter: empresas
+    claim: "KPMG es la menor de las Big 4 por tamaño y la única con sede central en Amstelveen (Países Bajos) en lugar de Londres."
+    kind: fact
+    tier: 2
+    source: 6
+    quote: "De las Big 4, es la más pequeña y la única que no tiene su sede en Londres, sino en Amstelveen (Países Bajos)."
+    url: "https://www.ie.edu/uncover-ie/es/las-big-4-ie-business-school/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-010
+    chapter: el-trabajo
+    claim: "En las Big 4, la temporada alta (busy season) suele situarse entre enero y abril por la coincidencia de cierres fiscales y resultados."
+    kind: fact
+    tier: 2
+    source: 6
+    quote: "Durante la temporada alta (busy season), normalmente entre enero y abril, cuando coinciden los cierres fiscales y los resultados trimestrales,"
+    url: "https://www.ie.edu/uncover-ie/es/las-big-4-ie-business-school/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-011
+    chapter: perfiles
+    claim: "Las Big 4 ofrecen tres vías principales de acceso temprano: programas de prácticas, internships de verano por área y prácticas curriculares."
+    kind: fact
+    tier: 2
+    source: 6
+    quote: "Las Big 4 ofrecen múltiples vías de entrada: programas de prácticas, internships de verano enfocados a áreas específicas y prácticas curriculares"
+    url: "https://www.ie.edu/uncover-ie/es/las-big-4-ie-business-school/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-012
+    chapter: empresas
+    claim: "Las prácticas de verano y curriculares en las Big 4 suelen tener una duración de entre seis y ocho semanas."
+    kind: fact
+    tier: 2
+    source: 6
+    quote: "Estas experiencias suelen durar entre seis y ocho semanas y permiten adquirir experiencia real y destacar de cara a futuras oportunidades."
+    url: "https://www.ie.edu/uncover-ie/es/las-big-4-ie-business-school/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-013
+    chapter: perfiles
+    claim: "La guía de IE Business School destaca la organización, la comunicación y la resolución de problemas como competencias clave para entrar en las Big 4."
+    kind: fact
+    tier: 2
+    source: 6
+    quote: "Para conseguir un puesto, es clave desarrollar habilidades como organización, comunicación y resolución de problemas."
+    url: "https://www.ie.edu/uncover-ie/es/las-big-4-ie-business-school/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-014
+    chapter: subsectores
+    claim: "Capgemini se presenta como la primera empresa global de servicios de TI e ingeniería de origen europeo."
+    kind: fact
+    tier: 1
+    source: 7
+    quote: "Forma parte de la 1ª empresa global de servicios de IT & Ingeniería en Europa."
+    url: "https://www.capgemini.com/es-es/talento/carreras-profesionales/elige-futuro/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-015
+    chapter: empresas
+    claim: "Capgemini desarrolla proyectos en ámbitos tecnológicos como nube, datos, inteligencia artificial, software, ingeniería digital y estrategia de negocio."
+    kind: fact
+    tier: 1
+    source: 7
+    quote: "Abordamos retos y proyectos en ámbitos tan diversos como la nube (cloud), los datos, la inteligencia artificial y la conectividad,"
+    url: "https://www.capgemini.com/es-es/talento/carreras-profesionales/elige-futuro/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-016
+    chapter: perfiles
+    claim: "El programa Elige Futuro de Capgemini en España está dirigido a estudiantes de segundo ciclo de grado, máster, ciclos formativos y recién graduados."
+    kind: fact
+    tier: 1
+    source: 7
+    quote: "¿A quién está dirigido este programa? Estudiantes de máster Estudiantes de ciclos formativos Recién graduados Estudiantes de segundo ciclo de grado"
+    url: "https://www.capgemini.com/es-es/talento/carreras-profesionales/elige-futuro/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-017
+    chapter: el-trabajo
+    claim: "Las becas del programa Elige Futuro de Capgemini en España contemplan prácticas telemáticas, ayuda al estudio, flexibilidad horaria y mentoría."
+    kind: fact
+    tier: 1
+    source: 7
+    quote: "Posibilidad de realizar prácticas telemáticas Ayuda al estudio Flexibilidad horaria"
+    url: "https://www.capgemini.com/es-es/talento/carreras-profesionales/elige-futuro/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-018
+    chapter: personas
+    claim: "Capgemini colabora con más de 100 centros de estudio en España mediante ferias de empleo y visitas universitarias."
+    kind: fact
+    tier: 1
+    source: 7
+    quote: "¡Trabajamos con más de 100 centros de estudio en España!"
+    url: "https://www.capgemini.com/es-es/talento/carreras-profesionales/elige-futuro/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-019
+    chapter: personas
+    claim: "Capgemini organiza en España jornadas Women Talent Days segmentadas por tecnologías para talento femenino junior."
+    kind: fact
+    tier: 1
+    source: 7
+    quote: "Women Talent Days : Participa en uno de nuestros eventos segmentados por tecnologías orientados a talento femenino junior."
+    url: "https://www.capgemini.com/es-es/talento/carreras-profesionales/elige-futuro/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-020
+    chapter: empresas
+    claim: "Bain abrió su oficina de Madrid en 1994, siendo la primera de la firma en la península ibérica."
+    kind: fact
+    tier: 1
+    source: 8
+    quote: "Bain Madrid fue la primera oficina que se abrió en la península ibérica. Desde 1994, Bain Madrid ha trabajado"
+    url: "https://www.bain.com/es-es/offices/madrid/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-021
+    chapter: empresas
+    claim: "La oficina de Bain & Company en Madrid está ubicada en la calle de Velázquez 86D."
+    kind: fact
+    tier: 1
+    source: 8
+    quote: "Madrid C. de Velázquez, 86D 28006, Madrid Spain"
+    url: "https://www.bain.com/es-es/offices/madrid/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-022
+    chapter: como-funciona
+    claim: "Bain Madrid trabaja de forma integrada con su oficina de Lisboa dentro de Bain Iberia y con la red de oficinas de EMEA."
+    kind: fact
+    tier: 1
+    source: 8
+    quote: "trabajamos en colaboración con nuestra otra oficina de Bain Iberia en Lisboa y el resto de nuestras oficinas de EMEA"
+    url: "https://www.bain.com/es-es/offices/madrid/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-023
+    chapter: empresas
+    claim: "Bain cuenta con grupos de afinidad internos como Women at Bain dentro de su estrategia de diversidad e inclusión."
+    kind: fact
+    tier: 1
+    source: 8
+    quote: 'Nuestros grupos de afinidad , como " Women at Bain ", son una manifestación duradera y vibrante de ese compromiso.'
+    url: "https://www.bain.com/es-es/offices/madrid/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-024
+    chapter: empresas
+    claim: "KPMG cuenta con 20 oficinas repartidas por todo el territorio español."
+    kind: fact
+    tier: 1
+    source: 9
+    quote: "KPMG en España cuenta con 20 oficinas localizadas en todo el territorio"
+    url: "https://www.kpmg.com/es/es/sobre-kpmg/oficinas.html"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-025
+    chapter: empresas
+    claim: "KPMG dispone en España de un centro tecnológico propio llamado One Tech Madrid."
+    kind: fact
+    tier: 1
+    source: 9
+    quote: "One Tech Madrid El Hub tecnológico KPMG en España."
+    url: "https://www.kpmg.com/es/es/sobre-kpmg/oficinas.html"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-026
+    chapter: empresas
+    claim: "La sede corporativa de KPMG en España se encuentra en el Paseo de la Castellana 259C de Madrid."
+    kind: fact
+    tier: 1
+    source: 9
+    quote: "Sede corporativa KPMG en España Paseo de la Castellana, 259C."
+    url: "https://www.kpmg.com/es/es/sobre-kpmg/oficinas.html"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-027
+    chapter: empresas
+    claim: "KPMG tiene su oficina de Barcelona en Torre Realia, en Plaça Europa 41-43."
+    kind: fact
+    tier: 1
+    source: 9
+    quote: "Barcelona Plaça Europa, 41 - 43 Torre Realia"
+    url: "https://www.kpmg.com/es/es/sobre-kpmg/oficinas.html"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-028
+    chapter: subsectores
+    claim: "KPMG opera en España con un modelo multidisciplinar que abarca auditoría, consultoría de estrategia, digitalización, riesgos, sostenibilidad, fiscal, legal y transacciones."
+    kind: fact
+    tier: 1
+    source: 9
+    quote: "prestamos servicios y soluciones de auditoría, consultoría en ámbitos como la estrategia, digitalización, gestión de riesgos o la sostenibilidad,"
+    url: "https://www.kpmg.com/es/es/sobre-kpmg/oficinas.html"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-029
+    chapter: empresas
+    claim: "El programa oficial de prácticas de Deloitte en España se llama Glow up y agrupa todas sus vacantes para estudiantes."
+    kind: fact
+    tier: 1
+    source: 10
+    quote: "Glow up reúne todas nuestras oportunidades de prácticas para que puedas encontrar tu sitio desde el primer día."
+    url: "https://www.deloitte.com/es/es/careers/programa-de-practicas-glow-up.html"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-030
+    chapter: el-trabajo
+    claim: "En el programa de prácticas Glow up de Deloitte España cada estudiante cuenta con el seguimiento continuo de un tutor o tutora."
+    kind: fact
+    tier: 1
+    source: 10
+    quote: "Tu tutor o tutora te guiará durante todo tu periodo con nosotros, desde tu incorporación, hasta tu crecimiento dentro del equipo."
+    url: "https://www.deloitte.com/es/es/careers/programa-de-practicas-glow-up.html"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-031
+    chapter: subsectores
+    claim: "El área de Estrategia y Transacciones de Deloitte incluye líneas como Strategy & Business Design, Sustainability, Advance Analytics y M&A Corporate Finance."
+    kind: fact
+    tier: 1
+    source: 10
+    quote: "Estrategia & Transacciones Strategy & Business Design Sustainability Advance Analytics Technology Strategy M&A Corporate Finance"
+    url: "https://www.deloitte.com/es/es/careers/programa-de-practicas-glow-up.html"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-032
+    chapter: el-trabajo
+    claim: "Deloitte forma a sus equipos europeos en Deloitte University EMEA, su centro regional de desarrollo profesional."
+    kind: fact
+    tier: 1
+    source: 10
+    quote: "Deloitte University EMEA Un innovador centro de formación que combina naturaleza, sostenibilidad y tecnología para desarrollar líderes del futuro."
+    url: "https://www.deloitte.com/es/es/careers/programa-de-practicas-glow-up.html"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-033
+    chapter: empresas
+    claim: "EY opera en 15 oficinas en España y contaba con más de 5.600 profesionales en el país según su comunicado de octubre de 2023."
+    kind: fact
+    tier: 1
+    source: 11
+    quote: "se suma a las 5.600 personas que ya forman parte de la Firma en España."
+    url: "https://www.ey.com/es_es/newsroom/2023/10/ey-incorpora-mas-550-nuevos-profesionales-15-oficinas-espana"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-034
+    chapter: empresas
+    claim: "En la promoción junior de 2023 de EY España (556 incorporaciones en 15 oficinas), Madrid concentró el 60% y Barcelona más del 24%."
+    kind: fact
+    tier: 1
+    source: 11
+    quote: "La oficina de Madrid, a la cabeza, incorpora el 60% del total, seguida de la de Barcelona, con más de un 24%."
+    url: "https://www.ey.com/es_es/newsroom/2023/10/ey-incorpora-mas-550-nuevos-profesionales-15-oficinas-espana"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-035
+    chapter: subsectores
+    claim: "En las contrataciones junior de EY España en 2023, un 54% fue a Auditoría, un 25% a Consultoría, un 13% a Fiscal y Legal y un 8% a Estrategia y Transacciones."
+    kind: fact
+    tier: 1
+    source: 11
+    quote: "Por líneas de negocio: un 54% se incorpora a Auditoría, un 25% a Consultoría, un 13% a Fiscal y Legal y un 8%"
+    url: "https://www.ey.com/es_es/newsroom/2023/10/ey-incorpora-mas-550-nuevos-profesionales-15-oficinas-espana"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-036
+    chapter: perfiles
+    claim: "Las incorporaciones junior de EY en España provienen principalmente de grados en Economía, Ingeniería y Derecho."
+    kind: fact
+    tier: 1
+    source: 11
+    quote: "Los nuevos perfiles profesionales, incluidos en el programa “ Onboarding EY”, son principalmente economistas, ingenieros y abogados."
+    url: "https://www.ey.com/es_es/newsroom/2023/10/ey-incorpora-mas-550-nuevos-profesionales-15-oficinas-espana"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-037
+    chapter: el-trabajo
+    claim: "EY España acompaña cada año a sus nuevas incorporaciones junior mediante el programa específico Onboarding EY."
+    kind: fact
+    tier: 1
+    source: 11
+    quote: "la Firma, cada año, adhiere a las nuevas incorporaciones de perfiles junior al programa específico “ Onboarding EY”."
+    url: "https://www.ey.com/es_es/newsroom/2023/10/ey-incorpora-mas-550-nuevos-profesionales-15-oficinas-espana"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-038
+    chapter: como-funciona
+    claim: "Las grandes firmas internacionales como Deloitte operan mediante entidades locales jurídicamente separadas e independientes integradas en una red global."
+    kind: fact
+    tier: 1
+    source: 10
+    quote: "DTTL (también denominada «Deloitte Global») y cada una de sus firmas miembro y entidades vinculadas son entidades jurídicamente separadas e independientes"
+    url: "https://www.deloitte.com/es/es/careers/programa-de-practicas-glow-up.html"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-039
+    chapter: empresas
+    claim: "Accenture ofrece en España programas de incorporación temprana tanto para estudiantes y recién graduados universitarios como para titulados de ciclo superior de FP."
+    kind: fact
+    tier: 1
+    source: 12
+    quote: "Si estás finalizando estudios universitarios, ciclo superior de FP o acabas de terminarlos, disponemos de programas para que te incorpores al mercado laboral"
+    url: "https://www.accenture.com/es-es/careers/life-at-accenture/internships-careers"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-040
+    chapter: subsectores
+    claim: "El área de Consulting de Accenture combina desarrollo de software con métodos cuantitativos y modelos estadísticos aplicados a datos."
+    kind: fact
+    tier: 1
+    source: 12
+    quote: "Construye soluciones front-end o diseña e implementa nuevos softwares. Utiliza métodos cuantitativos y modelos estadísticos para crear insights a partir de los datos."
+    url: "https://www.accenture.com/es-es/careers/life-at-accenture/internships-careers"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-041
+    chapter: perfiles
+    claim: "En Consulting de Accenture España se trabajan funciones de análisis, mejora de procesos, estrategia organizacional y gestión del cambio."
+    kind: fact
+    tier: 1
+    source: 12
+    quote: "Da apoyo a la gestión, análisis y procesos de mejora. Desarrolla estrategias organizacionales y de change management."
+    url: "https://www.accenture.com/es-es/careers/life-at-accenture/internships-careers"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-042
+    chapter: el-trabajo
+    claim: "Los itinerarios junior de Accenture en España incluyen formación continua y acceso a cursos y certificaciones técnicas."
+    kind: fact
+    tier: 1
+    source: 12
+    quote: "Disfrutarás de formaciones continuas y tendrás acceso a los mejores cursos y certificaciones."
+    url: "https://www.accenture.com/es-es/careers/life-at-accenture/internships-careers"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-043
+    chapter: recursos
+    claim: "Capgemini organiza sesiones informativas online (Webinar Elige Futuro) para explicar en detalle su programa de becas y prácticas en España."
+    kind: fact
+    tier: 1
+    source: 7
+    quote: "Webinar Elige Futuro : Únete al próximo pase de nuestro webinar online en donde explicaremos en detalle nuestro programa de becas"
+    url: "https://www.capgemini.com/es-es/talento/carreras-profesionales/elige-futuro/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-044
+    chapter: empresas
+    claim: "Oliver Wyman tiene oficina en Madrid en el Paseo de la Castellana 216, planta 13."
+    kind: fact
+    tier: 1
+    source: 13
+    quote: "Madrid Paseo de la Castellana 216, Pl. 13 28046 Madrid"
+    url: "https://www.oliverwyman.com/our-expertise/global-locations/europe-middle-east-africa/spain/madrid.html"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-045
+    chapter: subsectores
+    claim: "Las áreas de especialización publicadas por Oliver Wyman para España cubren consultoría actuarial, sostenibilidad, digital, finanzas, riesgo, reestructuraciones y fusiones y adquisiciones."
+    kind: fact
+    tier: 1
+    source: 13
+    quote: "Actuarial Consulting Climate And Sustainability Customer Innovation And Growth Digital Finance, Risk, And Restructuring Mergers And Acquisitions"
+    url: "https://www.oliverwyman.com/our-expertise/global-locations/europe-middle-east-africa/spain/madrid.html"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-046
+    chapter: empresas
+    claim: "Oliver Wyman cuenta también con oficina en Barcelona, situada en Avenida Diagonal 575."
+    kind: fact
+    tier: 1
+    source: 14
+    quote: "Barcelona Avenida Diagonal 575 Barcelona, 8029 Spain"
+    url: "https://www.oliverwyman.com/our-expertise/global-locations/europe-middle-east-africa/spain/barcelona.html"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-047
+    chapter: personas
+    claim: "Oliver Wyman organiza en Madrid su International Mentorship Program entre septiembre y diciembre para estudiantes interesados en consultoría de gestión."
+    kind: fact
+    tier: 1
+    source: 15
+    quote: "Spain Location: Madrid, Spain"
+    url: "https://www.oliverwyman.com/careers/recruiting-events/international-mentorship-program/spain.html"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-048
+    chapter: perfiles
+    claim: "El International Mentorship Program de Oliver Wyman en España está abierto a estudiantes de penúltimo y último curso de grado o máster."
+    kind: fact
+    tier: 1
+    source: 15
+    quote: "This program is open to candidates in their penultimate and ultimate year of bachelor's or master's degree."
+    url: "https://www.oliverwyman.com/careers/recruiting-events/international-mentorship-program/spain.html"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-049
+    chapter: perfiles
+    claim: "Oliver Wyman acepta diversas titulaciones en su programa de mentoría en España, pero pone un foco especial en perfiles STEM y cuantitativos."
+    kind: fact
+    tier: 1
+    source: 15
+    quote: "We welcome students from diverse academic backgrounds, valuing a broad range of experiences and skill sets, with a particular focus on STEM"
+    url: "https://www.oliverwyman.com/careers/recruiting-events/international-mentorship-program/spain.html"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-050
+    chapter: personas
+    claim: "El programa de mentoría de Oliver Wyman en Madrid dura entre tres y cuatro meses con reuniones mensuales individuales y preparación de entrevistas."
+    kind: fact
+    tier: 1
+    source: 15
+    quote: "These relationships last for three to four months, with monthly one-on-one meetings and training sessions on personal development and interview preparation."
+    url: "https://www.oliverwyman.com/careers/recruiting-events/international-mentorship-program/spain.html"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-051
+    chapter: proceso
+    claim: "La selección para el programa de mentoría de Oliver Wyman en Madrid incluye una entrevista con un consultor y un miembro del equipo de selección."
+    kind: fact
+    tier: 1
+    source: 15
+    quote: "The selection process will include an interview with an Oliver Wyman consultant and a member of the recruiting team."
+    url: "https://www.oliverwyman.com/careers/recruiting-events/international-mentorship-program/spain.html"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-052
+    chapter: proceso
+    claim: "El plazo de solicitud para la edición de 2026 del programa de mentoría de Oliver Wyman en España finalizó el 6 de septiembre."
+    kind: fact
+    tier: 1
+    source: 15
+    quote: "Don't miss the opportunity, applications must be submitted by September 6."
+    url: "https://www.oliverwyman.com/careers/recruiting-events/international-mentorship-program/spain.html"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-053
+    chapter: proceso
+    claim: "Bain puede exigir una prueba digital obligatoria tras la candidatura tanto para puestos de prácticas como para puestos de consultoría a tiempo completo."
+    kind: fact
+    tier: 1
+    source: 18
+    quote: "Candidates applying for both intern and full-time consulting roles may be required to complete a digital assessment."
+    url: "https://www.bain.com/careers/hiring-process/digital-assessment/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-054
+    chapter: proceso
+    claim: "Según la oficina a la que se postule, la evaluación digital de Bain se realiza en la plataforma Sova o en Test Gorilla."
+    kind: fact
+    tier: 1
+    source: 18
+    quote: "you will receive an email after submitting the application detailing whether you are required to complete Sova or Test Gorilla."
+    url: "https://www.bain.com/careers/hiring-process/digital-assessment/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-055
+    chapter: proceso
+    claim: "La evaluación digital de Bain tiene una duración aproximada de 30 a 40 minutos y debe completarse dentro del plazo indicado por correo."
+    kind: fact
+    tier: 1
+    source: 18
+    quote: "The assessment takes approximately 30-40 minutes. The deadline for completing the assessment will be provided in the email you receive."
+    url: "https://www.bain.com/careers/hiring-process/digital-assessment/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-056
+    chapter: proceso
+    claim: "Bain prohíbe estrictamente el uso de herramientas de IA, grabaciones, capturas de pantalla o software de transcripción durante su evaluación digital."
+    kind: fact
+    tier: 1
+    source: 18
+    quote: "The use of AI tools are strictly prohibited; this includes recording, screenshots, or use of any software that transcribes or provides feedback"
+    url: "https://www.bain.com/careers/hiring-process/digital-assessment/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-057
+    chapter: proceso
+    claim: "Bain permite el uso de papel, bolígrafo y calculadora en su prueba digital, pero prohíbe usar calculadora en las entrevistas posteriores."
+    kind: fact
+    tier: 1
+    source: 18
+    quote: "A pen, paper and calculator are allowed; calculators are allowed only for the digital assessment, not during subsequent interviews"
+    url: "https://www.bain.com/careers/hiring-process/digital-assessment/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-058
+    chapter: recursos
+    claim: "Para la prueba Sova, Bain recomienda revisar las preguntas de ejemplo del portal oficial de preparación para candidatos de Sova."
+    kind: fact
+    tier: 1
+    source: 18
+    quote: "We recommend you look at the candidate preparation area of Sova's website, which contains some sample assessment questions"
+    url: "https://www.bain.com/careers/hiring-process/digital-assessment/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-059
+    chapter: proceso
+    claim: "Los candidatos que completan la evaluación digital de Bain reciben respuesta en un plazo variable de hasta 60 días según el puesto y la oficina."
+    kind: fact
+    tier: 1
+    source: 18
+    quote: "Timelines may vary according to the role and offices you apply to, but applicants can expect to hear within 60 days."
+    url: "https://www.bain.com/careers/hiring-process/digital-assessment/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-060
+    chapter: proceso
+    claim: "La entrevista de competencias (Skills Interview) de BCG es una entrevista tradicional que explora experiencia, habilidades y motivación más allá del currículum."
+    kind: fact
+    tier: 1
+    source: 19
+    quote: "In this traditional interview, we will explore your experience, skills, and motivation for joining BCG; your chance to go beyond your resume."
+    url: "https://careers.bcg.com/global/en/interview-process"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-061
+    chapter: proceso
+    claim: "En los puestos con trato con cliente de BCG, la firma evalúa la resolución de problemas y la capacidad analítica mediante una entrevista de caso."
+    kind: fact
+    tier: 1
+    source: 19
+    quote: "For client facing roles, we'll assess your problem-solving and analytical skills in a case interview."
+    url: "https://careers.bcg.com/global/en/interview-process"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-062
+    chapter: perfiles
+    claim: "BCG detalla cinco competencias que buscan sus entrevistadores: integridad, curiosidad intelectual, pensamiento creativo, mentalidad colaborativa y empuje."
+    kind: fact
+    tier: 1
+    source: 19
+    quote: "What Our Consulting Interviewers Look For Integrity Intellectual Curiosity Creative Thinking Collaborative Mindset Drive"
+    url: "https://careers.bcg.com/global/en/interview-process"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-063
+    chapter: proceso
+    claim: "BCG admite el uso de IA generativa para estructurar el currículum o practicar entrevistas, siempre que no sustituya el criterio propio."
+    kind: fact
+    tier: 1
+    source: 20
+    quote: "from helping you structure your resume to practicing for interviews."
+    url: "https://careers.bcg.com/global/en/careers-in-ai/using-ai-application-process"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-064
+    chapter: proceso
+    claim: "BCG pide a los candidatos ser transparentes sobre el uso de IA en su candidatura y usarla como apoyo al pensamiento, no como reemplazo."
+    kind: fact
+    tier: 1
+    source: 20
+    quote: "Use AI to support your thinking, not replace it. Be transparent about how you use these tools,"
+    url: "https://careers.bcg.com/global/en/careers-in-ai/using-ai-application-process"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-065
+    chapter: empresas
+    claim: "BCG cuenta en España con oficinas en Madrid y Barcelona y más de 600 empleados."
+    kind: fact
+    tier: 1
+    source: 22
+    quote: "We have offices located in Madrid and Barcelona, with more than 600 employees living and working in Spain."
+    url: "https://careers.bcg.com/global/en/locations/spain"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-066
+    chapter: subsectores
+    claim: "La operación de BCG en España abarca BCG, BCG X, BCG Digital Ventures y BCG Platinion en áreas estratégicas, digitales y de ingeniería."
+    kind: fact
+    tier: 1
+    source: 22
+    quote: "Our work spans across BCG, BCG X, BCG Digital Ventures, and BCG Platinion,"
+    url: "https://careers.bcg.com/global/en/locations/spain"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-067
+    chapter: proceso
+    claim: "En BCG España, el plazo de solicitud para prácticas permanece abierto durante todo el año."
+    kind: fact
+    tier: 1
+    source: 22
+    quote: "In Spain, applications for internships are open all year long."
+    url: "https://careers.bcg.com/global/en/locations/spain"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-068
+    chapter: perfiles
+    claim: "Las prácticas de BCG en España están dirigidas a estudiantes de último curso de grado o máster y suelen durar entre dos y tres meses."
+    kind: fact
+    tier: 1
+    source: 22
+    quote: "Our stages are dedicated to final-year BSc and MSc students, and typically last two to three months."
+    url: "https://careers.bcg.com/global/en/locations/spain"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-069
+    chapter: perfiles
+    claim: "El puesto de entrada Associate en BCG España se dirige a recién graduados con experiencia de prácticas y a profesionales con uno o dos años de trayectoria."
+    kind: fact
+    tier: 1
+    source: 22
+    quote: "The associate position is available to fresh graduates with internship experience and to young professionals with 1-2 years of full-time working experience."
+    url: "https://careers.bcg.com/global/en/locations/spain"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-070
+    chapter: personas
+    claim: "BCG organiza competiciones de casos, talleres y la competición anual Strategy Cup para reclutar talento universitario."
+    kind: fact
+    tier: 1
+    source: 22
+    quote: "BCG hosts global events to recruit talent and support career growth, including case competitions, workshops, and the annual Strategy Cup."
+    url: "https://careers.bcg.com/global/en/locations/spain"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
