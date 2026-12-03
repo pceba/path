@@ -9,8 +9,8 @@ test("/preparacion lists the guides and each frame opens", async ({ page }) => {
   await page.getByRole("link", { name: /Entrevistas de caso/ }).click();
   await expect(page).toHaveURL(/\/preparacion\/guias\/entrevistas-de-caso$/);
   await expect(page.getByRole("heading", { level: 1, name: "Entrevistas de caso" })).toBeVisible();
-  // A guide without text yet shows its outline as plain content, not a status badge.
-  await expect(page.getByRole("heading", { level: 3, name: "Cómo se prepara" })).toBeVisible();
+  // Published preparation guide renders full cited article content.
+  await expect(page.getByRole("heading", { level: 2, name: "En 30 segundos" })).toBeVisible();
   await expect(page.getByText("En preparación")).toHaveCount(0);
   // It links back to industry pages that cover it.
   await expect(
@@ -19,6 +19,11 @@ test("/preparacion lists the guides and each frame opens", async ({ page }) => {
       .getByRole("link", { name: /Proceso de selección/ })
       .first(),
   ).toBeVisible();
+
+  // A guide without text yet shows its outline as plain content, not a status badge.
+  await page.goto("/preparacion/guias/networking");
+  await expect(page.getByRole("heading", { level: 3, name: "Cómo se prepara" })).toBeVisible();
+  await expect(page.getByText("En preparación")).toHaveCount(0);
 });
 
 test("/recursos shows everything, then filters by industry and type with plain links", async ({

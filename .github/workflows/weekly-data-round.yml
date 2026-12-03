@@ -1,0 +1,62 @@
+name: weekly-data-round
+
+# Weekly read-only verification of official source URLs across calendar programmes, career events,
+# and industry meta sources. Never commits or mutates YAML/MDX files: produces a Markdown report
+# in $GITHUB_STEP_SUMMARY and as a downloadable artifact for Pablo to review and approve manually.
+on:
+  schedule:
+    - cron: "15 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run (list URLs without network requests)"
+        type: boolean
+        default: false
+      limit:
+        description: "Optional max number of URLs to check (leave empty for all)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  verify-sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      - name: Run weekly data round
+        shell: bash
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          LIMIT: ${{ inputs.limit }}
+        run: |
+          set -euo pipefail
+          args=(--output /tmp/weekly-data-round.md)
+          if [ "${DRY_RUN}" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          if [ -n "${LIMIT}" ]; then
+            args+=(--limit "${LIMIT}")
+          fi
+          node scripts/content/weekly-data-round.mjs "${args[@]}"
+          cat /tmp/weekly-data-round.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload weekly data round report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: weekly-data-round
+          path: /tmp/weekly-data-round.md
+          if-no-files-found: warn
+          retention-days: 30

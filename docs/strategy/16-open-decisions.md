@@ -113,7 +113,7 @@ faceless brand; launch January-February 2027.
 - **Options**: (a) replace with firm names in text («Empresas de cada industria»); (b) keep logos
   and ask each firm for permission; (c) keep as is.
 - **Recommendation**: **(a)** now; logos later only for partners who agree in writing, labelled.
-- **Unblocks**: brief 03. **Deadline**: week 2. **Decision**: **(a)** adopted 2026-12-03 (delegated to orchestrator).
+- **Unblocks**: brief 03. **Deadline**: week 2. **Decision**: **(c)** decided by Pablo 2026-12-03 (restored the four-row scrolling SVG logo wall with the non-affiliation disclaimer «Path no está afiliado a ninguna de ellas.»).
 
 ## D14. Sponsorship policy
 

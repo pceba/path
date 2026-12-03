@@ -21,7 +21,7 @@ test.describe("home (v7)", () => {
     const main = page.getByRole("main");
 
     // Moving wall of official logos (H2), with its disclaimer.
-    const wall = page.getByRole("region", { name: /Empresas de cada industria/ });
+    const wall = page.getByRole("region", { name: /Empresas que analizan las guías/ });
     await expect(wall.getByRole("listitem").first()).toBeAttached();
     await expect(wall.getByText(/Path no está afiliado/)).toBeAttached();
 

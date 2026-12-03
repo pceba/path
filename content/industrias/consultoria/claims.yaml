@@ -1,8 +1,8 @@
 # Claims ledger: Consultoria en Espana
 # Schema defined in docs/strategy/07-content-system.md §2 and validated by scripts/content/check-claims.mjs.
 #
-# Extracted from 15 cached Tier 1-2 official pages in .cache/claims/ matching meta.ts indices:
-# 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 19, 20, 22.
+# Extracted from 21 cached Tier 1-2 official pages in .cache/claims/ matching meta.ts indices:
+# 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 19, 20, 22, 23, 24, 25, 26, 27, 28.
 
 claims:
   - id: cons-001
@@ -841,6 +841,642 @@ claims:
     source: 22
     quote: "BCG hosts global events to recruit talent and support career growth, including case competitions, workshops, and the annual Strategy Cup."
     url: "https://careers.bcg.com/global/en/locations/spain"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-como-funciona-004
+    chapter: como-funciona
+    claim: "Según los datos sectoriales de 2025 de la AEC, el sector de consultoría en España facturó 23.635 millones de euros, con un crecimiento del 7,5%."
+    kind: fact
+    tier: 1
+    source: 23
+    quote: "Datos sectoriales, 2025 (Fuente: AEC) 23.635 millones de € Crecimiento del 7,5%"
+    url: "https://aecconsultoras.com/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-como-funciona-005
+    chapter: como-funciona
+    claim: "El peso del sector de consultoría en España equivale al 1,40% del PIB según los datos sectoriales de 2025 de la AEC."
+    kind: fact
+    tier: 1
+    source: 23
+    quote: "Crecimiento del 7,5% 1,40 PIB"
+    url: "https://aecconsultoras.com/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-como-funciona-006
+    chapter: como-funciona
+    claim: "Las empresas de consultoría en España registraron 7.121 millones de euros en ventas en el exterior en 2025, según la AEC."
+    kind: fact
+    tier: 1
+    source: 23
+    quote: "7.121 millones de € de ventas en el exterior"
+    url: "https://aecconsultoras.com/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-como-funciona-007
+    chapter: como-funciona
+    claim: "Según la AEC (datos de 2025), el sector de consultoría emplea a 298.000 profesionales en España, con un crecimiento interanual del 4,7%."
+    kind: fact
+    tier: 1
+    source: 23
+    quote: "298 k profesionales Crecimiento del 4,7%"
+    url: "https://aecconsultoras.com/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-subsectores-009
+    chapter: subsectores
+    claim: "La Asociación Española de Empresas de Consultoría (AEC) agrupa a las principales firmas del sector, que representan el 67% del sector TI español."
+    kind: fact
+    tier: 1
+    source: 23
+    quote: "al agrupar a las principales empresas que representan al 67% del sector TI español."
+    url: "https://aecconsultoras.com/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-subsectores-010
+    chapter: subsectores
+    claim: "El sector de consultoría en España destina el 6,1% de sus ingresos a innovación, más de tres veces la media nacional, según la AEC (2025)."
+    kind: fact
+    tier: 1
+    source: 23
+    quote: "6,1 de los ingresos destinados a innovación, más de 3 veces la media en España"
+    url: "https://aecconsultoras.com/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-perfiles-012
+    chapter: perfiles
+    claim: "En la consultoría española, el 72% de las contrataciones junior corresponden al primer empleo, según datos sectoriales de 2025 de la AEC."
+    kind: fact
+    tier: 1
+    source: 23
+    quote: "72% contrataciones junior son primer empleo. Líder empleo juvenil"
+    url: "https://aecconsultoras.com/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-recursos-004
+    chapter: recursos
+    claim: "La AEC publica anualmente el informe gratuito «La consultoría española, el sector en cifras» con los principales indicadores del mercado español."
+    kind: fact
+    tier: 1
+    source: 23
+    quote: "Informe: La consultoría española, el sector en cifras 2025"
+    url: "https://aecconsultoras.com/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-proceso-014
+    chapter: proceso
+    claim: "Bain explica que cada fase de su proceso de selección responde a un propósito concreto y que el feedback se basa en un sistema objetivo de puntuación."
+    kind: fact
+    tier: 1
+    source: 24
+    quote: "Each step exists for a purpose, any feedback you receive will be based on an objective scoring system,"
+    url: "https://www.bain.com/careers/hiring-process/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-proceso-015
+    chapter: proceso
+    claim: "El proceso general de selección en Bain comprende revisión de la candidatura, posible llamada con selección, varias rondas de entrevistas y entrevista de caso para consultores."
+    kind: fact
+    tier: 1
+    source: 24
+    quote: "our team will review your application, you might have a call with a recruiter, and you'll have several rounds of interviews."
+    url: "https://www.bain.com/careers/hiring-process/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-proceso-016
+    chapter: proceso
+    claim: "Las entrevistas de Bain se adaptan a cada puesto (cuestionario, entrevista conductual o reto práctico) y el candidato recibe valoración tras cada entrevista."
+    kind: fact
+    tier: 1
+    source: 25
+    quote: "They might include a questionnaire, a behavioral interview, or, a fun challenge to work through."
+    url: "https://www.bain.com/careers/interview-prep/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-proceso-017
+    chapter: proceso
+    claim: "Para reducir sesgos, Bain formula las mismas preguntas a todos los candidatos que optan a un mismo puesto."
+    kind: fact
+    tier: 1
+    source: 26
+    quote: "we provide all candidates the same questions for each role to reduce bias."
+    url: "https://www.bain.com/careers/interview-prep/case-interview/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-perfiles-013
+    chapter: perfiles
+    claim: "Bain busca candidatos con curiosidad intelectual, iniciativa emprendedora y entusiasmo ante los retos."
+    kind: fact
+    tier: 1
+    source: 26
+    quote: "We want people who are intellectually curious, entrepreneurial, and who find challenges exciting."
+    url: "https://www.bain.com/careers/interview-prep/case-interview/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-proceso-018
+    chapter: proceso
+    claim: "En todos sus procesos, Bain pide a los candidatos que expliquen de manera específica por qué quieren incorporarse a la firma."
+    kind: fact
+    tier: 1
+    source: 26
+    quote: "In all cases, we look for people who can explain why they want to join us specifically."
+    url: "https://www.bain.com/careers/interview-prep/case-interview/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-proceso-019
+    chapter: proceso
+    claim: "Las entrevistas conductuales de Bain exploran cómo piensas y afrontas retos laborales, académicos o personales a partir de experiencias previas."
+    kind: fact
+    tier: 1
+    source: 26
+    quote: "how you approach different work, academic, or personal challenges, by reflecting on past experiences."
+    url: "https://www.bain.com/careers/interview-prep/case-interview/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-proceso-020
+    chapter: proceso
+    claim: "La entrevista de caso de Bain evalúa el pensamiento lógico y estructurado, premiando la precisión y la creatividad sin una única respuesta correcta y aportando todos los materiales."
+    kind: fact
+    tier: 1
+    source: 26
+    quote: "Show us you can think in a logical and structured way. These interviews reward precision, but also creativity,"
+    url: "https://www.bain.com/careers/interview-prep/case-interview/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-proceso-021
+    chapter: proceso
+    claim: "Para determinados perfiles, Bain incluye una prueba escrita para realizar en casa (habitualmente con tres días de plazo) y su posterior presentación."
+    kind: fact
+    tier: 1
+    source: 26
+    quote: "You’ll work on a take-home challenge related to your role. You’ll likely have three days to complete it"
+    url: "https://www.bain.com/careers/interview-prep/case-interview/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-proceso-022
+    chapter: proceso
+    claim: "El proceso típico de Bain para puestos de consultoría consta de una evaluación digital seguida de entrevistas de caso."
+    kind: fact
+    tier: 1
+    source: 26
+    quote: "The application process for a consulting role typically consists of different steps - a digital assessment and then case interview(s)."
+    url: "https://www.bain.com/careers/interview-prep/case-interview/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-recursos-005
+    chapter: recursos
+    claim: "Bain publica portales oficiales gratuitos de preparación específicos para su evaluación digital (Digital assessment hub) y para sus entrevistas de caso (Case interview prep hub)."
+    kind: fact
+    tier: 1
+    source: 26
+    quote: "We’ve put together dedicated resources to help you prepare for both. Digital assessment hub Learn what to expect Case interview prep hub"
+    url: "https://www.bain.com/careers/interview-prep/case-interview/"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-como-funciona-008
+    chapter: como-funciona
+    claim: "El XIX Convenio colectivo estatal de empresas de consultoría, TI y estudios de mercado (BOE de 16 de abril de 2025) rige en todo el territorio español."
+    kind: fact
+    tier: 1
+    source: 27
+    quote: "Este Convenio Colectivo será de aplicación en todo el territorio del Estado español."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-como-funciona-009
+    chapter: como-funciona
+    claim: "El ámbito funcional del XIX Convenio cubre empresas de consultoría de planificación, negocio y tecnológica, servicios de TI, organización, contabilidad, auditoría y estudios de mercado."
+    kind: fact
+    tier: 1
+    source: 27
+    quote: "todas las empresas de consultoría de planificación, consultoría de negocio, de consultoría tecnológica, de tecnologías de la información, de organización de empresas y contable,"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-como-funciona-010
+    chapter: como-funciona
+    claim: "El XIX Convenio colectivo de consultoría tiene vigencia del 1 de enero de 2025 al 31 de diciembre de 2027, prorrogable tácitamente hasta que entre en vigor el siguiente."
+    kind: fact
+    tier: 1
+    source: 27
+    quote: "El convenio colectivo agotará su vigencia el 31 de diciembre de 2027 prorrogándose a partir de dicha fecha por tácita aceptación"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-como-funciona-011
+    chapter: como-funciona
+    claim: "En las áreas funcionales 3, 4 y 5 del XIX Convenio de consultoría, el período de prueba pactado puede alcanzar seis meses en los grupos A a D y tres meses en el grupo E."
+    kind: fact
+    tier: 1
+    source: 27
+    quote: "Grupo C: Seis meses. ● Grupo D: Seis meses. ● Grupo E: Tres meses."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-como-funciona-012
+    chapter: como-funciona
+    claim: "En el Área 3 (desarrollo de software y sistemas) del XIX Convenio, tras tres años efectivos en el nivel de entrada E2 el paso al nivel E1 es automático."
+    kind: fact
+    tier: 1
+    source: 27
+    quote: "de forma efectiva en el Área 3, Grupo E y Nivel 2 durante tres años, serán encuadradas en el Área 3, Grupo E"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-subsectores-011
+    chapter: subsectores
+    claim: "En la clasificación profesional del XIX Convenio de consultoría, el Área 3 corresponde a desarrollo de software, programación y explotación de sistemas."
+    kind: fact
+    tier: 1
+    source: 27
+    quote: "Área 3. Desarrollo de software, Programación y Explotación de Sistemas"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-subsectores-012
+    chapter: subsectores
+    claim: "El Área 4 del XIX Convenio corresponde a Consultoría e incluye consultoría tecnológica y de negocio, modelos operativos, gestión del cambio, procesos, cloud, datos e IA."
+    kind: fact
+    tier: 1
+    source: 27
+    quote: "Área 4. Consultoría Las actividades de esta área se encuentran entre alguna de las siguientes: Consultoría tecnológica y consultoría de negocio,"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-subsectores-013
+    chapter: subsectores
+    claim: "El XIX Convenio crea una nueva Área 5 de Ciberseguridad para actividades tecnológicas y de consultoría de protección de activos digitales y gestión de ciberriesgos."
+    kind: fact
+    tier: 1
+    source: 27
+    quote: "Área 5. Ciberseguridad La actividad especializada en materia de ciberseguridad, tecnológica o de consultoría tanto del ámbito público como privado"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-el-trabajo-007
+    chapter: el-trabajo
+    claim: "El artículo 20 del XIX Convenio establece una jornada ordinaria máxima de 1.800 horas anuales de trabajo efectivo y un tope de nueve horas ordinarias diarias."
+    kind: fact
+    tier: 1
+    source: 27
+    quote: "la jornada ordinaria máxima de trabajo efectivo, en cómputo anual, será de 1.800 horas anuales,"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-el-trabajo-008
+    chapter: el-trabajo
+    claim: "Las empresas sujetas al XIX Convenio disfrutan de jornada intensiva en agosto y un máximo de 36 horas semanales durante el periodo de jornada intensiva de verano, salvo pacto distinto."
+    kind: fact
+    tier: 1
+    source: 27
+    quote: "Las Empresas sujetas a este convenio disfrutarán de jornada intensiva en el mes de agosto."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-el-trabajo-009
+    chapter: el-trabajo
+    claim: "El XIX Convenio fija con carácter general 23 días laborables de vacaciones anuales retribuidas (22 si la empresa concede dos o más meses de jornada intensiva o días adicionales)."
+    kind: fact
+    tier: 1
+    source: 27
+    quote: "Todas las personas trabajadoras al servicio de las empresas sujetas a este convenio disfrutarán de veintitrés (23) días laborables de vacaciones anuales retribuidas,"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-el-trabajo-010
+    chapter: el-trabajo
+    claim: "El artículo 41 del XIX Convenio establece que el trabajo a distancia regular es voluntario, requiere acuerdo escrito y reconoce el derecho a la desconexión digital."
+    kind: fact
+    tier: 1
+    source: 27
+    quote: "el trabajo a distancia será voluntario para la persona trabajadora y para la empleadora y requerirá la firma del acuerdo de trabajo a distancia"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-el-trabajo-011
+    chapter: el-trabajo
+    claim: "En caso de baja voluntaria, el artículo 32 del XIX Convenio exige un preaviso por escrito mínimo de 15 días laborables para evitar descuentos en la paga extraordinaria devengada."
+    kind: fact
+    tier: 1
+    source: 27
+    quote: "habrá de avisar por escrito a la Dirección de la misma, con un mínimo de quince días laborables de antelación,"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-sueldos-001
+    chapter: sueldos
+    claim: "La compensación mínima extrasalarial y no absorbible por teletrabajo regular al 100% de jornada en el XIX Convenio es de 18,21 euros brutos mensuales en 2026 y 18,76 euros en 2027."
+    kind: fact
+    tier: 1
+    source: 27
+    quote: "será de 18,21 euros brutos mensuales. A partir del 1 enero del 2027 esta cantidad, de resultar aplicable, será de 18,76 euros brutos mensuales."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-sueldos-002
+    chapter: sueldos
+    claim: "Los salarios anuales de las tablas del XIX Convenio se distribuyen en 14 pagas (12 mensualidades más pagas extra en julio y diciembre), prorrateables en 12 pagas si se solicita y autoriza."
+    kind: fact
+    tier: 1
+    source: 27
+    quote: "Los importes anuales recogidos en las tablas salariales vigentes, junto con la antigüedad, habrán de distribuirse en catorce (14) pagas,"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-sueldos-003
+    chapter: sueldos
+    claim: "Las dietas completas por desplazamiento en España en las áreas 1 a 5 del XIX Convenio ascienden a 58,92 euros en 2026 y 60,69 euros en 2027 (reducidas al 50% sin pernocta)."
+    kind: fact
+    tier: 1
+    source: 27
+    quote: "(salvo las personas incluidas en el siguiente apartado): 58,92 euros dieta completa."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-sueldos-004
+    chapter: sueldos
+    claim: "El kilometraje en las áreas 1 a 5 del XIX Convenio está fijado en 0,27 euros por kilómetro en 2026 y 0,28 euros en 2027."
+    kind: fact
+    tier: 1
+    source: 27
+    quote: "en las áreas 1, 2, 3, 4 y 5 la empresa abonará 0,27 euros por kilómetro."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-sueldos-005
+    chapter: sueldos
+    claim: "El artículo 27.5 del XIX Convenio incluye una cláusula de revisión para 2028 con un tope del 2% si el IPC acumulado 2025-2027 supera las subidas pactadas en tablas."
+    kind: fact
+    tier: 1
+    source: 27
+    quote: "se actualizará con efectos del 1 de enero del 2028 en el porcentaje equivalente a esa diferencia con el tope del 2 %,"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-sueldos-006
+    chapter: sueldos
+    claim: "El artículo 7 del XIX Convenio establece la compensación y absorción en cómputo anual con las mejoras que ya abone la empresa, salvo conceptos excluidos expresamente."
+    kind: fact
+    tier: 1
+    source: 27
+    quote: "Todas las condiciones económicas que se establecen en el presente convenio, sean o no de naturaleza salarial, son compensables en su conjunto y cómputo anual"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-recursos-006
+    chapter: recursos
+    claim: "El texto completo del XIX Convenio colectivo estatal de empresas de consultoría (2025-2027) es de consulta pública gratuita en el BOE (BOE-A-2025-7766)."
+    kind: fact
+    tier: 1
+    source: 27
+    quote: "por la que se registra y publica el XIX Convenio colectivo estatal de empresas de consultoría, tecnologías de la información"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-sueldos-007
+    chapter: sueldos
+    claim: "La disposición adicional cuarta del XIX Convenio garantiza actualizar las tablas cuando el SMI supera el mínimo anual y mantener una diferencia mínima de 80 euros entre niveles."
+    kind: fact
+    tier: 1
+    source: 28
+    quote: "los niveles profesionales afectados serán actualizados al salario mínimo interprofesional, debiendo garantizarse entre los niveles profesionales una diferencia salarial de 80 euros."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-sueldos-008
+    chapter: sueldos
+    claim: "La Resolución de 13 de abril de 2026 (BOE-A-2026-9024) actualizó las tablas salariales mínimas de 2026 y 2027 del XIX Convenio tras aprobarse el SMI de 2026 (RD 126/2026)."
+    kind: fact
+    tier: 1
+    source: 28
+    quote: "Nuevas tablas 2026 y 2027 adaptadas al Real Decreto 126/2026, de 18 de febrero, por el que se fija el salario mínimo interprofesional"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-sueldos-009
+    chapter: sueldos
+    claim: "En el Área 4 (Consultoría) del XIX Convenio, el salario mínimo anual del nivel de entrada E2 (salario base más plus convenio) es de 18.210,40 euros en 2026 y 18.756,71 euros en 2027."
+    kind: fact
+    tier: 1
+    source: 28
+    quote: "E 2 16.389,36 1.821,04 18.210,40 16.881,04 1.875,67 18.756,71"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-sueldos-010
+    chapter: sueldos
+    claim: "En el Área 4 (Consultoría) del XIX Convenio, el mínimo anual del nivel D1 (salario base más plus convenio) es de 20.686,62 euros en 2026 y 21.307,22 euros en 2027."
+    kind: fact
+    tier: 1
+    source: 28
+    quote: "D 1 18.617,95 2.068,67 20.686,62 19.176,49 2.130,73 21.307,22"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-sueldos-011
+    chapter: sueldos
+    claim: "En el Área 4 (Consultoría) del XIX Convenio, el mínimo anual del nivel C1 (salario base más plus convenio) es de 28.970,97 euros en 2026 y 29.840,10 euros en 2027."
+    kind: fact
+    tier: 1
+    source: 28
+    quote: "C 1 26.073,88 2.897,09 28.970,97 26.856,10 2.984,00 29.840,10"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-sueldos-012
+    chapter: sueldos
+    claim: "En el Área 4 (Consultoría) del XIX Convenio, el mínimo anual del nivel B1 (salario base más plus convenio) es de 30.853,02 euros en 2026 y 31.778,61 euros en 2027."
+    kind: fact
+    tier: 1
+    source: 28
+    quote: "B 1 27.767,72 3.085,30 30.853,02 28.600,75 3.177,86 31.778,61"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-sueldos-013
+    chapter: sueldos
+    claim: "En el Área 4 (Consultoría) del XIX Convenio, el mínimo anual del nivel A1 (salario base más plus convenio) es de 31.021,24 euros en 2026 y 31.951,88 euros en 2027."
+    kind: fact
+    tier: 1
+    source: 28
+    quote: "Área 4. A 1 28.486,27 2.534,97 31.021,24 29.340,86 2.611,02 31.951,88"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-sueldos-014
+    chapter: sueldos
+    claim: "En el Área 3 (Desarrollo de software y sistemas) del XIX Convenio, el mínimo anual del nivel E2 es de 17.819,00 euros en 2026 y 18.353,57 euros en 2027."
+    kind: fact
+    tier: 1
+    source: 28
+    quote: "E 2 16.413,08 1.405,92 17.819,00 16.905,47 1.448,10 18.353,57"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-sueldos-015
+    chapter: sueldos
+    claim: "En el Área 3 (Desarrollo de software y sistemas) del XIX Convenio, el mínimo anual del nivel D1 es de 20.436,01 euros en 2026 y 21.049,09 euros en 2027."
+    kind: fact
+    tier: 1
+    source: 28
+    quote: "D 1 18.758,93 1.677,08 20.436,01 19.321,70 1.727,39 21.049,09"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-sueldos-016
+    chapter: sueldos
+    claim: "En el Área 3 (Desarrollo de software y sistemas) del XIX Convenio, el mínimo anual del nivel C1 es de 28.423,34 euros en 2026 y 29.276,04 euros en 2027."
+    kind: fact
+    tier: 1
+    source: 28
+    quote: "C 1 26.160,67 2.262,67 28.423,34 26.945,49 2.330,55 29.276,04"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-sueldos-017
+    chapter: sueldos
+    claim: "En el Área 3 (Desarrollo de software y sistemas) del XIX Convenio, el mínimo anual del nivel A1 es de 30.904,37 euros en 2026 y 31.831,50 euros en 2027."
+    kind: fact
+    tier: 1
+    source: 28
+    quote: "Área 3. A 1 28.430,27 2.474,10 30.904,37 29.283,18 2.548,32 31.831,50"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-sueldos-018
+    chapter: sueldos
+    claim: "En la nueva Área 5 (Ciberseguridad) del XIX Convenio, el mínimo anual parte de 20.031,44 euros en 2026 (20.632,38 euros en 2027) en el nivel E2."
+    kind: fact
+    tier: 1
+    source: 28
+    quote: "E 2 18.028,30 2.003,14 20.031,44 18.569,15 2.063,23 20.632,38"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-sueldos-019
+    chapter: sueldos
+    claim: "En el Área 5 (Ciberseguridad) del XIX Convenio, el nivel A1 fija el mínimo legal más alto de las tablas: 35.674,43 euros anuales en 2026 y 36.744,66 euros en 2027."
+    kind: fact
+    tier: 1
+    source: 28
+    quote: "Área 5 (Ciberseguridad). A 1 32.106,98 3.567,45 35.674,43 33.070,19 3.674,47 36.744,66"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-03"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: cons-recursos-007
+    chapter: recursos
+    claim: "Las tablas salariales actualizadas para 2026 y 2027 del XIX Convenio colectivo de consultoría son de acceso público gratuito en el BOE (BOE-A-2026-9024)."
+    kind: fact
+    tier: 1
+    source: 28
+    quote: "por el que se aprueba la actualización de las tablas salariales del XIX Convenio colectivo estatal de empresas de consultoría,"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
     checked_at: "2026-12-03"
     checked_by: "agent"
     reviewed_by: "pending"

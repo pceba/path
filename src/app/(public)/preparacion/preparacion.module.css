@@ -11,6 +11,11 @@
     column-gap: clamp(2.5rem, 5vw, 6rem);
     align-items: start;
   }
+  .layout[data-article="true"] {
+    grid-template-columns: minmax(0, 42rem) minmax(15rem, 19rem);
+    justify-content: space-between;
+    column-gap: clamp(2.5rem, 4vw, 4.5rem);
+  }
 }
 .main {
   display: grid;
@@ -18,18 +23,60 @@
   min-width: 0;
   max-width: var(--measure);
 }
+.layout[data-article="true"] .main {
+  max-width: 42rem;
+}
 .aside {
   order: -1;
   display: grid;
   gap: var(--space-4);
   min-width: 0;
 }
+.layout[data-article="true"] .aside {
+  order: 0;
+  gap: var(--space-8);
+}
 @media (min-width: 64rem) {
   .aside {
     order: 0;
     position: sticky;
-    inset-block-start: var(--space-6);
+    inset-block-start: calc(var(--header-h) + var(--space-6));
   }
+}
+@media (min-width: 78rem) {
+  .asideSection {
+    padding-block-start: var(--space-6);
+    border-block-start: 1px solid var(--color-rule);
+  }
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-6);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.facts li {
+  color: var(--color-text-muted);
+  font: 400 var(--text-sm) / 1.5 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
+}
+
+.article {
+  display: grid;
+  gap: var(--space-8);
+  min-width: 0;
+}
+.article :is(aside, [role="note"]) {
+  max-width: 100%;
+}
+.articleFoot {
+  display: grid;
+  gap: var(--space-8);
+  padding-block-start: var(--space-8);
+  border-block-start: 1px solid var(--color-rule);
 }
 
 .block {
