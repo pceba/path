@@ -17,7 +17,9 @@ test("sitemap lists public routes and guide pages, not account or dev pages", as
     "/industrias",
     "/calendario",
     "/encaje",
-    "/industrias/banca-de-inversion/proceso",
+    "/industrias/consultoria/proceso",
+    "/empresas",
+    "/consejo-editorial",
   ]) {
     expect(body).toContain(`${p}</loc>`);
   }

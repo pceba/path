@@ -442,6 +442,10 @@ test.describe("accessibility and layout", () => {
     await saveKey(page);
     await page.getByRole("button", { name: "Empezar la práctica" }).click();
     await expect(page.getByLabel("Tu respuesta")).toBeVisible();
+    await expect(page.getByRole("log").getByText("Entrevistador").first()).toBeVisible();
+    await page.evaluate(() =>
+      Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))),
+    );
     const result = await new AxeBuilder({ page }).withTags(TAGS).analyze();
     expect(result.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
   });

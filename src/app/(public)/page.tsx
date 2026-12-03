@@ -5,7 +5,9 @@ import { RouteSection } from "@/components/home/RouteSection";
 import { ToolsSection } from "@/components/home/tools/ToolsSection";
 import { CtaBand } from "@/components/marketing/Bands";
 import { LogoWall } from "@/components/marketing/LogoWall";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { Reveal } from "@/components/ui";
+import { organizationJsonLd, websiteJsonLd } from "@/lib/seo/structured-data";
 import styles from "./home.module.css";
 
 /**
@@ -16,6 +18,8 @@ import styles from "./home.module.css";
 export default function Home() {
   return (
     <div data-page-width="wide">
+      <JsonLd data={organizationJsonLd()} />
+      <JsonLd data={websiteJsonLd()} />
       <HomeBackdrop>
         <Hero />
 

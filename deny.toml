@@ -1,0 +1,40 @@
+[graph]
+targets = [
+  "x86_64-unknown-linux-gnu",
+  "wasm32-unknown-unknown",
+]
+
+[advisories]
+version = 2
+yanked = "warn"
+ignore = [
+  # Unmaintained informational advisories (not CVEs); tracked for future Rust crate migration.
+  { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained notice (not a CVE); migration to jiff tracked separately" },
+  { id = "RUSTSEC-2024-0449", reason = "unsafe-libyaml unmaintained notice via serde_yaml (not a CVE); migration tracked separately" },
+]
+
+[licenses]
+version = 2
+confidence-threshold = 0.8
+allow = [
+  "MIT",
+  "Apache-2.0",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "MPL-2.0",
+  "Unicode-3.0",
+  "Unicode-DFS-2016",
+  "Zlib",
+  "CC0-1.0",
+  "OpenSSL",
+  "CDLA-Permissive-2.0",
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = [
+  "https://github.com/rust-lang/crates.io-index",
+]
+allow-git = []

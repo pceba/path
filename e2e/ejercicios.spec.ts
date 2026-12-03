@@ -1,0 +1,153 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+const PATH = "/preparacion/ejercicios";
+const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+const INDUSTRY_EXERCISE_HREFS = [
+  "/industrias/consultoria/ejercicio",
+  "/industrias/inteligencia-artificial/ejercicio",
+  "/industrias/data-science/ejercicio",
+  "/industrias/private-equity/ejercicio",
+  "/industrias/banca-de-inversion/ejercicio",
+  "/industrias/big-law/ejercicio",
+  "/industrias/emprendimiento/ejercicio",
+] as const;
+
+test("renders H1, interactive drill, industry exercise links and cross-links", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(PATH);
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Ejercicios prácticos sin IA" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "Gimnasio de cálculo mental" }),
+  ).toBeVisible();
+  await expect(page.getByTestId("drill-prompt")).toBeVisible();
+  await expect(page.getByTestId("drill-streak")).toHaveText("0");
+  await expect(page.getByTestId("drill-score")).toHaveText("0 / 0");
+
+  // Industry exercises grid lists all 7 industries, highlighting Consultoría first.
+  const consultingLink = page.locator('a[href="/industrias/consultoria/ejercicio"]').first();
+  await expect(consultingLink).toBeVisible();
+  await expect(consultingLink).toContainText("Consultoría");
+  await expect(consultingLink).toContainText("Interactivo");
+
+  for (const href of INDUSTRY_EXERCISE_HREFS) {
+    await expect(page.locator(`a[href="${href}"]`).first()).toBeVisible();
+  }
+
+  // Cross-links to question bank and BYOK AI practice.
+  await expect(page.getByRole("link", { name: /Banco de preguntas/ }).first()).toHaveAttribute(
+    "href",
+    "/preparacion/preguntas",
+  );
+  await expect(page.getByRole("link", { name: /Práctica con IA/ }).first()).toHaveAttribute(
+    "href",
+    "/preparacion/practica-ia",
+  );
+});
+
+test("submitting an answer shows feedback, mental-math shortcut and advances with Enter", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(PATH);
+
+  const prompt = page.getByTestId("drill-prompt");
+  const firstPromptText = (await prompt.textContent()) ?? "";
+  expect(firstPromptText.length).toBeGreaterThan(20);
+
+  const input = page.getByLabel(/^Tu respuesta/);
+  await input.fill("12,5");
+  await input.press("Enter");
+
+  const feedback = page.getByTestId("drill-feedback");
+  await expect(feedback).toBeVisible();
+  await expect(feedback.getByText("Truco de cálculo mental")).toBeVisible();
+  await expect(page.getByTestId("drill-exact")).toBeVisible();
+  await expect(page.getByTestId("drill-score")).toHaveText(/\/ 1$/);
+
+  const nextBtn = page.getByRole("button", { name: "Siguiente ejercicio" });
+  await expect(nextBtn).toBeVisible();
+  await expect(nextBtn).toBeFocused();
+
+  // Pressing Enter while next button is focused loads the next exercise cleanly.
+  await page.keyboard.press("Enter");
+  await expect(feedback).toBeHidden();
+  await expect(input).toBeFocused();
+  const secondPromptText = (await prompt.textContent()) ?? "";
+  expect(secondPromptText).not.toBe(firstPromptText);
+});
+
+test("revealing shortcut, switching categories and toggling 60 s sprint work smoothly", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(PATH);
+
+  // Reveal shortcut without answering.
+  await page.getByRole("button", { name: "Ver truco sin responder" }).click();
+  await expect(page.getByTestId("drill-feedback")).toContainText("Truco mostrado");
+  await expect(page.getByTestId("drill-feedback")).toContainText("Truco de cálculo mental");
+
+  // Switch category via radiogroup.
+  const categories = page.getByRole("radiogroup", { name: "Categoría de ejercicio" });
+  const breakeven = categories.getByRole("radio", { name: "Punto de equilibrio" });
+  await breakeven.click();
+  await expect(breakeven).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByTestId("drill-feedback")).toBeHidden();
+  await expect(page.getByTestId("math-drill")).toContainText("Punto de equilibrio");
+
+  const estimacion = categories.getByRole("radio", { name: "Estimación" });
+  await estimacion.click();
+  await expect(estimacion).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByTestId("math-drill")).toContainText("Margen admitido");
+
+  // Toggle 60 s sprint mode on and off.
+  const sprintBtn = page.getByRole("button", { name: /Sprint 60 s/ });
+  await expect(sprintBtn).toHaveAttribute("aria-pressed", "false");
+  await sprintBtn.click();
+  await expect(sprintBtn).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("drill-timer")).toBeVisible();
+  await sprintBtn.click();
+  await expect(sprintBtn).toHaveAttribute("aria-pressed", "false");
+  await expect(page.getByTestId("drill-timer")).toHaveCount(0);
+});
+
+test("zero horizontal overflow and WCAG 2.2 AA clean on desktop (1280px) and mobile (375px)", async ({
+  page,
+}) => {
+  for (const viewport of [
+    { width: 1280, height: 900, label: "desktop-1280" },
+    { width: 375, height: 812, label: "mobile-375" },
+  ]) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.goto(PATH);
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Ejercicios prácticos sin IA" }),
+    ).toBeVisible();
+
+    const overflowInitial = await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    );
+    expect(overflowInitial, `${viewport.label} initial overflow`).toBe(true);
+
+    const axeInitial = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+    expect(axeInitial.violations, `${viewport.label} initial axe`).toEqual([]);
+
+    // Submit an answer and verify feedback state has zero overflow and zero axe violations.
+    await page.getByLabel(/^Tu respuesta/).fill("42");
+    await page.getByRole("button", { name: "Comprobar" }).click();
+    await expect(page.getByTestId("drill-feedback")).toBeVisible();
+
+    const overflowFeedback = await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    );
+    expect(overflowFeedback, `${viewport.label} feedback overflow`).toBe(true);
+
+    const axeFeedback = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+    expect(axeFeedback.violations, `${viewport.label} feedback axe`).toEqual([]);
+  }
+});

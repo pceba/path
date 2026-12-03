@@ -1,200 +1,377 @@
 /**
  * DRAFTED WITH AI, TO BE CHECKED BY PABLO. NOT LEGAL ADVICE.
- * Privacy policy (RGPD + LOPDGDD). Must stay accurate to supabase/migrations and the account pages.
- * Placeholders: {{CONTROLLER_NAME}}, {{CONTACT_EMAIL}}.
+ * Privacy policy (RGPD + LOPDGDD). Must stay accurate to supabase/migrations and active features.
  */
 import Link from "next/link";
+import { BACKUP_RETENTION_DAYS, CONTACT_EMAIL, CONTROLLER_NAME, isPlaceholder } from "./controller";
+
+function ContactEmail() {
+  return isPlaceholder(CONTACT_EMAIL) ? (
+    <>{CONTACT_EMAIL}</>
+  ) : (
+    <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+  );
+}
 
 export function PrivacyBody() {
   return (
     <>
       <h2>1. Quién es el responsable</h2>
+      {/* [pendiente de revisión legal]: actualizar la descripción jurídica del titular si pasa a autónomo o sociedad limitada al iniciar ingresos por patrocinio (ver 05 §1). */}
       <p>
-        El responsable del tratamiento de tus datos es {"{{CONTROLLER_NAME}}"} (en adelante, «el
-        responsable»), persona física que gestiona este proyecto gratuito, abierto y sin ánimo de
-        lucro. Puedes escribirle a {"{{CONTACT_EMAIL}}"}. Más datos en el{" "}
+        El responsable del tratamiento de tus datos personales en Path es {CONTROLLER_NAME} (en
+        adelante, «el responsable»), persona física que gestiona esta plataforma gratuita de
+        orientación profesional para jóvenes en España. Puedes escribirnos a <ContactEmail />.
+        Encontrarás el resto de datos identificativos en el{" "}
         <Link href="/legal/aviso-legal">aviso legal</Link>.
       </p>
 
-      <h2>2. Sin cuenta: qué pasa si solo lees la guía</h2>
+      <h2>2. Si lees la guía sin crear cuenta</h2>
       <p>
-        Toda la guía es pública. Si no creas una cuenta no te pedimos ningún dato, no usamos
-        analítica ni publicidad y no instalamos cookies de seguimiento. Como cualquier servidor web,
-        el proveedor de alojamiento (Vercel) puede registrar de forma técnica y temporal datos de
-        conexión, como la dirección IP, para servir la página y proteger el servicio.
+        Todas las guías de Path son públicas. Si navegas sin iniciar sesión no te pedimos ningún
+        dato personal, no instalamos cookies y no cargamos scripts de analítica ni de publicidad.
+      </p>
+      {/* [pendiente de revisión legal]: confirmar con la guía de cookies de la AEPD que los contadores agregados en servidor sin cookies, sin IP ni acceso al dispositivo quedan exentos de consentimiento (art. 22.2 LSSI). */}
+      <p>
+        Para saber qué guías resultan más útiles sin rastrear a nadie, podemos registrar{" "}
+        <strong>contadores agregados en servidor</strong> (por ejemplo, visitas totales a una página
+        o clics totales a enlaces oficiales). Estos contadores funcionan sin cookies, sin guardar
+        direcciones IP y sin leer ni almacenar nada en tu dispositivo.
+      </p>
+      <p>
+        Como en cualquier sitio web, nuestro proveedor de alojamiento (Vercel) puede tratar de forma
+        técnica y temporal datos de conexión, como la dirección IP, para entregar la página y
+        proteger el servicio frente a abusos.
       </p>
 
       <h2>3. Qué datos tratamos si creas una cuenta</h2>
       <ul>
         <li>
-          <strong>Correo electrónico.</strong> Para enviarte el enlace de acceso (no usamos
-          contraseñas) y, si lo aceptas, avisos. Lo guarda el sistema de autenticación.
+          <strong>Correo electrónico:</strong> para enviarte el enlace de acceso (no usamos
+          contraseñas) y, solo si lo activas, avisos de convocatorias.
         </li>
         <li>
-          <strong>Año de nacimiento</strong> (solo el año, no la fecha completa). Para comprobar la
-          edad mínima de 16 años.
+          <strong>Año de nacimiento</strong> (solo el año, nunca la fecha completa): para comprobar
+          que cumples la edad mínima de 16 años.
         </li>
         <li>
-          <strong>Perfil opcional:</strong> nombre para mostrar (máx. 80 caracteres), estudios (máx.
-          120), curso (1 a 8) y hasta 12 industrias de interés.
+          <strong>Perfil opcional:</strong> nombre para mostrar (máximo 80 caracteres), estudios
+          (máximo 120 caracteres) y hasta 12 industrias de interés.
         </li>
         <li>
-          <strong>Aceptaciones:</strong> qué versión de esta política y de los términos aceptaste,
-          si marcaste recibir avisos por correo, y la fecha y hora.
+          <strong>Registro de aceptaciones:</strong> qué versión de esta política y de los términos
+          aceptaste, si elegiste recibir avisos por correo, y la fecha y hora de cada acción.
         </li>
         <li>
-          <strong>Elementos guardados</strong> (ofertas o progreso que marques): una referencia y
-          datos mínimos asociados a tu cuenta.
+          <strong>Elementos guardados y seguimiento de candidaturas:</strong> ofertas o recursos que
+          guardes, candidaturas que anotes y notas asociadas a tu cuenta.
         </li>
         <li>
-          <strong>Datos técnicos de la sesión:</strong> la cookie de sesión necesaria para
-          mantenerte conectado (ver <Link href="/legal/cookies">cookies</Link>).
+          <strong>Preferencias de avisos:</strong> si te suscribes a los resúmenes de convocatorias,
+          las industrias elegidas, la fecha del último envío y un código de baja.
+        </li>
+        <li>
+          <strong>Datos técnicos de la sesión:</strong> la cookie de sesión estrictamente necesaria
+          para mantenerte conectado (ver <Link href="/legal/cookies">política de cookies</Link>).
         </li>
       </ul>
       <p>
         <strong>No</strong> guardamos tu CV, ni tus claves de IA, ni tu fecha de nacimiento
-        completa, ni datos de categorías especiales.
+        completa, ni tu curso universitario, ni datos de categorías especiales.
       </p>
 
-      <h2>4. Para qué los usamos y con qué base legal</h2>
-      <table>
+      <h2>4. Actividades de tratamiento: finalidad, base legal y conservación</h2>
+      <p>
+        En esta tabla resumimos únicamente las actividades de tratamiento que existen hoy en Path,
+        junto con las comunicaciones directas que nos envíes:
+      </p>
+      {/* [pendiente de revisión legal]: verificar las bases jurídicas concretas de cada actividad: (a) verificación voluntaria de 16 años frente a 14 años del art. 7 LOPDGDD; (b) plazo de conservación bloqueada de consentimientos tras supresión; (c) calificación de avisos de convocatorias como consentimiento (art. 6.1.a RGPD / art. 21 LSSI) frente a contrato (art. 6.1.b). */}
+      <table tabIndex={0} aria-label="Actividades de tratamiento de datos">
         <thead>
           <tr>
-            <th>Finalidad</th>
-            <th>Base legal (RGPD)</th>
+            <th>Actividad</th>
+            <th>Datos tratados</th>
+            <th>Finalidad y base legal (RGPD)</th>
+            <th>Conservación</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td>
-              Crear y mantener tu cuenta, enviarte el enlace de acceso, guardar tu perfil y tus
-              elementos guardados
+              <strong>Cuenta y acceso</strong>
             </td>
-            <td>Ejecución del servicio que pides (art. 6.1.b)</td>
-          </tr>
-          <tr>
-            <td>Comprobar la edad mínima de 16 años</td>
+            <td>Correo electrónico, año de nacimiento, perfil opcional</td>
             <td>
-              Obligación legal y interés legítimo en proteger a menores (arts. 6.1.c y 6.1.f; art. 7
-              LOPDGDD)
+              Crear y mantener tu cuenta, enviar el enlace de acceso (ejecución del servicio, art.
+              6.1.b) y comprobar la edad mínima de 16 años (obligación legal e interés legítimo en
+              proteger a menores, arts. 6.1.c y 6.1.f; art. 7 LOPDGDD)
+            </td>
+            <td>Mientras tu cuenta exista; borrado automático tras 24 meses de inactividad</td>
+          </tr>
+          <tr>
+            <td>
+              <strong>Registro de aceptaciones</strong>
+            </td>
+            <td>Versiones aceptadas, preferencias de avisos, fecha y hora</td>
+            <td>
+              Acreditar el cumplimiento legal y el consentimiento otorgado (obligación legal y
+              responsabilidad proactiva, art. 6.1.c y art. 7.1)
+            </td>
+            <td>
+              Durante la vida de la cuenta; borrado en tablas activas al suprimirla y en copias
+              cifradas en un máximo de {BACKUP_RETENTION_DAYS} días
             </td>
           </tr>
           <tr>
-            <td>Guardar la prueba de que aceptaste esta política y los términos</td>
-            <td>Interés legítimo en poder demostrar el consentimiento (art. 6.1.f)</td>
+            <td>
+              <strong>Elementos guardados y candidaturas</strong>
+            </td>
+            <td>Elementos guardados, empresas en seguimiento y notas que añadas</td>
+            <td>
+              Ofrecer tu espacio personal sincronizado en tu cuenta (ejecución del servicio, art.
+              6.1.b)
+            </td>
+            <td>Mientras exista tu cuenta o hasta que los elimines tú mismo</td>
           </tr>
           <tr>
-            <td>Enviarte avisos por correo (por ejemplo, de ofertas)</td>
-            <td>Tu consentimiento (art. 6.1.a); puedes retirarlo cuando quieras</td>
+            <td>
+              <strong>Avisos de convocatorias por correo</strong>
+            </td>
+            <td>
+              Correo electrónico, industrias seleccionadas, fecha de último envío y token de baja
+            </td>
+            <td>
+              Enviarte resúmenes de nuevas convocatorias de tus industrias elegidas (tu
+              consentimiento, art. 6.1.a, y prestación del servicio solicitado; revocable en
+              cualquier momento)
+            </td>
+            <td>Hasta que te des de baja, retires tu consentimiento o elimines tu cuenta</td>
           </tr>
           <tr>
-            <td>Seguridad y funcionamiento técnico del servicio</td>
-            <td>Interés legítimo (art. 6.1.f)</td>
+            <td>
+              <strong>Seguridad y prevención de abusos</strong>
+            </td>
+            <td>Registros técnicos de conexión y contadores de límite de peticiones</td>
+            <td>
+              Servir la plataforma, prevenir abusos y proteger el sistema (interés legítimo, art.
+              6.1.f)
+            </td>
+            <td>Periodo corto (días), según las políticas técnicas de los proveedores</td>
+          </tr>
+          <tr>
+            <td>
+              <strong>Contadores agregados en servidor</strong>
+            </td>
+            <td>
+              Sin datos personales (totales agregados sin cookies, sin IP ni acceso al equipo)
+            </td>
+            <td>
+              Conocer el uso agregado de guías y enlaces oficiales sin perfilado ni seguimiento
+              individual (no implica tratamiento de datos personales identificables)
+            </td>
+            <td>Datos exclusivamente agregados, sin vinculación a personas</td>
+          </tr>
+          <tr>
+            <td>
+              <strong>Herramientas de IA con tu clave (BYOK)</strong>
+            </td>
+            <td>Clave API y textos introducidos en tu navegador</td>
+            <td>
+              Permitirte usar Práctica con IA y Revisar CV directamente con el proveedor que elijas.
+              Path no recibe ni trata estos datos en sus servidores
+            </td>
+            <td>
+              Solo en el almacenamiento local de tu navegador hasta que lo borres; Path no guarda
+              copia
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <strong>Comunicaciones con nosotros</strong>
+            </td>
+            <td>Nombre (si lo das), correo electrónico y contenido del mensaje</td>
+            <td>
+              Responder consultas, correcciones editoriales, reportes o solicitudes de derechos
+              (interés legítimo en atender tu solicitud, art. 6.1.f, u obligación legal al ejercer
+              derechos, art. 6.1.c)
+            </td>
+            <td>Hasta 12 meses tras cerrar la consulta, salvo obligación legal de bloqueo</td>
           </tr>
         </tbody>
       </table>
       <p>
-        No tomamos decisiones automatizadas sobre ti ni elaboramos perfiles con efectos jurídicos.
-        No vendemos ni cedemos tus datos con fines comerciales.
+        No tomamos decisiones automatizadas con efectos jurídicos sobre ti ni elaboramos perfiles
+        comerciales o publicitarios. Nunca vendemos ni cedemos tus datos personales ni tu CV a
+        empresas.
       </p>
 
-      <h2>5. Edad mínima: 16 años</h2>
+      <h2>5. Edad mínima y protección de menores</h2>
+      {/* [pendiente de revisión legal]: confirmar si la verificación por año de nacimiento y declaración es proporcionada y si la presencia de usuarios de 16 y 17 años hace obligatoria una EIPD (DPIA) (ver 05 §3 y §6). */}
       <p>
-        Para crear una cuenta debes tener 16 años o más. En España, a partir de los 14 años una
-        persona puede consentir por sí misma el tratamiento de sus datos (art. 7 LOPDGDD); elegimos
-        16 por prudencia, porque el servicio trata de decisiones profesionales y deja abierta la
-        posibilidad de contacto con adultos. Lo comprobamos con tu año de nacimiento y con una
-        declaración expresa. Si descubrimos una cuenta que no cumple el requisito, la eliminaremos.
-        El contacto con mentores está reservado a mayores de 18 años. La guía pública se puede leer
-        a cualquier edad.
+        Para crear una cuenta en Path debes tener <strong>16 años o más</strong>. En España, el art.
+        7 de la LOPDGDD permite consentir el tratamiento de datos a partir de los 14 años; fijamos
+        el mínimo en 16 por prudencia, porque la plataforma aborda decisiones académicas y
+        profesionales. Comprobamos la edad mediante el año de nacimiento y una declaración expresa,
+        sin pedir documentos de identidad. Si detectamos una cuenta que no cumple este requisito, la
+        eliminaremos.
+      </p>
+      <p>
+        No existe contacto entre menores y personas adultas en la plataforma. Si en el futuro
+        abrimos funciones de mentoría o comunidad entre usuarios, estarán reservadas estrictamente a
+        mayores de 18 años. No hacemos perfilado comercial de menores ni de ningún usuario;
+        cualquier futuro contenido patrocinado se mostrará solo por el contexto de la página (ver{" "}
+        <Link href="/legal/patrocinio">política de patrocinio</Link>). Las guías públicas se pueden
+        leer a cualquier edad sin crear cuenta.
       </p>
 
-      <h2>6. Quién más ve tus datos (encargados del tratamiento)</h2>
+      <h2>6. Encargados del tratamiento y transferencias internacionales</h2>
       <p>
-        Usamos servicios de terceros que tratan datos por cuenta del responsable, con contrato de
-        encargo conforme al art. 28 RGPD:
+        Para operar Path trabajamos con proveedores tecnológicos que tratan datos por cuenta del
+        responsable conforme al art. 28 del RGPD:
       </p>
+      {/* [pendiente de revisión legal]: confirmar la aceptación formal de los DPA y verificar el mecanismo exacto de transferencia internacional (Marco de Privacidad UE-EE. UU. o Cláusulas Contractuales Tipo vigentes) para Supabase, Vercel, Resend y GitHub; revisar también si conviene migrar el envío de avisos desde GitHub Actions a una función programada en la UE y confirmar qué DPA de GitHub cubre una cuenta personal (ver 05 §5 y §12 pregunta 5). */}
       <ul>
         <li>
-          <strong>Supabase</strong> (base de datos y autenticación). Proyecto alojado en la Unión
-          Europea.
+          <strong>Supabase</strong> (base de datos y autenticación): proyecto alojado en la Unión
+          Europea. La matriz del proveedor está en Estados Unidos y emplea subencargados técnicos.
         </li>
         <li>
-          <strong>Vercel</strong> (alojamiento de la web). Puede procesar datos de conexión;
-          configurado para la región de la UE cuando es posible, aunque la red de entrega puede usar
-          nodos fuera de la UE.
+          <strong>Vercel</strong> (alojamiento web, red de entrega y funciones de servidor):
+          proveedor en Estados Unidos. Las funciones se configuran en región europea cuando es
+          posible, aunque la red de distribución puede enrutar tráfico técnico fuera del Espacio
+          Económico Europeo.
         </li>
         <li>
-          <strong>Resend</strong> (envío de correos como el enlace de acceso y los avisos).
+          <strong>Resend</strong> (envío de correos transaccionales: enlaces de acceso y avisos de
+          convocatorias): proveedor en Estados Unidos.
+        </li>
+        <li>
+          <strong>GitHub (Microsoft)</strong> (ejecución programada de la tarea de avisos de
+          convocatorias): accede temporalmente a los correos electrónicos suscritos para generar y
+          despachar el resumen de ofertas. Proveedor con infraestructura en Estados Unidos.
         </li>
       </ul>
       <p>
-        Si alguno de ellos transfiere datos fuera del Espacio Económico Europeo, lo hace con las
-        garantías del RGPD (por ejemplo, cláusulas contractuales tipo o el Marco de Privacidad de
-        Datos UE-EE. UU.).
+        Algunos de estos proveedores tienen sede o infraestructura en Estados Unidos, lo que puede
+        implicar transferencias internacionales de datos fuera del Espacio Económico Europeo. El
+        mecanismo específico de garantía aplicable a cada proveedor y el detalle de sus
+        subencargados están en proceso de verificación jurídica antes del lanzamiento público y se
+        publicarán de forma individualizada en esta sección.
       </p>
-
-      <h2>7. Claves de IA: se quedan en tu navegador</h2>
       <p>
-        Las funciones de IA (como la práctica de entrevistas) funcionan con{" "}
-        <strong>tu propia clave</strong> de un proveedor de IA. La clave se guarda solo en tu
-        navegador y <strong>nunca se envía a nuestros servidores</strong>. Lo que escribas en una
-        función de IA va directamente de tu navegador al proveedor que elijas, y se rige por las
-        condiciones de ese proveedor; no lo recibimos ni lo guardamos. Evita incluir datos
-        personales de otras personas.
+        Los proveedores de inteligencia artificial usados en modo BYOK no actúan como encargados del
+        tratamiento de Path: el contrato lo mantienes directamente con el proveedor que elijas.
       </p>
 
-      <h2>8. Cuánto tiempo los conservamos</h2>
+      <h2>7. Herramientas de IA con tu propia clave y transparencia</h2>
+      <p>
+        Las herramientas <strong>Práctica con IA</strong> y <strong>Revisar CV</strong> funcionan
+        exclusivamente con <strong>tu propia clave API</strong> (modelo BYOK). Tú eliges el
+        proveedor de IA e introduces tu clave. Esa clave se guarda solo en el almacenamiento local
+        de tu navegador y <strong>nunca se envía a los servidores de Path</strong>.
+      </p>
+      <p>
+        Los textos que escribes o tu CV salen directamente desde tu navegador hacia el proveedor de
+        IA que hayas seleccionado, bajo los términos y la política de privacidad de ese proveedor.
+        Path no recibe, lee ni almacena tus consultas, respuestas ni tu CV. Evita introducir datos
+        personales de terceras personas.
+      </p>
+      {/* [pendiente de revisión legal]: confirmar con abogado o con Google el alcance de las condiciones de la API de Gemini para usuarios en el EEE que aportan su propia clave gratuita en una app BYOK (D16; ver 05 §7 y §12 pregunta 6). */}
+      <p>
+        <strong>Recomendación sobre Google Gemini en el EEE:</strong> si eliges usar la API de
+        Google Gemini desde el Espacio Económico Europeo, te recomendamos utilizar una clave de
+        nivel de pago, conforme a las condiciones de Google para clientes de API disponibles en el
+        EEE.
+      </p>
+      {/* [pendiente de revisión legal]: confirmar que Encaje (motor de reglas determinista ejecutado en el dispositivo) no tiene consideración de «sistema de IA» a efectos del Reglamento de IA (ver 05 §7 y §12 pregunta 7). */}
+      <p>
+        <strong>Transparencia (art. 50 del Reglamento de IA de la UE):</strong> cuando uses Práctica
+        con IA o Revisar CV, la interfaz te indicará de forma visible que estás interactuando con un
+        sistema de inteligencia artificial de tu proveedor y que sus respuestas pueden contener
+        errores. Por su parte, la herramienta <strong>Encaje</strong> funciona en tu propio
+        dispositivo con reglas deterministas redactadas por personas, no con un modelo de IA.
+      </p>
+
+      <h2>8. Plazos de conservación y cuentas inactivas</h2>
       <ul>
-        <li>Mientras tu cuenta exista: perfil, aceptaciones y elementos guardados.</li>
         <li>
-          Si eliminas la cuenta, borramos todo ello de forma inmediata (el borrado se propaga a
-          todas las tablas). Las copias de seguridad del proveedor pueden conservar datos un tiempo
-          limitado hasta que se renuevan: {"{{BACKUP_RETENTION_DAYS}}"} días.
+          <strong>Cuenta activa:</strong> conservamos tu perfil, tus elementos guardados y tus
+          preferencias mientras tu cuenta siga abierta.
         </li>
         <li>
-          Registros técnicos de los proveedores: según su política, normalmente por un periodo
-          corto.
+          <strong>Cuentas inactivas (24 meses):</strong> como compromiso de minimización desde el
+          lanzamiento, eliminaremos automáticamente las cuentas que permanezcan inactivas durante 24
+          meses seguidos.
+        </li>
+        <li>
+          <strong>Supresión voluntaria:</strong> si eliminas tu cuenta desde la página de cuenta,
+          borramos tus datos de inmediato en todas las tablas activas.
+        </li>
+        <li>
+          <strong>Copias de seguridad cifradas:</strong> las copias de seguridad cifradas se
+          renuevan automáticamente y los datos eliminados desaparecen por completo en un máximo de{" "}
+          {BACKUP_RETENTION_DAYS} días.
+        </li>
+        <li>
+          <strong>Comunicaciones con nosotros:</strong> hasta 12 meses después de cerrar tu consulta
+          o solicitud.
+        </li>
+        <li>
+          <strong>Registros técnicos:</strong> periodo corto según las políticas operativas de
+          Vercel y Supabase.
         </li>
       </ul>
 
-      <h2>9. Tus derechos</h2>
+      <h2>9. Tus derechos y reclamaciones ante la AEPD</h2>
       <p>
-        Puedes ejercer los derechos de acceso, rectificación, supresión, oposición, limitación y
-        portabilidad, y retirar tu consentimiento en cualquier momento:
+        Puedes ejercer en cualquier momento tus derechos de <strong>acceso</strong>,{" "}
+        <strong>rectificación</strong>, <strong>supresión</strong>, <strong>portabilidad</strong>,{" "}
+        <strong>oposición</strong> y <strong>limitación del tratamiento</strong>, así como retirar
+        tu consentimiento sin que ello afecte a la licitud del tratamiento previo:
       </p>
       <ul>
         <li>
-          <strong>Acceso y portabilidad:</strong> desde tu página de cuenta puedes descargar tus
-          datos en formato JSON.
+          <strong>Acceso y portabilidad:</strong> desde tu página de cuenta puedes descargar todos
+          tus datos en formato JSON.
         </li>
         <li>
-          <strong>Rectificación:</strong> edita tu perfil en la página de cuenta.
+          <strong>Rectificación:</strong> puedes editar tu perfil directamente desde tu cuenta.
         </li>
         <li>
-          <strong>Supresión:</strong> elimina tu cuenta desde la página de cuenta; se borra todo.
+          <strong>Supresión:</strong> puedes eliminar tu cuenta por completo desde tu página de
+          cuenta.
         </li>
         <li>
-          <strong>Resto de derechos o dudas:</strong> escribe a {"{{CONTACT_EMAIL}}"}.
+          <strong>Retirar avisos:</strong> usa el enlace de baja incluido en cada correo o
+          desactívalos en tu cuenta.
+        </li>
+        <li>
+          <strong>Oposición, limitación u otras solicitudes:</strong> escríbenos a <ContactEmail />.
         </li>
       </ul>
       <p>
-        Si crees que tus derechos no se han respetado, puedes reclamar ante la Agencia Española de
-        Protección de Datos (<a href="https://www.aepd.es">www.aepd.es</a>).
+        Si consideras que tus derechos en materia de protección de datos no han sido atendidos
+        correctamente, tienes derecho a presentar una reclamación ante la{" "}
+        <strong>Agencia Española de Protección de Datos (AEPD)</strong> en{" "}
+        <a href="https://www.aepd.es">www.aepd.es</a>.
       </p>
 
       <h2>10. Seguridad</h2>
       <p>
-        Cada persona solo puede acceder a sus propios datos (seguridad a nivel de fila en la base de
-        datos). No usamos contraseñas. Aun así, ningún sistema es infalible; si hubiera una brecha
-        que te afectara de forma relevante, te lo comunicaremos y avisaremos a la AEPD cuando
-        corresponda.
+        Aplicamos control de acceso a nivel de fila en la base de datos para que cada usuario solo
+        pueda ver y modificar sus propios datos, autenticación sin contraseñas mediante enlace
+        temporal y copias de seguridad cifradas. Ningún sistema es infalible; si se produjera una
+        brecha de seguridad que afecte a tus derechos y libertades, notificaremos a la AEPD y,
+        cuando corresponda legalmente, te informaremos sin dilación. Para comunicar una
+        vulnerabilidad técnica, consulta la sección de seguridad del{" "}
+        <Link href="/legal/aviso-legal#seguridad">aviso legal</Link>.
       </p>
 
-      <h2>11. Cambios</h2>
+      <h2>11. Cambios en esta política</h2>
       <p>
-        Si cambiamos esta política de forma relevante, actualizaremos la versión y la fecha de
-        arriba y te lo indicaremos en la cuenta. Guardamos qué versión aceptaste.
+        Si introducimos cambios relevantes en esta política, actualizaremos el número de versión y
+        la fecha indicados al inicio y te avisaremos en tu cuenta. Conservamos constancia de la
+        versión que aceptaste.
       </p>
     </>
   );

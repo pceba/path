@@ -1,0 +1,8 @@
+# Security disclosure policy for Path (RFC 9116).
+# TODO(D12): Once the public contact email is active, add a
+# `Contact: mailto:<email>` line above the HTTPS contact URL.
+Contact: https://pathcareers.app/legal/aviso-legal#seguridad
+Expires: 2027-12-03T00:00:00.000Z
+Preferred-Languages: es, en
+Policy: https://pathcareers.app/legal/aviso-legal#seguridad
+Canonical: https://pathcareers.app/.well-known/security.txt

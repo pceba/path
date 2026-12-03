@@ -1,0 +1,12 @@
+title = "Path secret scanning configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore lockfile integrity hashes and compiled WASM outputs"
+paths = [
+  '''^package-lock\.json$''',
+  '''^Cargo\.lock$''',
+  '''^src/lib/wasm/''',
+]

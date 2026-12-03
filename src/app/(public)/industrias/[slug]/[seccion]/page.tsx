@@ -12,6 +12,7 @@ import {
 import type { MDXComponents } from "mdx/types";
 import { notFound, permanentRedirect } from "next/navigation";
 import { CopyLink } from "@/components/guide/CopyLink";
+import { ErrorReportLink } from "@/components/guide/ErrorReportLink";
 import { GuideHero } from "@/components/guide/GuideHero";
 import { GuideToc } from "@/components/guide/GuideToc";
 import { extractHeadings, makeSlugger, readingMinutes, textOf } from "@/components/guide/headings";
@@ -22,6 +23,7 @@ import guide from "@/components/guide/guide.module.css";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Related } from "@/components/nav/Related";
 import { SectionNav } from "@/components/nav/SectionNav";
+import { JsonLd } from "@/components/seo/JsonLd";
 import {
   getIndustry,
   getPage,
@@ -33,6 +35,8 @@ import {
   pageHref,
   related,
 } from "../../../../../../content/catalog";
+import { isIndexablePath } from "@/lib/seo/indexing";
+import { articleJsonLd, breadcrumbJsonLd, canonicalUrl } from "@/lib/seo/structured-data";
 import { citedOn, loadMeta, loadPage } from "../../_lib/content";
 
 type Params = Promise<{ slug: string; seccion: string }>;
@@ -55,7 +59,13 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const industry = getIndustry(slug);
   const found = industry && !legacySection(slug, seccion) && getPage(industry, seccion);
   if (!industry || !found) return {};
-  return { title: `${found.page.title} (${industry.title})`, description: found.page.summary };
+  const path = pageHref(slug, found.page.slug);
+  return {
+    title: `${found.page.title} (${industry.title})`,
+    description: found.page.summary,
+    alternates: { canonical: canonicalUrl(path) },
+    ...(isIndexablePath(path) ? {} : { robots: { index: false, follow: true } }),
+  };
 }
 
 export default async function IndustrySection({ params }: { params: Params }) {
@@ -97,18 +107,37 @@ export default async function IndustrySection({ params }: { params: Params }) {
   // An outline carries no facts, so it has no review to show.
   const reviewed =
     !mod.outline && meta.reviewer && meta.reviewed_at
-      ? { by: meta.reviewer, at: meta.reviewed_at }
+      ? { by: meta.reviewer, at: meta.reviewed_at, next: meta.next_review ?? undefined }
       : null;
+
+  const path = pageHref(slug, page.slug);
 
   return (
     <Page wide>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Inicio", path: "/" },
+          { name: "Industrias", path: "/industrias" },
+          { name: industry.title, path: industryHref(industry.slug) },
+          { name: page.title, path },
+        ])}
+      />
+      <JsonLd
+        data={articleJsonLd({
+          title: `${page.title} (${industry.title})`,
+          description: page.summary,
+          path,
+          dateModified: meta.reviewed_at ?? undefined,
+          sectionName: industry.title,
+        })}
+      />
       <ReadingProgress />
       <Breadcrumbs
         items={[
           { href: ROUTES.home, label: "Inicio" },
           { href: ROUTES.industries, label: "Industrias" },
           { href: industryHref(industry.slug), label: industry.title },
-          { href: pageHref(industry.slug, page.slug), label: page.title },
+          { href: path, label: page.title },
         ]}
       />
 
@@ -145,7 +174,14 @@ export default async function IndustrySection({ params }: { params: Params }) {
 
             <footer className={guide.articleFoot}>
               {cited.length ? <SourceList sources={sources} only={cited} /> : null}
-              {reviewed ? <ReviewedBy reviewer={reviewed.by} reviewedAt={reviewed.at} /> : null}
+              {reviewed ? (
+                <ReviewedBy
+                  reviewer={reviewed.by}
+                  reviewedAt={reviewed.at}
+                  nextReview={reviewed.next}
+                />
+              ) : null}
+              <ErrorReportLink pagePath={path} pageTitle={`${industry.title}: ${page.title}`} />
               <PagerCards prev={prev} next={next} />
               <Related links={related(industry, page)} />
             </footer>

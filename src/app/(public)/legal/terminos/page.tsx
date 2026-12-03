@@ -6,7 +6,7 @@ import { LEGAL_DATES, LEGAL_VERSIONS } from "../versions";
 
 export const metadata: Metadata = {
   title: "Términos de uso",
-  description: "Las reglas de uso de este servicio gratuito y abierto.",
+  description: "Condiciones de uso de Path, herramientas con tu propia clave e independencia.",
 };
 
 export default function Page() {

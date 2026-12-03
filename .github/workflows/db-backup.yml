@@ -1,0 +1,97 @@
+name: Database Backup
+
+on:
+  schedule:
+    - cron: "0 3 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1
+        with:
+          version: latest
+
+      - name: Install age encryption tool
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y age
+
+      - name: Validate backup configuration
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          AGE_RECIPIENT: ${{ vars.AGE_RECIPIENT }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Missing secret SUPABASE_DB_URL (use the Supavisor Session Mode pooler URL on port 5432)."
+            exit 1
+          fi
+          if [ -z "$AGE_RECIPIENT" ]; then
+            echo "::error::Missing repository variable AGE_RECIPIENT (age public key)."
+            exit 1
+          fi
+
+      - name: Dump database schema and data, then encrypt
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          AGE_RECIPIENT: ${{ vars.AGE_RECIPIENT }}
+        run: |
+          set -euo pipefail
+          work_dir="$RUNNER_TEMP/backup-work"
+          out_dir="$RUNNER_TEMP/backup-out"
+          mkdir -p "$work_dir" "$out_dir"
+
+          # Dump public schema DDL as a point-in-time snapshot for forensics/auditing.
+          # Repo migrations (supabase/migrations/) are the authoritative schema source for restores,
+          # including triggers on Supabase-managed schemas such as auth.users (on_auth_user_created).
+          supabase db dump --db-url "$SUPABASE_DB_URL" --schema public -f "$work_dir/schema.sql"
+
+          # Dump public and auth row data using COPY; exclude auth.schema_migrations and auth.instances
+          # so restores do not collide with local/target Supabase GoTrue state.
+          supabase db dump --db-url "$SUPABASE_DB_URL" --data-only --use-copy \
+            --schema "public,auth" -x auth.schema_migrations -x auth.instances -f "$work_dir/data.sql"
+
+          table_ddl_count="$(grep -cE '^CREATE TABLE ' "$work_dir/schema.sql" || true)"
+          table_data_count="$(grep -cE '^COPY ' "$work_dir/data.sql" || true)"
+          schema_bytes="$(wc -c < "$work_dir/schema.sql")"
+          data_bytes="$(wc -c < "$work_dir/data.sql")"
+
+          tar -czf "$work_dir/backup.tar.gz" -C "$work_dir" schema.sql data.sql
+          archive_bytes="$(wc -c < "$work_dir/backup.tar.gz")"
+
+          age -r "$AGE_RECIPIENT" -o "$out_dir/db-backup.tar.gz.age" "$work_dir/backup.tar.gz"
+          encrypted_bytes="$(wc -c < "$out_dir/db-backup.tar.gz.age")"
+
+          # Immediately remove unencrypted dumps from runner temp.
+          rm -rf "$work_dir"
+
+          echo "Backup summary (counts and sizes only):"
+          echo "  schema tables (CREATE TABLE): $table_ddl_count"
+          echo "  data tables (COPY): $table_data_count"
+          echo "  schema.sql bytes: $schema_bytes"
+          echo "  data.sql bytes: $data_bytes"
+          echo "  backup.tar.gz bytes: $archive_bytes"
+          echo "  db-backup.tar.gz.age bytes: $encrypted_bytes"
+
+      - name: Upload encrypted backup artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: db-backup
+          path: ${{ runner.temp }}/backup-out/db-backup.tar.gz.age
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Clean temporary backup files
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/backup-work" "$RUNNER_TEMP/backup-out"

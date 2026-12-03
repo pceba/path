@@ -1,0 +1,99 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "deepseek": {
+      "options": {
+        "apiKey": "{env:DEEPSEEK_API_KEY}"
+      }
+    }
+  },
+  "permission": {
+    "read": {
+      "*": "allow",
+      ".env*": "deny",
+      "*.env*": "deny",
+      "**/.env*": "deny",
+      "docs/legal/**": "deny"
+    },
+    "edit": {
+      "*": "allow",
+      ".env*": "deny",
+      "*.env*": "deny",
+      "**/.env*": "deny",
+      "docs/legal/**": "deny"
+    },
+    "grep": {
+      "*": "allow",
+      ".env*": "deny",
+      "*.env*": "deny",
+      "**/.env*": "deny",
+      "docs/legal/**": "deny"
+    },
+    "glob": {
+      "*": "allow",
+      ".env*": "deny",
+      "*.env*": "deny",
+      "**/.env*": "deny",
+      "docs/legal/**": "deny"
+    },
+    "list": {
+      "*": "allow",
+      ".env*": "deny",
+      "*.env*": "deny",
+      "**/.env*": "deny",
+      "docs/legal/**": "deny"
+    },
+    "bash": {
+      "*": "ask",
+      "git push*": "deny",
+      "*git*push*": "deny"
+    }
+  },
+  "agent": {
+    "worker": {
+      "mode": "primary",
+      "model": "deepseek/deepseek-v4-pro"
+    },
+    "reviewer": {
+      "mode": "subagent",
+      "permission": {
+        "read": {
+          "*": "allow",
+          ".env*": "deny",
+          "*.env*": "deny",
+          "**/.env*": "deny",
+          "docs/legal/**": "deny"
+        },
+        "edit": {
+          "*": "deny",
+          ".env*": "deny",
+          "*.env*": "deny",
+          "**/.env*": "deny",
+          "docs/legal/**": "deny"
+        },
+        "grep": {
+          "*": "allow",
+          ".env*": "deny",
+          "*.env*": "deny",
+          "**/.env*": "deny",
+          "docs/legal/**": "deny"
+        },
+        "glob": {
+          "*": "allow",
+          ".env*": "deny",
+          "*.env*": "deny",
+          "**/.env*": "deny",
+          "docs/legal/**": "deny"
+        },
+        "list": {
+          "*": "allow",
+          ".env*": "deny",
+          "*.env*": "deny",
+          "**/.env*": "deny",
+          "docs/legal/**": "deny"
+        },
+        "bash": "deny"
+      }
+    }
+  }
+}

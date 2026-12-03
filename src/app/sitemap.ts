@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { INDUSTRIES, PREP_GUIDES, prepHref } from "../../content/catalog";
+import { isIndexablePath } from "@/lib/seo/indexing";
 import { SITE } from "@/lib/site";
 
 const BASE = SITE.url;
@@ -20,6 +21,7 @@ const STATIC_ROUTES = [
   "/encaje",
   "/eventos",
   "/alertas",
+  "/semanal",
   "/calendario",
   "/candidaturas",
   "/diagnostico",
@@ -29,10 +31,14 @@ const STATIC_ROUTES = [
   "/comunidad/asociaciones",
   "/comunidad/universidades",
   "/contribuir",
+  "/consejo-editorial",
+  "/empresas",
   "/legal/privacidad",
   "/legal/terminos",
   "/legal/cookies",
   "/legal/aviso-legal",
+  "/legal/accesibilidad",
+  "/legal/patrocinio",
 ];
 
 /** Content-driven: every industry hub and each of its sections/segments, plus written guides. */
@@ -44,7 +50,7 @@ export function paths(): string[] {
   }
   // Every guide has a page (an outline until it has content); `cv-y-carta` is /preparacion/cv.
   for (const g of PREP_GUIDES) if (g.slug !== "cv-y-carta") out.push(prepHref(g.slug));
-  return out;
+  return out.filter(isIndexablePath);
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {

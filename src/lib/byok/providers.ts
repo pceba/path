@@ -25,12 +25,13 @@ export const PROVIDERS: Record<ProviderId, ProviderInfo> = {
     host: "generativelanguage.googleapis.com",
     defaultModel: "gemini-2.5-flash",
     keyPlaceholder: "AIza…",
-    blurb: "Tiene nivel gratuito con límites: la opción más sencilla para empezar.",
+    blurb:
+      "En el Espacio Económico Europeo recomendamos una clave de pago de Gemini (condiciones comerciales de datos, sin uso para entrenamiento).",
     consoleUrl: "https://aistudio.google.com/apikey",
     steps: [
       "Entra en Google AI Studio con tu cuenta de Google.",
       "Pulsa «Create API key» y elige un proyecto (o crea uno nuevo).",
-      "Copia la clave y pégala aquí. Comprueba en la consola los límites del nivel gratuito.",
+      "Copia la clave y pégala aquí. En el EEE te recomendamos activar facturación con límite de gasto en Google AI Studio.",
     ],
   },
   anthropic: {

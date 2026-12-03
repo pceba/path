@@ -57,6 +57,8 @@ const KEYWORDS: Record<string, string> = {
   [ROUTES.associations]: "clubes",
   [ROUTES.universities]: "campus universidad",
   [ROUTES.contribute]: "colaborar revisar fuentes",
+  [ROUTES.editorialBoard]: "fuentes rigor revisores metodo",
+  [ROUTES.companies]: "patrocinio firmas empleadores piloto",
 };
 
 const key = (href: string, label: string) => `${href}|${label}`;
@@ -125,6 +127,34 @@ export function buildPaletteItems(): PaletteItem[] {
         });
       }
     }
+    if (pillar.id === "oportunidades") {
+      add({
+        id: "path-semanal",
+        group,
+        title: "Path Semanal",
+        hint: "Newsletter semanal de ventanas, eventos y datos con fuente.",
+        href: ROUTES.semanal,
+        keywords: "newsletter boletin domingo semanal",
+      });
+    }
+    if (pillar.id === "comunidad") {
+      add({
+        id: "consejo-editorial",
+        group,
+        title: "Consejo editorial",
+        hint: "Cómo revisamos las guías, las fuentes y los criterios editoriales.",
+        href: ROUTES.editorialBoard,
+        keywords: KEYWORDS[ROUTES.editorialBoard],
+      });
+      add({
+        id: "empresas",
+        group,
+        title: "Empresas",
+        hint: "Patrocinio ético y colaboración con firmas y empleadores.",
+        href: ROUTES.companies,
+        keywords: KEYWORDS[ROUTES.companies],
+      });
+    }
   }
 
   add({
@@ -170,6 +200,8 @@ export function buildPaletteItems(): PaletteItem[] {
     ["terminos", "Términos de uso", ROUTES.terms],
     ["cookies", "Cookies", ROUTES.cookies],
     ["aviso-legal", "Aviso legal", ROUTES.legalNotice],
+    ["accesibilidad", "Accesibilidad", ROUTES.accessibility],
+    ["patrocinio", "Patrocinio", ROUTES.sponsorship],
   ] as const) {
     add({ id, group: "Legal", title, hint: "Páginas legales de Path.", href });
   }

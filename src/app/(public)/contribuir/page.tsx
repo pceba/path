@@ -5,7 +5,6 @@ import {
   Heading,
   Page,
   PageHeader,
-  REPO_URL,
   ROUTES,
   Text,
   Timeline,
@@ -18,10 +17,6 @@ export const metadata: Metadata = {
   description:
     "Si trabajas en una de las industrias que cubrimos, puedes revisar una guía o proponer una fuente. Qué pedimos, cómo es el proceso y qué recibes.",
 };
-
-// TODO(Pablo): add a public contact address (a `contacto@` mailbox) and link it in "Cómo
-// empezar". Until then the only channel is GitHub issues; no placeholder address is shown.
-const ISSUES = `${REPO_URL}/issues/new?template=`;
 
 const ASKS = [
   {
@@ -52,12 +47,12 @@ const STEPS = [
     body: "Abre la guía de tu industria y localiza lo que sepas de primera mano: acceso, proceso, día a día, sueldos.",
   },
   {
-    title: "Abre un issue",
-    body: "Con «Revisar una página» nos dices qué está desfasado, incompleto o mal, y con qué fuente se corrige. Con «Proponer una fuente», nos mandas un enlace que deberíamos citar.",
+    title: "Escríbenos",
+    body: "Cuéntanos qué está desfasado, incompleto o mal, y con qué fuente se corrige, o envíanos un enlace que deberíamos citar.",
   },
   {
     title: "Lo contrastamos",
-    body: "Comprobamos la fuente y respondemos en el propio issue. Si el cambio es tuyo, te mencionamos como revisor/a; si prefieres, lo aplicamos nosotros y tú das el visto bueno.",
+    body: "Comprobamos la fuente y te respondemos por correo. Si el cambio es tuyo, te mencionamos como revisor/a; si prefieres, lo aplicamos nosotros y tú das el visto bueno.",
   },
   {
     title: "Queda a tu nombre",
@@ -66,6 +61,8 @@ const STEPS = [
 ];
 
 export default function ContribuirPage() {
+  const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || "";
+
   return (
     <Page wide>
       <Breadcrumbs
@@ -79,16 +76,25 @@ export default function ContribuirPage() {
         size="tool"
         eyebrow="Comunidad"
         title="Contribuir a Path"
-        lead="Path es una guía gratuita y de código abierto para quienes empiezan su carrera en España. Las páginas las ha escrito una persona con fuentes públicas, pero nadie que trabaje en esas industrias las ha revisado todavía. Si eres tú, tu criterio vale más que cualquier búsqueda."
+        lead="Path es una guía gratuita para quienes empiezan su carrera en España. Las páginas las ha escrito una persona con fuentes públicas, pero nadie que trabaje en esas industrias las ha revisado todavía. Si eres tú, tu criterio vale más que cualquier búsqueda."
         actions={
-          <>
-            <ButtonLink href={`${ISSUES}review-page.yml`} variant="accent" arrow>
-              Revisar una página
-            </ButtonLink>
-            <ButtonLink href={`${ISSUES}propose-source.yml`} variant="secondary">
-              Proponer una fuente
-            </ButtonLink>
-          </>
+          contactEmail ? (
+            <>
+              <ButtonLink
+                href={`mailto:${contactEmail}?subject=${encodeURIComponent("Revisar una página en Path")}`}
+                variant="accent"
+                arrow
+              >
+                Revisar una página
+              </ButtonLink>
+              <ButtonLink
+                href={`mailto:${contactEmail}?subject=${encodeURIComponent("Proponer una fuente en Path")}`}
+                variant="secondary"
+              >
+                Proponer una fuente
+              </ButtonLink>
+            </>
+          ) : undefined
         }
       />
 
@@ -114,8 +120,14 @@ export default function ContribuirPage() {
           steps={STEPS.map((s, i) => ({ label: `Paso ${i + 1}`, title: s.title, content: s.body }))}
         />
         <Text>
-          Todo el proceso es público en GitHub. No hay formulario en esta web ni te pedimos datos
-          personales: solo lo que quieras escribir en el issue.
+          {contactEmail ? (
+            <>
+              Escríbenos a <a href={`mailto:${contactEmail}`}>{contactEmail}</a> indicando la página
+              que quieres revisar o la fuente que propones.
+            </>
+          ) : (
+            "Escríbenos desde la página de contacto que publicaremos en el lanzamiento."
+          )}
         </Text>
       </section>
 
@@ -135,14 +147,6 @@ export default function ContribuirPage() {
           Si más adelante ofreces contacto con estudiantes, será solo con personas de 18 años o más
           y siempre voluntario. Todavía no está abierto.
         </Callout>
-
-        <Text>
-          ¿Prefieres escribir o corregir tú el texto? La guía técnica está en{" "}
-          <a href={`${REPO_URL}/blob/main/docs/contributing-content.md`}>
-            docs/contributing-content.md
-          </a>
-          .
-        </Text>
       </div>
     </Page>
   );

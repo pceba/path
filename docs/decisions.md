@@ -180,3 +180,23 @@ startup-world phrases only (order = priority: a startup's ML or data role stays 
 `config/lexicon.yaml`, Diagnóstico gained four appended options, and the `applications` and
 `alert_subscriptions` checks were widened by a new migration. The «Qué suele pedirse» list is a
 provisional editors' draft with no primary source (`config/skills.yaml`) until the guide is written.
+
+## ADR-007: Spread weekly alert digests over five weekdays (2026-12-03)
+
+Context: Resend's free tier allows 100 emails a day and 3,000 a month, shared between auth magic
+links and weekly alert digests. Under ADR-005, every digest went out on Monday with a per-run cap
+of 90, so around 80-90 subscribers the weekly digest stopped reaching everyone in one run.
+
+Decision: spread `alert_recipients()` across Monday-Friday using a deterministic per-subscription
+bucket (`public.alert_weekday_bucket(s.id)` via `abs(hashtext(s.id::text)::bigint) % 5 + 1 =
+extract(isodow from (now() at time zone 'UTC'))::int`, returning nothing on Saturday and Sunday),
+switch `.github/workflows/alerts.yml` from a Monday-only gate to a Monday-Friday weekday gate, and
+lower `DEFAULT_MAX_EMAILS` in `cw-alerts` from 90 to 80.
+
+Why: spreading subscribers evenly across five weekdays multiplies weekly free-tier capacity by five
+(~400 subscribers/week at 80/day, keeping within Resend Free's 3,000/month cap) at zero cost while
+preserving "at most one email a week per person" and keeping at least 20 emails/day of headroom for
+magic links. Each subscription stays in the same weekday bucket permanently.
+
+Next trigger: upgrade to Resend Pro (USD 20/month) around ~300 subscribers, or earlier if monthly
+volume approaches 3,000 emails.

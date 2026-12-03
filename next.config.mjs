@@ -52,7 +52,7 @@ function csp() {
   return directives.join("; ");
 }
 
-/** `referrer` is `no-referrer` only on /alertas/baja, whose URL carries the unsubscribe token. */
+/** `referrer` is `no-referrer` on token-bearing alert and newsletter routes. */
 const commonHeaders = (referrer = "strict-origin-when-cross-origin") => [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: referrer },
@@ -109,11 +109,18 @@ const nextConfig = {
     return [
       {
         // `.*` (not `.+`) so the home `/` gets these headers too.
-        source: "/((?!alertas/baja(?:/|$)).*)",
+        source: "/((?!alertas/baja(?:/|$)|api/newsletter(?:/|$)).*)",
         headers: [...commonHeaders(), { key: "Content-Security-Policy", value: csp() }],
       },
       {
         source: "/alertas/baja",
+        headers: [
+          ...commonHeaders("no-referrer"),
+          { key: "Content-Security-Policy", value: csp() },
+        ],
+      },
+      {
+        source: "/api/newsletter/:path*",
         headers: [
           ...commonHeaders("no-referrer"),
           { key: "Content-Security-Policy", value: csp() },

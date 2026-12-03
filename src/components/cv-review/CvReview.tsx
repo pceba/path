@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import { EmptyArt } from "@/components/art";
 import { ByokError, PROVIDERS, streamChat, type ProviderId } from "@/lib/byok";
 import { useStoredKey } from "@/lib/byok/use-key";
@@ -36,6 +36,43 @@ import styles from "./cv-review.module.css";
 const MAX_CV_BYTES = 5 * 1024 * 1024;
 const MAX_PASTE_CHARS = 60_000;
 
+/** AI Act art. 50 transparency notice kept visible while using the tool and reading results. */
+const AI_DISCLOSURE =
+  "Estás hablando con una IA: responde el modelo de tu proveedor con tu clave. Puede equivocarse; contrasta lo importante.";
+
+const AI_LABEL_STYLE: CSSProperties = {
+  display: "flex",
+  alignItems: "flex-start",
+  gap: "var(--space-2)",
+  margin: 0,
+  padding: "var(--space-2) var(--space-3)",
+  background: "var(--color-surface)",
+  border: "1px solid var(--color-border)",
+  borderRadius: "var(--radius-md)",
+  color: "var(--color-text-muted)",
+  fontSize: "var(--text-xs)",
+  lineHeight: 1.5,
+  maxWidth: "62ch",
+};
+
+const AI_DOT_STYLE: CSSProperties = {
+  flexShrink: 0,
+  width: "var(--space-2)",
+  height: "var(--space-2)",
+  marginTop: "var(--space-1-5)",
+  borderRadius: "var(--radius-full)",
+  background: "var(--color-accent)",
+};
+
+function AiDisclosure() {
+  return (
+    <p style={AI_LABEL_STYLE}>
+      <span aria-hidden="true" style={AI_DOT_STYLE} />
+      <span>{AI_DISCLOSURE}</span>
+    </p>
+  );
+}
+
 type Status = { tone: "status" | "alert"; text: string } | null;
 
 function describe(e: unknown): string {
@@ -52,7 +89,13 @@ function lineCount(text: string): number {
  * picked, with their own key. Nothing is stored unless the user presses "Guardar": then only
  * the feedback is kept, never the CV.
  */
-export function CvReview({ industries }: { industries: IndustryOption[] }) {
+export function CvReview({
+  industries,
+  initialIndustry,
+}: {
+  industries: IndustryOption[];
+  initialIndustry?: string;
+}) {
   const fileId = useId();
   const pasteId = useId();
   const fileInput = useRef<HTMLInputElement>(null);
@@ -64,7 +107,9 @@ export function CvReview({ industries }: { industries: IndustryOption[] }) {
   const [paste, setPaste] = useState("");
   const [status, setStatus] = useState<Status>(null);
 
-  const [industrySlug, setIndustrySlug] = useState<string | null>(null);
+  const validInitialIndustry =
+    initialIndustry && industries.some((i) => i.slug === initialIndustry) ? initialIndustry : null;
+  const [industrySlug, setIndustrySlug] = useState<string | null>(validInitialIndustry);
   const [include, setInclude] = useState<ReadonlySet<SectionId>>(new Set());
   const [redact, setRedact] = useState(true);
 
@@ -253,6 +298,7 @@ export function CvReview({ industries }: { industries: IndustryOption[] }) {
 
   return (
     <div className={styles.page}>
+      {!hasResult ? <AiDisclosure /> : null}
       <Steps label="Pasos de la revisión del CV">
         <Step n={1} title="Tu CV" note="Súbelo o pega el texto. Se lee en esta pestaña.">
           <p className={styles.privacy}>
@@ -491,6 +537,7 @@ export function CvReview({ industries }: { industries: IndustryOption[] }) {
           <h2 id="cv-result-title" ref={resultHeading} tabIndex={-1} className={styles.resultTitle}>
             Tu revisión: {reviewedFor.title}
           </h2>
+          <AiDisclosure />
           {review ? (
             <>
               <ReviewResult review={review} industry={reviewedFor} headingId="cv-result-title" />
