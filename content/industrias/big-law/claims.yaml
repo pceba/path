@@ -1,0 +1,546 @@
+# Claims ledger: Big Law en Espana
+# Schema defined in docs/strategy/07-content-system.md and validated by scripts/content/check-claims.mjs.
+#
+# Extracted from 6 cached Tier 1 official pages in .cache/claims/ matching meta.ts indices:
+# 1, 2, 7, 11, 12, 13.
+
+claims:
+  - id: bl-001
+    chapter: perfiles
+    claim: "Para ejercer con la denominación de abogado o abogada en España se exige obtener el título profesional regulado por la Ley 34/2006 y colegiarse como ejerciente."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "La obtención del título profesional en la forma determinada por esta Ley y la colegiación como ejerciente en el Colegio de Abogados es necesaria"
+    url: "https://www.boe.es/buscar/act.php?id=BOE-A-2006-18870"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-002
+    chapter: perfiles
+    claim: "La Ley 34/2006 impide simultanear la colegiación como ejerciente o el ejercicio profesional de la abogacía y la procura."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "no siendo posible simultanear ni la colegiación como ejerciente en un Colegio de Abogados y en un Colegio de Procuradores"
+    url: "https://www.boe.es/buscar/act.php?id=BOE-A-2006-18870"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-003
+    chapter: perfiles
+    claim: "Para obtener el título profesional de acceso hace falta poseer la Licenciatura o el Grado en Derecho, superar la formación especializada y aprobar la evaluación estatal."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "posesión del título universitario de la Licenciatura en Derecho o del Grado en Derecho y que acrediten su capacitación profesional mediante la superación"
+    url: "https://www.boe.es/buscar/act.php?id=BOE-A-2006-18870"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-004
+    chapter: perfiles
+    claim: "La formación especializada obligatoria consiste en cursos oficiales acreditados conjuntamente por el Ministerio de Justicia y el Ministerio de Universidades."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "cursos de formación acreditados conjuntamente por el Ministerio de Justicia y el Ministerio de Universidades, tras ser oídas las comunidades autónomas"
+    url: "https://www.boe.es/buscar/act.php?id=BOE-A-2006-18870"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-005
+    chapter: perfiles
+    claim: "Los cursos de acceso a la abogacía pueden ser organizados e impartidos por universidades públicas o privadas y por escuelas de práctica jurídica."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "podrán ser organizados e impartidos por universidades públicas o privadas, y por escuelas de práctica jurídica."
+    url: "https://www.boe.es/buscar/act.php?id=BOE-A-2006-18870"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-006
+    chapter: perfiles
+    claim: "En los másteres universitarios de acceso, al menos la mitad del profesorado debe estar integrada por profesionales colegiados ejercientes."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "de modo que quede garantizada la presencia de la mitad, al menos, de profesionales colegiados ejercientes."
+    url: "https://www.boe.es/buscar/act.php?id=BOE-A-2006-18870"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-007
+    chapter: perfiles
+    claim: "La Ley 34/2006 fija la duración de los cursos universitarios de acceso en 60 créditos más los créditos necesarios para las prácticas externas."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "La duración de los cursos será de 60 créditos, más los créditos necesarios para la realización de las prácticas externas referidas en el artículo 6."
+    url: "https://www.boe.es/buscar/act.php?id=BOE-A-2006-18870"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-008
+    chapter: proceso
+    claim: "Las prácticas externas deben constituir la mitad del contenido formativo de los cursos de acceso a la abogacía."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "deberán constituir la mitad del contenido formativo de los cursos a que se refieren los artículos precedentes, quedando como parte integrante de los mismos."
+    url: "https://www.boe.es/buscar/act.php?id=BOE-A-2006-18870"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-009
+    chapter: proceso
+    claim: "Las prácticas externas del máster de acceso en ningún caso implican relación laboral o de servicios."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "En ningún caso implicarán relación laboral o de servicios."
+    url: "https://www.boe.es/buscar/act.php?id=BOE-A-2006-18870"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-010
+    chapter: proceso
+    claim: "Las prácticas externas del máster se tutorizan por profesionales con un ejercicio profesional superior a cinco años."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "siempre que sea solicitado por el alumno, una persona profesional de la procura, ambas con un ejercicio profesional superior a cinco años."
+    url: "https://www.boe.es/buscar/act.php?id=BOE-A-2006-18870"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-011
+    chapter: proceso
+    claim: "La evaluación estatal de acceso tiene contenido único para todo el territorio español en cada convocatoria."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "La evaluación para el acceso al ejercicio profesional tendrá contenido único para todo el territorio español en cada convocatoria"
+    url: "https://www.boe.es/buscar/act.php?id=BOE-A-2006-18870"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-012
+    chapter: proceso
+    claim: "Las convocatorias de la prueba de acceso tienen periodicidad mínima anual y no pueden limitar el número de plazas."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "Las convocatorias tendrán una periodicidad mínima anual y no podrán establecer un número limitado de plazas."
+    url: "https://www.boe.es/buscar/act.php?id=BOE-A-2006-18870"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-013
+    chapter: proceso
+    claim: "La Orden PJC/298/2026 establece que las pruebas de acceso de 2026 se celebren online y de manera simultánea en el primer semestre del año."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "las pruebas de acceso a la profesión de la Abogacía se realicen nuevamente online de manera simultánea en el primer semestre de 2026."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-7323"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-014
+    chapter: perfiles
+    claim: "Las personas con titulación universitaria obtenida en el extranjero deben contar con su convalidación u homologación a Derecho antes de empezar el máster de acceso."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "Las personas aspirantes con titulaciones de origen obtenidas en el extranjero necesitarán contar con alguno de los títulos universitarios de grado mencionados anteriormente debidamente convalidados"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-7323"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-015
+    chapter: proceso
+    claim: "El plazo de inscripción en la prueba de acceso de 2026 es de quince días hábiles desde el día siguiente a la publicación de la convocatoria en el BOE."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "El plazo de presentación de solicitudes de inscripción en la evaluación será de quince días hábiles, contados a partir del día siguiente"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-7323"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-016
+    chapter: proceso
+    claim: "En la solicitud del examen se elige una de cuatro especialidades jurídicas: civil y mercantil, penal, administrativa y contencioso-administrativa o laboral."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "una especialidad jurídica entre las cuatro posibles: materia civil y mercantil; materia penal; materia administrativa y contencioso-administrativa, y materia laboral."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-7323"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-017
+    chapter: proceso
+    claim: "La participación en la prueba estatal de evaluación de acceso a la abogacía es gratuita."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "La participación en la prueba de evaluación será gratuita."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-7323"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-018
+    chapter: proceso
+    claim: "Las personas aspirantes con un grado de discapacidad igual o superior al 33 % pueden solicitar adaptaciones de tiempo y medios al inscribirse."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "Las personas aspirantes con un grado de discapacidad igual o superior al 33 por 100 deberán solicitar, en el momento de realizar su inscripción"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-7323"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-019
+    chapter: proceso
+    claim: "La prueba de aptitud de 2026 puede realizarse, a libre elección del aspirante, en castellano o en cualquiera de las lenguas cooficiales autonómicas."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "La prueba de aptitud podrá realizarse, a libre elección de la persona aspirante, en castellano o en cualquiera de las lenguas cooficiales autonómicas."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-7323"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-020
+    chapter: proceso
+    claim: "El examen de 2026 se realiza online de manera simultánea a través de la plataforma AVEX de la UNED con cualquier dispositivo con conexión a Internet."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "se celebrará de forma online de manera simultánea con cualquier dispositivo con acceso a Internet, a través de la plataforma AVEX de la UNED"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-7323"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-021
+    chapter: proceso
+    claim: "Durante toda la celebración de la prueba online la webcam del dispositivo debe permanecer activa."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "La webcam deberá estar activa el día de la celebración de la prueba y durante todo el tiempo que permanezcan conectados a la plataforma"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-7323"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-022
+    chapter: proceso
+    claim: "La primera parte del examen evalúa materias comunes mediante 50 preguntas más 6 preguntas de reserva."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "la primera parte de la prueba o parte común, consistente en 50 preguntas más 6 preguntas de reserva"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-7323"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-023
+    chapter: proceso
+    claim: "La segunda parte del examen consta de 25 preguntas más 2 de reserva de la especialidad elegida, cada una con cuatro respuestas alternativas."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "Esta consistirá en veinticinco preguntas más dos preguntas de reserva, correspondientes a la especialidad elegida, cada una con cuatro respuestas alternativas"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-7323"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-024
+    chapter: proceso
+    claim: "En la valoración del examen cada respuesta correcta suma un punto y cada respuesta incorrecta descuenta un tercio de punto."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "Se obtendrá un punto por cada respuesta correcta y se descontará una tercera parte del valor de una respuesta correcta por cada respuesta incorrecta."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-7323"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-025
+    chapter: proceso
+    claim: "La nota final pondera el 70 % de la calificación de la prueba estatal y el 30 % de la nota del máster o curso especializado."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "media ponderada entre el 70 % de la calificación obtenida en la prueba de evaluación y el 30 % de la nota obtenida"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-7323"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-026
+    chapter: proceso
+    claim: "Obtener la calificación de no apto en la prueba de acceso no impide presentarse a futuras convocatorias."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "La calificación de no apto no impedirá la participación en futuras convocatorias."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-7323"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-027
+    chapter: subsectores
+    claim: "La oficina de A&O Shearman en Madrid cubre mercantil y M&A, financiero, mercado de capitales, litigación y arbitraje, proyectos, laboral, fiscal, competencia, público y reestructuraciones."
+    kind: fact
+    tier: 1
+    source: 7
+    quote: "broad sector experience across corporate and M&A, finance, capital markets, litigation and arbitration, project development and finance, employment, tax, competition, public law, and restructuring."
+    url: "https://www.aoshearman.com/careers/spain/students-and-graduates"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-028
+    chapter: subsectores
+    claim: "A&O Shearman asesora en España a entidades financieras, corporaciones, fondos de inversión y organizaciones del sector público."
+    kind: fact
+    tier: 1
+    source: 7
+    quote: "domestic and international clients, including financial institutions, corporations, investment funds, and public sector organizations."
+    url: "https://www.aoshearman.com/careers/spain/students-and-graduates"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-029
+    chapter: proceso
+    claim: "El proceso de selección del training contract de A&O Shearman en España comienza en septiembre del año en que se inicia el máster y termina en diciembre."
+    kind: fact
+    tier: 1
+    source: 7
+    quote: "The recruitment process starts in September in the year in which you start your master’s degree. The process ends in December"
+    url: "https://www.aoshearman.com/careers/spain/students-and-graduates"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-030
+    chapter: proceso
+    claim: "El programa de verano (vacation scheme) de A&O Shearman en España se celebra cada junio y julio y ofrece dos meses a entre 12 y 15 estudiantes."
+    kind: fact
+    tier: 1
+    source: 7
+    quote: "Our vacation scheme is held in June and July each year. We offer 12-15 students the opportunity to spend two months with us."
+    url: "https://www.aoshearman.com/careers/spain/students-and-graduates"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-031
+    chapter: el-trabajo
+    claim: "Las prácticas de verano de A&O Shearman consisten en rotaciones por todas sus áreas legales con formación en habilidades interpersonales junto a socios, asociados y trainees."
+    kind: fact
+    tier: 1
+    source: 7
+    quote: "a rotating experience through all our legal areas, including training in soft skills, working closely with our partners, associates and trainees."
+    url: "https://www.aoshearman.com/careers/spain/students-and-graduates"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-032
+    chapter: proceso
+    claim: "Las solicitudes del programa de verano de A&O Shearman en España se abren de febrero a abril y la firma no celebra este programa en otra época del año."
+    kind: fact
+    tier: 1
+    source: 7
+    quote: "The process starts in February and ends in April. We do not run a vacation placement scheme at any other time of the year."
+    url: "https://www.aoshearman.com/careers/spain/students-and-graduates"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-033
+    chapter: perfiles
+    claim: "A&O Shearman publica como criterios en España un expediente académico sólido, alto nivel de inglés, enfoque comercial, pensamiento lateral y enfoque pragmático y organizado."
+    kind: fact
+    tier: 1
+    source: 7
+    quote: "A strong academic record A high level of English proficiency A commercial approach The ability to think laterally A pragmatic and well-organized approach"
+    url: "https://www.aoshearman.com/careers/spain/students-and-graduates"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-034
+    chapter: recursos
+    claim: "A&O Shearman mantiene una guía abierta de carreras jurídicas con información sobre procesos de solicitud, preparación de entrevistas y assessment days."
+    kind: fact
+    tier: 1
+    source: 7
+    quote: "this hub will provide you with advice, tips and key information on application processes, interview preparation, and assessment days."
+    url: "https://www.aoshearman.com/careers/spain/students-and-graduates"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-035
+    chapter: subsectores
+    claim: "Entre los grupos de práctica de Cuatrecasas en España figuran Arbitraje, Competencia e Inversiones Extranjeras, Corporate, Corporate Compliance, Equity Capital Markets y M&A."
+    kind: fact
+    tier: 1
+    source: 11
+    quote: "Arbitraje Competencia e Inversiones Extranjeras (FDI) Corporate Corporate Compliance Equity Capital Markets y Gobierno Corporativo Fund Formation Corporate M&A Inmobiliario"
+    url: "https://www.cuatrecasas.com/es/spain/art/cuatrecasas-sella-una-alianza-estrategica-con-harvey-para-implantar-la-ia-generativa"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-036
+    chapter: subsectores
+    claim: "Cuatrecasas desarrolló junto con Harvey la herramienta de IA generativa Cuatrecasas Experto Legal IA (CELIA) basada en grandes modelos de lenguaje (LLM)."
+    kind: fact
+    tier: 1
+    source: 11
+    quote: "Desarrollada con Harvey bajo la denominación de Cuatrecasas Experto Legal IA (CELIA), este nuevo proyecto toma como base el uso de LLM"
+    url: "https://www.cuatrecasas.com/es/spain/art/cuatrecasas-sella-una-alianza-estrategica-con-harvey-para-implantar-la-ia-generativa"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-037
+    chapter: el-trabajo
+    claim: "La herramienta CELIA de Cuatrecasas está diseñada para redactar escritos, realizar análisis documentales y localizar información jurídica en las distintas áreas de práctica del despacho."
+    kind: fact
+    tier: 1
+    source: 11
+    quote: "permitirá redactar escritos, hacer análisis documentales y localizar información jurídica relativa a las distintas áreas de práctica del Despacho."
+    url: "https://www.cuatrecasas.com/es/spain/art/cuatrecasas-sella-una-alianza-estrategica-con-harvey-para-implantar-la-ia-generativa"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-038
+    chapter: el-trabajo
+    claim: "En la prueba piloto de CELIA en Cuatrecasas participaron más de cien abogados para evaluar sus beneficios en el trabajo jurídico diario."
+    kind: fact
+    tier: 1
+    source: 11
+    quote: "una prueba piloto en la que han participado más de un centenar de abogados para comprobar los múltiples beneficios que puede brindar esta tecnología"
+    url: "https://www.cuatrecasas.com/es/spain/art/cuatrecasas-sella-una-alianza-estrategica-con-harvey-para-implantar-la-ia-generativa"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-039
+    chapter: el-trabajo
+    claim: "Cuatrecasas ya utilizaba soluciones de IA previas para anonimizar datos personales en gestión del conocimiento y revisar textos en procesos de due diligence."
+    kind: fact
+    tier: 1
+    source: 11
+    quote: "la anonimización de datos personales en los documentos del sistema de gestión del conocimiento, la revisión de textos en procesos de Due Diligence"
+    url: "https://www.cuatrecasas.com/es/spain/art/cuatrecasas-sella-una-alianza-estrategica-con-harvey-para-implantar-la-ia-generativa"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-040
+    chapter: el-trabajo
+    claim: "Cuatrecasas destaca que es necesario efectuar una revisión rigurosa de todo el contenido que genere la herramienta de IA generativa CELIA."
+    kind: fact
+    tier: 1
+    source: 11
+    quote: "considerando la importancia que tiene efectuar una rigurosa revisión de todo el contenido que genere CELIA, especialmente en sus primeros meses de funcionamiento"
+    url: "https://www.cuatrecasas.com/es/spain/art/cuatrecasas-sella-una-alianza-estrategica-con-harvey-para-implantar-la-ia-generativa"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-041
+    chapter: personas
+    claim: "ELSA Spain es la delegación española de la mayor asociación de estudiantes de Derecho del mundo."
+    kind: fact
+    tier: 1
+    source: 12
+    quote: "Bienvenido a ELSA Spain, la delegación española de la mayor asociación de estudiantes de Derecho del mundo"
+    url: "https://elsaspain.org/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-042
+    chapter: personas
+    claim: "ELSA Spain agrupa a más de 3.000 estudiantes en España a través de 24 grupos locales."
+    kind: fact
+    tier: 1
+    source: 12
+    quote: "Más de 3.000 estudiantes solo en España 3K COMPROMISO 24 grupos locales, una comunidad con una misma pasión"
+    url: "https://elsaspain.org/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-043
+    chapter: personas
+    claim: "ELSA Spain organiza prácticas internacionales, competiciones jurídicas y formación práctica para estudiantes y jóvenes juristas."
+    kind: fact
+    tier: 1
+    source: 12
+    quote: "Ofrecemos prácticas internacionales, competiciones jurídicas y formación práctica para que estudiantes y jóvenes juristas adquieran experiencia real y habilidades clave para su carrera."
+    url: "https://elsaspain.org/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-044
+    chapter: personas
+    claim: "Uría Menéndez colabora con ELSA Spain en la organización de la ELSA Spain Moot Court Competition (ESMCC), competición de simulación de juicios nacida en 2017 para estudiantes de Derecho de toda España."
+    kind: fact
+    tier: 1
+    source: 13
+    quote: "host the ELSA Spain Moot Court Competition (ESMCC), a mock-trial competition born in 2017 and directed at law students throughout Spain."
+    url: "https://www.uria.com/en/prensa/1299-uria-menendez-participa-en-la-quinta-edicion-de-la-elsa-spain-moot-court-competition-esmcc-como-despacho-colaborador"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: bl-045
+    chapter: perfiles
+    claim: "En la competición ESMCC los equipos actúan como demandantes y demandados en un caso práctico complejo inspirado en una operación o disputa real del despacho."
+    kind: fact
+    tier: 1
+    source: 13
+    quote: "The participants must work in teams, acting as claimants and defendants in a complex practical case inspired by a real transaction or dispute"
+    url: "https://www.uria.com/en/prensa/1299-uria-menendez-participa-en-la-quinta-edicion-de-la-elsa-spain-moot-court-competition-esmcc-como-despacho-colaborador"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
