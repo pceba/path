@@ -130,3 +130,21 @@ Use this procedure if the production Supabase project is lost or corrupted.
   ```bash
   node --test scripts/ops/ops.test.mjs
   ```
+
+## Inactive account cleanup (24-month GDPR retention)
+
+`.github/workflows/inactive-accounts.yml` enforces the 24-month inactivity retention commitment in `content/legal/privacy.tsx`. It runs monthly on the 1st at `07:00` UTC (`0 7 1 * *`) and supports manual `workflow_dispatch` runs with an optional `apply` boolean input (default `false`).
+
+- **Two-stage flow**: accounts inactive for 23+ months (`inactive_accounts_to_notify`) receive a 30-day advance Spanish email notice via Resend and are stamped via `mark_inactive_notice_sent`. Accounts inactive for 24+ months whose notice was sent at least 30 days ago and that have not signed in since (`inactive_accounts_to_delete`) are deleted via the Supabase Admin API (`DELETE /auth/v1/admin/users/<id>`), cascading across all user tables.
+- **Dry-run by default**: `scripts/ops/inactive-accounts.mjs` never sends emails or deletes accounts unless **both** `--apply` is passed **and** the repository variable `INACTIVE_CLEANUP_LIVE` is `"true"`. Logs output aggregate counts only (never emails or user IDs). If `SUPABASE_URL` or `SUPABASE_SERVICE_ROLE_KEY` is unset, the workflow skips with exit `0`.
+- **Required secrets and variable** (GitHub Settings -> Secrets and variables -> Actions):
+  - `SUPABASE_URL` (Repository secret)
+  - `SUPABASE_SERVICE_ROLE_KEY` (Repository secret)
+  - `RESEND_API_KEY` (Repository secret, required for live mode)
+  - `RESEND_FROM` (Repository secret, verified Resend sender, required for live mode)
+  - `INACTIVE_CLEANUP_LIVE` (Repository variable, set to `"true"` only when ready to activate live notices and deletions)
+- **Run unit tests locally**:
+
+  ```bash
+  node --test scripts/ops/inactive-accounts.test.mjs
+  ```

@@ -1,0 +1,481 @@
+/* Editorial guide and interactive workshop layout for /preparacion/cv (Identity v8, light only). */
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-6);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facts li {
+  color: var(--color-text-muted);
+  font: 400 var(--text-sm) / 1.5 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
+}
+
+.layout {
+  display: grid;
+  gap: var(--space-10);
+  padding-block-end: var(--space-16);
+  min-width: 0;
+}
+
+@media (min-width: 78rem) {
+  .layout {
+    grid-template-columns: minmax(0, 56rem) minmax(14rem, 17rem);
+    justify-content: space-between;
+    column-gap: clamp(2rem, 4vw, 4.5rem);
+    align-items: start;
+  }
+}
+
+.main {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.article {
+  display: grid;
+  gap: clamp(var(--space-10), 5vw, var(--space-16));
+  min-width: 0;
+}
+
+.section {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+  scroll-margin-top: calc(var(--header-h) + var(--space-6));
+}
+
+.sectionHead {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.sectionTitleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-2xl);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-text);
+  text-wrap: balance;
+}
+
+.sectionLead {
+  margin: 0;
+  max-width: var(--measure);
+  font: 400 var(--text-base) / var(--leading-normal) var(--font-sans);
+  color: var(--color-text-body);
+}
+
+.cardTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-xl);
+  line-height: 1.25;
+  letter-spacing: var(--tracking-display);
+  color: var(--color-text);
+}
+
+.cardText {
+  margin: 0;
+  font: 400 var(--text-sm) / var(--leading-normal) var(--font-sans);
+  color: var(--color-text-body);
+}
+
+/* ---------- 1. En 30 segundos (4 rules) ---------- */
+.rulesGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 44rem) {
+  .rulesGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.ruleCard {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  min-width: 0;
+}
+
+.ruleNumber {
+  font: 600 var(--text-xs) / 1 var(--font-mono);
+  color: var(--color-accent);
+  font-variant-numeric: var(--numeric-tabular);
+}
+
+/* ---------- 2. Antes y después ---------- */
+.examplesList {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.exampleCard {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  min-width: 0;
+}
+
+.exampleHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
+.compareGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+@media (min-width: 48rem) {
+  .compareGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+}
+
+.beforeBox,
+.afterBox {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  min-width: 0;
+}
+
+.beforeBox {
+  background: var(--color-bg);
+  border-inline-start: 3px solid var(--color-danger);
+}
+
+.afterBox {
+  background: var(--color-surface);
+  border-inline-start: 3px solid var(--color-success);
+}
+
+.beforeLabel,
+.afterLabel {
+  margin: 0;
+  font: 600 var(--text-xs) / 1.3 var(--font-sans);
+}
+
+.beforeLabel {
+  color: var(--color-danger);
+}
+
+.afterLabel {
+  color: var(--color-success);
+}
+
+.quoteText,
+.quoteTextStrong {
+  margin: 0;
+  font: 400 var(--text-sm) / var(--leading-normal) var(--font-sans);
+}
+
+.quoteText {
+  color: var(--color-text-body);
+}
+
+.quoteTextStrong {
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.whyNote {
+  margin: 0;
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border);
+  font: 400 var(--text-sm) / var(--leading-normal) var(--font-sans);
+  color: var(--color-text-body);
+}
+
+.whyNote strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+/* ---------- 3. Qué cambia según el sector ---------- */
+.sectorGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .sectorGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.sectorCard {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  min-width: 0;
+}
+
+.sectorHead {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.sectorFocus {
+  margin: 0;
+  font: 500 var(--text-xs) / 1.4 var(--font-sans);
+  color: var(--color-text-muted);
+}
+
+.bulletList {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  font: 400 var(--text-sm) / var(--leading-normal) var(--font-sans);
+  color: var(--color-text-body);
+}
+
+.sectorLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--tap);
+  justify-self: start;
+  font: 600 var(--text-sm) / 1.2 var(--font-sans);
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+.sectorLink:focus-visible,
+.asideLink:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sectorLink:hover {
+    color: var(--color-accent-hover);
+  }
+}
+
+/* ---------- 4. España frente a Londres ---------- */
+.comparisonList {
+  display: grid;
+  border-block-start: 1px solid var(--color-rule);
+  min-width: 0;
+}
+
+.comparisonRow {
+  display: grid;
+  gap: var(--space-3);
+  padding-block: var(--space-5);
+  border-block-end: 1px solid var(--color-rule);
+  min-width: 0;
+}
+
+.comparisonTopic {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-lg);
+  line-height: 1.3;
+  letter-spacing: var(--tracking-display);
+  color: var(--color-text);
+}
+
+.comparisonCols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+@media (min-width: 44rem) {
+  .comparisonCols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+}
+
+.comparisonCol {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  min-width: 0;
+}
+
+.colLabel {
+  margin: 0;
+  font: 600 var(--text-xs) / 1.3 var(--font-sans);
+  color: var(--color-accent);
+}
+
+/* ---------- 6. Último paso antes de enviar ---------- */
+.ctaGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+@media (min-width: 44rem) {
+  .ctaGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.ctaCard {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  justify-items: start;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  min-width: 0;
+}
+
+.ctaTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-xl);
+  line-height: 1.25;
+  letter-spacing: var(--tracking-display);
+  color: var(--color-text);
+}
+
+.ctaAction {
+  padding-block-start: var(--space-2);
+}
+
+/* ---------- Article footer ---------- */
+.articleFoot {
+  display: grid;
+  gap: var(--space-8);
+  padding-block-start: var(--space-8);
+  border-block-start: 1px solid var(--color-rule);
+  min-width: 0;
+}
+
+/* ---------- Right rail aside ---------- */
+.aside {
+  display: grid;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+@media (min-width: 78rem) {
+  .aside {
+    position: sticky;
+    inset-block-start: calc(var(--header-h) + var(--space-6));
+  }
+}
+
+.asideBlock {
+  display: grid;
+  gap: var(--space-3);
+  padding-block-start: var(--space-6);
+  border-block-start: 1px solid var(--color-rule);
+}
+
+.asideTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-lg);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-text);
+}
+
+.asideLinks {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.asideLinks > li {
+  border-block-end: 1px solid var(--color-border);
+}
+
+.asideLink {
+  display: grid;
+  gap: var(--space-0-5);
+  min-block-size: var(--tap);
+  padding-block: var(--space-3);
+  color: inherit;
+  text-decoration: none;
+}
+
+.asideLinkName {
+  font: 600 var(--text-sm) / 1.3 var(--font-sans);
+  color: var(--color-text);
+}
+
+.asideLinkText {
+  font: 400 var(--text-xs) / 1.4 var(--font-sans);
+  color: var(--color-text-muted);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .asideLink:hover .asideLinkName {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+}

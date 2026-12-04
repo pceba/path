@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 const CASE_GUIDE = "/preparacion/guias/entrevistas-de-caso";
-const OUTLINE_GUIDE = "/preparacion/guias/networking";
+const OUTLINE_GUIDE = "/preparacion/guias/assessment-centres";
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 test("case interview guide renders full article, citations, review metadata, error report and tool links", async ({
@@ -104,7 +104,7 @@ test("outline preparation guide with hasContent: false still renders cleanly", a
   await page.goto(OUTLINE_GUIDE);
   const main = page.getByRole("main");
 
-  await expect(main.getByRole("heading", { level: 1, name: "Networking" })).toBeVisible();
+  await expect(main.getByRole("heading", { level: 1, name: "Assessment centres" })).toBeVisible();
   await expect(
     main.getByRole("heading", { level: 2, name: "Qué cubre esta página" }),
   ).toBeVisible();

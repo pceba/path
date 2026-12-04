@@ -1,0 +1,85 @@
+name: Inactive Accounts Cleanup
+
+# E26: Monthly GDPR 24-month inactive-account retention cleanup.
+# Dry-run by default. Live 30-day notices and permanent deletions execute ONLY when BOTH:
+#   1. The repository variable INACTIVE_CLEANUP_LIVE is exactly "true", AND
+#   2. The run is triggered by the monthly schedule or manual dispatch with apply=true,
+#      with SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY, and RESEND_FROM configured.
+# Skips cleanly with exit 0 if SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is not yet configured.
+
+on:
+  schedule:
+    - cron: "0 7 1 * *"
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Send notices and delete eligible accounts (also requires vars.INACTIVE_CLEANUP_LIVE=true)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: inactive-accounts
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      RESEND_FROM: ${{ secrets.RESEND_FROM }}
+      INACTIVE_CLEANUP_LIVE: ${{ vars.INACTIVE_CLEANUP_LIVE }}
+    steps:
+      - name: Check configuration
+        id: config
+        run: |
+          set -euo pipefail
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is not set; skipping inactive accounts cleanup."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        if: steps.config.outputs.configured == 'true'
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        if: steps.config.outputs.configured == 'true'
+        with:
+          node-version: 22
+
+      - name: Determine execution mode
+        if: steps.config.outputs.configured == 'true'
+        id: mode
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_APPLY: ${{ inputs.apply }}
+        run: |
+          set -euo pipefail
+          want_apply=false
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            want_apply=true
+          elif [ "$INPUT_APPLY" = "true" ]; then
+            want_apply=true
+          fi
+
+          if [ "$want_apply" = "true" ] && [ "$INACTIVE_CLEANUP_LIVE" = "true" ] && [ -n "$RESEND_API_KEY" ] && [ -n "$RESEND_FROM" ]; then
+            echo "apply=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "apply=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Running in dry-run mode (live mode requires INACTIVE_CLEANUP_LIVE=true, RESEND_API_KEY, RESEND_FROM, and schedule or apply=true)."
+          fi
+
+      - name: Run inactive account cleanup (live)
+        if: steps.config.outputs.configured == 'true' && steps.mode.outputs.apply == 'true'
+        run: node scripts/ops/inactive-accounts.mjs --apply
+
+      - name: Run inactive account cleanup (dry run)
+        if: steps.config.outputs.configured == 'true' && steps.mode.outputs.apply != 'true'
+        run: node scripts/ops/inactive-accounts.mjs --dry-run
