@@ -1,18 +1,192 @@
-export const outline = true;
+## Cómo usar este ejercicio
 
-## De qué trata
+Valorar una empresa mediante comparables de compañías cotizadas es una de las tareas básicas de un analista de primer año en banca de inversión <Cite n={1} />. Este ejercicio guiado te permite practicar una **valoración rápida por múltiplos (EV/EBITDA) y el puente a Equity Value** paso a paso, directamente en tu navegador, sin IA y sin crear cuenta.
 
-Será una lectura guiada de una cuenta de resultados y una valoración básica, sin IA y sin cuenta.
+Ten papel y bolígrafo delante, intenta resolver cada paso a mano antes de abrir las pistas y comprueba el razonamiento al final de cada bloque.
 
-## Cómo funciona
+<Callout tone="info" title="Datos ficticios para practicar">
+  Ibérica de Componentes S.A. y las tres empresas comparables son completamente ficticias. Los
+  números están redondeados a propósito para entrenar la mecánica de valoración y el cálculo mental
+  sin calculadora.
+</Callout>
 
-Avanzarás por pasos, con pistas en cada decisión.
+## Enunciado y datos de partida
 
-## Qué hacer después
+Eres analista junior en un equipo de M&A en Madrid y preparas una primera estimación indicativa del valor de **Ibérica de Componentes S.A.** (fabricante industrial ficticio):
 
-Te llevará al banco de preguntas y a las opciones de práctica.
+- **Ingresos anuales:** 120 millones de euros (M€).
+- **Margen EBITDA:** 15 %.
+- **Amortizaciones y depreciaciones (D&A):** 4 M€.
+- **Deuda financiera bruta:** 38 M€.
+- **Caja y equivalentes:** 8 M€.
+- **Acciones en circulación:** 12 millones de acciones (sin opciones ni dilución adicional).
 
-## Para seguir
+Para obtener el múltiplo de referencia, cuentas con tres compañías cotizadas comparables del mismo sector:
 
-- [Guías de preparación](/preparacion)
-- [Volver a la guía](/industrias/banca-de-inversion)
+- **Comparable A:** Valor de Empresa (EV) de 160 M€ y EBITDA de 20 M€.
+- **Comparable B:** Valor de Empresa (EV) de 225 M€ y EBITDA de 25 M€.
+- **Comparable C:** Valor de Empresa (EV) de 150 M€ y EBITDA de 15 M€.
+
+## Paso 1: calcular el EBITDA
+
+Con 120 M€ de ingresos y un margen EBITDA del 15 %, calcula el EBITDA anual de Ibérica de Componentes S.A. Pregúntate además por qué usamos EBITDA (y no beneficio neto) cuando trabajamos con Enterprise Value (EV).
+
+<Accordion
+  items={[
+    {
+      id: "p1-pista",
+      title: "Pista del paso 1",
+      content: (
+        <p>
+          Multiplica los ingresos por el margen EBITDA (15 % equivale a 10 % más la mitad de ese 10
+          %). En valoración manda la consistencia: el Enterprise Value representa el valor del
+          negocio para acreedores y accionistas juntos, así que el denominador debe situarse antes
+          de intereses financieros.
+        </p>
+      ),
+    },
+    {
+      id: "p1-solucion",
+      title: "Solución del paso 1",
+      content: (
+        <>
+          <p>
+            <strong>EBITDA = 120 M€ × 15 % = 18 M€.</strong> (El dato de 4 M€ de amortizaciones te
+            indica un EBIT de 14 M€, pero para el múltiplo EV/EBITDA trabajamos directamente con 18
+            M€.)
+          </p>
+          <p>
+            Se utiliza EBITDA porque es una magnitud operativa previa a intereses e impuestos,
+            disponible para remunerar tanto a la deuda como al capital propio. El beneficio neto, en
+            cambio, va después de intereses y pertenece solo a los accionistas (por eso se empareja
+            con Equity Value en el múltiplo PER).
+          </p>
+        </>
+      ),
+    },
+  ]}
+/>
+
+## Paso 2: múltiplo de comparables
+
+Calcula el múltiplo EV/EBITDA de cada una de las tres empresas comparables y obtén la **mediana** y el rango del grupo.
+
+<Accordion
+  items={[
+    {
+      id: "p2-pista",
+      title: "Pista del paso 2",
+      content: (
+        <p>
+          Divide el EV de cada comparable entre su EBITDA. Ordena los tres múltiplos de menor a
+          mayor y elige el valor central (la mediana reduce el impacto de posibles valores
+          extremos).
+        </p>
+      ),
+    },
+    {
+      id: "p2-solucion",
+      title: "Solución del paso 2",
+      content: (
+        <>
+          <ul>
+            <li>Comparable A: 160 M€ / 20 M€ = 8,0x.</li>
+            <li>Comparable B: 225 M€ / 25 M€ = 9,0x.</li>
+            <li>Comparable C: 150 M€ / 15 M€ = 10,0x.</li>
+          </ul>
+          <p>
+            La <strong>mediana es 9,0x</strong>, dentro de un rango de 8,0x a 10,0x. En una
+            operación real comprobarías también diferencias de crecimiento, márgenes y tamaño antes
+            de aplicar prima o descuento.
+          </p>
+        </>
+      ),
+    },
+  ]}
+/>
+
+## Paso 3: estimar el Enterprise Value
+
+Aplica la mediana de 9,0x al EBITDA del paso 1 para estimar el Enterprise Value (EV) central de Ibérica de Componentes S.A., y calcula el rango de valoración entre 8,0x y 10,0x.
+
+<Accordion
+  items={[
+    {
+      id: "p3-pista",
+      title: "Pista del paso 3",
+      content: (
+        <p>
+          Aplica <code>EV = EBITDA × múltiplo EV/EBITDA</code>. En banca de inversión se presenta
+          siempre un rango indicativo, nunca una cifra única cerrada.
+        </p>
+      ),
+    },
+    {
+      id: "p3-solucion",
+      title: "Solución del paso 3",
+      content: (
+        <>
+          <p>
+            <strong>EV central (9,0x):</strong> 18 M€ × 9,0 = <strong>162 M€</strong>.
+          </p>
+          <p>
+            <strong>Rango de EV (8,0x a 10,0x):</strong> entre 18 × 8,0 = 144 M€ y 18 × 10,0 = 180
+            M€.
+          </p>
+        </>
+      ),
+    },
+  ]}
+/>
+
+## Paso 4: puente a Equity Value y precio por acción
+
+Con una deuda financiera bruta de 38 M€, caja de 8 M€ y 12 millones de acciones, calcula la deuda neta, el **Equity Value** implícito (sobre el EV central de 162 M€) y el precio indicativo por acción.
+
+<Accordion
+  items={[
+    {
+      id: "p4-pista",
+      title: "Pista del paso 4",
+      content: (
+        <p>
+          Primero calcula <code>Deuda neta = Deuda financiera bruta - Caja</code>. Después aplica el
+          puente: <code>Equity Value = Enterprise Value - Deuda neta</code> (es decir, restas deuda
+          bruta y sumas caja). Por último, divide el Equity Value entre el número de acciones.
+        </p>
+      ),
+    },
+    {
+      id: "p4-solucion",
+      title: "Solución del paso 4",
+      content: (
+        <>
+          <ul>
+            <li>
+              <strong>Deuda neta:</strong> 38 M€ - 8 M€ = 30 M€.
+            </li>
+            <li>
+              <strong>Equity Value central:</strong> 162 M€ - 30 M€ = <strong>132 M€</strong> (rango
+              de 114 M€ a 150 M€).
+            </li>
+            <li>
+              <strong>Precio indicativo por acción:</strong> 132 M€ / 12 millones de acciones ={" "}
+              <strong>11,00 € por acción</strong> (rango de 9,50 € a 12,50 €).
+            </li>
+          </ul>
+          <p>
+            Comprobación de sentido común: al comprar una empresa endeudada asumes su deuda, por eso
+            la deuda reduce lo que vale el capital propio; la caja disponible hace el efecto
+            contrario y suma valor para el accionista.
+          </p>
+        </>
+      ),
+    },
+  ]}
+/>
+
+## Para seguir practicando
+
+- **Modelización y valoración paso a paso:** profundiza en formatos de prueba y errores habituales en [Pruebas de modelización](/preparacion/guias/pruebas-de-modelizacion).
+- **Cálculo mental y métricas:** entrena márgenes, porcentajes y tasas de crecimiento sin calculadora en [Ejercicios de preparación](/preparacion/ejercicios).
+- **Preguntas técnicas simuladas:** cuando quieras practicar entrevistas técnicas con tu propia clave de API en el navegador, pasa a [Práctica con IA (BYOK)](/preparacion/practica-ia?industria=banca-de-inversion).

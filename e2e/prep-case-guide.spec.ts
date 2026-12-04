@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 const CASE_GUIDE = "/preparacion/guias/entrevistas-de-caso";
-const OUTLINE_GUIDE = "/preparacion/guias/assessment-centres";
+const ASSESSMENT_GUIDE = "/preparacion/guias/assessment-centres";
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 test("case interview guide renders full article, citations, review metadata, error report and tool links", async ({
@@ -100,16 +100,17 @@ test("case interview guide renders full article, citations, review metadata, err
   expect(ldTypes).toContain("Article");
 });
 
-test("outline preparation guide with hasContent: false still renders cleanly", async ({ page }) => {
-  await page.goto(OUTLINE_GUIDE);
+test("assessment centres preparation guide with hasContent: true also renders its full article cleanly", async ({
+  page,
+}) => {
+  await page.goto(ASSESSMENT_GUIDE);
   const main = page.getByRole("main");
+  const article = main.locator("article#guia-articulo");
 
   await expect(main.getByRole("heading", { level: 1, name: "Assessment centres" })).toBeVisible();
-  await expect(
-    main.getByRole("heading", { level: 2, name: "Qué cubre esta página" }),
-  ).toBeVisible();
-  await expect(main.getByRole("heading", { level: 3, name: "Cómo se prepara" })).toBeVisible();
-  await expect(main.locator("article#guia-articulo")).toHaveCount(0);
+  await expect(article).toBeVisible();
+  await expect(article.getByRole("heading", { level: 2, name: "En 30 segundos" })).toBeVisible();
+  await expect(main.getByRole("heading", { name: "Qué cubre esta página" })).toHaveCount(0);
   await expect(
     main.getByRole("heading", { level: 2, name: "Industrias que la usan" }),
   ).toBeVisible();

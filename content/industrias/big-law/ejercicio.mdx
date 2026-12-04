@@ -1,18 +1,147 @@
-export const outline = true;
+## Cómo usar este ejercicio
 
-## De qué trata
+Este ejercicio entrena una tarea habitual de un abogado júnior en mercantil y fusiones y adquisiciones (M&A): revisar hallazgos de una auditoría legal (due diligence), clasificar riesgos y proponer soluciones contractuales antes de firmar una compraventa.
 
-Será el análisis guiado de una cláusula o de un supuesto mercantil, sin IA y sin cuenta.
+Funciona por completo en esta página: sin IA, sin cuenta y sin enviar tus respuestas a ningún servidor. Lee el supuesto con calma, apunta en papel tu respuesta a las preguntas de cada paso y abre después el desplegable para contrastar tu razonamiento jurídico.
 
-## Cómo funciona
+## Supuesto de compraventa (M&A due diligence)
 
-Avanzarás por pasos, con pistas en cada decisión.
+<Callout tone="info" title="Datos ficticios para practicar">
+  Todos los nombres, importes y hechos de este supuesto son completamente inventados con fines
+  prácticos y no corresponden a ninguna empresa ni operación real.
+</Callout>
 
-## Qué hacer después
+Asesoras como abogado júnior al comprador, **Grupo Alcor Industrial, S.L.**, que negocia comprar el 100 % de las participaciones de **Norte Frío Logística, S.L.** (empresa española de transporte refrigerado) por un precio orientativo de **12 millones de euros**, libre de caja y deuda.
 
-Te llevará al banco de preguntas y a las opciones de práctica.
+Al revisar la sala de datos virtual (data room) detectas tres elementos sensibles:
 
-## Para seguir
+1. **Contrato con el cliente principal (38 % de la facturación anual):** incluye una cláusula de cambio de control (change of control) que faculta al cliente a resolver el contrato de forma inmediata y sin indemnización si cambia la titularidad de más del 50 % del capital de Norte Frío Logística sin su consentimiento previo por escrito.
+2. **Contingencias laboral y fiscal:** desde hace tres años, 14 conductores prestan servicios en exclusiva como trabajadores autónomos conduciendo camiones rotulados de la empresa y siguiendo rutas diarias fijadas por el jefe de tráfico. Además, en el Impuesto sobre Sociedades de hace dos ejercicios se dedujo un gasto de 320.000 euros sin factura ni soporte documental acreditativo.
+3. **Calendario y límite que exige el vendedor:** el vendedor presiona para firmar y cerrar el contrato de compraventa (SPA) en diez días sin consultar antes al cliente principal, y propone limitar su responsabilidad total (cap) al 10 % del precio (1,2 millones de euros).
 
-- [Guías de preparación](/preparacion)
-- [Volver a la guía](/industrias/big-law)
+## Análisis guiado en cuatro pasos
+
+Intenta responder por escrito a cada bloque antes de abrir las pistas y el enfoque recomendado:
+
+<Accordion
+  items={[
+    {
+      id: "cambio-de-control",
+      title: "Paso 1. Cláusula de cambio de control (change of control)",
+      content: (
+        <div>
+          <p>
+            <strong>Pregunta guía:</strong> ¿Por qué esta cláusula es un riesgo crítico y por qué no
+            basta con reclamar daños al vendedor después del cierre?
+          </p>
+          <p>
+            <strong>Enfoque recomendado:</strong> Si el comprador adquiere el 100 % del capital sin
+            consentimiento previo por escrito, el cliente que aporta el 38 % de la facturación puede
+            resolver el contrato al día siguiente sin penalización. Eso destruye la tesis de negocio
+            que justifica pagar 12 millones de euros.
+          </p>
+          <p>
+            <strong>Solución contractual:</strong> Separar firma y cierre (signing y closing) e
+            incluir la obtención de la renuncia o consentimiento escrito del cliente (waiver) como{" "}
+            <strong>condición suspensiva al cierre</strong>. Así el comprador no paga ni asume la
+            propiedad hasta asegurar la continuidad del contrato principal.
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: "contingencias",
+      title: "Paso 2. Contingencia laboral y fiscal",
+      content: (
+        <div>
+          <p>
+            <strong>Pregunta guía:</strong> ¿Qué riesgos concretos abren los 14 conductores y el
+            gasto deducido de 320.000 euros, y qué otros equipos debes activar de inmediato?
+          </p>
+          <p>
+            <strong>Enfoque recomendado:</strong> Los indicios de exclusividad, medios rotulados de
+            la empresa y dirección diaria del jefe de tráfico apuntan a un riesgo serio de
+            recalificación laboral (falsos autónomos), con posible liquidación de cuotas a la
+            Seguridad Social, recargos, sanciones y reconocimiento de derechos laborales y
+            antigüedad. En el plano fiscal, un gasto de 320.000 euros sin soporte documental en un
+            ejercicio no prescrito expone a la sociedad a una regularización de cuota, intereses de
+            demora y sanción tributaria.
+          </p>
+          <p>
+            <strong>Acción inmediata:</strong> Escalar ambos hallazgos a los equipos de{" "}
+            <strong>laboral</strong> y <strong>fiscal</strong> para cuantificar una horquilla
+            realista de exposición máxima y valorar si el modelo operativo tras la compra requiere
+            regularizar a los conductores (impacto recurrente en márgenes).
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: "garantias",
+      title: "Paso 3. Estructura de garantías en el contrato de compraventa (SPA)",
+      content: (
+        <div>
+          <p>
+            <strong>Pregunta guía:</strong> ¿Basta con incluir las contingencias en las
+            manifestaciones y garantías generales bajo el límite del 10 % que propone el vendedor?
+          </p>
+          <p>
+            <strong>Enfoque recomendado:</strong> No. Las manifestaciones y garantías generales
+            (reps and warranties) suelen quedar sujetas a límites de cuantía (cap), umbrales mínimos
+            (de minimis y basket) y exclusiones por hechos ya conocidos en la due diligence. Como
+            ambos riesgos ya se han detectado, el comprador necesita{" "}
+            <strong>indemnidades específicas (specific indemnities)</strong> redactadas a medida
+            para cubrir euro a euro las contingencias laboral y fiscal pasadas, sin límite del cap
+            general ni exclusión por conocimiento previo.
+          </p>
+          <p>
+            <strong>Asegurar el cobro:</strong> Una indemnidad sin respaldo puede ser difícil de
+            ejecutar. Conviene pactar una <strong>retención de precio</strong> o un depósito en
+            garantía (escrow) durante el plazo de prescripción aplicable, o bien un ajuste directo
+            del precio si el cliente prefiere cerrar el riesgo hoy.
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: "sintesis",
+      title: "Paso 4. Síntesis ejecutiva para el socio y el cliente",
+      content: (
+        <div>
+          <p>
+            <strong>Pregunta guía:</strong> ¿Cómo resumirías la situación en tres puntos claros para
+            que el socio decida la estrategia negociadora en cinco minutos?
+          </p>
+          <p>
+            <strong>Estructura sugerida:</strong>
+          </p>
+          <ol>
+            <li>
+              <strong>Bloqueo de cierre (riesgo rojo):</strong> no aceptar firma y cierre simultáneo
+              en diez días; exigir separación entre firma y cierre con el consentimiento escrito del
+              cliente principal (38 % de ingresos) como condición suspensiva.
+            </li>
+            <li>
+              <strong>Protección económica (riesgo rojo-ámbar):</strong> cuantificar con laboral y
+              fiscal el coste potencial de los 14 conductores y los 320.000 euros deducidos; exigir
+              indemnidades específicas excluidas del cap del 10 % y respaldadas con retención o
+              escrow (o ajuste de precio).
+            </li>
+            <li>
+              <strong>Siguiente paso negociador:</strong> enviar al vendedor una lista cerrada de
+              tres condiciones antes de avanzar en el borrador del SPA y advertir al equipo
+              financiero del cliente del impacto futuro en costes si los conductores pasan a
+              plantilla.
+            </li>
+          </ol>
+        </div>
+      ),
+    },
+  ]}
+/>
+
+## Para seguir practicando
+
+- Entrena preguntas reales de entrevistas jurídicas y de motivación en el [Banco de preguntas](/preparacion/preguntas).
+- Practica casos abiertos y entrevistas simuladas con tu propia clave de API en el navegador en [Práctica con IA (BYOK)](/preparacion/practica-ia?industria=big-law).
+- Revisa las fases y requisitos legales de entrada en [Proceso de selección](/industrias/big-law/proceso).

@@ -1,0 +1,486 @@
+# Claims ledger: Banca de Inversion en Espana
+# Schema defined in docs/strategy/07-content-system.md section 2 and validated by scripts/content/check-claims.mjs.
+#
+# Extracted from cached Tier 1-2 official pages in .cache/claims/ matching meta.ts indices:
+# 9, 11, 13, 14, 15.
+
+claims:
+  - id: ib-001
+    chapter: empresas
+    claim: "Banco Santander prevé incorporar a más de 400 jóvenes en 2026 en diez países mediante sus programas internacionales Santander Future Talents."
+    kind: fact
+    tier: 1
+    source: 11
+    quote: "Banco Santander will take in over 400 young people in 2026 through its 'Santander Future Talents' international programmes"
+    url: "https://www.santander.com/en/press-room/press-releases/2026/04/santander-to-make-more-than-400-job-offers-to-young-people-in-10-countries"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-002
+    chapter: subsectores
+    claim: "Los programas Santander Future Talents permiten trabajar en negocios globales como Santander Corporate & Investment Banking (SCIB), Wealth Management & Insurance y Retail & Commercial."
+    kind: fact
+    tier: 1
+    source: 11
+    quote: "participants can work in such global businesses and areas as Santander Corporate & Investment Banking (SCIB), Wealth Management & Insurance, Retail & Commercial"
+    url: "https://www.santander.com/en/press-room/press-releases/2026/04/santander-to-make-more-than-400-job-offers-to-young-people-in-10-countries"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-003
+    chapter: perfiles
+    claim: "El Santander Graduate Program se dirige a recién graduados de grado o máster y ofrece una estancia de un año en equipos multidisciplinares en varios mercados."
+    kind: fact
+    tier: 1
+    source: 11
+    quote: "The Santander Graduate Program targets recent degree or master's graduates and offers a one-year stint in multidisciplinary teams based in several markets."
+    url: "https://www.santander.com/en/press-room/press-releases/2026/04/santander-to-make-more-than-400-job-offers-to-young-people-in-10-countries"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-004
+    chapter: el-trabajo
+    claim: "El Santander Graduate Program busca aportar una visión global del negocio y desarrollar habilidades clave aplicables a la carrera profesional posterior."
+    kind: fact
+    tier: 1
+    source: 11
+    quote: "This gives programme participants a global view of the business and the chance to learn crucial skills they can use in the future."
+    url: "https://www.santander.com/en/press-room/press-releases/2026/04/santander-to-make-more-than-400-job-offers-to-young-people-in-10-countries"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-005
+    chapter: perfiles
+    claim: "El Summer Internship Program de Santander está dirigido a estudiantes de penúltimo curso de grado o primer año de máster."
+    kind: fact
+    tier: 1
+    source: 11
+    quote: "The Summer Internship Program is for students in the penultimate year of their degree or first year of a master's degree"
+    url: "https://www.santander.com/en/press-room/press-releases/2026/04/santander-to-make-more-than-400-job-offers-to-young-people-in-10-countries"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-006
+    chapter: el-trabajo
+    claim: "Las prácticas de verano de Santander duran ocho semanas y permiten trabajar en proyectos estratégicos en diversas áreas y mercados del banco."
+    kind: fact
+    tier: 1
+    source: 11
+    quote: "offers them an immersive, eight-week summer internship working on strategic projects in numerous areas of the bank and markets."
+    url: "https://www.santander.com/en/press-room/press-releases/2026/04/santander-to-make-more-than-400-job-offers-to-young-people-in-10-countries"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-007
+    chapter: empresas
+    claim: "Santander reserva 260 plazas conjuntas para el Summer Internship Program y el Graduate Program en Santander CIB y Wealth Management & Insurance."
+    kind: fact
+    tier: 1
+    source: 11
+    quote: "the 260 places available on the Summer Internship Program and Graduate Program for SCIB and Wealth Management & Insurance"
+    url: "https://www.santander.com/en/press-room/press-releases/2026/04/santander-to-make-more-than-400-job-offers-to-young-people-in-10-countries"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-008
+    chapter: proceso
+    claim: "Las convocatorias del Summer Internship Program y del Graduate Program para Santander CIB y Wealth Management & Insurance abren en agosto y septiembre."
+    kind: fact
+    tier: 1
+    source: 11
+    quote: "Program for SCIB and Wealth Management & Insurance will open in August and September."
+    url: "https://www.santander.com/en/press-room/press-releases/2026/04/santander-to-make-more-than-400-job-offers-to-young-people-in-10-countries"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-009
+    chapter: proceso
+    claim: "El área de People, Culture & Organization de Banco Santander y Universia supervisan la selección de jóvenes con proyección internacional."
+    kind: fact
+    tier: 1
+    source: 11
+    quote: "The People, Culture & Organization and Universia will oversee selection to spot and attract the best young talent with an international outlook."
+    url: "https://www.santander.com/en/press-room/press-releases/2026/04/santander-to-make-more-than-400-job-offers-to-young-people-in-10-countries"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-010
+    chapter: empresas
+    claim: "Banco Santander tiene su sede corporativa en Boadilla del Monte (Madrid)."
+    kind: fact
+    tier: 1
+    source: 11
+    quote: "Corporate Headquarters: CGS Av. Cantabria s/n 28660 Boadilla del Monte, Madrid (Spain)"
+    url: "https://www.santander.com/en/press-room/press-releases/2026/04/santander-to-make-more-than-400-job-offers-to-young-people-in-10-countries"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-011
+    chapter: empresas
+    claim: "Las Big 4 agrupan a las cuatro mayores firmas mundiales de contabilidad y auditoría: Deloitte, PricewaterhouseCoopers (PwC), Ernst & Young (EY) y KPMG."
+    kind: fact
+    tier: 2
+    source: 9
+    quote: "Las Big 4 son las mayores firmas de contabilidad y auditoría del mundo: Deloitte LLP (Deloitte), PricewaterhouseCoopers (PwC), Ernst & Young (EY)"
+    url: "https://www.ie.edu/uncover-ie/es/las-big-4-ie-business-school/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-012
+    chapter: subsectores
+    claim: "Las Big 4 ofrecen auditoría, assurance, consultoría, asesoría financiera, gestión de riesgos y cumplimiento fiscal."
+    kind: fact
+    tier: 2
+    source: 9
+    quote: "Las Big 4 ofrecen una amplia gama de servicios: auditoría, assurance, consultoría, asesoría financiera, gestión de riesgos y cumplimiento fiscal."
+    url: "https://www.ie.edu/uncover-ie/es/las-big-4-ie-business-school/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-013
+    chapter: subsectores
+    claim: "Además de auditoría y consultoría, las Big 4 trabajan en fusiones y adquisiciones (M&A), reestructuraciones empresariales y contabilidad forense."
+    kind: fact
+    tier: 2
+    source: 9
+    quote: "También trabajan en fusiones y adquisiciones, reestructuraciones empresariales y contabilidad forense."
+    url: "https://www.ie.edu/uncover-ie/es/las-big-4-ie-business-school/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-014
+    chapter: subsectores
+    claim: "Todas las firmas Big 4 disponen de departamentos legales internos junto a sus áreas financieras y de transacciones."
+    kind: fact
+    tier: 2
+    source: 9
+    quote: "De hecho, todas cuentan con departamentos legales internos."
+    url: "https://www.ie.edu/uncover-ie/es/las-big-4-ie-business-school/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-015
+    chapter: perfiles
+    claim: "Las Big 4 ofrecen tres vías principales de incorporación temprana: programas de prácticas, internships de verano por área y prácticas curriculares."
+    kind: fact
+    tier: 2
+    source: 9
+    quote: "Las Big 4 ofrecen múltiples vías de entrada: programas de prácticas, internships de verano enfocados a áreas específicas y prácticas curriculares"
+    url: "https://www.ie.edu/uncover-ie/es/las-big-4-ie-business-school/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-016
+    chapter: proceso
+    claim: "Las prácticas e internships universitarios en las Big 4 suelen durar entre seis y ocho semanas."
+    kind: fact
+    tier: 2
+    source: 9
+    quote: "Estas experiencias suelen durar entre seis y ocho semanas y permiten adquirir experiencia real y destacar de cara a futuras oportunidades."
+    url: "https://www.ie.edu/uncover-ie/es/las-big-4-ie-business-school/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-017
+    chapter: el-trabajo
+    claim: "En las Big 4, la temporada alta (busy season) suele situarse entre enero y abril por la coincidencia de cierres fiscales y resultados trimestrales."
+    kind: fact
+    tier: 2
+    source: 9
+    quote: "Durante la temporada alta (busy season), normalmente entre enero y abril, cuando coinciden los cierres fiscales y los resultados trimestrales,"
+    url: "https://www.ie.edu/uncover-ie/es/las-big-4-ie-business-school/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-018
+    chapter: perfiles
+    claim: "La guía de IE Business School identifica la organización, la comunicación y la resolución de problemas como competencias clave para acceder a una Big 4."
+    kind: fact
+    tier: 2
+    source: 9
+    quote: "Para conseguir un puesto, es clave desarrollar habilidades como organización, comunicación y resolución de problemas."
+    url: "https://www.ie.edu/uncover-ie/es/las-big-4-ie-business-school/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-019
+    chapter: personas
+    claim: "Las Big 4 impulsan iniciativas tempranas de descubrimiento y diversidad como Discover EY, eventos de descubrimiento de Deloitte, programas de movilidad social de PwC y Women in Technology en KPMG."
+    kind: fact
+    tier: 2
+    source: 9
+    quote: "PwC con programas de movilidad social, Deloitte con eventos de descubrimiento, EY con su programa Discover EY y KPMG con iniciativas como Women in Technology."
+    url: "https://www.ie.edu/uncover-ie/es/las-big-4-ie-business-school/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-020
+    chapter: empresas
+    claim: "La red internacional de las Big 4 les permite participar en operaciones transfronterizas con clientes multinacionales."
+    kind: fact
+    tier: 2
+    source: 9
+    quote: "Su presencia internacional facilita operaciones transfronterizas, mantiene en marcha a multinacionales y ejerce una gran influencia en la investigación y en los estándares contables."
+    url: "https://www.ie.edu/uncover-ie/es/las-big-4-ie-business-school/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-021
+    chapter: empresas
+    claim: "KPMG es la única firma Big 4 cuya sede global está en Amstelveen (Países Bajos) en lugar de Londres."
+    kind: fact
+    tier: 2
+    source: 9
+    quote: "De las Big 4, es la más pequeña y la única que no tiene su sede en Londres, sino en Amstelveen (Países Bajos)."
+    url: "https://www.ie.edu/uncover-ie/es/las-big-4-ie-business-school/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-022
+    chapter: personas
+    claim: "El IE Finance Club es la mayor organización estudiantil de finanzas de IE University y ha reclutado a más de 4.000 estudiantes en los últimos años."
+    kind: fact
+    tier: 1
+    source: 13
+    quote: "The IE Finance Club is IE largest finance organization on campus, having recruited over 4000 students in the past years."
+    url: "https://ieconnects.ie.edu/iefinanceclubs/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-023
+    chapter: personas
+    claim: "El IE Finance Club ofrece programas de educación financiera y experiencia práctica de inversión a estudiantes universitarios."
+    kind: fact
+    tier: 1
+    source: 13
+    quote: "IE Finance Club is dedicated to providing the IE student body with sound financial education programs and real-world investment experience."
+    url: "https://ieconnects.ie.edu/iefinanceclubs/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-024
+    chapter: perfiles
+    claim: "A través de sus eventos, el IE Finance Club ofrece a nuevos miembros una introducción desde cero a las finanzas orientada a prácticas y carrera profesional."
+    kind: fact
+    tier: 1
+    source: 13
+    quote: "Through events, new members are given a ground up introduction to finance with a focus on internship/career preparation."
+    url: "https://ieconnects.ie.edu/iefinanceclubs/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-025
+    chapter: recursos
+    claim: "El IE Finance Club proporciona material educativo para conocer la industria financiera y desarrollar las habilidades técnicas necesarias para el puesto."
+    kind: fact
+    tier: 1
+    source: 13
+    quote: "We provide a range of educational material for you to learn more about the industry, and develop the technical skills needed for the job."
+    url: "https://ieconnects.ie.edu/iefinanceclubs/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-026
+    chapter: personas
+    claim: "El IE Finance Club acerca a los estudiantes a firmas líderes del sector mediante presentaciones de empresas y eventos."
+    kind: fact
+    tier: 1
+    source: 13
+    quote: "Discover the leading firms in the industry. Through company presentations and events."
+    url: "https://ieconnects.ie.edu/iefinanceclubs/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-027
+    chapter: personas
+    claim: "La Investment Society de la Universidad de Navarra invita a ponentes de entidades financieras como Citi, BlackRock, Goldman Sachs y Santander."
+    kind: fact
+    tier: 1
+    source: 14
+    quote: "analistas de reconocidas entidades como Citi, Blackrock, Goldman Sachs, Santander, entre otros."
+    url: "https://www.unav.edu/web/investment-society/actividades"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-028
+    chapter: personas
+    claim: "En las conferencias de la Investment Society de la Universidad de Navarra, profesionales del sector explican la naturaleza de su trabajo y aconsejan a los alumnos."
+    kind: fact
+    tier: 1
+    source: 14
+    quote: "Durante estas ponencias, comparten sus experiencias, describen la naturaleza de su trabajo, ofrecen consejos para los alumnos"
+    url: "https://www.unav.edu/web/investment-society/actividades"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-029
+    chapter: proceso
+    claim: "La Investment Society de la Universidad de Navarra organiza sesiones con profesionales de Recursos Humanos de entidades de banca de inversión para asesorar a sus miembros."
+    kind: fact
+    tier: 1
+    source: 14
+    quote: "Contamos con la participación de profesionales de Recursos Humanos de diversas entidades de Banca de Inversión, quienes brindan asesoramiento a los miembros del club."
+    url: "https://www.unav.edu/web/investment-society/actividades"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-030
+    chapter: proceso
+    claim: "La Investment Society de la Universidad de Navarra colabora en las sesiones de su Facultad centradas en preparar procesos de selección en firmas de banca de inversión."
+    kind: fact
+    tier: 1
+    source: 14
+    quote: "nos involucramos activamente en las sesiones organizadas por la Facultad sobre la preparación para los procesos de selección en diferentes firmas de banca de inversión."
+    url: "https://www.unav.edu/web/investment-society/actividades"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-031
+    chapter: perfiles
+    claim: "Los miembros de la Investment Society de la Universidad de Navarra practican habilidades financieras en competiciones como ICUN y simulaciones como Finance Accelerator Simulations."
+    kind: fact
+    tier: 1
+    source: 14
+    quote: "la participación en competiciones como ICUN (Investment Competition Universidad de Navarra) y simulaciones como Finance Accelerator Simulations, entre otras,"
+    url: "https://www.unav.edu/web/investment-society/actividades"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-032
+    chapter: perfiles
+    claim: "El CFA Program del CFA Institute otorga la designación CFA, la credencial de referencia internacional en la profesión de gestión de inversiones."
+    kind: fact
+    tier: 1
+    source: 15
+    quote: "Achieve the highest distinction in the investment management profession"
+    url: "https://www.cfasociety.org/spain/home"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-033
+    chapter: perfiles
+    claim: "CFA Society Spain emite el certificado Certified Advisor (CAd), reconocido por la CNMV para los requisitos europeos de MiFID II en asesoramiento financiero."
+    kind: fact
+    tier: 1
+    source: 15
+    quote: "The Certified Advisor-CAd Certificate is issued by CFA Society Spain. It is recognized by Spain's national securities regulator, the CNMV"
+    url: "https://www.cfasociety.org/spain/home"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-034
+    chapter: perfiles
+    claim: "CFA Society Spain ofrece el Certificate in Sustainable Investing, enfocado en integrar factores ambientales, sociales y de gobernanza (ESG) en la gestión de inversiones."
+    kind: fact
+    tier: 1
+    source: 15
+    quote: "The Certificate in Sustainable Investing gives you the knowledge you need to manage investments with a focus on integrating environmental, social, and governance factors."
+    url: "https://www.cfasociety.org/spain/home"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-035
+    chapter: recursos
+    claim: "El CFA Institute mantiene abierta la inscripción del CFA Institute Investment Foundations Certificate como credencial introductoria del sector financiero."
+    kind: fact
+    tier: 1
+    source: 15
+    quote: "We are excited to announce that the CFA Institute Investment Foundations Certificate is coming back! Enrollment is now open."
+    url: "https://www.cfasociety.org/spain/home"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-036
+    chapter: personas
+    claim: "CFA Society Spain organiza competiciones y premios en España como el Research Challenge, los Quant Awards y el Concurso de Carteras."
+    kind: fact
+    tier: 1
+    source: 15
+    quote: "Research Challenge Quant Awards Concurso de Carteras 2025 Concurso de Carteras 2026"
+    url: "https://www.cfasociety.org/spain/home"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-037
+    chapter: personas
+    claim: "CFA Society Spain estructura su actividad en comités especializados, entre ellos el Corporates Committee, el Sustainability Committee y el Women in Finance Committee."
+    kind: fact
+    tier: 1
+    source: 15
+    quote: "Corporates Committee Ibero-America Committee Philanthropy Committee Sustainability Committee Women in Finance Committee"
+    url: "https://www.cfasociety.org/spain/home"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-038
+    chapter: recursos
+    claim: "El portal oficial de CFA Society Spain incluye recursos gratuitos de desarrollo profesional, orientación de carrera y estándares éticos."
+    kind: fact
+    tier: 1
+    source: 15
+    quote: "Continuing Professional Development (CPD) Free Development Resources Career Resources Ethics and Standards"
+    url: "https://www.cfasociety.org/spain/home"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-039
+    chapter: recursos
+    claim: "El CFA Institute ofrece conferencias, seminarios web y pódcasts presenciales, virtuales y bajo demanda para formarse y conectar con profesionales."
+    kind: fact
+    tier: 1
+    source: 15
+    quote: "Take advantage of CFA Institute in-person, virtual, and on-demand opportunities to learn, discuss, and network with your peers."
+    url: "https://www.cfasociety.org/spain/home"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ib-040
+    chapter: recursos
+    claim: "CFA Society Spain imparte formación técnica en España como el curso de preparación para CFA Program Level 1 y el Curso Valoración Empresas."
+    kind: fact
+    tier: 1
+    source: 15
+    quote: "Training Courses CFA Program Level 1 Curso Valoración Empresas"
+    url: "https://www.cfasociety.org/spain/home"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"

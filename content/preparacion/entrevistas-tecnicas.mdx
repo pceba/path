@@ -1,0 +1,76 @@
+## En 30 segundos
+
+- **«Entrevista técnica» cubre dos mundos distintos.** En inteligencia artificial y data science evalúa SQL, Python, estadística y diseño de sistemas; en banca de inversión y finanzas cuantitativas contrasta contabilidad, valoración y mercados.
+- **Tu razonamiento en voz alta pesa más que acertar al instante.** Aclara supuestos, propón primero una solución simple correcta y analiza después casos límite, complejidad o sensibilidad.
+- **Prepara la profundidad real del rol, sin muletas.** Practica bajo reloj sin asistentes externos y comprueba siempre qué formato detalla la convocatoria oficial.
+
+## Dos familias distintas bajo el mismo nombre
+
+Cuando una oferta menciona «entrevista técnica», conviene aclarar enseguida de qué familia habla, porque las pruebas de tecnología y las de finanzas apenas comparten temario.
+
+Cada organización adapta sus rondas al puesto y casi nunca publica un programa cerrado. Las fuentes oficiales en España muestran con claridad esta separación:
+
+- **Familia tecnológica (IA, data science y software).** El **XIX Convenio colectivo estatal de consultoría y TI** diferencia en España áreas técnicas específicas como desarrollo de software y sistemas (Área 3), consultoría tecnológica, cloud, datos e inteligencia artificial (Área 4) y ciberseguridad (Área 5) <Cite n={4} />. En perfiles de entrada, **Accenture España** describe tareas técnicas que unen desarrollo de software con métodos cuantitativos y modelos estadísticos sobre datos <Cite n={3} />. En consultoría, **BCG** adapta las entrevistas al rol para evaluar resolución de problemas y capacidad analítica <Cite n={1} />, mientras que pruebas digitales previas como la de **Bain & Company** (Sova o TestGorilla, 30 a 40 minutos) prohíben estrictamente herramientas de IA, grabaciones, capturas o transcripción durante la evaluación <Cite n={2} />.
+- **Familia financiera (banca de inversión, mercados y finanzas cuantitativas).** En banca de inversión, la oferta de graduado de **Rothschild & Co** en Madrid sitúa capacidad analítica y numérica, modelos financieros y valoración (DCF, comparables de cotizadas y transacciones, y LBO) en el núcleo del primer año <Cite n={5} />. En el ecosistema de inversión español, **CFA Society Spain** agrupa a la sociedad local del CFA Institute y sus actividades profesionales <Cite n={6} />.
+
+En la práctica de procesos junior (experiencia general, no temario oficial de ninguna empresa), las entrevistas técnicas tecnológicas combinan ejercicios de SQL o Python, estadística y diseño de sistemas ML o LLM; las financieras encadenan preguntas rápidas de contabilidad, valoración y actualidad de operaciones.
+
+## Cómo pensar en voz alta cuando no sabes la respuesta al instante
+
+Quien entrevista no busca una enciclopedia, sino observar cómo depuras un problema nuevo con calma. Cuando no tengas la respuesta al segundo, aplica cuatro pasos:
+
+1. **Aclara enunciado y supuestos.** Reformula el objetivo en una frase y pregunta qué restricciones importan. En SQL o código: volumen de datos, nulos, duplicados o zona horaria. En ML o LLM: métrica de negocio, latencia máxima, coste por consulta y datos etiquetados. En finanzas: efecto fiscal, impacto en caja y horizonte temporal.
+2. **Construye primero una solución simple correcta.** Empieza por una base que funcione y justifica por qué cubre lo esencial: una consulta SQL clara con CTE, un modelo sencillo bien validado o el impacto paso a paso de un cambio contable en los tres estados financieros.
+3. **Analiza casos límite, complejidad o sensibilidad.** Con la base segura, muestra criterio señalando dónde puede fallar:
+   - **Código y SQL:** tablas vacías, empates (`RANK` frente a `ROW_NUMBER`), complejidad temporal y espacial o índices.
+   - **Datos e IA:** fuga de datos (data leakage), clases desbalanceadas, deriva en producción, alucinaciones o falta de conjunto de evaluación limpio.
+   - **Finanzas:** qué cambia si sube la tasa impositiva, cambia el tipo de interés o cae el múltiplo de salida.
+4. **Separa lo que sabes de lo que deduces.** Si no recuerdas un nombre de función o una excepción contable rara, dilo con naturalidad («No recuerdo el método exacto en pandas, pero la lógica es agrupar por usuario y calcular la mediana móvil»). Inventar con aplomo resta mucha más credibilidad que razonar el principio correcto.
+
+## Checklist práctico por perfil
+
+Resumen práctico basado en experiencia de preparación; contrasta siempre cada bloque con la descripción concreta del puesto.
+
+### Data science
+
+- **SQL de negocio:** `JOIN` (controlando duplicados y filas perdidas), `GROUP BY` con `HAVING`, funciones de ventana (`ROW_NUMBER`, `LAG`, acumulados móviles), CTE legibles y tratamiento de nulos.
+- **Python analítico:** limpieza de tablas, fechas, agregaciones y código ordenado en funciones reutilizables.
+- **Estadística y tests A/B:** tamaño muestral, potencia, lectura real de p-valor e intervalos de confianza, sesgo de selección, efecto novedad y métricas de control (guardrails).
+- **Modelado e impacto:** elegir la métrica adecuada al coste del error (precisión, recall, F1, AUC o MAE), prevenir fuga de datos y traducir el resultado a una decisión clara.
+
+### Inteligencia artificial
+
+- **Fundamentos de ML:** sobreajuste y regularización, particiones entrenamiento/validación/prueba (incluida partición temporal), árboles impulsados frente a redes neuronales y datos desequilibrados.
+- **Sistemas con LLM:** recuperación aumentada (RAG), fragmentación (chunking), embeddings, salidas estructuradas y control de alucinaciones.
+- **Evaluación y producción:** diseñar un conjunto de evaluación offline antes de iterar prompts o modelos, latencia p95, coste por mil peticiones, monitorización de deriva y planes de respaldo ante fallos.
+- **Criterio técnico:** explicar cuándo **no** conviene usar un LLM porque una regla determinista, una búsqueda clásica o un modelo ligero resuelven mejor el problema.
+
+### Banca de inversión
+
+- **Contabilidad:** impacto encadenado de un ajuste (amortización, inventario o deuda) en cuenta de resultados, flujo de caja y balance, más capital circulante.
+- **Valoración:** puente entre EV y Equity Value, múltiplos EV/EBITDA y PER, pasos de un DCF (FCFF, WACC y valor terminal) y palancas de retorno de un LBO.
+- **Operaciones recientes:** explicar en dos minutos una operación reciente en España o Europa (comprador, motivo y riesgo principal). Si además hay hoja de cálculo, amplía en [Pruebas de modelización](/preparacion/guias/pruebas-de-modelizacion).
+
+## Plan de práctica con herramientas de Path
+
+Alterna repaso breve de conceptos con práctica activa bajo reloj en cuatro pasos:
+
+1. **Detecta huecos reales.** Selecciona tu especialidad en el [Banco de preguntas](/preparacion/preguntas) y contesta en voz alta antes de revisar claridad, rigor y supuestos con la rúbrica.
+2. **Entrena cálculo y órdenes de magnitud.** Dedica diez o quince minutos diarios a porcentajes, tasas y métricas en [Ejercicios de cálculo y métricas](/preparacion/ejercicios) para responder con fluidez en directo.
+3. **Completa el ejercicio guiado de tu perfil.** Recorre el planteamiento paso a paso (sin cuenta ni clave) en el [Ejercicio de inteligencia artificial](/industrias/inteligencia-artificial/ejercicio), el [Ejercicio de data science](/industrias/data-science/ejercicio) o el [Ejercicio de banca de inversión](/industrias/banca-de-inversion/ejercicio).
+4. **Simula repreguntas cronometradas.** Usa [Práctica con IA (BYOK)](/preparacion/practica-ia) con tu propia clave en el navegador para entrenar preguntas de seguimiento. Recuerda que en pruebas reales muchas firmas prohíben estrictamente cualquier asistente de IA, como advierte Bain en su evaluación digital <Cite n={2} />: practica siempre sin red antes del día real.
+
+## Errores habituales
+
+<Callout tone="info" title="Experiencia y práctica">
+
+Patrones frecuentes al preparar entrevistas técnicas en tecnología y finanzas, no criterios oficiales publicados por ninguna empresa.
+
+- **Empezar a escribir código o fórmulas sin aclarar supuestos:** resolver el problema equivocado consume minutos críticos.
+- **Pensar en completo silencio:** sin oír tu razonamiento, el entrevistador no puede darte una pista ni evaluar cómo acotas el problema.
+- **Recitar definiciones sin conectarlas con el caso:** definir WACC o sobreajuste sin explicar qué cambia en el ejemplo evidencia poca práctica.
+- **Olvidar casos límite y validación:** entregar consultas o modelos que solo funcionan en el «caso feliz» sin revisar nulos, duplicados, fuga de datos o sensibilidad.
+- **Inventar términos o cifras cuando dudas:** fingir seguridad ante un error evidente daña la confianza mucho más que admitir un hueco y razonarlo.
+- **Estudiar siempre con autocompletado o IA:** entrenar con ayudas externas te deja sin soltura cuando llega una pizarra, un editor limpio o una entrevista oral.
+
+</Callout>

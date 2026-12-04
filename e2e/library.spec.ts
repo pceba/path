@@ -20,9 +20,10 @@ test("/preparacion lists the guides and each frame opens", async ({ page }) => {
       .first(),
   ).toBeVisible();
 
-  // A guide without text yet shows its outline as plain content, not a status badge.
+  // Every preparation guide renders full cited article content, never an outline or status badge.
   await page.goto("/preparacion/guias/assessment-centres");
-  await expect(page.getByRole("heading", { level: 3, name: "Cómo se prepara" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Assessment centres" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "En 30 segundos" })).toBeVisible();
   await expect(page.getByText("En preparación")).toHaveCount(0);
 });
 

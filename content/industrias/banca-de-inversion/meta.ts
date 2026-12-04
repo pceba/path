@@ -3,8 +3,8 @@ import type { Source } from "@/components/ui";
 /** Front matter shared by every investment-banking section (AGENTS.md rule 8). */
 export const meta = {
   reviewer: "pendiente",
-  reviewed_at: "2026-11-27",
-  next_review: "2027-05-27",
+  reviewed_at: "2026-12-04",
+  next_review: "2027-06-04",
 } as const;
 
 /** Numbered sources: `<Cite n={1} />` points at sources[0], and so on. */

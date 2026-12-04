@@ -1,0 +1,93 @@
+## En 30 segundos
+
+- **Un modelo limpio y sin errores vale más que uno complejo e ilegible.** En banca de inversión, finanzas corporativas (corporate finance) y capital riesgo (private equity), estas pruebas contrastan lógica contable, valoración y orden en hoja de cálculo bajo reloj.
+- **Cuatro pilares cubren casi cualquier enunciado junior.** Conexión de los tres estados financieros, valoración por múltiplos (EV/EBITDA y PER), flujo de caja descontado (DCF) con WACC y valor terminal, y lógica básica de un LBO.
+- **Comprueba el balance y los órdenes de magnitud antes de entregar.** Separar entradas de fórmulas, evitar números fijos dentro de cálculos y verificar si el valor tiene sentido económico evita los fallos más graves.
+
+## Dónde aparecen y qué evalúan
+
+Las pruebas de modelización financiera aparecen en **banca de inversión**, **finanzas corporativas**, **equipos de transacciones** y **capital riesgo (private equity)**.
+
+Ninguna de las firmas revisadas en España publica en abierto el enunciado ni la duración exacta de sus pruebas. Lo que sí confirman sus páginas oficiales son los programas de entrada y las tareas del analista:
+
+- **Rothschild & Co**, en su oferta de graduado en Global Advisory en Madrid, incluye construir y mantener modelos financieros bajo guía de banqueros senior, y valorar con flujos de caja descontados (DCF), comparables de cotizadas y transacciones y LBO; pide capacidad analítica y numérica, atención al detalle y organización <Cite n={1} />.
+- **Alantra** ofrece programa de analistas, prácticas largas de seis a doce meses (con evaluación para el programa del año siguiente) y prácticas de verano de ocho a diez semanas <Cite n={2} />.
+- **EY-Parthenon** describe «Transactions and Corporate Finance» en torno a compras, desinversiones, valoraciones y ejecución de operaciones <Cite n={3} />.
+- **Santander Corporate & Investment Banking** convoca su programa internacional de graduados y prácticas de verano de ocho a diez semanas <Cite n={4} />.
+- **CFA Society Spain** impulsa actividades de análisis financiero en España <Cite n={5} /> y organiza la fase local del **CFA Institute Research Challenge**, concurso universitario de análisis y valoración de acciones con formato y fechas en su web oficial <Cite n={6} />.
+
+En la práctica (experiencia general, no un examen confirmado por una firma concreta), la prueba dura de una a tres horas en hoja de cálculo (o se plantea «en papel» en entrevista) y evalúa lógica de caja, limpieza del archivo y capacidad para resumir una conclusión de valoración.
+
+## Los cuatro bloques que conviene dominar
+
+Aunque cambien el sector o el detalle, casi todas las pruebas junior combinan cuatro piezas técnicas.
+
+### 1. Conexión de los tres estados financieros
+
+Todo modelo enlaza **cuenta de resultados (P&G)**, **balance** y **estado de flujos de caja**:
+
+- El **resultado neto** sale de la cuenta de resultados, alimenta el patrimonio neto (menos dividendos) y abre el flujo de caja operativo.
+- Las **amortizaciones** no implican salida de caja: se suman en el flujo operativo y reducen el inmovilizado neto en el balance.
+- El **capital circulante (working capital)** ajusta la caja: subir clientes o existencias consume caja; subir proveedores la genera.
+- El **capex** resta en inversión y suma en inmovilizado; deuda nueva o amortizaciones pasan por financiación y actualizan la deuda del balance.
+- La **caja final** entra en el activo corriente y cierra `Activo = Pasivo + Patrimonio neto`.
+
+### 2. Valoración por múltiplos: EV/EBITDA y PER
+
+Los múltiplos contrastan valor frente a cotizadas comparables o transacciones recientes, como describe Rothschild & Co <Cite n={1} />:
+
+- **Consistencia:** el **valor de empresa (Enterprise Value, EV)** corresponde a deuda y capital propio, así que se divide por ventas, EBITDA o EBIT. La **capitalización (Equity Value)** corresponde solo a accionistas, así que se divide por el beneficio neto (**PER**).
+- **Puente entre EV y Equity Value:** `EV = Equity Value + Deuda financiera total - Caja y equivalentes` (más minoritarios y preferentes si existen). Un signo invertido arruina el precio por acción.
+- **Lectura crítica:** un múltiplo más alto no implica sin más que la empresa esté «cara»; puede reflejar mayor crecimiento, márgenes o menor intensidad de capital.
+
+### 3. Flujo de caja descontado (DCF), WACC y valor terminal
+
+El **DCF** trae a valor presente los **flujos de caja libres para la empresa (FCFF)**:
+
+1. **Proyecta flujos** (normalmente cinco años): `EBIT × (1 - impuestos) + Amortizaciones - Variación de circulante - Capex`.
+2. **Descuenta al WACC:** pondera el coste del capital propio (CAPM) y el de la deuda tras impuestos según la estructura objetivo.
+3. **Estima el valor terminal:** por perpetuidad (`FCFF final × (1 + g) / (WACC - g)`, con `g` menor que el crecimiento económico a largo plazo y menor que el WACC) o por múltiplo de salida sobre el EBITDA final.
+4. **Sensibilidad:** si el valor terminal supera el 80 % del EV, revisa supuestos y cruza WACC con `g` o con el múltiplo de salida.
+
+### 4. Lógica básica de un LBO
+
+En una **compra apalancada (LBO)**, un fondo combina capital propio y deuda que se repaga con la caja del negocio. Domina tres palancas de retorno:
+
+- **Reducción de deuda:** la caja libre amortiza deuda y eleva el valor del capital propio al salir.
+- **Crecimiento de EBITDA:** mayores ventas o márgenes amplían el beneficio operativo.
+- **Variación de múltiplo:** vender por encima o por debajo del EV/EBITDA de compra (en el escenario base suele mantenerse constante).
+- **Retorno:** mide **múltiplo sobre capital (MoIC)** y **tasa interna de retorno (TIR)** (duplicar en cinco años ronda un 15 % de TIR anual; triplicar, un 25 %).
+
+## Reglas de orden en hoja de cálculo bajo presión
+
+El evaluador suele auditar tus fórmulas celda por celda. Cinco reglas sostienen el orden bajo reloj:
+
+- **Separa inputs de fórmulas:** agrupa los supuestos arriba y enlaza desde ahí cada cálculo; evita cifras fijas («hardcodes») dentro de fórmulas.
+- **Códigos claros:** la convención habitual usa azul para entradas, negro para fórmulas en la misma pestaña y verde para enlaces entre pestañas, siempre con etiquetas explícitas, unidades visibles (miles o millones) y formatos homogéneos.
+- **Comprobación de balance:** añade `Check = Activo - (Pasivo + Patrimonio neto)` en cada año proyectado; si no da exactamente cero, revisa signos antes de pasar a valorar.
+- **Órdenes de magnitud:** reserva diez minutos finales para comprobar si márgenes, EV, TIR y referencias fijas (`$`) tienen sentido económico.
+- **Bloque resumen:** deja arriba los resultados clave (rango de valoración o MoIC y TIR) con dos frases de conclusión.
+
+## Cómo practicar en bloques cortos
+
+Entrenar en sesiones de 45 a 60 minutos rinde más que construir hojas gigantes una sola vez:
+
+1. **Agiliza el cálculo mental y de ratios.** Entrena márgenes, múltiplos y descuentos en [Ejercicios de cálculo y métricas](/preparacion/ejercicios) para detectar errores de magnitud al instante.
+2. **Revisa el contexto del proceso en España.** Consulta programas, calendarios y temas técnicos en [Proceso de selección en banca de inversión](/industrias/banca-de-inversion/proceso).
+3. **Empieza por el recorrido guiado.** Repasa cuenta de resultados, múltiplos y DCF en el [Ejercicio de banca de inversión](/industrias/banca-de-inversion/ejercicio) y refuerza conceptos orales en [Entrevistas técnicas](/preparacion/guias/entrevistas-tecnicas).
+4. **Construye un modelo simple en 60 minutos.** Descarga el último informe anual de una cotizada española, enlaza los tres estados con tres años proyectados y calcula un DCF básico hasta que el balance cuadre a la primera.
+5. **Defiende tus supuestos en voz alta.** Practica preguntas técnicas de seguimiento con tu propia clave en [Práctica con IA para banca de inversión](/preparacion/practica-ia?industria=banca-de-inversion).
+
+## Errores habituales
+
+<Callout tone="info" title="Experiencia y práctica">
+
+Errores frecuentes al entrenar modelos financieros con tiempo limitado, no criterios oficiales publicados por ninguna firma.
+
+- **Tapar un descuadre de balance con un ajuste manual:** forzar la caja para que cuadre delata un error de enlace; revisa signos de circulante, amortización y dividendos.
+- **Mezclar Enterprise Value con métricas de accionista:** dividir EV entre beneficio neto o Equity Value entre EBITDA rompe la consistencia básica.
+- **Esconder números fijos dentro de fórmulas:** escribir `=B12*1,05` en vez de enlazar un supuesto impide auditar el modelo y rompe las tablas de sensibilidad.
+- **Arrastrar fórmulas sin fijar referencias ni revisar unidades:** olvidar fijar el WACC o mezclar miles con millones produce valores incoherentes.
+- **Entregar sin comprobar órdenes de magnitud ni escribir conclusión:** acabar en el último segundo sin validar si la cifra tiene sentido ni resumir la decisión debilita todo el trabajo.
+
+</Callout>

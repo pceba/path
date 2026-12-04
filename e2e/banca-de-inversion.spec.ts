@@ -64,7 +64,7 @@ test("investment banking: hub -> proceso -> ejercicio -> recursos, sueldos and t
 test("an outline chapter shows what it will cover, without sources or a review stamp", async ({
   page,
 }) => {
-  await page.goto("/industrias/banca-de-inversion/perfiles");
+  await page.goto("/industrias/private-equity/perfiles");
   await expect(page.getByRole("heading", { level: 1, name: "Perfiles y grados" })).toBeVisible();
   const article = page.getByRole("article");
   await expect(article.getByRole("heading", { level: 2 }).first()).toBeVisible();
