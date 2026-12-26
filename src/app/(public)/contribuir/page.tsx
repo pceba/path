@@ -29,7 +29,7 @@ const ASKS = [
   },
   {
     title: "Licencia abierta",
-    body: "Los textos son CC BY-SA 4.0: cualquiera puede copiarlos y adaptarlos citando la autoría y manteniendo la misma licencia. Al proponer cambios aceptas esa licencia.",
+    body: "Los textos de las guías se publican bajo CC BY-NC-SA 4.0: estudiantes y asociaciones pueden compartirlos y adaptarlos sin fines comerciales citando la autoría. Al proponer cambios aceptas esa licencia.",
   },
   {
     title: "Sin pagos por empresa",
