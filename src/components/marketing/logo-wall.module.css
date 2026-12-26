@@ -1,6 +1,8 @@
 .wall {
   display: grid;
   gap: var(--space-6);
+  padding-block-start: var(--space-8);
+  border-block-start: 1px solid var(--color-border);
 }
 
 .head {

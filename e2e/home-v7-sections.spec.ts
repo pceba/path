@@ -315,7 +315,9 @@ test.describe("tools", () => {
     await expect(tabs.last()).toHaveAttribute("aria-selected", "true");
 
     await tabs.nth(2).click();
-    const panel = page.getByRole("tabpanel");
+    const panel = page
+      .getByRole("region", { name: "Todo lo que necesitas para entrar" })
+      .getByRole("tabpanel");
     await expect(panel).toHaveCount(1);
     await expect(panel.getByRole("link", { name: "Abrir Candidaturas" })).toHaveAttribute(
       "href",
