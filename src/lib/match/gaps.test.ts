@@ -39,10 +39,11 @@ describe("skillGaps", () => {
     expect(gaps?.have).toEqual([]);
   });
 
-  it("is deterministic and reports the provisional status of unpublished guides", () => {
+  it("is deterministic and reports reviewed status across all 7 live guides", () => {
     const profile = { skills: ["SQL"], languages: [] };
     expect(skillGaps(profile, "data-science")).toEqual(skillGaps(profile, "data-science"));
-    expect(skillGaps(profile, "private-equity")?.status).toBe("provisional");
+    expect(skillGaps(profile, "private-equity")?.status).toBe("reviewed");
+    expect(skillGaps(profile, "entrepreneurship")?.status).toBe("reviewed");
     expect(skillGaps(profile, "data-science")?.status).toBe("reviewed");
     expect(skillGaps(profile, "ai")?.status).toBe("reviewed");
     expect(skillGaps(profile, "consulting")?.status).toBe("reviewed");

@@ -29,17 +29,7 @@ export type Cell =
     }
   | { value: null; reason: string };
 
-const PREPARING = "Sin datos citados";
 const none = (reason: string): Cell => ({ value: null, reason });
-const preparing: Record<DimensionId, Cell> = {
-  horario: none(PREPARING),
-  entrada: none(PREPARING),
-  perfil: none(PREPARING),
-  sueldo: none(PREPARING),
-  ritmo: none(PREPARING),
-  idiomas: none(PREPARING),
-  ciudades: none(PREPARING),
-};
 
 export const COMPARE: Record<IndustrySlug, Record<DimensionId, Cell>> = {
   "banca-de-inversion": {
@@ -128,7 +118,31 @@ export const COMPARE: Record<IndustrySlug, Record<DimensionId, Cell>> = {
       source: "consultoria/subsectores",
     },
   },
-  "private-equity": preparing,
+  "private-equity": {
+    horario: none("Sin encuesta pública de horas en España"),
+    entrada: {
+      value:
+        "Principalmente tras banca de inversión o M&A; programas directos europeos de analista (Warburg Pincus abre en agosto) y prácticas en gestoras locales.",
+      source: "private-equity/proceso",
+    },
+    perfil: {
+      value:
+        "Curiosidad intelectual y trayectorias diversas (Warburg Pincus Europa); equipos reducidos (Nazca declara 43 profesionales para >1.000 M€).",
+      source: "private-equity/perfiles",
+    },
+    sueldo: {
+      value:
+        "Estimación Michael Page 2026 (España): Analista 35-55K € + 10-40 % bonus; Asociado 55-75K € + 20-50 % (sin carry). Carried interest integrado al 50 % (Ley 28/2022).",
+      source: "private-equity/sueldos",
+    },
+    ritmo: none("Sin fuente pública de años por nivel en España"),
+    idiomas: none("La guía no cita un requisito oficial único de idiomas"),
+    ciudades: {
+      value:
+        "Madrid y Barcelona concentran las gestoras verificadas (MCH, Nazca, Abac, Realza, Suma Capital, PAI Partners, Samaipata, Adara y Nauta).",
+      source: "private-equity/empresas",
+    },
+  },
   "data-science": {
     horario: {
       value:
@@ -191,5 +205,29 @@ export const COMPARE: Record<IndustrySlug, Record<DimensionId, Cell>> = {
       source: "inteligencia-artificial/empresas",
     },
   },
-  emprendimiento: preparing,
+  emprendimiento: {
+    horario: none("Varía según fase del proyecto; sin encuesta única en España"),
+    entrada: {
+      value:
+        "Constitución de SL desde 1 € por CIRCE/DUE (Ley 18/2022), certificación ENISA (Ley 28/2022), aceleradoras como Lanzadera o incorporación como primer empleado.",
+      source: "emprendimiento/proceso",
+    },
+    perfil: {
+      value:
+        "Sin titulación habilitante; la Ley 28/2022 incluye también spin-offs universitarias (Ley 14/2011) y visado de teletrabajo internacional.",
+      source: "emprendimiento/perfiles",
+    },
+    sueldo: {
+      value:
+        "Stock options exentas hasta 50.000 €/año en IRPF y pluriactividad bonificada al 100 % durante 3 años (Ley 28/2022); suelo TIC BOE 2026 desde 17.819 € en Área 3.",
+      source: "emprendimiento/sueldos",
+    },
+    ritmo: none("Depende de tracción, ronda y crecimiento de cada empresa"),
+    idiomas: none("La guía no cita un requisito oficial único de idiomas"),
+    ciudades: {
+      value:
+        "Ecosistema distribuido en España: aceleradoras como Lanzadera (Valencia), fondos en Madrid y Barcelona (Samaipata, Adara, Nauta) y red nacional ONE/ENISA.",
+      source: "emprendimiento/empresas",
+    },
+  },
 };

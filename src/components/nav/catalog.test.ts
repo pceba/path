@@ -74,8 +74,8 @@ describe("neighbours", () => {
     expect(next?.href).toBe(pageHref("consultoria", sections[0]!.slug));
   });
 
-  it("walks the same ten chapters in an industry that is still an outline", () => {
-    const outline = INDUSTRIES.find((i) => i.status === "preparing")!;
+  it("walks the same ten chapters in an industry marked preparing", () => {
+    const outline = { ...consulting, status: "preparing" as const };
     const { prev, next } = neighbours(outline, outline.sections[0]!.slug);
     expect(prev?.href).toBe(industryHref(outline.slug));
     expect(next?.href).toBe(pageHref(outline.slug, outline.sections[1]!.slug));

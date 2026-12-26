@@ -1,18 +1,114 @@
-export const outline = true;
+export const ticRows = [
+  { level: "E2 (entrada Área 3)", y2026: "17.819,00 €", y2027: "18.353,57 €" },
+  { level: "D1 (Área 3)", y2026: "20.436,01 €", y2027: "21.049,09 €" },
+  { level: "C1 (Área 3)", y2026: "28.423,34 €", y2027: "29.276,04 €" },
+  { level: "A1 (Área 3)", y2026: "30.904,37 €", y2027: "31.831,50 €" },
+];
 
-## Qué estudios usamos
+export const wrapStyle = {
+  overflowX: "auto",
+  marginBlock: "var(--space-4)",
+};
 
-Mostrará solo estudios de remuneración publicados, con su año y su autor.
+export const tableStyle = {
+  width: "100%",
+  borderCollapse: "collapse",
+  fontSize: "var(--text-xs)",
+};
 
-## Rangos por nivel
+export const captionStyle = {
+  textAlign: "start",
+  marginBlockEnd: "var(--space-2)",
+  fontWeight: 600,
+  fontSize: "var(--text-sm)",
+  color: "var(--color-text)",
+};
 
-Pondrá cada rango junto a su fuente y sus límites.
+export const thHeadStyle = {
+  padding: "var(--space-2)",
+  textAlign: "start",
+  borderBlockEnd: "1px solid var(--color-border)",
+  color: "var(--color-text-muted)",
+  fontWeight: 500,
+};
 
-## Qué no sabemos
+export const thRowStyle = {
+  padding: "var(--space-2)",
+  textAlign: "start",
+  borderBlockEnd: "1px solid var(--color-border)",
+  fontWeight: 500,
+  color: "var(--color-text)",
+};
 
-Dirá cuándo no hay estudio citable, en lugar de estimar una cifra.
+export const tdNumStyle = {
+  padding: "var(--space-2)",
+  textAlign: "start",
+  borderBlockEnd: "1px solid var(--color-border)",
+  fontVariantNumeric: "var(--numeric-tabular)",
+  whiteSpace: "nowrap",
+};
 
-## Para seguir
+## En 30 segundos
 
-- [Compara las industrias](/industrias)
-- [Volver a la guía](/industrias/emprendimiento)
+- **Dos realidades distintas:** como fundador en fase inicial tus ingresos dependen de la caja y la facturación (con bonificación del 100 % en la cuota mínima de autónomos durante tres años si emprendes en pluriactividad); como primer empleado combinas salario fijo y, a veces, participación en el capital (stock options o phantom shares) <Cite n={1} />.
+- **Fiscalidad favorable de stock options en España:** la Ley 28/2022 eleva de 12.000 € a **50.000 € anuales** la exención en IRPF por entrega de acciones, participaciones o ejercicio de opciones en empresas emergentes, y habilita hasta un **20 % de autocartera** en sociedades limitadas emergentes para planes de retribución <Cite n={1} />.
+- **Suelo legal verificable para perfiles contratados:** las tablas del XIX Convenio TIC en el BOE (2026-2027) sirven como referencia mínima legal cuando la startup aplica ese convenio; no publicamos medias de sueldos de fundadores sin un estudio independiente fechado <Cite n={10} />.
+
+## Stock options, autocartera y pluriactividad (BOE)
+
+La Ley 28/2022 modificó tres puntos decisivos para compensar talento joven en startups españolas <Cite n={1} />:
+
+- **Exención de 50.000 € anuales en IRPF:** la entrega de acciones o participaciones (o el ejercicio de opciones de compra previamente concedidas) a empleados de empresas emergentes queda exenta hasta 50.000 € al año (frente a los 12.000 € del régimen general) <Cite n={1} />.
+- **Autocartera de hasta el 20 % del capital en SL:** las sociedades limitadas emergentes pueden autorizar en junta la adquisición de participaciones propias hasta el 20 % del capital exclusivamente para ejecutar planes de retribución a administradores, empleados y colaboradores <Cite n={1} />.
+- **Pluriactividad bonificada al 100 %:** si mantienes un empleo por cuenta ajena mientras te das de alta como autónomo para levantar tu empresa emergente, tienes una bonificación del **100 % de la cuota mínima de autónomos** durante un máximo de **tres años** mientras persista la pluriactividad <Cite n={1} />.
+
+## Referencia mínima legal TIC en España (BOE 2026-2027)
+
+Si te incorporas contratado a una startup tecnológica acogida al XIX Convenio estatal de consultoría y tecnologías de la información (BOE-A-2026-9024), estos son los mínimos brutos anuales legales del Área 3 (Desarrollo de software y sistemas, 14 pagas) <Cite n={10} />:
+
+<div
+  tabIndex={0}
+  role="region"
+  aria-label="Mínimos anuales brutos del XIX Convenio TIC en Área 3 para 2026 y 2027"
+  style={wrapStyle}
+>
+  <table style={tableStyle}>
+    <caption style={captionStyle}>
+      Referencia mínima legal Área 3 TIC (BOE-A-2026-9024, bruto anual en 14 pagas)
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col" style={thHeadStyle}>
+          Grupo y nivel
+        </th>
+        <th scope="col" style={thHeadStyle}>
+          2026 (bruto anual)
+        </th>
+        <th scope="col" style={thHeadStyle}>
+          2027 (bruto anual)
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      {ticRows.map((row) => (
+        <tr key={row.level}>
+          <th scope="row" style={thRowStyle}>
+            {row.level}
+          </th>
+          <td style={tdNumStyle}>{row.y2026}</td>
+          <td style={tdNumStyle}>{row.y2027}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<Callout tone="info" title="Experiencia y práctica">
+
+Cuando una startup te ofrezca salario menor a cambio de equity, pide siempre cuatro datos por escrito: porcentaje real (no solo número de participaciones sin total), precio de ejercicio (strike), calendario de consolidación (vesting habitual de 4 años con 1 año de cliff) y si existe preferencia de liquidación para inversores.
+
+</Callout>
+
+## Siguiente paso
+
+Revisa cómo se constituye una SL telemáticamente, cómo certificarse en ENISA y cómo se evalúa un proyecto o una candidatura en [Proceso de selección](/industrias/emprendimiento/proceso).

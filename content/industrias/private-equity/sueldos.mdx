@@ -1,18 +1,114 @@
-export const outline = true;
+export const payRows = [
+  { level: "Analista", base: "35-55K €", bonus: "10-40 %" },
+  { level: "Asociado", base: "55-75K €", bonus: "20-50 %" },
+  { level: "VP", base: "75-110K €", bonus: "40-80 %" },
+  { level: "Director", base: "110-180K €", bonus: "80-120 %" },
+];
 
-## Qué estudios usamos
+export const wrapStyle = {
+  overflowX: "auto",
+  marginBlock: "var(--space-4)",
+};
 
-Mostrará solo estudios de remuneración publicados, con su año y su autor.
+export const tableStyle = {
+  width: "100%",
+  borderCollapse: "collapse",
+  fontSize: "var(--text-xs)",
+};
 
-## Rangos por nivel
+export const captionStyle = {
+  textAlign: "start",
+  marginBlockEnd: "var(--space-2)",
+  fontWeight: 600,
+  fontSize: "var(--text-sm)",
+  color: "var(--color-text)",
+};
 
-Pondrá cada rango junto a su fuente y sus límites.
+export const thHeadStyle = {
+  padding: "var(--space-2)",
+  textAlign: "start",
+  borderBlockEnd: "1px solid var(--color-border)",
+  color: "var(--color-text-muted)",
+  fontWeight: 500,
+};
 
-## Qué no sabemos
+export const thRowStyle = {
+  padding: "var(--space-2)",
+  textAlign: "start",
+  borderBlockEnd: "1px solid var(--color-border)",
+  fontWeight: 500,
+  color: "var(--color-text)",
+};
 
-Dirá cuándo no hay estudio citable, en lugar de estimar una cifra.
+export const tdNumStyle = {
+  padding: "var(--space-2)",
+  textAlign: "start",
+  borderBlockEnd: "1px solid var(--color-border)",
+  fontVariantNumeric: "var(--numeric-tabular)",
+  whiteSpace: "nowrap",
+};
 
-## Para seguir
+## En 30 segundos
 
-- [Compara las industrias](/industrias)
-- [Volver a la guía](/industrias/private-equity)
+- **Estimación salarial en España (2026):** el Estudio de Remuneración 2026 de Michael Page (sección Investment Banking / Private Equity / Fondos de deuda) estima un rango de analista en España de 35-55K € fijos más 10-40 % de bonus, y de asociado de 55-75K € más 20-50 % <Cite n={16} />.
+- **Es una estimación de mercado, no una oferta ni cifras por firma:** varía mucho entre una gestora española pequeña, un fondo mid-market consolidado y una oficina de mega-fondo internacional.
+- **El carried interest en España:** la Ley 28/2022 (disposición adicional 53ª de la LIRPF) califica el carried interest como rendimiento del trabajo y permite integrarlo al **50 %** cuando se cumplen los requisitos legales de permanencia y rentabilidad mínima <Cite n={2} />.
+
+## Estimación salarial por nivel en España (2026)
+
+La tabla siguiente reproduce los rangos publicados para la fila **Private Equity** en el _Estudio de Remuneración 2026_ de Michael Page en España (salario fijo anual y variable en porcentaje sobre el fijo; no incluye carried interest) <Cite n={16} />:
+
+<div
+  tabIndex={0}
+  role="region"
+  aria-label="Estimación salarial anual en Private Equity en España según Michael Page 2026"
+  style={wrapStyle}
+>
+  <table style={tableStyle}>
+    <caption style={captionStyle}>
+      Private Equity en España: salario fijo anual y bonus estimado (Michael Page 2026, sin carry)
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col" style={thHeadStyle}>
+          Nivel
+        </th>
+        <th scope="col" style={thHeadStyle}>
+          Base anual estimada
+        </th>
+        <th scope="col" style={thHeadStyle}>
+          Bonus estimado sobre base
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      {payRows.map((row) => (
+        <tr key={row.level}>
+          <th scope="row" style={thRowStyle}>
+            {row.level}
+          </th>
+          <td style={tdNumStyle}>{row.base}</td>
+          <td style={tdNumStyle}>{row.bonus}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+No publicamos cifras salariales de Londres ni de gestoras concretas mientras no contemos con una fuente primaria abierta y verificada.
+
+## Qué es el carried interest y cómo tributa en España
+
+A partir de niveles intermedios y sénior, una parte importante de la compensación a largo plazo en capital privado procede del **carried interest (carry)**: una participación en los beneficios del fondo una vez que los inversores (LPs) recuperan su capital y una rentabilidad preferente mínima (hurdle).
+
+En España, la Ley 28/2022 introdujo la **disposición adicional quincuagésima tercera de la LIRPF**, que establece expresamente que los rendimientos obtenidos por la gestión de fondos vinculados al emprendimiento, la innovación y el desarrollo de la actividad económica (incluidas comisiones de éxito) tienen la consideración de rendimientos del trabajo y se integran al **50 % de su importe** siempre que se cumplan las condiciones fijadas en la norma <Cite n={2} />.
+
+<Callout tone="info" title="Experiencia y práctica">
+
+Como analista o asociado de primer año rara vez recibirás una asignación relevante de carry (o tardará entre 5 y 8 años en cristalizar en caja). Evalúa una oferta junior por calidad de equipo, ritmo de operaciones, aprendizaje operativo y paquete fijo más bonus, no por promesas abstractas de carry futuro.
+
+</Callout>
+
+## Siguiente paso
+
+Consulta cómo se estructuran las ventanas y pruebas técnicas en [Proceso de selección](/industrias/private-equity/proceso).

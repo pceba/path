@@ -292,7 +292,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "Private equity",
     rust: "private-equity",
     line: "Fondos que compran participaciones en empresas, las gestionan durante años y las venden.",
-    status: "preparing",
+    status: "live",
     startHere: "como-funciona",
     sections: chapters({
       "como-funciona": {
@@ -432,7 +432,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "Emprendimiento",
     rust: "entrepreneurship",
     line: "Montar una empresa propia o crecer dentro de una startup, desde la primera idea hasta el primer cliente.",
-    status: "preparing",
+    status: "live",
     startHere: "como-funciona",
     sections: chapters({
       "como-funciona": {
@@ -459,7 +459,8 @@ export const INDUSTRIES: readonly Industry[] = [
         prep: ["fit-y-comportamiento"],
       },
       ejercicio: {
-        summary: "Validar una idea con un lienzo sencillo, paso a paso. Sin IA y sin cuenta.",
+        summary:
+          "Caso guiado en 4 pasos: Unit Economics (LTV/CAC y Payback), Runway, Burn Multiple y Cap Table. Sin IA y sin cuenta.",
       },
       recursos: {
         summary: "Programas, guías y material oficial para empezar.",

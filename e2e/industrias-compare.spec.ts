@@ -10,11 +10,11 @@ test("compare two live guides side by side, with sources", async ({ page }) => {
   await expect(table.getByRole("columnheader")).toHaveCount(2);
   await expect(table.getByRole("rowheader", { name: "Sueldo de entrada" })).toBeVisible();
   await expect(table.getByRole("link", { name: "Fuente: Sueldos" }).first()).toBeVisible();
-  // Add an industry with no cited data yet: its values are dashes with the reason. The wording
-  // belongs to `src/components/compare`, so the check only needs a reason, not its exact text.
+  // Add Private equity (now live with cited data and honest gaps where no survey exists).
   await section.getByRole("button", { name: "Private equity" }).click();
   await expect(table.getByRole("columnheader")).toHaveCount(3);
-  await expect(table.getByText(/Guía en preparación|Sin datos citados/).first()).toBeVisible();
+  await expect(table.getByText(/35-55K €/).first()).toBeVisible();
+  await expect(table.getByText(/Sin encuesta pública de horas en España/).first()).toBeVisible();
   // Three is the maximum: the remaining chips are disabled.
   await expect(section.getByRole("button", { name: "Big law" })).toBeDisabled();
   await expect(page.getByRole("link", { name: "Haz el test" })).toHaveAttribute(
@@ -57,10 +57,19 @@ test("the map and the comparison list every industry in the catalogue, with no c
     await expect(page.getByRole("button", { name: `Comparar ${i.title}` })).toBeVisible();
   }
   await expect(page.getByRole("heading", { level: 1 })).not.toContainText(/seis|6/i);
-  // An industry the engine has no rules for yet still compares, with honest gaps.
+  // Emprendimiento now compares with cited data and honest gaps where no survey exists.
   const section = page.getByRole("region", { name: "Dos o tres industrias, lado a lado." });
   await section.getByRole("button", { name: "Emprendimiento" }).click();
   await expect(
-    section.getByTestId("compare-table").getByText("Sin datos citados").first(),
+    section
+      .getByTestId("compare-table")
+      .getByText(/50\.000 €/)
+      .first(),
+  ).toBeVisible();
+  await expect(
+    section
+      .getByTestId("compare-table")
+      .getByText(/Varía según fase del proyecto; sin encuesta única en España/)
+      .first(),
   ).toBeVisible();
 });

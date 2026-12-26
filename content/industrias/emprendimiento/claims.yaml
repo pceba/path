@@ -1,0 +1,723 @@
+# Claims ledger: Emprendimiento y Startups en Espana
+# Schema defined in docs/strategy/07-content-system.md section 2 and validated by scripts/content/check-claims.mjs.
+
+claims:
+  - id: emp-001
+    chapter: como-funciona
+    claim: "La Ley 28/2022 (Ley de Startups) se aplica a personas jurídicas de nueva creación o con hasta cinco años desde su inscripción registral con carácter general."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "no hayan transcurrido más de cinco años desde la fecha de inscripción en el Registro Mercantil"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-002
+    chapter: como-funciona
+    claim: "El plazo máximo de antigüedad como empresa emergente se amplía a siete años en biotecnología, energía, industria y otros sectores estratégicos o con tecnología propia."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "o de siete en el caso de empresas de biotecnología, energía, industriales y otros sectores estratégicos"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-003
+    chapter: como-funciona
+    claim: "Para mantener la condición de empresa emergente, el volumen de negocio anual no puede superar los diez millones de euros."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "diez millones de euros."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-004
+    chapter: como-funciona
+    claim: "Una empresa emergente debe tener su sede social, domicilio social o establecimiento permanente en España."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "sede social, domicilio social o establecimiento permanente en España."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-005
+    chapter: como-funciona
+    claim: "La Ley de Startups exige que al menos el 60 por ciento de la plantilla tenga un contrato laboral en España."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "Tener al 60 % de la plantilla con un contrato laboral en España."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-006
+    chapter: como-funciona
+    claim: "Las empresas emergentes no pueden distribuir ni haber distribuido dividendos ni cotizar en un mercado regulado."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "No distribuir ni haber distribuido dividendos, o retornos en el caso de cooperativas. d) No cotizar en un mercado regulado."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-007
+    chapter: como-funciona
+    claim: "Una empresa emergente no puede haber surgido de una fusión, escisión o transformación de empresas que no tengan esa condición."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "No haber surgido de una operación de fusión, escisión o transformación de empresas que no tengan consideración de empresas emergentes."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-008
+    chapter: proceso
+    claim: "Para acceder a los beneficios de la Ley 28/2022, los emprendedores deben solicitar a ENISA la certificación del carácter innovador y escalable de su modelo de negocio."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "deberán solicitar a ENISA, Empresa Nacional de Innovación, S.M.E., SA, que evalúe todas las características recogidas en los artículos 3 y 6"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-009
+    chapter: proceso
+    claim: "El plazo de evaluación de ENISA para certificar una empresa emergente es de tres meses desde la entrada completa de la solicitud electrónica."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "tres meses, a contar desde la fecha en que la solicitud, completa con toda la información requerida"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-010
+    chapter: como-funciona
+    claim: "Las empresas emergentes tributan en el Impuesto sobre Sociedades al tipo reducido del 15 por ciento en el primer ejercicio con base imponible positiva y los tres siguientes."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "tipo del 15 por ciento en los términos establecidos en el apartado 1 del artículo 29 de la Ley 27/2014"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-011
+    chapter: como-funciona
+    claim: "Las empresas emergentes pueden solicitar el aplazamiento sin garantías de la deuda del Impuesto sobre Sociedades de los dos primeros ejercicios positivos por doce y seis meses respectivamente."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "La Administración tributaria del Estado concederá el aplazamiento, con dispensa de garantías, por un período de doce y seis meses, respectivamente"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-012
+    chapter: sueldos
+    claim: "La Ley de Startups eleva de 12.000 a 50.000 euros anuales la exención en IRPF por la entrega de acciones, participaciones o ejercicio de stock options a empleados de empresas emergentes."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "de los 12.000 a los 50.000 euros anuales en el caso de entrega de acciones o participaciones a los empleados de empresas emergentes"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-013
+    chapter: como-funciona
+    claim: "La deducción estatal en IRPF por inversión en empresas de nueva creación (business angels) pasa del 30 al 50 por ciento sobre una base máxima ampliada de 60.000 a 100.000 euros."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "deducción del 30 al 50 por ciento y aumentando la base máxima de 60.000 a 100.000 euros."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-014
+    chapter: como-funciona
+    claim: "El plazo para suscribir acciones o participaciones con deducción por inversión en nuevas empresas se amplía de tres a cinco años con carácter general y hasta siete en sectores estratégicos."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "de tres a cinco años el plazo para suscribir las acciones o participaciones, a contar desde la constitución de la entidad"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-015
+    chapter: sueldos
+    claim: "Las sociedades limitadas emergentes pueden autorizar autocartera de hasta el 20 por ciento del capital para ejecutar planes de retribución mediante participaciones a empleados y administradores."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "autorizar la adquisición de participaciones propias, hasta el 20 % del capital como máximo, para su entrega a los administradores, empleados"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-016
+    chapter: proceso
+    claim: "El plazo legal de inscripción de empresas emergentes y sus actos societarios en el Registro Mercantil es de cinco días hábiles con carácter general."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "El plazo para la inscripción de empresas emergentes y de todos sus actos societarios será de cinco días hábiles"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-017
+    chapter: proceso
+    claim: "Cuando se utilizan estatutos tipo mediante tramitación telemática, el registrador califica e inscribe la sociedad emergente dentro de las seis horas hábiles siguientes."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "calificación e inscripción dentro del plazo de las seis horas hábiles siguientes a la recepción telemática de la escritura"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-018
+    chapter: proceso
+    claim: "Con estatutos tipo, CIRCE y capital inferior a 3.100 euros, los aranceles notariales y registrales de constitución se fijan en 60 y 40 euros respectivamente."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "y el capital social sea inferior a 3.100 euros, serán de 60 y 40 euros respectivamente."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-019
+    chapter: proceso
+    claim: "La publicación en el BORME de los actos de inscripción de sociedades limitadas emergentes con estatutos tipo y CIRCE está exenta de tasas."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "Boletín Oficial del Registro Mercantil» estarán exentos del pago de tasas."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-020
+    chapter: como-funciona
+    claim: "Durante sus tres primeros años desde la constitución, las empresas emergentes no incurren en causa de disolución por pérdidas que reduzcan el patrimonio neto por debajo de la mitad del capital social."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "Las empresas emergentes no incurrirán en causa de disolución por pérdidas que dejen reducido el patrimonio neto"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-021
+    chapter: sueldos
+    claim: "Los emprendedores en situación de pluriactividad (cuenta ajena más autónomo en su empresa emergente) disfrutan de una bonificación del cien por cien de la cuota mínima de autónomos durante tres años."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "bonificación del cien por cien de la cuota correspondiente a la base mínima establecida con carácter general"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-022
+    chapter: subsectores
+    claim: "Las empresas emergentes que operen en sectores regulados pueden solicitar a la autoridad administrativa una licencia de prueba temporal de hasta un año de duración."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "podrán solicitar a la autoridad administrativa reguladora de su ámbito de actividad una licencia de prueba temporal para el desarrollo de sus actividades."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-023
+    chapter: subsectores
+    claim: "La licencia de prueba temporal para empresas emergentes en sectores regulados tiene una duración máxima de un año y exige advertir por escrito al usuario."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "La licencia tendrá una duración máxima de un año."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-024
+    chapter: subsectores
+    claim: "La Ley 28/2022 impulsa entornos controlados de pruebas (sandboxes) por períodos limitados para evaluar innovaciones tecnológicas en actividades reguladas."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "Los poderes públicos promoverán, reglamentariamente, la creación de entornos controlados, por períodos limitados de tiempo"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-025
+    chapter: subsectores
+    claim: "El Gobierno incluye la compra pública de innovación para empresas emergentes en el Plan Estatal de Investigación Científica y Técnica y de Innovación."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "Fomento de la compra pública innovadora para empresas emergentes."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-026
+    chapter: perfiles
+    claim: "El visado de teletrabajo de carácter internacional permite entrar y residir en España durante un máximo de un año trabajando a distancia."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "teletrabajo de carácter internacional permite entrar y residir en España durante un máximo de un año"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-027
+    chapter: proceso
+    claim: "Los inversores extranjeros que no vayan a residir en España no están obligados a obtener NIE, facilitándose la solicitud electrónica de su NIF."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "inversores que no vayan a residir en España, que no estarán obligados a obtener el número de identidad de extranjero (NIE)"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-028
+    chapter: recursos
+    claim: "La Ley de Startups crea la Oficina Nacional de Emprendimiento (ONE) como ventanilla única de servicios para emprendedores digitales y empresas emergentes."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "Oficina Nacional de Emprendimiento (ONE) como ventanilla única de servicios para emprendedores digitales y empresas emergentes"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-029
+    chapter: recursos
+    claim: "Los Puntos de Atención al Emprendedor y la Oficina Nacional de Emprendimiento publican una relación de subvenciones públicas comunitarias y nacionales para empresas emergentes."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "Puntos de Atención al Emprendedor y en la Oficina Nacional de Emprendimiento, se publicará una relación de las subvenciones públicas dirigidas específicamente a empresas emergentes"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-030
+    chapter: proceso
+    claim: "La Ley 18/2022 (Crea y Crece) permite constituir una Sociedad de Responsabilidad Limitada en España con un capital social mínimo de un euro."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "Sociedad de Responsabilidad Limitada con un capital social de un euro e introduce reformas para facilitar e impulsar la constitución"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-15818"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-031
+    chapter: proceso
+    claim: "La Ley Crea y Crece elimina la exigencia previa de 3.000 euros de capital social mínimo para constituir una sociedad limitada."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "La eliminación de la exigencia de 3.000 euros de capital social mínimo vigente hasta la fecha tiene por objeto promover la creación de empresas"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-15818"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-032
+    chapter: proceso
+    claim: "Mientras el capital social de una SL sea inferior a 3.000 euros, debe destinarse a reserva legal al menos el 20 por ciento del beneficio hasta que capital más reserva alcancen esa cifra."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "Deberá destinarse a la reserva legal una cifra al menos igual al 20 por ciento del beneficio"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-15818"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-033
+    chapter: proceso
+    claim: "En una SL constituida por debajo de 3.000 euros, si hay liquidación con patrimonio insuficiente, los socios responden solidariamente de la diferencia hasta 3.000 euros."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "los socios responderán solidariamente de la diferencia entre el importe de 3.000 euros y la"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-15818"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-034
+    chapter: proceso
+    claim: "La constitución telemática de empresas en España se canaliza mediante la ventanilla única CIRCE y el Documento Único Electrónico (DUE), gestionados desde 2003."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "Centro de Información y Red de Creación de Empresas (CIRCE) y el Documento Único Electrónico (DUE), como ventanilla única"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-15818"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-035
+    chapter: como-funciona
+    claim: "La Ley 18/2022 impulsa el uso de la factura electrónica en operaciones entre empresarios y profesionales para digitalizar relaciones comerciales y combatir la morosidad."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "factura electrónica en operaciones entre empresarios y profesionales es una medida para digitalizar las relaciones empresariales"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-15818"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-036
+    chapter: subsectores
+    claim: "La Ley 18/2022 actualiza también el marco de las plataformas de financiación participativa (crowdfunding), la inversión colectiva y el capital riesgo."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "Estas plataformas (también conocidas como «plataformas de crowdfunding ») son empresas cuya actividad consiste en poner en contacto"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-15818"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-037
+    chapter: empresas
+    claim: "ENISA declara en su portal oficial 2.618 empresas certificadas como emergentes en España."
+    kind: fact
+    tier: 1
+    source: 3
+    quote: "2.618 empresas certificadas"
+    url: "https://www.enisa.es/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-038
+    chapter: empresas
+    claim: "ENISA suma 1.559 millones de euros invertidos acumulados en financiación empresarial en España."
+    kind: fact
+    tier: 1
+    source: 3
+    quote: "1.559 millones de euros invertidos"
+    url: "https://www.enisa.es/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-039
+    chapter: empresas
+    claim: "ENISA registra 10.046 préstamos desembolsados a 8.689 empresas financiadas en España."
+    kind: fact
+    tier: 1
+    source: 3
+    quote: "10.046 préstamos desembolsados 8.689 empresas financiadas"
+    url: "https://www.enisa.es/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-040
+    chapter: personas
+    claim: "ENISA organiza los Reconocimientos Top 101 Spain Up Nation 2026 y la décima edición de Venture on the Road."
+    kind: fact
+    tier: 1
+    source: 3
+    quote: "Venture on the Road celebra su décima edición con Enisa como nuevo organizador"
+    url: "https://www.enisa.es/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-041
+    chapter: recursos
+    claim: "La Plataforma ONE reúne financiación y convocatorias, trámites, eventos, entidades de apoyo, autodiagnóstico y contenidos sobre la Ley de Startups."
+    kind: fact
+    tier: 1
+    source: 4
+    quote: "Financiación y convocatorias Trámites Eventos Inteligencia de negocio Entidades de apoyo"
+    url: "https://one.gob.es/es"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-042
+    chapter: recursos
+    claim: "La Plataforma ONE ofrece acceso a la red de Oficinas Acelera Pyme de atención a pymes y startups y al Foro Nacional."
+    kind: fact
+    tier: 1
+    source: 4
+    quote: "Oficinas Acelera Pyme: atención a pymes y startups"
+    url: "https://one.gob.es/es"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-043
+    chapter: empresas
+    claim: "Lanzadera, parte del ecosistema Marina de Empresas en Valencia junto a EDEM y Angels, acelera startups desde 2013 y declara más de 2.000 empresas aceleradas."
+    kind: fact
+    tier: 1
+    source: 5
+    quote: "Acelerando startups desde 2013 +2000 empresas de todos los sectores."
+    url: "https://lanzadera.es/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-044
+    chapter: empresas
+    claim: "El ecosistema de Marina de Empresas articula formación (EDEM), aceleración (Lanzadera) e inversión (Angels)."
+    kind: fact
+    tier: 1
+    source: 5
+    quote: "Angels Inversión en líderes acelerados en Lanzadera."
+    url: "https://lanzadera.es/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-045
+    chapter: empresas
+    claim: "Lanzadera destaca haber sido reconocida entre las tres mejores aceleradoras de España y Portugal por tercer año consecutivo según Financial Times."
+    kind: fact
+    tier: 1
+    source: 5
+    quote: "TOP3 Aceleradora de España y Portugal por 3er año consecutivo por Financial Times."
+    url: "https://lanzadera.es/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-046
+    chapter: empresas
+    claim: "ICEX Invest in Spain gestiona Rising UP in Spain, programa que ayuda a startups extranjeras a establecerse en España junto a un socio local."
+    kind: fact
+    tier: 1
+    source: 6
+    quote: "Rising UP in Spain es un programa para ayudar a startups extranjeras a establecerse en España de la mano de un socio local"
+    url: "https://www.investinspain.org/es/index"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-047
+    chapter: empresas
+    claim: "ICEX Invest in Spain ofrece INNOVA Invest para apoyar proyectos de I+D en España financiados con fondos del Plan de Recuperación."
+    kind: fact
+    tier: 1
+    source: 6
+    quote: "apoya a las empresas extranjeras con proyectos de I+ D en España"
+    url: "https://www.investinspain.org/es/index"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-048
+    chapter: empresas
+    claim: "Samaipata invierte en startups tecnológicas europeas desde 2016 con 210 millones de euros bajo gestión y 45 compañías respaldadas."
+    kind: fact
+    tier: 1
+    source: 7
+    quote: "turns ten with €210M under management and 45 companies backed across five European markets."
+    url: "https://www.samaipata.vc/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-049
+    chapter: personas
+    claim: "Samaipata organiza The Hive Summit, un retiro anual de tres días que reúne a fundadores de su cartera y operating partners."
+    kind: fact
+    tier: 1
+    source: 7
+    quote: "Every year, we bring the Samaipata founder community together for the Hive Summit, our annual retreat for portfolio founders"
+    url: "https://www.samaipata.vc/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-050
+    chapter: empresas
+    claim: "Adara Ventures invierte desde fase Seed hasta Growth con tickets iniciales de entre 500.000 euros y 5 millones de euros en deep tech y datos."
+    kind: fact
+    tier: 1
+    source: 8
+    quote: "Initial Investment Ticket €500k - €5m"
+    url: "https://www.adara.vc/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-051
+    chapter: empresas
+    claim: "Adara Ventures declara 20 años de trayectoria, 60 empresas respaldadas, 12 salidas y 350 millones de euros bajo gestión."
+    kind: fact
+    tier: 1
+    source: 8
+    quote: "20 Years 2 dragons 60 companies backed 12 exits € 350 m AUM"
+    url: "https://www.adara.vc/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-052
+    chapter: empresas
+    claim: "Nauta Capital invierte en software B2B y deep tech en fases tempranas con oficina en Barcelona."
+    kind: fact
+    tier: 1
+    source: 9
+    quote: "We invest in early-stage B2B software."
+    url: "https://www.nautacapital.com/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-053
+    chapter: sueldos
+    claim: "Como referencia legal mínima para perfiles técnicos contratados bajo el XIX Convenio estatal TIC (BOE-A-2026-9024), el nivel E2 del Área 3 se sitúa en 17.819,00 euros brutos anuales en 2026."
+    kind: fact
+    tier: 1
+    source: 10
+    quote: "17.819,00"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-054
+    chapter: sueldos
+    claim: "En el mismo convenio TIC, el nivel A1 del Área 3 alcanza un suelo legal de 30.904,37 euros brutos anuales en 2026."
+    kind: fact
+    tier: 1
+    source: 10
+    quote: "30.904,37"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-055
+    chapter: sueldos
+    claim: "Las tablas actualizadas del XIX Convenio TIC fijan para 2027 un mínimo anual bruto en Área 3 de 18.353,57 euros en el nivel E2 y 31.831,50 euros en el nivel A1."
+    kind: fact
+    tier: 1
+    source: 10
+    quote: "18.353,57"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-056
+    chapter: el-trabajo
+    claim: "El ecosistema de empresas emergentes amparado por la Ley 28/2022 se orienta a compañías innovadoras, basadas en el conocimiento, de base digital y rápido crecimiento."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "empresas innovadoras, basadas en el conocimiento, de base digital y rápido crecimiento, conocidas como empresas emergentes o startups"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-057
+    chapter: como-funciona
+    claim: "La certificación de empresa emergente otorgada por ENISA tiene carácter de ventanilla única y es eficaz frente a todas las Administraciones públicas."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "la acreditación, ineludible para poder acogerse a los beneficios fiscales y sociales establecidos en esta ley, será eficaz frente a todas las Administraciones"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-058
+    chapter: perfiles
+    claim: "La Ley de Startups contempla también a las empresas de base tecnológica creadas al amparo de la Ley 14/2011 de la Ciencia, la Tecnología y la Innovación (spin-offs universitarias)."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "incluidas las empresas de base tecnológica creadas al amparo de la Ley 14/2011, de 1 de junio, de la Ciencia, la Tecnología y la Innovación"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-059
+    chapter: sueldos
+    claim: "La bonificación del 100 por ciento en pluriactividad para emprendedores se disfruta mientras persista dicha situación, hasta un máximo de tres años desde el alta como autónomo."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "Esta bonificación se disfrutará de forma continuada en tanto persista la situación de pluriactividad y, como máximo, durante los tres primeros años"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: emp-060
+    chapter: personas
+    claim: "Lanzadera ofrece sesiones abiertas como sus Open Days donde fundadores de startups aceleradas comparten experiencias reales de construcción de negocio."
+    kind: fact
+    tier: 1
+    source: 5
+    quote: "Ayudamos a emprendedores a hacer crecer su negocio más rápido mediante un itinerario personalizado para cumplir sus objetivos."
+    url: "https://lanzadera.es/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"

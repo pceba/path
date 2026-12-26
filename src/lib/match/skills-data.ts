@@ -52,12 +52,29 @@ export const SKILLS_DATA = {
       href: "/industrias/inteligencia-artificial/subsectores",
     },
     {
-      id: "notes-pe",
-      label: "Notas de investigación sobre capital privado (guía en preparación)",
+      id: "pe-proceso",
+      label: "Private equity: proceso de selección",
+      href: "/industrias/private-equity/proceso",
     },
     {
-      id: "notes-startup",
-      label: "Borrador de la redacción sobre emprendimiento (guía y fuentes en preparación)",
+      id: "pe-trabajo",
+      label: "Private equity: el trabajo",
+      href: "/industrias/private-equity/el-trabajo",
+    },
+    {
+      id: "emp-proceso",
+      label: "Emprendimiento: proceso de selección",
+      href: "/industrias/emprendimiento/proceso",
+    },
+    {
+      id: "emp-subsectores",
+      label: "Emprendimiento: subsectores y roles",
+      href: "/industrias/emprendimiento/subsectores",
+    },
+    {
+      id: "emp-trabajo",
+      label: "Emprendimiento: el trabajo",
+      href: "/industrias/emprendimiento/el-trabajo",
     },
   ],
   industries: {
@@ -247,17 +264,18 @@ export const SKILLS_DATA = {
       ],
     },
     "private-equity": {
-      status: "provisional",
-      reviewed: "2026-11-29",
+      status: "reviewed",
+      reviewed: "2026-12-26",
       expected: [
         {
           name: "Modelización financiera",
           kind: "skill",
           why: "Las rondas finales suelen incluir un test de modelización con tiempo limitado.",
-          source: "notes-pe",
+          source: "pe-proceso",
           link: {
-            kind: "prep",
-            slug: "pruebas-de-modelizacion",
+            kind: "page",
+            industry: "private-equity",
+            page: "ejercicio",
           },
           terms: [
             "Modelización financiera",
@@ -270,19 +288,20 @@ export const SKILLS_DATA = {
         {
           name: "LBO",
           kind: "skill",
-          why: "El test de modelización habitual es un LBO, a veces en papel.",
-          source: "notes-pe",
+          why: "El test de modelización habitual es un LBO en papel o en Excel cronometrado.",
+          source: "pe-proceso",
           link: {
-            kind: "prep",
-            slug: "pruebas-de-modelizacion",
+            kind: "page",
+            industry: "private-equity",
+            page: "ejercicio",
           },
           terms: ["LBO"],
         },
         {
           name: "Valoración de empresas",
           kind: "skill",
-          why: "Es la base del test de modelización y de valorar cada operación.",
-          source: "notes-pe",
+          why: "El trabajo del analista incluye valoraciones de cartera y análisis de salidas.",
+          source: "pe-trabajo",
           link: {
             kind: "prep",
             slug: "pruebas-de-modelizacion",
@@ -382,17 +401,18 @@ export const SKILLS_DATA = {
       ],
     },
     entrepreneurship: {
-      status: "provisional",
-      reviewed: "2026-12-02",
+      status: "reviewed",
+      reviewed: "2026-12-26",
       expected: [
         {
           name: "Validación de clientes",
           kind: "skill",
-          why: "Probar una idea empieza por hablar con quien tendría el problema.",
-          source: "notes-startup",
+          why: "Las fases iniciales giran en torno a validar el problema y la disposición a pagar.",
+          source: "emp-trabajo",
           link: {
-            kind: "prep",
-            slug: "networking",
+            kind: "page",
+            industry: "emprendimiento",
+            page: "el-trabajo",
           },
           terms: [
             "Validación de clientes",
@@ -406,11 +426,12 @@ export const SKILLS_DATA = {
         {
           name: "Modelo de negocio",
           kind: "skill",
-          why: "Explicar quién paga, por qué y cómo se gana dinero es parte de presentar un proyecto.",
-          source: "notes-startup",
+          why: "ENISA evalúa la innovación y escalabilidad del modelo, junto a la economía unitaria.",
+          source: "emp-proceso",
           link: {
-            kind: "prep",
-            slug: "fit-y-comportamiento",
+            kind: "page",
+            industry: "emprendimiento",
+            page: "ejercicio",
           },
           terms: [
             "Modelo de negocio",
@@ -422,11 +443,12 @@ export const SKILLS_DATA = {
         {
           name: "Pitch a inversores",
           kind: "skill",
-          why: "Contar un proyecto en pocos minutos es una forma habitual de presentarlo.",
-          source: "notes-startup",
+          why: "Aceleradoras y fondos evalúan problema, tracción, equipo y uso del capital.",
+          source: "emp-proceso",
           link: {
-            kind: "prep",
-            slug: "fit-y-comportamiento",
+            kind: "page",
+            industry: "emprendimiento",
+            page: "proceso",
           },
           terms: [
             "Pitch a inversores",
@@ -439,11 +461,12 @@ export const SKILLS_DATA = {
         {
           name: "Ventas B2B",
           kind: "skill",
-          why: "En una startup pequeña, vender a otras empresas suele repartirse entre todo el equipo.",
-          source: "notes-startup",
+          why: "En startups tempranas cerrar los primeros contratos comerciales marca el ajuste producto-mercado.",
+          source: "emp-subsectores",
           link: {
-            kind: "prep",
-            slug: "networking",
+            kind: "page",
+            industry: "emprendimiento",
+            page: "subsectores",
           },
           terms: [
             "Ventas B2B",

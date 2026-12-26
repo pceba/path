@@ -1,18 +1,210 @@
-export const outline = true;
+## Cómo usar este ejercicio
 
-## De qué trata
+Tanto si presentas tu startup ante un fondo o aceleradora como si te entrevistas para un puesto de Growth, Finanzas o Chief of Staff en una startup tecnológica, necesitarás dominar cuatro cálculos sin dudar: **Unit Economics (LTV/CAC y Payback)**, **Runway**, **Burn Multiple** y **Cap Table / Dilución**. Este ejercicio guiado se resuelve en tu navegador, **sin IA y sin cuenta**.
 
-Será un ejercicio guiado para validar una idea con un lienzo sencillo, sin IA y sin cuenta.
+Haz las cuentas en papel antes de abrir cada pista y solución. Los buenos fundadores y operadores no memorizan siglas: saben qué decisión operativa cambia cuando una métrica empeora.
 
-## Cómo funciona
+<Callout tone="info" title="Escenario ficticio para practicar">
 
-Avanzarás por pasos, con pistas en cada decisión.
+**NubeTaller SaaS S.L.** y todas sus cifras son completamente ficticias. El escenario entrena economía unitaria B2B, control de caja (runway), eficiencia de crecimiento (burn multiple) y dilución en una ronda Seed.
 
-## Qué hacer después
+</Callout>
 
-Te llevará al banco de preguntas y a las opciones de práctica.
+## Enunciado y datos de partida
 
-## Para seguir
+Eres cofundador o primer responsable de operaciones de **NubeTaller SaaS S.L.**, un software de gestión para talleres mecánicos en España con estos datos mensuales actuales:
 
-- [Guías de preparación](/preparacion)
-- [Volver a la guía](/industrias/emprendimiento)
+- **Clientes activos de pago:** 200 talleres.
+- **Precio medio mensual por cliente (ARPU):** 150 €/mes (MRR actual = 30.000 €/mes).
+- **Margen bruto:** 80 % (coste de servidores y soporte = 20 % de los ingresos).
+- **Cancelación mensual de clientes (Churn mensual):** 2,5 % al mes.
+- **Coste de adquisición de cliente (CAC):** 1.200 € por taller captado (incluye marketing y equipo comercial).
+- **Caja actual en banco:** 420.000 €.
+- **Gastos operativos totales mensuales (nóminas, ventas, infra y oficinas):** 65.000 €/mes.
+
+## Paso 1: Unit Economics (LTV, ratio LTV/CAC y CAC Payback)
+
+Calcula el **Valor de Vida del Cliente ajustado por margen bruto (LTV)**, el **ratio LTV / CAC** y los **meses necesarios para recuperar el CAC (CAC Payback)**. ¿Son sanas estas métricas para acelerar inversión comercial?
+
+<Accordion
+  items={[
+    {
+      id: "emp-p1-pista",
+      title: "Pista del paso 1",
+      content: (
+        <p>
+          Recuerda que la vida media en meses es <code>1 / churn mensual</code> y que tanto el LTV
+          como el Payback deben calcularse usando el{" "}
+          <strong>margen bruto mensual por cliente</strong> (ARPU × Margen bruto), no el ingreso
+          bruto.
+        </p>
+      ),
+    },
+    {
+      id: "emp-p1-solucion",
+      title: "Solución del paso 1",
+      content: (
+        <ul>
+          <li>
+            <strong>Margen bruto mensual por cliente:</strong> 150 € × 80 % ={" "}
+            <strong>120 €/mes</strong>.
+          </li>
+          <li>
+            <strong>Vida media estimada:</strong> 1 / 0,025 = <strong>40 meses</strong>.
+          </li>
+          <li>
+            <strong>LTV (sobre margen bruto):</strong> 120 € × 40 = <strong>4.800 €</strong>.
+          </li>
+          <li>
+            <strong>Ratio LTV / CAC:</strong> 4.800 € / 1.200 € = <strong>4,0x</strong> (sano;
+            referencia habitual B2B: ≥ 3,0x).
+          </li>
+          <li>
+            <strong>CAC Payback:</strong> 1.200 € / 120 €/mes = <strong>10 meses</strong> (sano para
+            pymes B2B; por debajo de 12 meses).
+          </li>
+        </ul>
+      ),
+    },
+  ]}
+/>
+
+## Paso 2: Burn Rate neto y Runway en meses
+
+Con **30.000 € de ingresos mensuales** (MRR), **65.000 € de gastos totales mensuales** y **420.000 € en banco**, calcula el **Net Burn mensual** y el **Runway actual en meses** (asumiendo ingresos y gastos planos como escenario conservador). ¿Cuándo deberías empezar a preparar la ronda si cerrar una ronda Seed en España suele llevar 4 a 6 meses?
+
+<Accordion
+  items={[
+    {
+      id: "emp-p2-pista",
+      title: "Pista del paso 2",
+      content: (
+        <p>
+          <code>Net Burn = Gastos totales mensuales − Ingresos cobrados mensuales</code>. Luego{" "}
+          <code>Runway = Caja actual / Net Burn</code>. Resta al menos 6 meses de margen para
+          negociar sin quedarte sin liquidez.
+        </p>
+      ),
+    },
+    {
+      id: "emp-p2-solucion",
+      title: "Solución del paso 2",
+      content: (
+        <ul>
+          <li>
+            <strong>Net Burn mensual:</strong> 65.000 € − 30.000 € = <strong>35.000 €/mes</strong>.
+          </li>
+          <li>
+            <strong>Runway conservador:</strong> 420.000 € / 35.000 € = <strong>12 meses</strong>.
+          </li>
+          <li>
+            <strong>Decisión de calendario:</strong> con 12 meses de caja, debes preparar la
+            narrativa, métricas y pipeline de inversores en los próximos 3 a 4 meses (lanzando ronda
+            con al menos 8-9 meses de runway) para evitar negociar con la soga al cuello en el mes
+            10.
+          </li>
+        </ul>
+      ),
+    },
+  ]}
+/>
+
+## Paso 3: Burn Multiple (eficiencia del capital)
+
+Supón que durante el último trimestre (3 meses) la empresa quemó un **Net Burn total de 105.000 €** y añadió **7.000 € de nuevo MRR neto** (es decir, **84.000 € de nuevo ARR neto** = 7.000 € × 12). Calcula el **Burn Multiple** y valora qué indica a un inversor Seed.
+
+<Accordion
+  items={[
+    {
+      id: "emp-p3-pista",
+      title: "Pista del paso 3",
+      content: (
+        <p>
+          <code>Burn Multiple = Net Burn del período / Nuevo ARR neto generado en ese período</code>
+          . Mide cuántos euros quemas para generar 1 € de ingreso anual recurrente nuevo. Cuanto más
+          bajo, mayor eficiencia.
+        </p>
+      ),
+    },
+    {
+      id: "emp-p3-solucion",
+      title: "Solución del paso 3",
+      content: (
+        <>
+          <ul>
+            <li>
+              <strong>Nuevo ARR neto trimestral:</strong> 7.000 €/mes × 12 ={" "}
+              <strong>84.000 €</strong>.
+            </li>
+            <li>
+              <strong>Burn Multiple:</strong> 105.000 € / 84.000 € = <strong>1,25x</strong>.
+            </li>
+          </ul>
+          <p>
+            <strong>Lectura inversora:</strong> quemar 1,25 € por cada 1 € de ARR nuevo en fase
+            temprana refleja una disciplina de capital muy buena (en fases Seed suele considerarse
+            eficiente situarse por debajo de 1,5x-2,0x). Respalda la historia de que capital nuevo
+            puede acelerar ventas sin disparar el desperdicio.
+          </p>
+        </>
+      ),
+    },
+  ]}
+/>
+
+## Paso 4: Cap Table y dilución en ronda Seed (con ESOP)
+
+Actualmente dos cofundadores poseen el **100 % de la sociedad** (50 % cada uno). Recibís una oferta (term sheet) para levantar **1.000.000 €** a una valoración **pre-money de 4.000.000 €**, con la condición habitual de crear un **pool de stock options para empleados (ESOP) del 10 % post-money** dentro de la valoración pre-money (es decir, diluyendo solo a los fundadores).
+
+Calcula la **valoración post-money** y el **porcentaje final exacto** de: inversores Seed, pool de empleados (ESOP) y cada uno de los dos cofundadores.
+
+<Accordion
+  items={[
+    {
+      id: "emp-p4-pista",
+      title: "Pista del paso 4",
+      content: (
+        <p>
+          <code>Post-money = Pre-money + Inversión</code>. El porcentaje del inversor es{" "}
+          <code>Inversión / Post-money</code>. Si el ESOP del 10 % post-money sale de la parte de
+          los fundadores, los fundadores se reparten <code>100 % − % Inversor − % ESOP</code>.
+        </p>
+      ),
+    },
+    {
+      id: "emp-p4-solucion",
+      title: "Solución del paso 4",
+      content: (
+        <>
+          <ul>
+            <li>
+              <strong>Valoración post-money:</strong> 4.000.000 € + 1.000.000 € ={" "}
+              <strong>5.000.000 €</strong>.
+            </li>
+            <li>
+              <strong>Inversores Seed:</strong> 1.000.000 € / 5.000.000 € = <strong>20,0 %</strong>.
+            </li>
+            <li>
+              <strong>Pool de empleados (ESOP):</strong> <strong>10,0 %</strong> post-money.
+            </li>
+            <li>
+              <strong>Cofundadores en conjunto:</strong> 100 % − 20 % − 10 % ={" "}
+              <strong>70,0 %</strong> (<strong>35,0 % cada cofundador</strong>, frente al 50 %
+              inicial).
+            </li>
+          </ul>
+          <p>
+            <strong>Detalle clave de negociación:</strong> cuando el ESOP se exige dentro del
+            pre-money, la valoración efectiva del negocio actual de los fundadores no es 4,0 M€,
+            sino 3,5 M€ (70 % de 5,0 M€). Dimensiona el ESOP con un plan real de contrataciones para
+            los próximos 18 meses para no diluirte de más sin necesidad.
+          </p>
+        </>
+      ),
+    },
+  ]}
+/>
+
+## Siguiente paso
+
+Explora las herramientas públicas y ventanillas oficiales de España en [Recursos](/industrias/emprendimiento/recursos) o entrena cálculo de negocio cronometrado en [Ejercicios sin IA](/preparacion/ejercicios).

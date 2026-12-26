@@ -382,12 +382,14 @@ test("a reply that is not JSON is shown as plain text, never as broken cards", a
   ).toHaveCount(0);
 });
 
-test("an industry whose guide is still in preparation says so", async ({ page }) => {
+test("all 7 industries have live guides available for CV review", async ({ page }) => {
   await page.goto("/preparacion/cv/revisar");
   await loadCv(page);
   await page.getByRole("button", { name: "Private equity", exact: true }).click();
-  await expect(page.getByText("Su guía está en preparación")).toBeVisible();
+  await expect(page.getByText("Su guía está en preparación")).toHaveCount(0);
   await expect(page.getByTestId("cv-preview")).toContainText("### FORMACIÓN");
+  await page.getByRole("button", { name: "Emprendimiento", exact: true }).click();
+  await expect(page.getByText("Su guía está en preparación")).toHaveCount(0);
 });
 
 test("keyboard: the whole flow is reachable and the sector chips are real buttons", async ({
