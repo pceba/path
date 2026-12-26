@@ -385,7 +385,7 @@ test("a reply that is not JSON is shown as plain text, never as broken cards", a
 test("an industry whose guide is still in preparation says so", async ({ page }) => {
   await page.goto("/preparacion/cv/revisar");
   await loadCv(page);
-  await page.getByRole("button", { name: "Data science", exact: true }).click();
+  await page.getByRole("button", { name: "Private equity", exact: true }).click();
   await expect(page.getByText("Su guía está en preparación")).toBeVisible();
   await expect(page.getByTestId("cv-preview")).toContainText("### FORMACIÓN");
 });
