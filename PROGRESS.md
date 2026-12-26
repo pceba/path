@@ -12,7 +12,7 @@ Last updated: 2026-12-26 (Autonomous overnight run, PR 1 opened)
     Page / Signium data, clickable chapter citations, firm pills, guide + exercise shortcuts,
     and `/diagnostico` footer).
   - Added dual above-the-fold CTAs (`Analizar mi CV en el navegador` -> `/encaje`, `Explorar
-    guías` -> `/industrias`), editorial kicker, and 4-point trust micro-bar.
+guías` -> `/industrias`), editorial kicker, and 4-point trust micro-bar.
   - Polished LogoWall top framing, non-indexed guide hub banner, and `/encaje` privacy + dropzone.
   - Verified at `1280×800` & `375×812`; updated hero e2e & visual snapshots; all checks green.
 
