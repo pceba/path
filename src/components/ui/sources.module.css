@@ -1,25 +1,45 @@
 .cite {
   line-height: 0;
+  vertical-align: 0.32em;
+}
+.cite + .cite {
+  margin-inline-start: -0.08em;
 }
 .cite a {
   display: inline-block;
-  padding: 0 0.15em;
-  font: 500 0.75em / 1 var(--font-sans);
-  font-variant-numeric: tabular-nums;
-  color: var(--color-accent);
+  padding: 0.08em 0.16em;
+  border-radius: var(--radius-xs);
+  font: 500 0.7em / 1.1 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
+  letter-spacing: -0.01em;
+  color: var(--color-text-muted);
   text-decoration: none;
   position: relative;
+  transition:
+    color var(--dur-fast) var(--ease-standard),
+    background-color var(--dur-fast) var(--ease-standard);
 }
 /* Superscripts are tiny: widen the hit area without moving the text. */
 .cite a::before {
   content: "";
   position: absolute;
-  inset: -0.6rem -0.3rem;
+  inset: -0.6rem -0.15rem;
+}
+.cite a:focus-visible {
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
 }
 @media (hover: hover) and (pointer: fine) {
   .cite a:hover {
-    text-decoration: underline;
+    color: var(--color-accent);
+    background: var(--color-accent-soft);
+    text-decoration: none;
   }
+}
+:global([data-cites="hidden"]) .cite {
+  display: none;
 }
 
 .sources {

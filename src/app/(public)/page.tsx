@@ -35,12 +35,16 @@ export default function Home() {
           <div className={styles.block}>
             <IndustriesSection />
           </div>
+        </div>
 
-          <div className={styles.block}>
+        <TonalBand className={styles.toolsBand}>
+          <div className={styles.wrap}>
             <ToolsSection />
           </div>
+        </TonalBand>
 
-          <div className={styles.block}>
+        <div className={styles.wrap}>
+          <div className={styles.closing}>
             <Reveal>
               <CtaBand />
             </Reveal>

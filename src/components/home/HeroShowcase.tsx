@@ -107,7 +107,9 @@ export function HeroShowcase({ items = HERO_SHOWCASE }: { items?: readonly Showc
               <p className={styles.metaValue}>{m.value}</p>
               <p className={styles.metricDetail}>{m.detail}</p>
               <Link href={m.sourceHref} className={styles.citeInline}>
-                Fuente: {m.sourceLabel} <span aria-hidden="true">↗</span>
+                <span>
+                  Fuente: {m.sourceLabel} <span aria-hidden="true">↗</span>
+                </span>
               </Link>
             </div>
           ))}

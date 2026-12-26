@@ -1,0 +1,116 @@
+/* Citation study controls and floating source preview for industry chapters.
+   Tokens only (src/styles/tokens.css). */
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap);
+  padding: 0;
+  margin-block: calc(-1 * var(--space-2));
+  margin-inline: calc(-1 * var(--space-2)) var(--space-1);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: 500 var(--text-xs) / 1.2 var(--font-sans);
+  cursor: pointer;
+}
+.toggleInner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  transition:
+    color var(--dur-fast) var(--ease-standard),
+    background-color var(--dur-fast) var(--ease-standard);
+}
+.toggle[aria-pressed="true"] .toggleInner {
+  color: var(--color-text);
+  background: var(--color-sunken);
+}
+.toggle:focus-visible {
+  outline: none;
+}
+.toggle:focus-visible .toggleInner {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.toggle:active .toggleInner {
+  opacity: 0.75;
+}
+@media (hover: hover) and (pointer: fine) {
+  .toggle:hover .toggleInner {
+    color: var(--color-text);
+    background: var(--color-bg);
+  }
+  .toggle[aria-pressed="true"]:hover .toggleInner {
+    background: var(--color-sunken);
+  }
+}
+.toggleIcon {
+  flex: none;
+  inline-size: 0.95rem;
+  block-size: 0.95rem;
+}
+
+/* Floating non-blocking preview card anchored to hovered or focused citations. */
+.preview {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: var(--z-dropdown);
+  display: grid;
+  gap: var(--space-1);
+  inline-size: max-content;
+  max-inline-size: min(20rem, calc(100vw - 2 * var(--space-4)));
+  padding: var(--space-3);
+  border: 1px solid var(--elevation-2-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--elevation-2);
+  color: var(--color-text);
+  text-align: start;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+}
+.preview[data-open="true"] {
+  visibility: visible;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .preview {
+    transition:
+      opacity var(--dur-fast) var(--ease-enter),
+      visibility var(--dur-fast) allow-discrete,
+      translate var(--dur-fast) var(--ease-enter);
+    translate: 0 3px;
+  }
+  .preview[data-placement="below"] {
+    translate: 0 -3px;
+  }
+  .preview[data-open="true"] {
+    translate: 0 0;
+  }
+}
+
+.previewLabel {
+  font: 600 var(--text-2xs) / 1.2 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
+  color: var(--color-accent);
+}
+.previewTitle {
+  font: 600 var(--text-xs) / 1.38 var(--font-sans);
+  color: var(--color-text);
+  text-wrap: pretty;
+}
+.previewMeta {
+  font: 400 var(--text-caption) / 1.4 var(--font-sans);
+  color: var(--color-text-muted);
+}
+.previewHint {
+  margin-block-start: var(--space-0-5);
+  font: 500 var(--text-2xs) / 1.2 var(--font-sans);
+  color: var(--color-text-muted);
+}

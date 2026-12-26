@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { MDXComponents } from "mdx/types";
 import { uiMdxComponents } from "@/components/ui";
+import { ComparisonTable, StudyCards } from "./StudyCards";
 import { textOf } from "./headings";
 import styles from "./article.module.css";
 
@@ -19,6 +20,8 @@ export function GuideArticleBody({ children }: { children: ReactNode }) {
 export function guideMdxComponents(slugFor: (text: string) => string): MDXComponents {
   return {
     ...uiMdxComponents,
+    StudyCards,
+    ComparisonTable,
     h2: (p) => {
       const title = textOf(p.children);
       const id = slugFor(title);

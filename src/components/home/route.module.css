@@ -241,11 +241,9 @@
 }
 
 /*
- * Closer to the logo wall: the band above already adds a full section of space before its own
- * section of padding, so the heading sat about twice as far from the firms as any other pair of
- * sections. Pulling the section up by about half a section keeps the tonal band and its feather
- * where they were. (Cleaner at the source: shrink `.band` in the home's page styles, owned by V1.)
+ * Pulls the heading slightly up inside the tonal band so the distance from the logo wall stays
+ * within one section rhythm while leaving balanced room under the band's top edge.
  */
 .section {
-  margin-block-start: calc(var(--space-section) * -0.75);
+  margin-block-start: calc(var(--space-section) * -0.15);
 }

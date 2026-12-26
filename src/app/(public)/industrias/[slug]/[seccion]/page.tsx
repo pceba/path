@@ -3,9 +3,11 @@ import { formatDate, Page, ROUTES } from "@/components/ui";
 import { notFound, permanentRedirect } from "next/navigation";
 import { GuideArticleBody, guideMdxComponents } from "@/components/guide/article";
 import { ChapterEnd } from "@/components/guide/ChapterEnd";
+import { ChapterReadMarker } from "@/components/guide/ChapterReadMarker";
+import { CitationEnhancer, CitationsToggle } from "@/components/guide/CitationEnhancer";
 import { CopyLink } from "@/components/guide/CopyLink";
 import { GuideHero } from "@/components/guide/GuideHero";
-import { GuideToc } from "@/components/guide/GuideToc";
+import { MobileGuideBar } from "@/components/guide/MobileGuideBar";
 import { extractHeadings, makeSlugger, readingMinutes } from "@/components/guide/headings";
 import { ReadingProgress } from "@/components/guide/ReadingProgress";
 import { readGuideSource } from "@/components/guide/source";
@@ -114,6 +116,8 @@ export default async function IndustrySection({ params }: { params: Params }) {
         })}
       />
       <ReadingProgress />
+      <ChapterReadMarker industrySlug={industry.slug} chapterSlug={page.slug} />
+      {cited.length > 0 ? <CitationEnhancer /> : null}
       <Breadcrumbs
         items={[
           { href: ROUTES.home, label: "Inicio" },
@@ -122,6 +126,8 @@ export default async function IndustrySection({ params }: { params: Params }) {
           { href: path, label: page.title },
         ]}
       />
+
+      <MobileGuideBar industry={industry} current={page.slug} toc={toc} />
 
       <div className={guide.layout}>
         <SectionNav industry={industry} current={page.slug} toc={toc} variant="rail" />
@@ -144,13 +150,13 @@ export default async function IndustrySection({ params }: { params: Params }) {
                   ]
                 : []),
             ]}
-            actions={<CopyLink variant="quiet" />}
+            actions={
+              <>
+                {cited.length > 0 ? <CitationsToggle /> : null}
+                <CopyLink variant="quiet" />
+              </>
+            }
           />
-
-          <div className={guide.compactNavs}>
-            <SectionNav industry={industry} current={page.slug} variant="compact" />
-            <GuideToc items={toc} variant="compact" />
-          </div>
 
           <article id="guia-articulo" className={guide.article} aria-labelledby="titulo">
             <GuideArticleBody>
