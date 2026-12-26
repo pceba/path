@@ -20,12 +20,15 @@
   line-height: 1.5;
 }
 
-/* The promise stays visible but quiet: plain text with a hairline, no tinted box. */
+/* The promise stays visible and anchored: subtle paper card with teal hairline. */
 .privacy {
   margin: 0;
   max-width: 62ch;
-  padding-inline-start: var(--space-4);
-  border-inline-start: 1px solid var(--color-rule);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-inline-start: 3px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
   color: var(--color-text-body);
   font-size: var(--text-sm);
   line-height: 1.55;
@@ -92,9 +95,9 @@
   display: grid;
   gap: var(--space-2);
   padding: var(--space-5);
-  border: 1px dashed var(--color-border-dashed);
+  border: 1px dashed var(--color-border-control);
   border-radius: var(--radius-lg);
-  background: transparent;
+  background: var(--color-surface);
   transition:
     border-color var(--dur-base) var(--ease-standard),
     background-color var(--dur-base) var(--ease-standard);

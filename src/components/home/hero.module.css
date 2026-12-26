@@ -1,39 +1,58 @@
 /*
- * Home hero (v8, relief pass). Tokens only. The hero sits on the wide container (--page-wide, fluid
- * gutters) so the h1 starts at the same edge as the header on a wide page.
+ * Home hero (v9, interactive showcase pass). Tokens only. The hero sits on the wide container
+ * (--page-wide, fluid gutters) so the h1 starts at the same edge as the header on a wide page.
  */
 .hero {
   display: grid;
-  gap: var(--space-10);
+  gap: var(--space-7);
   max-width: var(--page-wide);
   margin-inline: auto;
-  padding-block: var(--page-top) var(--space-section);
+  padding-block: clamp(1rem, 0.5rem + 1.8vw, 2.25rem) var(--space-12);
   padding-inline: var(--gutter-fluid);
 }
 @media (min-width: 64rem) {
   .hero {
-    /* 7:5, so the text column holds the widest word at a size that still reads as a display line. */
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    column-gap: var(--space-12);
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    column-gap: var(--space-10);
     align-items: center;
+    padding-block: clamp(1.25rem, 0.75rem + 1.5vw, 2.25rem) var(--space-12);
   }
 }
 
 /* The text column is also the size container of the rotating word (cqi below). */
 .text {
   display: grid;
-  gap: var(--space-6);
+  gap: var(--space-4);
   justify-items: start;
   container-type: inline-size;
+}
+
+/* --- Editorial kicker ------------------------------------------------------------------------ */
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text-body);
+}
+.kickerDot {
+  inline-size: 0.4375rem;
+  block-size: 0.4375rem;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
 }
 
 /* --- Headline -------------------------------------------------------------------------------- */
 .title {
   margin: 0;
-  /* Narrower than the column so the long middle line stays clear of the relief (Pablo). */
-  max-width: 14ch;
+  max-width: 15ch;
   font-family: var(--font-display);
-  /* One step under --text-hero: the sentence is long, and the lead must stay above the fold. */
   font-size: var(--text-display);
   font-weight: var(--weight-display);
   line-height: var(--leading-display);
@@ -43,19 +62,15 @@
 }
 
 /*
- * The rotating word: its own line, upright, about 1.5x the h1 line but sized so the widest
- * unbreakable word of the rotation always fits the text column: "emprendimiento" is 7.51 em wide
- * (the longest single word; "inteligencia" is about 6 em), so the size is the column over 7.7, which
- * leaves a few percent of air and, with the grid gap, a clear strip before the relief. The
- * two-word phrases ("inteligencia artificial", "derecho de negocios") wrap between their words.
- * If a longer word is ever added to the catalog, raise 7.7 (e2e/home-v7-hero.spec.ts checks every
- * word against the relief). Sizers and words share one grid cell, so the block keeps the height
- * of the tallest word at any width and nothing below moves.
+ * The rotating word: its own line, upright, larger than the h1 line and sized so the widest
+ * unbreakable word ("emprendimiento", ~7.51 em) always fits inside the left column with a clear
+ * margin before the interactive showcase card. Sizers and active word share one grid cell, so
+ * the block holds a fixed height and nothing below shifts (CLS = 0).
  */
 .rotator {
   display: grid;
-  margin-block-start: 0.1em;
-  font-size: min(1.5em, calc(100cqi / 7.7));
+  margin-block-start: 0.08em;
+  font-size: min(1.35em, calc(100cqi / 7.8));
   line-height: 1.04;
   color: var(--color-accent);
 }
@@ -88,7 +103,6 @@
     animation: word-out 200ms var(--ease-exit) both;
   }
   .rotator[data-moved] .ch {
-    /* Wait for the old word to clear, then 30 ms per letter. */
     animation: letter-in 520ms var(--ease-spring) calc(120ms + var(--i) * 30ms) both;
   }
 }
@@ -116,37 +130,49 @@
 
 .lead {
   margin: 0;
-  max-width: 46ch;
-  font-size: var(--text-xl);
-  line-height: 1.45;
+  max-width: 48ch;
+  font-size: var(--text-lead);
+  line-height: 1.5;
   color: var(--color-text-body);
   text-wrap: pretty;
 }
 
-/* --- Relief figure ---------------------------------------------------------------------------- */
-.figure {
-  display: grid;
-  gap: var(--space-4);
+/* --- Primary & secondary CTAs ---------------------------------------------------------------- */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block-start: var(--space-1);
+}
+
+/* --- Trust micro-bar ------------------------------------------------------------------------- */
+.trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
   margin: 0;
-  /* Below 64 rem the relief sits under the lead; keep it from growing taller than a screen. */
-  max-inline-size: 40rem;
+  padding: var(--space-3) 0 0;
+  border-block-start: 1px solid var(--color-border);
+  inline-size: 100%;
+  max-inline-size: 38rem;
+  list-style: none;
 }
-.figureTitle {
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-weight: var(--weight-display);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-hero);
-  color: var(--color-text);
-  text-wrap: balance;
+.trustItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-text-muted);
 }
-.figureAccent {
+.trustIcon {
+  flex: none;
   color: var(--color-accent);
 }
-@media (min-width: 64rem) {
-  .figure {
-    max-inline-size: none;
-    justify-self: end;
-    inline-size: 100%;
-  }
+
+/* --- Right column: interactive product showcase ---------------------------------------------- */
+.showcase {
+  min-inline-size: 0;
+  inline-size: 100%;
 }

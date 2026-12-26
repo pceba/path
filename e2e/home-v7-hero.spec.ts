@@ -1,18 +1,20 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-// The home hero (v8, relief pass): headline with the letter-cascade word, the lead, and the
-// layered relief with its title. It is the live home, so this runs against BASE_URL like the other
-// home specs. The route section has its own spec (home-v7-sections.spec.ts).
+// The home hero (v9, interactive product showcase): headline with the letter-cascade word,
+// verifiable lead, dual CTA, trust micro-bar, and interactive cited-data industry showcase.
 const PATH = "/";
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 const rotator = (page: Page) => page.getByTestId("hero-rotator");
 const activeWord = (page: Page) => rotator(page).locator("[data-active]").textContent();
-const relief = (page: Page) => page.getByRole("img", { name: /Relieve en capas/ });
+const showcase = (page: Page) =>
+  page.getByRole("region", { name: "Vista rápida de guías en España" });
 
-test.describe("hero headline", () => {
-  test("accessible name is the full sentence with the first industry", async ({ page }) => {
+test.describe("hero headline and conversion", () => {
+  test("accessible name, verifiable lead, dual CTAs and trust micro-bar render above the fold", async ({
+    page,
+  }) => {
     await page.goto(PATH);
     await expect(
       page.getByRole("heading", {
@@ -21,9 +23,23 @@ test.describe("hero headline", () => {
       }),
     ).toBeVisible();
     await expect(rotator(page)).toHaveAttribute("aria-hidden", "true");
-    await expect(page.getByText(/^Descubre las industrias más ambiciosas en España/)).toContainText(
-      "Path te ofrece todo lo que necesitas para conseguir una oferta.",
+    await expect(
+      page.getByText(/^Guías con fuentes verificadas en España, rangos salariales citados/),
+    ).toBeVisible();
+
+    const hero = page.getByRole("region", { name: /Path te ayuda a construir/ });
+    await expect(
+      hero.getByRole("link", { name: /Analizar mi CV en el navegador/ }),
+    ).toHaveAttribute("href", "/encaje");
+    await expect(hero.getByRole("link", { name: "Explorar guías" })).toHaveAttribute(
+      "href",
+      "/industrias",
     );
+
+    const trust = hero.getByRole("list", { name: "Garantías de Path" });
+    await expect(trust.getByRole("listitem")).toHaveCount(4);
+    await expect(trust).toContainText("Tu CV nunca sale del navegador");
+    await expect(trust).toContainText("Fuentes citadas con fecha");
   });
 
   test("the word is upright, larger than the h1 line, in the accent colour", async ({ page }) => {
@@ -64,11 +80,9 @@ test.describe("hero headline", () => {
       expect((await letterAnim()).every((a) => a.name === "none")).toBe(true);
     }
 
-    // The first change marks the rotator; give a slow page room.
     await expect(rotator(page)).toHaveAttribute("data-moved", /.*/, { timeout: 10_000 });
     const cascade = await letterAnim();
     expect(cascade.every((a) => a.name !== "none")).toBe(true);
-    // 30 ms between letters.
     expect(cascade[1]!.delay - cascade[0]!.delay).toBeCloseTo(0.03, 3);
     expect(cascade[2]!.delay - cascade[1]!.delay).toBeCloseTo(0.03, 3);
   });
@@ -96,11 +110,9 @@ test.describe("hero headline", () => {
     await page.goto(PATH);
     await page.mouse.move(1, 1);
     await expect(page.getByRole("button", { name: /el titular/ })).toHaveCount(0);
-    // Do not assume the first word: a slow page may already have rotated. Read, then wait for a change.
     const first = await activeWord(page);
     await expect.poll(() => activeWord(page), { timeout: 5000 }).not.toBe(first);
 
-    // Hover anywhere in the hero holds the current word.
     await page.getByRole("heading", { level: 1 }).hover();
     const held = await activeWord(page);
     await page.waitForTimeout(3000);
@@ -117,78 +129,79 @@ test.describe("hero headline", () => {
   });
 });
 
-test.describe("relief", () => {
-  test("the four entry rows are gone", async ({ page }) => {
+test.describe("interactive product showcase", () => {
+  test("tabs switch cited Spanish dossiers via click and keyboard", async ({ page }) => {
     await page.goto(PATH);
-    await expect(page.getByRole("navigation", { name: "Por dónde empezar" })).toHaveCount(0);
-    const hero = page.getByRole("region", { name: /Path te ayuda a construir/ });
-    await expect(hero.getByRole("link")).toHaveCount(0);
+    const card = showcase(page);
+    await expect(card).toBeVisible();
+
+    const tabs = card.getByRole("tablist", { name: "Elige una industria" }).getByRole("tab");
+    await expect(tabs).toHaveCount(3);
+    await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
+
+    const panel = card.getByRole("tabpanel");
+    await expect(panel).toContainText("18.210–31.021 €");
+    await expect(panel.getByRole("link", { name: /BOE-A-2026-9024/ })).toHaveAttribute(
+      "href",
+      "/industrias/consultoria/sueldos",
+    );
+    await expect(panel.getByRole("link", { name: /Leer guía de Consultoría/ })).toHaveAttribute(
+      "href",
+      "/industrias/consultoria",
+    );
+
+    // Keyboard navigation across tabs.
+    await tabs.nth(0).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(tabs.nth(1)).toBeFocused();
+    await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+    await expect(panel).toContainText("45–65K € + 10–40 %");
+    await expect(panel.getByRole("link", { name: /Michael Page 2026/ })).toHaveAttribute(
+      "href",
+      "/industrias/banca-de-inversion/sueldos",
+    );
+
+    // Click third tab.
+    await tabs.nth(2).click();
+    await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true");
+    await expect(panel).toContainText("46.026 € júnior");
+    await expect(panel.getByRole("link", { name: /Leer guía de Big Law/ })).toHaveAttribute(
+      "href",
+      "/industrias/big-law",
+    );
+
+    // Diagnostic shortcut at the bottom of the card.
+    await expect(card.getByRole("link", { name: /Hacer diagnóstico/ })).toHaveAttribute(
+      "href",
+      "/diagnostico",
+    );
   });
 
-  test("the title sits above a static, labelled SVG relief", async ({ page }) => {
-    await page.goto(PATH);
-    const figure = page.getByRole("figure").filter({ has: relief(page) });
-    await expect(figure.getByText("Recorre tu camino con Path")).toBeVisible();
-    const art = relief(page);
-    await expect(art).toBeVisible();
-    await expect(art).toHaveAccessibleDescription(/cima principal/);
-    // The title is above the art.
-    const [title, svg] = await Promise.all([
-      figure.locator("figcaption").boundingBox(),
-      art.boundingBox(),
-    ]);
-    expect(title!.y + title!.height).toBeLessThanOrEqual(svg!.y + 1);
-    // A layered terrain: many terraces, each a top face and a darker wall, and two routes.
-    const counts = await art.evaluate((el) => ({
-      tops: el.querySelectorAll("use[class*='top']").length,
-      walls: el.querySelectorAll("use[class*='wall']").length,
-      routes: new Set(
-        [...el.querySelectorAll("[data-route]")].map((n) => n.getAttribute("data-route")),
-      ).size,
-    }));
-    expect(counts.tops).toBeGreaterThanOrEqual(16);
-    expect(counts.walls).toBe(counts.tops);
-    expect(counts.routes).toBe(2);
-    // The weight stays reasonable.
-    const bytes = await art.evaluate((el) => el.outerHTML.length);
-    expect(bytes).toBeLessThan(60_000);
-  });
-
-  test("on a wide screen the relief is on the right; on a phone it is under the lead", async ({
+  test("on desktop the showcase sits beside the lead; on mobile it sits below the trust bar", async ({
     page,
     isMobile,
   }) => {
     await page.goto(PATH);
-    const lead = await page.getByText(/^Descubre las industrias/).boundingBox();
-    const svg = await relief(page).boundingBox();
+    const trust = page.getByRole("list", { name: "Garantías de Path" });
+    const [trustBox, cardBox] = await Promise.all([
+      trust.boundingBox(),
+      showcase(page).boundingBox(),
+    ]);
     if (isMobile) {
-      expect(svg!.y).toBeGreaterThan(lead!.y + lead!.height - 1);
+      expect(cardBox!.y).toBeGreaterThanOrEqual(trustBox!.y + trustBox!.height - 1);
     } else {
-      expect(svg!.x).toBeGreaterThan(lead!.x + lead!.width - 1);
+      expect(cardBox!.x).toBeGreaterThan(trustBox!.x + trustBox!.width - 1);
     }
-  });
-
-  test("terraces rise in only without reduced motion", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto(PATH);
-    const names = await relief(page).evaluate((el) =>
-      [...el.querySelectorAll("g[class*='layer']")].map((g) => getComputedStyle(g).animationName),
-    );
-    expect(names.length).toBeGreaterThan(10);
-    expect(names.every((n) => n === "none")).toBe(true);
   });
 });
 
-// The headline must never run into the relief, whichever industry the rotator shows. Words are not
-// all in the DOM at once, so each one is laid out in a hidden copy of the rotator (same classes,
-// same width, so it wraps the same way) and its widest line is measured against the relief's
-// visible left edge: the leftmost point of the terraces, not the SVG box.
+// The headline must never collide with the showcase card, whichever industry the rotator shows.
 for (const width of [1024, 1280]) {
-  test.describe(`headline and relief at ${width}px`, () => {
+  test.describe(`headline and showcase at ${width}px`, () => {
     test.use({ viewport: { width, height: 860 } });
 
-    test("every rotating word ends clear of the relief", async ({ page, isMobile }) => {
-      test.skip(isMobile, "stacked layout: the relief is under the lead, not beside it");
+    test("every rotating word ends clear of the showcase card", async ({ page, isMobile }) => {
+      test.skip(isMobile, "stacked layout: showcase sits under the CTAs on mobile");
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto(PATH);
       const edges = await page.evaluate(() => {
@@ -199,12 +212,9 @@ for (const width of [1024, 1280]) {
         const words = [...rot.querySelectorAll<HTMLElement>("[data-word]")].map(
           (s) => s.dataset.word!,
         );
-        const art = document.querySelector("svg[role=img]")!;
-        const relief = Math.min(
-          ...[...art.querySelectorAll("use[class*='top'], use[class*='wall']")].map(
-            (u) => u.getBoundingClientRect().left,
-          ),
-        );
+        const card = document
+          .querySelector<HTMLElement>("[aria-label='Vista rápida de guías en España']")!
+          .getBoundingClientRect().left;
         const copy = rot.cloneNode(false) as HTMLElement;
         copy.removeAttribute("data-testid");
         copy.style.cssText = `position:absolute;visibility:hidden;left:${box.left + scrollX}px;top:${
@@ -227,13 +237,12 @@ for (const width of [1024, 1280]) {
           };
         });
         copy.remove();
-        return { relief, right };
+        return { card, right };
       });
       expect(edges.right.map((e) => e.word)).toContain("emprendimiento");
       for (const { word, right } of edges.right) {
-        // A clear strip, not a touch: 24 px at least.
-        expect(right, `"${word}" must end left of the relief`).toBeLessThanOrEqual(
-          edges.relief - 24,
+        expect(right, `"${word}" must end left of the showcase card`).toBeLessThanOrEqual(
+          edges.card - 24,
         );
       }
     });
@@ -260,13 +269,11 @@ test.describe("dashed backdrop", () => {
         z: s.zIndex,
       };
     });
-    // From the top of the page to the closing band and the footer's edge.
     expect(box.top).toBe(0);
     expect(box.bottom).toBe(0);
     expect(box.repeat).toContain("repeat-y");
     expect(box.events).toBe("none");
     expect(Number(box.z)).toBeLessThan(0);
-    // Wide screens get the 1440 px tile, phones the narrow one.
     const tile = await lines.evaluate((el) => getComputedStyle(el).maskSize);
     expect(tile).toBe(isMobile ? "480px 1400px" : "1440px 2000px");
   });
@@ -290,7 +297,6 @@ test.describe("dashed backdrop", () => {
 
 test("no horizontal scroll", async ({ page }) => {
   await page.goto(PATH);
-  // Let the longest word cascade through, so every word is measured at least once.
   for (let i = 0; i < 6; i++) {
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
