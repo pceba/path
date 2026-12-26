@@ -17,8 +17,8 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-  padding: var(--space-2) var(--space-5);
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-1-5) var(--space-4);
   border-block-end: 1px solid var(--color-border);
   background: var(--color-bg);
 }
@@ -49,24 +49,30 @@
 /* --- Industry selector tabs ------------------------------------------------------------------ */
 .tablist {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-1);
-  padding: var(--space-2) var(--space-5) 0;
+  padding: var(--space-1-5) var(--space-4) 0;
   border-block-end: 1px solid var(--color-border);
   background: var(--color-bg);
 }
 .tab {
   position: relative;
   min-block-size: var(--tap);
-  padding: var(--space-2) var(--space-2);
+  padding: var(--space-1-5) var(--space-1);
   border: 0;
   border-block-end: 2px solid transparent;
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   background: transparent;
-  font: 600 var(--text-sm) / 1.2 var(--font-sans);
+  font: 600 var(--text-xs) / 1.2 var(--font-sans);
   color: var(--color-text-muted);
   cursor: pointer;
   white-space: nowrap;
+}
+@media (min-width: 28rem) {
+  .tab {
+    padding-inline: var(--space-2);
+    font-size: var(--text-sm);
+  }
 }
 .tab[aria-selected="true"] {
   border-block-end-color: var(--color-accent);
@@ -94,8 +100,8 @@
 /* --- Active dossier panel -------------------------------------------------------------------- */
 .panel {
   display: grid;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-5);
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
 }
 .panelHead {
   display: grid;
@@ -121,7 +127,7 @@
 .featured {
   display: grid;
   gap: var(--space-1);
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-border);
   border-inline-start: 3px solid var(--color-accent);
   border-radius: var(--radius-md);
@@ -186,7 +192,7 @@
 /* Two-column process & window details */
 .metaGrid {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 @media (min-width: 28rem) {
   .metaGrid {
@@ -197,7 +203,7 @@
   display: grid;
   align-content: start;
   gap: var(--space-1);
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
@@ -213,7 +219,7 @@
 /* Reference firms strip */
 .firmsBlock {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-1-5);
 }
 .firmsLabel {
   font-size: var(--text-xs);
@@ -244,7 +250,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-4);
-  padding-block-start: var(--space-2);
+  padding-block-start: var(--space-1-5);
   border-block-start: 1px solid var(--color-border);
 }
 .primaryLink {
@@ -290,7 +296,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-1) var(--space-3);
-  padding: var(--space-2) var(--space-5);
+  padding: var(--space-1) var(--space-4);
   border-block-start: 1px solid var(--color-border);
   background: var(--color-sunken);
 }

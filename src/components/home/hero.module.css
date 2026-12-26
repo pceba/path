@@ -14,8 +14,8 @@
   .hero {
     grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
     column-gap: var(--space-10);
-    align-items: center;
-    padding-block: clamp(1.25rem, 0.75rem + 1.5vw, 2.25rem) var(--space-12);
+    align-items: start;
+    padding-block: var(--space-2) var(--space-8);
   }
 }
 
@@ -150,12 +150,12 @@
 .trust {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2) var(--space-5);
+  gap: var(--space-1-5) var(--space-4);
   margin: 0;
-  padding: var(--space-3) 0 0;
+  padding: var(--space-2) 0 0;
   border-block-start: 1px solid var(--color-border);
   inline-size: 100%;
-  max-inline-size: 38rem;
+  max-inline-size: 40rem;
   list-style: none;
 }
 .trustItem {
@@ -175,4 +175,28 @@
 .showcase {
   min-inline-size: 0;
   inline-size: 100%;
+}
+
+@media (min-width: 64rem) {
+  .text {
+    gap: var(--space-2);
+  }
+  .title {
+    max-width: none;
+  }
+  .rotator {
+    margin-block-start: 0.06em;
+    font-size: min(1.16em, calc(100cqi / 8.4));
+  }
+  .lead {
+    font-size: var(--text-base);
+    line-height: 1.45;
+  }
+  .actions {
+    margin-block-start: var(--space-1);
+  }
+  .trust {
+    gap: var(--space-1) var(--space-4);
+    padding-block-start: var(--space-2);
+  }
 }
