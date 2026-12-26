@@ -1,21 +1,17 @@
-MIT License
+Proprietary Software License — Path
 
-Copyright (c) 2026 Path contributors
+Copyright (c) 2026 Pablo Ceballos Arenas. All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This repository is private. Except as expressly permitted in writing by the
+copyright holder, no part of the source code, configuration, infrastructure
+scripts, or build artefacts in this repository may be copied, modified,
+redistributed, sublicensed, or used commercially.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Prior public versions:
+Versions of the source code published publicly prior to the private-repository
+switch remain subject to the MIT License terms under which they were originally
+distributed.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Editorial content:
+Guide texts and editorial material under `content/` are licensed separately;
+see `content/LICENSE`.
