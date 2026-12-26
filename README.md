@@ -102,7 +102,8 @@ pages that work at 375 px with keyboard access and AA contrast. The full list is
 
 ## Licence
 
-Code: MIT ([`LICENSE`](LICENSE)). Guide content in `content/`: CC BY-SA 4.0
-([`content/LICENSE`](content/LICENSE)). Both are under review now that the repository is going
-private (decisions D2 and D3 in [`docs/strategy/16-open-decisions.md`](docs/strategy/16-open-decisions.md));
-licences already granted for published versions stay valid.
+Code: proprietary, all rights reserved ([`LICENSE`](LICENSE); versions published publicly before
+the private-repository switch retain their original MIT grant). Guide content in `content/`:
+CC BY-NC-SA 4.0 for new content, with previously published versions retaining CC BY-SA 4.0
+([`content/LICENSE`](content/LICENSE); decisions D2 and D3 in
+[`docs/strategy/16-open-decisions.md`](docs/strategy/16-open-decisions.md)).

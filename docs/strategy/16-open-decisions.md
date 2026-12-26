@@ -39,7 +39,7 @@ faceless brand; launch January-February 2027.
 - **Options**: (a) keep the MIT `LICENSE` file; (b) replace it with a proprietary notice from the
   switch date.
 - **Recommendation**: **(b)**. Copies already made under MIT stay MIT; that is fine.
-- **Unblocks**: brief 02. **Deadline**: with the switch (week 2). **Decision**: **(b)** staged 2026-12-03 (proprietary notice drafted; apply `LICENSE` change when repo switches to private).
+- **Unblocks**: brief 02. **Deadline**: with the switch (week 2). **Decision**: **(b)** applied 2026-12-26 (proprietary `LICENSE`, `package.json` `UNLICENSED`, `content/LICENSE` updated for D2, `README.md` updated).
 
 ## D4. Identity in the legal texts (urgent)
 
