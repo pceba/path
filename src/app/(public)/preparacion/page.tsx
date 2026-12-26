@@ -27,7 +27,7 @@ const AREAS = [
   {
     href: ROUTES.exercises,
     title: "Ejercicios sin IA",
-    text: "Practica sin cuenta y sin clave, un ejercicio por industria.",
+    text: "Gimnasio de cálculo mental, lectura de gráficos (Exhibit Drill) y un ejercicio guiado por industria.",
   },
   {
     href: ROUTES.questionBank,

@@ -424,6 +424,13 @@ function CalendarBody({
               title="Aún no hay fechas publicadas"
               illustration={<RouteArt kind="dates" />}
               compact
+              action={
+                industry !== null ? (
+                  <Button variant="secondary" onClick={() => onIndustry(null)}>
+                    Ver todas las industrias
+                  </Button>
+                ) : undefined
+              }
             >
               Ninguna de las webs oficiales que hemos revisado publica todavía fechas de apertura o
               cierre para esta selección. Cuando lo hagan, aparecerán aquí. Mientras, añade a tus
