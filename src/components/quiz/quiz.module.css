@@ -225,6 +225,38 @@
   font-size: var(--text-sm);
 }
 
+.shareCard {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+.shareHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.shareTitle {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+.sharePreview {
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--color-text-body);
+  white-space: pre-line;
+}
+
 /* Motion: CSS only, and only when the visitor has not asked for less. */
 @media (prefers-reduced-motion: no-preference) {
   .question,

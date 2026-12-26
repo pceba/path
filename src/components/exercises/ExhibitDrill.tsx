@@ -13,6 +13,7 @@ import {
   type ExhibitOptionId,
   type TableExhibit,
 } from "@/lib/exercises/exhibit-drill";
+import { formatExhibitShareText } from "@/lib/share/format";
 import styles from "./exhibit-drill.module.css";
 
 const SPRINT_SECONDS = 90;
@@ -310,6 +311,7 @@ export function ExhibitDrill() {
   const [completed, setCompleted] = useState(false);
   const [localProgress, setLocalProgress] = useState<LocalProgress>(EMPTY_PROGRESS);
   const [announcement, setAnnouncement] = useState("");
+  const [shareState, setShareState] = useState<"idle" | "copied" | "failed">("idle");
 
   const exhibits = filterExhibits(filter);
   const currentExhibit = exhibits[index] ?? exhibits[0]!;
@@ -466,6 +468,23 @@ export function ExhibitDrill() {
         ? 100
         : Math.round((score.answered / Math.max(1, exhibits.length)) * 100);
   const accuracyPct = score.answered > 0 ? Math.round((score.correct / score.answered) * 100) : 0;
+  const shareText = formatExhibitShareText({
+    correct: score.correct,
+    total: score.answered,
+    sectorLabel: activeSectorLabel,
+    timedMode: sprintOn,
+  });
+
+  async function handleCopyShare() {
+    try {
+      await navigator.clipboard.writeText(shareText);
+      setShareState("copied");
+      setAnnouncement("Resultado copiado para compartir.");
+    } catch {
+      setShareState("failed");
+      setAnnouncement("No se ha podido copiar al portapapeles.");
+    }
+  }
 
   return (
     <div ref={cardRef} className={styles.card} data-testid="exhibit-drill">
@@ -572,21 +591,48 @@ export function ExhibitDrill() {
             </div>
           </dl>
 
+          <div className={styles.shareBox} data-testid="exhibit-share-card">
+            <p className={styles.shareLabel}>Comparte tu resultado sin rastreo ni cookies</p>
+            <p className={styles.sharePreview}>{shareText}</p>
+          </div>
+
           <div className={styles.actions}>
+            <Button type="button" variant="primary" onClick={handleCopyShare}>
+              Copiar resultado
+            </Button>
             <Button
               type="button"
-              variant="primary"
+              variant="secondary"
               data-exhibit-restart="true"
-              onClick={handleRestart}
+              onClick={() => {
+                setShareState("idle");
+                handleRestart();
+              }}
             >
               Reiniciar ronda
             </Button>
             {filter !== "todos" ? (
-              <Button type="button" variant="secondary" onClick={() => handleFilterChange("todos")}>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  setShareState("idle");
+                  handleFilterChange("todos");
+                }}
+              >
                 Practicar todos los sectores
               </Button>
             ) : null}
           </div>
+          {shareState === "copied" ? (
+            <p className={styles.shareFeedback} role="status">
+              Resultado copiado. Listo para pegar en WhatsApp o LinkedIn.
+            </p>
+          ) : shareState === "failed" ? (
+            <p className={styles.shareFeedback} role="status">
+              No hemos podido acceder al portapapeles; puedes copiar el texto de arriba manualmente.
+            </p>
+          ) : null}
         </div>
       ) : (
         <div className={styles.stage}>

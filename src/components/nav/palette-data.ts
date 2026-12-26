@@ -55,6 +55,7 @@ const KEYWORDS: Record<string, string> = {
   [ROUTES.alerts]: "email avisos",
   [ROUTES.peerPractice]: "pareja entrevistas compañero",
   [ROUTES.associations]: "clubes",
+  [ROUTES.retoPath]: "reto competicion casos clubes campus",
   [ROUTES.universities]: "campus universidad",
   [ROUTES.contribute]: "colaborar revisar fuentes",
   [ROUTES.editorialBoard]: "fuentes rigor revisores metodo",
@@ -138,6 +139,14 @@ export function buildPaletteItems(): PaletteItem[] {
       });
     }
     if (pillar.id === "comunidad") {
+      add({
+        id: "reto-path",
+        group,
+        title: "Reto Path",
+        hint: "Competiciones universitarias de casos co-organizadas con clubes.",
+        href: ROUTES.retoPath,
+        keywords: KEYWORDS[ROUTES.retoPath],
+      });
       add({
         id: "consejo-editorial",
         group,

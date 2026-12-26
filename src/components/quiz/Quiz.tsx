@@ -6,6 +6,7 @@ import { Button, Tag } from "@/components/ui";
 import { INDUSTRIES } from "../../../content/catalog";
 import { QUESTIONS, QUIZ_INDUSTRIES, type QuizIndustry } from "@/lib/quiz/questions";
 import { decodeAnswers, encodeAnswers, rank, reasons } from "@/lib/quiz/score";
+import { formatDiagnosticShareText } from "@/lib/share/format";
 import styles from "./quiz.module.css";
 
 const HASH_KEY = "#r=";
@@ -145,14 +146,27 @@ function QuestionScreen({
 
 function Result({ answers, onRepeat }: { answers: number[]; onRepeat: () => void }) {
   const ranked = rank(answers);
-  const [copied, setCopied] = useState<"ok" | "fail" | null>(null);
+  const [copied, setCopied] = useState<"link" | "summary" | "fail" | null>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => titleRef.current?.focus(), []);
 
-  async function copy() {
+  const topLabel = labelOf(ranked[0]!.slug).label;
+  const secondLabel = labelOf(ranked[1]!.slug).label;
+  const shareText = formatDiagnosticShareText({ topLabel, secondLabel });
+
+  async function copyLink() {
     try {
       await navigator.clipboard.writeText(window.location.href);
-      setCopied("ok");
+      setCopied("link");
+    } catch {
+      setCopied("fail");
+    }
+  }
+
+  async function copySummary() {
+    try {
+      await navigator.clipboard.writeText(shareText);
+      setCopied("summary");
     } catch {
       setCopied("fail");
     }
@@ -219,21 +233,34 @@ function Result({ answers, onRepeat }: { answers: number[]; onRepeat: () => void
       <p className={styles.note}>
         Las barras muestran tendencias según tus respuestas, no una medida exacta.
       </p>
-      <div className={styles.nav}>
-        <Button variant="secondary" onClick={onRepeat}>
-          Repetir
-        </Button>
-        <Button variant="secondary" onClick={copy}>
-          Copiar enlace
-        </Button>
+
+      <div className={styles.shareCard} data-testid="diagnostic-share-card">
+        <div className={styles.shareHead}>
+          <Tag tone="neutral">Sin rastreo ni cookies</Tag>
+          <p className={styles.shareTitle}>Comparte tu resumen en WhatsApp o LinkedIn</p>
+        </div>
+        <p className={styles.sharePreview}>{shareText}</p>
+        <div className={styles.nav}>
+          <Button variant="primary" onClick={copySummary}>
+            Copiar resultado
+          </Button>
+          <Button variant="secondary" onClick={copyLink}>
+            Copiar enlace
+          </Button>
+          <Button variant="secondary" onClick={onRepeat}>
+            Repetir
+          </Button>
+        </div>
+        <p role="status" className={styles.note}>
+          {copied === "summary"
+            ? "Resultado copiado. Listo para pegar en WhatsApp o LinkedIn."
+            : copied === "link"
+              ? "Enlace copiado."
+              : copied === "fail"
+                ? "No hemos podido copiarlo: copia el texto o la dirección de la barra del navegador."
+                : ""}
+        </p>
       </div>
-      <p role="status" className={styles.note}>
-        {copied === "ok"
-          ? "Enlace copiado."
-          : copied === "fail"
-            ? "No hemos podido copiarlo: copia la dirección de la barra del navegador."
-            : ""}
-      </p>
     </section>
   );
 }
