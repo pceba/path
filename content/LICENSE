@@ -1,10 +1,17 @@
-Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)
 
-All guide content in this folder (`content/`) is licensed under CC BY-SA 4.0.
-You may share and adapt it, even commercially, if you give appropriate credit,
-link to the licence, indicate changes, and distribute your contributions under
-the same licence.
+New editorial guide content added under `content/` from 2026-12-03 onward is
+licensed under CC BY-NC-SA 4.0 (decision D2): students, educators, and
+non-commercial clubs may share and adapt it with attribution and the same
+licence; commercial reuse requires written permission from Path.
 
-Full legal text: https://creativecommons.org/licenses/by-sa/4.0/legalcode
+Full legal text: https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
 
-The rest of the repository (code) is MIT licensed; see ../LICENSE.
+Prior published versions:
+Guide content published publicly before 2026-12-03 under CC BY-SA 4.0 retains
+that licence for those previously published versions
+(https://creativecommons.org/licenses/by-sa/4.0/legalcode).
+
+Source code:
+The application code, engine, and infrastructure outside `content/` are
+proprietary; see `../LICENSE`.
