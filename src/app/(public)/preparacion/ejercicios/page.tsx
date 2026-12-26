@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { INDUSTRIES, pageHref } from "../../../../../content/catalog";
+import { ExhibitDrill } from "@/components/exercises/ExhibitDrill";
 import { MathDrill } from "@/components/exercises/MathDrill";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Page, PageHeader, ROUTES, Tag } from "@/components/ui";
@@ -58,6 +59,20 @@ export default function PageExercises() {
             </p>
           </div>
           <MathDrill />
+        </section>
+
+        <section aria-labelledby="exhibit-drill-h" className={styles.section}>
+          <div className={styles.sectionHead}>
+            <h2 id="exhibit-drill-h" className={styles.sectionTitle}>
+              Lectura rápida de gráficos y tablas (Exhibit Drill)
+            </h2>
+            <p className={styles.sectionLead}>
+              Interpreta tablas financieras y gráficos de negocio como en una entrevista de caso o
+              finanzas. Activa el sprint de 90 segundos por gráfico y guarda tu progreso en este
+              navegador sin crear cuenta.
+            </p>
+          </div>
+          <ExhibitDrill />
         </section>
 
         <section aria-labelledby="industrias-ejercicios-h" className={styles.section}>

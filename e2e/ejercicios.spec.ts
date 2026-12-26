@@ -151,3 +151,43 @@ test("zero horizontal overflow and WCAG 2.2 AA clean on desktop (1280px) and mob
     expect(axeFeedback.violations, `${viewport.label} feedback axe`).toEqual([]);
   }
 });
+
+test("Exhibit Drill renders chart, grades answer, filters sectors, toggles 90 s sprint and persists progress locally", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(PATH);
+
+  const drill = page.getByTestId("exhibit-drill");
+  await expect(drill).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: /Lectura rápida de gráficos y tablas/ }),
+  ).toBeVisible();
+  await expect(drill.getByTestId("exhibit-chart")).toBeVisible();
+  await expect(drill.getByTestId("exhibit-progress")).toHaveText("Gráfico 1 de 6");
+
+  // Toggle 90 s sprint timer on and off.
+  const sprintBtn = drill.getByRole("button", { name: /Sprint 90 s/ });
+  await expect(sprintBtn).toHaveAttribute("aria-pressed", "false");
+  await sprintBtn.click();
+  await expect(sprintBtn).toHaveAttribute("aria-pressed", "true");
+  await expect(drill.getByTestId("exhibit-timer")).toBeVisible();
+
+  // Select an option, check instant executive feedback, and advance to next exhibit (table).
+  await drill.getByTestId("exhibit-options").locator("button").first().click();
+  const feedback = drill.getByTestId("exhibit-feedback");
+  await expect(feedback).toBeVisible();
+  await expect(feedback.getByText("Conclusión ejecutiva")).toBeVisible();
+  await expect(feedback.getByText("Siguiente pregunta clave")).toBeVisible();
+  await expect(drill.getByTestId("exhibit-score")).toHaveText(/Aciertos: \d+\/1/);
+
+  await drill.getByRole("button", { name: "Siguiente gráfico" }).click();
+  await expect(drill.getByTestId("exhibit-progress")).toHaveText("Gráfico 2 de 6");
+
+  // Filter sector via radiogroup.
+  const sectors = drill.getByRole("radiogroup", { name: "Sector de los gráficos" });
+  const finance = sectors.getByRole("radio", { name: "Finanzas" });
+  await finance.click();
+  await expect(finance).toHaveAttribute("aria-checked", "true");
+  await expect(drill.getByTestId("exhibit-progress")).toHaveText("Gráfico 1 de 2");
+});
