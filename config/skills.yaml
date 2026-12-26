@@ -45,18 +45,21 @@ sources:
   - { id: ds-subsectores, label: "Data science: subsectores y roles", href: /industrias/data-science/subsectores }
   - { id: ia-proceso, label: "Inteligencia artificial: proceso de selección", href: /industrias/inteligencia-artificial/proceso }
   - { id: ia-subsectores, label: "Inteligencia artificial: subsectores y roles", href: /industrias/inteligencia-artificial/subsectores }
-  - { id: notes-pe, label: "Notas de investigación sobre capital privado (guía en preparación)" }
-  - { id: notes-startup, label: "Borrador de la redacción sobre emprendimiento (guía y fuentes en preparación)" }
+  - { id: pe-proceso, label: "Private equity: proceso de selección", href: /industrias/private-equity/proceso }
+  - { id: pe-trabajo, label: "Private equity: el trabajo", href: /industrias/private-equity/el-trabajo }
+  - { id: emp-proceso, label: "Emprendimiento: proceso de selección", href: /industrias/emprendimiento/proceso }
+  - { id: emp-subsectores, label: "Emprendimiento: subsectores y roles", href: /industrias/emprendimiento/subsectores }
+  - { id: emp-trabajo, label: "Emprendimiento: el trabajo", href: /industrias/emprendimiento/el-trabajo }
 
 # `reviewed` is the date the list was last checked against its pages (next review in 6 months).
 industries:
   - { industry: consulting, status: reviewed, reviewed: 2026-11-27 }
   - { industry: investment-banking, status: reviewed, reviewed: 2026-11-27 }
   - { industry: big-law, status: reviewed, reviewed: 2026-11-27 }
-  - { industry: private-equity, status: provisional, reviewed: 2026-11-29 }
+  - { industry: private-equity, status: reviewed, reviewed: 2026-12-26 }
   - { industry: data-science, status: reviewed, reviewed: 2026-12-26 }
   - { industry: ai, status: reviewed, reviewed: 2026-12-26 }
-  - { industry: entrepreneurship, status: provisional, reviewed: 2026-12-02 }
+  - { industry: entrepreneurship, status: reviewed, reviewed: 2026-12-26 }
 
 # `skill` / `language` = a name in the lexicon. `link` = where to start:
 #   prep:<slug>            a /preparacion guide (slug in content/catalog.ts)
@@ -81,10 +84,10 @@ expected:
   - { industry: big-law, skill: Derecho fiscal, why: "Una compra grande suele llevar también al equipo fiscal.", source: biglaw-funciona, link: "page:big-law/como-funciona" }
   - { industry: big-law, skill: Derecho laboral, why: "Una compra grande suele llevar también al equipo laboral.", source: biglaw-funciona, link: "page:big-law/como-funciona" }
 
-  # --- Private equity (provisional)
-  - { industry: private-equity, skill: Modelización financiera, why: "Las rondas finales suelen incluir un test de modelización con tiempo limitado.", source: notes-pe, link: "prep:pruebas-de-modelizacion" }
-  - { industry: private-equity, skill: LBO, why: "El test de modelización habitual es un LBO, a veces en papel.", source: notes-pe, link: "prep:pruebas-de-modelizacion" }
-  - { industry: private-equity, skill: Valoración de empresas, why: "Es la base del test de modelización y de valorar cada operación.", source: notes-pe, link: "prep:pruebas-de-modelizacion" }
+  # --- Private equity
+  - { industry: private-equity, skill: Modelización financiera, why: "Las rondas finales suelen incluir un test de modelización con tiempo limitado.", source: pe-proceso, link: "page:private-equity/ejercicio" }
+  - { industry: private-equity, skill: LBO, why: "El test de modelización habitual es un LBO en papel o en Excel cronometrado.", source: pe-proceso, link: "page:private-equity/ejercicio" }
+  - { industry: private-equity, skill: Valoración de empresas, why: "El trabajo del analista incluye valoraciones de cartera y análisis de salidas.", source: pe-trabajo, link: "prep:pruebas-de-modelizacion" }
 
   # --- Data science
   - { industry: data-science, skill: SQL, why: "Las entrevistas técnicas suelen incluir consultas, con funciones de ventana.", source: ds-proceso, link: "page:data-science/ejercicio" }
@@ -96,8 +99,8 @@ expected:
   - { industry: ai, skill: Machine learning, why: "Aparece en varias familias de puestos (ingeniería de ML, aplicada).", source: ia-subsectores, link: "page:inteligencia-artificial/subsectores" }
   - { industry: ai, skill: LLM, why: "Los puestos de IA aplicada trabajan con modelos de lenguaje.", source: ia-subsectores, link: "page:inteligencia-artificial/ejercicio" }
 
-  # --- Entrepreneurship (provisional: editors' draft, no primary source yet)
-  - { industry: entrepreneurship, skill: Validación de clientes, why: "Probar una idea empieza por hablar con quien tendría el problema.", source: notes-startup, link: "prep:networking" }
-  - { industry: entrepreneurship, skill: Modelo de negocio, why: "Explicar quién paga, por qué y cómo se gana dinero es parte de presentar un proyecto.", source: notes-startup, link: "prep:fit-y-comportamiento" }
-  - { industry: entrepreneurship, skill: Pitch a inversores, why: "Contar un proyecto en pocos minutos es una forma habitual de presentarlo.", source: notes-startup, link: "prep:fit-y-comportamiento" }
-  - { industry: entrepreneurship, skill: Ventas B2B, why: "En una startup pequeña, vender a otras empresas suele repartirse entre todo el equipo.", source: notes-startup, link: "prep:networking" }
+  # --- Entrepreneurship
+  - { industry: entrepreneurship, skill: Validación de clientes, why: "Las fases iniciales giran en torno a validar el problema y la disposición a pagar.", source: emp-trabajo, link: "page:emprendimiento/el-trabajo" }
+  - { industry: entrepreneurship, skill: Modelo de negocio, why: "ENISA evalúa la innovación y escalabilidad del modelo, junto a la economía unitaria.", source: emp-proceso, link: "page:emprendimiento/ejercicio" }
+  - { industry: entrepreneurship, skill: Pitch a inversores, why: "Aceleradoras y fondos evalúan problema, tracción, equipo y uso del capital.", source: emp-proceso, link: "page:emprendimiento/proceso" }
+  - { industry: entrepreneurship, skill: Ventas B2B, why: "En startups tempranas cerrar los primeros contratos comerciales marca el ajuste producto-mercado.", source: emp-subsectores, link: "page:emprendimiento/subsectores" }

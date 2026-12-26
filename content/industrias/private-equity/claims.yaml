@@ -1,0 +1,723 @@
+# Claims ledger: Private Equity (Capital Privado) en Espana
+# Schema defined in docs/strategy/07-content-system.md section 2 and validated by scripts/content/check-claims.mjs.
+
+claims:
+  - id: pe-001
+    chapter: como-funciona
+    claim: "La Ley 22/2014 define las entidades de capital-riesgo (ECR) como entidades de inversión colectiva de tipo cerrado que obtienen capital de inversores."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "entidades de capital-riesgo (ECR) aquellas entidades de inversión colectiva de tipo cerrado que obtienen capital de una serie de inversores"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2014-11714"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-002
+    chapter: como-funciona
+    claim: "El objeto principal de las ECR en España es la toma de participaciones temporales en el capital de empresas no inmobiliarias ni financieras no cotizadas."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "toma de participaciones temporales en el capital de empresas de naturaleza no inmobiliaria ni financiera"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2014-11714"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-003
+    chapter: como-funciona
+    claim: "Las ECR deben mantener como mínimo el 60 por ciento de su activo computable en el coeficiente obligatorio de inversión."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "Las ECR deberán mantener, como mínimo, el 60 por ciento de su activo computable"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2014-11714"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-004
+    chapter: como-funciona
+    claim: "Las Sociedades Gestoras de Entidades de Inversión Colectiva de tipo Cerrado (SGEIC) son sociedades anónimas dedicadas a gestionar inversiones y riesgos de ECR y EICC."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "Las SGEIC son sociedades anónimas cuyo objeto social es la gestión de las inversiones de una o varias ECR y EICC"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2014-11714"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-005
+    chapter: como-funciona
+    claim: "Cada ECR o EICC española tiene una sola sociedad gestora SGEIC, salvo las sociedades autogestionadas que asuman esa función."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "Cada ECR y EICC tendrá una sola gestora que será una SGEIC."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2014-11714"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-006
+    chapter: como-funciona
+    claim: "Las Sociedades de Capital-Riesgo (SCR) adoptan la forma jurídica de sociedad anónima y pueden gestionar por sí mismas o mediante una SGEIC."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "Las SCR son entidades de capital-riesgo que revisten la forma de sociedades anónimas."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2014-11714"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-007
+    chapter: como-funciona
+    claim: "El capital social mínimo de una SCR es de 1.200.000 euros (900.000 euros en el caso de las ECR-Pyme), con al menos el 50 por ciento desembolsado al constituirse."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "1.200.000 euros (900.000 euros en el caso de las ECR-Pyme), debiéndose desembolsar en el momento de su constitución, al menos, el 50 por ciento"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2014-11714"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-008
+    chapter: como-funciona
+    claim: "El patrimonio comprometido mínimo de un Fondo de Capital-Riesgo (FCR) en el momento de su constitución es de 1.650.000 euros."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "El patrimonio comprometido mínimo de los FCR, en el momento de su constitución, será de 1.650.000 euros."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2014-11714"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-009
+    chapter: como-funciona
+    claim: "Las SGEIC necesitan un capital social mínimo inicial íntegramente desembolsado de 125.000 euros."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "125.000 euros en el caso de SGEIC."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2014-11714"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-010
+    chapter: como-funciona
+    claim: "Cuando las carteras gestionadas por una SGEIC superan los 250 millones de euros, debe añadir recursos propios equivalentes al 0,02 por ciento del exceso."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "cuando el valor total de las carteras gestionadas exceda de 250 millones de euros, las sociedades gestoras deberán aumentar los recursos propios."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2014-11714"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-011
+    chapter: como-funciona
+    claim: "La Comisión Nacional del Mercado de Valores (CNMV) ostenta las potestades específicas de autorización de las entidades reguladas por la Ley 22/2014."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "Potestades específicas de autorización de la Comisión Nacional del Mercado de Valores."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2014-11714"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-012
+    chapter: como-funciona
+    claim: "La comercialización de ECR españolas se dirige con carácter general a clientes profesionales y, bajo condiciones de compromiso mínimo y advertencia de riesgos, a otros inversores."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "Las acciones o participaciones de las ECR o EICC españolas se comercializarán exclusivamente entre inversores considerados clientes profesionales"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2014-11714"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-013
+    chapter: como-funciona
+    claim: "La comercialización a determinados inversores no profesionales bajo la Ley 22/2014 exige un compromiso mínimo de 100.000 euros y declaración escrita de conocimiento de riesgos."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "100.000 euros, y b) que tales inversores declaren por escrito, en un documento distinto del contrato relativo al compromiso de inversión"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2014-11714"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-014
+    chapter: como-funciona
+    claim: "Las SICC autogestionadas requieren un capital social mínimo inicial íntegramente desembolsado de 300.000 euros."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "300.000 euros en el caso SICC autogestionadas."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2014-11714"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-015
+    chapter: como-funciona
+    claim: "Las ECR deben adecuar su política de inversiones a los criterios expresamente fijados en sus estatutos o reglamentos de gestión."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "Las ECR adecuarán su política de inversiones a los criterios expresamente establecidos en sus estatutos o reglamentos de gestión"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2014-11714"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-016
+    chapter: sueldos
+    claim: "La Ley 28/2022 regula los rendimientos del trabajo derivados de derechos económicos especiales o comisiones de éxito (carried interest) en fondos vinculados al emprendimiento y la innovación."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "Tendrán la consideración de rendimientos del trabajo los derivados directa o indirectamente de participaciones, acciones u otros derechos, incluidas comisiones de éxito"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-017
+    chapter: sueldos
+    claim: "Cuando se cumplen los requisitos legales de la disposición adicional 53ª LIRPF, los rendimientos del carried interest se integran al 50 por ciento de su importe."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "50 por ciento de su importe, sin que resulten de aplicación exención o reducción alguna, cuando se cumplan los siguientes requisitos"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-21739"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-018
+    chapter: como-funciona
+    claim: "El IV Estudio de rentabilidad de EY-Parthenon y SpainCap (diciembre de 2025) sitúa la TIR neta agregada del capital privado español en el 11,1 por ciento."
+    kind: fact
+    tier: 1
+    source: 3
+    quote: "El capital privado en España confirma su capacidad de generar valor con una TIR neta del 11,1%"
+    url: "https://www.ey.com/es_es/newsroom/2025/12/el-capital-privado-en-espana-confirma-su-capacidad-de-generar-valor-con-una-tir-neta-del-11"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-019
+    chapter: como-funciona
+    claim: "El múltiplo sobre capital invertido (TVPI) agregado del capital privado en España se sitúa en 1,6x según el IV Estudio de EY-Parthenon y SpainCap."
+    kind: fact
+    tier: 1
+    source: 3
+    quote: "con un múltiplo de capital invertido (TVPI) de 1,6x."
+    url: "https://www.ey.com/es_es/newsroom/2025/12/el-capital-privado-en-espana-confirma-su-capacidad-de-generar-valor-con-una-tir-neta-del-11"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-020
+    chapter: subsectores
+    claim: "Por tipología, los fondos de Private Equity en España mantienen una TIR neta del 11,6 por ciento con cerca del 50 por ciento de las distribuciones ya materializadas."
+    kind: fact
+    tier: 1
+    source: 3
+    quote: "los fondos de Private Equity mantienen una TIR del 11,6%, con cerca del 50% de las distribuciones ya materializadas"
+    url: "https://www.ey.com/es_es/newsroom/2025/12/el-capital-privado-en-espana-confirma-su-capacidad-de-generar-valor-con-una-tir-neta-del-11"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-021
+    chapter: subsectores
+    claim: "Los fondos españoles de Venture Capital registran una rentabilidad neta del 8,9 por ciento en el estudio de EY-Parthenon y SpainCap."
+    kind: fact
+    tier: 1
+    source: 3
+    quote: "mientras que los fondos de Venture Capital registran una rentabilidad del 8,9%"
+    url: "https://www.ey.com/es_es/newsroom/2025/12/el-capital-privado-en-espana-confirma-su-capacidad-de-generar-valor-con-una-tir-neta-del-11"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-022
+    chapter: subsectores
+    claim: "Los fondos sostenibles clasificados como artículos 8 y 9 SFDR alcanzan una rentabilidad del 15,2 por ciento, más de cuatro puntos por encima de la media del sector."
+    kind: fact
+    tier: 1
+    source: 3
+    quote: "Los fondos sostenibles (artículos 8 y 9 SFDR) alcanzan una rentabilidad del 15,2%, más de cuatro puntos por encima de la media del sector."
+    url: "https://www.ey.com/es_es/newsroom/2025/12/el-capital-privado-en-espana-confirma-su-capacidad-de-generar-valor-con-una-tir-neta-del-11"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-023
+    chapter: como-funciona
+    claim: "Entre 2006 y 2024, la rentabilidad anual del capital privado español supera en casi cinco puntos porcentuales al IBEX 35 y en más de un 50 por ciento al Euro Stoxx 600."
+    kind: fact
+    tier: 1
+    source: 3
+    quote: "su rentabilidad anual supera en casi cinco puntos porcentuales al IBEX 35 y en más de un 50% al Euro Stoxx 600"
+    url: "https://www.ey.com/es_es/newsroom/2025/12/el-capital-privado-en-espana-confirma-su-capacidad-de-generar-valor-con-una-tir-neta-del-11"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-024
+    chapter: como-funciona
+    claim: "Los activos bajo gestión de los fondos de capital privado nacionales se han multiplicado por 2,4 veces entre 2006 y 2024, superando los 20.200 millones de euros."
+    kind: fact
+    tier: 1
+    source: 3
+    quote: "se han multiplicado por 2,4 veces, superando los <b>20.200 millones de euros</b>"
+    url: "https://www.ey.com/es_es/newsroom/2025/12/el-capital-privado-en-espana-confirma-su-capacidad-de-generar-valor-con-una-tir-neta-del-11"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-025
+    chapter: como-funciona
+    claim: "La muestra del IV Estudio de EY-Parthenon y SpainCap cubre 52 gestoras y 187 fondos, equivalentes al 49 por ciento de las gestoras y el 66 por ciento de las aportaciones comprometidas desde 2006."
+    kind: fact
+    tier: 1
+    source: 3
+    quote: "La muestra del informe se ha ampliado hasta alcanzar 52 gestoras y 187 fondos"
+    url: "https://www.ey.com/es_es/newsroom/2025/12/el-capital-privado-en-espana-confirma-su-capacidad-de-generar-valor-con-una-tir-neta-del-11"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-026
+    chapter: como-funciona
+    claim: "El estudio de rentabilidad del capital privado español ha sido elaborado por EY-Parthenon y SpainCap con el apoyo de Webcapitalriesgo."
+    kind: fact
+    tier: 1
+    source: 3
+    quote: "El informe ha sido elaborado por EY- Parthenon y SpainCap, con el apoyo de Webcapitalriesgo."
+    url: "https://www.ey.com/es_es/newsroom/2025/12/el-capital-privado-en-espana-confirma-su-capacidad-de-generar-valor-con-una-tir-neta-del-11"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-027
+    chapter: el-trabajo
+    claim: "El programa de analistas de Warburg Pincus Europa ofrece experiencia práctica a lo largo de todo el ciclo inversor, desde originación y diligencia hasta gestión de cartera y salida."
+    kind: fact
+    tier: 1
+    source: 4
+    quote: "offering hands-on experience across the full investment lifecycle, from sourcing and diligence to portfolio management and exit."
+    url: "https://europe.warburgpincus.com/analyst-programme/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-028
+    chapter: perfiles
+    claim: "Warburg Pincus Europa busca candidatos con curiosidad intelectual y trayectorias, perspectivas y experiencias diversas para su programa de analistas."
+    kind: fact
+    tier: 1
+    source: 4
+    quote: "We seek intellectually curious individuals who bring diverse backgrounds, perspectives, and experiences to the firm."
+    url: "https://europe.warburgpincus.com/analyst-programme/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-029
+    chapter: proceso
+    claim: "El último ciclo publicado del Analyst Programme de Warburg Pincus Europa abre solicitudes el 1 de agosto de 2026."
+    kind: fact
+    tier: 1
+    source: 4
+    quote: "1st August 2026: Application open"
+    url: "https://europe.warburgpincus.com/analyst-programme/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-030
+    chapter: proceso
+    claim: "En el calendario publicado por Warburg Pincus Europa, la primera y segunda ronda de entrevistas tienen lugar en septiembre y octubre."
+    kind: fact
+    tier: 1
+    source: 4
+    quote: "September & October: 1st & 2nd round interviews"
+    url: "https://europe.warburgpincus.com/analyst-programme/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-031
+    chapter: proceso
+    claim: "La jornada final (Superday) de Warburg Pincus Europa se celebra en octubre y las ofertas se extienden entre octubre y noviembre, con incorporación en agosto de 2027."
+    kind: fact
+    tier: 1
+    source: 4
+    quote: "October: Superday October & November: Offers Extended August 2027: Start"
+    url: "https://europe.warburgpincus.com/analyst-programme/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-032
+    chapter: el-trabajo
+    claim: "En el bloque de captación de fondos (Fundraising), un analista colabora en valoraciones de la cartera existente, análisis de salidas y síntesis de estrategia y tesis."
+    kind: fact
+    tier: 1
+    source: 4
+    quote: "Valuations of existing portfolio Analysis of exits Synthesis of group's strategy and theses"
+    url: "https://europe.warburgpincus.com/analyst-programme/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-033
+    chapter: el-trabajo
+    claim: "Las tareas de transacciones de un analista de growth equity incluyen desarrollo de tesis, originación y compras, salidas y adquisiciones complementarias (add-ons)."
+    kind: fact
+    tier: 1
+    source: 4
+    quote: "Thesis development work Sourcing / networking work Transactions (Purchases, Exits and Add-ons for Existing Companies)"
+    url: "https://europe.warburgpincus.com/analyst-programme/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-034
+    chapter: el-trabajo
+    claim: "En preparación de desinversiones, el analista apoya la coordinación de compradores, preparación de salida a bolsa (IPO) y ejecución del proceso."
+    kind: fact
+    tier: 1
+    source: 4
+    quote: "Preparation for Exit Buyer coordination / IPO prep Running the process"
+    url: "https://europe.warburgpincus.com/analyst-programme/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-035
+    chapter: el-trabajo
+    claim: "En creación de valor, el analista trabaja de forma estrecha con las participadas, puede asistir como observador en consejos y apoya proyectos de M&A y financiación."
+    kind: fact
+    tier: 1
+    source: 4
+    quote: "Work closely with your portfolio companies (daily/weekly/monthly) Board Observer Point on M&A/Strategic Projects/Financings"
+    url: "https://europe.warburgpincus.com/analyst-programme/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-036
+    chapter: empresas
+    claim: "MCH Private Equity es una firma independiente española de capital riesgo centrada en el middle market desde 1998."
+    kind: fact
+    tier: 1
+    source: 5
+    quote: "Somos una firma independiente de capital riesgo, líder en el middle market desde 1998."
+    url: "https://mch.es/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-037
+    chapter: empresas
+    claim: "MCH Private Equity enfoca su apoyo a medianas empresas en la internacionalización y el crecimiento tanto orgánico como inorgánico."
+    kind: fact
+    tier: 1
+    source: 5
+    quote: "apoyar a las empresas en su proceso de creación de valor y transformación, mediante la internacionalización y el crecimiento tanto orgánico como inorgánico."
+    url: "https://mch.es/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-038
+    chapter: empresas
+    claim: "Nazca Capital es una gestora independiente con 25 años de experiencia impulsando compañías familiares en España."
+    kind: fact
+    tier: 1
+    source: 6
+    quote: "Una gestora independiente con 25 años de experiencia impulsando compañías familiares."
+    url: "https://www.nazca.es/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-039
+    chapter: empresas
+    claim: "Nazca Capital declara 10 vehículos levantados, 116 transacciones, 43 profesionales y más de 1.000 millones de euros en fondos bajo gestión."
+    kind: fact
+    tier: 1
+    source: 6
+    quote: "10 Vehículos levantados 116 Transacciones 43 Profesionales >€ 1 bn Fondos bajo gestión"
+    url: "https://www.nazca.es/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-040
+    chapter: subsectores
+    claim: "Más del 90 por ciento de las compañías impulsadas por Nazca Capital son empresas familiares, con estrategias en pequeña y mediana empresa y aeroespacio y defensa."
+    kind: fact
+    tier: 1
+    source: 6
+    quote: "+ 90 % Empresas familiares"
+    url: "https://www.nazca.es/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-041
+    chapter: subsectores
+    claim: "Nazca Capital organiza sus estrategias en Aeroespacio y Defensa y Pequeña y Mediana Empresa."
+    kind: fact
+    tier: 1
+    source: 6
+    quote: "ESTRATEGIAS Aeroespacio y Defensa Pequeña y Mediana Empresa"
+    url: "https://www.nazca.es/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-042
+    chapter: empresas
+    claim: "Abac Capital opera desde oficina en Madrid (Claudio Coello 33) y se enfoca en invertir en compañías sólidas del mid-market."
+    kind: fact
+    tier: 1
+    source: 8
+    quote: "Madrid Office Claudio Coello 33 2o A Madrid 28001"
+    url: "https://www.abaccapital.com/en/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-043
+    chapter: empresas
+    claim: "Realza Capital opera desde Madrid e invierte en empresas líderes para impulsar su crecimiento e internacionalización."
+    kind: fact
+    tier: 1
+    source: 9
+    quote: "Invertimos en empresas líderes potenciando su crecimiento e internacionalización"
+    url: "https://www.realzacapital.com/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-044
+    chapter: empresas
+    claim: "Realza Capital tiene sede en Madrid, España."
+    kind: fact
+    tier: 1
+    source: 9
+    quote: "Madrid, España Contacta con nosotros"
+    url: "https://www.realzacapital.com/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-045
+    chapter: empresas
+    claim: "Suma Capital es una gestora centrada en inversión responsable y transición energética con cerca de dos décadas de trayectoria."
+    kind: fact
+    tier: 1
+    source: 10
+    quote: "Suma Capital somos la gestora líder en inversión responsable. Llevamos cerca de dos décadas comprometidos con el crecimiento económico compartido"
+    url: "https://sumacapital.com/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-046
+    chapter: empresas
+    claim: "Suma Capital cuenta con oficinas en Barcelona y Madrid, además de París y Milán."
+    kind: fact
+    tier: 1
+    source: 10
+    quote: "Barcelona Av. Diagonal 640 5F, 08017 Barcelona +34 933 680 203 Madrid Plaza Las Cortes 4"
+    url: "https://sumacapital.com/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-047
+    chapter: subsectores
+    claim: "Suma Capital invierte en iniciativas orientadas a descarbonizar la industria y el transporte y avanzar hacia la economía circular."
+    kind: fact
+    tier: 1
+    source: 10
+    quote: "Nuestro objetivo es invertir en iniciativas pioneras que contribuyan a descarbonizar la industria y el transporte"
+    url: "https://sumacapital.com/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-048
+    chapter: empresas
+    claim: "PAI Partners mantiene página dedicada a su oficina de España y enfoca su estrategia en transformaciones estratégicas y operativas a largo plazo."
+    kind: fact
+    tier: 1
+    source: 11
+    quote: "We create long-term value with strategic, operational transformations"
+    url: "https://www.paipartners.com/office/spain"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-049
+    chapter: empresas
+    claim: "Samaipata es una firma paneuropea de venture capital fundada en 2016 que gestiona 210 millones de euros y ha respaldado a 45 compañías en cinco mercados europeos."
+    kind: fact
+    tier: 1
+    source: 12
+    quote: "Samaipata, the pan-European venture capital firm founded in 2016 by José del Barrio and Eduardo Díez-Hochleitner, turns ten with €210M under management"
+    url: "https://www.samaipata.vc/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-050
+    chapter: personas
+    claim: "Samaipata reúne anualmente en Madrid a sus inversores institucionales (LPs), fundadores de cartera y operating partners en su Annual Summit."
+    kind: fact
+    tier: 1
+    source: 12
+    quote: "On 15 October we gathered our LPs, portfolio founders, Operating Partners and close friends of Samaipata in Madrid for our Annual Summit."
+    url: "https://www.samaipata.vc/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-051
+    chapter: empresas
+    claim: "Adara Ventures acumula 20 años de trayectoria en capital riesgo tecnológico con 60 compañías respaldadas, 12 salidas y 350 millones de euros bajo gestión."
+    kind: fact
+    tier: 1
+    source: 13
+    quote: "20 Years 2 dragons 60 companies backed 12 exits € 350 m AUM"
+    url: "https://www.adara.vc/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-052
+    chapter: subsectores
+    claim: "Adara Ventures invierte desde fase Seed hasta Growth con tickets iniciales de entre 500.000 euros y 5 millones de euros en Europa y América."
+    kind: fact
+    tier: 1
+    source: 13
+    quote: "STAGE Seed to Growth"
+    url: "https://www.adara.vc/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-053
+    chapter: subsectores
+    claim: "El ticket inicial declarado por Adara Ventures se sitúa entre 500.000 euros y 5 millones de euros."
+    kind: fact
+    tier: 1
+    source: 13
+    quote: "Initial Investment Ticket €500k - €5m"
+    url: "https://www.adara.vc/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-054
+    chapter: subsectores
+    claim: "Adara Ventures distribuye geográficamente su cartera entre Europa (75 por ciento) y América (25 por ciento)."
+    kind: fact
+    tier: 1
+    source: 13
+    quote: "Geographies Europe (75%) and Americas (25%)"
+    url: "https://www.adara.vc/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-055
+    chapter: empresas
+    claim: "Nauta Capital invierte en fases tempranas en software B2B y tecnología empresarial con oficina en Barcelona."
+    kind: fact
+    tier: 1
+    source: 14
+    quote: "We invest in early-stage B2B software."
+    url: "https://www.nautacapital.com/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-056
+    chapter: empresas
+    claim: "Nauta Capital mantiene sede en Barcelona (Avenida Diagonal 593)."
+    kind: fact
+    tier: 1
+    source: 14
+    quote: "Barcelona, Avenida Diagonal, 593, 8th floor (08014)"
+    url: "https://www.nautacapital.com/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-057
+    chapter: subsectores
+    claim: "Las áreas prioritarias de Nauta Capital abarcan software B2B con efectos de red, tecnología empresarial vertical y deep tech."
+    kind: fact
+    tier: 1
+    source: 14
+    quote: "Our main areas of interest include B2B software products with strong network effects, vertically focused enterprise tech"
+    url: "https://www.nautacapital.com/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-058
+    chapter: recursos
+    claim: "Invest Europe publica informes anuales, metodología de recogida de datos y guías de estándares profesionales e inversión responsable del sector europeo."
+    kind: fact
+    tier: 1
+    source: 15
+    quote: "Data collection Research methodology"
+    url: "https://www.investeurope.eu/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-059
+    chapter: personas
+    claim: "Invest Europe agrupa mesas sectoriales como ESG, estándares profesionales, infraestructura, productos evergreen e inteligencia artificial."
+    kind: fact
+    tier: 1
+    source: 15
+    quote: "ESG Committee Professional Standards Committee"
+    url: "https://www.investeurope.eu/"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: pe-060
+    chapter: como-funciona
+    claim: "La rentabilidad anual del capital privado español entre 2006 y 2024 se sitúa más de ocho puntos porcentuales por encima del bono español a 10 años."
+    kind: fact
+    tier: 1
+    source: 3
+    quote: "más de ocho puntos por encima del bono español a 10 años."
+    url: "https://www.ey.com/es_es/newsroom/2025/12/el-capital-privado-en-espana-confirma-su-capacidad-de-generar-valor-con-una-tir-neta-del-11"
+    checked_at: "2026-12-26"
+    checked_by: "agent"
+    reviewed_by: "pending"

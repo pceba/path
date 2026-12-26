@@ -1,18 +1,224 @@
-export const outline = true;
+## Cómo usar este ejercicio
 
-## De qué trata
+En casi cualquier ronda técnica de Private Equity (tanto en programas directos de analista como en saltos de asociado) te pedirán resolver un **LBO en papel (paper LBO)** en 20 a 30 minutos sin Excel. Este ejercicio guiado te entrena paso a paso en tu navegador, **sin IA y sin cuenta**.
 
-Será un mini-caso guiado de inversión, sin IA y sin cuenta.
+Coge papel, bolígrafo y una calculadora básica. Intenta calcular cada paso antes de abrir la pista o la solución. En entrevistas reales se valora tanto la precisión aritmética como explicar qué palancas generan el retorno y qué pasa si el múltiplo de salida cae.
 
-## Cómo funciona
+<Callout tone="info" title="Escenario ficticio para practicar">
 
-Avanzarás por pasos, con pistas en cada decisión.
+**Iberia Envases Industriales S.L.** y todas sus cifras son completamente ficticias. El caso está diseñado para entrenar la mecánica de un LBO mid-market español, la cascada de retornos (Returns Waterfall) y la sensibilidad Entry vs. Exit Multiple.
 
-## Qué hacer después
+</Callout>
 
-Te llevará al banco de preguntas y a las opciones de práctica.
+## Enunciado y supuestos
 
-## Para seguir
+Una gestora de mid-market español analiza adquirir el 100 % de **Iberia Envases Industriales S.L.** con los siguientes datos de partida:
 
-- [Guías de preparación](/preparacion)
-- [Volver a la guía](/industrias/private-equity)
+- **EBITDA Año 0:** 20 millones de euros (M€).
+- **Múltiplo de entrada (Entry EV / EBITDA):** 8,0x (sin comisiones de transacción ni caja mínima adicional para simplificar el cálculo en papel).
+- **Estructura de financiación:** deuda bancaria senior equivalente a **4,0x EBITDA** del Año 0; el resto se financia con capital propio (equity) del fondo.
+- **Horizonte de inversión:** 5 años (salida al final del Año 5).
+- **Evolución operativa:** el EBITDA crece 2 M€ cada año de forma lineal (Año 1: 22 M€, Año 2: 24 M€, Año 3: 26 M€, Año 4: 28 M€, Año 5: 30 M€).
+- **Generación de caja para repagar deuda (Cash Sweep):** tras intereses, impuestos y capex, la compañía genera un flujo de caja libre disponible para amortizar deuda igual al **40 % del EBITDA** de cada año.
+- **Caso base de salida:** venta al final del Año 5 al mismo múltiplo de entrada (**8,0x EBITDA**).
+
+## Paso 1: Fuentes y Usos (Valor de Empresa, Deuda y Equity inicial)
+
+Calcula el **Valor de Empresa (EV) de entrada**, la **Deuda inicial** y el **cheque de Equity inicial** que desembolsa el fondo.
+
+<Accordion
+  items={[
+    {
+      id: "pe-p1-pista",
+      title: "Pista del paso 1",
+      content: (
+        <p>
+          Multiplica el EBITDA del Año 0 (20 M€) por el múltiplo de entrada (8,0x) para obtener el
+          EV. Después calcula la deuda inicial (4,0x EBITDA) y réstala al EV para hallar el equity
+          del fondo.
+        </p>
+      ),
+    },
+    {
+      id: "pe-p1-solucion",
+      title: "Solución del paso 1",
+      content: (
+        <ul>
+          <li>
+            <strong>Valor de Empresa (EV) de entrada:</strong> 20 M€ × 8,0x ={" "}
+            <strong>160 M€</strong>.
+          </li>
+          <li>
+            <strong>Deuda inicial:</strong> 20 M€ × 4,0x = <strong>80 M€</strong> (50 % del EV).
+          </li>
+          <li>
+            <strong>Equity inicial del fondo:</strong> 160 M€ − 80 M€ = <strong>80 M€</strong> (50 %
+            del EV).
+          </li>
+        </ul>
+      ),
+    },
+  ]}
+/>
+
+## Paso 2: Caja acumulada, deuda residual y Equity de salida (Año 5)
+
+Calcula el **flujo de caja acumulado en los 5 años** destinado a repagar deuda, la **deuda neta restante al final del Año 5**, el **EV de salida** (a 8,0x) y el **Equity de salida** que recibe el fondo.
+
+<Accordion
+  items={[
+    {
+      id: "pe-p2-pista",
+      title: "Pista del paso 2",
+      content: (
+        <p>
+          Suma el EBITDA de los años 1 a 5 (22 + 24 + 26 + 28 + 30) y aplica el 40 % para obtener la
+          caja total disponible para amortizar deuda. Resta esa amortización a la deuda inicial de
+          80 M€ y resta la deuda residual al EV de salida (EBITDA Año 5 × 8,0x).
+        </p>
+      ),
+    },
+    {
+      id: "pe-p2-solucion",
+      title: "Solución del paso 2",
+      content: (
+        <ul>
+          <li>
+            <strong>EBITDA acumulado (Años 1 a 5):</strong> 22 + 24 + 26 + 28 + 30 ={" "}
+            <strong>130 M€</strong>.
+          </li>
+          <li>
+            <strong>Caja acumulada para amortizar deuda (40 %):</strong> 130 M€ × 0,40 ={" "}
+            <strong>52 M€</strong>.
+          </li>
+          <li>
+            <strong>Deuda neta al final del Año 5:</strong> 80 M€ − 52 M€ = <strong>28 M€</strong>.
+          </li>
+          <li>
+            <strong>EV de salida (Año 5 a 8,0x):</strong> 30 M€ × 8,0x = <strong>240 M€</strong>.
+          </li>
+          <li>
+            <strong>Equity de salida:</strong> 240 M€ − 28 M€ = <strong>212 M€</strong>.
+          </li>
+        </ul>
+      ),
+    },
+  ]}
+/>
+
+## Paso 3: MOIC, TIR aproximada y puente de creación de valor (Returns Waterfall)
+
+Con un Equity inicial de **80 M€** y un Equity de salida de **212 M€** en 5 años:
+
+1. Calcula el **múltiplo sobre el capital invertido (MOIC)** y estima la **TIR anualizada** sin calculadora financiera.
+2. Descompón la ganancia total de Equity (**+132 M€**) en sus tres palancas: **crecimiento de EBITDA**, **desapalancamiento (repago de deuda)** y **expansión o contracción de múltiplo**.
+
+<Accordion
+  items={[
+    {
+      id: "pe-p3-pista",
+      title: "Pista del paso 3",
+      content: (
+        <p>
+          MOIC = Equity de salida / Equity inicial. Para estimar la TIR a 5 años en papel recuerda
+          dos referencias rápidas: 2,0x en 5 años ≈ 15 % TIR; 2,5x ≈ 20 % TIR; 3,0x ≈ 25 % TIR. Para
+          el puente de valor: Crecimiento EBITDA = ΔEBITDA × Múltiplo entrada; Desapalancamiento =
+          Deuda inicial − Deuda final; Efecto múltiplo = EBITDA salida × (Múltiplo salida − Múltiplo
+          entrada).
+        </p>
+      ),
+    },
+    {
+      id: "pe-p3-solucion",
+      title: "Solución del paso 3",
+      content: (
+        <>
+          <ul>
+            <li>
+              <strong>MOIC:</strong> 212 M€ / 80 M€ = <strong>2,65x</strong>.
+            </li>
+            <li>
+              <strong>TIR aproximada (5 años):</strong> al situarse entre 2,5x (~20 %) y 3,0x (~25
+              %), la TIR ronda el <strong>21,5 %</strong> (exacto: 2,65^(1/5) − 1 ={" "}
+              <strong>21,5 %</strong>).
+            </li>
+          </ul>
+          <p>
+            <strong>Puente de creación de valor (Returns Waterfall sobre +132 M€):</strong>
+          </p>
+          <ul>
+            <li>
+              <strong>Crecimiento de EBITDA:</strong> (30 − 20) × 8,0x = <strong>+80 M€</strong>{" "}
+              (60,6 % de la ganancia).
+            </li>
+            <li>
+              <strong>Desapalancamiento (cash sweep):</strong> 80 − 28 = <strong>+52 M€</strong>{" "}
+              (39,4 % de la ganancia).
+            </li>
+            <li>
+              <strong>Expansión de múltiplo:</strong> 30 × (8,0x − 8,0x) = <strong>0 M€</strong> (0
+              %).
+            </li>
+          </ul>
+          <p>
+            Señal positiva de comité: el retorno no depende de vender más caro de lo que se compró;
+            descansa al 100 % en crecimiento operativo y generación de caja real.
+          </p>
+        </>
+      ),
+    },
+  ]}
+/>
+
+## Paso 4: Sensibilidad Entry vs. Exit Multiple y decisión de comité
+
+Imagina que en el Año 5 el mercado industrial se enfría y el múltiplo de salida cae a **6,5x** (contracción de 1,5 vueltas). Calcula el nuevo Equity de salida, el MOIC y la TIR aproximada, y formula en dos frases tu recomendación para el comité de inversión.
+
+<Accordion
+  items={[
+    {
+      id: "pe-p4-pista",
+      title: "Pista del paso 4",
+      content: (
+        <p>
+          Cada vuelta de múltiplo a la salida vale 30 M€ (el EBITDA del Año 5). Una caída de 1,5x
+          reduce el EV y el Equity de salida en 45 M€. Comprueba si el fondo todavía supera un
+          múltiplo defensivo de 2,0x (~15 % TIR) en ese escenario adverso.
+        </p>
+      ),
+    },
+    {
+      id: "pe-p4-solucion",
+      title: "Solución del paso 4",
+      content: (
+        <>
+          <ul>
+            <li>
+              <strong>Nuevo EV de salida (a 6,5x):</strong> 30 M€ × 6,5x = <strong>195 M€</strong>{" "}
+              (−45 M€ frente al caso base).
+            </li>
+            <li>
+              <strong>Nuevo Equity de salida:</strong> 195 M€ − 28 M€ = <strong>167 M€</strong>.
+            </li>
+            <li>
+              <strong>Nuevo MOIC y TIR:</strong> 167 / 80 = <strong>2,09x</strong>, equivalente a
+              una TIR cercana al <strong>15,9 %</strong> (exacto: 15,9 %).
+            </li>
+          </ul>
+          <p>
+            <strong>Recomendación de comité:</strong> la operación muestra buena protección frente a
+            una compresión de múltiplo de 1,5 vueltas porque conserva un retorno superior a 2,0x
+            gracias a la generación de caja. Antes de firmar, convendría auditar en due diligence la
+            recurrencia de clientes y la sensibilidad del margen EBITDA al precio de la energía y
+            materias primas, ya que una caída simultánea de EBITDA y múltiplo sí erosionaría el
+            retorno por debajo del umbral objetivo.
+          </p>
+        </>
+      ),
+    },
+  ]}
+/>
+
+## Siguiente paso
+
+Consulta las referencias oficiales del sector en [Recursos](/industrias/private-equity/recursos) o entrena interpretación rápida de tablas y cálculo mental en [Ejercicios sin IA](/preparacion/ejercicios).

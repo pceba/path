@@ -112,7 +112,7 @@ test.describe("skill gaps", () => {
     await expect(page.getByText(/te falta|imprescindible/i)).toHaveCount(0);
   });
 
-  test("the CV moves skills from 'suele pedirse' to 'ya lo tienes'; unpublished guides are marked", async ({
+  test("the CV moves skills from 'suele pedirse' to 'ya lo tienes'; live guides link straight to their chapters", async ({
     page,
   }) => {
     await page.goto("/encaje");
@@ -130,9 +130,11 @@ test.describe("skill gaps", () => {
     await expect(have).toContainText("Inglés");
 
     const pe = page.locator("details").filter({ hasText: "Private equity" }).first();
-    await expect(pe.getByText("Lista provisional")).toBeVisible();
+    await expect(pe.getByText("Lista provisional")).toHaveCount(0);
     if ((await pe.getAttribute("open")) === null) await pe.locator("summary").click();
-    await expect(pe.getByText("La guía de este sector aún no está publicada.")).toBeVisible();
+    await expect(
+      pe.getByRole("link", { name: /Private equity: proceso de selección/ }).first(),
+    ).toHaveAttribute("href", "/industrias/private-equity/proceso");
   });
 
   test("no horizontal scroll and axe-clean with a sector open", async ({ page }) => {

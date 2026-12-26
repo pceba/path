@@ -61,13 +61,11 @@ test("investment banking: hub -> proceso -> ejercicio -> recursos, sueldos and t
   await expect(page.getByText("Alantra").first()).toBeVisible();
 });
 
-test("an outline chapter shows what it will cover, without sources or a review stamp", async ({
-  page,
-}) => {
+test("private equity chapters now render full cited content with sources", async ({ page }) => {
   await page.goto("/industrias/private-equity/perfiles");
   await expect(page.getByRole("heading", { level: 1, name: "Perfiles y grados" })).toBeVisible();
   const article = page.getByRole("article");
   await expect(article.getByRole("heading", { level: 2 }).first()).toBeVisible();
-  await expect(page.getByRole("region", { name: "Fuentes" })).toHaveCount(0);
-  await expect(page.getByText(/Revisado por/)).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Fuentes" })).toBeVisible();
+  await expect(page.getByText(/Revisado por/)).toBeVisible();
 });
