@@ -201,7 +201,7 @@ export const INDUSTRIES: readonly Industry[] = [
     short: "IA",
     rust: "ai",
     line: "Construir, integrar y evaluar sistemas de inteligencia artificial, y los puestos que giran en torno a ellos.",
-    status: "preparing",
+    status: "live",
     startHere: "como-funciona",
     sections: chapters({
       "como-funciona": {
@@ -247,7 +247,7 @@ export const INDUSTRIES: readonly Industry[] = [
     title: "Data science",
     rust: "data-science",
     line: "Analizar datos y construir modelos que ayudan a tomar decisiones.",
-    status: "preparing",
+    status: "live",
     startHere: "como-funciona",
     sections: chapters({
       "como-funciona": {

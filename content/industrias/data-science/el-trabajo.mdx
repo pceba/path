@@ -1,18 +1,87 @@
-export const outline = true;
+## En 30 segundos
 
-## Un día de trabajo
+- **Menos modelos complejos y más datos limpios:** en la práctica diaria de un perfil junior, gran parte del tiempo se invierte en aclarar la pregunta de negocio, cruzar tablas en SQL, detectar anomalías y explicar resultados con claridad.
+- **Suelo laboral en convenio TI/consultoría:** en las empresas cubiertas por el XIX Convenio colectivo estatal rigen un máximo de 1.800 horas anuales, 23 días laborables de vacaciones, acuerdo escrito para teletrabajo regular y compensación mínima de 18,21 € brutos al mes en 2026 (18,76 € en 2027) <Cite n={2} />.
+- **El valor está en la decisión:** un análisis sencillo y fiable que cambia una decisión de producto o negocio aporta más que un modelo complejo que nadie entiende ni despliega.
 
-Contará cómo es un día o una semana de ejemplo en un puesto júnior.
+## El ciclo real de un proyecto de datos
 
-## Las habilidades que se usan
+Cuando se estudia ciencia de datos en la universidad o en cursos, los datos suelen llegar en un archivo CSV limpio con una métrica objetivo ya decidida. En la empresa el recorrido empieza antes y termina después:
 
-Listará las habilidades y herramientas del día a día.
+1. **Traducir el problema a una métrica verificable:** negocio o producto plantea una duda abierta («estamos perdiendo clientes nuevos»). Tu primer trabajo es definir con exactitud qué se mide, sobre qué población y con qué ventana temporal.
+2. **Extraer, limpiar y auditar en SQL:** antes de entrenar nada, compruebas duplicados, nulos, cambios recientes en el registro de eventos o husos horarios mal configurados. Un fallo aquí invalida cualquier conclusión posterior.
+3. **Analizar, experimentar o modelar:** según el caso, diseñas un test A/B, ajustas un modelo estadístico o predictivo en Python y validas sus supuestos frente a una referencia sencilla (baseline).
+4. **Comunicar una recomendación con incertidumbre:** cierras con un resumen breve dirigido a quien decide, dejando claros el impacto estimado, los límites del dato y el siguiente paso recomendado.
 
-## Horas y ritmo
+## Marco laboral del XIX Convenio en España
 
-Explicará el ritmo de trabajo, citando solo estudios y fuentes oficiales.
+En España no existe un convenio único exclusivo para científicos de datos. Muchas consultoras tecnológicas, firmas de servicios y empresas de TI aplican el XIX Convenio colectivo estatal de empresas de consultoría, tecnologías de la información y estudios de mercado, vigente en todo el territorio español <Cite n={2} />. Un convenio propio de empresa o un contrato individual puede mejorar estos mínimos, nunca situarse por debajo:
 
-## Para seguir
+- **Jornada anual máxima:** el artículo 20 fija una jornada ordinaria máxima de 1.800 horas anuales de trabajo efectivo <Cite n={2} />.
+- **Vacaciones:** con carácter general corresponden 23 días laborables de vacaciones anuales retribuidas <Cite n={2} />.
+- **Teletrabajo regular:** el artículo 41 establece que el trabajo a distancia regular es voluntario para la persona trabajadora y para la empresa, y exige firmar un acuerdo escrito <Cite n={2} />.
+- **Compensación por teletrabajo:** al 100 % de jornada a distancia regular, el convenio establece una compensación mínima de 18,21 € brutos mensuales en 2026 y de 18,76 € brutos mensuales a partir del 1 de enero de 2027 <Cite n={2} />.
 
-- [Haz el diagnóstico](/diagnostico)
-- [Volver a la guía](/industrias/data-science)
+En banca, telecomunicaciones, industria o comercio electrónico se aplican otros convenios sectoriales o de empresa. Antes de firmar una oferta, pide siempre que te indiquen qué convenio rige tu contrato y revisa las tablas mínimas de referencia en [Sueldos](/industrias/data-science/sueldos).
+
+## Una semana de ejemplo
+
+<Callout tone="info" title="Esto es un ejemplo, no un dato">
+  No existe una encuesta pública fiable en España sobre cómo reparte sus horas un perfil junior de
+  ciencia de datos. Esta semana es solo una referencia ilustrativa (experiencia, no estadística) de
+  un rol de producto o analítica avanzada.
+</Callout>
+
+<Timeline
+  steps={[
+    {
+      label: "Lunes",
+      title: "Priorización y definición de métricas",
+      content: (
+        <p>
+          Reunión semanal con producto o negocio para fijar prioridades, acordar definiciones de
+          métricas y revisar incidencias en los paneles principales.
+        </p>
+      ),
+    },
+    {
+      label: "Martes y miércoles",
+      title: "SQL, limpieza y análisis en Python",
+      content: (
+        <p>
+          Extracción de cohortes, validación de calidad de datos, análisis exploratorio o cálculo de
+          resultados de un experimento en curso, con revisión de código por un compañero senior.
+        </p>
+      ),
+    },
+    {
+      label: "Jueves",
+      title: "Contraste de hipótesis y documentación",
+      content: (
+        <p>
+          Pruebas de sensibilidad para descartar sesgos, actualización de consultas compartidas y
+          redacción de un documento breve con gráficos claros.
+        </p>
+      ),
+    },
+    {
+      label: "Viernes",
+      title: "Presentación y cierre",
+      content: (
+        <p>
+          Presentación de conclusiones en 15 minutos ante el equipo de negocio, definición de la
+          siguiente iteración y limpieza de tareas técnicas pendientes.
+        </p>
+      ),
+    },
+  ]}
+/>
+
+## Habilidades que marcan diferencia
+
+Dos habilidades separan a un junior que solo ejecuta peticiones de uno en quien el equipo confía rápido: la **duda metódica sobre el dato** (revisar totales y casos extremos antes de dar una cifra por buena) y la **síntesis clara** (explicar una regresión o un intervalo de confianza sin jerga innecesaria).
+
+Para entrenar esa mentalidad desde hoy sin coste:
+
+- Practica métricas, porcentajes e interpretación rápida en [Ejercicios de preparación](/preparacion/ejercicios).
+- Resuelve el caso guiado de retención y test A/B en [Ejercicio de data science](/industrias/data-science/ejercicio).

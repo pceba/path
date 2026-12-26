@@ -1,0 +1,545 @@
+# Claims ledger: Data Science en Espana
+# Schema defined in docs/strategy/07-content-system.md and validated by scripts/content/check-claims.mjs.
+#
+# Extracted from 15 cached Tier 1 official pages in .cache/claims/ matching meta.ts indices 1..15.
+
+claims:
+  - id: ds-001
+    chapter: como-funciona
+    claim: "Según los datos sectoriales de 2025 de la AEC, el sector de consultoría y servicios asociados en España facturó 23.635 millones de euros, con un crecimiento del 7,5%."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "Datos sectoriales, 2025 (Fuente: AEC) 23.635 millones de € Crecimiento del 7,5%"
+    url: "https://aecconsultoras.com/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-002
+    chapter: como-funciona
+    claim: "Según la AEC (datos de 2025), el sector emplea a 298.000 profesionales en España, con un crecimiento interanual del 4,7%."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "298 k profesionales Crecimiento del 4,7%"
+    url: "https://aecconsultoras.com/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-003
+    chapter: como-funciona
+    claim: "El 72% de las contrataciones junior del sector en España corresponden al primer empleo, según los datos sectoriales de 2025 de la AEC."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "72% contrataciones junior son primer empleo. Líder empleo juvenil"
+    url: "https://aecconsultoras.com/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-004
+    chapter: como-funciona
+    claim: "Las empresas agrupadas en la AEC representan el 67% del sector de tecnologías de la información (TI) en España."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "al agrupar a las principales empresas que representan al 67% del sector TI español."
+    url: "https://aecconsultoras.com/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-005
+    chapter: como-funciona
+    claim: "El XIX Convenio colectivo estatal de empresas de consultoría, TI y estudios de mercado (BOE-A-2025-7766) se aplica en todo el territorio español."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "Este Convenio Colectivo será de aplicación en todo el territorio del Estado español."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-006
+    chapter: subsectores
+    claim: "En el XIX Convenio colectivo estatal del sector, el Área 3 agrupa el desarrollo de software, la programación y la explotación de sistemas."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "Área 3. Desarrollo de software, Programación y Explotación de Sistemas"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-007
+    chapter: subsectores
+    claim: "El Área 4 del XIX Convenio agrupa la consultoría tecnológica y la consultoría de negocio."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "Área 4. Consultoría Las actividades de esta área se encuentran entre alguna de las siguientes: Consultoría tecnológica y consultoría de negocio,"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-008
+    chapter: subsectores
+    claim: "El Barcelona Supercomputing Center (BSC-CNS) mantiene una línea de trabajo en innovación de datos dentro de su AI Institute."
+    kind: fact
+    tier: 1
+    source: 4
+    quote: "AI Institute - Data Innovation"
+    url: "https://www.bsc.es/join-us/job-opportunities"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-009
+    chapter: subsectores
+    claim: "El Barcelona Supercomputing Center (BSC-CNS) cuenta con un área especializada en gestión de datos dentro de su AI Institute."
+    kind: fact
+    tier: 1
+    source: 4
+    quote: "AI Institute - Data Management"
+    url: "https://www.bsc.es/join-us/job-opportunities"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-010
+    chapter: subsectores
+    claim: "El Barcelona Supercomputing Center (BSC-CNS) investiga y contrata en marcos de macrodatos (Big Data Frameworks)."
+    kind: fact
+    tier: 1
+    source: 4
+    quote: "Big Data Frameworks"
+    url: "https://www.bsc.es/join-us/job-opportunities"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-011
+    chapter: subsectores
+    claim: "El Barcelona Supercomputing Center (BSC-CNS) dispone de una línea específica de ciencia de datos urbana (Urban Data Science)."
+    kind: fact
+    tier: 1
+    source: 4
+    quote: "Urban Data Science"
+    url: "https://www.bsc.es/join-us/job-opportunities"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-012
+    chapter: subsectores
+    claim: "La operación de BCG en España abarca BCG, BCG X, BCG Digital Ventures y BCG Platinion."
+    kind: fact
+    tier: 1
+    source: 11
+    quote: "Our work spans across BCG, BCG X, BCG Digital Ventures, and BCG Platinion,"
+    url: "https://careers.bcg.com/global/en/locations/spain"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-013
+    chapter: subsectores
+    claim: "En Accenture España, los equipos de consultoría combinan desarrollo de software con métodos cuantitativos y modelos estadísticos para extraer conclusiones de los datos."
+    kind: fact
+    tier: 1
+    source: 7
+    quote: "Construye soluciones front-end o diseña e implementa nuevos softwares. Utiliza métodos cuantitativos y modelos estadísticos para crear insights a partir de los datos."
+    url: "https://www.accenture.com/es-es/careers/life-at-accenture/internships-careers"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-014
+    chapter: subsectores
+    claim: "El programa de prácticas Glow up de Deloitte España incluye las líneas de Advance Analytics y Technology Strategy."
+    kind: fact
+    tier: 1
+    source: 8
+    quote: "Estrategia & Transacciones Strategy & Business Design Sustainability Advance Analytics Technology Strategy M&A Corporate Finance"
+    url: "https://www.deloitte.com/es/es/careers/programa-de-practicas-glow-up.html"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-015
+    chapter: el-trabajo
+    claim: "El artículo 20 del XIX Convenio colectivo estatal fija una jornada ordinaria máxima de 1.800 horas anuales de trabajo efectivo."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "la jornada ordinaria máxima de trabajo efectivo, en cómputo anual, será de 1.800 horas anuales,"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-016
+    chapter: el-trabajo
+    claim: "El XIX Convenio colectivo establece con carácter general 23 días laborables de vacaciones anuales retribuidas."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "Todas las personas trabajadoras al servicio de las empresas sujetas a este convenio disfrutarán de veintitrés (23) días laborables de vacaciones anuales retribuidas,"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-017
+    chapter: el-trabajo
+    claim: "El artículo 41 del XIX Convenio establece que el trabajo a distancia regular es voluntario para ambas partes y requiere la firma de un acuerdo escrito."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "el trabajo a distancia será voluntario para la persona trabajadora y para la empleadora y requerirá la firma del acuerdo de trabajo a distancia"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-018
+    chapter: el-trabajo
+    claim: "En el XIX Convenio, la compensación mínima por teletrabajo regular al 100% de jornada es de 18,21 euros brutos mensuales en 2026 y de 18,76 euros brutos mensuales en 2027."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "será de 18,21 euros brutos mensuales. A partir del 1 enero del 2027 esta cantidad, de resultar aplicable, será de 18,76 euros brutos mensuales."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-019
+    chapter: perfiles
+    claim: "El programa Elige Futuro de Capgemini en España está dirigido a estudiantes de segundo ciclo de grado, máster, ciclos formativos y recién graduados."
+    kind: fact
+    tier: 1
+    source: 6
+    quote: "¿A quién está dirigido este programa? Estudiantes de máster Estudiantes de ciclos formativos Recién graduados Estudiantes de segundo ciclo de grado"
+    url: "https://www.capgemini.com/es-es/talento/carreras-profesionales/elige-futuro/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-020
+    chapter: perfiles
+    claim: "Accenture ofrece programas de incorporación laboral en España tanto para estudiantes y titulados universitarios como para titulados de ciclo superior de FP."
+    kind: fact
+    tier: 1
+    source: 7
+    quote: "Si estás finalizando estudios universitarios, ciclo superior de FP o acabas de terminarlos, disponemos de programas para que te incorpores al mercado laboral"
+    url: "https://www.accenture.com/es-es/careers/life-at-accenture/internships-careers"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-021
+    chapter: perfiles
+    claim: "Las incorporaciones junior de EY en España dentro del programa Onboarding EY proceden principalmente de Economía, Ingeniería y Derecho."
+    kind: fact
+    tier: 1
+    source: 9
+    quote: "Los nuevos perfiles profesionales, incluidos en el programa “ Onboarding EY”, son principalmente economistas, ingenieros y abogados."
+    url: "https://www.ey.com/es_es/newsroom/2023/10/ey-incorpora-mas-550-nuevos-profesionales-15-oficinas-espana"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-022
+    chapter: perfiles
+    claim: "Las prácticas (stages) de BCG en España están dirigidas a estudiantes de último curso de grado o máster y suelen durar entre dos y tres meses."
+    kind: fact
+    tier: 1
+    source: 11
+    quote: "Our stages are dedicated to final-year BSc and MSc students, and typically last two to three months."
+    url: "https://careers.bcg.com/global/en/locations/spain"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-023
+    chapter: empresas
+    claim: "Capgemini desarrolla proyectos en nube (cloud), datos, inteligencia artificial y conectividad en España."
+    kind: fact
+    tier: 1
+    source: 6
+    quote: "Abordamos retos y proyectos en ámbitos tan diversos como la nube (cloud), los datos, la inteligencia artificial y la conectividad,"
+    url: "https://www.capgemini.com/es-es/talento/carreras-profesionales/elige-futuro/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-024
+    chapter: empresas
+    claim: "En la promoción junior de 2023 de EY España, Madrid concentró el 60% de las incorporaciones y Barcelona más del 24%."
+    kind: fact
+    tier: 1
+    source: 9
+    quote: "La oficina de Madrid, a la cabeza, incorpora el 60% del total, seguida de la de Barcelona, con más de un 24%."
+    url: "https://www.ey.com/es_es/newsroom/2023/10/ey-incorpora-mas-550-nuevos-profesionales-15-oficinas-espana"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-025
+    chapter: empresas
+    claim: "KPMG cuenta en España con un centro tecnológico propio denominado One Tech Madrid."
+    kind: fact
+    tier: 1
+    source: 10
+    quote: "One Tech Madrid El Hub tecnológico KPMG en España."
+    url: "https://www.kpmg.com/es/es/sobre-kpmg/oficinas.html"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-026
+    chapter: empresas
+    claim: "BCG cuenta con oficinas en Madrid y Barcelona y más de 600 empleados en España."
+    kind: fact
+    tier: 1
+    source: 11
+    quote: "We have offices located in Madrid and Barcelona, with more than 600 employees living and working in Spain."
+    url: "https://careers.bcg.com/global/en/locations/spain"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-027
+    chapter: sueldos
+    claim: "La disposición adicional cuarta del XIX Convenio garantiza actualizar al salario mínimo interprofesional los niveles afectados y mantener una diferencia mínima de 80 euros entre niveles."
+    kind: fact
+    tier: 1
+    source: 3
+    quote: "los niveles profesionales afectados serán actualizados al salario mínimo interprofesional, debiendo garantizarse entre los niveles profesionales una diferencia salarial de 80 euros."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-028
+    chapter: sueldos
+    claim: "Los salarios anuales recogidos en las tablas del XIX Convenio se distribuyen en 14 pagas anuales."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "Los importes anuales recogidos en las tablas salariales vigentes, junto con la antigüedad, habrán de distribuirse en catorce (14) pagas,"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-029
+    chapter: sueldos
+    claim: "En el Área 3 (Desarrollo de software, Programación y Explotación de Sistemas), el mínimo anual de entrada en E2 es de 17.819,00 euros en 2026 y 18.353,57 euros en 2027."
+    kind: fact
+    tier: 1
+    source: 3
+    quote: "E 2 16.413,08 1.405,92 17.819,00 16.905,47 1.448,10 18.353,57"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-030
+    chapter: sueldos
+    claim: "En el Área 3 (Desarrollo de software, Programación y Explotación de Sistemas), el mínimo anual del nivel D1 es de 20.436,01 euros en 2026 y 21.049,09 euros en 2027."
+    kind: fact
+    tier: 1
+    source: 3
+    quote: "D 1 18.758,93 1.677,08 20.436,01 19.321,70 1.727,39 21.049,09"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-031
+    chapter: sueldos
+    claim: "En el Área 3 (Desarrollo de software, Programación y Explotación de Sistemas), el mínimo anual del nivel C1 es de 28.423,34 euros en 2026 y 29.276,04 euros en 2027."
+    kind: fact
+    tier: 1
+    source: 3
+    quote: "C 1 26.160,67 2.262,67 28.423,34 26.945,49 2.330,55 29.276,04"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-032
+    chapter: sueldos
+    claim: "En el Área 3 (Desarrollo de software, Programación y Explotación de Sistemas), el mínimo anual del nivel A1 es de 30.904,37 euros en 2026 y 31.831,50 euros en 2027."
+    kind: fact
+    tier: 1
+    source: 3
+    quote: "Área 3. A 1 28.430,27 2.474,10 30.904,37 29.283,18 2.548,32 31.831,50"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-033
+    chapter: sueldos
+    claim: "En el Área 4 (Consultoría), el mínimo anual de entrada en E2 es de 18.210,40 euros en 2026 y 18.756,71 euros en 2027."
+    kind: fact
+    tier: 1
+    source: 3
+    quote: "E 2 16.389,36 1.821,04 18.210,40 16.881,04 1.875,67 18.756,71"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-034
+    chapter: sueldos
+    claim: "En el Área 4 (Consultoría), el mínimo anual del nivel D1 es de 20.686,62 euros en 2026 y 21.307,22 euros en 2027."
+    kind: fact
+    tier: 1
+    source: 3
+    quote: "D 1 18.617,95 2.068,67 20.686,62 19.176,49 2.130,73 21.307,22"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-035
+    chapter: sueldos
+    claim: "En el Área 4 (Consultoría), el mínimo anual del nivel C1 es de 28.970,97 euros en 2026 y 29.840,10 euros en 2027."
+    kind: fact
+    tier: 1
+    source: 3
+    quote: "C 1 26.073,88 2.897,09 28.970,97 26.856,10 2.984,00 29.840,10"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-036
+    chapter: sueldos
+    claim: "En el Área 4 (Consultoría), el mínimo anual del nivel B1 es de 30.853,02 euros en 2026 y 31.778,61 euros en 2027."
+    kind: fact
+    tier: 1
+    source: 3
+    quote: "B 1 27.767,72 3.085,30 30.853,02 28.600,75 3.177,86 31.778,61"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-037
+    chapter: sueldos
+    claim: "En el Área 4 (Consultoría), el mínimo anual del nivel A1 es de 31.021,24 euros en 2026 y 31.951,88 euros en 2027."
+    kind: fact
+    tier: 1
+    source: 3
+    quote: "Área 4. A 1 28.486,27 2.534,97 31.021,24 29.340,86 2.611,02 31.951,88"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-038
+    chapter: proceso
+    claim: "En puestos con trato con cliente de BCG, la firma evalúa la resolución de problemas y la capacidad analítica mediante una entrevista de caso."
+    kind: fact
+    tier: 1
+    source: 12
+    quote: "For client facing roles, we'll assess your problem-solving and analytical skills in a case interview."
+    url: "https://careers.bcg.com/global/en/interview-process"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-039
+    chapter: proceso
+    claim: "BCG pide utilizar la IA generativa para apoyar el pensamiento propio sin reemplazarlo y mantener transparencia sobre su uso durante la candidatura."
+    kind: fact
+    tier: 1
+    source: 13
+    quote: "Use AI to support your thinking, not replace it. Be transparent about how you use these tools,"
+    url: "https://careers.bcg.com/global/en/careers-in-ai/using-ai-application-process"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-040
+    chapter: proceso
+    claim: "En su evaluación digital online, Bain prohíbe estrictamente el uso de herramientas de IA, grabaciones, capturas de pantalla o software de transcripción."
+    kind: fact
+    tier: 1
+    source: 14
+    quote: "The use of AI tools are strictly prohibited; this includes recording, screenshots, or use of any software that transcribes or provides feedback"
+    url: "https://www.bain.com/careers/hiring-process/digital-assessment/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-041
+    chapter: proceso
+    claim: "Para ciertos perfiles, Bain incluye una prueba práctica para realizar en casa (take-home challenge) relacionada con el puesto, habitualmente con un plazo de tres días."
+    kind: fact
+    tier: 1
+    source: 15
+    quote: "You’ll work on a take-home challenge related to your role. You’ll likely have three days to complete it"
+    url: "https://www.bain.com/careers/interview-prep/case-interview/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-042
+    chapter: recursos
+    claim: "La AEC publica el informe gratuito «La consultoría española, el sector en cifras 2025» con los principales indicadores del mercado español."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "Informe: La consultoría española, el sector en cifras 2025"
+    url: "https://aecconsultoras.com/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-043
+    chapter: personas
+    claim: "Spain AI es una asociación sin ánimo de lucro nacida en 2017 con el objetivo de democratizar la inteligencia artificial en toda España."
+    kind: fact
+    tier: 1
+    source: 5
+    quote: "SPAIN AI es una asociación sin ánimo de lucro que nace en 2017 con la idea de democratizar la IA en toda España."
+    url: "https://www.spain-ai.com/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-044
+    chapter: personas
+    claim: "La comunidad de Spain AI cuenta con más de 10.000 personas procedentes tanto del ámbito empresarial como del entorno académico."
+    kind: fact
+    tier: 1
+    source: 5
+    quote: "Contamos con más de 10.000 personas en la comunidad, tanto del ámbito de la empresa como del entorno académico"
+    url: "https://www.spain-ai.com/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ds-045
+    chapter: personas
+    claim: "Spain AI organiza eventos presenciales, seminarios web (webinars) y talleres abiertos a su comunidad en España."
+    kind: fact
+    tier: 1
+    source: 5
+    quote: "No te pierdas nuestros eventos presenciales, webinars y talleres"
+    url: "https://www.spain-ai.com/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"

@@ -1,19 +1,86 @@
-export const outline = true;
+## En 30 segundos
 
-## Las áreas
+- **Cuatro roles bajo el mismo paraguas:** muchas ofertas publicadas como «Data Scientist» corresponden en realidad a Data Analyst, Analytics Engineer o Data Engineer; lee siempre las tareas antes que el título.
+- **Dos encuadres habituales en convenio:** en España, el XIX Convenio colectivo estatal separa el Área 3 (Desarrollo de software, Programación y Explotación de Sistemas) del Área 4 (Consultoría tecnológica y de negocio) <Cite n={2} />.
+- **Tres entornos distintos en España:** empresas con producto propio, centros públicos de investigación y supercomputación como el BSC-CNS <Cite n={4} />, y equipos analíticos de consultoras y grandes firmas tecnológicas <Cite n={7} /><Cite n={8} /><Cite n={11} />.
 
-Presentará las áreas de data science: Analytics, Product data science y ML aplicado.
+## Cuatro roles que a menudo se mezclan
 
-## Los roles de cada área
+Aunque en el mercado español es frecuente usar «data science» como etiqueta general, en el trabajo real las responsabilidades se reparten entre cuatro perfiles diferenciados (práctica habitual de equipos de datos, no nomenclatura legal cerrada):
 
-Dirá qué puestos hay en cada área y en qué se diferencian.
+<Accordion
+  items={[
+    {
+      id: "data-analyst",
+      title: "Data Analyst y Business Intelligence (BI)",
+      content: (
+        <p>
+          Responde preguntas de negocio mediante consultas SQL, hojas de cálculo y cuadros de mando
+          (dashboards). Define indicadores clave (KPI), vigila embudos de conversión o ventas y
+          traduce hallazgos a equipos no técnicos. Es una de las puertas de entrada más habituales
+          para perfiles júniores.
+        </p>
+      ),
+    },
+    {
+      id: "analytics-engineer",
+      title: "Analytics Engineer",
+      content: (
+        <p>
+          Se sitúa entre la ingeniería de datos y el análisis de negocio. Modela tablas limpias,
+          documentadas y probadas dentro del almacén de datos (data warehouse) para que toda la
+          empresa calcule los ingresos, la retención o los costes con la misma definición.
+        </p>
+      ),
+    },
+    {
+      id: "product-ds",
+      title: "Data Scientist de producto, experimentación y modelos",
+      content: (
+        <p>
+          Combina SQL, Python y estadística inferencial para diseñar tests A/B, estimar impacto
+          causal, segmentar usuarios y construir modelos predictivos (riesgo, demanda, fuga o
+          recomendación). Requiere tanto criterio de negocio como rigor matemático.
+        </p>
+      ),
+    },
+    {
+      id: "data-engineer",
+      title: "Data Engineer",
+      content: (
+        <p>
+          Diseña y mantiene los conductos de ingesta (pipelines), la arquitectura en la nube, la
+          calidad y la disponibilidad de los datos a escala. Su trabajo es más cercano a la
+          ingeniería de software y a los sistemas distribuidos que al análisis exploratorio.
+        </p>
+      ),
+    },
+  ]}
+/>
 
-## Cómo elegir
+En empresas acogidas al XIX Convenio colectivo estatal de consultoría y tecnologías de la información, estos puestos suelen encuadrarse según su peso técnico o consultivo en el Área 3 (Desarrollo de software, Programación y Explotación de Sistemas) o en el Área 4 (Consultoría tecnológica y de negocio) <Cite n={2} />.
 
-Ayudará a comparar las áreas antes de decidir a cuál apuntar.
+## Ciencia de datos en investigación y supercomputación
+
+En España la ciencia de datos no se limita al ámbito corporativo. También existe un ecosistema público de investigación aplicada donde el foco está en el volumen masivo de datos, la infraestructura científica y el impacto urbano o social.
+
+Un ejemplo verificable es el Barcelona Supercomputing Center (BSC-CNS), cuyas convocatorias públicas de empleo recogen equipos especializados en varias ramas complementarias <Cite n={4} />:
+
+- **Innovación y gestión de datos en IA:** dentro de su AI Institute aparecen líneas específicas de innovación en datos (`AI Institute - Data Innovation`) y gestión de datos (`AI Institute - Data Management`) <Cite n={4} />.
+- **Infraestructura de macrodatos:** el centro mantiene áreas dedicadas a marcos de procesamiento masivo (`Big Data Frameworks`) <Cite n={4} />.
+- **Ciencia de datos aplicada a ciudades:** cuenta con líneas dedicadas a la ciencia de datos urbana (`Urban Data Science`) <Cite n={4} />.
+
+Este entorno suele valorar una base sólida en programación científica, estadística y capacidad para trabajar con conjuntos de datos heterogéneos y estándares abiertos.
+
+## Consultoría analítica y equipos de datos en grandes firmas
+
+La tercera gran vía en España son las prácticas de datos y analítica avanzada dentro de consultoras estratégicas, tecnológicas y Big Four. Aquí cambias de cliente y sector cada pocos meses, lo que acelera la exposición a problemas variados:
+
+- **Equipos digitales en consultoría estratégica:** en España, la operación de BCG abarca BCG, BCG X, BCG Digital Ventures y BCG Platinion, integrando perfiles técnicos y de ciencia de datos junto a la consultoría tradicional <Cite n={11} />.
+- **Consultoría tecnológica con base cuantitativa:** en Accenture España, los equipos de consultoría combinan el desarrollo de software con métodos cuantitativos y modelos estadísticos para extraer conclusiones útiles a partir de los datos <Cite n={7} />.
+- **Analítica avanzada en Big Four:** el programa de prácticas Glow up de Deloitte España incluye de forma expresa las líneas de analítica avanzada (`Advance Analytics`) y estrategia tecnológica (`Technology Strategy`) <Cite n={8} />.
 
 ## Para seguir
 
-- [Compara las industrias](/industrias)
-- [Haz el diagnóstico](/diagnostico)
-- [Volver a la guía](/industrias/data-science)
+- Comprueba cómo se reparte una semana real y qué condiciones fija el convenio en [El trabajo](/industrias/data-science/el-trabajo).
+- Revisa qué grados y conocimientos técnicos se piden al empezar en [Perfiles y grados](/industrias/data-science/perfiles).

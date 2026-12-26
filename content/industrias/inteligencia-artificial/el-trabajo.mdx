@@ -1,18 +1,44 @@
-export const outline = true;
+## En 30 segundos
 
-## Un día de trabajo
+- **Marco laboral de referencia en tecnología y consultoría:** el XIX Convenio colectivo estatal (vigente hasta el 31 de diciembre de 2027) fija una jornada ordinaria máxima de 1.800 horas anuales efectivas y 23 días laborables de vacaciones retribuidas <Cite n={5} />.
+- **Teletrabajo regulado por escrito:** el trabajo a distancia regular es voluntario para ambas partes y exige un acuerdo escrito <Cite n={5} />.
+- **Trabajo diario real:** programar y evaluar ocupa mucho más tiempo que entrenar modelos nuevos; gran parte del esfuerzo se va en calidad de datos, casos borde y pruebas de regresión.
 
-Contará cómo es un día o una semana de ejemplo en un puesto júnior.
+## Condiciones laborales citadas en el BOE
 
-## Las habilidades que se usan
+Gran parte de las consultoras tecnológicas, integradoras y muchas compañías de servicios de IA en España aplican el **XIX Convenio colectivo estatal de empresas de consultoría, tecnologías de la información y estudios de mercado** (BOE-A-2025-7766), vigente hasta el 31 de diciembre de 2027 y prorrogable tácitamente <Cite n={5} />.
 
-Listará las habilidades y herramientas del día a día.
+Sus condiciones base verificadas son:
 
-## Horas y ritmo
+- **Jornada anual:** máximo ordinario de 1.800 horas anuales de trabajo efectivo (artículo 20) <Cite n={5} />.
+- **Vacaciones:** 23 días laborables retribuidos al año con carácter general <Cite n={5} />.
+- **Trabajo a distancia:** el teletrabajo regular es voluntario tanto para la persona trabajadora como para la empresa y requiere firmar un acuerdo escrito de trabajo a distancia <Cite n={5} />.
 
-Explicará el ritmo de trabajo, citando solo estudios y fuentes oficiales.
+Las empresas de producto propio, startups o centros públicos de investigación (como el BSC-CNS) pueden regirse por convenios propios, estatuto de personal investigador o mejoras individuales sobre el convenio TIC. No publicamos horas reales trabajadas por empresa porque no existe una encuesta pública fiable en España.
 
-## Para seguir
+## Una semana tipo de un perfil junior en IA aplicada (Experiencia)
 
-- [Haz el diagnóstico](/diagnostico)
-- [Volver a la guía](/industrias/inteligencia-artificial)
+<Callout tone="info" title="Experiencia y práctica">
+
+Ejemplo ilustrativo para entender el ritmo del puesto; no representa a una empresa concreta ni a una semana de entrega urgente.
+
+- **Lunes:** reunión de planificación del sprint; análisis de errores reales reportados la semana anterior en el asistente o clasificador en producción; actualización del conjunto de evaluación.
+- **Martes:** limpieza de datos y mejora del pipeline de recuperación o extracción de características en Python; ejecución de evaluaciones offline para comparar dos configuraciones.
+- **Miércoles:** revisión de código (pull requests) con el equipo de ingeniería; pruebas de latencia y coste por petición; documentación de decisiones técnicas.
+- **Jueves:** integración de cambios en el entorno de pruebas (staging); revisión conjunta con producto o negocio de casos fallidos donde el modelo responde con poca precisión.
+- **Viernes:** despliegue controlado, seguimiento de métricas en producción y bloque de lectura técnica o refactorización de pruebas.
+
+</Callout>
+
+## Cómo se mide un buen resultado
+
+A diferencia de un proyecto universitario donde basta una métrica en un notebook, en empresa un sistema de IA se evalúa por cuatro criterios simultáneos:
+
+1. **Calidad medible en casos reales:** precisión, exhaustividad o tasa de acierto sobre ejemplos reales y casos difíciles, no solo sobre datos limpios.
+2. **Fiabilidad y revisión:** capacidad de detectar cuándo el sistema no sabe responder y necesita intervención humana, como recalcan los despliegues corporativos de LLM <Cite n={7} />.
+3. **Latencia y coste:** que responda dentro del tiempo tolerable para el usuario y con un coste unitario sostenible.
+4. **Mantenibilidad:** código probado, reproducible y comprensible para el resto del equipo dentro de seis meses.
+
+## Siguiente paso
+
+Comprueba qué titulaciones y vías de entrada aceptan las empresas en España en [Perfiles y grados](/industrias/inteligencia-artificial/perfiles).

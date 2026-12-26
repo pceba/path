@@ -40,7 +40,9 @@ describe("industryOptions", () => {
     }
     expect(CONSULTING.live).toBe(true);
     expect(guideBySlug(CONSULTING, "proceso")?.href).toBe("/industrias/consultoria/proceso");
-    expect(OPTIONS.find((o) => o.slug === "data-science")?.live).toBe(false);
+    expect(OPTIONS.find((o) => o.slug === "data-science")?.live).toBe(true);
+    expect(OPTIONS.find((o) => o.slug === "inteligencia-artificial")?.live).toBe(true);
+    expect(OPTIONS.find((o) => o.slug === "private-equity")?.live).toBe(false);
     expect(guideBySlug(CONSULTING, "nope")).toBeNull();
     expect(guideBySlug(CONSULTING, null)).toBeNull();
   });

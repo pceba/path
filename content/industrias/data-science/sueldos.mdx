@@ -1,18 +1,152 @@
-export const outline = true;
+export const area3Rows = [
+  { level: "E2 (entrada)", y2026: "17.819,00 €", y2027: "18.353,57 €" },
+  { level: "D1", y2026: "20.436,01 €", y2027: "21.049,09 €" },
+  { level: "C1", y2026: "28.423,34 €", y2027: "29.276,04 €" },
+  { level: "A1", y2026: "30.904,37 €", y2027: "31.831,50 €" },
+];
 
-## Qué estudios usamos
+export const area4Rows = [
+  { level: "E2 (entrada)", y2026: "18.210,40 €", y2027: "18.756,71 €" },
+  { level: "D1", y2026: "20.686,62 €", y2027: "21.307,22 €" },
+  { level: "C1", y2026: "28.970,97 €", y2027: "29.840,10 €" },
+  { level: "B1", y2026: "30.853,02 €", y2027: "31.778,61 €" },
+  { level: "A1", y2026: "31.021,24 €", y2027: "31.951,88 €" },
+];
 
-Mostrará solo estudios de remuneración publicados, con su año y su autor.
+export const wrapStyle = {
+  overflowX: "auto",
+  marginBlock: "var(--space-4)",
+};
 
-## Rangos por nivel
+export const tableStyle = {
+  width: "100%",
+  borderCollapse: "collapse",
+  fontSize: "var(--text-xs)",
+};
 
-Pondrá cada rango junto a su fuente y sus límites.
+export const captionStyle = {
+  textAlign: "start",
+  marginBlockEnd: "var(--space-2)",
+  fontWeight: 600,
+  fontSize: "var(--text-sm)",
+  color: "var(--color-text)",
+};
 
-## Qué no sabemos
+export const thHeadStyle = {
+  padding: "var(--space-2)",
+  textAlign: "start",
+  borderBlockEnd: "1px solid var(--color-border)",
+  color: "var(--color-text-muted)",
+  fontWeight: 500,
+};
 
-Dirá cuándo no hay estudio citable, en lugar de estimar una cifra.
+export const thRowStyle = {
+  padding: "var(--space-2)",
+  textAlign: "start",
+  borderBlockEnd: "1px solid var(--color-border)",
+  fontWeight: 500,
+  color: "var(--color-text)",
+};
 
-## Para seguir
+export const tdNumStyle = {
+  padding: "var(--space-2)",
+  textAlign: "start",
+  borderBlockEnd: "1px solid var(--color-border)",
+  fontVariantNumeric: "var(--numeric-tabular)",
+  whiteSpace: "nowrap",
+};
 
-- [Compara las industrias](/industrias)
-- [Volver a la guía](/industrias/data-science)
+## En 30 segundos
+
+- **Mínimos legales verificados en el BOE:** las tablas salariales de 2026 y 2027 del XIX Convenio colectivo estatal de consultoría y TI fijan el suelo legal para perfiles encuadrados en Área 3 (Software y sistemas) y Área 4 (Consultoría) <Cite n={2} /><Cite n={3} />.
+- **Suelo legal frente a mercado real:** muchas compañías de producto, banca y consultoras pagan mejoras voluntarias por encima del convenio, pero no publicamos bandas de mercado sin un estudio salarial independiente fechado y contrastado.
+- **Condiciones clave de nómina:** los importes del convenio se reparten en 14 pagas y la cláusula de garantía actualiza al SMI los niveles afectados asegurando al menos 80 € de separación entre niveles <Cite n={2} /><Cite n={3} />.
+
+## Mínimos legales del XIX Convenio estatal (2026 y 2027)
+
+El XIX Convenio colectivo estatal de empresas de consultoría, tecnologías de la información y estudios de mercado (BOE-A-2025-7766) y la Resolución de 13 de abril de 2026 (BOE-A-2026-9024) establecen los mínimos anuales brutos obligatorios en España <Cite n={2} /><Cite n={3} />.
+
+Los perfiles de ciencia de datos y analítica suelen encuadrarse en el **Área 3** (Desarrollo de software, Programación y Explotación de Sistemas) o en el **Área 4** (Consultoría tecnológica y de negocio) <Cite n={2} />. Los totales siguientes son anuales brutos distribuidos en **14 pagas** <Cite n={2} /><Cite n={3} />.
+
+<div
+  tabIndex={0}
+  role="region"
+  aria-label="Mínimos anuales brutos del XIX Convenio en el Área 3 para 2026 y 2027"
+  style={wrapStyle}
+>
+  <table style={tableStyle}>
+    <caption style={captionStyle}>
+      Área 3: Desarrollo de software, programación y explotación de sistemas (bruto anual, 14 pagas)
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col" style={thHeadStyle}>
+          Grupo y nivel
+        </th>
+        <th scope="col" style={thHeadStyle}>
+          2026 (bruto anual)
+        </th>
+        <th scope="col" style={thHeadStyle}>
+          2027 (bruto anual)
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      {area3Rows.map((row) => (
+        <tr key={row.level}>
+          <th scope="row" style={thRowStyle}>
+            {row.level}
+          </th>
+          <td style={tdNumStyle}>{row.y2026}</td>
+          <td style={tdNumStyle}>{row.y2027}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<div
+  tabIndex={0}
+  role="region"
+  aria-label="Mínimos anuales brutos del XIX Convenio en el Área 4 para 2026 y 2027"
+  style={wrapStyle}
+>
+  <table style={tableStyle}>
+    <caption style={captionStyle}>
+      Área 4: Consultoría tecnológica y de negocio (bruto anual, 14 pagas)
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col" style={thHeadStyle}>
+          Grupo y nivel
+        </th>
+        <th scope="col" style={thHeadStyle}>
+          2026 (bruto anual)
+        </th>
+        <th scope="col" style={thHeadStyle}>
+          2027 (bruto anual)
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      {area4Rows.map((row) => (
+        <tr key={row.level}>
+          <th scope="row" style={thRowStyle}>
+            {row.level}
+          </th>
+          <td style={tdNumStyle}>{row.y2026}</td>
+          <td style={tdNumStyle}>{row.y2027}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+## Plus de teletrabajo y límites de los datos
+
+- **Teletrabajo regular al 100 %:** el XIX Convenio fija una compensación mínima de **18,21 € brutos mensuales en 2026** y **18,76 € en 2027** cuando existe acuerdo escrito de trabajo a distancia <Cite n={2} />.
+- **Por qué aún no publicamos bandas de mercado:** preferimos mostrar solo el suelo legal verificable del BOE antes que copiar estimaciones anónimas de foros sin metodología ni año. Incorporaremos rangos de mercado por nivel (Data Analyst, Product Data Scientist, Senior DS) cuando verifiquemos estudios salariales independientes en España.
+
+## Siguiente paso
+
+Revisa cómo se estructuran las pruebas técnicas, los take-homes y los casos analíticos en [Proceso de selección](/industrias/data-science/proceso).

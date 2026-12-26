@@ -1,0 +1,605 @@
+# Claims ledger: Inteligencia Artificial en Espana
+# Schema defined in docs/strategy/07-content-system.md and validated by scripts/content/check-claims.mjs.
+#
+# Extracted from 14 cached Tier 1 official pages in .cache/claims/ matching meta.ts indices 1 to 14.
+
+claims:
+  - id: ia-001
+    chapter: como-funciona
+    claim: "La AESIA es el organismo público encargado de garantizar el uso ético y seguro de la inteligencia artificial en España."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "es el organismo público encargado de garantizar el uso ético y seguro de la inteligencia artificial en España."
+    url: "https://aesia.digital.gob.es/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-002
+    chapter: subsectores
+    claim: "La AESIA monitoriza el cumplimiento de las normativas nacionales y europeas en el uso de inteligencia artificial."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "Monitorizamos el cumplimiento de las normativas nacionales y europeas en el uso de IA."
+    url: "https://aesia.digital.gob.es/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-003
+    chapter: empresas
+    claim: "La AESIA publica en su portal oficial convocatorias de empleo público para funcionarios."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "Ofertas de Funcionarios"
+    url: "https://aesia.digital.gob.es/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-004
+    chapter: empresas
+    claim: "La AESIA publica también convocatorias específicas de empleo público para personal laboral."
+    kind: fact
+    tier: 1
+    source: 1
+    quote: "Ofertas Personal Laboral"
+    url: "https://aesia.digital.gob.es/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-005
+    chapter: subsectores
+    claim: "El AI Institute del Barcelona Supercomputing Center (BSC-CNS) cuenta con la unidad Applied Intelligence."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "AI Institute - Applied Intelligence"
+    url: "https://www.bsc.es/join-us/job-opportunities"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-006
+    chapter: subsectores
+    claim: "El AI Institute del BSC-CNS mantiene una línea de investigación en visión por computador (Computer Vision)."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "AI Institute - Computer Vision"
+    url: "https://www.bsc.es/join-us/job-opportunities"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-007
+    chapter: subsectores
+    claim: "El AI Institute del BSC-CNS investiga y desarrolla modelos de lenguaje en su unidad de Language Modelling."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "AI Institute - Language Modelling"
+    url: "https://www.bsc.es/join-us/job-opportunities"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-008
+    chapter: subsectores
+    claim: "El AI Institute del BSC-CNS incluye la unidad Trustworthiness and Evaluation dedicada a fiabilidad y evaluación."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "AI Institute - Trustworthiness and Evaluation"
+    url: "https://www.bsc.es/join-us/job-opportunities"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-009
+    chapter: subsectores
+    claim: "El AI Institute del BSC-CNS cuenta con una unidad enfocada en responsabilidad y ética (Responsibility and Ethics)."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "AI Institute - Responsibility and Ethics"
+    url: "https://www.bsc.es/join-us/job-opportunities"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-010
+    chapter: subsectores
+    claim: "El AI Institute del BSC-CNS alberga el equipo de investigación Single and Multi Agent Research Team."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "AI Institute - Single and Multi Agent Research Team"
+    url: "https://www.bsc.es/join-us/job-opportunities"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-011
+    chapter: como-funciona
+    claim: "El Barcelona Supercomputing Center publica vacantes dentro de la iniciativa BSC AI Factory."
+    kind: fact
+    tier: 1
+    source: 2
+    quote: "BSC AI Factory"
+    url: "https://www.bsc.es/join-us/job-opportunities"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-012
+    chapter: personas
+    claim: "Spain AI es una asociación sin ánimo de lucro creada en 2017 con el objetivo de democratizar la inteligencia artificial en toda España."
+    kind: fact
+    tier: 1
+    source: 3
+    quote: "SPAIN AI es una asociación sin ánimo de lucro que nace en 2017 con la idea de democratizar la IA en toda España."
+    url: "https://www.spain-ai.com/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-013
+    chapter: personas
+    claim: "La comunidad Spain AI reúne a más de 10.000 personas procedentes tanto del ámbito empresarial como del entorno académico."
+    kind: fact
+    tier: 1
+    source: 3
+    quote: "Contamos con más de 10.000 personas en la comunidad, tanto del ámbito de la empresa como del entorno académico"
+    url: "https://www.spain-ai.com/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-014
+    chapter: recursos
+    claim: "Spain AI organiza eventos presenciales, seminarios web (webinars) y talleres abiertos a su comunidad en España."
+    kind: fact
+    tier: 1
+    source: 3
+    quote: "No te pierdas nuestros eventos presenciales, webinars y talleres"
+    url: "https://www.spain-ai.com/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-015
+    chapter: como-funciona
+    claim: "Según los datos sectoriales de 2025 de la AEC, las empresas de consultoría y servicios tecnológicos en España facturaron 23.635 millones de euros, con un crecimiento del 7,5 %."
+    kind: fact
+    tier: 1
+    source: 4
+    quote: "Datos sectoriales, 2025 (Fuente: AEC) 23.635 millones de € Crecimiento del 7,5%"
+    url: "https://aecconsultoras.com/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-016
+    chapter: como-funciona
+    claim: "El sector agrupado en la AEC empleaba a 298.000 profesionales en España en 2025, con un crecimiento anual del 4,7 %."
+    kind: fact
+    tier: 1
+    source: 4
+    quote: "298 k profesionales Crecimiento del 4,7%"
+    url: "https://aecconsultoras.com/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-017
+    chapter: como-funciona
+    claim: "Las compañías asociadas a la AEC representan el 67 % del sector de tecnologías de la información español."
+    kind: fact
+    tier: 1
+    source: 4
+    quote: "al agrupar a las principales empresas que representan al 67% del sector TI español."
+    url: "https://aecconsultoras.com/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-018
+    chapter: como-funciona
+    claim: "El sector de consultoría y TI en España destina el 6,1 % de sus ingresos a innovación, más de tres veces la media nacional, según la AEC (2025)."
+    kind: fact
+    tier: 1
+    source: 4
+    quote: "6,1 de los ingresos destinados a innovación, más de 3 veces la media en España"
+    url: "https://aecconsultoras.com/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-019
+    chapter: perfiles
+    claim: "El 72 % de las contrataciones junior en las empresas de consultoría y TI de la AEC en 2025 correspondieron al primer empleo."
+    kind: fact
+    tier: 1
+    source: 4
+    quote: "72% contrataciones junior son primer empleo. Líder empleo juvenil"
+    url: "https://aecconsultoras.com/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-020
+    chapter: el-trabajo
+    claim: "El XIX Convenio colectivo estatal de empresas de consultoría y TI (BOE-A-2025-7766) mantiene su vigencia hasta el 31 de diciembre de 2027, prorrogable tácitamente."
+    kind: fact
+    tier: 1
+    source: 5
+    quote: "El convenio colectivo agotará su vigencia el 31 de diciembre de 2027 prorrogándose a partir de dicha fecha por tácita aceptación"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-021
+    chapter: sueldos
+    claim: "En la clasificación del XIX Convenio TIC, el Área 3 agrupa el desarrollo de software, la programación y la explotación de sistemas."
+    kind: fact
+    tier: 1
+    source: 5
+    quote: "Área 3. Desarrollo de software, Programación y Explotación de Sistemas"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-022
+    chapter: sueldos
+    claim: "El Área 4 del XIX Convenio TIC cubre la consultoría tecnológica y la consultoría de negocio."
+    kind: fact
+    tier: 1
+    source: 5
+    quote: "Área 4. Consultoría Las actividades de esta área se encuentran entre alguna de las siguientes: Consultoría tecnológica y consultoría de negocio,"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-023
+    chapter: sueldos
+    claim: "En el Área 3 del XIX Convenio TIC, tras tres años efectivos en el nivel E2 el paso al nivel E1 del Grupo E es automático."
+    kind: fact
+    tier: 1
+    source: 5
+    quote: "de forma efectiva en el Área 3, Grupo E y Nivel 2 durante tres años, serán encuadradas en el Área 3, Grupo E"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-024
+    chapter: el-trabajo
+    claim: "El artículo 20 del XIX Convenio TIC fija una jornada ordinaria máxima de 1.800 horas anuales de trabajo efectivo."
+    kind: fact
+    tier: 1
+    source: 5
+    quote: "la jornada ordinaria máxima de trabajo efectivo, en cómputo anual, será de 1.800 horas anuales,"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-025
+    chapter: el-trabajo
+    claim: "El XIX Convenio TIC establece con carácter general 23 días laborables de vacaciones anuales retribuidas."
+    kind: fact
+    tier: 1
+    source: 5
+    quote: "Todas las personas trabajadoras al servicio de las empresas sujetas a este convenio disfrutarán de veintitrés (23) días laborables de vacaciones anuales retribuidas,"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-026
+    chapter: el-trabajo
+    claim: "El trabajo a distancia regular en el XIX Convenio TIC es voluntario para ambas partes y requiere la firma de un acuerdo escrito."
+    kind: fact
+    tier: 1
+    source: 5
+    quote: "el trabajo a distancia será voluntario para la persona trabajadora y para la empleadora y requerirá la firma del acuerdo de trabajo a distancia"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-027
+    chapter: sueldos
+    claim: "La compensación mínima por teletrabajo regular al 100 % en el XIX Convenio TIC es de 18,21 euros brutos mensuales en 2026 y 18,76 euros en 2027."
+    kind: fact
+    tier: 1
+    source: 5
+    quote: "será de 18,21 euros brutos mensuales. A partir del 1 enero del 2027 esta cantidad, de resultar aplicable, será de 18,76 euros brutos mensuales."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-028
+    chapter: sueldos
+    claim: "Los importes anuales de las tablas del XIX Convenio TIC se distribuyen en 14 pagas."
+    kind: fact
+    tier: 1
+    source: 5
+    quote: "Los importes anuales recogidos en las tablas salariales vigentes, junto con la antigüedad, habrán de distribuirse en catorce (14) pagas,"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-029
+    chapter: sueldos
+    claim: "El artículo 7 del XIX Convenio TIC permite compensar y absorber condiciones económicas en su conjunto y cómputo anual con mejoras ya abonadas."
+    kind: fact
+    tier: 1
+    source: 5
+    quote: "Todas las condiciones económicas que se establecen en el presente convenio, sean o no de naturaleza salarial, son compensables en su conjunto y cómputo anual"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-7766"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-030
+    chapter: sueldos
+    claim: "La cláusula de garantía del XIX Convenio TIC actualiza al SMI los niveles afectados y exige una diferencia salarial mínima de 80 euros entre niveles profesionales."
+    kind: fact
+    tier: 1
+    source: 6
+    quote: "los niveles profesionales afectados serán actualizados al salario mínimo interprofesional, debiendo garantizarse entre los niveles profesionales una diferencia salarial de 80 euros."
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-031
+    chapter: sueldos
+    claim: "En el Área 3 (Desarrollo de software y sistemas) del XIX Convenio TIC, el mínimo anual del nivel E2 es de 17.819,00 euros en 2026 y 18.353,57 euros en 2027."
+    kind: fact
+    tier: 1
+    source: 6
+    quote: "E 2 16.413,08 1.405,92 17.819,00 16.905,47 1.448,10 18.353,57"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-032
+    chapter: sueldos
+    claim: "En el Área 3 del XIX Convenio TIC, el mínimo anual del nivel D1 es de 20.436,01 euros en 2026 y 21.049,09 euros en 2027."
+    kind: fact
+    tier: 1
+    source: 6
+    quote: "D 1 18.758,93 1.677,08 20.436,01 19.321,70 1.727,39 21.049,09"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-033
+    chapter: sueldos
+    claim: "En el Área 3 del XIX Convenio TIC, el mínimo anual del nivel C1 es de 28.423,34 euros en 2026 y 29.276,04 euros en 2027."
+    kind: fact
+    tier: 1
+    source: 6
+    quote: "C 1 26.160,67 2.262,67 28.423,34 26.945,49 2.330,55 29.276,04"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-034
+    chapter: sueldos
+    claim: "En el Área 3 del XIX Convenio TIC, el mínimo anual del nivel A1 es de 30.904,37 euros en 2026 y 31.831,50 euros en 2027."
+    kind: fact
+    tier: 1
+    source: 6
+    quote: "Área 3. A 1 28.430,27 2.474,10 30.904,37 29.283,18 2.548,32 31.831,50"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-035
+    chapter: sueldos
+    claim: "En el Área 4 (Consultoría) del XIX Convenio TIC, el mínimo anual del nivel E2 es de 18.210,40 euros en 2026 y 18.756,71 euros en 2027."
+    kind: fact
+    tier: 1
+    source: 6
+    quote: "E 2 16.389,36 1.821,04 18.210,40 16.881,04 1.875,67 18.756,71"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-036
+    chapter: sueldos
+    claim: "En el Área 4 del XIX Convenio TIC, el mínimo anual del nivel D1 es de 20.686,62 euros en 2026 y 21.307,22 euros en 2027."
+    kind: fact
+    tier: 1
+    source: 6
+    quote: "D 1 18.617,95 2.068,67 20.686,62 19.176,49 2.130,73 21.307,22"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-037
+    chapter: sueldos
+    claim: "En el Área 4 del XIX Convenio TIC, el mínimo anual del nivel C1 es de 28.970,97 euros en 2026 y 29.840,10 euros en 2027."
+    kind: fact
+    tier: 1
+    source: 6
+    quote: "C 1 26.073,88 2.897,09 28.970,97 26.856,10 2.984,00 29.840,10"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-038
+    chapter: sueldos
+    claim: "En el Área 4 del XIX Convenio TIC, el mínimo anual del nivel A1 es de 31.021,24 euros en 2026 y 31.951,88 euros en 2027."
+    kind: fact
+    tier: 1
+    source: 6
+    quote: "Área 4. A 1 28.486,27 2.534,97 31.021,24 29.340,86 2.611,02 31.951,88"
+    url: "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-9024"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-039
+    chapter: como-funciona
+    claim: "Cuatrecasas implantó junto con Harvey la herramienta de IA generativa CELIA basada en grandes modelos de lenguaje (LLM)."
+    kind: fact
+    tier: 1
+    source: 7
+    quote: "Desarrollada con Harvey bajo la denominación de Cuatrecasas Experto Legal IA (CELIA), este nuevo proyecto toma como base el uso de LLM"
+    url: "https://www.cuatrecasas.com/es/spain/art/cuatrecasas-sella-una-alianza-estrategica-con-harvey-para-implantar-la-ia-generativa"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-040
+    chapter: como-funciona
+    claim: "En su despliegue corporativo de IA generativa, Cuatrecasas remarca la necesidad de revisar con rigor todo contenido generado por la herramienta."
+    kind: fact
+    tier: 1
+    source: 7
+    quote: "considerando la importancia que tiene efectuar una rigurosa revisión de todo el contenido que genere CELIA, especialmente en sus primeros meses de funcionamiento"
+    url: "https://www.cuatrecasas.com/es/spain/art/cuatrecasas-sella-una-alianza-estrategica-con-harvey-para-implantar-la-ia-generativa"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-041
+    chapter: subsectores
+    claim: "La operación de BCG en España abarca las unidades BCG, BCG X, BCG Digital Ventures y BCG Platinion."
+    kind: fact
+    tier: 1
+    source: 8
+    quote: "Our work spans across BCG, BCG X, BCG Digital Ventures, and BCG Platinion,"
+    url: "https://careers.bcg.com/global/en/locations/spain"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-042
+    chapter: empresas
+    claim: "BCG mantiene oficinas en Madrid y Barcelona con más de 600 empleados en España."
+    kind: fact
+    tier: 1
+    source: 8
+    quote: "We have offices located in Madrid and Barcelona, with more than 600 employees living and working in Spain."
+    url: "https://careers.bcg.com/global/en/locations/spain"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-043
+    chapter: proceso
+    claim: "BCG indica que las herramientas de IA pueden apoyar el pensamiento durante la candidatura sin sustituirlo y exige transparencia sobre su uso."
+    kind: fact
+    tier: 1
+    source: 9
+    quote: "Use AI to support your thinking, not replace it. Be transparent about how you use these tools,"
+    url: "https://careers.bcg.com/global/en/careers-in-ai/using-ai-application-process"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-044
+    chapter: proceso
+    claim: "Bain prohíbe estrictamente herramientas de IA, grabaciones, capturas o software de transcripción durante sus pruebas digitales de selección."
+    kind: fact
+    tier: 1
+    source: 10
+    quote: "The use of AI tools are strictly prohibited; this includes recording, screenshots, or use of any software that transcribes or provides feedback"
+    url: "https://www.bain.com/careers/hiring-process/digital-assessment/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-045
+    chapter: subsectores
+    claim: "Capgemini aborda en España proyectos de nube (cloud), datos, inteligencia artificial y conectividad."
+    kind: fact
+    tier: 1
+    source: 11
+    quote: "Abordamos retos y proyectos en ámbitos tan diversos como la nube (cloud), los datos, la inteligencia artificial y la conectividad,"
+    url: "https://www.capgemini.com/es-es/talento/carreras-profesionales/elige-futuro/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-046
+    chapter: perfiles
+    claim: "El programa Elige Futuro de Capgemini en España está dirigido a estudiantes de máster, ciclos formativos, segundo ciclo de grado y recién graduados."
+    kind: fact
+    tier: 1
+    source: 11
+    quote: "¿A quién está dirigido este programa? Estudiantes de máster Estudiantes de ciclos formativos Recién graduados Estudiantes de segundo ciclo de grado"
+    url: "https://www.capgemini.com/es-es/talento/carreras-profesionales/elige-futuro/"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-047
+    chapter: perfiles
+    claim: "Accenture España dispone de programas de incorporación laboral para quienes finalizan estudios universitarios o un ciclo superior de formación profesional."
+    kind: fact
+    tier: 1
+    source: 12
+    quote: "Si estás finalizando estudios universitarios, ciclo superior de FP o acabas de terminarlos, disponemos de programas para que te incorpores al mercado laboral"
+    url: "https://www.accenture.com/es-es/careers/life-at-accenture/internships-careers"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-048
+    chapter: subsectores
+    claim: "Los equipos técnicos de Accenture España combinan diseño e implementación de software con métodos cuantitativos y modelos estadísticos aplicados a datos."
+    kind: fact
+    tier: 1
+    source: 12
+    quote: "Construye soluciones front-end o diseña e implementa nuevos softwares. Utiliza métodos cuantitativos y modelos estadísticos para crear insights a partir de los datos."
+    url: "https://www.accenture.com/es-es/careers/life-at-accenture/internships-careers"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-049
+    chapter: empresas
+    claim: "Deloitte España agrupa líneas técnicas como Advance Analytics y Technology Strategy dentro de su programa de prácticas Glow up."
+    kind: fact
+    tier: 1
+    source: 13
+    quote: "Estrategia & Transacciones Strategy & Business Design Sustainability Advance Analytics Technology Strategy M&A Corporate Finance"
+    url: "https://www.deloitte.com/es/es/careers/programa-de-practicas-glow-up.html"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"
+
+  - id: ia-050
+    chapter: empresas
+    claim: "En la promoción junior de 2023 de EY España, Madrid concentró el 60 % de las incorporaciones y Barcelona más del 24 %."
+    kind: fact
+    tier: 1
+    source: 14
+    quote: "La oficina de Madrid, a la cabeza, incorpora el 60% del total, seguida de la de Barcelona, con más de un 24%."
+    url: "https://www.ey.com/es_es/newsroom/2023/10/ey-incorpora-mas-550-nuevos-profesionales-15-oficinas-espana"
+    checked_at: "2026-12-04"
+    checked_by: "agent"
+    reviewed_by: "pending"

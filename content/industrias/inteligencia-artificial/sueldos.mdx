@@ -1,18 +1,160 @@
-export const outline = true;
+export const area3Rows = [
+  { level: "E2 (entrada)", y2026: "17.819,00 €", y2027: "18.353,57 €" },
+  { level: "D1", y2026: "20.436,01 €", y2027: "21.049,09 €" },
+  { level: "C1", y2026: "28.423,34 €", y2027: "29.276,04 €" },
+  { level: "A1", y2026: "30.904,37 €", y2027: "31.831,50 €" },
+];
 
-## Qué estudios usamos
+export const area4Rows = [
+  { level: "E2 (entrada)", y2026: "18.210,40 €", y2027: "18.756,71 €" },
+  { level: "D1", y2026: "20.686,62 €", y2027: "21.307,22 €" },
+  { level: "C1", y2026: "28.970,97 €", y2027: "29.840,10 €" },
+  { level: "A1", y2026: "31.021,24 €", y2027: "31.951,88 €" },
+];
 
-Mostrará solo estudios de remuneración publicados, con su año y su autor.
+export const wrapStyle = {
+  overflowX: "auto",
+  marginBlock: "var(--space-4)",
+};
 
-## Rangos por nivel
+export const tableStyle = {
+  width: "100%",
+  borderCollapse: "collapse",
+  fontSize: "var(--text-xs)",
+};
 
-Pondrá cada rango junto a su fuente y sus límites.
+export const captionStyle = {
+  textAlign: "start",
+  marginBlockEnd: "var(--space-2)",
+  fontWeight: 600,
+  fontSize: "var(--text-sm)",
+  color: "var(--color-text)",
+};
 
-## Qué no sabemos
+export const thHeadStyle = {
+  padding: "var(--space-2)",
+  textAlign: "start",
+  borderBlockEnd: "1px solid var(--color-border)",
+  color: "var(--color-text-muted)",
+  fontWeight: 500,
+};
 
-Dirá cuándo no hay estudio citable, en lugar de estimar una cifra.
+export const thRowStyle = {
+  padding: "var(--space-2)",
+  textAlign: "start",
+  borderBlockEnd: "1px solid var(--color-border)",
+  fontWeight: 500,
+  color: "var(--color-text)",
+};
 
-## Para seguir
+export const tdNumStyle = {
+  padding: "var(--space-2)",
+  textAlign: "start",
+  borderBlockEnd: "1px solid var(--color-border)",
+  fontVariantNumeric: "var(--numeric-tabular)",
+  whiteSpace: "nowrap",
+};
 
-- [Compara las industrias](/industrias)
-- [Volver a la guía](/industrias/inteligencia-artificial)
+## En 30 segundos
+
+- **Lo verificable hoy con fuente oficial:** los mínimos legales estatales del XIX Convenio colectivo de consultoría y TI en el BOE para 2026 y 2027, en Área 3 (Desarrollo de software y sistemas) y Área 4 (Consultoría) <Cite n={5} /><Cite n={6} />.
+- **El mercado real de IA suele pagar por encima del suelo de convenio:** especialmente en hubs internacionales, empresas de producto y consultoría estratégica, pero no publicamos cifras sin un estudio independiente fechado y verificado.
+- **Fíjate en la letra pequeña del contrato:** los importes del convenio se distribuyen en 14 pagas, el artículo 7 permite compensación y absorción, y el teletrabajo al 100 % tiene compensación mínima fijada <Cite n={5} />.
+
+## Mínimos legales del XIX Convenio TIC en España (2026 y 2027)
+
+El XIX Convenio colectivo estatal de empresas de consultoría, tecnologías de la información y estudios de mercado (BOE-A-2025-7766) y su actualización de tablas salariales en la Resolución de 13 de abril de 2026 (BOE-A-2026-9024) fijan el suelo salarial legal del sector en España <Cite n={5} /><Cite n={6} />.
+
+Dos áreas del convenio resultan relevantes para perfiles de inteligencia artificial <Cite n={5} />:
+
+- **Área 3 (Desarrollo de software, Programación y Explotación de Sistemas):** encuadra habitualmente perfiles de ingeniería de software, ML Engineering e infraestructura. Tras tres años efectivos en el nivel E2, el paso a E1 es automático <Cite n={5} />.
+- **Área 4 (Consultoría):** agrupa consultoría tecnológica y consultoría de negocio <Cite n={5} />.
+
+Los importes son **totales anuales brutos en 14 pagas**, y la cláusula de garantía actualiza al SMI cualquier nivel afectado asegurando al menos 80 € de diferencia entre niveles profesionales <Cite n={5} /><Cite n={6} />.
+
+<div
+  tabIndex={0}
+  role="region"
+  aria-label="Mínimos anuales brutos del XIX Convenio TIC en Área 3 para 2026 y 2027"
+  style={wrapStyle}
+>
+  <table style={tableStyle}>
+    <caption style={captionStyle}>
+      Área 3: Desarrollo de software, programación y explotación de sistemas (bruto anual, 14 pagas)
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col" style={thHeadStyle}>
+          Grupo y nivel
+        </th>
+        <th scope="col" style={thHeadStyle}>
+          2026 (bruto anual)
+        </th>
+        <th scope="col" style={thHeadStyle}>
+          2027 (bruto anual)
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      {area3Rows.map((row) => (
+        <tr key={row.level}>
+          <th scope="row" style={thRowStyle}>
+            {row.level}
+          </th>
+          <td style={tdNumStyle}>{row.y2026}</td>
+          <td style={tdNumStyle}>{row.y2027}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<div
+  tabIndex={0}
+  role="region"
+  aria-label="Mínimos anuales brutos del XIX Convenio TIC en Área 4 para 2026 y 2027"
+  style={wrapStyle}
+>
+  <table style={tableStyle}>
+    <caption style={captionStyle}>
+      Área 4: Consultoría tecnológica y de negocio (bruto anual, 14 pagas)
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col" style={thHeadStyle}>
+          Grupo y nivel
+        </th>
+        <th scope="col" style={thHeadStyle}>
+          2026 (bruto anual)
+        </th>
+        <th scope="col" style={thHeadStyle}>
+          2027 (bruto anual)
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      {area4Rows.map((row) => (
+        <tr key={row.level}>
+          <th scope="row" style={thRowStyle}>
+            {row.level}
+          </th>
+          <td style={tdNumStyle}>{row.y2026}</td>
+          <td style={tdNumStyle}>{row.y2027}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+## Teletrabajo y absorción salarial
+
+- **Compensación por teletrabajo regular al 100 %:** mínimo de **18,21 € brutos mensuales en 2026** y **18,76 € brutos mensuales en 2027** (proporcional en teletrabajo parcial, si aplica acuerdo escrito) <Cite n={5} />.
+- **Compensación y absorción (artículo 7):** las subidas de tablas de convenio pueden absorberse si ya cobras una mejora voluntaria por encima del mínimo legal <Cite n={5} />. Conviene saberlo cuando negocias tu primer contrato para no dar por hecha una subida automática en enero.
+
+## Qué falta por citar
+
+No publicamos todavía bandas salariales de mercado para AI Engineer, ML Engineer o Applied Scientist en España porque no hemos verificado un estudio salarial independiente con metodología y año explícitos para esos roles concretos. Cuando lo verifiquemos, lo añadiremos aquí con su fuente y sus límites.
+
+## Siguiente paso
+
+Consulta cómo funcionan las entrevistas técnicas y qué reglas sobre uso de IA aplican las firmas en [Proceso de selección](/industrias/inteligencia-artificial/proceso).

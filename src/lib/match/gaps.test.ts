@@ -42,7 +42,9 @@ describe("skillGaps", () => {
   it("is deterministic and reports the provisional status of unpublished guides", () => {
     const profile = { skills: ["SQL"], languages: [] };
     expect(skillGaps(profile, "data-science")).toEqual(skillGaps(profile, "data-science"));
-    expect(skillGaps(profile, "data-science")?.status).toBe("provisional");
+    expect(skillGaps(profile, "private-equity")?.status).toBe("provisional");
+    expect(skillGaps(profile, "data-science")?.status).toBe("reviewed");
+    expect(skillGaps(profile, "ai")?.status).toBe("reviewed");
     expect(skillGaps(profile, "consulting")?.status).toBe("reviewed");
   });
 });
