@@ -1,0 +1,318 @@
+/* Scoped typography and hierarchy for industry chapter article bodies.
+   Tokens only (src/styles/tokens.css). Keeps embedded MDX widgets untouched via :not([class])
+   and :where() so component modules own their own layout. */
+
+.body {
+  min-width: 0;
+  color: var(--color-text-body);
+  font-size: var(--text-base);
+  line-height: 1.68;
+  counter-reset: guide-section;
+}
+
+/* Text keeps a comfortable study measure; tables, visuals and widgets may use the full column. */
+.body > :is(p, blockquote, hr),
+.body > :is(ul, ol):not([class]),
+.body > .h3,
+.body > .h4 {
+  max-width: var(--measure);
+}
+
+/* Vertical rhythm: cohesive within a section, generous around embedded widgets and landmarks. */
+.body > * {
+  margin-block: 0;
+}
+.body > * + * {
+  margin-block-start: var(--space-4);
+}
+.body > :is(aside, figure, div[role="region"], div[class], ol[class], ul[class]) {
+  margin-block-start: var(--space-6);
+}
+.body > :is(aside, figure, div[role="region"], div[class], ol[class], ul[class]) + * {
+  margin-block-start: var(--space-6);
+}
+.body > :first-child {
+  margin-block-start: 0;
+}
+
+/* --- "En 30 segundos" key takeaways box (fused h2 + adjacent ul) ----------------------------- */
+/* Both halves share a font-independent rem max-width so their right edges stay flush. */
+.summaryHeading {
+  max-width: 40rem;
+  padding: var(--space-3) var(--space-5);
+  background: color-mix(in oklch, var(--color-accent) 6%, var(--color-surface));
+  border: 1px solid color-mix(in oklch, var(--color-accent) 20%, var(--color-border));
+  border-inline-start: 3px solid var(--color-accent);
+  border-radius: var(--radius-xs) var(--radius-lg) var(--radius-lg) var(--radius-xs);
+  color: var(--color-accent);
+  font: 600 var(--text-sm) / 1.3 var(--font-sans);
+  letter-spacing: var(--tracking-eyebrow);
+  scroll-margin-block-start: var(--space-2);
+}
+.summaryHeading:has(+ ul) {
+  border-block-end: 1px solid color-mix(in oklch, var(--color-accent) 14%, var(--color-border));
+  border-radius: var(--radius-xs) var(--radius-lg) 0 0;
+}
+
+.body > .summaryHeading + ul:not([class]) {
+  max-width: 40rem;
+  margin-block-start: 0;
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  background: color-mix(in oklch, var(--color-accent) 6%, var(--color-surface));
+  border: 1px solid color-mix(in oklch, var(--color-accent) 20%, var(--color-border));
+  border-block-start: 0;
+  border-inline-start: 3px solid var(--color-accent);
+  border-radius: 0 0 var(--radius-lg) var(--radius-xs);
+  font-size: var(--text-sm);
+  line-height: 1.62;
+  color: var(--color-text-body);
+}
+.body > .summaryHeading + ul:not([class]) > li {
+  padding-inline-start: var(--space-5);
+}
+.body > .summaryHeading + ul:not([class]) > li + li {
+  margin-block-start: var(--space-3);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid color-mix(in oklch, var(--color-accent) 12%, var(--color-border));
+}
+.body > .summaryHeading + ul:not([class]) > li::before {
+  inset-block-start: 0.62em;
+  inline-size: 0.375rem;
+  block-size: 0.375rem;
+  background: var(--color-accent);
+}
+.body > .summaryHeading + ul:not([class]) > li + li::before {
+  inset-block-start: calc(var(--space-3) + 0.62em);
+}
+
+@media (min-width: 40rem) {
+  .summaryHeading {
+    padding: var(--space-3) var(--space-6);
+  }
+  .body > .summaryHeading + ul:not([class]) {
+    padding: var(--space-4) var(--space-6) var(--space-5);
+  }
+}
+
+/* --- Major sections (h2): hairline break, optional section number, Newsreader display -------- */
+.h2 {
+  display: block;
+  margin-block-start: var(--space-10);
+  padding-block-start: var(--space-6);
+  border-block-start: 1px solid color-mix(in oklch, var(--color-rule) 65%, transparent);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-display);
+  line-height: 1.15;
+  letter-spacing: var(--tracking-display);
+  color: var(--color-text);
+  text-wrap: balance;
+  scroll-margin-block-start: var(--space-2);
+  counter-increment: guide-section;
+}
+@media (min-width: 40rem) {
+  .h2 {
+    margin-block-start: var(--space-12);
+    padding-block-start: var(--space-8);
+  }
+}
+.body > .h2:first-child {
+  margin-block-start: 0;
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+/* Right after the summary card, the card's own edge separates them; no double hairline. */
+.body > .summaryHeading + ul + .h2 {
+  margin-block-start: var(--space-10);
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+/* Number sections only when there are 2+ regular sections and the chapter is not self-numbered
+   (such as exercises with "Paso 1:", "Paso 2:"). Alt text is empty so heading names stay exact. */
+.body:has(.h2 ~ .h2):not(:has([data-self-numbered])) .h2::before {
+  content: counter(guide-section, decimal-leading-zero) / "";
+  display: block;
+  margin-block-end: var(--space-1-5);
+  font: 600 var(--text-sm) / 1 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
+  color: var(--color-accent);
+}
+.body > .h2 + * {
+  margin-block-start: var(--space-4);
+}
+.body > .h2 + .h3 {
+  margin-block-start: var(--space-5);
+}
+
+/* --- Sub-sections (h3, h4) ------------------------------------------------------------------- */
+.h3 {
+  margin-block-start: var(--space-8);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-display);
+  line-height: 1.24;
+  letter-spacing: var(--tracking-display);
+  color: var(--color-text);
+  text-wrap: balance;
+  scroll-margin-block-start: var(--space-2);
+}
+.body > .h3 + * {
+  margin-block-start: var(--space-3);
+}
+.body > .h3 + .h4 {
+  margin-block-start: var(--space-4);
+}
+
+.h4 {
+  margin-block-start: var(--space-6);
+  font: 600 var(--text-base) / 1.35 var(--font-sans);
+  letter-spacing: var(--tracking-label);
+  color: var(--color-text);
+  text-wrap: balance;
+}
+.body > .h4 + * {
+  margin-block-start: var(--space-2);
+}
+
+/* --- Emphasis and bold lead-ins -------------------------------------------------------------- */
+.body strong {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* --- Unordered lists: custom calm dot markers and open study rhythm -------------------------- */
+.body > ul:not([class]) {
+  list-style: none;
+  padding-inline-start: 0;
+}
+.body > ul:not([class]) > li {
+  position: relative;
+  padding-inline-start: var(--space-5);
+}
+.body > ul:not([class]) > li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0.25rem;
+  inset-block-start: 0.68em;
+  inline-size: 0.3125rem;
+  block-size: 0.3125rem;
+  border-radius: var(--radius-full);
+  background: color-mix(in oklch, var(--color-accent) 70%, var(--color-rule));
+}
+.body > ul:not([class]) > li + li {
+  margin-block-start: var(--space-3);
+}
+
+/* --- Ordered lists: numbered step markers for process / how-to lists ------------------------- */
+.body > ol:not([class]) {
+  list-style: none;
+  padding-inline-start: 0;
+  counter-reset: guide-ol;
+}
+.body > ol:not([class]) > li {
+  position: relative;
+  padding-inline-start: var(--space-7);
+  counter-increment: guide-ol;
+}
+@media (min-width: 40rem) {
+  .body > ol:not([class]) > li {
+    padding-inline-start: var(--space-8);
+  }
+}
+.body > ol:not([class]) > li::before {
+  content: counter(guide-ol) / "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0.2em;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font: 600 var(--text-xs) / 1 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
+}
+.body > ol:not([class]) > li + li {
+  margin-block-start: var(--space-4);
+}
+
+/* --- Nested lists inside plain lists (e.g. firm breakdowns under a step) --------------------- */
+.body > :is(ul, ol):not([class]) li > :is(ul, ol) {
+  list-style: none;
+  margin-block: var(--space-3) var(--space-1);
+  padding-inline-start: var(--space-3);
+  border-inline-start: 1px solid var(--color-border);
+}
+@media (min-width: 40rem) {
+  .body > :is(ul, ol):not([class]) li > :is(ul, ol) {
+    padding-inline-start: var(--space-4);
+  }
+}
+.body > :is(ul, ol):not([class]) li > :is(ul, ol) > li {
+  position: relative;
+  padding-inline-start: var(--space-4);
+  font-size: var(--text-sm);
+  line-height: 1.62;
+}
+.body > :is(ul, ol):not([class]) li > :is(ul, ol) > li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0.72em;
+  inline-size: 0.375rem;
+  block-size: 1.5px;
+  border-radius: var(--radius-xs);
+  background: var(--color-rule);
+}
+.body > :is(ul, ol):not([class]) li > :is(ul, ol) > li + li {
+  margin-block-start: var(--space-3);
+}
+
+/* Lists inside Callout / Accordion stay tidy without overriding widget styles. */
+:where(.body aside) ul,
+:where(.body aside) ol {
+  margin-block: var(--space-3) 0;
+  padding-inline-start: var(--space-5);
+}
+:where(.body aside) li + li {
+  margin-block-start: var(--space-2);
+}
+
+/* --- Code, pre, horizontal rule, plain tables ------------------------------------------------ */
+:where(.body) :not(pre) > code {
+  padding: 0.1em 0.35em;
+  border-radius: var(--radius-xs);
+  background: var(--color-sunken);
+  color: var(--color-text);
+  font-size: 0.88em;
+}
+:where(.body) pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-block: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-sunken);
+  color: var(--color-text);
+  font-size: var(--text-xs);
+  line-height: 1.55;
+}
+:where(.body) pre code {
+  padding: 0;
+  background: transparent;
+  font-size: inherit;
+}
+
+.body > hr {
+  border: 0;
+  border-block-start: 1px solid var(--color-border);
+  margin-block: var(--space-8);
+}
+
+:where(.body) table {
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}

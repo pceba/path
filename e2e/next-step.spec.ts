@@ -9,8 +9,6 @@ const LIVE = [
   "/diagnostico",
   "/industrias",
   "/industrias/consultoria",
-  "/industrias/consultoria/como-funciona",
-  "/industrias/banca-de-inversion/proceso",
   "/preparacion",
   "/recursos",
   "/ofertas",
@@ -35,8 +33,6 @@ const SKELETON = [
   "/comunidad/practica-en-pareja",
   "/comunidad/asociaciones",
   "/comunidad/universidades",
-  "/industrias/consultoria/subsectores",
-  "/industrias/private-equity/ejercicio",
 ];
 
 async function expectBand(page: Page) {
@@ -75,26 +71,28 @@ test("next step: sits between the page and the footer", async ({ page }) => {
   expect(band!.y + band!.height).toBeLessThanOrEqual(footer!.y + 1);
 });
 
-test("next step: pages without an entry show no band", async ({ page }) => {
-  for (const path of ["/", "/empezar", "/legal/privacidad", "/entrar"]) {
+test("next step: pages without an entry (and industry chapters) show no band", async ({ page }) => {
+  for (const path of [
+    "/",
+    "/empezar",
+    "/legal/privacidad",
+    "/entrar",
+    "/industrias/consultoria/como-funciona",
+    "/industrias/banca-de-inversion/proceso",
+  ]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
     await expect(page.getByTestId("next-step"), path).toHaveCount(0);
   }
 });
 
-test("next step: a chapter points to the next chapter and the industry's exercise", async ({
-  page,
-}) => {
-  await page.goto("/industrias/consultoria/como-funciona");
+test("next step: an industry hub points to its first chapter and fit check", async ({ page }) => {
+  await page.goto("/industrias/consultoria");
   const band = await expectBand(page);
   const hrefs = await band
     .getByRole("link")
     .evaluateAll((els) => els.map((e) => e.getAttribute("href")));
-  expect(hrefs).toEqual([
-    "/industrias/consultoria/subsectores",
-    "/industrias/consultoria/ejercicio",
-  ]);
+  expect(hrefs).toEqual(["/industrias/consultoria/como-funciona", "/encaje"]);
 });
 
 test("next step: follows the pathname after in-app navigation", async ({ page }) => {
@@ -124,7 +122,7 @@ test("next step: no axe violations and keyboard reachable", async ({ page }) => 
 
 test("next step: no horizontal scroll at 375 px", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
-  await page.goto("/industrias/consultoria/como-funciona");
+  await page.goto("/industrias/consultoria");
   await expectBand(page);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   expect(overflow).toBe(false);

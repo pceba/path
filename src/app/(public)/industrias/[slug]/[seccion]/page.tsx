@@ -1,27 +1,16 @@
 import type { Metadata } from "next";
-import {
-  formatDate,
-  Heading,
-  Page,
-  Prose,
-  ReviewedBy,
-  ROUTES,
-  SourceList,
-  uiMdxComponents,
-} from "@/components/ui";
-import type { MDXComponents } from "mdx/types";
+import { formatDate, Page, ROUTES } from "@/components/ui";
 import { notFound, permanentRedirect } from "next/navigation";
+import { GuideArticleBody, guideMdxComponents } from "@/components/guide/article";
+import { ChapterEnd } from "@/components/guide/ChapterEnd";
 import { CopyLink } from "@/components/guide/CopyLink";
-import { ErrorReportLink } from "@/components/guide/ErrorReportLink";
 import { GuideHero } from "@/components/guide/GuideHero";
 import { GuideToc } from "@/components/guide/GuideToc";
-import { extractHeadings, makeSlugger, readingMinutes, textOf } from "@/components/guide/headings";
-import { PagerCards } from "@/components/guide/PagerCards";
+import { extractHeadings, makeSlugger, readingMinutes } from "@/components/guide/headings";
 import { ReadingProgress } from "@/components/guide/ReadingProgress";
 import { readGuideSource } from "@/components/guide/source";
 import guide from "@/components/guide/guide.module.css";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
-import { Related } from "@/components/nav/Related";
 import { SectionNav } from "@/components/nav/SectionNav";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
@@ -93,14 +82,7 @@ export default async function IndustrySection({ params }: { params: Params }) {
   // Same slugger rules as `extractHeadings`, applied to the rendered headings in document order,
   // so every table-of-contents link has a target (checked in e2e/guide.spec.ts).
   const slugFor = makeSlugger();
-  const components: MDXComponents = {
-    ...uiMdxComponents,
-    h2: (p) => (
-      <Heading level="h2" as="h2" id={slugFor(textOf(p.children))}>
-        {p.children}
-      </Heading>
-    ),
-  };
+  const components = guideMdxComponents(slugFor);
 
   const index = industry.sections.findIndex((s) => s.slug === page.slug);
   const where = `${industry.title}, sección ${index + 1} de ${industry.sections.length}`;
@@ -141,54 +123,56 @@ export default async function IndustrySection({ params }: { params: Params }) {
         ]}
       />
 
-      <GuideHero
-        slug={industry.slug}
-        variant="section"
-        eyebrow={where}
-        title={page.title}
-        titleId="titulo"
-        lead={page.summary}
-        facts={[
-          `${minutes} min de lectura`,
-          ...(reviewed
-            ? [
-                <>
-                  Revisada el <time dateTime={reviewed.at}>{formatDate(reviewed.at)}</time>
-                </>,
-              ]
-            : []),
-        ]}
-        actions={<CopyLink />}
-      />
-
       <div className={guide.layout}>
-        <SectionNav industry={industry} current={page.slug} />
+        <SectionNav industry={industry} current={page.slug} toc={toc} variant="rail" />
 
-        <div className={guide.main}>
-          <GuideToc items={toc} variant="compact" />
+        <div className={guide.sheet}>
+          <GuideHero
+            slug={industry.slug}
+            variant="section"
+            eyebrow={where}
+            title={page.title}
+            titleId="titulo"
+            lead={page.summary}
+            facts={[
+              `${minutes} min de lectura`,
+              ...(reviewed
+                ? [
+                    <>
+                      Revisada el <time dateTime={reviewed.at}>{formatDate(reviewed.at)}</time>
+                    </>,
+                  ]
+                : []),
+            ]}
+            actions={<CopyLink variant="quiet" />}
+          />
+
+          <div className={guide.compactNavs}>
+            <SectionNav industry={industry} current={page.slug} variant="compact" />
+            <GuideToc items={toc} variant="compact" />
+          </div>
 
           <article id="guia-articulo" className={guide.article} aria-labelledby="titulo">
-            <Prose>
+            <GuideArticleBody>
               <Content components={components} />
-            </Prose>
+            </GuideArticleBody>
 
             <footer className={guide.articleFoot}>
-              {cited.length ? <SourceList sources={sources} only={cited} /> : null}
-              {reviewed ? (
-                <ReviewedBy
-                  reviewer={reviewed.by}
-                  reviewedAt={reviewed.at}
-                  nextReview={reviewed.next}
-                />
-              ) : null}
-              <ErrorReportLink pagePath={path} pageTitle={`${industry.title}: ${page.title}`} />
-              <PagerCards prev={prev} next={next} />
-              <Related links={related(industry, page)} />
+              <ChapterEnd
+                industry={{ slug: industry.slug, title: industry.title }}
+                currentSlug={page.slug}
+                pagePath={path}
+                pageTitle={`${industry.title}: ${page.title}`}
+                prev={prev}
+                next={next}
+                relatedLinks={related(industry, page)}
+                sources={sources}
+                cited={cited}
+                reviewed={reviewed}
+              />
             </footer>
           </article>
         </div>
-
-        <GuideToc items={toc} variant="rail" />
       </div>
     </Page>
   );

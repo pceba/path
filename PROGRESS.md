@@ -1,33 +1,24 @@
 # PROGRESS
 
-Last updated: 2026-12-26 (Wave 2 complete: PRs #23, #31-#34 merged, 7/7 industries live)
+Last updated: 2026-12-26 (UI hierarchy batch 1: industry chapters)
 
 ## Current step
 
-`main` (`16f6291`, Production Ready at `https://pathcareers.app`, 571/571 unit tests):
+Branch `ws-ui/guide-hierarchy` (579/579 unit tests, typecheck/lint/format/build/bundle-budget/WASM/E2E green):
 
-- **Dependabot `#23` (`fa3e080`):** 9 npm minor/patch updates incl. Next `16.5.3` security fixes.
-- **PR #31 (`6810abb`, PR 6):** Hero fits 100 % above the fold at `1280x720`, 4th `IA & Data` tab
-  in `HeroShowcase`, refreshed snapshots, plus Dependabot `#16` (`taiki-e/install-action`) and
-  `#29` (6 Cargo bumps + `rustls` deprecation fix + rebuilt WASM & `INPUTS.sha256`).
-- **PR #32 (`1da17fb`, PR 7):** **E35** Private Equity v2 (60 claims, 4-step LBO exercise) &
-  Emprendimiento v2 (60 claims, 4-step Unit Economics/Runway/Burn Multiple/Cap Table exercise).
-  Path is now **7/7 live industries** (0 outlines across 70 chapters; all non-Consultoría `noindex`).
-- **PR #33 (`f332477`, PR 8):** **E25** filtered `.ics` export + `/eventos` cross-link on
-  `/calendario`; **E29** `/comunidad/reto-path` page; zero-tracking "Copiar resultado" share cards
-  on `/diagnostico` and `ExhibitDrill`.
-- **PR #34 (`16f6291`, PR 9):** **E27** `sponsorships` migration + strict RLS + pgTAP (`supabase-rls`
-  green), **E28** `Path Semanal` labeled sponsor block (`emails/path-semanal.ts`), CI guardrail
-  (`scripts/ops/check-sponsorships.mjs`), and CLS/overflow/WCAG 2.2 AA audit (`e2e/perf-audit.spec.ts`).
+- **Guide chapter visual hierarchy (batch 1, items 1, 2, 3, 4, 7):**
+  - Unified left index (`SectionNav` + nested `GuideToc` scroll-spy) replacing the competing left + right rails on `/industrias/[slug]/[seccion]`.
+  - Compact photo-free chapter header (`GuideHero variant="section"` + quiet `CopyLink`) so the first section starts above the fold on 1440/1280 and much earlier at 375 px.
+  - Clear surface separation: crisp `--color-surface` reading sheet over `--color-bg` stone paper, quieter left navigation.
+  - Scoped study typography (`GuideArticleBody`, `article.module.css`): highlighted «En 30 segundos» takeaway card, numbered `h2` sections, Newsreader `h3`, tuned list rhythm, accessible wrapped `<pre>`.
+  - Single chapter end (`ChapterEnd` + `NextStepBand` suppression on chapters): one prominent next card, quiet previous link, compact related grid, and grouped editorial colophon.
+- **Prior Wave 2 (`main` at `d69227a`):** 7/7 live industries, E25 `.ics` export, E27-E29 sponsorships/Reto Path, CLS/WCAG 2.2 AA audit.
 
 ## Next task
 
-1. Optional technical polish: fold newly opened Dependabot `#35` (`thiserror` `2.0.21 -> 2.0.23`,
-   needs local WASM stamp rebuild) when convenient; keep `#12` (`typescript 7`) ignored.
-2. Apply migration `20261226090000_sponsorships.sql` to production Supabase before enabling
-   `NEXT_PUBLIC_SPONSORSHIPS_ENABLED=true` in 2027-2028.
-3. Advance next unlocked Phase D/F items (`E21` thin `/admin` inbox when first submissions arrive)
-   or complete Pablo's human launch queue below.
+1. **UI hierarchy batch 2 (remaining 5 items):** discreet in-text citations (`Cite` hover/focus + toggle), scannable comparison layouts replacing closed accordions in guides, industry hub progress/phase grouping (localStorage, zero tracking), single compact mobile guide bar + sheet, and home page visual polish/CTA focus.
+2. Optional cleanup: remove unused `src/components/guide/PagerCards.tsx` and `.pager*` CSS after batch 1 merges.
+3. Optional technical polish: fold Dependabot `#35` (`thiserror` `2.0.21 -> 2.0.23`, needs WASM stamp rebuild); apply `20261226090000_sponsorships.sql` before enabling sponsorships.
 
 ## Human-only launch queue (Feb 2027)
 

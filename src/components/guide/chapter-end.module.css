@@ -1,0 +1,308 @@
+/* End-of-chapter block: one primary next action, quiet previous link, compact related list,
+   and a recessed editorial colophon (sources, review stamp, error report). Tokens only. */
+
+.root {
+  display: grid;
+  gap: var(--space-6);
+  padding-block-start: var(--space-6);
+  border-block-start: 1px solid var(--color-rule);
+}
+
+/* --- Primary next action + quiet previous link ----------------------------------------------- */
+.pager {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.nextCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg);
+  box-shadow: var(--elevation-1);
+  color: var(--color-text);
+  text-decoration: none;
+  transition:
+    border-color var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-base) var(--ease-standard);
+}
+
+@media (min-width: 40rem) {
+  .nextCard {
+    padding: var(--space-6);
+    gap: var(--space-6);
+  }
+}
+
+.nextBody {
+  display: grid;
+  gap: var(--space-1-5);
+  min-width: 0;
+}
+
+.nextEyebrow {
+  color: var(--color-accent);
+  font: 600 var(--text-eyebrow) / 1.3 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
+}
+
+.nextTitle {
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-display);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+  overflow-wrap: break-word;
+}
+
+@media (min-width: 40rem) {
+  .nextTitle {
+    font-size: var(--text-2xl);
+  }
+}
+
+.nextSummary {
+  max-inline-size: 58ch;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.nextArrow {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  inline-size: var(--tap);
+  block-size: var(--tap);
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-size: var(--text-lg);
+  line-height: 1;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
+}
+
+.nextCard:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+  border-color: var(--color-accent);
+  box-shadow: var(--elevation-2);
+}
+
+.nextCard:focus-visible .nextArrow {
+  background: var(--color-accent-hover);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nextCard:hover {
+    border-color: var(--color-accent);
+    box-shadow: var(--elevation-2);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .nextCard:hover .nextArrow {
+    background: var(--color-accent-hover);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nextCard,
+  .nextArrow {
+    transition:
+      border-color var(--dur-fast) var(--ease-standard),
+      box-shadow var(--dur-base) var(--ease-standard),
+      background-color var(--dur-fast) var(--ease-standard),
+      color var(--dur-fast) var(--ease-standard),
+      translate var(--dur-slow) var(--ease-spring);
+  }
+
+  .nextCard:focus-visible {
+    translate: 0 -2px;
+  }
+
+  .nextCard:focus-visible .nextArrow {
+    translate: 4px 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .nextCard:hover {
+    translate: 0 -2px;
+  }
+
+  .nextCard:hover .nextArrow {
+    translate: 4px 0;
+  }
+}
+
+.quietRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-6);
+}
+
+.quietLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-block-size: var(--tap);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  transition: color var(--dur-fast) var(--ease-standard);
+}
+
+.quietTitle {
+  color: var(--color-text-body);
+  font-weight: 500;
+}
+
+.quietLink:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+  color: var(--color-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .quietLink:hover {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .quietLink:hover .quietTitle {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+/* --- Compact related links (clearly secondary) ----------------------------------------------- */
+.related {
+  display: grid;
+  gap: var(--space-3);
+  padding-block-start: var(--space-5);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.sectionHeading {
+  margin: 0;
+  color: var(--color-text-muted);
+  font: 600 var(--text-eyebrow) / 1.3 var(--font-sans);
+}
+
+.relatedList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-2) var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.relatedItem {
+  min-width: 0;
+}
+
+.relatedLink {
+  display: grid;
+  gap: var(--space-0-5);
+  align-content: center;
+  min-block-size: var(--tap);
+  padding-block: var(--space-1-5);
+  color: var(--color-text-body);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.relatedTitle {
+  color: var(--color-text-body);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.35;
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule);
+  text-underline-offset: 0.2em;
+  transition:
+    color var(--dur-fast) var(--ease-standard),
+    text-decoration-color var(--dur-fast) var(--ease-standard);
+}
+
+.relatedNote {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}
+
+.relatedLink:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .relatedLink:hover {
+    text-decoration: none;
+  }
+
+  .relatedLink:hover .relatedTitle {
+    color: var(--color-accent);
+    text-decoration-color: currentcolor;
+  }
+}
+
+/* --- Quiet editorial colophon (sources, review stamp, error report) -------------------------- */
+.colophon {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+@media (min-width: 40rem) {
+  .colophon {
+    padding: var(--space-4) var(--space-5);
+  }
+}
+
+.colophonSlot + .colophonSlot {
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border);
+}
+
+/* Remove inner top borders/padding from SourceList and ErrorReportLink so the colophon reads as
+   one calm block without double hairlines. */
+.colophonSources > section {
+  padding-block-start: var(--space-0);
+  border-block-start: 0;
+}
+
+.colophonReview > p {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+
+.colophonReview > p > [role="status"] {
+  grid-column: 2;
+}
+
+.colophonReport > aside {
+  padding-block: var(--space-0);
+  border-block-start: 0;
+  font-size: var(--text-xs);
+}
