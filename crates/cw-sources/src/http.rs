@@ -6,9 +6,10 @@ use crate::error::FetchError;
 
 pub const USER_AGENT: &str = "path-postings/0.1 (open-source career guide; github.com/pceba/path)";
 
-/// reqwest is built without a bundled crypto provider (the default one needs cmake and NASM to
-/// compile on Windows), so `ring` is installed process-wide instead. Call it before building any
+/// reqwest is built without a bundled crypto provider (aws-lc-rs needs cmake and NASM to compile
+/// on Windows), so `ring` is installed process-wide instead. Call it before building any
 /// `reqwest::Client`. An error only means a provider is already installed, which is fine.
+#[allow(deprecated)]
 pub fn install_tls_provider() {
     let _ = rustls::crypto::ring::default_provider().install_default();
 }

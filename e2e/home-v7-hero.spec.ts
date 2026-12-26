@@ -136,7 +136,7 @@ test.describe("interactive product showcase", () => {
     await expect(card).toBeVisible();
 
     const tabs = card.getByRole("tablist", { name: "Elige una industria" }).getByRole("tab");
-    await expect(tabs).toHaveCount(3);
+    await expect(tabs).toHaveCount(4);
     await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
 
     const panel = card.getByRole("tabpanel");
@@ -170,11 +170,41 @@ test.describe("interactive product showcase", () => {
       "/industrias/big-law",
     );
 
+    // Click fourth tab (E31 IA & Data Science).
+    await tabs.nth(3).click();
+    await expect(tabs.nth(3)).toHaveAttribute("aria-selected", "true");
+    await expect(panel).toContainText("17.819–30.904 €");
+    await expect(panel.getByRole("link", { name: /Leer guía de IA/ })).toHaveAttribute(
+      "href",
+      "/industrias/inteligencia-artificial",
+    );
+
     // Diagnostic shortcut at the bottom of the card.
     await expect(card.getByRole("link", { name: /Hacer diagnóstico/ })).toHaveAttribute(
       "href",
       "/diagnostico",
     );
+  });
+
+  test("complete hero including trust bar and showcase footer fits above the fold at 1280x720", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto(PATH);
+    const hero = page.getByRole("region", { name: /Path te ayuda a construir/ });
+    const lastTrustItem = hero
+      .getByRole("list", { name: "Garantías de Path" })
+      .getByRole("listitem")
+      .last();
+    const footLink = showcase(page).getByRole("link", { name: /Hacer diagnóstico/ });
+    const [trustBox, footBox] = await Promise.all([
+      lastTrustItem.boundingBox(),
+      footLink.boundingBox(),
+    ]);
+    expect(trustBox).not.toBeNull();
+    expect(footBox).not.toBeNull();
+    expect(trustBox!.y + trustBox!.height).toBeLessThanOrEqual(720);
+    expect(footBox!.y + footBox!.height).toBeLessThanOrEqual(720);
   });
 
   test("on desktop the showcase sits beside the lead; on mobile it sits below the trust bar", async ({
