@@ -119,7 +119,7 @@ test.describe("skill gaps", () => {
     await page.getByLabel(PICKER).setInputFiles(CV_PATH);
     await expect(page.getByText("Hemos leído tu CV en este navegador")).toBeVisible();
     await page.getByLabel("Banca de inversión").check();
-    await page.getByLabel("Data science").check();
+    await page.getByLabel("Private equity").check();
 
     const banking = page.locator("details").filter({ hasText: "Banca de inversión" }).first();
     await expect(banking.getByText(/Ya tienes \d de 5/)).toBeVisible();
@@ -129,10 +129,10 @@ test.describe("skill gaps", () => {
     await expect(have).toContainText("Valoración de empresas");
     await expect(have).toContainText("Inglés");
 
-    const data = page.locator("details").filter({ hasText: "Data science" }).first();
-    await expect(data.getByText("Lista provisional")).toBeVisible();
-    if ((await data.getAttribute("open")) === null) await data.locator("summary").click();
-    await expect(data.getByText("La guía de este sector aún no está publicada.")).toBeVisible();
+    const pe = page.locator("details").filter({ hasText: "Private equity" }).first();
+    await expect(pe.getByText("Lista provisional")).toBeVisible();
+    if ((await pe.getAttribute("open")) === null) await pe.locator("summary").click();
+    await expect(pe.getByText("La guía de este sector aún no está publicada.")).toBeVisible();
   });
 
   test("no horizontal scroll and axe-clean with a sector open", async ({ page }) => {

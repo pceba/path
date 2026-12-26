@@ -129,7 +129,67 @@ export const COMPARE: Record<IndustrySlug, Record<DimensionId, Cell>> = {
     },
   },
   "private-equity": preparing,
-  "data-science": preparing,
-  "inteligencia-artificial": preparing,
+  "data-science": {
+    horario: {
+      value:
+        "En el XIX Convenio estatal de consultoría y TI: máximo ordinario de 1.800 horas anuales y 23 días laborables de vacaciones (sin encuesta de horas reales).",
+      source: "data-science/el-trabajo",
+    },
+    entrada: {
+      value:
+        "El 72 % de las contrataciones junior de la AEC son primer empleo. Programas de prácticas y graduados en consultoras tecnológicas (Capgemini Elige Futuro, Deloitte Glow up, Accenture) y centros como BSC-CNS.",
+      source: "data-science/como-funciona",
+    },
+    perfil: {
+      value:
+        "Grado, máster, recién graduados y ciclos formativos superiores (Capgemini y Accenture); en EY predominan Economía, Ingeniería y Derecho.",
+      source: "data-science/perfiles",
+    },
+    sueldo: {
+      value:
+        "Suelo legal XIX Convenio TIC 2026 (14 pagas): Área 3 desde 17.819 € (E2) a 30.904 € (A1); Área 4 desde 18.210 € a 31.021 €. Sin estudio de mercado verificado todavía.",
+      source: "data-science/sueldos",
+    },
+    ritmo: none("Sin fuente pública de plazos de ascenso en España"),
+    idiomas: none("La guía aún no cita un requisito oficial único de idiomas"),
+    ciudades: {
+      value:
+        "Madrid y Barcelona concentran la mayoría de plazas (EY: 60 % Madrid, >24 % Barcelona; BCG en Madrid y Barcelona; KPMG One Tech Madrid; BSC-CNS en Barcelona).",
+      source: "data-science/empresas",
+    },
+  },
+  "inteligencia-artificial": {
+    horario: {
+      value:
+        "En el XIX Convenio TIC: máximo ordinario de 1.800 horas anuales y 23 días laborables de vacaciones (sin encuesta de horas reales).",
+      source: "inteligencia-artificial/el-trabajo",
+    },
+    entrada: {
+      value:
+        "Consultoras TI y estrategia (72 % primer empleo en junior según AEC; BCG X, Capgemini Elige Futuro, Accenture, Deloitte), centros públicos (BSC-CNS AI Institute) y convocatorias de la AESIA.",
+      source: "inteligencia-artificial/empresas",
+    },
+    perfil: {
+      value:
+        "Grado, máster, recién graduados y FP superior en programas de consultoras TI; perfiles investigadores en centros como el BSC-CNS.",
+      source: "inteligencia-artificial/perfiles",
+    },
+    sueldo: {
+      value:
+        "Suelo legal XIX Convenio TIC 2026 (14 pagas): Área 3 desde 17.819 € (E2) a 30.904 € (A1); Área 4 desde 18.210 € a 31.021 €. Sin estudio de mercado verificado todavía.",
+      source: "inteligencia-artificial/sueldos",
+    },
+    ritmo: {
+      value:
+        "En el Área 3 del XIX Convenio TIC, tras tres años efectivos en nivel E2 el paso a E1 es automático. Sin encuesta de escaleras internas de mercado.",
+      source: "inteligencia-artificial/sueldos",
+    },
+    idiomas: none("La guía aún no cita un requisito oficial único de idiomas"),
+    ciudades: {
+      value:
+        "Madrid y Barcelona concentran las oficinas y centros citados (BSC-CNS en Barcelona; BCG en Madrid y Barcelona; EY 60 % Madrid y >24 % Barcelona).",
+      source: "inteligencia-artificial/empresas",
+    },
+  },
   emprendimiento: preparing,
 };

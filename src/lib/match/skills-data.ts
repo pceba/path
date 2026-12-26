@@ -32,12 +32,28 @@ export const SKILLS_DATA = {
       href: "/industrias/big-law/proceso",
     },
     {
-      id: "notes-pe",
-      label: "Notas de investigación sobre capital privado (guía en preparación)",
+      id: "ds-proceso",
+      label: "Data science: proceso de selección",
+      href: "/industrias/data-science/proceso",
     },
     {
-      id: "notes-roles",
-      label: "Notas de investigación sobre roles de datos e IA (guía en preparación)",
+      id: "ds-subsectores",
+      label: "Data science: subsectores y roles",
+      href: "/industrias/data-science/subsectores",
+    },
+    {
+      id: "ia-proceso",
+      label: "Inteligencia artificial: proceso de selección",
+      href: "/industrias/inteligencia-artificial/proceso",
+    },
+    {
+      id: "ia-subsectores",
+      label: "Inteligencia artificial: subsectores y roles",
+      href: "/industrias/inteligencia-artificial/subsectores",
+    },
+    {
+      id: "notes-pe",
+      label: "Notas de investigación sobre capital privado (guía en preparación)",
     },
     {
       id: "notes-startup",
@@ -284,17 +300,18 @@ export const SKILLS_DATA = {
       ],
     },
     "data-science": {
-      status: "provisional",
-      reviewed: "2026-11-29",
+      status: "reviewed",
+      reviewed: "2026-12-26",
       expected: [
         {
           name: "SQL",
           kind: "skill",
           why: "Las entrevistas técnicas suelen incluir consultas, con funciones de ventana.",
-          source: "notes-roles",
+          source: "ds-proceso",
           link: {
-            kind: "prep",
-            slug: "entrevistas-tecnicas",
+            kind: "page",
+            industry: "data-science",
+            page: "ejercicio",
           },
           terms: ["SQL"],
         },
@@ -302,10 +319,11 @@ export const SKILLS_DATA = {
           name: "Estadística",
           kind: "skill",
           why: "La experimentación y la inferencia son una de las especialidades del puesto.",
-          source: "notes-roles",
+          source: "ds-subsectores",
           link: {
-            kind: "prep",
-            slug: "entrevistas-tecnicas",
+            kind: "page",
+            industry: "data-science",
+            page: "ejercicio",
           },
           terms: ["Estadística", "statistics", "estadistica"],
         },
@@ -313,7 +331,7 @@ export const SKILLS_DATA = {
           name: "Python",
           kind: "skill",
           why: "Es el lenguaje habitual para análisis y modelos.",
-          source: "notes-roles",
+          source: "ds-proceso",
           link: {
             kind: "prep",
             slug: "entrevistas-tecnicas",
@@ -323,14 +341,14 @@ export const SKILLS_DATA = {
       ],
     },
     ai: {
-      status: "provisional",
-      reviewed: "2026-11-29",
+      status: "reviewed",
+      reviewed: "2026-12-26",
       expected: [
         {
           name: "Python",
           kind: "skill",
           why: "Es el lenguaje habitual para construir y evaluar sistemas de IA.",
-          source: "notes-roles",
+          source: "ia-proceso",
           link: {
             kind: "prep",
             slug: "entrevistas-tecnicas",
@@ -341,10 +359,11 @@ export const SKILLS_DATA = {
           name: "Machine learning",
           kind: "skill",
           why: "Aparece en varias familias de puestos (ingeniería de ML, aplicada).",
-          source: "notes-roles",
+          source: "ia-subsectores",
           link: {
-            kind: "prep",
-            slug: "entrevistas-tecnicas",
+            kind: "page",
+            industry: "inteligencia-artificial",
+            page: "subsectores",
           },
           terms: ["Machine learning", "aprendizaje automatico", "ml"],
         },
@@ -352,10 +371,11 @@ export const SKILLS_DATA = {
           name: "LLM",
           kind: "skill",
           why: "Los puestos de IA aplicada trabajan con modelos de lenguaje.",
-          source: "notes-roles",
+          source: "ia-subsectores",
           link: {
-            kind: "prep",
-            slug: "entrevistas-tecnicas",
+            kind: "page",
+            industry: "inteligencia-artificial",
+            page: "ejercicio",
           },
           terms: ["LLM", "llms", "large language models", "modelos de lenguaje"],
         },

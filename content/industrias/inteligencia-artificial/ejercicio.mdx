@@ -1,18 +1,218 @@
-export const outline = true;
+## Cómo usar este ejercicio
 
-## De qué trata
+En entrevistas técnicas de IA aplicada y ML Engineering suele aparecer un reto abierto de diseño de sistemas: pasar de una necesidad de negocio a una arquitectura realista, medible y segura. Este ejercicio guiado te entrena paso a paso en tu navegador, **sin IA y sin cuenta**.
 
-Será el diseño guiado de un sistema ML o LLM, sin IA y sin cuenta.
+Intenta escribir tus respuestas en papel antes de abrir cada pista y solución. No existe una única arquitectura perfecta, pero sí errores críticos (fugas de datos, ausencia de evaluación o costes descontrolados) que conviene evitar siempre.
 
-## Cómo funciona
+<Callout tone="info" title="Escenario ficticio para practicar">
 
-Avanzarás por pasos, con pistas en cada decisión.
+**Banca Iberia Digital** y sus volúmenes de consultas son completamente ficticios. El escenario está diseñado para entrenar criterio de arquitectura RAG, evaluación, latencia y mitigación de fallos.
 
-## Qué hacer después
+</Callout>
 
-Te llevará al banco de preguntas y a las opciones de práctica.
+## Enunciado y requisitos
 
-## Para seguir
+Te incorporas como AI Engineer junior en **Banca Iberia Digital** (entidad ficticia en España). El equipo de atención interna quiere un asistente basado en LLM para que **1.200 gestores de oficina** consulten **4.500 documentos internos** (políticas de riesgo, tarifas vigentes y circulares normativas que cambian cada semana).
 
-- [Guías de preparación](/preparacion)
-- [Volver a la guía](/industrias/inteligencia-artificial)
+Restricciones de partida:
+
+- **Precisión y trazabilidad:** una cifra de comisión o requisito normativo inventado tiene riesgo legal; toda respuesta debe citar el documento y la versión vigente.
+- **Latencia objetivo:** primera palabra en menos de 1,5 segundos y respuesta completa en menos de 5 segundos en el percentil 95 (p95).
+- **Volumen:** 20.000 consultas al día laborable, con picos a primera hora de la mañana.
+- **Privacidad:** no deben enviarse datos personales de clientes en las consultas ni entrenarse modelos externos con documentación confidencial.
+
+## Paso 1: elegir el enfoque (RAG frente a fine-tuning)
+
+El responsable de negocio pregunta si deberíais hacer fine-tuning de un modelo abierto con los 4.500 documentos. ¿Elegirías **RAG (generación aumentada por recuperación)**, **fine-tuning** o ambos? Justifica tu decisión en tres puntos.
+
+<Accordion
+  items={[
+    {
+      id: "ia-p1-pista",
+      title: "Pista del paso 1",
+      content: (
+        <p>
+          Fíjate en tres restricciones del enunciado: los documentos cambian cada semana, cada
+          respuesta exige citar la fuente exacta y equivocarse con una norma vigente tiene coste
+          legal. Piensa qué técnica actualiza conocimiento en minutos y permite trazabilidad por
+          documento.
+        </p>
+      ),
+    },
+    {
+      id: "ia-p1-solucion",
+      title: "Solución del paso 1",
+      content: (
+        <>
+          <p>
+            <strong>RAG es la arquitectura principal adecuada</strong> (y no fine-tuning como
+            almacén de conocimiento):
+          </p>
+          <ul>
+            <li>
+              <strong>Actualización semanal barata:</strong> al cambiar una circular, solo
+              re-indexas ese documento con su fecha de vigencia; re-entrenar un modelo cada semana
+              es caro y lento.
+            </li>
+            <li>
+              <strong>Citas verificables:</strong> el sistema entrega al modelo fragmentos con
+              identificador de documento, sección y versión, lo que permite enlazar la fuente real y
+              comprobar si el texto sustenta la respuesta.
+            </li>
+            <li>
+              <strong>Control de permisos y vigencia:</strong> puedes filtrar documentos caducados
+              en la consulta de búsqueda antes de generar texto. El fine-tuning solo tendría sentido
+              más adelante para estilo o formato si RAG se queda corto.
+            </li>
+          </ul>
+        </>
+      ),
+    },
+  ]}
+/>
+
+## Paso 2: diseño de ingesta, troceado y recuperación
+
+Muchos documentos tienen tablas de comisiones y anexos con códigos exactos (por ejemplo, «Circular 2026-14» o «Tarifa PYME-B»). ¿Por qué una búsqueda solo por embeddings densos suele fallar aquí y qué diseño de recuperación propondrías?
+
+<Accordion
+  items={[
+    {
+      id: "ia-p2-pista",
+      title: "Pista del paso 2",
+      content: (
+        <p>
+          Piensa qué ocurre cuando buscas un código exacto («Tarifa PYME-B») solo por similitud
+          semántica y qué pasa si cortas una tabla de comisiones por la mitad con ventanas fijas de
+          caracteres.
+        </p>
+      ),
+    },
+    {
+      id: "ia-p2-solucion",
+      title: "Solución del paso 2",
+      content: (
+        <>
+          <ul>
+            <li>
+              <strong>Troceado estructural, no ciego:</strong> dividir por encabezados y mantener
+              las tablas completas (en Markdown o JSON estructurado con título de tabla y metadatos
+              de vigencia), evitando cortar filas de su cabecera.
+            </li>
+            <li>
+              <strong>Búsqueda híbrida (BM25 + embeddings densos):</strong> los embeddings capturan
+              sinónimos («coste por transferencia urgente»), mientras que BM25 encuentra códigos
+              exactos («Circular 2026-14», «PYME-B»).
+            </li>
+            <li>
+              <strong>Filtrado por metadatos + re-ranking:</strong> filtrar primero por estado
+              <code>vigente</code> y aplicar un re-ranker ligero sobre los 20 primeros candidatos
+              para pasar al LLM solo los 4 o 5 fragmentos más relevantes.
+            </li>
+          </ul>
+        </>
+      ),
+    },
+  ]}
+/>
+
+## Paso 3: estrategia de evaluación antes de lanzar
+
+¿Cómo demostrarías con números que el sistema funciona antes de abrirlo a los 1.200 gestores? Separa métricas de **recuperación**, **generación** y **operación**.
+
+<Accordion
+  items={[
+    {
+      id: "ia-p3-pista",
+      title: "Pista del paso 3",
+      content: (
+        <p>
+          Si el asistente responde mal, puede ser porque no encontró el documento correcto o porque
+          el LLM interpretó mal un fragmento correcto. Necesitas medir ambas etapas por separado
+          sobre un conjunto de evaluación revisado por expertos.
+        </p>
+      ),
+    },
+    {
+      id: "ia-p3-solucion",
+      title: "Solución del paso 3",
+      content: (
+        <>
+          <p>
+            Construye primero un <strong>conjunto dorado de 150 a 300 preguntas reales</strong>{" "}
+            validadas por gestores y cumplimiento, incluyendo casos con tablas, circulares recién
+            actualizadas y preguntas cuya respuesta correcta es «no consta en la documentación».
+          </p>
+          <ul>
+            <li>
+              <strong>Recuperación:</strong> Recall@5 y MRR (¿aparece el fragmento correcto entre
+              los 5 enviados al modelo?).
+            </li>
+            <li>
+              <strong>Generación y fidelidad:</strong> tasa de afirmaciones respaldadas por el
+              contexto recuperado (faithfulness), precisión en citas y tasa de abstención correcta
+              cuando falta información.
+            </li>
+            <li>
+              <strong>Operación:</strong> tiempo hasta primer token (TTFT p95 &lt; 1,5 s), latencia
+              total (p95 &lt; 5 s) y coste medio por consulta.
+            </li>
+          </ul>
+        </>
+      ),
+    },
+  ]}
+/>
+
+## Paso 4: modos de fallo, privacidad y guardrails
+
+Enumera tres fallos críticos que podrían ocurrir en producción con 20.000 consultas diarias y define una medida técnica concreta para cada uno.
+
+<Accordion
+  items={[
+    {
+      id: "ia-p4-pista",
+      title: "Pista del paso 4",
+      content: (
+        <p>
+          Piensa en tres riesgos del enunciado: datos personales pegados por error por un gestor,
+          documentos obsoletos que siguen devolviéndose y alucinaciones cuando no hay suficiente
+          evidencia.
+        </p>
+      ),
+    },
+    {
+      id: "ia-p4-solucion",
+      title: "Solución del paso 4",
+      content: (
+        <>
+          <ul>
+            <li>
+              <strong>Fuga de datos personales (PII):</strong> filtro previo determinista que
+              detecta y bloquea o anonimiza DNI, IBAN, correos y teléfonos antes de llamar al
+              modelo, junto con acuerdo contractual de retención cero con el proveedor o despliegue
+              en VPC europea.
+            </li>
+            <li>
+              <strong>Respuestas basadas en normativa caducada:</strong> metadato obligatorio de
+              vigencia en el índice y proceso automático que desactiva versiones anteriores al
+              publicar una circular nueva.
+            </li>
+            <li>
+              <strong>Alucinación sin evidencia:</strong> umbral mínimo de confianza en el
+              re-ranker; si ningún fragmento lo supera, el asistente responde «No he encontrado
+              documentación vigente sobre esto» y ofrece escalar a soporte interno en lugar de
+              inventar una cifra.
+            </li>
+          </ul>
+        </>
+      ),
+    },
+  ]}
+/>
+
+## Para seguir practicando
+
+- **Entrevistas técnicas:** repasa SQL, Python, estadística y diseño de sistemas en [Entrevistas técnicas](/preparacion/guias/entrevistas-tecnicas).
+- **Simulación en voz alta:** entrena preguntas de seguimiento sobre tu arquitectura con tu propia clave en [Práctica con IA (BYOK)](/preparacion/practica-ia?industria=inteligencia-artificial).
+- **Ofertas y encaje:** comprueba qué habilidades piden las vacantes activas en [Encaje](/encaje).

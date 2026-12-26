@@ -41,8 +41,11 @@ sources:
   - { id: consulting-proceso, label: "Consultoría: proceso de selección", href: /industrias/consultoria/proceso }
   - { id: biglaw-funciona, label: "Derecho (Big Law): cómo funciona", href: /industrias/big-law/como-funciona }
   - { id: biglaw-proceso, label: "Derecho (Big Law): proceso de selección", href: /industrias/big-law/proceso }
+  - { id: ds-proceso, label: "Data science: proceso de selección", href: /industrias/data-science/proceso }
+  - { id: ds-subsectores, label: "Data science: subsectores y roles", href: /industrias/data-science/subsectores }
+  - { id: ia-proceso, label: "Inteligencia artificial: proceso de selección", href: /industrias/inteligencia-artificial/proceso }
+  - { id: ia-subsectores, label: "Inteligencia artificial: subsectores y roles", href: /industrias/inteligencia-artificial/subsectores }
   - { id: notes-pe, label: "Notas de investigación sobre capital privado (guía en preparación)" }
-  - { id: notes-roles, label: "Notas de investigación sobre roles de datos e IA (guía en preparación)" }
   - { id: notes-startup, label: "Borrador de la redacción sobre emprendimiento (guía y fuentes en preparación)" }
 
 # `reviewed` is the date the list was last checked against its pages (next review in 6 months).
@@ -51,8 +54,8 @@ industries:
   - { industry: investment-banking, status: reviewed, reviewed: 2026-11-27 }
   - { industry: big-law, status: reviewed, reviewed: 2026-11-27 }
   - { industry: private-equity, status: provisional, reviewed: 2026-11-29 }
-  - { industry: data-science, status: provisional, reviewed: 2026-11-29 }
-  - { industry: ai, status: provisional, reviewed: 2026-11-29 }
+  - { industry: data-science, status: reviewed, reviewed: 2026-12-26 }
+  - { industry: ai, status: reviewed, reviewed: 2026-12-26 }
   - { industry: entrepreneurship, status: provisional, reviewed: 2026-12-02 }
 
 # `skill` / `language` = a name in the lexicon. `link` = where to start:
@@ -83,15 +86,15 @@ expected:
   - { industry: private-equity, skill: LBO, why: "El test de modelización habitual es un LBO, a veces en papel.", source: notes-pe, link: "prep:pruebas-de-modelizacion" }
   - { industry: private-equity, skill: Valoración de empresas, why: "Es la base del test de modelización y de valorar cada operación.", source: notes-pe, link: "prep:pruebas-de-modelizacion" }
 
-  # --- Data science (provisional)
-  - { industry: data-science, skill: SQL, why: "Las entrevistas técnicas suelen incluir consultas, con funciones de ventana.", source: notes-roles, link: "prep:entrevistas-tecnicas" }
-  - { industry: data-science, skill: Estadística, why: "La experimentación y la inferencia son una de las especialidades del puesto.", source: notes-roles, link: "prep:entrevistas-tecnicas" }
-  - { industry: data-science, skill: Python, why: "Es el lenguaje habitual para análisis y modelos.", source: notes-roles, link: "prep:entrevistas-tecnicas" }
+  # --- Data science
+  - { industry: data-science, skill: SQL, why: "Las entrevistas técnicas suelen incluir consultas, con funciones de ventana.", source: ds-proceso, link: "page:data-science/ejercicio" }
+  - { industry: data-science, skill: Estadística, why: "La experimentación y la inferencia son una de las especialidades del puesto.", source: ds-subsectores, link: "page:data-science/ejercicio" }
+  - { industry: data-science, skill: Python, why: "Es el lenguaje habitual para análisis y modelos.", source: ds-proceso, link: "prep:entrevistas-tecnicas" }
 
-  # --- AI (provisional)
-  - { industry: ai, skill: Python, why: "Es el lenguaje habitual para construir y evaluar sistemas de IA.", source: notes-roles, link: "prep:entrevistas-tecnicas" }
-  - { industry: ai, skill: Machine learning, why: "Aparece en varias familias de puestos (ingeniería de ML, aplicada).", source: notes-roles, link: "prep:entrevistas-tecnicas" }
-  - { industry: ai, skill: LLM, why: "Los puestos de IA aplicada trabajan con modelos de lenguaje.", source: notes-roles, link: "prep:entrevistas-tecnicas" }
+  # --- AI
+  - { industry: ai, skill: Python, why: "Es el lenguaje habitual para construir y evaluar sistemas de IA.", source: ia-proceso, link: "prep:entrevistas-tecnicas" }
+  - { industry: ai, skill: Machine learning, why: "Aparece en varias familias de puestos (ingeniería de ML, aplicada).", source: ia-subsectores, link: "page:inteligencia-artificial/subsectores" }
+  - { industry: ai, skill: LLM, why: "Los puestos de IA aplicada trabajan con modelos de lenguaje.", source: ia-subsectores, link: "page:inteligencia-artificial/ejercicio" }
 
   # --- Entrepreneurship (provisional: editors' draft, no primary source yet)
   - { industry: entrepreneurship, skill: Validación de clientes, why: "Probar una idea empieza por hablar con quien tendría el problema.", source: notes-startup, link: "prep:networking" }
