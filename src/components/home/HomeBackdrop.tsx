@@ -60,7 +60,7 @@ const VARS = {
 /**
  * The home background, one for the whole page: the paper wash and grain behind the hero, and the
  * dashed route lines that run from the hero down through every section to the closing band,
- * quietly behind the content (the route ink is a 22 % tint, and nothing here takes pointer
+ * quietly behind the content (a soft ~8 % wash of the route ink, and nothing here takes pointer
  * events). Decoration only: `aria-hidden`, gone in forced colours and under reduced transparency
  * (the ink token turns transparent). Wrap the whole page in it.
  */
@@ -86,10 +86,9 @@ export function HomeBackdrop({ children }: { children: ReactNode }) {
 }
 
 /**
- * A soft tonal band for one home section: the sunken tone with feathered top and bottom edges
- * and its own grain, full bleed. Text on it uses the usual tokens (every text pair is proved on
- * `--color-sunken` and `--color-bg`, the two ends of the fade). Its tone sits below the
- * backdrop's lines, so the lines still cross it.
+ * A calm tonal band for a home section: the sunken tone with crisp hairline boundaries and its
+ * own paper grain, full bleed. Text on it uses the usual tokens (every text pair is proved on
+ * `--color-sunken`). Its tone sits below the backdrop's lines, so the lines still cross it.
  */
 export function TonalBand({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={`${styles.band} ${className ?? ""}`}>{children}</div>;

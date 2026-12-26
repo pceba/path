@@ -1,23 +1,23 @@
 # PROGRESS
 
-Last updated: 2026-12-26 (UI hierarchy batch 1: industry chapters)
+Last updated: 2026-12-26 (UI hierarchy Batch 2 complete: all 10 UI items implemented)
 
 ## Current step
 
-Branch `ws-ui/guide-hierarchy` (579/579 unit tests, typecheck/lint/format/build/bundle-budget/WASM/E2E green):
+Branch `ws-ui/study-and-home` (stacked on PR #37 `ws-ui/guide-hierarchy`; 607/607 unit tests, full Playwright E2E + bundle budget + WASM stamp green):
 
-- **Guide chapter visual hierarchy (batch 1, items 1, 2, 3, 4, 7):**
-  - Unified left index (`SectionNav` + nested `GuideToc` scroll-spy) replacing the competing left + right rails on `/industrias/[slug]/[seccion]`.
-  - Compact photo-free chapter header (`GuideHero variant="section"` + quiet `CopyLink`) so the first section starts above the fold on 1440/1280 and much earlier at 375 px.
-  - Clear surface separation: crisp `--color-surface` reading sheet over `--color-bg` stone paper, quieter left navigation.
-  - Scoped study typography (`GuideArticleBody`, `article.module.css`): highlighted «En 30 segundos» takeaway card, numbered `h2` sections, Newsreader `h3`, tuned list rhythm, accessible wrapped `<pre>`.
-  - Single chapter end (`ChapterEnd` + `NextStepBand` suppression on chapters): one prominent next card, quiet previous link, compact related grid, and grouped editorial colophon.
-- **Prior Wave 2 (`main` at `d69227a`):** 7/7 live industries, E25 `.ics` export, E27-E29 sponsorships/Reto Path, CLS/WCAG 2.2 AA audit.
+- **Batch 1 (PR #37, CI 10/10 green):** single unified left index on chapters, compact photo-free chapter header, `--color-surface` reading sheet over `--color-bg`, scoped study typography (`GuideArticleBody`), single `ChapterEnd` + `NextStepBand` suppression on chapters.
+- **Batch 2 (remaining 5 UI items):**
+  - **Item 5 (Discreet citations):** calmer muted `<Cite>` styling, floating hover/focus preview reading `#fuente-N`, and local `Ocultar/Mostrar citas` toggle (`CitationEnhancer`).
+  - **Item 6 (Scannable comparisons):** open `StudyCards` & responsive `ComparisonTable` replacing closed `<Accordion>` panels in 6 non-exercise chapters + `consultoria/proceso`, preserving every claim and `<Cite>` (exercise accordions untouched).
+  - **Item 8 (Industry hub dashboard):** tighter hub hero, browser-local reading progress (`path:guide-read`, `HubProgress`, `ChapterReadMarker`, zero tracking), per-chapter reading minutes, and study phases (_Entender el sector_ / _Prepararte y aplicar_ / _Anexos_).
+  - **Item 9 (Mobile guide bar):** single sticky `MobileGuideBar` + bottom `Sheet` replacing stacked `<details>` disclosures below `60rem`.
+  - **Item 10 (Home page polish):** calmer ~8 % dashed backdrop, single primary hero CTA, decluttered `HeroShowcase` (fits above 720 px at 1280×720), and alternating tonal section rhythm.
 
 ## Next task
 
-1. **UI hierarchy batch 2 (remaining 5 items):** discreet in-text citations (`Cite` hover/focus + toggle), scannable comparison layouts replacing closed accordions in guides, industry hub progress/phase grouping (localStorage, zero tracking), single compact mobile guide bar + sheet, and home page visual polish/CTA focus.
-2. Optional cleanup: remove unused `src/components/guide/PagerCards.tsx` and `.pager*` CSS after batch 1 merges.
+1. Squash-merge PR #37 and Batch 2 PR once CI is green, then refresh visual baselines (`VISUAL=1 npx playwright test e2e/visual.spec.ts --update-snapshots`) for `home` and `guia-consultoria` if needed.
+2. Optional cleanup: remove unused `src/components/guide/PagerCards.tsx` and `.pager*`/`.compactNavs` CSS.
 3. Optional technical polish: fold Dependabot `#35` (`thiserror` `2.0.21 -> 2.0.23`, needs WASM stamp rebuild); apply `20261226090000_sponsorships.sql` before enabling sponsorships.
 
 ## Human-only launch queue (Feb 2027)

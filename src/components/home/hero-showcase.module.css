@@ -1,26 +1,26 @@
 /*
  * Home hero interactive showcase ("Piedra y salvia" editorial dossier card). Tokens only.
- * Zero hardcoded motion durations so prefers-reduced-motion collapses cleanly.
+ * Clean hairlines and soft tonal contrast instead of stacked bordered boxes; zero hardcoded
+ * motion durations so prefers-reduced-motion collapses cleanly.
  */
 .card {
   display: grid;
   overflow: hidden;
-  border: 1px solid var(--elevation-4-border);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
   background: var(--color-surface);
-  box-shadow: var(--elevation-4);
+  box-shadow: var(--elevation-2);
 }
 
-/* --- Top bar: dossier index + source count --------------------------------------------------- */
+/* --- Unified header strip: dossier index, source count and industry tabs --------------------- */
 .top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-1) var(--space-3);
-  padding: var(--space-1-5) var(--space-4);
-  border-block-end: 1px solid var(--color-border);
-  background: var(--color-bg);
+  padding: var(--space-2) var(--space-4) var(--space-0-5);
+  background: color-mix(in oklch, var(--color-bg) 65%, var(--color-surface));
 }
 .eyebrow {
   display: inline-flex;
@@ -33,7 +33,7 @@
 .index {
   display: inline-grid;
   place-items: center;
-  min-inline-size: 1.5rem;
+  min-inline-size: 1.4rem;
   padding: var(--space-0-5) var(--space-1-5);
   border-radius: var(--radius-xs);
   background: var(--color-accent-soft);
@@ -51,9 +51,9 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-1);
-  padding: var(--space-1-5) var(--space-4) 0;
+  padding: 0 var(--space-4);
   border-block-end: 1px solid var(--color-border);
-  background: var(--color-bg);
+  background: color-mix(in oklch, var(--color-bg) 65%, var(--color-surface));
 }
 .tab {
   position: relative;
@@ -61,7 +61,6 @@
   padding: var(--space-1-5) var(--space-1);
   border: 0;
   border-block-end: 2px solid transparent;
-  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   background: transparent;
   font: 600 var(--text-xs) / 1.2 var(--font-sans);
   color: var(--color-text-muted);
@@ -76,7 +75,6 @@
 }
 .tab[aria-selected="true"] {
   border-block-end-color: var(--color-accent);
-  background: var(--color-surface);
   color: var(--color-text);
 }
 .tab:focus-visible {
@@ -92,7 +90,6 @@
   .tab {
     transition:
       color var(--dur-fast) var(--ease-enter),
-      background-color var(--dur-fast) var(--ease-enter),
       border-color var(--dur-fast) var(--ease-enter);
   }
 }
@@ -119,19 +116,18 @@
 .panelLine {
   margin: 0;
   font-size: var(--text-sm);
-  line-height: 1.45;
+  line-height: 1.4;
   color: var(--color-text-muted);
 }
 
-/* Highlighted compensation benchmark */
+/* Highlighted compensation benchmark: soft tonal surface, no stacked box border */
 .featured {
   display: grid;
   gap: var(--space-1);
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-inline-start: 3px solid var(--color-accent);
-  border-radius: var(--radius-md);
-  background: var(--color-bg);
+  border-inline-start: 2px solid var(--color-accent);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: color-mix(in oklch, var(--color-bg) 68%, var(--color-surface));
 }
 .metricHead {
   display: flex;
@@ -158,7 +154,7 @@
 .metricDetail {
   margin: 0;
   font-size: var(--text-xs);
-  line-height: 1.45;
+  line-height: 1.4;
   color: var(--color-text-body);
 }
 
@@ -178,7 +174,8 @@
   text-underline-offset: 0.2em;
 }
 .citeInline {
-  margin-block-start: -0.375rem;
+  margin-block: -0.25rem -0.625rem;
+  line-height: 1.35;
   justify-self: start;
 }
 @media (hover: hover) and (pointer: fine) {
@@ -189,24 +186,42 @@
   }
 }
 
-/* Two-column process & window details */
+/* Two-column process & window details separated by clean hairlines instead of inner boxes */
 .metaGrid {
   display: grid;
-  gap: var(--space-2);
-}
-@media (min-width: 28rem) {
-  .metaGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  gap: var(--space-3);
+  padding-block: var(--space-2) var(--space-1);
+  border-block-start: 1px solid var(--color-border);
 }
 .metaBox {
   display: grid;
   align-content: start;
   gap: var(--space-1);
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
+}
+.metaBox:nth-child(2) {
+  padding-block-start: var(--space-2);
+  border-block-start: 1px solid var(--color-border);
+}
+@media (min-width: 28rem) {
+  .top {
+    padding-inline: var(--space-5);
+  }
+  .tablist {
+    padding-inline: var(--space-5);
+  }
+  .panel {
+    padding-inline: var(--space-5);
+  }
+  .metaGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+  .metaBox:nth-child(2) {
+    padding-block-start: 0;
+    border-block-start: 0;
+    padding-inline-start: var(--space-4);
+    border-inline-start: 1px solid var(--color-border);
+  }
 }
 .metaValue {
   margin: 0;
@@ -216,10 +231,12 @@
   color: var(--color-text);
 }
 
-/* Reference firms strip */
+/* Reference firms strip: quiet borderless tonal chips */
 .firmsBlock {
   display: grid;
-  gap: var(--space-1-5);
+  gap: var(--space-1);
+  padding-block-start: var(--space-2);
+  border-block-start: 1px solid var(--color-border);
 }
 .firmsLabel {
   font-size: var(--text-xs);
@@ -235,22 +252,22 @@
   list-style: none;
 }
 .firm {
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-sm);
   background: var(--color-bg);
   font-size: var(--text-xs);
   font-weight: 500;
   color: var(--color-text-body);
 }
 
-/* Card actions */
+/* Card actions: quiet editorial links that complement rather than compete with the hero CTA */
 .cardActions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2) var(--space-4);
-  padding-block-start: var(--space-1-5);
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  padding-block-start: var(--space-1);
   border-block-start: 1px solid var(--color-border);
 }
 .primaryLink {
@@ -269,14 +286,12 @@
   display: inline-flex;
   align-items: center;
   min-block-size: var(--tap);
-  padding-inline: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  background: var(--color-bg);
   font-size: var(--text-xs);
   font-weight: 600;
-  color: var(--color-text);
-  text-decoration: none;
+  color: var(--color-text-muted);
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule);
+  text-underline-offset: 0.25em;
 }
 @media (hover: hover) and (pointer: fine) {
   .primaryLink:hover {
@@ -284,8 +299,8 @@
     text-decoration-color: currentColor;
   }
   .secondaryLink:hover {
-    border-color: var(--color-rule);
-    background: var(--color-sunken);
+    color: var(--color-text);
+    text-decoration-color: currentColor;
   }
 }
 
@@ -298,11 +313,16 @@
   gap: var(--space-1) var(--space-3);
   padding: var(--space-1) var(--space-4);
   border-block-start: 1px solid var(--color-border);
-  background: var(--color-sunken);
+  background: color-mix(in oklch, var(--color-bg) 55%, var(--color-surface));
+}
+@media (min-width: 28rem) {
+  .foot {
+    padding-inline: var(--space-5);
+  }
 }
 .footText {
   font-size: var(--text-xs);
-  color: var(--color-text-body);
+  color: var(--color-text-muted);
 }
 .footLink {
   display: inline-flex;

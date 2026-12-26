@@ -78,8 +78,8 @@ test("section nav marks the current page and jumps to another section", async ({
   isMobile,
 }) => {
   await page.goto("/industrias/consultoria/proceso");
+  if (isMobile) await page.getByRole("button", { name: /Índice/ }).click();
   const nav = page.getByRole("navigation", { name: "En esta guía" });
-  if (isMobile) await nav.locator("summary").click();
   await expect(
     nav.getByRole("link", { name: "Proceso de selección", exact: true }),
   ).toHaveAttribute("aria-current", "page");
@@ -101,8 +101,8 @@ test("estrategia lives in Subsectores y roles and is reachable from the section 
   await expect(
     page.getByRole("heading", { level: 2, name: "Firmas de estrategia en España" }),
   ).toBeVisible();
+  if (isMobile) await page.getByRole("button", { name: /Índice/ }).click();
   const nav = page.getByRole("navigation", { name: "En esta guía" });
-  if (isMobile) await nav.locator("summary").click();
   await expect(nav.getByRole("link", { name: "Subsectores y roles" })).toHaveAttribute(
     "aria-current",
     "page",
@@ -170,7 +170,7 @@ test("proceso lists the 2026 online tests with their sources", async ({ page }) 
   await expect(
     page.getByRole("heading", { level: 2, name: "Pruebas online y uso de IA" }),
   ).toBeVisible();
-  await expect(page.getByText(/Sova o TestGorilla/)).toBeVisible();
+  await expect(page.getByText(/Sova o TestGorilla/).first()).toBeVisible();
   const sources = page.getByRole("region", { name: "Fuentes" });
   // Sources are a drawer since U7: open it from the button, then read the entry.
   await sources.getByRole("button", { name: /Ver las \d+ fuentes/ }).click();

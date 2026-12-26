@@ -37,7 +37,7 @@
 .list {
   display: grid;
   gap: var(--space-1);
-  border-inline-start: 1px solid var(--color-border);
+  border-inline-start: 1px solid var(--color-rule);
 }
 
 .tab {
@@ -56,8 +56,9 @@
   cursor: pointer;
 }
 .tab[aria-selected="true"] {
-  border-inline-start-color: var(--color-text);
+  border-inline-start-color: var(--color-accent);
   background: var(--color-surface);
+  box-shadow: var(--elevation-1);
   color: var(--color-text-body);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -102,7 +103,7 @@
   overflow: hidden;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  background: var(--color-sunken);
+  background: var(--color-surface);
   box-shadow: var(--elevation-2);
 }
 .shot {

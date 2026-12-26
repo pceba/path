@@ -64,7 +64,7 @@ export function Hero({ titleId = "titular" }: { titleId?: string }) {
           <ButtonLink href={ROUTES.fit} size="lg" variant="primary" arrow>
             Analizar mi CV en el navegador
           </ButtonLink>
-          <ButtonLink href={ROUTES.industries} size="lg" variant="secondary">
+          <ButtonLink href={ROUTES.industries} size="lg" variant="ghost">
             Explorar guías
           </ButtonLink>
         </div>

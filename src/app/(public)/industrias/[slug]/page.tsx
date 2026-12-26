@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ButtonLink, formatDate, Page, ROUTES, RouteDivider } from "@/components/ui";
+import { ButtonLink, formatDate, Page, ROUTES } from "@/components/ui";
 import { CopyLink } from "@/components/guide/CopyLink";
 import { ErrorReportLink } from "@/components/guide/ErrorReportLink";
 import { GuideHero } from "@/components/guide/GuideHero";
 import { GuideIndex } from "@/components/guide/GuideIndex";
+import { readingMinutes } from "@/components/guide/headings";
+import { HubProgress } from "@/components/guide/HubProgress";
+import { readGuideSource } from "@/components/guide/source";
 import { HubTools } from "@/components/industries/hub/HubTools";
 import hub from "@/components/industries/hub/hub.module.css";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
@@ -46,11 +49,16 @@ export async function generateMetadata({
   };
 }
 
-const toItem = (industry: Industry) => (p: ChapterPage) => ({
+const toItem = (industry: Industry, minutesBySlug: Map<string, number>) => (p: ChapterPage) => ({
   href: pageHref(industry.slug, p.slug),
   title: p.title,
   summary: p.summary,
+  minutes: minutesBySlug.get(p.slug),
+  chapterSlug: p.slug,
 });
+
+const sumMinutes = (pages: readonly ChapterPage[], minutesBySlug: Map<string, number>) =>
+  pages.reduce((total, p) => total + (minutesBySlug.get(p.slug) ?? 0), 0);
 
 /**
  * One template for every industry (docs/design/product-map-neon.md §3). Four bands, always in
@@ -65,10 +73,26 @@ export default async function IndustryHub({ params }: { params: Promise<{ slug: 
   const { meta, sources } = await loadMeta(industry.slug);
   const chapter = (chapterSlug: string) => industry.sections.find((s) => s.slug === chapterSlug);
   const guide = CHAPTER_GROUPS.guide.flatMap((s) => chapter(s) ?? []);
+  const phaseUnderstand = guide.slice(0, 4);
+  const phasePrepare = guide.slice(4);
   const annex = CHAPTER_GROUPS.annex.flatMap((s) => chapter(s) ?? []);
   const exercise = chapter(CHAPTER_GROUPS.exercise);
   const start = chapter(industry.startHere ?? "") ?? guide[0];
   const hubPath = industryHref(slug);
+
+  const minutesBySlug = new Map(
+    industry.sections.map((p) => [p.slug, readingMinutes(readGuideSource(industry.slug, p.slug))]),
+  );
+  const totalMinutes = sumMinutes(industry.sections, minutesBySlug);
+  const phaseUnderstandMinutes = sumMinutes(phaseUnderstand, minutesBySlug);
+  const phasePrepareMinutes = sumMinutes(phasePrepare, minutesBySlug);
+  const annexMinutes = sumMinutes(annex, minutesBySlug);
+
+  const progressChapters = industry.sections.map((p) => ({
+    slug: p.slug,
+    title: p.title,
+    href: pageHref(industry.slug, p.slug),
+  }));
 
   return (
     <Page wide>
@@ -95,6 +119,7 @@ export default async function IndustryHub({ params }: { params: Promise<{ slug: 
         lead={industry.line}
         facts={[
           `${industry.sections.length} capítulos`,
+          `${totalMinutes} min en total`,
           `${sources.length} ${sources.length === 1 ? "fuente" : "fuentes"}`,
           ...(meta.reviewed_at
             ? [
@@ -131,17 +156,44 @@ export default async function IndustryHub({ params }: { params: Promise<{ slug: 
         </p>
       ) : null}
 
-      <RouteDivider tone="accent" dot="end" />
+      <HubProgress industrySlug={industry.slug} chapters={progressChapters} />
 
       {/* Band 2: the chapters, in order */}
-      <section aria-labelledby="secciones" className={styles.block}>
+      <section aria-labelledby="secciones" className={`${styles.block} ${styles.blockFirst}`}>
         <h2 id="secciones" className={styles.blockTitle}>
           La guía, en orden
         </h2>
         <div className={styles.blockBody}>
-          <GuideIndex numbered items={guide.map(toItem(industry))} />
-          <h3 className={hub.annexTitle}>Anexos del sector</h3>
-          <GuideIndex items={annex.map(toItem(industry))} />
+          <div className={`${hub.phaseHead} ${hub.phaseHeadFirst}`}>
+            <h3 className={hub.phaseTitle}>Entender el sector</h3>
+            <span className={hub.phaseMeta}>{phaseUnderstandMinutes} min</span>
+          </div>
+          <GuideIndex
+            numbered
+            startNumber={1}
+            industrySlug={industry.slug}
+            items={phaseUnderstand.map(toItem(industry, minutesBySlug))}
+          />
+
+          <div className={hub.phaseHead}>
+            <h3 className={hub.phaseTitle}>Prepararte y aplicar</h3>
+            <span className={hub.phaseMeta}>{phasePrepareMinutes} min</span>
+          </div>
+          <GuideIndex
+            numbered
+            startNumber={phaseUnderstand.length + 1}
+            industrySlug={industry.slug}
+            items={phasePrepare.map(toItem(industry, minutesBySlug))}
+          />
+
+          <div className={hub.phaseHead}>
+            <h3 className={hub.phaseTitle}>Anexos del sector</h3>
+            <span className={hub.phaseMeta}>{annexMinutes} min</span>
+          </div>
+          <GuideIndex
+            industrySlug={industry.slug}
+            items={annex.map(toItem(industry, minutesBySlug))}
+          />
         </div>
       </section>
 

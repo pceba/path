@@ -67,8 +67,143 @@
   line-height: 1.5;
   color: var(--color-text);
 }
+/* Local study progress strip between the hero and the chapter index. */
+.progressStrip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  padding: var(--space-3) var(--space-4);
+  margin-block-start: var(--space-1);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+.progressMain {
+  display: grid;
+  gap: var(--space-2);
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+  max-inline-size: 24rem;
+}
+.progressHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.progressCount {
+  color: var(--color-text);
+  font: 600 var(--text-sm) / 1.3 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
+}
+.progressComplete {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font: 600 var(--text-2xs) / 1.3 var(--font-sans);
+}
+.progressCheck {
+  flex: none;
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+}
+.progressTrack {
+  position: relative;
+  block-size: 4px;
+  inline-size: 100%;
+  border-radius: var(--radius-full);
+  background: var(--color-border);
+  overflow: hidden;
+}
+.progressFill {
+  block-size: 100%;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  transition: width var(--dur-slow) var(--ease-enter);
+}
+.progressActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+.progressNote {
+  color: var(--color-text-muted);
+  font: 400 var(--text-xs) / 1.4 var(--font-sans);
+}
+.progressContinue {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-accent);
+  font: 600 var(--text-sm) / 1.4 var(--font-sans);
+  text-decoration: none;
+}
+.progressContinue:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+@media (hover: hover) and (pointer: fine) {
+  .progressContinue:hover {
+    color: var(--color-accent-hover);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+.progressReset {
+  min-block-size: 2rem;
+  padding: var(--space-1) 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: 500 var(--text-xs) / 1.4 var(--font-sans);
+  cursor: pointer;
+}
+.progressReset:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .progressReset:hover {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+/* Study phases inside Band 2 ("La guía, en orden"). */
+.phaseHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: var(--space-7) 0 var(--space-2);
+}
+.phaseHeadFirst {
+  margin-block-start: 0;
+}
+.phaseTitle {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+.phaseMeta {
+  color: var(--color-text-muted);
+  font: 400 var(--text-xs) / 1.4 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
+}
+
 .annexTitle {
-  margin: var(--space-8) 0 var(--space-3);
+  margin: var(--space-7) 0 var(--space-2);
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--color-text-muted);

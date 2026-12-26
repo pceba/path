@@ -72,19 +72,20 @@ test("desktop: sticky table of contents follows the scroll (scroll-spy)", async 
   await expect(rail).toBeInViewport();
 });
 
-test("phone: 'En esta página' is a collapsible row that jumps to the heading", async ({
+test("phone: sticky guide bar opens the index sheet and jumps to the heading", async ({
   page,
   isMobile,
 }) => {
   test.skip(!isMobile, "phone-only");
   await page.goto(LONG);
-  const toc = page.locator('nav[aria-label="En esta página"]').filter({ visible: true });
-  await expect(toc).toHaveCount(1);
-  const summary = toc.getByText("En esta página", { exact: true });
-  await summary.click();
+  await page.getByRole("button", { name: /Índice/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Big Law" });
+  await expect(dialog).toBeVisible();
+  const toc = dialog.getByRole("navigation", { name: "En esta página" });
   const link = toc.getByRole("link", { name: "Despachos españoles" });
   await expect(link).toBeVisible();
   await link.click();
+  await expect(dialog).toBeHidden();
   await expect(page).toHaveURL(/#despachos-espanoles$/);
   await expect(page.getByRole("heading", { name: "Despachos españoles" })).toBeInViewport();
 });
