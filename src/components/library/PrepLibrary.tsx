@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import {
+  Button,
   Chip,
   EmptyState,
   FilterBar,
@@ -100,6 +101,16 @@ function PrepView({
           illustration={onlySaved && !term && !industry ? <EmptyArt kind="saved" /> : undefined}
           compact
           live
+          action={
+            term || industry || onlySaved ? (
+              <Button
+                variant="secondary"
+                onClick={() => onChange({ industry: null, q: "", onlySaved: false })}
+              >
+                Ver todas las guías
+              </Button>
+            ) : undefined
+          }
         >
           {onlySaved && !term && !industry
             ? "Aún no has guardado ninguna guía. Usa «Guardar» en cualquier tarjeta."

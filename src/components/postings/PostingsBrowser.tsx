@@ -385,6 +385,13 @@ export function PostingsBrowser({
                     ? "Ninguna oferta con esos filtros"
                     : "Aún no hay ofertas"
             }
+            action={
+              filtered || searching ? (
+                <Link href="/ofertas" className={styles.reset} onClick={() => setQuery("")}>
+                  Quitar filtros
+                </Link>
+              ) : undefined
+            }
           >
             {onlySaved && saves.refs.size === 0 && !searching
               ? "Pulsa «Guardar oferta» en cualquier oferta y la verás aquí."
@@ -397,14 +404,6 @@ export function PostingsBrowser({
                   : filtered
                     ? "Prueba con menos filtros o quita la ciudad. Algunas industrias tienen pocas ofertas públicas."
                     : "Estamos conectando las fuentes. La lista se rellena sola una vez al día: vuelve en unos días."}
-            {filtered || searching ? (
-              <>
-                {" "}
-                <Link href="/ofertas" className={styles.reset} onClick={() => setQuery("")}>
-                  Quitar filtros
-                </Link>
-              </>
-            ) : null}
           </EmptyState>
         ) : (
           <>
