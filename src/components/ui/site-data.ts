@@ -45,6 +45,7 @@ export const ROUTES = {
   communityQuestions: "/comunidad/preguntas",
   peerPractice: "/comunidad/practica-en-pareja",
   associations: "/comunidad/asociaciones",
+  retoPath: "/comunidad/reto-path",
   universities: "/comunidad/universidades",
   companies: "/empresas",
   editorialBoard: "/consejo-editorial",

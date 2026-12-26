@@ -27,6 +27,10 @@ const SECTIONS = [
     text: "Un directorio de clubes universitarios y comunidades abiertas.",
   },
   {
+    title: "Reto Path",
+    text: "Competiciones de casos co-organizadas con clubes universitarios, gratis y con rúbrica pública.",
+  },
+  {
     title: "Universidades",
     text: "Los clubes, comunidades y eventos de cada universidad, en una sola vista.",
   },
@@ -51,6 +55,11 @@ const LINKS = [
     href: ROUTES.associations,
     label: "Asociaciones y comunidades",
     text: "Clubes universitarios y comunidades abiertas.",
+  },
+  {
+    href: ROUTES.retoPath,
+    label: "Reto Path",
+    text: "Competiciones universitarias de casos junto a clubes colaboradores.",
   },
   {
     href: ROUTES.universities,

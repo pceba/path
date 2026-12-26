@@ -48,10 +48,10 @@ const TOOLKIT_ITEMS: readonly ToolkitCard[] = [
   },
   {
     number: "04",
-    title: "Radar de eventos",
-    body: "Vuestras jornadas abiertas, foros y competiciones aparecen en el calendario público con descarga directa en .ics.",
-    linkHref: ROUTES.events,
-    linkLabel: "Ver calendario de eventos",
+    title: "Radar de eventos y Reto Path",
+    body: "Vuestras jornadas abiertas aparecen en el calendario con .ics, y podéis co-organizar una edición de Reto Path en vuestro campus.",
+    linkHref: ROUTES.retoPath,
+    linkLabel: "Conocer Reto Path",
   },
 ];
 

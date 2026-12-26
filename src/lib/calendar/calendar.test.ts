@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { INDUSTRIES } from "../../../content/catalog";
-import { buildIcs } from "./ics";
+import { buildIcs, buildProgrammesIcs } from "./ics";
 import { parseProgrammes } from "./parse";
 import { groupByMonth, statusOf } from "./status";
 import { PROGRAMMES, type Programme } from "./types";
@@ -84,5 +84,14 @@ describe("status and ics", () => {
     expect(ics).toContain("DTEND;VALUE=DATE:20270101");
     expect(ics).toContain("SUMMARY:Abre: Acme\\, S.L. (Prácticas)");
     expect(ics.split("BEGIN:VEVENT").length - 1).toBe(2);
+  });
+  it("builds a combined industry calendar file and skips undated rows", () => {
+    expect(buildProgrammesIcs([row(null, null)])).toBeNull();
+    const ics = buildProgrammesIcs([row("2026-12-31", null), row(null, null)], {
+      label: "Consultoría",
+      stamp: new Date("2026-11-28T10:00:00Z"),
+    })!;
+    expect(ics).toContain("X-WR-CALNAME:Path: plazos de Consultoría");
+    expect(ics.split("BEGIN:VEVENT").length - 1).toBe(1);
   });
 });

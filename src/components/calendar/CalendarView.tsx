@@ -14,7 +14,7 @@ import {
   useFilterParams,
 } from "@/components/ui";
 import { RouteArt } from "@/components/data-views/RouteArt";
-import { buildIcs } from "@/lib/calendar/ics";
+import { buildIcs, buildProgrammesIcs } from "@/lib/calendar/ics";
 import {
   formatDate,
   groupByMonth,
@@ -55,6 +55,28 @@ function downloadIcs(p: Programme) {
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
+}
+
+function downloadIndustryIcs(
+  rows: readonly Programme[],
+  industrySlug: IndustrySlug | null,
+  industryTitle: string | null,
+) {
+  const ics = buildProgrammesIcs(rows, { label: industryTitle ?? undefined });
+  if (!ics) return;
+  const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `path-plazos-${industrySlug ?? "todas"}.ics`;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  toast(
+    industryTitle
+      ? `Calendario .ics de ${industryTitle} descargado.`
+      : "Calendario .ics con todos los plazos publicados descargado.",
+  );
 }
 
 function addToTracker(p: Programme) {
@@ -311,6 +333,10 @@ function CalendarBody({
   const dated = rows.filter((p) => p.opens || p.closes);
   const undated = rows.filter((p) => !p.opens && !p.closes);
   const statusFor = (p: Programme): Status => (today ? statusOf(p, today) : "nodates");
+  const activeIndustryTitle = industry
+    ? (INDUSTRIES.find((i) => i.slug === industry)?.title ?? null)
+    : null;
+  const eventsHref = industry ? `/eventos?industria=${industry}` : "/eventos";
 
   return (
     <div className={styles.view}>
@@ -327,6 +353,24 @@ function CalendarBody({
             ))}
           </FilterGroup>
         </FilterBar>
+
+        <div className={styles.exportRow}>
+          {dated.length > 0 ? (
+            <Button
+              variant="secondary"
+              onClick={() => downloadIndustryIcs(dated, industry, activeIndustryTitle)}
+            >
+              {activeIndustryTitle
+                ? `Descargar plazos de ${activeIndustryTitle} (.ics)`
+                : "Descargar plazos publicados (.ics)"}
+            </Button>
+          ) : null}
+          <Link href={eventsHref} className={styles.alertLink}>
+            {activeIndustryTitle
+              ? `Ver eventos de ${activeIndustryTitle} (.ics por industria)`
+              : "Ver radar de eventos y ferias (.ics por industria)"}
+          </Link>
+        </div>
 
         {watchedCount > 0 ? (
           <div className={styles.watchBar} role="region" aria-label="Programas seguidos">
