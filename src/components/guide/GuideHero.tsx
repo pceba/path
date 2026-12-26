@@ -7,10 +7,11 @@ import { PageHeader } from "../ui/PageHeader";
 import styles from "./guide.module.css";
 
 /**
- * Header of a guide page: a `page`-size PageHeader (eyebrow, the page's h1, its lead, facts and
- * actions) beside the industry's photo, cropped and faded into the paper so it never reads as a
- * full-bleed stock image. An industry without a photo yet shows its cover art in the same frame. The photo is decorative (`alt=""`): the title already names the industry.
- * `hub` is the industry's own page (larger photo, loaded first); `section` is a page inside it.
+ * Header of a guide page.
+ * - `hub` (default): `page`-size PageHeader beside the industry's photo (or cover art), cropped
+ *   and faded into the paper. Decorative (`alt=""`): the title already names the industry.
+ * - `section`: compact editorial chapter header with no photo so the reading body starts above the
+ *   fold — eyebrow with the route mark, smaller Newsreader h1, lead, and a quiet meta bar.
  */
 export function GuideHero({
   slug,
@@ -32,6 +33,30 @@ export function GuideHero({
   actions?: ReactNode;
   variant?: "hub" | "section";
 }) {
+  if (variant === "section") {
+    return (
+      <header className={styles.sectionHero}>
+        <p className={styles.sectionEyebrow}>{eyebrow}</p>
+        <h1 id={titleId} className={styles.sectionTitle}>
+          {title}
+        </h1>
+        <p className={styles.sectionLead}>{lead}</p>
+        {facts?.length || actions ? (
+          <div className={styles.sectionMeta}>
+            {facts?.length ? (
+              <ul className={styles.sectionFacts}>
+                {facts.map((f, i) => (
+                  <li key={i}>{f}</li>
+                ))}
+              </ul>
+            ) : null}
+            {actions ? <div className={styles.sectionActions}>{actions}</div> : null}
+          </div>
+        ) : null}
+      </header>
+    );
+  }
+
   const { photo } = INDUSTRY_NOTES[slug];
   return (
     <div className={styles.hero} data-variant={variant}>
@@ -57,13 +82,9 @@ export function GuideHero({
             <Image
               src={photo.src}
               alt=""
-              sizes={
-                variant === "hub"
-                  ? "(min-width: 64rem) 36rem, (min-width: 40rem) 60vw, 100vw"
-                  : "(min-width: 64rem) 24rem, (min-width: 40rem) 40vw, 100vw"
-              }
+              sizes="(min-width: 64rem) 36rem, (min-width: 40rem) 60vw, 100vw"
               placeholder="blur"
-              preload={variant === "hub"}
+              preload
               className={styles.photo}
             />
           ) : (

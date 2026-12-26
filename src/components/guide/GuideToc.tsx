@@ -4,22 +4,27 @@ import { useEffect, useState } from "react";
 import type { TocItem } from "./headings";
 import styles from "./guide.module.css";
 
-/** Distance from the top of the viewport (sticky header plus a margin) where a heading counts as "current". */
-const OFFSET = 112;
+/**
+ * Minimum distance from the top of the viewport (sticky header plus margin) where a heading counts
+ * as "current". If the root scroll-padding and a heading's scroll-margin push anchor targets lower,
+ * the threshold adapts so clicking a TOC link always marks its target current.
+ */
+const MIN_OFFSET = 112;
 
 /**
- * "En esta página": the page's `##` headings with scroll-spy. Wide screens get a sticky list in
- * the right margin (`rail`); narrower ones get a collapsible row above the article (`compact`,
- * details/summary, so it works before JavaScript). CSS shows only one at a time, so assistive tech
- * sees a single navigation. The current heading carries `aria-current="location"`.
+ * "En esta página": the page's `##` headings with scroll-spy.
+ * - `rail`: sticky right-margin list (used on standalone preparation guides).
+ * - `nested`: inline list tucked under the current chapter inside `SectionNav` on chapter pages.
+ * - `compact`: collapsible row above the article on narrower viewports (works before JavaScript).
+ * CSS displays only one at a time, so assistive tech sees a single navigation. The current heading
+ * carries `aria-current="location"`.
  */
 export function GuideToc({
   items,
   variant,
 }: {
   items: TocItem[];
-  /** `rail` is a grid column on wide screens; `compact` sits above the article. Mount one of each. */
-  variant: "rail" | "compact";
+  variant: "rail" | "compact" | "nested";
 }) {
   const [active, setActive] = useState<string | null>(null);
 
@@ -31,10 +36,28 @@ export function GuideToc({
     let raf = 0;
     const update = () => {
       raf = 0;
+      const rootPad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
       let current: string | null = null;
       for (const h of heads) {
-        if (h.getBoundingClientRect().top <= OFFSET) current = h.id;
+        const margin = parseFloat(getComputedStyle(h).scrollMarginTop) || 0;
+        const threshold = Math.max(MIN_OFFSET, rootPad + margin + 16);
+        if (h.getBoundingClientRect().top <= threshold) current = h.id;
         else break;
+      }
+      // If the page reaches the bottom before the final heading can scroll past threshold
+      // (for example on a short closing section), highlight the hash target or last visible heading.
+      if (
+        window.scrollY > 0 &&
+        window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4
+      ) {
+        const hashId = window.location.hash.slice(1);
+        const hashed = heads.find((h) => h.id === hashId);
+        const last = heads[heads.length - 1];
+        if (hashed && hashed.getBoundingClientRect().top < window.innerHeight) {
+          current = hashed.id;
+        } else if (last && last.getBoundingClientRect().top < window.innerHeight) {
+          current = last.id;
+        }
       }
       setActive(current);
     };
@@ -44,9 +67,11 @@ export function GuideToc({
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
+    window.addEventListener("hashchange", onScroll);
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      window.removeEventListener("hashchange", onScroll);
       if (raf) cancelAnimationFrame(raf);
     };
   }, [items]);
@@ -73,6 +98,13 @@ export function GuideToc({
     return (
       <nav aria-label="En esta página" className={styles.tocRail}>
         <p className={styles.tocTitle}>En esta página</p>
+        {list}
+      </nav>
+    );
+  }
+  if (variant === "nested") {
+    return (
+      <nav aria-label="En esta página" className={styles.tocNested}>
         {list}
       </nav>
     );

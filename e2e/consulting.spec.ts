@@ -80,10 +80,9 @@ test("section nav marks the current page and jumps to another section", async ({
   await page.goto("/industrias/consultoria/proceso");
   const nav = page.getByRole("navigation", { name: "En esta guía" });
   if (isMobile) await nav.locator("summary").click();
-  await expect(nav.getByRole("link", { name: "Proceso de selección" })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
+  await expect(
+    nav.getByRole("link", { name: "Proceso de selección", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
   await nav.getByRole("link", { name: "Empresas en España" }).click();
   await expect(page).toHaveURL(/\/empresas$/);
 });

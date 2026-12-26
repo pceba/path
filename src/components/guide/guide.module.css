@@ -1,27 +1,68 @@
 /* Guide pages: hero with photo, editorial index, reading line, table of contents, pager.
    Same language as the home (hairlines, Newsreader titles, the dotted route line). Tokens only. */
 
-/* --- Section page layout: section rail | article | table of contents ------------------------- */
+/* --- Section page layout: single quiet left index | primary reading sheet -------------------- */
 .layout {
   display: grid;
-  gap: var(--space-6);
+  gap: var(--space-4);
   padding-block: var(--space-2) var(--space-12);
 }
 @media (min-width: 60rem) {
   .layout {
-    grid-template-columns: 13rem minmax(0, 1fr);
-    gap: var(--space-12);
-    align-items: start;
-  }
-}
-/* The article keeps a reading column; the rails sit at the edges of the wide container. */
-@media (min-width: 78rem) {
-  .layout {
-    grid-template-columns: 13rem minmax(0, 46rem) 13rem;
-    justify-content: space-between;
+    grid-template-columns: 15.5rem minmax(0, 1fr);
     gap: var(--space-10);
+    align-items: start;
+    padding-block: var(--space-4) var(--space-16);
   }
 }
+@media (min-width: 80rem) {
+  .layout {
+    grid-template-columns: 16rem minmax(0, 1fr);
+    gap: var(--space-12);
+  }
+}
+
+/* Primary reading plane: warm surface sheet clearly separated from the stone ground and nav. */
+.sheet {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  margin-inline: calc(-1 * var(--gutter-fluid));
+  padding: var(--space-5) var(--gutter-fluid) var(--space-8);
+  background: var(--color-surface);
+  border-block: 1px solid var(--color-border);
+}
+@media (min-width: 48rem) {
+  .sheet {
+    gap: var(--space-6);
+    inline-size: 100%;
+    max-inline-size: 50rem;
+    margin-inline: 0;
+    padding: var(--space-8) var(--space-10) var(--space-10);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+  }
+}
+@media (min-width: 75rem) {
+  .sheet {
+    gap: var(--space-7);
+    justify-self: center;
+    padding: var(--space-8) var(--space-12) var(--space-12);
+  }
+}
+
+/* Compact disclosures shown inside the reading flow below 60 rem; hidden once the left rail appears. */
+.compactNavs {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+@media (min-width: 60rem) {
+  .compactNavs {
+    display: none;
+  }
+}
+
 .main {
   display: grid;
   gap: var(--space-6);
@@ -139,6 +180,134 @@
   block-size: 1.1rem;
   margin-inline-end: var(--space-2);
   vertical-align: -0.2em;
+}
+.copyQuiet {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-block-size: var(--tap);
+  padding: var(--space-1) var(--space-2);
+  margin-block: calc(-1 * var(--space-2));
+  margin-inline-end: calc(-1 * var(--space-2));
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: 500 var(--text-xs) / 1.2 var(--font-sans);
+  cursor: pointer;
+}
+.copyQuiet:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.copyQuiet:active {
+  opacity: 0.75;
+}
+@media (hover: hover) and (pointer: fine) {
+  .copyQuiet:hover {
+    color: var(--color-text);
+    background: var(--color-bg);
+  }
+}
+.copyQuietIcon {
+  flex: none;
+  inline-size: 0.95rem;
+  block-size: 0.95rem;
+}
+
+/* --- Compact chapter hero (GuideHero variant="section"): no photo, content above the fold ---- */
+.sectionHero {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  padding-block-end: var(--space-1);
+}
+@media (min-width: 60rem) {
+  .sectionHero {
+    padding-block-end: var(--space-5);
+    border-block-end: 1px solid var(--color-border);
+  }
+}
+.sectionEyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font: 600 var(--text-xs) / 1.4 var(--font-sans);
+  color: var(--color-accent);
+  font-variant-numeric: var(--numeric-tabular);
+}
+.sectionEyebrow::before {
+  content: "";
+  flex: none;
+  inline-size: 1.5rem;
+  block-size: 0.45rem;
+  background:
+    radial-gradient(circle at 1px 50%, currentColor 1px, transparent 1.2px) 0 0 / 5px 100% repeat-x,
+    radial-gradient(circle at 50% 50%, currentColor 2.75px, transparent 3.25px) 100% 0 / 0.45rem
+      100% no-repeat;
+  opacity: 0.85;
+}
+.sectionTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-3xl);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display-lg);
+  color: var(--color-text);
+  text-wrap: balance;
+}
+.sectionLead {
+  margin: 0;
+  max-width: 60ch;
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+  text-wrap: pretty;
+}
+@media (min-width: 60rem) {
+  .sectionLead {
+    font-size: var(--text-lg);
+  }
+}
+.sectionMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-2);
+  inline-size: 100%;
+  margin-block-start: var(--space-2);
+}
+.sectionFacts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
+  font: 400 var(--text-xs) / 1.5 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
+}
+.sectionFacts li {
+  display: inline-flex;
+  align-items: center;
+}
+.sectionFacts li + li::before {
+  content: "";
+  display: inline-block;
+  inline-size: 3px;
+  block-size: 3px;
+  border-radius: 50%;
+  background: var(--color-rule);
+  margin-inline-end: var(--space-2);
+}
+.sectionActions {
+  display: inline-flex;
+  align-items: center;
 }
 
 /* --- Blocks on the industry page: a title column beside the content -------------------------- */
@@ -342,7 +511,8 @@
   color: var(--color-text);
   font-weight: 600;
 }
-.tocRail .tocLink[aria-current="location"]::before {
+.tocRail .tocLink[aria-current="location"]::before,
+.tocNested .tocLink[aria-current="location"]::before {
   content: "";
   position: absolute;
   inset-inline-start: -0.25rem;
@@ -351,6 +521,27 @@
   block-size: 0.4375rem;
   border-radius: 50%;
   background: var(--color-accent);
+}
+/* Nested TOC tucked under the current chapter inside SectionNav on desktop. */
+.tocNested {
+  display: none;
+}
+@media (min-width: 60rem) {
+  .tocNested {
+    display: block;
+    margin: var(--space-1) 0 var(--space-2) calc(var(--space-2) + 0.75rem);
+  }
+}
+.tocNested .tocList {
+  border-inline-start: 1px solid var(--color-border);
+}
+.tocNested .tocLink {
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}
+.tocNested .tocLink[aria-current="location"]::before {
+  inset-block-start: 0.62em;
 }
 @media (hover: hover) and (pointer: fine) {
   .tocLink:hover {
