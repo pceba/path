@@ -1,6 +1,6 @@
 /**
  * Icon geometry on a 24 px grid. Pure data, so the same shapes render in the DOM (`Icon`) and
- * inside Satori (OG images). Strokes are 1.5 px, round caps and joins, `currentColor`.
+ * inside Satori (OG images). Strokes are 1.75 px, round caps and joins, `currentColor`.
  */
 export type IconShape = {
   d: string;
@@ -42,6 +42,17 @@ export const ICON_NAMES = [
   "type-podcast",
   "type-newsletter",
   "type-community",
+  "danger",
+  "check",
+  "bookmark-filled",
+  "copy",
+  "download",
+  "link",
+  "focus",
+  "brackets",
+  "brackets-off",
+  "grid",
+  "arrow-right",
 ] as const;
 export type IconName = (typeof ICON_NAMES)[number];
 
@@ -74,6 +85,17 @@ export const ICON_LABELS: Record<IconName, string> = {
   "type-podcast": "Podcast",
   "type-newsletter": "Newsletter",
   "type-community": "Comunidad",
+  danger: "Peligro",
+  check: "Comprobado",
+  "bookmark-filled": "Guardado",
+  copy: "Copiar",
+  download: "Descargar",
+  link: "Enlace",
+  focus: "Modo foco",
+  brackets: "Mostrar citas",
+  "brackets-off": "Ocultar citas",
+  grid: "Industrias",
+  "arrow-right": "Siguiente",
 };
 
 export const ICON_SHAPES: Record<IconName, IconShape[]> = {
@@ -141,4 +163,39 @@ export const ICON_SHAPES: Record<IconName, IconShape[]> = {
     line(circle(17, 10, 2.3)),
     line("M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5M15.5 15c3 0 5.5 1.2 5.5 4"),
   ],
+  danger: [line(circle(12, 12, 8.5)), line("M12 7.5v5"), dot(12, 16.5)],
+  check: [line("M4.5 12.5l5 5 10-10.5")],
+  "bookmark-filled": [
+    line("M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"),
+    { d: "M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z", fill: true },
+  ],
+  copy: [
+    line(
+      "M9 9h10a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 19 20.5H9A1.5 1.5 0 0 1 7.5 19v-8.5A1.5 1.5 0 0 1 9 9z",
+    ),
+    line("M6 15H5a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 5 3.5h8.5A1.5 1.5 0 0 1 15 5v1"),
+  ],
+  download: [line("M12 4v11m0 0-4-4m4 4 4-4"), line("M4 19h16")],
+  link: [
+    line("M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"),
+    line("M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"),
+  ],
+  focus: [line("M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4")],
+  brackets: [line("M9 5H6v14h3M15 5h3v14h-3")],
+  "brackets-off": [line("M9 5H6v14h3M15 5h3v14h-3"), line("M19 5L5 19")],
+  grid: [
+    line(
+      "M4 5.5A1.5 1.5 0 0 1 5.5 4h4A1.5 1.5 0 0 1 11 5.5v4A1.5 1.5 0 0 1 9.5 11h-4A1.5 1.5 0 0 1 4 9.5z",
+    ),
+    line(
+      "M13 5.5A1.5 1.5 0 0 1 14.5 4h4A1.5 1.5 0 0 1 20 5.5v4A1.5 1.5 0 0 1 18.5 11h-4A1.5 1.5 0 0 1 13 9.5z",
+    ),
+    line(
+      "M4 14.5A1.5 1.5 0 0 1 5.5 13h4A1.5 1.5 0 0 1 11 14.5v4A1.5 1.5 0 0 1 9.5 20h-4A1.5 1.5 0 0 1 4 18.5z",
+    ),
+    line(
+      "M13 14.5A1.5 1.5 0 0 1 14.5 13h4A1.5 1.5 0 0 1 20 14.5v4A1.5 1.5 0 0 1 18.5 20h-4A1.5 1.5 0 0 1 13 18.5z",
+    ),
+  ],
+  "arrow-right": [line("M5 12h14M13 6l6 6-6 6")],
 };

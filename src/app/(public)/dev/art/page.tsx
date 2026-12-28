@@ -93,7 +93,7 @@ export default function ArtShowcase() {
 
       <Block name="Iconos">
         <Text variant="muted">
-          24 px, trazo de 1,5 px, extremos redondos, <code>currentColor</code>. Decorativos por
+          24 px, trazo de 1,75 px, extremos redondos, <code>currentColor</code>. Decorativos por
           defecto; con <code>title</code> cuando son lo único que hay en un control.
         </Text>
         <Both>

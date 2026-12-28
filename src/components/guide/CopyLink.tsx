@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/icons";
 import { Button, toast } from "@/components/ui";
 import styles from "./guide.module.css";
 
@@ -19,19 +20,11 @@ export function CopyLink({ variant = "button" }: { variant?: "button" | "quiet" 
   };
 
   const icon = (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
+    <Icon
+      name="link"
+      size={16}
       className={variant === "quiet" ? styles.copyQuietIcon : styles.copyIcon}
-    >
-      <path
-        d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-    </svg>
+    />
   );
 
   if (variant === "quiet") {

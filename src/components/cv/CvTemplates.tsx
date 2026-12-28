@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { Icon } from "@/components/icons";
 import { Button, Tag, toast } from "@/components/ui";
 import { CV_TEMPLATES, type CvTemplate } from "../../../content/preparacion/cv-templates";
 import styles from "./cv-templates.module.css";
@@ -142,39 +143,12 @@ export function CvTemplates({ templates = CV_TEMPLATES }: { templates?: readonly
 
           <div className={styles.actions}>
             <Button variant="primary" onClick={() => void handleCopy(active)}>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect
-                  x="9"
-                  y="9"
-                  width="11"
-                  height="11"
-                  rx="2"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                />
-                <path
-                  d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                />
-              </svg>
+              <Icon name="copy" size={16} />
               {copiedId === active.id ? "Plantilla copiada" : "Copiar plantilla"}
             </Button>
 
             <Button variant="secondary" onClick={() => handleDownload(active)}>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M12 4v11m0 0-4-4m4 4 4-4M4 19h16"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <Icon name="download" size={16} />
               Descargar .txt
             </Button>
           </div>

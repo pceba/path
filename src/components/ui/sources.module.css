@@ -11,7 +11,7 @@
   border-radius: var(--radius-xs);
   font: 500 0.7em / 1.1 var(--font-sans);
   font-variant-numeric: var(--numeric-tabular);
-  letter-spacing: -0.01em;
+  letter-spacing: var(--tracking-display-lg);
   color: var(--color-text-muted);
   text-decoration: none;
   position: relative;
@@ -28,7 +28,7 @@
 .cite a:focus-visible {
   color: var(--color-accent);
   background: var(--color-accent-soft);
-  outline: 2px solid var(--color-focus);
+  outline: var(--focus-ring-w) solid var(--color-focus);
   outline-offset: 1px;
 }
 @media (hover: hover) and (pointer: fine) {

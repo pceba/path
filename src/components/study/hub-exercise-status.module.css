@@ -15,7 +15,7 @@
 
 .compact {
   padding: var(--space-0-5) var(--space-2);
-  font-size: var(--text-2xs);
+  font-size: var(--text-caption);
 }
 
 .icon {

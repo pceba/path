@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { Icon } from "@/components/icons";
 import {
   Button,
   Chip,
@@ -79,22 +80,7 @@ function SaveButton({
 }) {
   return (
     <Button variant="ghost" disabled={busy} onClick={() => onToggle(posting)}>
-      <svg
-        className={styles.bookmark}
-        viewBox="0 0 24 24"
-        width="16"
-        height="16"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path
-          d="M6 3h12v18l-6-4.5L6 21z"
-          fill={saved ? "currentColor" : "none"}
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinejoin="round"
-        />
-      </svg>
+      <Icon name={saved ? "bookmark-filled" : "bookmark"} size={16} className={styles.bookmark} />
       {saved ? "Guardada" : short ? "Guardar" : "Guardar oferta"}
       <span className={styles.sr}>
         {saved ? ". Quitar de guardadas" : short ? " oferta" : ""} ({posting.title},{" "}

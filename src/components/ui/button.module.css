@@ -33,7 +33,7 @@
 }
 .secondary {
   background: var(--color-surface);
-  border-color: var(--color-border);
+  border-color: var(--color-border-control);
   color: var(--color-text);
 }
 .danger {
@@ -64,8 +64,8 @@
     background: color-mix(in oklch, var(--color-accent), var(--color-text) 20%);
   }
   .secondary:hover {
-    border-color: var(--color-rule);
-    background: var(--color-bg);
+    border-color: var(--color-text);
+    background: var(--color-sunken);
   }
   .ghost:hover {
     text-decoration-color: currentcolor;

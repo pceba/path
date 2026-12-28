@@ -117,10 +117,10 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4) var(--space-6);
-  padding: var(--space-6);
+  padding: var(--pad-panel);
   background: var(--color-surface);
   border: 1px solid var(--color-rule);
-  border-inline-start: 4px solid var(--color-accent);
+  border-inline-start: var(--border-accent-w) solid var(--color-accent);
   border-radius: var(--radius-lg);
 }
 
@@ -255,9 +255,9 @@
 
 .clearDateButton {
   min-block-size: var(--tap);
-  padding: 0 var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-full);
   background: transparent;
   color: var(--color-text-muted);
   font: 500 var(--text-xs) / 1 var(--font-sans);
@@ -272,7 +272,7 @@
 @media (hover: hover) and (pointer: fine) {
   .clearDateButton:hover {
     color: var(--color-text);
-    border-color: var(--color-rule);
+    border-color: var(--color-text);
   }
 }
 

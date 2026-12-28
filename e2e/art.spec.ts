@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { INDUSTRIES } from "../content/catalog";
+import { ICON_NAMES } from "../src/components/icons/shapes";
 
 /**
  * U4: the `/dev/art` gallery (served by the production build too), the covers where they are
@@ -152,7 +153,7 @@ test.describe("gallery", () => {
         external: svgs.filter((s) => /https?:|url\(/.test(s.outerHTML)).length,
       };
     });
-    expect(found.count).toBe(INDUSTRIES.length * 6 + 57 + 8); // gallery in <main>: covers (three sizes x two surfaces per industry) + icons (18 x 3 + 3 titled) + illustrations; shell icons are checked below, not counted
+    expect(found.count).toBe(INDUSTRIES.length * 6 + ICON_NAMES.length * 2 + 3 + 8); // gallery in <main>: covers (three sizes x two surfaces per industry) + icons (all x 2 + 3 titled) + illustrations; shell icons are checked below, not counted
     expect(found.foreign).toBe(0);
     expect(found.external).toBe(0);
     const origin = new URL(page.url()).origin;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { Icon } from "@/components/icons";
 import type { IndustrySlug } from "../../../content/catalog";
 import {
   getDoneExercisesSnapshot,
@@ -35,15 +36,7 @@ export function HubExerciseStatus({
 
   return (
     <span className={`${styles.badge} ${compact ? styles.compact : ""}`}>
-      <svg className={styles.icon} viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <path
-          d="M3.5 8.5 6.5 11.5 12.5 4.5"
-          stroke="currentColor"
-          strokeWidth="1.75"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
+      <Icon name="check" size={14} className={styles.icon} />
       Completado en este navegador
     </span>
   );

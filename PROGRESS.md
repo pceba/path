@@ -1,20 +1,27 @@
 # PROGRESS
 
-Last updated: 2026-12-28 (Active learning studio, 7/7 simulators, gym 2.0, and `/estudio` complete)
+Last updated: 2026-12-28 (Design system consistency, variable Source Sans 3, and unified 1.75 px icon set)
 
 ## Current step
 
-Branch `feat/active-learning-studio-and-simulators` (4 parallel tracks merged + bundle-split + full verification green: 677/677 unit tests, 161/161 static build, 50/50 routes <= 200 kB gzip max 198.8 kB, WASM stamp + sponsorships OK, Playwright 1050 passed + re-runs 87/87 and 96/96 green):
+Stacked branch `ws-a/design-system-consistency` (branched from PR #43 `feat/active-learning-studio-and-simulators` at `e5fdd45`):
 
-- **Track 1 (7/7 interactive industry simulators):** added bespoke simulators with live inline SVGs and zero `<img>` tags for Banca de inversión (`ValuationSimulator`), Private Equity (`LboSimulator` + sensitivity sliders), Emprendimiento (`StartupMetricsSimulator` + Cap Table bar), Big Law (`DueDiligenceSimulator` + risk matrix), IA (`RagArchitectureSimulator` + pipeline SVG) and Data Science (`AbTestSqlSimulator` + guardrail chart), plus local completion store (`path:exercise-done.v1`) wired into Consultoría (`CaseSimulator`). Lazy-loaded via `SimulatorMount`.
-- **Track 2 (Active learning reading workbench):** `StudyToolbar` (`A/A+`, `Foco` with `Escape`, local notes/bookmarks `.md`), `ChapterShell` (`Alt+←/→`), 28 MDX-verified `ChapterQuickCheck` recall cards (server-filtered), `RailProgress` + mobile sheet read checkmarks, and `.sheet` study UI for `/preparacion/guias/[guia]`.
-- **Track 3 (Training Gym 2.0 & 7/7 prep):** 42 Leitner SRS flashcards (`FlashcardDrill`), `MathDrill 2.0` (difficulty tiers, local record, copy result), `ExhibitDrill` expanded to 10 exhibits, 9 AI Practice modes covering 7/7 industries + pre-BYOK sample feedback preview (lazy-loaded), and 7/7 Question Bank with zero-AI 2-min `QuestionRehearsal` (hidden in print).
-- **Track 4 (`/estudio` cockpit & sprint planner):** dedicated `/estudio` route aggregating all 11 browser-local stores (readiness, streak, review queue, interview sprint planner with countdown, aggregated notes `.md`, JSON backup, two-step reset), plus zero-CLS `ResumeStudyBanner`, `IndustryProgressBadge`, and `HubExerciseStatus`.
-- **Bundle & UX polish:** split `activity.ts`, `number-format.ts`, `done-store.ts`, `_lib/meta.ts`, `demo-feedback.ts`, `LazyFlashcardDrill`, `LazyExhibitDrill`, and `SimulatorMount`; fixed `.sqlPreview` keyboard scrollability, 44 px hub target, and `Segmented` wrapping at 375 px.
+- **Tokens & frame rhythm:** added append-only `--pad-card`, `--pad-card-compact`, `--pad-panel`, `--gap-split`, `--border-w`, `--border-accent-w`, `--focus-ring-w`, `--focus-ring-offset`, and `--icon-xs/sm/md/lg` in `src/styles/tokens.css`; aligned `/comunidad/asociaciones`, `/consejo-editorial`, and `/semanal` to `<Page wide>`; tightened `<Breadcrumbs>` → `<PageHeader>` spacing.
+- **Typography:** upgraded `Source Sans 3` to variable weight (`<= 2` preloads verified), unified `.h3` to Newsreader display, moved non-code UI counters/timers/scores to tabular `--font-sans`, bumped live 11 px badges/keycaps to `--text-caption` (12 px), and removed stray uppercase/raw tracking.
+- **Zero-dep icons (1.75 px):** expanded `src/components/icons/shapes.ts` with 11 glyphs, bumped `Icon` and `BottomBar` stroke to `1.75 px`, and refactored 17 hand-rolled inline SVGs across UI, nav, postings, calendar, CV, guides, hero, and study badges.
+- **Norman/Krug signifiers & polish:** promoted interactive control borders to `--color-border-control` (WCAG 1.4.11), unified 53 focus rings to `--focus-ring-w` (3 px) and accent bars to `--border-accent-w` (3 px), separated static `Tag` (`--radius-sm`) from clickable pill actions (`--radius-full`), unified solid `var(--color-surface)` cards/callouts, brought `Toast.close` to `--tap` (44 px), and removed raw spacing/border literals.
+- **Bundle trim:** dropped barrel import from `src/app/error.tsx`, cutting **15.7 kB gzip** off every route (50/50 routes green, max **186.3 kB** on `/preparacion/practica-ia`).
+
+## Verification
+
+- `format:check`, `typecheck`, `lint`, `check-wasm-stamp`, `check-sponsorships`: exit 0.
+- `npm test`: all suites passing (including `contrast.test.ts`, `punctuation.test.ts`, `art.test.tsx`, `primitives.test.tsx`).
+- `next build`: 161/161 static pages; `bundle-budget`: 50/50 routes <= 200 kB (max 186.3 kB gzip).
+- Playwright E2E (15 affected specs): **395 passed, 79 skipped, 0 failed**.
 
 ## Next task
 
-1. Wait for CI (`check`, `supabase-rls`) on the PR for `feat/active-learning-studio-and-simulators` and squash-merge once green.
+1. Wait for CI on stacked PR `ws-a/design-system-consistency` (base `feat/active-learning-studio-and-simulators`), squash-merge PR #43 into `main`, then rebase/merge this PR.
 2. Optional cleanup: remove unused `src/components/guide/PagerCards.tsx` and `.pager*`/`.compactNavs` CSS; refresh visual baselines if desired.
 3. Optional technical polish: review open Dependabot PRs (`#35` `thiserror`, `#40`, `#41`, `#42`); apply `20261226090000_sponsorships.sql` before enabling sponsorships.
 

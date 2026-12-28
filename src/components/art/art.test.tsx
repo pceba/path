@@ -106,12 +106,12 @@ describe("icons", () => {
     }
   });
 
-  it("draws on a 24 px grid with a 1.5 px round stroke in currentColor", () => {
+  it("draws on a 24 px grid with a 1.75 px round stroke in currentColor", () => {
     const out = html(<Icon name="search" />);
     expect(out).toContain('viewBox="0 0 24 24"');
     expect(out).toContain('width="24"');
     expect(out).toContain('stroke="currentColor"');
-    expect(out).toContain('stroke-width="1.5"');
+    expect(out).toContain('stroke-width="1.75"');
     expect(out).toContain('stroke-linecap="round"');
     expect(out).toContain('stroke-linejoin="round"');
   });

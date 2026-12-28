@@ -2,10 +2,10 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4em;
-  padding: var(--space-1) 0.55rem;
+  padding: var(--space-0-5) var(--space-2);
   font: 500 var(--text-xs) / 1.2 var(--font-sans);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   color: var(--color-text);
   background: var(--color-surface);
   white-space: nowrap;
@@ -45,7 +45,7 @@
 
 /* Shapes. */
 .mono {
-  padding: 0.15rem 0.6rem;
+  padding: var(--space-0-5) var(--space-2);
   font: 500 var(--text-eyebrow) / 1.6 var(--font-sans);
   font-variant-numeric: var(--numeric-tabular);
 }

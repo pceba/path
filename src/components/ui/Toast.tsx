@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { Icon } from "@/components/icons";
 import styles from "./toast.module.css";
 
 type ToastItem = { id: number; message: string; leaving?: boolean };
@@ -130,14 +131,7 @@ export function Toaster() {
             aria-label="Cerrar aviso"
             onClick={() => dismissToast(t.id)}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M6 6l12 12M18 6L6 18"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            </svg>
+            <Icon name="close" size={16} />
           </button>
         </div>
       ))}

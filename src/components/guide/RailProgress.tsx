@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { Icon } from "@/components/icons";
 import {
   countReadChapters,
   getReadSnapshot,
@@ -100,19 +101,7 @@ export function RailChapterStatus({
   return (
     <span className={className} aria-hidden="true">
       {isBookmarked ? <span className={bookmarkClassName} title="Guardado" /> : null}
-      {isRead ? (
-        <svg viewBox="0 0 16 16" className={checkClassName}>
-          <title>Leído</title>
-          <path
-            d="M3.2 8.4l3.1 3.1 6.5-6.6"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      ) : null}
+      {isRead ? <Icon name="check" size={14} title="Leído" className={checkClassName} /> : null}
     </span>
   );
 }

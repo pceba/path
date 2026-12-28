@@ -6,10 +6,10 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3) var(--space-6);
-  padding: var(--space-4) var(--space-5);
+  padding: var(--pad-card-compact) var(--pad-card);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-inline-start: 3px solid var(--color-accent);
+  border-inline-start: var(--border-accent-w) solid var(--color-accent);
   border-radius: var(--radius-lg);
 }
 
@@ -52,8 +52,8 @@
   align-items: center;
   gap: var(--space-1-5);
   min-block-size: var(--tap);
-  padding: 0 var(--space-4);
-  border-radius: var(--radius-md);
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-full);
   background: var(--color-text);
   color: var(--color-bg);
   font: 600 var(--text-sm) / 1 var(--font-sans);
@@ -63,9 +63,9 @@
 
 .primary:focus-visible,
 .secondary:focus-visible {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 2px;
-  border-radius: var(--radius-sm);
+  outline: var(--focus-ring-w) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+  border-radius: var(--radius-full);
 }
 
 .secondary {

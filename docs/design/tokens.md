@@ -10,13 +10,13 @@ so a value that drops below AA fails `npm test`).
 
 ### Families (v7, 2026-11-30)
 
-| Token                   | Face                         | Use                                                                                         |
-| ----------------------- | ---------------------------- | ------------------------------------------------------------------------------------------- |
-| `--font-display`        | Newsreader, variable, `opsz` | h1-h3, `PageHeader` title, big figures (`Stat`, card values). Weight 500, light 400         |
-| `--font-display-italic` | Newsreader italic            | an emphasised word inside a heading (`h1 em`); separate file, never preloaded               |
-| `--font-serif`          | alias of `--font-display`    | old name, kept                                                                              |
-| `--font-sans`           | Source Sans 3 (400/500/600)  | body, UI, buttons, labels, tables, eyebrows, counters, chapter numbers, badges, h4 and down |
-| `--font-mono`           | system monospace stack       | `code` and `pre` only (no webfont)                                                          |
+| Token                   | Face                              | Use                                                                                         |
+| ----------------------- | --------------------------------- | ------------------------------------------------------------------------------------------- |
+| `--font-display`        | Newsreader, variable, `opsz`      | h1-h3, `PageHeader` title, big figures (`Stat`, card values). Weight 500, light 400         |
+| `--font-display-italic` | Newsreader italic                 | an emphasised word inside a heading (`h1 em`); separate file, never preloaded               |
+| `--font-serif`          | alias of `--font-display`         | old name, kept                                                                              |
+| `--font-sans`           | Source Sans 3 (variable, 400-700) | body, UI, buttons, labels, tables, eyebrows, counters, chapter numbers, badges, h4 and down |
+| `--font-mono`           | system monospace stack            | `code` and `pre` only (no webfont)                                                          |
 
 Both faces are self-hosted by `next/font/google` with `display: swap`; only the two upright files
 are preloaded. Eyebrows, counters and chapter numbers ("01") are sentence case in the text face
@@ -62,7 +62,20 @@ the only intentional literal font size left.
 `0.4rem`, `0.55rem`, one-off `calc()`) stay as they are: do not invent a token for them.
 
 Radii: `--radius-xs 2 · sm 6 · md 8 · lg 10 · xl 16 · 2xl 24 · full 9999`. `--radius-pill` is an alias
-of `--radius-full` (one value, two valid names; new code writes `--radius-full`).
+of `--radius-full` (one value, two valid names; new code writes `--radius-full`). Shape grammar:
+`--radius-full` for clickable pills and actions (`Button`, `Chip`, `Segmented`), `--radius-sm` for
+non-clickable labels (`Tag`), `--radius-md` for inputs and controls, `--radius-lg` for cards and
+callouts, `--radius-xl` for workbenches and simulators.
+
+Semantic container, stroke and icon tokens (append-only): `--pad-card` (`--space-5`),
+`--pad-card-compact` (`--space-4`), `--pad-panel` (`clamp(--space-5, 3vw, --space-6)`),
+`--gap-split` (`clamp(2.5rem, 5vw, 6rem)`), `--border-w` (`1px`), `--border-accent-w` (`3px`),
+`--focus-ring-w` (`3px`), `--focus-ring-offset` (`2px`), `--icon-xs` (`14px`), `--icon-sm` (`16px`),
+`--icon-md` (`20px`), `--icon-lg` (`24px`).
+
+All interactive controls (`Button` secondary, `Chip`, `Segmented`, `FilterBar` toggle, header
+search pill, simulator options) use `--color-border-control` (≥ 3:1 against bg and surface).
+`--color-border` is reserved strictly for decorative dividers and resting card hairlines.
 
 Media queries cannot read custom properties; breakpoints are written as literals and mean:
 `40rem` (phone → tablet), `48rem` (tablet), `64rem` (desktop).

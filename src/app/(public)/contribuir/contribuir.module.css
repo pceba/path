@@ -37,7 +37,7 @@
 @media (min-width: 64rem) {
   .asks {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: clamp(2.5rem, 5vw, 6rem);
+    column-gap: var(--gap-split);
   }
   .ask:nth-last-child(2):nth-child(odd) {
     border-block-end: 1px solid var(--color-rule);

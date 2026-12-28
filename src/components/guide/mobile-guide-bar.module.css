@@ -43,7 +43,7 @@
   cursor: pointer;
 }
 .trigger:focus-visible {
-  outline: 2px solid var(--color-focus);
+  outline: var(--focus-ring-w) solid var(--color-focus);
   outline-offset: -2px;
   border-radius: var(--radius-sm);
 }
@@ -153,7 +153,7 @@
   color: var(--color-accent);
 }
 .chapterLink:focus-visible {
-  outline: 2px solid var(--color-focus);
+  outline: var(--focus-ring-w) solid var(--color-focus);
   outline-offset: 2px;
 }
 .chapterLink:active {
@@ -217,7 +217,7 @@
   text-decoration: none;
 }
 .tocLink:focus-visible {
-  outline: 2px solid var(--color-focus);
+  outline: var(--focus-ring-w) solid var(--color-focus);
   outline-offset: -2px;
   border-radius: var(--radius-xs);
 }

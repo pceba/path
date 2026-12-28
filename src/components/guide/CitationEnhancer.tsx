@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { Icon } from "@/components/icons";
 import styles from "./citations.module.css";
 
 export const CITES_STORAGE_KEY = "path:guide-cites";
@@ -179,25 +180,7 @@ export function CitationsToggle() {
   return (
     <button type="button" className={styles.toggle} aria-pressed={hidden} onClick={onToggle}>
       <span className={styles.toggleInner}>
-        <svg viewBox="0 0 24 24" aria-hidden="true" className={styles.toggleIcon}>
-          <path
-            d="M9 5H6v14h3M15 5h3v14h-3"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          {hidden ? (
-            <path
-              d="M19 5L5 19"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-            />
-          ) : null}
-        </svg>
+        <Icon name={hidden ? "brackets-off" : "brackets"} size={16} className={styles.toggleIcon} />
         <span>{hidden ? "Mostrar citas" : "Ocultar citas"}</span>
       </span>
     </button>
