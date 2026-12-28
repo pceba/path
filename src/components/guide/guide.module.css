@@ -22,6 +22,19 @@
   }
 }
 
+/* Focus mode: on desktop collapses the left section rail and centers the reading sheet cleanly. */
+@media (min-width: 60rem) {
+  .layout[data-focus-mode="true"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .layout[data-focus-mode="true"] [data-section-rail] {
+    display: none;
+  }
+  .layout[data-focus-mode="true"] .sheet {
+    justify-self: center;
+  }
+}
+
 /* Primary reading plane: warm surface sheet clearly separated from the stone ground and nav. */
 .sheet {
   display: grid;
@@ -325,7 +338,9 @@
 }
 .sectionActions {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
+  gap: var(--space-1);
 }
 
 /* --- Blocks on the industry page: a title column beside the content -------------------------- */

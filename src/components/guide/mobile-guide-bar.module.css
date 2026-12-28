@@ -130,7 +130,7 @@
 
 .chapterLink {
   display: grid;
-  grid-template-columns: 1.5rem minmax(0, 1fr);
+  grid-template-columns: 1.5rem minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-2);
   min-block-size: var(--tap);
@@ -140,6 +140,17 @@
   font-size: var(--text-sm);
   line-height: 1.35;
   text-decoration: none;
+}
+.chapterIndicators {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+.chapterReadIcon {
+  flex: none;
+  inline-size: 0.9rem;
+  block-size: 0.9rem;
+  color: var(--color-accent);
 }
 .chapterLink:focus-visible {
   outline: 2px solid var(--color-focus);

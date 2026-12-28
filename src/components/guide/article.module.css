@@ -316,3 +316,17 @@
   border-collapse: collapse;
   font-size: var(--text-sm);
 }
+
+/* --- Large reading text size preference (`data-reading-size="large"`) ------------------------ */
+:global([data-reading-size="large"]) .body {
+  font-size: var(--text-lg);
+  line-height: 1.76;
+}
+:global([data-reading-size="large"]) .body > .summaryHeading + ul:not([class]) {
+  font-size: var(--text-base);
+  line-height: 1.68;
+}
+:global([data-reading-size="large"]) .body > :is(ul, ol):not([class]) li > :is(ul, ol) > li {
+  font-size: var(--text-base);
+  line-height: 1.66;
+}

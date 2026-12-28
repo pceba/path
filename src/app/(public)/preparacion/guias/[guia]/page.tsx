@@ -1,28 +1,21 @@
 import type { Metadata } from "next";
-import type { MDXComponents } from "mdx/types";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { GuideArticleBody, guideMdxComponents } from "@/components/guide/article";
+import { ChapterShell } from "@/components/guide/ChapterShell";
+import { CitationEnhancer, CitationsToggle } from "@/components/guide/CitationEnhancer";
 import { CopyLink } from "@/components/guide/CopyLink";
 import { ErrorReportLink } from "@/components/guide/ErrorReportLink";
 import { GuideToc } from "@/components/guide/GuideToc";
-import { extractHeadings, makeSlugger, readingMinutes, textOf } from "@/components/guide/headings";
+import { extractHeadings, makeSlugger, readingMinutes } from "@/components/guide/headings";
 import { ReadingProgress } from "@/components/guide/ReadingProgress";
+import { ChapterNotesPanel, StudyToolbar } from "@/components/guide/StudyToolbar";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Related } from "@/components/nav/Related";
 import { ResourceList } from "@/components/nav/ResourceList";
 import { Outline } from "@/components/outline/Outline";
 import { JsonLd } from "@/components/seo/JsonLd";
-import {
-  formatDate,
-  Heading,
-  Page,
-  PageHeader,
-  Prose,
-  ReviewedBy,
-  ROUTES,
-  SourceList,
-  uiMdxComponents,
-} from "@/components/ui";
+import { formatDate, Page, PageHeader, ReviewedBy, ROUTES, SourceList } from "@/components/ui";
 import { articleJsonLd, breadcrumbJsonLd, canonicalUrl } from "@/lib/seo/structured-data";
 import {
   getIndustry,
@@ -96,14 +89,7 @@ export default async function PreparationGuide({ params }: { params: Params }) {
 
   // Same slugger rules as `extractHeadings`, applied in document order so every TOC link resolves.
   const slugFor = makeSlugger();
-  const components: MDXComponents = {
-    ...uiMdxComponents,
-    h2: (p) => (
-      <Heading level="h2" as="h2" id={slugFor(textOf(p.children))}>
-        {p.children}
-      </Heading>
-    ),
-  };
+  const components = guideMdxComponents(slugFor);
 
   return (
     <Page wide>
@@ -126,6 +112,7 @@ export default async function PreparationGuide({ params }: { params: Params }) {
         />
       ) : null}
       {loaded ? <ReadingProgress /> : null}
+      {loaded && loaded.cited.length > 0 ? <CitationEnhancer /> : null}
       <Breadcrumbs
         items={[
           { href: ROUTES.home, label: "Inicio" },
@@ -153,30 +140,39 @@ export default async function PreparationGuide({ params }: { params: Params }) {
         ) : null}
       </PageHeader>
 
-      <div className={styles.layout} data-article={loaded ? "true" : undefined}>
+      <ChapterShell className={styles.layout} dataArticle={Boolean(loaded)}>
         <div className={styles.main}>
           {loaded && Content ? (
             <>
               <GuideToc items={loaded.toc} variant="compact" />
-              <article id="guia-articulo" className={styles.article} aria-labelledby="titulo">
-                <Prose>
-                  <Content components={components} />
-                </Prose>
+              <div className={styles.sheet}>
+                <div className={styles.sheetControls}>
+                  <StudyToolbar noteKey={`prep/${guide.slug}`} title={guide.title} href={path} />
+                  {loaded.cited.length > 0 ? <CitationsToggle /> : null}
+                </div>
 
-                <footer className={styles.articleFoot}>
-                  {loaded.cited.length ? (
-                    <SourceList sources={loaded.sources} only={loaded.cited} />
-                  ) : null}
-                  {reviewed ? (
-                    <ReviewedBy
-                      reviewer={reviewed.by}
-                      reviewedAt={reviewed.at}
-                      nextReview={reviewed.next}
-                    />
-                  ) : null}
-                  <ErrorReportLink pagePath={path} pageTitle={`Preparación: ${guide.title}`} />
-                </footer>
-              </article>
+                <ChapterNotesPanel noteKey={`prep/${guide.slug}`} title={guide.title} href={path} />
+
+                <article id="guia-articulo" className={styles.article} aria-labelledby="titulo">
+                  <GuideArticleBody>
+                    <Content components={components} />
+                  </GuideArticleBody>
+
+                  <footer className={styles.articleFoot}>
+                    {loaded.cited.length ? (
+                      <SourceList sources={loaded.sources} only={loaded.cited} />
+                    ) : null}
+                    {reviewed ? (
+                      <ReviewedBy
+                        reviewer={reviewed.by}
+                        reviewedAt={reviewed.at}
+                        nextReview={reviewed.next}
+                      />
+                    ) : null}
+                    <ErrorReportLink pagePath={path} pageTitle={`Preparación: ${guide.title}`} />
+                  </footer>
+                </article>
+              </div>
             </>
           ) : (
             <Outline
@@ -249,7 +245,7 @@ export default async function PreparationGuide({ params }: { params: Params }) {
             </ul>
           </section>
         </aside>
-      </div>
+      </ChapterShell>
     </Page>
   );
 }

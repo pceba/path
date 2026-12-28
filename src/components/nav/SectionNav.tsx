@@ -2,6 +2,7 @@ import Link from "next/link";
 import { industryHref, pageHref, type Industry } from "../../../content/catalog";
 import { GuideToc } from "../guide/GuideToc";
 import type { TocItem } from "../guide/headings";
+import { RailChapterStatus, RailProgressBar } from "../guide/RailProgress";
 import styles from "./nav.module.css";
 
 /**
@@ -59,6 +60,15 @@ export function SectionNav({
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <span>{s.title}</span>
+                {nested ? (
+                  <RailChapterStatus
+                    industrySlug={industry.slug}
+                    chapterSlug={s.slug}
+                    className={styles.sectionIndicators}
+                    checkClassName={styles.sectionReadIcon}
+                    bookmarkClassName={styles.sectionBookmarkDot}
+                  />
+                ) : null}
               </Link>
               {nested && isCurrent && toc.length >= 2 ? (
                 <GuideToc items={toc} variant="nested" />
@@ -83,6 +93,15 @@ export function SectionNav({
                       -
                     </span>
                     <span>{s.title}</span>
+                    {nested ? (
+                      <RailChapterStatus
+                        industrySlug={industry.slug}
+                        chapterSlug={s.slug}
+                        className={styles.sectionIndicators}
+                        checkClassName={styles.sectionReadIcon}
+                        bookmarkClassName={styles.sectionBookmarkDot}
+                      />
+                    ) : null}
                   </Link>
                   {nested && isCurrent && toc.length >= 2 ? (
                     <GuideToc items={toc} variant="nested" />
@@ -99,10 +118,20 @@ export function SectionNav({
   return (
     <>
       {showRail ? (
-        <nav aria-label="En esta guía" className={styles.sectionRail}>
-          <p className={styles.sectionHome}>
-            <Link href={industryHref(industry.slug)}>{industry.title}</Link>
-          </p>
+        <nav aria-label="En esta guía" className={styles.sectionRail} data-section-rail="">
+          <div className={styles.sectionHead}>
+            <p className={styles.sectionHome}>
+              <Link href={industryHref(industry.slug)}>{industry.title}</Link>
+            </p>
+            <RailProgressBar
+              industrySlug={industry.slug}
+              chapterSlugs={industry.sections.map((s) => s.slug)}
+              className={styles.railProgress}
+              labelClassName={styles.railProgressLabel}
+              trackClassName={styles.railProgressTrack}
+              fillClassName={styles.railProgressFill}
+            />
+          </div>
           {renderChapters(true)}
         </nav>
       ) : null}
