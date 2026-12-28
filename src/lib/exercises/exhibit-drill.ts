@@ -502,6 +502,292 @@ export const EXHIBITS: readonly Exhibit[] = [
     followUp:
       "¿Cómo varían los alquileres por metro cuadrado, la disponibilidad de personal cualificado y el payback por centro en Valencia frente a Madrid?",
   },
+  {
+    id: "pe-lbo-palancas",
+    sector: "finanzas",
+    sectorLabel: EXHIBIT_SECTOR_LABELS.finanzas,
+    title: "Compra apalancada (LBO): crecimiento frente a conversión de caja",
+    subtitle:
+      "Crecimiento anual de EBITDA (%) y conversión de EBITDA a flujo de caja libre (%) de tres candidatas ficticias al mismo múltiplo de entrada.",
+    kind: "bars",
+    bars: {
+      caption:
+        "Comparativa de crecimiento anual de EBITDA y conversión a caja libre en tres objetivos de buyout.",
+      primaryMetric: {
+        label: "Crecimiento anual de EBITDA (%)",
+        unit: "%",
+        max: 20,
+      },
+      secondaryMetric: {
+        label: "Conversión a caja libre (%)",
+        unit: "%",
+        max: 100,
+      },
+      items: [
+        {
+          label: "Industrial Norte",
+          primary: 14,
+          primaryLabel: "14 %",
+          secondary: 25,
+          secondaryLabel: "25 %",
+        },
+        {
+          label: "Salud Iberia",
+          primary: 9,
+          primaryLabel: "9 %",
+          secondary: 82,
+          secondaryLabel: "82 %",
+          highlight: true,
+        },
+        {
+          label: "Distribución Sur",
+          primary: 4,
+          primaryLabel: "4 %",
+          secondary: 55,
+          secondaryLabel: "55 %",
+        },
+      ],
+    },
+    question: "¿Cuál es la conclusión principal para abrir tu recomendación?",
+    options: [
+      {
+        id: "a",
+        text: "Elegir Industrial Norte porque su 14 % de crecimiento anual de EBITDA maximiza automáticamente el retorno en cualquier compra apalancada.",
+      },
+      {
+        id: "b",
+        text: "Priorizar Salud Iberia: combina un 9 % de crecimiento operativo con un 82 % de conversión a caja libre, lo que permite repagar deuda mucho más rápido que Industrial Norte (25 % de conversión).",
+      },
+      {
+        id: "c",
+        text: "Elegir Distribución Sur porque su crecimiento moderado del 4 % implica menos riesgo operativo que las otras dos compañías.",
+      },
+      {
+        id: "d",
+        text: "Descartar las tres candidatas porque ninguna supera a la vez el 15 % de crecimiento y el 90 % de conversión a caja.",
+      },
+    ],
+    correctId: "b",
+    synthesis:
+      "En un LBO la deuda se amortiza con caja libre, no con EBITDA contable. Salud Iberia genera más del triple de caja por cada euro de EBITDA que Industrial Norte (82 % frente a 25 %), activando a la vez el desapalancamiento y un crecimiento compuesto sólido del 9 %, frente al 4 % de Distribución Sur.",
+    followUp:
+      "¿La baja conversión de caja de Industrial Norte se debe a capex de mantenimiento estructural o a una inversión puntual de expansión que se normalizará en dos años?",
+  },
+  {
+    id: "biglaw-contingencias",
+    sector: "consultoria",
+    sectorLabel: EXHIBIT_SECTOR_LABELS.consultoria,
+    title: "Due diligence legal en M&A: matriz de contingencias",
+    subtitle:
+      "Exposición estimada por área legal antes de firmar la compra de una sociedad objetivo ficticia valorada en 40 M€.",
+    kind: "table",
+    table: {
+      caption:
+        "Exposición máxima, probabilidad, impacto esperado y remedio contractual por área legal.",
+      regionLabel: "Tabla de contingencias de due diligence legal en una operación de M&A",
+      columns: [
+        { label: "Área de riesgo", align: "left" },
+        { label: "Exposición máx.", align: "right" },
+        { label: "Probabilidad", align: "right" },
+        { label: "Impacto esperado", align: "right" },
+        { label: "Remedio habitual", align: "left" },
+      ],
+      rows: [
+        {
+          cells: [
+            "Cambio de control (contratos clave)",
+            "12,0 M€",
+            "50 %",
+            "6,0 M€",
+            "Condición suspensiva",
+          ],
+          highlight: true,
+        },
+        {
+          cells: [
+            "Contingencia laboral (subcontratas)",
+            "3,0 M€",
+            "40 %",
+            "1,2 M€",
+            "Indemnidad específica",
+          ],
+        },
+        {
+          cells: [
+            "Riesgo fiscal (deducciones I+D)",
+            "2,0 M€",
+            "30 %",
+            "0,6 M€",
+            "Retención en escrow",
+          ],
+        },
+        {
+          cells: [
+            "Propiedad intelectual (licencias)",
+            "0,8 M€",
+            "25 %",
+            "0,2 M€",
+            "Regularización previa",
+          ],
+        },
+      ],
+    },
+    question: "¿Cuál es la conclusión principal para abrir tu recomendación?",
+    options: [
+      {
+        id: "a",
+        text: "Pedir un descuento plano de 17,8 M€ sobre el precio porque es la suma de todas las exposiciones máximas detectadas.",
+      },
+      {
+        id: "b",
+        text: "Centrar la negociación en el riesgo fiscal y laboral porque las contingencias administrativas nunca prescriben tras el cierre.",
+      },
+      {
+        id: "c",
+        text: "Bloquear el cierre a la obtención de consentimientos de cambio de control: concentra el 75 % del impacto esperado (6,0 de 8,0 M€) y cubrir el resto con indemnidad específica y escrow.",
+      },
+      {
+        id: "d",
+        text: "Firmar y cerrar sin ajustes porque ningún riesgo individual supera el 50 % de probabilidad.",
+      },
+    ],
+    correctId: "c",
+    synthesis:
+      "La matriz suma 8,0 M€ de impacto esperado (el 20 % del valor de la operación), pero el riesgo está concentrado en las cláusulas de cambio de control (6,0 M€, el 75 % del total). No basta con garantías posteriores si se pierden los contratos clave: exige el consentimiento previo de esos terceros como condición suspensiva y protege los 1,8 M€ laborales y fiscales mediante indemnidad específica y retención en escrow.",
+    followUp:
+      "¿Cuánto plazo realista requieren los terceros para firmar las renuncias al cambio de control y qué ocurre con la financiación bancaria si falta uno de los tres contratos?",
+  },
+  {
+    id: "startup-retencion",
+    sector: "datos-ia",
+    sectorLabel: EXHIBIT_SECTOR_LABELS["datos-ia"],
+    title: "Retención por segmento: retención bruta frente a neta (NRR)",
+    subtitle:
+      "Retención bruta a 12 meses (%) y retención neta de ingresos con expansión (%) en tres segmentos ficticios de una startup SaaS.",
+    kind: "bars",
+    bars: {
+      caption:
+        "Comparativa de retención bruta y retención neta de ingresos (NRR) a 12 meses por segmento.",
+      primaryMetric: {
+        label: "Retención bruta 12 m (%)",
+        unit: "%",
+        max: 100,
+      },
+      secondaryMetric: {
+        label: "Retención neta NRR (%)",
+        unit: "%",
+        max: 130,
+      },
+      items: [
+        {
+          label: "Consumo B2C",
+          primary: 54,
+          primaryLabel: "54 %",
+          secondary: 58,
+          secondaryLabel: "58 %",
+        },
+        {
+          label: "Pyme B2B",
+          primary: 82,
+          primaryLabel: "82 %",
+          secondary: 94,
+          secondaryLabel: "94 %",
+        },
+        {
+          label: "Empresa mediana B2B",
+          primary: 93,
+          primaryLabel: "93 %",
+          secondary: 122,
+          secondaryLabel: "122 %",
+          highlight: true,
+        },
+      ],
+    },
+    question: "¿Cuál es la conclusión principal para abrir tu recomendación?",
+    options: [
+      {
+        id: "a",
+        text: "Reorientar producto y equipo comercial hacia Empresa mediana B2B: es el único segmento que crece orgánicamente sin nuevas altas (NRR del 122 % y retención bruta del 93 %).",
+      },
+      {
+        id: "b",
+        text: "Invertir más en captación de Consumo B2C para compensar con volumen nuevo la pérdida anual del 42 % de sus ingresos.",
+      },
+      {
+        id: "c",
+        text: "Centrarse solo en Pyme B2B porque su retención neta del 94 % ya supera el umbral necesario para duplicar ingresos cada año.",
+      },
+      {
+        id: "d",
+        text: "Eliminar el plan de expansión de licencias porque introduce demasiada diferencia entre la retención bruta y la neta.",
+      },
+    ],
+    correctId: "a",
+    synthesis:
+      "Empresa mediana B2B es el motor compuesto del negocio: retiene el 93 % de los ingresos base y expande 29 puntos adicionales por cuenta, logrando un NRR del 122 % (crece un 22 % al año incluso con cero altas nuevas). En contraste, Pyme B2B se contrae un 6 % anual y Consumo B2C pierde un 42 % de su facturación cada doce meses.",
+    followUp:
+      "¿Cuánto más largo es el ciclo de venta y cuánto mayor el CAC en Empresa mediana B2B, y qué funcionalidades bloquean hoy que las pymes expandan su consumo?",
+  },
+  {
+    id: "consultoria-precios",
+    sector: "consultoria",
+    sectorLabel: EXHIBIT_SECTOR_LABELS.consultoria,
+    title: "Elasticidad de precios B2B: impacto en ingresos y margen bruto",
+    subtitle:
+      "Cuatro escenarios trimestrales para un componente industrial ficticio con coste variable unitario constante de 60 €.",
+    kind: "table",
+    table: {
+      caption:
+        "Precio unitario, volumen trimestral, ingresos y margen bruto total en cuatro escenarios de precio.",
+      regionLabel: "Tabla de elasticidad de precios y margen bruto en cuatro escenarios",
+      columns: [
+        { label: "Escenario", align: "left" },
+        { label: "Precio unitario", align: "right" },
+        { label: "Volumen (uds.)", align: "right" },
+        { label: "Ingresos", align: "right" },
+        { label: "Margen bruto total", align: "right" },
+      ],
+      rows: [
+        {
+          cells: ["Descuento (-10 %)", "90 €", "1.200", "108.000 €", "36.000 €"],
+        },
+        {
+          cells: ["Precio actual (base)", "100 €", "1.000", "100.000 €", "40.000 €"],
+        },
+        {
+          cells: ["Subida (+10 %)", "110 €", "920", "101.200 €", "46.000 €"],
+          highlight: true,
+        },
+        {
+          cells: ["Subida (+20 %)", "120 €", "700", "84.000 €", "42.000 €"],
+        },
+      ],
+    },
+    question: "¿Cuál es la conclusión principal para abrir tu recomendación?",
+    options: [
+      {
+        id: "a",
+        text: "Aplicar el descuento del 10 % porque maximiza tanto el volumen (1.200 unidades) como los ingresos trimestrales (108.000 €).",
+      },
+      {
+        id: "b",
+        text: "Subir el precio un 20 % porque eleva el margen unitario a 60 € por unidad y siempre conviene maximizar el margen por unidad vendida.",
+      },
+      {
+        id: "c",
+        text: "Mantener el precio actual en 100 € porque cualquier subida reduce el número de unidades vendidas.",
+      },
+      {
+        id: "d",
+        text: "Aplicar la subida del 10 %: pese a perder un 8 % de volumen, eleva el margen bruto total un 15 % (de 40.000 € a 46.000 €) y supera al descuento, que destruye 4.000 € de margen.",
+      },
+    ],
+    correctId: "d",
+    synthesis:
+      "La demanda es inelástica en el tramo de +10 % pero se vuelve muy elástica al subir un 20 %. Con un coste variable de 60 €, subir el precio de 100 € a 110 € aumenta el margen unitario un 25 % (de 40 € a 50 €) con solo un 8 % menos de volumen, generando 46.000 € de margen bruto (+6.000 € sobre la base), mientras que el descuento del 10 % sube ingresos pero recorta el margen a 36.000 €.",
+    followUp:
+      "¿La elasticidad varía por tamaño de cliente para segmentar la subida del 10 % y cómo reaccionarían los dos competidores directos en el trimestre siguiente?",
+  },
 ];
 
 /** Returns all exhibits for "todos", or only those matching the chosen sector. */

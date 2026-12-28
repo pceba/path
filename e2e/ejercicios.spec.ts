@@ -28,14 +28,16 @@ test("renders H1, interactive drill, industry exercise links and cross-links", a
   await expect(page.getByTestId("drill-streak")).toHaveText("0");
   await expect(page.getByTestId("drill-score")).toHaveText("0 / 0");
 
-  // Industry exercises grid lists all 7 industries, highlighting Consultoría first.
+  // Industry exercises grid lists all 7 industries, highlighting Consultoría first, all interactive.
   const consultingLink = page.locator('a[href="/industrias/consultoria/ejercicio"]').first();
   await expect(consultingLink).toBeVisible();
   await expect(consultingLink).toContainText("Consultoría");
   await expect(consultingLink).toContainText("Interactivo");
 
   for (const href of INDUSTRY_EXERCISE_HREFS) {
-    await expect(page.locator(`a[href="${href}"]`).first()).toBeVisible();
+    const link = page.locator(`a[href="${href}"]`).first();
+    await expect(link).toBeVisible();
+    await expect(link).toContainText("Interactivo");
   }
 
   // Cross-links to question bank and BYOK AI practice.
@@ -164,7 +166,7 @@ test("Exhibit Drill renders chart, grades answer, filters sectors, toggles 90 s 
     page.getByRole("heading", { level: 2, name: /Lectura rápida de gráficos y tablas/ }),
   ).toBeVisible();
   await expect(drill.getByTestId("exhibit-chart")).toBeVisible();
-  await expect(drill.getByTestId("exhibit-progress")).toHaveText("Gráfico 1 de 6");
+  await expect(drill.getByTestId("exhibit-progress")).toHaveText("Gráfico 1 de 10");
 
   // Toggle 90 s sprint timer on and off.
   const sprintBtn = drill.getByRole("button", { name: /Sprint 90 s/ });
@@ -182,12 +184,32 @@ test("Exhibit Drill renders chart, grades answer, filters sectors, toggles 90 s 
   await expect(drill.getByTestId("exhibit-score")).toHaveText(/Aciertos: \d+\/1/);
 
   await drill.getByRole("button", { name: "Siguiente gráfico" }).click();
-  await expect(drill.getByTestId("exhibit-progress")).toHaveText("Gráfico 2 de 6");
+  await expect(drill.getByTestId("exhibit-progress")).toHaveText("Gráfico 2 de 10");
 
   // Filter sector via radiogroup.
   const sectors = drill.getByRole("radiogroup", { name: "Sector de los gráficos" });
   const finance = sectors.getByRole("radio", { name: "Finanzas" });
   await finance.click();
   await expect(finance).toHaveAttribute("aria-checked", "true");
-  await expect(drill.getByTestId("exhibit-progress")).toHaveText("Gráfico 1 de 2");
+  await expect(drill.getByTestId("exhibit-progress")).toHaveText("Gráfico 1 de 3");
+});
+
+test("FlashcardDrill renders 42 cards, flips on click, and rates progress locally", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(PATH);
+
+  await expect(
+    page.getByRole("heading", { level: 2, name: /Flashcards de repaso activo/ }),
+  ).toBeVisible();
+  await expect(page.getByTestId("flashcards-mastered")).toHaveText("0 / 42 dominadas");
+
+  const surface = page.getByTestId("flashcard-surface");
+  await expect(surface).toBeVisible();
+  await surface.click();
+  await expect(page.getByTestId("flashcard-answer")).toBeVisible();
+
+  await page.getByRole("button", { name: /Lo domino/ }).click();
+  await expect(page.getByTestId("flashcards-mastered")).toHaveText("1 / 42 dominadas");
 });

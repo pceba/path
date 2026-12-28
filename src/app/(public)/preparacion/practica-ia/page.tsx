@@ -8,7 +8,7 @@ import styles from "./practica.module.css";
 export const metadata: Metadata = {
   title: "Práctica de entrevistas con IA",
   description:
-    "Practica un caso de consultoría (estimación de mercado, rentabilidad o compra de una empresa), preguntas técnicas de finanzas o una entrevista de comportamiento con tu propia clave de IA. La clave no sale de tu navegador.",
+    "Practica casos de consultoría, M&A, legal y startup, preguntas técnicas de finanzas o IA y datos, o comportamiento con tu propia clave de IA. La clave no sale de tu navegador.",
 };
 
 type Search = Promise<{ modo?: string | string[]; industria?: string | string[] }>;
@@ -17,10 +17,10 @@ const INDUSTRY_MODE: Record<string, ModeId> = {
   consultoria: "consultoria",
   "banca-de-inversion": "tecnicas",
   "private-equity": "fusiones",
-  "big-law": "comportamiento",
-  "data-science": "comportamiento",
-  "inteligencia-artificial": "comportamiento",
-  emprendimiento: "comportamiento",
+  "big-law": "legal",
+  "inteligencia-artificial": "iadatos",
+  "data-science": "iadatos",
+  emprendimiento: "startup",
 };
 
 /**

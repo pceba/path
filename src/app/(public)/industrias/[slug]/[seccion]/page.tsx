@@ -3,7 +3,9 @@ import { formatDate, Page, ROUTES } from "@/components/ui";
 import { notFound, permanentRedirect } from "next/navigation";
 import { GuideArticleBody, guideMdxComponents } from "@/components/guide/article";
 import { ChapterEnd } from "@/components/guide/ChapterEnd";
+import { ChapterQuickCheck } from "@/components/guide/ChapterQuickCheck";
 import { ChapterReadMarker } from "@/components/guide/ChapterReadMarker";
+import { ChapterShell } from "@/components/guide/ChapterShell";
 import { CitationEnhancer, CitationsToggle } from "@/components/guide/CitationEnhancer";
 import { CopyLink } from "@/components/guide/CopyLink";
 import { GuideHero } from "@/components/guide/GuideHero";
@@ -11,6 +13,7 @@ import { MobileGuideBar } from "@/components/guide/MobileGuideBar";
 import { extractHeadings, makeSlugger, readingMinutes } from "@/components/guide/headings";
 import { ReadingProgress } from "@/components/guide/ReadingProgress";
 import { readGuideSource } from "@/components/guide/source";
+import { ChapterNotesPanel, StudyToolbar } from "@/components/guide/StudyToolbar";
 import guide from "@/components/guide/guide.module.css";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { SectionNav } from "@/components/nav/SectionNav";
@@ -27,6 +30,7 @@ import {
   related,
 } from "../../../../../../content/catalog";
 import { isIndexablePath } from "@/lib/seo/indexing";
+import { getQuickChecksForChapter } from "@/lib/guide/quick-checks";
 import { articleJsonLd, breadcrumbJsonLd, canonicalUrl } from "@/lib/seo/structured-data";
 import { citedOn, loadMeta, loadPage } from "../../_lib/content";
 
@@ -95,6 +99,7 @@ export default async function IndustrySection({ params }: { params: Params }) {
       : null;
 
   const path = pageHref(slug, page.slug);
+  const quickChecks = getQuickChecksForChapter(industry.slug, page.slug);
 
   return (
     <Page wide>
@@ -129,7 +134,7 @@ export default async function IndustrySection({ params }: { params: Params }) {
 
       <MobileGuideBar industry={industry} current={page.slug} toc={toc} />
 
-      <div className={guide.layout}>
+      <ChapterShell className={guide.layout} prevHref={prev?.href} nextHref={next?.href}>
         <SectionNav industry={industry} current={page.slug} toc={toc} variant="rail" />
 
         <div className={guide.sheet}>
@@ -152,16 +157,29 @@ export default async function IndustrySection({ params }: { params: Params }) {
             ]}
             actions={
               <>
+                <StudyToolbar
+                  noteKey={`${industry.slug}/${page.slug}`}
+                  title={`${industry.title}: ${page.title}`}
+                  href={path}
+                />
                 {cited.length > 0 ? <CitationsToggle /> : null}
                 <CopyLink variant="quiet" />
               </>
             }
           />
 
+          <ChapterNotesPanel
+            noteKey={`${industry.slug}/${page.slug}`}
+            title={`${industry.title}: ${page.title}`}
+            href={path}
+          />
+
           <article id="guia-articulo" className={guide.article} aria-labelledby="titulo">
             <GuideArticleBody>
               <Content components={components} />
             </GuideArticleBody>
+
+            {quickChecks.length > 0 ? <ChapterQuickCheck items={quickChecks} /> : null}
 
             <footer className={guide.articleFoot}>
               <ChapterEnd
@@ -179,7 +197,7 @@ export default async function IndustrySection({ params }: { params: Params }) {
             </footer>
           </article>
         </div>
-      </div>
+      </ChapterShell>
     </Page>
   );
 }

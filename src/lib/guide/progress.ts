@@ -6,6 +6,8 @@
  * and broadcasts a window event so sibling client islands stay in sync.
  */
 
+import { recordStudyActivity } from "@/lib/study/activity";
+
 export const GUIDE_PROGRESS_KEY = "path:guide-read";
 export const GUIDE_PROGRESS_EVENT = "path:guide-read-change";
 
@@ -121,6 +123,7 @@ export function markChapterRead(industrySlug: string, chapterSlug: string): stri
   const updated = [...current, chapterSlug];
   map[industrySlug] = updated;
   writeAllProgress(map);
+  recordStudyActivity();
   notifyProgressChange(industrySlug);
   return updated;
 }

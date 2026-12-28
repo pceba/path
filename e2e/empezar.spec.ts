@@ -6,9 +6,10 @@ const EXITS = [
   { answer: "Ya tengo CV y busco ofertas", href: "/encaje" },
   { answer: "Tengo una entrevista pronto", href: "/preparacion" },
   { answer: "Quiero conocer gente o clubes", href: "/comunidad" },
+  { answer: "Ya sé mi industria y tengo entrevista pronto", href: "/estudio" },
 ] as const;
 
-test("empezar: one question, four exits, each answer links to the right page", async ({ page }) => {
+test("empezar: one question, five exits, each answer links to the right page", async ({ page }) => {
   await page.goto("/empezar");
   await expect(page.getByRole("heading", { level: 1, name: "¿En qué punto estás?" })).toBeVisible();
   const question = page.getByRole("region", { name: "Hoy me pasa esto" });

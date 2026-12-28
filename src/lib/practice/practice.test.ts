@@ -1,22 +1,27 @@
 import { describe, expect, it } from "vitest";
 import { feedbackRequest, parseFeedback } from "./feedback";
 import { DEMO } from "./demo";
+import { DEMO_FEEDBACK } from "./demo-feedback";
 import { getMode, MODES, modesOf, START_MESSAGE } from "./modes";
 import { transcriptText } from "./transcript";
 
 const mode = getMode("consultoria");
 
 describe("modes", () => {
-  it("has six modes, each with a Spanish prompt, a rubric of four and the start convention", () => {
+  it("has nine modes, each with a Spanish prompt, a rubric of four and the start convention", () => {
     expect(MODES.map((m) => m.id)).toEqual([
       "consultoria",
       "mercado",
       "rentabilidad",
       "fusiones",
+      "legal",
+      "startup",
       "tecnicas",
+      "iadatos",
       "comportamiento",
     ]);
     for (const m of MODES) {
+      expect(m.id).toMatch(/^[a-z]+$/);
       expect(m.rubric).toHaveLength(4);
       expect(new Set(m.rubric.map((c) => c.id)).size).toBe(4);
       expect(m.guide.href).toMatch(/^\/industrias\//);
@@ -28,22 +33,35 @@ describe("modes", () => {
   });
 });
 
-describe("case family", () => {
-  it("groups the four case types under one family and keeps the others single", () => {
+describe("mode families and demo previews", () => {
+  it("groups cases (6), technicals (2), and behavioural (1) cleanly", () => {
     expect(modesOf("caso").map((m) => m.id)).toEqual([
       "consultoria",
       "mercado",
       "rentabilidad",
       "fusiones",
+      "legal",
+      "startup",
     ]);
-    expect(modesOf("tecnicas")).toHaveLength(1);
-    expect(modesOf("comportamiento")).toHaveLength(1);
+    expect(modesOf("tecnicas").map((m) => m.id)).toEqual(["tecnicas", "iadatos"]);
+    expect(modesOf("comportamiento").map((m) => m.id)).toEqual(["comportamiento"]);
   });
 
-  it("has a demo for every mode and keeps invented-data rules in the new prompts", () => {
+  it("has a demo and sample feedback matching the rubric for every mode", () => {
     for (const m of MODES) {
       expect(DEMO[m.id].length).toBeGreaterThanOrEqual(3);
       expect(m.system).toContain("ficticio");
+
+      const sample = DEMO_FEEDBACK[m.id];
+      expect(sample.summary.trim().length).toBeGreaterThan(20);
+      expect(sample.nextSteps.length).toBeGreaterThanOrEqual(2);
+      expect(sample.criteria.map((c) => c.id)).toEqual(m.rubric.map((c) => c.id));
+      expect(sample.criteria.map((c) => c.label)).toEqual(m.rubric.map((c) => c.label));
+      for (const c of sample.criteria) {
+        expect(c.score).toBeGreaterThanOrEqual(1);
+        expect(c.score).toBeLessThanOrEqual(5);
+        expect(c.comment.trim().length).toBeGreaterThan(10);
+      }
     }
   });
 });

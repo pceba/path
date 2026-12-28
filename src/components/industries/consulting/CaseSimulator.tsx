@@ -1,7 +1,8 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Callout } from "@/components/ui";
+import { markExerciseDone } from "@/lib/exercises/done-store";
 import {
   CHECKLIST,
   CLARIFYING,
@@ -124,6 +125,12 @@ export function CaseSimulator() {
   const [checked, setChecked] = useState(false);
   const [synthesis, setSynthesis] = useState<string | null>(null);
   const [ticks, setTicks] = useState<boolean[]>(CHECKLIST.map(() => false));
+
+  useEffect(() => {
+    if (step === 6) {
+      markExerciseDone("consultoria");
+    }
+  }, [step]);
 
   const result = checked ? checkAnswer(answer, EXPECTED_COFFEES) : null;
   const passed = result?.status === "correct" || result?.status === "close";

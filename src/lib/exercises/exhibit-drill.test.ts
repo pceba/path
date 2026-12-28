@@ -42,16 +42,16 @@ function collectUserStrings(exhibit: Exhibit): string[] {
 }
 
 describe("exhibit-drill dataset", () => {
-  it("contains 6 unique exhibits with balanced coverage across sectors and formats", () => {
-    expect(EXHIBITS).toHaveLength(6);
+  it("contains 10 unique exhibits with balanced coverage across sectors and formats", () => {
+    expect(EXHIBITS).toHaveLength(10);
 
     const ids = new Set(EXHIBITS.map((e) => e.id));
-    expect(ids.size).toBe(6);
+    expect(ids.size).toBe(10);
 
     const barExhibits = EXHIBITS.filter((e) => e.kind === "bars");
     const tableExhibits = EXHIBITS.filter((e) => e.kind === "table");
-    expect(barExhibits.length).toBeGreaterThanOrEqual(2);
-    expect(tableExhibits.length).toBeGreaterThanOrEqual(2);
+    expect(barExhibits.length).toBeGreaterThanOrEqual(4);
+    expect(tableExhibits.length).toBeGreaterThanOrEqual(4);
   });
 
   it("ensures every exhibit has 4 unique options and a valid correctId", () => {
@@ -119,16 +119,16 @@ describe("exhibit-drill dataset", () => {
 });
 
 describe("filterExhibits", () => {
-  it("returns all 6 exhibits for todos and filters cleanly by each sector", () => {
-    expect(filterExhibits("todos")).toHaveLength(6);
+  it("returns all 10 exhibits for todos and filters cleanly by each sector", () => {
+    expect(filterExhibits("todos")).toHaveLength(10);
 
     const consulting = filterExhibits("consultoria");
     const finance = filterExhibits("finanzas");
     const dataAi = filterExhibits("datos-ia");
 
-    expect(consulting).toHaveLength(2);
-    expect(finance).toHaveLength(2);
-    expect(dataAi).toHaveLength(2);
+    expect(consulting).toHaveLength(4);
+    expect(finance).toHaveLength(3);
+    expect(dataAi).toHaveLength(3);
 
     expect(consulting.every((e) => e.sector === "consultoria")).toBe(true);
     expect(finance.every((e) => e.sector === "finanzas")).toBe(true);

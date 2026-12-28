@@ -1,0 +1,286 @@
+/* DueDiligenceSimulator — Norte Frío Logística, S.L. (Big Law M&A) */
+
+.visualWrap {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.visualHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.visualTitle {
+  margin: 0;
+  font: 600 var(--text-sm) / 1.3 var(--font-sans);
+  color: var(--color-text);
+}
+
+.visualMeta {
+  margin: 0;
+  font: 500 var(--text-xs) / 1.3 var(--font-sans);
+  color: var(--color-text-muted);
+}
+
+.matrixLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: center;
+}
+
+@media (max-width: 44rem) {
+  .matrixLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.cellLow {
+  fill: var(--color-surface);
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.cellMid {
+  fill: color-mix(in oklch, var(--color-warning) 16%, var(--color-surface));
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.cellHigh {
+  fill: color-mix(in oklch, var(--color-danger) 14%, var(--color-surface));
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.axisLabel {
+  fill: var(--color-text-muted);
+  font: 500 10.5px / 1 var(--font-sans);
+}
+
+.nodeOpen {
+  fill: var(--color-danger);
+  stroke: var(--color-surface);
+  stroke-width: 2;
+}
+
+.nodeProgress {
+  fill: var(--color-accent);
+  stroke: var(--color-surface);
+  stroke-width: 2;
+}
+
+.nodeMitigated {
+  fill: var(--color-success);
+  stroke: var(--color-surface);
+  stroke-width: 2;
+}
+
+.nodeText {
+  fill: var(--color-surface);
+  font: 700 10px / 1 var(--font-sans);
+}
+
+.riskList {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.riskItem {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-inline-start: 3px solid var(--color-danger);
+}
+
+.riskItem[data-status="progress"] {
+  border-inline-start-color: var(--color-accent);
+}
+
+.riskItem[data-status="mitigated"] {
+  border-inline-start-color: var(--color-success);
+}
+
+.riskHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1-5);
+  align-items: center;
+}
+
+.riskName {
+  font: 600 var(--text-xs) / 1.3 var(--font-sans);
+  color: var(--color-text);
+}
+
+.riskBadge {
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-full);
+  font: 600 var(--text-2xs) / 1.2 var(--font-sans);
+  background: color-mix(in oklch, var(--color-danger) 12%, var(--color-surface));
+  color: var(--color-danger);
+}
+
+.riskItem[data-status="progress"] .riskBadge {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.riskItem[data-status="mitigated"] .riskBadge {
+  background: color-mix(in oklch, var(--color-success) 14%, var(--color-surface));
+  color: var(--color-success);
+}
+
+.riskDetail {
+  margin: 0;
+  font: 400 var(--text-xs) / 1.4 var(--font-sans);
+  color: var(--color-text-muted);
+}
+
+/* ---------- Form & step layout ---------- */
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.stepHead {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.stepTitle {
+  margin: 0;
+  font: var(--weight-display) var(--text-lg) / var(--leading-tight) var(--font-display);
+  color: var(--color-text);
+}
+
+.stepPrompt {
+  margin: 0;
+  font: 400 var(--text-sm) / var(--leading-normal) var(--font-sans);
+  color: var(--color-text-body);
+}
+
+.fieldset {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.fieldset legend {
+  margin-block-end: var(--space-2);
+  padding: 0;
+  font: 600 var(--text-sm) / 1.35 var(--font-sans);
+  color: var(--color-text);
+}
+
+.option {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-3);
+  align-items: start;
+  min-block-size: var(--tap);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--color-text-body);
+  cursor: pointer;
+}
+
+.option input {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin-block-start: 0.1rem;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+.option:has(input:checked) {
+  border-color: var(--color-text);
+  color: var(--color-text);
+}
+
+.option[data-state="good"] {
+  border-color: var(--color-success);
+  box-shadow: inset 3px 0 0 var(--color-success);
+}
+
+.option[data-state="bad"] {
+  border-color: var(--color-danger);
+  box-shadow: inset 3px 0 0 var(--color-danger);
+}
+
+.inlineNote {
+  display: block;
+  margin-block-start: var(--space-1);
+  font-style: normal;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.checkBtn {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--tap);
+  padding: var(--space-2) var(--space-5);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font: 600 var(--text-sm) / 1.1 var(--font-sans);
+  cursor: pointer;
+}
+
+.checkBtn:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .checkBtn:hover {
+    background: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
+  }
+}
+
+.memoCard {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+
+.memoList {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  font-size: var(--text-sm);
+  color: var(--color-text-body);
+}

@@ -1,14 +1,25 @@
 import { COMPORTAMIENTO_V1 } from "./prompts/comportamiento.v1";
 import { CONSULTORIA_V1 } from "./prompts/consultoria.v1";
 import { FUSIONES_V1 } from "./prompts/fusiones.v1";
+import { IADATOS_V1 } from "./prompts/iadatos.v1";
+import { LEGAL_V1 } from "./prompts/legal.v1";
 import { MERCADO_V1 } from "./prompts/mercado.v1";
 import { RENTABILIDAD_V1 } from "./prompts/rentabilidad.v1";
+import { STARTUP_V1 } from "./prompts/startup.v1";
 import { TECNICAS_V1 } from "./prompts/tecnicas.v1";
 
 export type ModeId =
-  "consultoria" | "mercado" | "rentabilidad" | "fusiones" | "tecnicas" | "comportamiento";
+  | "consultoria"
+  | "mercado"
+  | "rentabilidad"
+  | "fusiones"
+  | "legal"
+  | "startup"
+  | "tecnicas"
+  | "iadatos"
+  | "comportamiento";
 
-/** What the user picks first; "caso" has four variants, the others one each. */
+/** What the user picks first; "caso" has six variants, "tecnicas" has two, "comportamiento" one. */
 export type FamilyId = "caso" | "tecnicas" | "comportamiento";
 
 export type Criterion = { id: string; label: string; hint: string };
@@ -169,9 +180,80 @@ export const MODES: readonly Mode[] = [
     ],
   },
   {
+    id: "legal",
+    family: "caso",
+    short: "Legal",
+    guide: {
+      label: "Cómo es el proceso en Big Law",
+      href: "/industrias/big-law/proceso",
+    },
+    title: "Caso mercantil y legal (Big Law)",
+    summary:
+      "Hallazgos de due diligence, cláusulas clave y protección contractual para tu cliente.",
+    promptVersion: "legal.v1",
+    system: LEGAL_V1,
+    rubric: [
+      {
+        id: "encuadre",
+        label: "Encuadre jurídico",
+        hint: "Identifica los problemas legales clave y su impacto comercial para el cliente.",
+      },
+      {
+        id: "priorizacion",
+        label: "Priorización de riesgos",
+        hint: "Distingue los riesgos críticos de los secundarios y cuantifica su relevancia.",
+      },
+      {
+        id: "remedios",
+        label: "Remedios contractuales",
+        hint: "Propone mecanismos concretos (condiciones suspensivas, indemnidades, precio o escrow).",
+      },
+      {
+        id: "recomendacion",
+        label: "Recomendación ejecutiva",
+        hint: "Comunica un criterio claro y accionable para la negociación sin rodeos.",
+      },
+    ],
+  },
+  {
+    id: "startup",
+    family: "caso",
+    short: "Startup",
+    guide: {
+      label: "Cómo es el proceso en emprendimiento",
+      href: "/industrias/emprendimiento/proceso",
+    },
+    title: "Caso de startup y crecimiento",
+    summary: "Economía unitaria, retención, runway y prioridades con recursos limitados.",
+    promptVersion: "startup.v1",
+    system: STARTUP_V1,
+    rubric: [
+      {
+        id: "foco",
+        label: "Foco e hipótesis",
+        hint: "Aísla el cuello de botella principal y define qué hipótesis validar primero.",
+      },
+      {
+        id: "metricas",
+        label: "Economía unitaria",
+        hint: "Maneja con orden margen bruto, LTV/CAC, payback, retención y runway.",
+      },
+      {
+        id: "distribucion",
+        label: "Producto y distribución",
+        hint: "Propone canales y palancas realistas para adquirir y retener clientes.",
+      },
+      {
+        id: "priorizacion",
+        label: "Plan y priorización",
+        hint: "Elige qué hacer en 90 días, qué descartar y qué señal cambia la decisión.",
+      },
+    ],
+  },
+  {
     id: "tecnicas",
     family: "tecnicas",
-    short: "Técnicas",
+    short: "Finanzas",
     guide: {
       label: "Cómo funciona la banca de inversión",
       href: "/industrias/banca-de-inversion/como-funciona",
@@ -196,6 +278,41 @@ export const MODES: readonly Mode[] = [
         id: "honestidad",
         label: "Honestidad",
         hint: "Dice lo que no sabe y razona desde ahí en vez de inventar.",
+      },
+    ],
+  },
+  {
+    id: "iadatos",
+    family: "tecnicas",
+    short: "IA y Datos",
+    guide: {
+      label: "Cómo es el proceso en inteligencia artificial",
+      href: "/industrias/inteligencia-artificial/proceso",
+    },
+    title: "Técnicas de IA y Datos",
+    summary: "Experimentación A/B, evaluación de modelos, SQL, RAG y sistemas de IA en producción.",
+    promptVersion: "iadatos.v1",
+    system: IADATOS_V1,
+    rubric: [
+      {
+        id: "rigor",
+        label: "Rigor estadístico y ML",
+        hint: "Usa bien métricas, validación, experimentos y detecta sesgos o fugas de datos.",
+      },
+      {
+        id: "diseno",
+        label: "Diseño de sistema",
+        hint: "Conecta arquitectura, datos, latencia, coste y casos de fallo en producción.",
+      },
+      {
+        id: "negocio",
+        label: "Criterio de negocio",
+        hint: "Traduce decisiones técnicas y umbrales a impacto económico y de usuario.",
+      },
+      {
+        id: "comunicacion",
+        label: "Claridad y honestidad",
+        hint: "Explica con sencillez, reconoce límites y razona en voz alta sin inventar.",
       },
     ],
   },

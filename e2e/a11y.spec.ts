@@ -50,6 +50,7 @@ const ROUTES = [
   "/preparacion/ejercicios",
   "/preparacion/preguntas",
   "/preparacion/practica-ia",
+  "/estudio",
   "/recursos",
   "/empezar",
   "/diagnostico",

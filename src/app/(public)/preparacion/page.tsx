@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PrepLibrary, type PrepCard } from "@/components/library/PrepLibrary";
+import { ResumeStudyBanner } from "@/components/study/ResumeStudyBanner";
 import { Page, PageHeader, ROUTES } from "@/components/ui";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import styles from "./preparacion.module.css";
@@ -14,6 +15,11 @@ export const metadata: Metadata = {
 
 /** Everything inside Preparación, in the order of the menu. */
 const AREAS = [
+  {
+    href: ROUTES.study,
+    title: "Mi estudio y plan",
+    text: "Plan para tu entrevista, progreso por sector, apuntes y cola de repaso.",
+  },
   {
     href: ROUTES.cvBlock,
     title: "CV y carta",
@@ -75,6 +81,8 @@ export default function PreparationIndex() {
         eyebrow="Preparación"
         lead="Prepara tu CV, las pruebas y las entrevistas paso a paso, con guías, ejercicios sin IA y práctica con tu propia clave."
       />
+
+      <ResumeStudyBanner />
 
       <section aria-labelledby="areas" className={styles.areas}>
         <h2 id="areas" className={styles.areasTitle}>

@@ -6,6 +6,7 @@ import { industryHref, pageHref, type Industry } from "../../../content/catalog"
 import { Icon } from "../icons";
 import { Sheet } from "../ui/Sheet";
 import type { TocItem } from "./headings";
+import { RailChapterStatus } from "./RailProgress";
 import styles from "./mobile-guide-bar.module.css";
 
 /**
@@ -228,6 +229,13 @@ export function MobileGuideBar({
                           {String(i + 1).padStart(2, "0")}
                         </span>
                         <span>{s.title}</span>
+                        <RailChapterStatus
+                          industrySlug={industry.slug}
+                          chapterSlug={s.slug}
+                          showBookmark={false}
+                          className={styles.chapterIndicators}
+                          checkClassName={styles.chapterReadIcon}
+                        />
                       </Link>
                       {isCurrent ? renderNestedToc() : null}
                     </li>
@@ -257,6 +265,13 @@ export function MobileGuideBar({
                               -
                             </span>
                             <span>{s.title}</span>
+                            <RailChapterStatus
+                              industrySlug={industry.slug}
+                              chapterSlug={s.slug}
+                              showBookmark={false}
+                              className={styles.chapterIndicators}
+                              checkClassName={styles.chapterReadIcon}
+                            />
                           </Link>
                           {isCurrent ? renderNestedToc() : null}
                         </li>

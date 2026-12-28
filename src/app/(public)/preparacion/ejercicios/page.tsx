@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { INDUSTRIES, pageHref } from "../../../../../content/catalog";
-import { ExhibitDrill } from "@/components/exercises/ExhibitDrill";
+import { LazyExhibitDrill } from "@/components/exercises/LazyExhibitDrill";
+import { LazyFlashcardDrill } from "@/components/exercises/LazyFlashcardDrill";
 import { MathDrill } from "@/components/exercises/MathDrill";
+import { HubExerciseStatus } from "@/components/study/HubExerciseStatus";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Page, PageHeader, ROUTES, Tag } from "@/components/ui";
 import styles from "./ejercicios.module.css";
@@ -72,7 +74,20 @@ export default function PageExercises() {
               navegador sin crear cuenta.
             </p>
           </div>
-          <ExhibitDrill />
+          <LazyExhibitDrill />
+        </section>
+
+        <section aria-labelledby="flashcards-h" className={styles.section}>
+          <div className={styles.sectionHead}>
+            <h2 id="flashcards-h" className={styles.sectionTitle}>
+              Flashcards de repaso activo (42 conceptos)
+            </h2>
+            <p className={styles.sectionLead}>
+              Repasa conceptos clave de las siete industrias con repetición espaciada en tu propio
+              navegador. Gira cada tarjeta, lee el consejo de respuesta y marca cuánto la dominas.
+            </p>
+          </div>
+          <LazyFlashcardDrill />
         </section>
 
         <section aria-labelledby="industrias-ejercicios-h" className={styles.section}>
@@ -81,15 +96,15 @@ export default function PageExercises() {
               Casos y ejercicios por industria
             </h2>
             <p className={styles.sectionLead}>
-              Cada sector tiene su propio ejercicio dentro de la guía. Consultoría ya cuenta con un
-              caso interactivo guiado paso a paso; el resto vive en el capítulo de ejercicio de su
-              guía.
+              Las siete industrias cuentan con su propio simulador interactivo paso a paso dentro de
+              la guía, con visualización en directo, corrección inmediata y guardado local en este
+              navegador.
             </p>
           </div>
 
           <ul className={styles.industryGrid}>
             {ORDERED_INDUSTRIES.map((industry) => {
-              const isInteractive = industry.slug === "consultoria";
+              const isFeatured = industry.slug === "consultoria";
               const exerciseChapter = industry.sections.find((s) => s.slug === "ejercicio");
               const summary = exerciseChapter?.summary ?? industry.line;
 
@@ -97,28 +112,25 @@ export default function PageExercises() {
                 <li
                   key={industry.slug}
                   className={styles.industryItem}
-                  data-featured={isInteractive ? "true" : undefined}
+                  data-featured={isFeatured ? "true" : undefined}
                 >
                   <Link
                     href={pageHref(industry.slug, "ejercicio")}
                     className={styles.industryCard}
-                    data-featured={isInteractive ? "true" : undefined}
+                    data-featured={isFeatured ? "true" : undefined}
                   >
                     <div className={styles.cardHead}>
                       <h3 className={styles.cardTitle}>{industry.title}</h3>
-                      {isInteractive ? (
+                      <div className={styles.cardTags}>
                         <Tag tone="accent" variant="solid">
                           Interactivo
                         </Tag>
-                      ) : (
-                        <Tag tone="muted" variant="outline">
-                          En la guía
-                        </Tag>
-                      )}
+                        <HubExerciseStatus slug={industry.slug} compact />
+                      </div>
                     </div>
                     <p className={styles.cardSummary}>{summary}</p>
                     <span className={styles.cardAction}>
-                      {isInteractive ? "Abrir caso interactivo" : "Ver ejercicio en la guía"}
+                      {isFeatured ? "Abrir caso interactivo" : "Abrir simulador interactivo"}
                       <span aria-hidden="true">→</span>
                     </span>
                   </Link>

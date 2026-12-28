@@ -1,0 +1,149 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+test.describe("active learning reading workbench and /estudio cockpit", () => {
+  test("chapter StudyToolbar toggles A+ size, Focus mode (Esc exits), and persists local notes", async ({
+    page,
+    isMobile,
+  }) => {
+    await page.goto("/industrias/consultoria/como-funciona");
+
+    // A / A+ text size toggle
+    const sizeBtn = page
+      .getByRole("group", { name: "Herramientas de lectura" })
+      .getByRole("button", { name: /tamaño de texto/i });
+    await expect(sizeBtn).toHaveAttribute("aria-pressed", "false");
+    await sizeBtn.click();
+    await expect(sizeBtn).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("[data-reading-size='large']")).toHaveCount(1);
+
+    // Focus mode toggle + Escape exit (desktop visual collapse, state works everywhere)
+    const focusBtn = page
+      .getByRole("group", { name: "Herramientas de lectura" })
+      .getByRole("button", { name: "Foco" });
+    await focusBtn.click();
+    await expect(focusBtn).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("[data-focus-mode='true']")).toHaveCount(1);
+    if (!isMobile) {
+      await expect(page.locator("[data-section-rail]")).toBeHidden();
+    }
+    await page.keyboard.press("Escape");
+    await expect(focusBtn).toHaveAttribute("aria-pressed", "false");
+
+    // Bookmark + personal note persistence
+    const saveToggle = page
+      .getByRole("group", { name: "Herramientas de lectura" })
+      .getByRole("button", { name: /Guardar|Guardado/ });
+    await saveToggle.click();
+    const notesPanel = page.getByRole("region", { name: "Notas y marcador del capítulo" });
+    await expect(notesPanel).toBeVisible();
+    const noteBox = notesPanel.getByRole("textbox");
+    await noteBox.fill("Repasar cifra del 72 % primer empleo en AEC 2025.");
+    await noteBox.blur();
+
+    await page.reload();
+    await expect(page.locator("[data-reading-size='large']")).toHaveCount(1);
+    await page
+      .getByRole("group", { name: "Herramientas de lectura" })
+      .getByRole("button", { name: /Guardar|Guardado/ })
+      .click();
+    await expect(
+      page.getByRole("region", { name: "Notas y marcador del capítulo" }).getByRole("textbox"),
+    ).toHaveValue("Repasar cifra del 72 % primer empleo en AEC 2025.");
+  });
+
+  test("ChapterQuickCheck reveals key answer and persists review status locally", async ({
+    page,
+  }) => {
+    await page.goto("/industrias/consultoria/como-funciona");
+    const section = page.getByRole("region", { name: "Comprueba que lo tienes claro" });
+    await expect(section).toBeVisible();
+    await section.getByRole("button", { name: "Ver respuesta clave" }).click();
+    await expect(section.getByText(/72 %/)).toBeVisible();
+    await section.getByRole("button", { name: "Repasar luego" }).click();
+    await expect(section.getByText("Repasar luego").first()).toBeVisible();
+
+    await page.reload();
+    await expect(
+      page
+        .getByRole("region", { name: "Comprueba que lo tienes claro" })
+        .getByText("Repasar luego")
+        .first(),
+    ).toBeVisible();
+  });
+
+  test("/estudio aggregates chapter read, note, and quick check, and updates sprint plan + countdown", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem("path:guide-read", JSON.stringify({ consultoria: ["como-funciona"] }));
+      localStorage.setItem(
+        "path:study-notes.v1",
+        JSON.stringify({
+          "consultoria/como-funciona": {
+            bookmarked: true,
+            note: "Mi apunte clave de consultoría",
+            title: "Consultoría: Cómo funciona",
+            href: "/industrias/consultoria/como-funciona",
+            updatedAt: "2026-12-28T10:00:00.000Z",
+          },
+        }),
+      );
+      localStorage.setItem(
+        "path:quick-check.v1",
+        JSON.stringify({ "consultoria-como-funciona": "review" }),
+      );
+    });
+
+    await page.goto("/estudio");
+    await expect(page.getByRole("heading", { level: 1, name: "Mi estudio" })).toBeVisible();
+    await expect(page.getByText("Mi apunte clave de consultoría")).toBeVisible();
+
+    // Pick horizon and interview date in the future
+    await page
+      .getByRole("radiogroup", { name: "Horizonte de preparación" })
+      .getByText("1 semana")
+      .click();
+    const dateInput = page.getByLabel(/Fecha de entrevista/);
+    await dateInput.fill("2099-01-10");
+    await expect(page.getByText(/Faltan \d+ días/)).toBeVisible();
+
+    // Check off first plan task and confirm progress bar updates
+    const firstCheckbox = page.locator('input[type="checkbox"][id^="plan-task-"]').first();
+    await firstCheckbox.check();
+    await expect(firstCheckbox).toBeChecked();
+    await expect(page.getByText(/1 de \d+ pasos completados/)).toBeVisible();
+
+    await page.reload();
+    await expect(page.locator('input[type="checkbox"][id^="plan-task-"]').first()).toBeChecked();
+    await expect(page.getByText("Mi apunte clave de consultoría")).toBeVisible();
+  });
+
+  test("/estudio has zero horizontal overflow and zero WCAG 2.2 AA violations at 1280 px & 375 px", async ({
+    page,
+  }) => {
+    for (const viewport of [
+      { width: 1280, height: 800, label: "desktop-1280" },
+      { width: 375, height: 812, label: "mobile-375" },
+    ]) {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await page.goto("/estudio");
+      await expect(page.getByRole("heading", { level: 1, name: "Mi estudio" })).toBeVisible();
+
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      );
+      expect(overflow, `${viewport.label} overflow on /estudio`).toBe(false);
+
+      const axe = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
+      const summary = axe.violations.map((v) => ({
+        id: v.id,
+        impact: v.impact,
+        nodes: v.nodes.slice(0, 3).map((n) => n.target.join(" ")),
+      }));
+      expect(summary, `${viewport.label} axe on /estudio`).toEqual([]);
+    }
+  });
+});

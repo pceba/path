@@ -1,13 +1,22 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   CATEGORY_LABELS,
   checkAnswer,
+  DIFFICULTY_OPTIONS,
   DRILL_CATEGORIES,
+  EMPTY_MATH_DRILL_RECORD,
+  formatMathSprintShareText,
   formatSpanishNumber,
   generateNextQuestion,
   generateQuestion,
+  loadMathDrillRecord,
+  MATH_DRILL_KEY,
+  parseMathDrillRecord,
   parseSpanishNumber,
+  saveMathDrillRecord,
+  updateMathDrillRecord,
   type DrillCategory,
+  type DrillDifficulty,
   type DrillQuestion,
 } from "./math-drill";
 
@@ -205,5 +214,116 @@ describe("checkAnswer", () => {
       userValue: null,
       diffPct: null,
     });
+  });
+});
+
+describe("math-drill difficulty levels", () => {
+  it("preserves exact default entrevista output when difficulty is omitted", () => {
+    for (const mode of DRILL_CATEGORIES.map((c) => c.id)) {
+      expect(generateQuestion(mode, 101)).toEqual(generateQuestion(mode, 101, "entrevista"));
+      const first = generateQuestion(mode, 101);
+      expect(generateNextQuestion(mode, first.id, 101)).toEqual(
+        generateNextQuestion(mode, first.id, 101, "entrevista"),
+      );
+    }
+  });
+
+  it("generates clean, valid questions across base, entrevista and experto difficulties", () => {
+    const difficulties: readonly DrillDifficulty[] = DIFFICULTY_OPTIONS.map((d) => d.id);
+    expect(difficulties).toEqual(["base", "entrevista", "experto"]);
+
+    for (const difficulty of difficulties) {
+      for (const category of CATEGORIES) {
+        const ids = new Set<string>();
+        for (let seed = 1; seed <= 60; seed++) {
+          const q = generateQuestion(category, seed, difficulty);
+          expect(q.category).toBe(category);
+          expect(Number.isFinite(q.exactAnswer)).toBe(true);
+          expect(q.exactAnswer).toBeGreaterThan(0);
+          expect(Math.abs(Math.round(q.exactAnswer * 100) - q.exactAnswer * 100)).toBeLessThan(
+            1e-6,
+          );
+          expect(`${q.prompt} ${q.shortcut} ${q.formula}`).not.toMatch(/[—·]/);
+          ids.add(q.id);
+        }
+        expect(ids.size, `${difficulty}:${category}`).toBeGreaterThanOrEqual(8);
+      }
+    }
+  });
+});
+
+describe("math-drill local persistence and share formatter", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("sanitizes malformed or out-of-range persisted records safely", () => {
+    expect(parseMathDrillRecord(null)).toEqual(EMPTY_MATH_DRILL_RECORD);
+    expect(parseMathDrillRecord("{broken")).toEqual(EMPTY_MATH_DRILL_RECORD);
+    expect(parseMathDrillRecord("[]")).toEqual(EMPTY_MATH_DRILL_RECORD);
+    expect(
+      parseMathDrillRecord(
+        JSON.stringify({
+          bestStreak: 7.9,
+          bestSprintScore: -3,
+          totalAttempted: 10,
+          totalCorrect: 25,
+        }),
+      ),
+    ).toEqual({
+      bestStreak: 7,
+      bestSprintScore: 0,
+      totalAttempted: 10,
+      totalCorrect: 10,
+    });
+  });
+
+  it("updates personal bests monotonically and saves/loads safely across SSR and browser", () => {
+    expect(loadMathDrillRecord()).toEqual(EMPTY_MATH_DRILL_RECORD);
+    expect(saveMathDrillRecord(EMPTY_MATH_DRILL_RECORD)).toBe(false);
+
+    const store = new Map<string, string>();
+    vi.stubGlobal("window", {
+      localStorage: {
+        getItem: (k: string) => store.get(k) ?? null,
+        setItem: (k: string, v: string) => store.set(k, v),
+      },
+    });
+
+    let rec = updateMathDrillRecord(EMPTY_MATH_DRILL_RECORD, {
+      attemptedDelta: 1,
+      correctDelta: 1,
+      streak: 4,
+      sprintScore: 6,
+    });
+    rec = updateMathDrillRecord(rec, {
+      attemptedDelta: 1,
+      correctDelta: 0,
+      streak: 2,
+      sprintScore: 3,
+    });
+
+    expect(rec).toEqual({
+      bestStreak: 4,
+      bestSprintScore: 6,
+      totalAttempted: 2,
+      totalCorrect: 1,
+    });
+    expect(saveMathDrillRecord(rec)).toBe(true);
+    expect(store.has(MATH_DRILL_KEY)).toBe(true);
+    expect(loadMathDrillRecord()).toEqual(rec);
+  });
+
+  it("formats a plain-text sprint share message without tracking parameters", () => {
+    const text = formatMathSprintShareText({
+      correct: 8,
+      attempted: 10,
+      bestStreak: 5,
+      modeLabel: "Mixto",
+      difficultyLabel: "Experto",
+    });
+    expect(text).toContain("8/10 aciertos (80 %)");
+    expect(text).toContain("Experto");
+    expect(text).not.toContain("utm_");
   });
 });

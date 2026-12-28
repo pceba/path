@@ -12,9 +12,19 @@
     align-items: start;
   }
   .layout[data-article="true"] {
-    grid-template-columns: minmax(0, 42rem) minmax(15rem, 19rem);
+    grid-template-columns: minmax(0, 50rem) minmax(15rem, 19rem);
     justify-content: space-between;
     column-gap: clamp(2.5rem, 4vw, 4.5rem);
+  }
+  .layout[data-article="true"][data-focus-mode="true"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .layout[data-article="true"][data-focus-mode="true"] .aside {
+    display: none;
+  }
+  .layout[data-article="true"][data-focus-mode="true"] .main {
+    justify-self: center;
+    inline-size: 100%;
   }
 }
 .main {
@@ -24,7 +34,42 @@
   max-width: var(--measure);
 }
 .layout[data-article="true"] .main {
-  max-width: 42rem;
+  max-width: 50rem;
+}
+
+/* Warm reading sheet matching industry guide chapters. */
+.sheet {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  margin-inline: calc(-1 * var(--gutter-fluid));
+  padding: var(--space-5) var(--gutter-fluid) var(--space-8);
+  background: var(--color-surface);
+  border-block: 1px solid var(--color-border);
+}
+@media (min-width: 48rem) {
+  .sheet {
+    gap: var(--space-6);
+    margin-inline: 0;
+    padding: var(--space-8) var(--space-10) var(--space-10);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+  }
+}
+@media (min-width: 75rem) {
+  .sheet {
+    gap: var(--space-7);
+    padding: var(--space-8) var(--space-12) var(--space-12);
+  }
+}
+.sheetControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  padding-block-end: var(--space-3);
+  border-block-end: 1px solid var(--color-border);
 }
 .aside {
   order: -1;

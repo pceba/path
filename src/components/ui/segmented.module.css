@@ -23,6 +23,17 @@
     min-block-size: var(--tap);
   }
 }
+@media (max-width: 30rem) {
+  .group {
+    display: flex;
+    flex-wrap: wrap;
+    border-radius: var(--radius-xl);
+  }
+  .option {
+    flex: 1 1 auto;
+    padding-inline: var(--space-3);
+  }
+}
 .on {
   background: var(--color-surface);
   color: var(--color-text);

@@ -4,14 +4,23 @@ import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent 
 import { Button, Tag } from "@/components/ui";
 import {
   checkAnswer,
+  DIFFICULTY_OPTIONS,
   DRILL_CATEGORIES,
+  EMPTY_MATH_DRILL_RECORD,
+  formatMathSprintShareText,
   formatSpanishNumber,
   generateNextQuestion,
   generateQuestion,
+  loadMathDrillRecord,
+  saveMathDrillRecord,
+  updateMathDrillRecord,
   type CheckResult,
+  type DrillDifficulty,
   type DrillMode,
   type DrillQuestion,
+  type MathDrillRecord,
 } from "@/lib/exercises/math-drill";
+import { recordStudyActivity } from "@/lib/study/activity";
 import styles from "./math-drill.module.css";
 
 const SPRINT_DURATION = 60;
@@ -131,9 +140,11 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
   const cardRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const catRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const diffRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const focusTargetRef = useRef<"none" | "input" | "next" | "summary">("none");
 
   const [mode, setMode] = useState<DrillMode>("mixto");
+  const [difficulty, setDifficulty] = useState<DrillDifficulty>("entrevista");
   const [question, setQuestion] = useState<DrillQuestion>(() =>
     generateQuestion("mixto", initialSeed),
   );
@@ -143,11 +154,20 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
   const [result, setResult] = useState<CheckResult | null>(null);
 
   const [sessionStats, setSessionStats] = useState<Stats>(EMPTY_STATS);
+  const [record, setRecord] = useState<MathDrillRecord>(EMPTY_MATH_DRILL_RECORD);
   const [sprintMode, setSprintMode] = useState(false);
   const [sprintState, setSprintState] = useState<SprintState>("idle");
   const [secondsLeft, setSecondsLeft] = useState(SPRINT_DURATION);
   const [sprintStats, setSprintStats] = useState<Stats>(EMPTY_STATS);
+  const [shareState, setShareState] = useState<"idle" | "copied" | "failed">("idle");
   const [announcement, setAnnouncement] = useState("");
+
+  // Hydrate personal record only after mount so SSR and initial render match cleanly.
+  useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect */
+    setRecord(loadMathDrillRecord());
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
 
   // Manage focus after user-initiated transitions (never on initial page load).
   useEffect(() => {
@@ -189,8 +209,12 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
     return () => window.clearInterval(timer);
   }, [sprintMode, sprintState]);
 
-  function resetQuestion(nextMode: DrillMode, shouldFocusInput: boolean) {
-    const next = generateNextQuestion(nextMode, question.id, nextClientSeed());
+  function resetQuestion(
+    nextMode: DrillMode,
+    nextDifficulty: DrillDifficulty,
+    shouldFocusInput: boolean,
+  ) {
+    const next = generateNextQuestion(nextMode, question.id, nextClientSeed(), nextDifficulty);
     setQuestion(next);
     setInput("");
     setInputError(null);
@@ -203,13 +227,42 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
 
   function handleModeChange(nextMode: DrillMode) {
     setMode(nextMode);
+    setShareState("idle");
     if (sprintMode && sprintState === "finished") {
       setSprintState("running");
       setSecondsLeft(SPRINT_DURATION);
       setSprintStats(EMPTY_STATS);
       setAnnouncement("Sprint de 60 segundos reiniciado.");
     }
-    resetQuestion(nextMode, false);
+    resetQuestion(nextMode, difficulty, false);
+  }
+
+  function handleDifficultyChange(nextDifficulty: DrillDifficulty) {
+    setDifficulty(nextDifficulty);
+    setShareState("idle");
+    const label = DIFFICULTY_OPTIONS.find((d) => d.id === nextDifficulty)?.label ?? "Entrevista";
+    setAnnouncement(`Dificultad cambiada a ${label}.`);
+    resetQuestion(mode, nextDifficulty, false);
+  }
+
+  function handleDifficultyKeyDown(e: KeyboardEvent<HTMLButtonElement>, index: number) {
+    const last = DIFFICULTY_OPTIONS.length - 1;
+    let nextIndex = -1;
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+      nextIndex = index === last ? 0 : index + 1;
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+      nextIndex = index === 0 ? last : index - 1;
+    } else if (e.key === "Home") {
+      nextIndex = 0;
+    } else if (e.key === "End") {
+      nextIndex = last;
+    }
+    if (nextIndex < 0) return;
+    e.preventDefault();
+    const nextDiff = DIFFICULTY_OPTIONS[nextIndex];
+    if (!nextDiff) return;
+    handleDifficultyChange(nextDiff.id);
+    diffRefs.current[nextIndex]?.focus();
   }
 
   function handleCategoryKeyDown(e: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -233,6 +286,7 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
   }
 
   function handleToggleSprint() {
+    setShareState("idle");
     if (sprintMode) {
       setSprintMode(false);
       setSprintState("idle");
@@ -245,24 +299,26 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
     setSecondsLeft(SPRINT_DURATION);
     setSprintStats(EMPTY_STATS);
     setAnnouncement("Sprint de 60 segundos iniciado.");
-    resetQuestion(mode, true);
+    resetQuestion(mode, difficulty, true);
   }
 
   function handleRestartSprint() {
+    setShareState("idle");
     setSprintMode(true);
     setSprintState("running");
     setSecondsLeft(SPRINT_DURATION);
     setSprintStats(EMPTY_STATS);
     setAnnouncement("Nuevo sprint de 60 segundos iniciado.");
-    resetQuestion(mode, true);
+    resetQuestion(mode, difficulty, true);
   }
 
   function handleExitSprint() {
+    setShareState("idle");
     setSprintMode(false);
     setSprintState("idle");
     setSecondsLeft(SPRINT_DURATION);
     setAnnouncement("De vuelta al modo sin reloj.");
-    resetQuestion(mode, true);
+    resetQuestion(mode, difficulty, true);
   }
 
   function applyStatUpdate(prev: Stats, isCorrect: boolean): Stats {
@@ -276,7 +332,7 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
   }
 
   function handleNext() {
-    resetQuestion(mode, true);
+    resetQuestion(mode, difficulty, true);
   }
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -296,10 +352,29 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
     setInputError(null);
     setResult(graded);
     setPhase("answered");
-    setSessionStats((prev) => applyStatUpdate(prev, graded.correct));
+
+    const nextSession = applyStatUpdate(sessionStats, graded.correct);
+    setSessionStats(nextSession);
+
+    let nextSprintCorrect: number | undefined;
     if (sprintMode && sprintState === "running") {
-      setSprintStats((prev) => applyStatUpdate(prev, graded.correct));
+      const nextSprint = applyStatUpdate(sprintStats, graded.correct);
+      setSprintStats(nextSprint);
+      nextSprintCorrect = nextSprint.correct;
     }
+
+    setRecord((prev) => {
+      const next = updateMathDrillRecord(prev, {
+        attemptedDelta: 1,
+        correctDelta: graded.correct ? 1 : 0,
+        streak: nextSession.bestStreak,
+        sprintScore: nextSprintCorrect,
+      });
+      saveMathDrillRecord(next);
+      return next;
+    });
+    recordStudyActivity();
+
     focusTargetRef.current = "next";
   }
 
@@ -323,6 +398,28 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
   const sprintProgressPct = Math.max(0, Math.min(100, (secondsLeft / SPRINT_DURATION) * 100));
   const isUrgent = sprintMode && sprintState === "running" && secondsLeft <= 10;
   const feedback = verdictMeta(phase, result);
+  const modeLabel = DRILL_CATEGORIES.find((c) => c.id === mode)?.label ?? "Mixto";
+  const difficultyLabel =
+    DIFFICULTY_OPTIONS.find((d) => d.id === difficulty)?.label ?? "Entrevista";
+  const hasPersonalRecord = record.bestStreak > 0 || record.bestSprintScore > 0;
+  const shareText = formatMathSprintShareText({
+    correct: sprintStats.correct,
+    attempted: sprintStats.attempted,
+    bestStreak: sprintStats.bestStreak,
+    modeLabel,
+    difficultyLabel,
+  });
+
+  async function handleCopyShare() {
+    try {
+      await navigator.clipboard.writeText(shareText);
+      setShareState("copied");
+      setAnnouncement("Resultado del sprint copiado al portapapeles.");
+    } catch {
+      setShareState("failed");
+      setAnnouncement("No se ha podido copiar al portapapeles.");
+    }
+  }
 
   return (
     <div ref={cardRef} className={styles.card} data-testid="math-drill">
@@ -360,15 +457,40 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
           })}
         </div>
 
-        <button
-          type="button"
-          className={styles.sprintToggle}
-          aria-pressed={sprintMode}
-          onClick={handleToggleSprint}
-        >
-          <span className={styles.sprintDot} aria-hidden="true" />
-          Sprint 60 s
-        </button>
+        <div className={styles.rightControls}>
+          <div role="radiogroup" aria-label="Dificultad" className={styles.difficultyGroup}>
+            {DIFFICULTY_OPTIONS.map((opt, index) => {
+              const active = difficulty === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  ref={(el) => {
+                    diffRefs.current[index] = el;
+                  }}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  tabIndex={active ? 0 : -1}
+                  className={styles.diffBtn}
+                  onClick={() => handleDifficultyChange(opt.id)}
+                  onKeyDown={(e) => handleDifficultyKeyDown(e, index)}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            className={styles.sprintToggle}
+            aria-pressed={sprintMode}
+            onClick={handleToggleSprint}
+          >
+            <span className={styles.sprintDot} aria-hidden="true" />
+            Sprint 60 s
+          </button>
+        </div>
       </div>
 
       <dl className={styles.telemetry} aria-label="Progreso de la sesión">
@@ -390,6 +512,20 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
             {displayedStats.bestStreak}
           </dd>
         </div>
+        {hasPersonalRecord ? (
+          <div className={styles.metric}>
+            <dt className={styles.metricLabel}>Récord personal</dt>
+            <dd
+              className={styles.metricValue}
+              data-tone="accent"
+              data-testid="drill-personal-record"
+            >
+              {record.bestSprintScore > 0
+                ? `${record.bestStreak} racha / ${record.bestSprintScore} sprint`
+                : `${record.bestStreak} racha`}
+            </dd>
+          </div>
+        ) : null}
         {sprintMode ? (
           <div className={styles.metric}>
             <dt className={styles.metricLabel}>Tiempo</dt>
@@ -435,14 +571,31 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
             </div>
           </dl>
 
+          <div className={styles.shareBox} data-testid="math-share-card">
+            <p className={styles.shareLabel}>Comparte tu resultado sin rastreo ni cookies</p>
+            <p className={styles.sharePreview}>{shareText}</p>
+          </div>
+
           <div className={styles.actions}>
-            <Button variant="primary" data-sprint-restart="true" onClick={handleRestartSprint}>
+            <Button type="button" variant="primary" onClick={handleCopyShare}>
+              Copiar resultado
+            </Button>
+            <Button variant="secondary" data-sprint-restart="true" onClick={handleRestartSprint}>
               Repetir sprint de 60 s
             </Button>
-            <Button variant="secondary" onClick={handleExitSprint}>
+            <Button variant="ghost" onClick={handleExitSprint}>
               Volver al modo sin reloj
             </Button>
           </div>
+          {shareState === "copied" ? (
+            <p className={styles.shareFeedback} role="status">
+              Resultado copiado. Listo para pegar donde quieras.
+            </p>
+          ) : shareState === "failed" ? (
+            <p className={styles.shareFeedback} role="status">
+              No hemos podido acceder al portapapeles; puedes copiar el texto de arriba manualmente.
+            </p>
+          ) : null}
         </div>
       ) : (
         <div className={styles.stage}>

@@ -6,6 +6,7 @@ import {
   rubricOf,
   type BankQuestion,
 } from "@/lib/question-bank/questions";
+import { QuestionRehearsal } from "./QuestionRehearsal";
 import styles from "./question-bank.module.css";
 
 /**
@@ -43,12 +44,15 @@ export function QuestionBlock({ q, n }: { q: BankQuestion; n: number }) {
           ))}
         </ul>
 
-        <p className={styles.practice}>
-          <Link href={practiceHref(q)} className={styles.practiceLink}>
-            Practicar con IA
-            <span className={styles.srOnly}> esta pregunta: {q.topic}</span>
-          </Link>
-        </p>
+        <div className={styles.noPrint}>
+          <p className={styles.practice}>
+            <Link href={practiceHref(q)} className={styles.practiceLink}>
+              Practicar con IA
+              <span className={styles.srOnly}> esta pregunta: {q.topic}</span>
+            </Link>
+          </p>
+          <QuestionRehearsal q={q} />
+        </div>
       </article>
     </li>
   );

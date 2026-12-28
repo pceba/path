@@ -116,15 +116,67 @@
   font-size: var(--text-xs);
   color: var(--color-text-muted);
 }
-.sectionHome {
+.sectionHead {
+  display: grid;
+  gap: var(--space-2);
   margin: 0 0 var(--space-3);
   padding: 0 var(--space-2) var(--space-3);
   border-block-end: 1px solid var(--color-border);
+}
+.sectionHome {
+  margin: 0;
   font-family: var(--font-display);
   font-size: var(--text-lg);
   font-weight: var(--weight-display);
   letter-spacing: var(--tracking-display);
   line-height: 1.25;
+}
+.railProgress {
+  display: grid;
+  gap: var(--space-1);
+}
+.railProgressLabel {
+  margin: 0;
+  color: var(--color-text-muted);
+  font: 500 var(--text-2xs) / 1.2 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
+}
+.railProgressTrack {
+  position: relative;
+  block-size: 3px;
+  border-radius: var(--radius-full);
+  background: var(--color-border);
+  overflow: hidden;
+}
+.railProgressFill {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  transform-origin: 0 50%;
+  transition: transform var(--dur-slower) var(--ease-enter);
+}
+.sectionIndicators {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: none;
+  align-self: center;
+}
+.sectionReadIcon {
+  flex: none;
+  inline-size: 0.85rem;
+  block-size: 0.85rem;
+  color: var(--color-accent);
+}
+.sectionBookmarkDot {
+  flex: none;
+  inline-size: 0.4375rem;
+  block-size: 0.4375rem;
+  border-radius: var(--radius-full);
+  background: var(--color-support);
+  border: 1px solid var(--color-border-control);
 }
 .sectionHome a {
   display: inline-flex;
@@ -157,6 +209,7 @@
     padding-block-end: var(--space-4);
   }
   .sectionRail .sectionList > li > a {
+    grid-template-columns: 1.5rem minmax(0, 1fr) auto;
     min-height: 2rem;
     padding: var(--space-1-5) var(--space-2);
   }
