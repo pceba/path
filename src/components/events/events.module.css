@@ -36,7 +36,7 @@
   margin: 0;
   margin-inline-end: var(--space-2);
   font: 600 var(--text-lg) / 1.25 var(--font-sans);
-  letter-spacing: -0.01em;
+  letter-spacing: var(--tracking-display-lg);
 }
 .when {
   margin: 0;

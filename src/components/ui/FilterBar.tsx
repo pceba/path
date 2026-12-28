@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
+import { Icon } from "@/components/icons";
 import { Button } from "./Button";
 import { Sheet } from "./Sheet";
 import styles from "./filter-bar.module.css";
@@ -87,15 +88,7 @@ export function FilterBar({
               aria-expanded={open && narrow}
               onClick={() => setOpen(true)}
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true" className={styles.icon}>
-                <path
-                  d="M4 7h16M7 12h10M10 17h4"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-              </svg>
+              <Icon name="filter" size={16} className={styles.icon} />
               {label}
               {activeCount > 0 ? <span className={styles.badge}>{activeCount}</span> : null}
             </button>

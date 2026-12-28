@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { Icon } from "@/components/icons";
 import { Dialog } from "../ui/Dialog";
 import { toast } from "../ui/Toast";
 import { buildPaletteItems, searchPalette, type PaletteItem } from "./palette-data";
@@ -99,15 +100,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
       {open || lingering ? (
         <>
           <div className={styles.search}>
-            <svg viewBox="0 0 24 24" aria-hidden="true" className={styles.searchIcon}>
-              <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
-              <path
-                d="M16 16l4.5 4.5"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-              />
-            </svg>
+            <Icon name="search" size={18} className={styles.searchIcon} />
             <input
               type="text"
               role="combobox"

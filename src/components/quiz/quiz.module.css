@@ -95,7 +95,7 @@
   text-wrap: balance;
 }
 .prompt:focus-visible {
-  outline: 2px solid var(--color-focus);
+  outline: var(--focus-ring-w) solid var(--color-focus);
   outline-offset: 4px;
 }
 
@@ -128,7 +128,7 @@
   background: var(--color-accent-soft);
 }
 .option:has(input:focus-visible) {
-  outline: 2px solid var(--color-focus);
+  outline: var(--focus-ring-w) solid var(--color-focus);
   outline-offset: 2px;
 }
 @media (hover: hover) and (pointer: fine) {

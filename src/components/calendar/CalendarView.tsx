@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Suspense, useMemo, useState, useSyncExternalStore } from "react";
+import { Icon } from "@/components/icons";
 import {
   Button,
   ButtonLink,
@@ -105,27 +106,7 @@ function WatchButton({
       aria-pressed={watched}
       onClick={onToggle}
     >
-      <svg viewBox="0 0 20 20" aria-hidden="true" className={styles.watchIcon}>
-        {watched ? (
-          <path
-            d="M4.5 10.5l3.5 3.5 7.5-8"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        ) : (
-          <path
-            d="M10 3a4.5 4.5 0 0 0-4.5 4.5v2.7L4 12.8c-.2.4.1.9.6.9h10.8c.5 0 .8-.5.6-.9l-1.5-2.6V7.5A4.5 4.5 0 0 0 10 3zm-1.8 12.2a2 2 0 0 0 3.6 0"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        )}
-      </svg>
+      <Icon name={watched ? "check" : "alerts"} size={18} className={styles.watchIcon} />
       {watched ? "Siguiendo" : "Avísame cuando abra"}
       <span className={styles.sr}>
         {" "}

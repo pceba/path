@@ -47,7 +47,7 @@ export default async function SemanalPage({
   }));
 
   return (
-    <Page>
+    <Page wide>
       <Breadcrumbs
         items={[
           { href: ROUTES.home, label: "Inicio" },

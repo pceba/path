@@ -114,7 +114,7 @@ export default function ConsejoEditorialPage() {
   });
 
   return (
-    <Page>
+    <Page wide>
       <JsonLd data={breadcrumbs} />
       <JsonLd data={articleSchema} />
       <Breadcrumbs

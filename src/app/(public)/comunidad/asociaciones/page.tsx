@@ -120,7 +120,7 @@ export default function PageAsociaciones() {
   const mailtoHref = contactEmail ? buildMailtoHref(contactEmail) : null;
 
   return (
-    <Page>
+    <Page wide>
       <Breadcrumbs items={CRUMBS} />
       <PageHeader
         eyebrow="Comunidad"

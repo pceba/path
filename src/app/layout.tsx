@@ -7,8 +7,8 @@ import "@/styles/globals.css";
 
 // next/font downloads these at build time and serves them from our own domain:
 // visitors never hit Google, so there is no third-party request and nothing to consent to.
-// v7 type pair: Newsreader (display, optical sizing) + Source Sans 3 (text and UI). Code blocks
-// use the system monospace stack (--font-mono in tokens.css); no webfont is loaded for them.
+// v7 type pair: Newsreader (display, optical sizing) + Source Sans 3 (variable weight, real
+// 400-700 for body, UI and strong emphasis). Code blocks use the system monospace stack.
 const display = Newsreader({
   subsets: ["latin"],
   // The opsz axis needs the variable file; one file covers the 400 and 500 weights we use.
@@ -30,7 +30,7 @@ const displayItalic = Newsreader({
 });
 const sans = Source_Sans_3({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: "variable",
   variable: "--font-sans-face",
   display: "swap",
 });

@@ -1,3 +1,4 @@
+import { Icon } from "@/components/icons";
 import { ButtonLink, ROUTES } from "@/components/ui";
 import { INDUSTRIES } from "../../../content/catalog";
 import { HeroHeadline } from "./HeroHeadline";
@@ -72,23 +73,7 @@ export function Hero({ titleId = "titular" }: { titleId?: string }) {
         <ul className={styles.trust} aria-label="Garantías de Path">
           {TRUST_ITEMS.map((item) => (
             <li key={item} className={styles.trustItem}>
-              <svg
-                className={styles.trustIcon}
-                viewBox="0 0 16 16"
-                width="14"
-                height="14"
-                fill="none"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <path
-                  d="M3.25 8.5 6.25 11.5 12.75 4.75"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <Icon name="check" size={14} className={styles.trustIcon} />
               <span>{item}</span>
             </li>
           ))}

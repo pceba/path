@@ -42,8 +42,8 @@
 /* --- Setup steps (the numbered frame is tool-steps) --------------------------------------------- */
 .segWrap {
   max-inline-size: 100%;
-  margin: -4px;
-  padding: 4px;
+  margin: calc(-1 * var(--space-1));
+  padding: var(--space-1);
   overflow-x: auto;
 }
 .side a {

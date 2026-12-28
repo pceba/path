@@ -1,10 +1,12 @@
 "use client";
 
-import { Button, ButtonLink, Page, PageHeader } from "@/components/ui";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { PageHeader } from "@/components/ui/PageHeader";
+import shellStyles from "@/components/ui/shell.module.css";
 
 export default function ErrorPage({ reset }: { error: Error; reset: () => void }) {
   return (
-    <Page narrow>
+    <div className={`${shellStyles.page} ${shellStyles.narrow}`}>
       <PageHeader
         size="tool"
         eyebrow="Algo ha fallado"
@@ -19,6 +21,6 @@ export default function ErrorPage({ reset }: { error: Error; reset: () => void }
           Ir al inicio
         </ButtonLink>
       </p>
-    </Page>
+    </div>
   );
 }

@@ -25,7 +25,7 @@
   align-items: center;
   gap: var(--space-3);
   max-width: min(26rem, 100%);
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+  padding: var(--space-1) var(--space-1-5) var(--space-1) var(--space-5);
   border-radius: var(--radius-full);
   background: var(--color-text);
   color: var(--color-bg);
@@ -38,8 +38,8 @@
 .close {
   display: inline-grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
+  min-inline-size: var(--tap);
+  min-block-size: var(--tap);
   flex: none;
   border: 0;
   border-radius: var(--radius-full);

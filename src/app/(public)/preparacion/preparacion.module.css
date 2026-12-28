@@ -8,7 +8,7 @@
 @media (min-width: 64rem) {
   .layout {
     grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
-    column-gap: clamp(2.5rem, 5vw, 6rem);
+    column-gap: var(--gap-split);
     align-items: start;
   }
   .layout[data-article="true"] {

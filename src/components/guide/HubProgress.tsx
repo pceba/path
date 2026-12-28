@@ -2,6 +2,7 @@
 
 import { useMemo, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { Icon } from "@/components/icons";
 import hub from "@/components/industries/hub/hub.module.css";
 import {
   countReadChapters,
@@ -52,15 +53,7 @@ export function HubProgress({
           </span>
           {isComplete ? (
             <span className={hub.progressComplete}>
-              <svg className={hub.progressCheck} viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path
-                  d="M3.5 8.5 6.5 11.5 12.5 4.5"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <Icon name="check" size={16} className={hub.progressCheck} />
               Guía completada
             </span>
           ) : null}

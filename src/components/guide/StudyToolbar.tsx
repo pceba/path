@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { Icon } from "@/components/icons";
 import {
   clearStudyNote,
   exportStudyNotesMarkdown,
@@ -136,16 +137,7 @@ export function StudyToolbar({ noteKey }: StudyToolbarProps) {
         onClick={() => toggleStudyFocusMode()}
       >
         <span className={styles.controlInner}>
-          <svg viewBox="0 0 24 24" aria-hidden="true" className={styles.icon}>
-            <path
-              d="M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <Icon name="focus" size={16} className={styles.icon} />
           <span>Foco</span>
         </span>
       </button>
@@ -160,16 +152,11 @@ export function StudyToolbar({ noteKey }: StudyToolbarProps) {
         onClick={() => toggleNotesPanel(noteKey)}
       >
         <span className={styles.controlInner}>
-          <svg viewBox="0 0 24 24" aria-hidden="true" className={styles.icon}>
-            <path
-              d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"
-              fill={isBookmarked ? "currentColor" : "none"}
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <Icon
+            name={isBookmarked ? "bookmark-filled" : "bookmark"}
+            size={16}
+            className={styles.icon}
+          />
           <span>{isBookmarked ? "Guardado" : "Guardar"}</span>
           {!isBookmarked && hasNote ? <span className={styles.noteDot} aria-hidden="true" /> : null}
         </span>
@@ -302,16 +289,11 @@ export function ChapterNotesPanel({ noteKey, title, href }: StudyToolbarProps) {
           aria-pressed={isBookmarked}
           onClick={handleToggleBookmark}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true" className={styles.icon}>
-            <path
-              d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"
-              fill={isBookmarked ? "currentColor" : "none"}
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <Icon
+            name={isBookmarked ? "bookmark-filled" : "bookmark"}
+            size={16}
+            className={styles.icon}
+          />
           <span>{isBookmarked ? "Capítulo guardado" : "Guardar capítulo"}</span>
         </button>
 
@@ -321,15 +303,7 @@ export function ChapterNotesPanel({ noteKey, title, href }: StudyToolbarProps) {
           aria-label="Cerrar panel de notas"
           onClick={() => setNotesPanelOpen(noteKey, false)}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true" className={styles.icon}>
-            <path
-              d="M6 6l12 12M18 6L6 18"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-            />
-          </svg>
+          <Icon name="close" size={16} className={styles.icon} />
         </button>
       </div>
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Icon } from "@/components/icons";
 import {
   Accordion,
   Button,
@@ -344,12 +345,7 @@ export default function UiShowcase() {
           <div style={{ display: "grid", gap: "var(--space-4)" }}>
             <EmptyState
               title="Aún no hay ofertas"
-              icon={
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <circle cx="11" cy="11" r="6" />
-                  <path d="m20 20-4-4" strokeLinecap="round" />
-                </svg>
-              }
+              icon={<Icon name="search" size={24} />}
               action={<Button variant="secondary">Ver guías</Button>}
             >
               Vuelve pronto o prepárate con las guías mientras tanto.

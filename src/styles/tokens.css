@@ -159,6 +159,11 @@
   --gutter-fluid: clamp(1rem, 4vw, 4rem);
   --header-h: 3.75rem;
   --tap: 2.75rem;
+  /* Semantic container padding and layout gaps (append-only). */
+  --pad-card: var(--space-5);
+  --pad-card-compact: var(--space-4);
+  --pad-panel: clamp(var(--space-5), 3vw, var(--space-6));
+  --gap-split: clamp(2.5rem, 5vw, 6rem);
 
   /* ---- Shape ---------------------------------------------------------------------------------- */
   --radius-xs: 2px;
@@ -170,6 +175,15 @@
   --radius-full: 9999px;
   /* Same value as --radius-full; both names stay valid. New code uses --radius-full. */
   --radius-pill: var(--radius-full);
+  /* Borders, focus rings and icon sizing (append-only). */
+  --border-w: 1px;
+  --border-accent-w: 3px;
+  --focus-ring-w: 3px;
+  --focus-ring-offset: 2px;
+  --icon-xs: 0.875rem;
+  --icon-sm: 1rem;
+  --icon-md: 1.25rem;
+  --icon-lg: 1.5rem;
 
   /* ---- Elevation: five levels, each a shadow plus the border colour that goes with it ----------
    * Use the pair together: `border: 1px solid var(--elevation-2-border); box-shadow: var(--elevation-2);`
