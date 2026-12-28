@@ -1,0 +1,218 @@
+"use client";
+
+import { useEffect, useId, useState, useSyncExternalStore } from "react";
+import { Button } from "@/components/ui";
+import { rubricOf, type BankQuestion } from "@/lib/question-bank/questions";
+import {
+  formatRehearsalScore,
+  getQuestionPracticeServerSnapshot,
+  getQuestionPracticeSnapshot,
+  saveQuestionPractice,
+  subscribeQuestionPractice,
+} from "@/lib/question-bank/rehearsal-store";
+import styles from "./question-rehearsal.module.css";
+
+const REHEARSAL_SECONDS = 120;
+const SCORE_STEPS = [1, 2, 3, 4, 5] as const;
+
+function formatTimer(seconds: number): string {
+  const clamped = Math.max(0, seconds);
+  const mins = Math.floor(clamped / 60);
+  const secs = clamped % 60;
+  return `${mins}:${secs.toString().padStart(2, "0")}`;
+}
+
+/**
+ * Zero-AI solo rehearsal island mounted inside each QuestionBlock.
+ * Uses <div>/<fieldset> (never <ul>) to preserve the 4-item rubric list structure in QuestionBlock.
+ */
+export function QuestionRehearsal({ q }: { q: BankQuestion }) {
+  const panelId = useId();
+  const notesId = useId();
+  const rubric = rubricOf(q);
+
+  const practiceMap = useSyncExternalStore(
+    subscribeQuestionPractice,
+    getQuestionPracticeSnapshot,
+    getQuestionPracticeServerSnapshot,
+  );
+  const saved = practiceMap[q.id];
+
+  const [open, setOpen] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState(REHEARSAL_SECONDS);
+  const [running, setRunning] = useState(false);
+  const [notes, setNotes] = useState("");
+  const [scores, setScores] = useState<Record<string, number>>({});
+  const [justSaved, setJustSaved] = useState(false);
+
+  useEffect(() => {
+    if (!open || !running) return;
+    if (secondsLeft <= 0) {
+      /* eslint-disable react-hooks/set-state-in-effect */
+      setRunning(false);
+      /* eslint-enable react-hooks/set-state-in-effect */
+      return;
+    }
+    const id = window.setTimeout(() => {
+      setSecondsLeft((prev) => Math.max(0, prev - 1));
+    }, 1000);
+    return () => window.clearTimeout(id);
+  }, [open, running, secondsLeft]);
+
+  function handleToggleOpen() {
+    setOpen((prev) => {
+      const next = !prev;
+      if (next && saved && Object.keys(scores).length === 0) {
+        setScores(saved.scores);
+      }
+      if (!next) {
+        setRunning(false);
+        setJustSaved(false);
+      }
+      return next;
+    });
+  }
+
+  function handleResetTimer() {
+    setRunning(false);
+    setSecondsLeft(REHEARSAL_SECONDS);
+  }
+
+  function handleScore(criterionId: string, value: number) {
+    setJustSaved(false);
+    setScores((prev) => ({ ...prev, [criterionId]: value }));
+  }
+
+  function handleSave() {
+    const result = saveQuestionPractice(q.id, scores);
+    if (!result) return;
+    setRunning(false);
+    setJustSaved(true);
+  }
+
+  const ratedValues = rubric
+    .map((c) => scores[c.id])
+    .filter((v): v is number => typeof v === "number" && v >= 1 && v <= 5);
+  const canSave = ratedValues.length > 0;
+  const draftAvg = canSave ? ratedValues.reduce((sum, n) => sum + n, 0) / ratedValues.length : null;
+
+  return (
+    <div className={styles.root}>
+      <div className={styles.triggerRow}>
+        <button
+          type="button"
+          className={styles.toggleBtn}
+          aria-expanded={open}
+          aria-controls={panelId}
+          data-testid={`rehearsal-toggle-${q.id}`}
+          onClick={handleToggleOpen}
+        >
+          {open ? "Cerrar ensayo" : "Ensayar sin IA (2 min)"}
+        </button>
+
+        {saved ? (
+          <span className={styles.pill} data-testid={`rehearsal-pill-${q.id}`}>
+            Ensayada · {formatRehearsalScore(saved.avgScore)}/5
+          </span>
+        ) : null}
+      </div>
+
+      {open ? (
+        <div id={panelId} className={styles.panel} data-testid={`rehearsal-panel-${q.id}`}>
+          <div className={styles.timerBar}>
+            <div className={styles.timerReadout}>
+              <span className={styles.timerLabel}>Cronómetro</span>
+              <span
+                className={styles.timerClock}
+                data-urgent={secondsLeft <= 15 && secondsLeft > 0 ? "true" : undefined}
+              >
+                {formatTimer(secondsLeft)}
+              </span>
+            </div>
+            <div className={styles.timerActions}>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  if (secondsLeft === 0) setSecondsLeft(REHEARSAL_SECONDS);
+                  setRunning((prev) => !prev);
+                }}
+              >
+                {running ? "Pausar" : secondsLeft === 0 ? "Reiniciar y empezar" : "Iniciar"}
+              </Button>
+              <Button type="button" variant="ghost" onClick={handleResetTimer}>
+                Reiniciar
+              </Button>
+            </div>
+          </div>
+
+          <div className={styles.notesBlock}>
+            <label htmlFor={notesId} className={styles.notesLabel}>
+              Tu esquema rápido (privado, solo en esta pestaña)
+            </label>
+            <textarea
+              id={notesId}
+              className={styles.textarea}
+              rows={3}
+              placeholder="Apunta tu estructura en 3 puntos, cifras clave o la conclusión con la que abrirías..."
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+            />
+          </div>
+
+          <div className={styles.rubricBlock}>
+            <div className={styles.rubricHead}>
+              <p className={styles.rubricLabel}>Autoevaluación (1 a 5 por criterio)</p>
+              {draftAvg !== null ? (
+                <span className={styles.draftAvg}>Media: {formatRehearsalScore(draftAvg)}/5</span>
+              ) : null}
+            </div>
+
+            <div className={styles.criteriaGrid}>
+              {rubric.map((criterion) => {
+                const current = scores[criterion.id] ?? 0;
+                return (
+                  <fieldset key={criterion.id} className={styles.criterionRow}>
+                    <legend className={styles.criterionName}>{criterion.label}</legend>
+                    <div className={styles.scoreButtons}>
+                      {SCORE_STEPS.map((n) => {
+                        const active = current === n;
+                        return (
+                          <button
+                            key={n}
+                            type="button"
+                            className={styles.scoreBtn}
+                            aria-pressed={active}
+                            aria-label={`${criterion.label}: ${n} de 5`}
+                            onClick={() => handleScore(criterion.id, n)}
+                          >
+                            {n}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className={styles.footer}>
+            <Button type="button" variant="primary" disabled={!canSave} onClick={handleSave}>
+              Guardar autoevaluación
+            </Button>
+            <Button type="button" variant="ghost" onClick={handleToggleOpen}>
+              Cerrar ensayo
+            </Button>
+          </div>
+
+          {justSaved ? (
+            <p className={styles.savedNote} aria-live="polite">
+              Autoevaluación guardada en este navegador.
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ByokError, PROVIDERS, streamChat, type ChatMessage, type ProviderId } from "@/lib/byok";
 import { useStoredKey } from "@/lib/byok/use-key";
-import { DEMO } from "@/lib/practice/demo";
+import { DEMO, DEMO_FEEDBACK } from "@/lib/practice/demo";
 import { feedbackRequest, parseFeedback, type Feedback } from "@/lib/practice/feedback";
 import { getMode, START_MESSAGE, type ModeId } from "@/lib/practice/modes";
 import { transcriptText } from "@/lib/practice/transcript";
@@ -43,6 +43,7 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [rawFeedback, setRawFeedback] = useState<string | null>(null);
   const [readAloud, setReadAloud] = useState(false);
+  const [showSampleFeedback, setShowSampleFeedback] = useState(false);
   const [saved, setSaved] = useState<"yes" | "no" | null>(null);
   const abort = useRef<AbortController | null>(null);
   const readAloudRef = useRef(false);
@@ -210,9 +211,21 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
                   </div>
                   <Bubbles messages={DEMO[mode]} />
                   <div className={styles.startRow}>
-                    <Button size="lg" onClick={start} disabled={!stored}>
-                      Empezar la práctica
-                    </Button>
+                    <div className={styles.startActions}>
+                      <Button size="lg" onClick={start} disabled={!stored}>
+                        Empezar la práctica
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        aria-expanded={showSampleFeedback}
+                        data-testid="toggle-sample-feedback"
+                        onClick={() => setShowSampleFeedback((prev) => !prev)}
+                      >
+                        {showSampleFeedback
+                          ? "Ocultar ejemplo de feedback"
+                          : "Ver ejemplo de feedback"}
+                      </Button>
+                    </div>
                     {!stored ? (
                       <p className={styles.muted}>
                         Guarda una clave de {PROVIDERS[provider].label} para empezar.
@@ -223,6 +236,20 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
                       </p>
                     )}
                   </div>
+                  {showSampleFeedback ? (
+                    <div className={styles.sampleFeedback} data-testid="sample-feedback-preview">
+                      <div className={styles.demoHead}>
+                        <Tag tone="accent" variant="mono">
+                          Ejemplo de feedback
+                        </Tag>
+                        <p className={styles.muted}>
+                          Vista previa con datos ficticios de cómo se evalúa «{modeInfo.title}» al
+                          terminar.
+                        </p>
+                      </div>
+                      <FeedbackCards feedback={DEMO_FEEDBACK[mode]} />
+                    </div>
+                  ) : null}
                 </>
               ) : null}
 

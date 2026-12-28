@@ -5,6 +5,122 @@
 
 export type DrillCategory = "margenes" | "crecimiento" | "breakeven" | "estimacion";
 export type DrillMode = "mixto" | DrillCategory;
+export type DrillDifficulty = "base" | "entrevista" | "experto";
+
+export const MATH_DRILL_KEY = "path:math-drill.v1";
+
+export const DIFFICULTY_OPTIONS: readonly { id: DrillDifficulty; label: string }[] = [
+  { id: "base", label: "Base" },
+  { id: "entrevista", label: "Entrevista" },
+  { id: "experto", label: "Experto" },
+];
+
+export type MathDrillRecord = {
+  bestStreak: number;
+  bestSprintScore: number;
+  totalAttempted: number;
+  totalCorrect: number;
+};
+
+export const EMPTY_MATH_DRILL_RECORD: MathDrillRecord = {
+  bestStreak: 0,
+  bestSprintScore: 0,
+  totalAttempted: 0,
+  totalCorrect: 0,
+};
+
+function cleanNonNegInt(value: unknown): number {
+  const n = Number(value);
+  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+}
+
+/** Sanitizes persisted personal record JSON; invalid or corrupted payloads fall back to zeros. */
+export function parseMathDrillRecord(raw: string | null | undefined): MathDrillRecord {
+  if (!raw) return { ...EMPTY_MATH_DRILL_RECORD };
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return { ...EMPTY_MATH_DRILL_RECORD };
+  }
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+    return { ...EMPTY_MATH_DRILL_RECORD };
+  }
+  const obj = parsed as Record<string, unknown>;
+  const totalAttempted = cleanNonNegInt(obj.totalAttempted);
+  const totalCorrect = Math.min(totalAttempted, cleanNonNegInt(obj.totalCorrect));
+  return {
+    bestStreak: cleanNonNegInt(obj.bestStreak),
+    bestSprintScore: cleanNonNegInt(obj.bestSprintScore),
+    totalAttempted,
+    totalCorrect,
+  };
+}
+
+/** Loads the personal record from browser localStorage (safe in SSR and private browsing). */
+export function loadMathDrillRecord(): MathDrillRecord {
+  if (typeof window === "undefined") return { ...EMPTY_MATH_DRILL_RECORD };
+  try {
+    return parseMathDrillRecord(window.localStorage.getItem(MATH_DRILL_KEY));
+  } catch {
+    return { ...EMPTY_MATH_DRILL_RECORD };
+  }
+}
+
+/** Saves the personal record to browser localStorage (safe in SSR and private browsing). */
+export function saveMathDrillRecord(record: MathDrillRecord): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    window.localStorage.setItem(MATH_DRILL_KEY, JSON.stringify(record));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export type MathDrillRecordUpdate = {
+  attemptedDelta?: number;
+  correctDelta?: number;
+  streak?: number;
+  sprintScore?: number;
+};
+
+/** Pure helper that updates personal-best metrics and cumulative totals. */
+export function updateMathDrillRecord(
+  prev: MathDrillRecord,
+  update: MathDrillRecordUpdate,
+): MathDrillRecord {
+  const attemptedDelta = Math.max(0, Math.floor(update.attemptedDelta ?? 0));
+  const correctDelta = Math.min(attemptedDelta, Math.max(0, Math.floor(update.correctDelta ?? 0)));
+  const totalAttempted = prev.totalAttempted + attemptedDelta;
+  const totalCorrect = Math.min(totalAttempted, prev.totalCorrect + correctDelta);
+  const bestStreak = Math.max(prev.bestStreak, Math.max(0, Math.floor(update.streak ?? 0)));
+  const bestSprintScore = Math.max(
+    prev.bestSprintScore,
+    Math.max(0, Math.floor(update.sprintScore ?? 0)),
+  );
+  return {
+    bestStreak,
+    bestSprintScore,
+    totalAttempted,
+    totalCorrect,
+  };
+}
+
+/** Formats a zero-tracking plain-text summary for sharing a 60 s sprint result. */
+export function formatMathSprintShareText(input: {
+  correct: number;
+  attempted: number;
+  bestStreak: number;
+  modeLabel: string;
+  difficultyLabel: string;
+}): string {
+  const pct = input.attempted > 0 ? Math.round((input.correct / input.attempted) * 100) : 0;
+  return [
+    `He completado un sprint de 60 s de cálculo mental en Path: ${input.correct}/${input.attempted} aciertos (${pct} %), mejor racha ${input.bestStreak} en ${input.modeLabel} (${input.difficultyLabel}).`,
+    "Entrena cálculo rápido para entrevistas gratis y sin cuenta en https://pathcareers.app/preparacion/ejercicios",
+  ].join("\n");
+}
 
 export const DRILL_CATEGORIES: readonly { id: DrillMode; label: string }[] = [
   { id: "mixto", label: "Mixto" },
@@ -1096,14 +1212,765 @@ function genEstimacion(rng: () => number): DrillQuestion {
   };
 }
 
+/* ---------------------------------------------- base & experto generators */
+
+function genMargenesBase(rng: () => number): DrillQuestion {
+  const variant = Math.floor(rng() * 3);
+  const company = pick(rng, COMPANIES);
+
+  if (variant === 0) {
+    const cases: readonly { margin: number; revs: readonly number[]; rule: string }[] = [
+      {
+        margin: 10,
+        revs: [20, 40, 60, 80, 120, 200],
+        rule: "mueve la coma un lugar a la izquierda",
+      },
+      { margin: 20, revs: [25, 40, 50, 75, 100, 150], rule: "divide entre 5 (o duplica el 10 %)" },
+      {
+        margin: 25,
+        revs: [20, 40, 60, 80, 100, 120],
+        rule: "divide entre 4 (dos mitades seguidas)",
+      },
+      { margin: 50, revs: [18, 30, 46, 64, 90, 140], rule: "calcula la mitad exacta" },
+    ];
+    const picked = pick(rng, cases);
+    const rev = pick(rng, picked.revs);
+    const exactAnswer = roundClean((rev * picked.margin) / 100, 2);
+    return {
+      id: `base-margenes-ebitda-${rev}-${picked.margin}`,
+      category: "margenes",
+      categoryLabel: CATEGORY_LABELS.margenes,
+      prompt: `${company} factura ${formatSpanishNumber(rev)} M€ al año con un margen EBITDA del ${formatSpanishNumber(picked.margin)} %. ¿Cuál es su EBITDA anual?`,
+      unit: "M€",
+      exactAnswer,
+      tolerancePct: 0.005,
+      shortcut: `Para hallar el ${formatSpanishNumber(picked.margin)} %, ${picked.rule}: resultado = ${formatSpanishNumber(exactAnswer)} M€`,
+      formula: `EBITDA = ${formatSpanishNumber(rev)} M€ × ${formatSpanishNumber(picked.margin)} % = ${formatSpanishNumber(exactAnswer)} M€`,
+    };
+  }
+
+  if (variant === 1) {
+    const pairs: readonly [number, number][] = [
+      [20, 50],
+      [40, 25],
+      [50, 20],
+      [50, 40],
+      [80, 25],
+      [100, 15],
+      [100, 30],
+      [200, 10],
+    ];
+    const [base, pct] = pick(rng, pairs);
+    const delta = roundClean((base * pct) / 100, 2);
+    const next = roundClean(base + delta, 2);
+    return {
+      id: `base-margenes-growth-${base}-${pct}`,
+      category: "margenes",
+      categoryLabel: CATEGORY_LABELS.margenes,
+      prompt: `${company} pasó de facturar ${formatSpanishNumber(base)} M€ a ${formatSpanishNumber(next)} M€ en un año. ¿Qué porcentaje crecieron sus ingresos?`,
+      unit: "%",
+      exactAnswer: pct,
+      tolerancePct: 0.005,
+      shortcut: `Subida de ${formatSpanishNumber(delta)} M€ sobre una base de ${formatSpanishNumber(base)} M€: ${formatSpanishNumber(delta)} / ${formatSpanishNumber(base)} = ${formatSpanishNumber(pct)} %.`,
+      formula: `(${formatSpanishNumber(next)} - ${formatSpanishNumber(base)}) / ${formatSpanishNumber(base)} = ${formatSpanishNumber(pct)} %`,
+    };
+  }
+
+  const pairs: readonly [number, number][] = [
+    [20, 50],
+    [40, 50],
+    [50, 40],
+    [50, 60],
+    [100, 30],
+    [100, 45],
+    [200, 25],
+    [200, 40],
+  ];
+  const [rev, marginPct] = pick(rng, pairs);
+  const gross = roundClean((rev * marginPct) / 100, 2);
+  const cogs = roundClean(rev - gross, 2);
+  return {
+    id: `base-margenes-bruto-${rev}-${marginPct}`,
+    category: "margenes",
+    categoryLabel: CATEGORY_LABELS.margenes,
+    prompt: `${company} factura ${formatSpanishNumber(rev)} M€ y tiene costes directos de ${formatSpanishNumber(cogs)} M€. ¿Cuál es su margen bruto en porcentaje?`,
+    unit: "%",
+    exactAnswer: marginPct,
+    tolerancePct: 0.005,
+    shortcut: `Beneficio bruto = ${formatSpanishNumber(rev)} - ${formatSpanishNumber(cogs)} = ${formatSpanishNumber(gross)} M€. Sobre ${formatSpanishNumber(rev)} M€ supone un ${formatSpanishNumber(marginPct)} %.`,
+    formula: `(${formatSpanishNumber(rev)} - ${formatSpanishNumber(cogs)}) / ${formatSpanishNumber(rev)} = ${formatSpanishNumber(marginPct)} %`,
+  };
+}
+
+function genCrecimientoBase(rng: () => number): DrillQuestion {
+  const variant = Math.floor(rng() * 3);
+
+  if (variant === 0) {
+    const rates = [6, 8, 9, 12, 18] as const;
+    const rate = pick(rng, rates);
+    const years = 72 / rate;
+    return {
+      id: `base-crecimiento-r72-${rate}`,
+      category: "crecimiento",
+      categoryLabel: CATEGORY_LABELS.crecimiento,
+      prompt: `Un mercado crece a un ritmo anual del ${formatSpanishNumber(rate)} %. Con la regla del 72, ¿en cuántos años aproximados se duplicará?`,
+      unit: "años",
+      exactAnswer: years,
+      tolerancePct: 0.02,
+      shortcut: `Divide 72 entre ${formatSpanishNumber(rate)}: 72 / ${formatSpanishNumber(rate)} = ${formatSpanishNumber(years)} años.`,
+      formula: `Años ≈ 72 / ${formatSpanishNumber(rate)} = ${formatSpanishNumber(years)} años`,
+    };
+  }
+
+  if (variant === 1) {
+    const cases: readonly { base: number; rate: number; next: number }[] = [
+      { base: 50, rate: 20, next: 60 },
+      { base: 80, rate: 25, next: 100 },
+      { base: 100, rate: 15, next: 115 },
+      { base: 120, rate: 10, next: 132 },
+      { base: 200, rate: 10, next: 220 },
+      { base: 200, rate: 25, next: 250 },
+      { base: 300, rate: 20, next: 360 },
+      { base: 400, rate: 5, next: 420 },
+    ];
+    const c = pick(rng, cases);
+    const delta = c.next - c.base;
+    return {
+      id: `base-crecimiento-1y-${c.base}-${c.rate}`,
+      category: "crecimiento",
+      categoryLabel: CATEGORY_LABELS.crecimiento,
+      prompt: `Una empresa factura ${formatSpanishNumber(c.base)} M€ y crece un ${formatSpanishNumber(c.rate)} % en un año. ¿Cuál es su nueva facturación?`,
+      unit: "M€",
+      exactAnswer: c.next,
+      tolerancePct: 0.005,
+      shortcut: `El ${formatSpanishNumber(c.rate)} % de ${formatSpanishNumber(c.base)} M€ son ${formatSpanishNumber(delta)} M€; suma ${formatSpanishNumber(c.base)} + ${formatSpanishNumber(delta)} = ${formatSpanishNumber(c.next)} M€.`,
+      formula: `${formatSpanishNumber(c.base)} M€ × (1 + ${formatSpanishNumber(c.rate / 100)}) = ${formatSpanishNumber(c.next)} M€`,
+    };
+  }
+
+  const cases: readonly { market: number; sales: number; share: number }[] = [
+    { market: 100, sales: 20, share: 20 },
+    { market: 200, sales: 30, share: 15 },
+    { market: 200, sales: 50, share: 25 },
+    { market: 400, sales: 80, share: 20 },
+    { market: 400, sales: 100, share: 25 },
+    { market: 500, sales: 50, share: 10 },
+    { market: 500, sales: 100, share: 20 },
+  ];
+  const c = pick(rng, cases);
+  return {
+    id: `base-crecimiento-cuota-${c.market}-${c.sales}`,
+    category: "crecimiento",
+    categoryLabel: CATEGORY_LABELS.crecimiento,
+    prompt: `En un mercado de ${formatSpanishNumber(c.market)} M€ anuales, una compañía vende ${formatSpanishNumber(c.sales)} M€. ¿Qué cuota de mercado tiene?`,
+    unit: "%",
+    exactAnswer: c.share,
+    tolerancePct: 0.005,
+    shortcut: `Divide ${formatSpanishNumber(c.sales)} entre ${formatSpanishNumber(c.market)} para expresarlo sobre 100: ${formatSpanishNumber(c.share)} %.`,
+    formula: `${formatSpanishNumber(c.sales)} M€ / ${formatSpanishNumber(c.market)} M€ = ${formatSpanishNumber(c.share)} %`,
+  };
+}
+
+function genBreakevenBase(rng: () => number): DrillQuestion {
+  const variant = Math.floor(rng() * 2);
+
+  if (variant === 0) {
+    const cases: readonly { fixed: number; price: number; variable: number; units: number }[] = [
+      { fixed: 10000, price: 30, variable: 10, units: 500 },
+      { fixed: 20000, price: 50, variable: 10, units: 500 },
+      { fixed: 40000, price: 60, variable: 20, units: 1000 },
+      { fixed: 50000, price: 75, variable: 25, units: 1000 },
+      { fixed: 60000, price: 40, variable: 10, units: 2000 },
+      { fixed: 80000, price: 100, variable: 60, units: 2000 },
+      { fixed: 90000, price: 45, variable: 15, units: 3000 },
+      { fixed: 100000, price: 70, variable: 20, units: 2000 },
+    ];
+    const c = pick(rng, cases);
+    const cm = c.price - c.variable;
+    return {
+      id: `base-breakeven-u-${c.fixed}-${cm}`,
+      category: "breakeven",
+      categoryLabel: CATEGORY_LABELS.breakeven,
+      prompt: `Un negocio tiene costes fijos de ${formatSpanishNumber(c.fixed)} €, vende a ${formatSpanishNumber(c.price)} € y su coste variable es de ${formatSpanishNumber(c.variable)} € por unidad. ¿Cuántas unidades necesita para cubrir costes?`,
+      unit: "unidades",
+      exactAnswer: c.units,
+      tolerancePct: 0.005,
+      shortcut: `Cada unidad aporta ${formatSpanishNumber(cm)} € netos. Divide ${formatSpanishNumber(c.fixed)} / ${formatSpanishNumber(cm)} = ${formatSpanishNumber(c.units)} unidades.`,
+      formula: `${formatSpanishNumber(c.fixed)} € / (${formatSpanishNumber(c.price)} € - ${formatSpanishNumber(c.variable)} €) = ${formatSpanishNumber(c.units)} unidades`,
+    };
+  }
+
+  const cases: readonly { capex: number; rev: number; cost: number; months: number }[] = [
+    { capex: 60000, rev: 15000, cost: 10000, months: 12 },
+    { capex: 80000, rev: 30000, cost: 20000, months: 8 },
+    { capex: 100000, rev: 20000, cost: 10000, months: 10 },
+    { capex: 120000, rev: 25000, cost: 15000, months: 12 },
+    { capex: 150000, rev: 40000, cost: 25000, months: 10 },
+    { capex: 180000, rev: 35000, cost: 20000, months: 12 },
+  ];
+  const c = pick(rng, cases);
+  const profit = c.rev - c.cost;
+  return {
+    id: `base-breakeven-payback-${c.capex}-${profit}`,
+    category: "breakeven",
+    categoryLabel: CATEGORY_LABELS.breakeven,
+    prompt: `Una reforma cuesta ${formatSpanishNumber(c.capex)} €. Genera ${formatSpanishNumber(c.rev)} €/mes en ingresos y ${formatSpanishNumber(c.cost)} €/mes en costes. ¿En cuántos meses se recupera?`,
+    unit: "meses",
+    exactAnswer: c.months,
+    tolerancePct: 0.005,
+    shortcut: `Beneficio mensual = ${formatSpanishNumber(profit)} €. Divide ${formatSpanishNumber(c.capex / 1000)} / ${formatSpanishNumber(profit / 1000)} = ${formatSpanishNumber(c.months)} meses.`,
+    formula: `${formatSpanishNumber(c.capex)} € / (${formatSpanishNumber(c.rev)} € - ${formatSpanishNumber(c.cost)} €) = ${formatSpanishNumber(c.months)} meses`,
+  };
+}
+
+function genEstimacionBase(rng: () => number): DrillQuestion {
+  const variant = Math.floor(rng() * 2);
+
+  if (variant === 0) {
+    const cases: readonly { hhM: number; pen: number; monthly: number; annualM: number }[] = [
+      { hhM: 20, pen: 50, monthly: 10, annualM: 1200 },
+      { hhM: 20, pen: 25, monthly: 10, annualM: 600 },
+      { hhM: 20, pen: 10, monthly: 10, annualM: 240 },
+      { hhM: 10, pen: 50, monthly: 10, annualM: 600 },
+      { hhM: 10, pen: 20, monthly: 10, annualM: 240 },
+      { hhM: 20, pen: 50, monthly: 5, annualM: 600 },
+      { hhM: 20, pen: 20, monthly: 10, annualM: 480 },
+      { hhM: 10, pen: 40, monthly: 10, annualM: 480 },
+    ];
+    const c = pick(rng, cases);
+    const activeM = roundClean((c.hhM * c.pen) / 100, 2);
+    const annualPerHh = c.monthly * 12;
+    return {
+      id: `base-estimacion-hh-${c.hhM}-${c.pen}-${c.monthly}`,
+      category: "estimacion",
+      categoryLabel: CATEGORY_LABELS.estimacion,
+      prompt: `Supón ${formatSpanishNumber(c.hhM)} millones de hogares, una penetración del ${formatSpanishNumber(c.pen)} % y una cuota de ${formatSpanishNumber(c.monthly)} € al mes. ¿Cuánto factura al año ese servicio?`,
+      unit: "M€",
+      exactAnswer: c.annualM,
+      tolerancePct: 0.02,
+      shortcut: `${formatSpanishNumber(activeM)} M hogares activos × ${formatSpanishNumber(annualPerHh)} €/año = ${formatSpanishNumber(c.annualM)} M€.`,
+      formula: `${formatSpanishNumber(c.hhM)} M × ${formatSpanishNumber(c.pen)} % × ${formatSpanishNumber(c.monthly)} € × 12 = ${formatSpanishNumber(c.annualM)} M€`,
+    };
+  }
+
+  const cases: readonly {
+    id: string;
+    prompt: string;
+    unit: string;
+    answer: number;
+    shortcut: string;
+    formula: string;
+  }[] = [
+    {
+      id: "base-est-trenes",
+      prompt:
+        "Supón 10 trenes al día de 200 plazas con una ocupación media del 50 %. ¿Cuántos pasajeros diarios salen?",
+      unit: "pasajeros",
+      answer: 1000,
+      shortcut: "50 % de 200 son 100 pasajeros por tren; por 10 trenes = 1.000 pasajeros.",
+      formula: "10 × 200 × 50 % = 1.000 pasajeros",
+    },
+    {
+      id: "base-est-vuelos",
+      prompt:
+        "Supón 10 vuelos diarios de 200 plazas con una ocupación media del 80 %. ¿Cuántos pasajeros vuelan cada día?",
+      unit: "pasajeros",
+      answer: 1600,
+      shortcut: "80 % de 200 son 160 pasajeros por vuelo; por 10 vuelos = 1.600 pasajeros.",
+      formula: "10 × 200 × 80 % = 1.600 pasajeros",
+    },
+    {
+      id: "base-est-hotel",
+      prompt:
+        "Supón un hotel de 50 habitaciones abierto 30 días al mes con una ocupación del 60 %. ¿Cuántas noches vende al mes?",
+      unit: "noches",
+      answer: 900,
+      shortcut: "60 % de 50 son 30 habitaciones por noche; por 30 días = 900 noches.",
+      formula: "50 × 30 × 60 % = 900 noches",
+    },
+    {
+      id: "base-est-cine",
+      prompt:
+        "Supón un cine con 20 salas de 100 butacas, 3 sesiones diarias y ocupación del 50 %. ¿Cuántos espectadores recibe al día?",
+      unit: "espectadores",
+      answer: 3000,
+      shortcut: "50 espectadores por sesión × 3 sesiones = 150 por sala; por 20 salas = 3.000.",
+      formula: "20 × 100 × 3 × 50 % = 3.000 espectadores",
+    },
+  ];
+  const c = pick(rng, cases);
+  return {
+    id: c.id,
+    category: "estimacion",
+    categoryLabel: CATEGORY_LABELS.estimacion,
+    prompt: c.prompt,
+    unit: c.unit,
+    exactAnswer: c.answer,
+    tolerancePct: 0.02,
+    shortcut: c.shortcut,
+    formula: c.formula,
+  };
+}
+
+function genMargenesExperto(rng: () => number): DrillQuestion {
+  const variant = Math.floor(rng() * 3);
+  const company = pick(rng, COMPANIES);
+
+  if (variant === 0) {
+    const cases: readonly { margin: number; revs: readonly number[]; hint: string }[] = [
+      {
+        margin: 17.5,
+        revs: [40, 80, 120, 160, 200],
+        hint: "17,5 % = 20 % menos 2,5 % (un octavo de 20 %)",
+      },
+      {
+        margin: 22.5,
+        revs: [40, 80, 120, 160, 200],
+        hint: "22,5 % = 20 % más 2,5 % (un octavo de 20 %)",
+      },
+      { margin: 14, revs: [50, 150, 250, 350, 450], hint: "14 % = 10 % más 4 %" },
+      { margin: 16, revs: [75, 125, 175, 225, 325], hint: "16 % = 20 % menos 4 %" },
+    ];
+    const picked = pick(rng, cases);
+    const rev = pick(rng, picked.revs);
+    const exactAnswer = roundClean((rev * picked.margin) / 100, 2);
+    return {
+      id: `exp-margenes-ebitda-${rev}-${picked.margin}`,
+      category: "margenes",
+      categoryLabel: CATEGORY_LABELS.margenes,
+      prompt: `${company} factura ${formatSpanishNumber(rev)} M€ con un margen EBITDA del ${formatSpanishNumber(picked.margin)} %. ¿Cuál es su EBITDA anual?`,
+      unit: "M€",
+      exactAnswer,
+      tolerancePct: 0.005,
+      shortcut: `Descompón el porcentaje: ${picked.hint}. Resultado = ${formatSpanishNumber(exactAnswer)} M€`,
+      formula: `EBITDA = ${formatSpanishNumber(rev)} M€ × ${formatSpanishNumber(picked.margin)} % = ${formatSpanishNumber(exactAnswer)} M€`,
+    };
+  }
+
+  if (variant === 1) {
+    const cases: readonly {
+      rev0: number;
+      changePct: number;
+      rev1: number;
+      margin1: number;
+      ebitda1: number;
+    }[] = [
+      { rev0: 100, changePct: 20, rev1: 120, margin1: 17.5, ebitda1: 21 },
+      { rev0: 80, changePct: 25, rev1: 100, margin1: 18.5, ebitda1: 18.5 },
+      { rev0: 200, changePct: -10, rev1: 180, margin1: 15, ebitda1: 27 },
+      { rev0: 150, changePct: 20, rev1: 180, margin1: 25, ebitda1: 45 },
+      { rev0: 120, changePct: 25, rev1: 150, margin1: 14, ebitda1: 21 },
+      { rev0: 160, changePct: -25, rev1: 120, margin1: 22.5, ebitda1: 27 },
+    ];
+    const c = pick(rng, cases);
+    const verb =
+      c.changePct >= 0 ? `crece un ${c.changePct} %` : `cae un ${Math.abs(c.changePct)} %`;
+    return {
+      id: `exp-margenes-2pasos-${c.rev0}-${c.changePct}-${c.margin1}`,
+      category: "margenes",
+      categoryLabel: CATEGORY_LABELS.margenes,
+      prompt: `${company} parte de ${formatSpanishNumber(c.rev0)} M€ de ventas. Al año siguiente ${verb} y alcanza un margen EBITDA del ${formatSpanishNumber(c.margin1)} %. ¿Cuál es el nuevo EBITDA?`,
+      unit: "M€",
+      exactAnswer: c.ebitda1,
+      tolerancePct: 0.005,
+      shortcut: `Paso 1: ventas nuevas = ${formatSpanishNumber(c.rev1)} M€. Paso 2: ${formatSpanishNumber(c.margin1)} % de ${formatSpanishNumber(c.rev1)} M€ = ${formatSpanishNumber(c.ebitda1)} M€.`,
+      formula: `${formatSpanishNumber(c.rev1)} M€ × ${formatSpanishNumber(c.margin1)} % = ${formatSpanishNumber(c.ebitda1)} M€`,
+    };
+  }
+
+  const cases: readonly { ebitda: number; margin: number; rev: number; hint: string }[] = [
+    {
+      ebitda: 18,
+      margin: 12,
+      rev: 150,
+      hint: "Divide 18 entre 12 para hallar el 1 % (1,5 M€) y multiplica por 100 = 150 M€.",
+    },
+    {
+      ebitda: 27,
+      margin: 18,
+      rev: 150,
+      hint: "Divide entre 9: 3 M€ equivale al 2 %, luego 100 % son 3 × 50 = 150 M€.",
+    },
+    {
+      ebitda: 24,
+      margin: 16,
+      rev: 150,
+      hint: "Divide entre 8: 3 M€ equivale al 2 %, luego 100 % son 150 M€.",
+    },
+    {
+      ebitda: 28,
+      margin: 17.5,
+      rev: 160,
+      hint: "17,5 % son 7/40: divide 28 entre 7 (= 4) y multiplica por 40 = 160 M€.",
+    },
+    {
+      ebitda: 36,
+      margin: 22.5,
+      rev: 160,
+      hint: "22,5 % son 9/40: divide 36 entre 9 (= 4) y multiplica por 40 = 160 M€.",
+    },
+    {
+      ebitda: 33,
+      margin: 15,
+      rev: 220,
+      hint: "Divide 33 entre 3 para obtener el 5 % (11 M€) y multiplica por 20 = 220 M€.",
+    },
+  ];
+  const c = pick(rng, cases);
+  return {
+    id: `exp-margenes-rev-${c.ebitda}-${c.margin}`,
+    category: "margenes",
+    categoryLabel: CATEGORY_LABELS.margenes,
+    prompt: `Una compañía objetivo genera ${formatSpanishNumber(c.ebitda)} M€ de EBITDA con un margen del ${formatSpanishNumber(c.margin)} %. ¿Cuál es su facturación anual?`,
+    unit: "M€",
+    exactAnswer: c.rev,
+    tolerancePct: 0.005,
+    shortcut: c.hint,
+    formula: `${formatSpanishNumber(c.ebitda)} M€ / ${formatSpanishNumber(c.margin)} % = ${formatSpanishNumber(c.rev)} M€`,
+  };
+}
+
+function genCrecimientoExperto(rng: () => number): DrillQuestion {
+  const variant = Math.floor(rng() * 3);
+
+  if (variant === 0) {
+    const cases: readonly { base: number; rate: number; y3: number; factor: string }[] = [
+      { base: 100, rate: 10, y3: 133.1, factor: "1,331" },
+      { base: 200, rate: 10, y3: 266.2, factor: "1,331" },
+      { base: 500, rate: 10, y3: 665.5, factor: "1,331" },
+      { base: 100, rate: 20, y3: 172.8, factor: "1,728" },
+      { base: 250, rate: 20, y3: 432, factor: "1,728" },
+      { base: 500, rate: 20, y3: 864, factor: "1,728" },
+      { base: 64, rate: 25, y3: 125, factor: "(5/4)³ = 125/64" },
+      { base: 128, rate: 25, y3: 250, factor: "(5/4)³ = 125/64" },
+    ];
+    const c = pick(rng, cases);
+    return {
+      id: `exp-crec-3y-${c.base}-${c.rate}`,
+      category: "crecimiento",
+      categoryLabel: CATEGORY_LABELS.crecimiento,
+      prompt: `Una participada factura ${formatSpanishNumber(c.base)} M€ hoy y crece a un ${formatSpanishNumber(c.rate)} % compuesto durante 3 años seguidos. ¿Cuánto facturará al final del año 3?`,
+      unit: "M€",
+      exactAnswer: c.y3,
+      tolerancePct: 0.005,
+      shortcut: `Multiplica por el factor compuesto a 3 años (${c.factor}): ${formatSpanishNumber(c.base)} × ${c.factor} = ${formatSpanishNumber(c.y3)} M€.`,
+      formula: `${formatSpanishNumber(c.base)} × (1 + ${formatSpanishNumber(c.rate / 100)})³ = ${formatSpanishNumber(c.y3)} M€`,
+    };
+  }
+
+  if (variant === 1) {
+    const cases: readonly {
+      base: number;
+      step1: number;
+      step2: number;
+      mid: number;
+      final: number;
+    }[] = [
+      { base: 200, step1: 25, step2: -20, mid: 250, final: 200 },
+      { base: 100, step1: 20, step2: -20, mid: 120, final: 96 },
+      { base: 250, step1: 20, step2: -20, mid: 300, final: 240 },
+      { base: 400, step1: 15, step2: -10, mid: 460, final: 414 },
+      { base: 300, step1: -10, step2: 20, mid: 270, final: 324 },
+      { base: 500, step1: 10, step2: -15, mid: 550, final: 467.5 },
+      { base: 200, step1: -25, step2: 20, mid: 150, final: 180 },
+    ];
+    const c = pick(rng, cases);
+    const t1 = c.step1 > 0 ? `suben un ${c.step1} %` : `bajan un ${Math.abs(c.step1)} %`;
+    const t2 = c.step2 > 0 ? `suben un ${c.step2} %` : `bajan un ${Math.abs(c.step2)} %`;
+    return {
+      id: `exp-crec-encadenado-${c.base}-${c.step1}-${c.step2}`,
+      category: "crecimiento",
+      categoryLabel: CATEGORY_LABELS.crecimiento,
+      prompt: `Las ventas de una empresa son de ${formatSpanishNumber(c.base)} M€. El primer año ${t1} y el segundo año ${t2}. ¿Cuál es la facturación tras los dos años?`,
+      unit: "M€",
+      exactAnswer: c.final,
+      tolerancePct: 0.005,
+      shortcut: `Los porcentajes encadenados no se suman: año 1 = ${formatSpanishNumber(c.mid)} M€; aplica el segundo cambio sobre ${formatSpanishNumber(c.mid)} M€ para obtener ${formatSpanishNumber(c.final)} M€.`,
+      formula: `${formatSpanishNumber(c.base)} × ${formatSpanishNumber(1 + c.step1 / 100)} × ${formatSpanishNumber(1 + c.step2 / 100)} = ${formatSpanishNumber(c.final)} M€`,
+    };
+  }
+
+  const cases: readonly {
+    m0: number;
+    mChange: number;
+    m1: number;
+    share: number;
+    sales: number;
+  }[] = [
+    { m0: 400, mChange: 25, m1: 500, share: 17, sales: 85 },
+    { m0: 500, mChange: 20, m1: 600, share: 15, sales: 90 },
+    { m0: 300, mChange: 20, m1: 360, share: 12.5, sales: 45 },
+    { m0: 800, mChange: -10, m1: 720, share: 15, sales: 108 },
+    { m0: 600, mChange: 25, m1: 750, share: 12, sales: 90 },
+    { m0: 400, mChange: 15, m1: 460, share: 15, sales: 69 },
+  ];
+  const c = pick(rng, cases);
+  const verb =
+    c.mChange >= 0 ? `crece un ${c.mChange} %` : `se contrae un ${Math.abs(c.mChange)} %`;
+  return {
+    id: `exp-crec-cuota-${c.m0}-${c.mChange}-${c.share}`,
+    category: "crecimiento",
+    categoryLabel: CATEGORY_LABELS.crecimiento,
+    prompt: `Un mercado de ${formatSpanishNumber(c.m0)} M€ ${verb} en un año. Si una firma capta el ${formatSpanishNumber(c.share)} % del nuevo mercado, ¿cuántos millones factura?`,
+    unit: "M€",
+    exactAnswer: c.sales,
+    tolerancePct: 0.005,
+    shortcut: `Mercado nuevo = ${formatSpanishNumber(c.m1)} M€. Aplica el ${formatSpanishNumber(c.share)} % sobre ${formatSpanishNumber(c.m1)} M€ = ${formatSpanishNumber(c.sales)} M€.`,
+    formula: `${formatSpanishNumber(c.m1)} M€ × ${formatSpanishNumber(c.share)} % = ${formatSpanishNumber(c.sales)} M€`,
+  };
+}
+
+function genBreakevenExperto(rng: () => number): DrillQuestion {
+  const variant = Math.floor(rng() * 3);
+
+  if (variant === 0) {
+    const cases: readonly { fixed: number; price: number; variable: number; units: number }[] = [
+      { fixed: 144000, price: 72, variable: 40, units: 4500 },
+      { fixed: 225000, price: 90, variable: 45, units: 5000 },
+      { fixed: 315000, price: 110, variable: 65, units: 7000 },
+      { fixed: 288000, price: 84, variable: 48, units: 8000 },
+      { fixed: 390000, price: 125, variable: 60, units: 6000 },
+      { fixed: 420000, price: 98, variable: 42, units: 7500 },
+    ];
+    const c = pick(rng, cases);
+    const cm = c.price - c.variable;
+    return {
+      id: `exp-be-unidades-${c.fixed}-${cm}`,
+      category: "breakeven",
+      categoryLabel: CATEGORY_LABELS.breakeven,
+      prompt: `Una planta soporta ${formatSpanishNumber(c.fixed)} € de costes fijos anuales, vende cada unidad a ${formatSpanishNumber(c.price)} € y asume ${formatSpanishNumber(c.variable)} € de coste variable. ¿Cuántas unidades necesita para alcanzar el equilibrio?`,
+      unit: "unidades",
+      exactAnswer: c.units,
+      tolerancePct: 0.005,
+      shortcut: `Margen unitario = ${formatSpanishNumber(cm)} €. Divide ${formatSpanishNumber(c.fixed)} / ${formatSpanishNumber(cm)} simplificando factores comunes = ${formatSpanishNumber(c.units)} unidades.`,
+      formula: `${formatSpanishNumber(c.fixed)} € / (${formatSpanishNumber(c.price)} € - ${formatSpanishNumber(c.variable)} €) = ${formatSpanishNumber(c.units)} unidades`,
+    };
+  }
+
+  if (variant === 1) {
+    const cases: readonly { fixedM: number; cmPct: number; revM: number }[] = [
+      { fixedM: 1.8, cmPct: 24, revM: 7.5 },
+      { fixedM: 2.7, cmPct: 36, revM: 7.5 },
+      { fixedM: 3.6, cmPct: 45, revM: 8 },
+      { fixedM: 4.2, cmPct: 35, revM: 12 },
+      { fixedM: 5.4, cmPct: 30, revM: 18 },
+      { fixedM: 2.1, cmPct: 28, revM: 7.5 },
+    ];
+    const c = pick(rng, cases);
+    return {
+      id: `exp-be-rev-${c.fixedM}-${c.cmPct}`,
+      category: "breakeven",
+      categoryLabel: CATEGORY_LABELS.breakeven,
+      prompt: `Una división tiene costes fijos de ${formatSpanishNumber(c.fixedM)} M€ al año y un margen de contribución del ${formatSpanishNumber(c.cmPct)} % sobre ventas. ¿Qué facturación mínima necesita para no perder dinero?`,
+      unit: "M€",
+      exactAnswer: c.revM,
+      tolerancePct: 0.005,
+      shortcut: `Equilibrio en ventas = Costes fijos / Margen de contribución (%). Simplifica ${formatSpanishNumber(c.fixedM)} / ${formatSpanishNumber(c.cmPct / 100)} = ${formatSpanishNumber(c.revM)} M€.`,
+      formula: `${formatSpanishNumber(c.fixedM)} M€ / ${formatSpanishNumber(c.cmPct)} % = ${formatSpanishNumber(c.revM)} M€`,
+    };
+  }
+
+  const cases: readonly {
+    capex: number;
+    rev: number;
+    marginPct: number;
+    fixed: number;
+    months: number;
+  }[] = [
+    { capex: 540000, rev: 100000, marginPct: 30, fixed: 15000, months: 36 },
+    { capex: 480000, rev: 120000, marginPct: 25, fixed: 10000, months: 24 },
+    { capex: 360000, rev: 80000, marginPct: 35, fixed: 13000, months: 24 },
+    { capex: 600000, rev: 150000, marginPct: 40, fixed: 35000, months: 24 },
+    { capex: 450000, rev: 90000, marginPct: 30, fixed: 12000, months: 30 },
+    { capex: 720000, rev: 160000, marginPct: 35, fixed: 26000, months: 24 },
+  ];
+  const c = pick(rng, cases);
+  const gross = (c.rev * c.marginPct) / 100;
+  const monthlyProfit = gross - c.fixed;
+  return {
+    id: `exp-be-payback-${c.capex}-${monthlyProfit}`,
+    category: "breakeven",
+    categoryLabel: CATEGORY_LABELS.breakeven,
+    prompt: `Un centro requiere ${formatSpanishNumber(c.capex)} € de inversión inicial. Factura ${formatSpanishNumber(c.rev)} €/mes con un margen bruto del ${formatSpanishNumber(c.marginPct)} % y soporta ${formatSpanishNumber(c.fixed)} €/mes de costes fijos. ¿En cuántos meses recupera la inversión?`,
+    unit: "meses",
+    exactAnswer: c.months,
+    tolerancePct: 0.005,
+    shortcut: `Margen bruto mensual = ${formatSpanishNumber(gross)} €; menos ${formatSpanishNumber(c.fixed)} € de fijos = ${formatSpanishNumber(monthlyProfit)} €/mes. Divide ${formatSpanishNumber(c.capex / 1000)} / ${formatSpanishNumber(monthlyProfit / 1000)} = ${formatSpanishNumber(c.months)} meses.`,
+    formula: `${formatSpanishNumber(c.capex)} € / (${formatSpanishNumber(gross)} € - ${formatSpanishNumber(c.fixed)} €) = ${formatSpanishNumber(c.months)} meses`,
+  };
+}
+
+function genEstimacionExperto(rng: () => number): DrillQuestion {
+  const variant = Math.floor(rng() * 2);
+
+  if (variant === 0) {
+    const cases: readonly {
+      id: string;
+      prompt: string;
+      answer: number;
+      shortcut: string;
+      formula: string;
+    }[] = [
+      {
+        id: "exp-est-cuota-1",
+        prompt:
+          "Supón 48 millones de habitantes, un 75 % adultos, un 25 % compradores activos que gastan 60 € al año y una firma con un 15 % de cuota. ¿Cuántos millones de euros factura la firma?",
+        answer: 81,
+        shortcut:
+          "48 M × 75 % = 36 M; × 25 % = 9 M compradores; × 60 € = 540 M€ de mercado; 15 % de 540 = 54 + 27 = 81 M€.",
+        formula: "48 M × 75 % × 25 % × 60 € × 15 % = 81 M€",
+      },
+      {
+        id: "exp-est-cuota-2",
+        prompt:
+          "Supón 20 millones de hogares, un 40 % de penetración, una cuota de 15 € al mes y un competidor con un 12,5 % del mercado. ¿Cuánto factura al año?",
+        answer: 180,
+        shortcut:
+          "8 M hogares × 180 €/año = 1.440 M€ de mercado. El 12,5 % es 1/8: 1.440 / 8 = 180 M€.",
+        formula: "20 M × 40 % × 15 € × 12 × 12,5 % = 180 M€",
+      },
+      {
+        id: "exp-est-cuota-3",
+        prompt:
+          "Asume 50 millones de personas, un 80 % población objetivo, un 15 % clientes anuales con gasto de 120 € y una cuota objetivo del 20 %. ¿Cuántos millones de euros supone esa cuota?",
+        answer: 144,
+        shortcut:
+          "40 M × 15 % = 6 M clientes; × 120 € = 720 M€ totales; el 20 % (1/5) de 720 = 144 M€.",
+        formula: "50 M × 80 % × 15 % × 120 € × 20 % = 144 M€",
+      },
+      {
+        id: "exp-est-cuota-4",
+        prompt:
+          "Supón 40 millones de adultos, un 30 % usuarios recurrentes, un gasto medio de 25 € al año y una firma con un 18 % de cuota. ¿Cuántos millones de euros ingresa al año?",
+        answer: 54,
+        shortcut: "12 M usuarios × 25 € = 300 M€ totales. El 18 % de 300 son 3 × 18 = 54 M€.",
+        formula: "40 M × 30 % × 25 € × 18 % = 54 M€",
+      },
+      {
+        id: "exp-est-cuota-5",
+        prompt:
+          "Supón 25 millones de vehículos, un 60 % particulares, un gasto anual de 80 € en mantenimiento preventivo y un taller en red con un 12,5 % de cuota. ¿Cuánto factura al año?",
+        answer: 150,
+        shortcut: "15 M vehículos × 80 € = 1.200 M€ totales. Divide entre 8 (12,5 %) = 150 M€.",
+        formula: "25 M × 60 % × 80 € × 12,5 % = 150 M€",
+      },
+    ];
+    const c = pick(rng, cases);
+    return {
+      id: c.id,
+      category: "estimacion",
+      categoryLabel: CATEGORY_LABELS.estimacion,
+      prompt: c.prompt,
+      unit: "M€",
+      exactAnswer: c.answer,
+      tolerancePct: 0.02,
+      shortcut: c.shortcut,
+      formula: c.formula,
+    };
+  }
+
+  const cases: readonly {
+    id: string;
+    prompt: string;
+    answer: number;
+    shortcut: string;
+    formula: string;
+  }[] = [
+    {
+      id: "exp-est-red-1",
+      prompt:
+        "Supón una cadena de 25 tiendas con 200 clientes diarios cada una, 300 días de apertura al año y un ticket medio de 16 €. ¿Cuánto factura al año en millones de euros?",
+      answer: 24,
+      shortcut: "25 × 200 = 5.000 clientes/día; × 300 días = 1,5 M visitas; × 16 € = 24 M€.",
+      formula: "25 × 200 × 300 × 16 € = 24 M€",
+    },
+    {
+      id: "exp-est-red-2",
+      prompt:
+        "Supón 40 cafeterías con 250 tickets diarios cada una, 300 días al año y un ticket medio de 4,5 €. ¿Cuál es su facturación anual en millones de euros?",
+      answer: 13.5,
+      shortcut: "40 × 250 = 10.000 tickets/día; × 300 = 3 M tickets/año; × 4,5 € = 13,5 M€.",
+      formula: "40 × 250 × 300 × 4,5 € = 13,5 M€",
+    },
+    {
+      id: "exp-est-red-3",
+      prompt:
+        "Asume una red de 30 clínicas con 40 pacientes diarios, 250 días laborables al año y una consulta media de 60 €. ¿Cuánto ingresa al año en millones de euros?",
+      answer: 18,
+      shortcut: "30 × 40 = 1.200 pacientes/día; × 250 = 300.000 visitas; × 60 € = 18 M€.",
+      formula: "30 × 40 × 250 × 60 € = 18 M€",
+    },
+    {
+      id: "exp-est-red-4",
+      prompt:
+        "Supón 50 hoteles de 80 habitaciones, ocupación media del 75 %, 300 noches operativas al año y tarifa media de 90 €. ¿Cuánto facturan al año en millones de euros?",
+      answer: 81,
+      shortcut:
+        "75 % de 80 = 60 habitaciones/hotel; × 50 = 3.000 noches/día; × 300 = 900.000 noches; × 90 € = 81 M€.",
+      formula: "50 × 80 × 75 % × 300 × 90 € = 81 M€",
+    },
+    {
+      id: "exp-est-red-5",
+      prompt:
+        "Supón 20 centros de ocio con 1.500 visitas diarias, 200 días de apertura al año y entrada media de 18 €. ¿Cuál es la facturación anual en millones de euros?",
+      answer: 108,
+      shortcut: "20 × 1.500 = 30.000 visitas/día; × 200 = 6 M visitas/año; × 18 € = 108 M€.",
+      formula: "20 × 1.500 × 200 × 18 € = 108 M€",
+    },
+  ];
+  const c = pick(rng, cases);
+  return {
+    id: c.id,
+    category: "estimacion",
+    categoryLabel: CATEGORY_LABELS.estimacion,
+    prompt: c.prompt,
+    unit: "M€",
+    exactAnswer: c.answer,
+    tolerancePct: 0.02,
+    shortcut: c.shortcut,
+    formula: c.formula,
+  };
+}
+
 /**
- * Generates a single mental-math drill question for the chosen mode.
+ * Generates a single mental-math drill question for the chosen mode and difficulty.
  * Pass `seed` for deterministic generation in tests or SSR hydration.
+ * Default difficulty ("entrevista") preserves exact historical deterministic output.
  */
-export function generateQuestion(mode: DrillMode, seed?: number): DrillQuestion {
+export function generateQuestion(
+  mode: DrillMode,
+  seed?: number,
+  difficulty: DrillDifficulty = "entrevista",
+): DrillQuestion {
   const effectiveSeed = seed !== undefined ? seed : Math.floor(Math.random() * 0xffffffff) >>> 0;
   const rng = createRng(effectiveSeed);
   const category: DrillCategory = mode === "mixto" ? pick(rng, ALL_CATEGORIES) : mode;
+
+  if (difficulty === "base") {
+    switch (category) {
+      case "margenes":
+        return genMargenesBase(rng);
+      case "crecimiento":
+        return genCrecimientoBase(rng);
+      case "breakeven":
+        return genBreakevenBase(rng);
+      case "estimacion":
+        return genEstimacionBase(rng);
+    }
+  }
+
+  if (difficulty === "experto") {
+    switch (category) {
+      case "margenes":
+        return genMargenesExperto(rng);
+      case "crecimiento":
+        return genCrecimientoExperto(rng);
+      case "breakeven":
+        return genBreakevenExperto(rng);
+      case "estimacion":
+        return genEstimacionExperto(rng);
+    }
+  }
 
   switch (category) {
     case "margenes":
@@ -1124,11 +1991,12 @@ export function generateNextQuestion(
   mode: DrillMode,
   previousId?: string,
   seed?: number,
+  difficulty: DrillDifficulty = "entrevista",
 ): DrillQuestion {
   const baseSeed = seed !== undefined ? seed : Math.floor(Math.random() * 0xffffffff) >>> 0;
   for (let attempt = 0; attempt < 12; attempt++) {
-    const candidate = generateQuestion(mode, (baseSeed + attempt * 7919) >>> 0);
+    const candidate = generateQuestion(mode, (baseSeed + attempt * 7919) >>> 0, difficulty);
     if (candidate.id !== previousId) return candidate;
   }
-  return generateQuestion(mode, baseSeed);
+  return generateQuestion(mode, baseSeed, difficulty);
 }

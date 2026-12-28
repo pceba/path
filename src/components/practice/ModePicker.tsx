@@ -8,8 +8,8 @@ import styles from "./practice.module.css";
 
 /**
  * Choice of exercise, with the same "choose one" control as the provider: first the kind of
- * practice, then (for cases) which case. Once a session is running it is a read-only summary,
- * because changing the exercise mid-session would mix two rubrics.
+ * practice, then (for cases and technicals) which track. Once a session is running it is a
+ * read-only summary, because changing the exercise mid-session would mix two rubrics.
  */
 export function ModePicker({
   value,
@@ -22,10 +22,11 @@ export function ModePicker({
 }) {
   const mode = getMode(value);
   const cases = modesOf("caso");
+  const technicals = modesOf("tecnicas");
 
   function pickFamily(family: FamilyId) {
     if (family === mode.family) return;
-    // A family with one exercise maps straight to it; "caso" opens on the free case.
+    // A family with one exercise maps straight to it; multi-mode families open on their first item.
     onChange((modesOf(family)[0] ?? mode).id);
   }
 
@@ -57,6 +58,16 @@ export function ModePicker({
               <Segmented
                 label="Tipo de caso"
                 options={cases.map((m) => ({ value: m.id, label: m.short }))}
+                value={value}
+                onChange={onChange}
+              />
+            </div>
+          ) : null}
+          {mode.family === "tecnicas" ? (
+            <div className={styles.segWrap}>
+              <Segmented
+                label="Tipo de técnica"
+                options={technicals.map((m) => ({ value: m.id, label: m.short }))}
                 value={value}
                 onChange={onChange}
               />

@@ -83,15 +83,29 @@ describe("filtering", () => {
     expect(got.some((q) => q.type === "tecnica")).toBe(false);
   });
 
-  it("an industry with no questions of its own still gets the behavioural ones", () => {
-    expect(hasOwnQuestions("big-law")).toBe(false);
-    const got = filterQuestions({ industry: "big-law" });
-    expect(got.length).toBeGreaterThan(0);
-    expect(got.every((q) => q.type === "comportamiento")).toBe(true);
+  it("covers all 7 industries with their own domain-specific questions", () => {
+    expect(INDUSTRIES).toHaveLength(7);
+    for (const industry of INDUSTRIES) {
+      expect(hasOwnQuestions(industry.slug), industry.slug).toBe(true);
+    }
+
+    const bigLaw = filterQuestions({ industry: "big-law" });
+    expect(bigLaw.some((q) => q.type === "caso")).toBe(true);
+    expect(bigLaw.some((q) => q.type === "comportamiento")).toBe(true);
+
+    const ai = filterQuestions({ industry: "inteligencia-artificial" });
+    expect(ai.some((q) => q.type === "tecnica")).toBe(true);
+
+    const ds = filterQuestions({ industry: "data-science" });
+    expect(ds.some((q) => q.type === "tecnica")).toBe(true);
+
+    const startup = filterQuestions({ industry: "emprendimiento" });
+    expect(startup.some((q) => q.type === "caso")).toBe(true);
   });
 
   it("an industry and a type with nothing in common gives an honest empty list", () => {
-    expect(filterQuestions({ industry: "big-law", type: "caso" })).toEqual([]);
+    expect(filterQuestions({ industry: "big-law", type: "tecnica" })).toEqual([]);
+    expect(filterQuestions({ industry: "emprendimiento", type: "tecnica" })).toEqual([]);
   });
 
   it("matches text without accents or case, over topic and question", () => {

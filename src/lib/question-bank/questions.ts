@@ -51,6 +51,9 @@ function demoOpening(mode: ModeId): string {
 
 const CONSULTING: readonly IndustrySlug[] = ["consultoria"];
 const DEAL_SIDE: readonly IndustrySlug[] = ["banca-de-inversion", "private-equity"];
+const AI_DATA: readonly IndustrySlug[] = ["inteligencia-artificial", "data-science"];
+const BIG_LAW: readonly IndustrySlug[] = ["big-law"];
+const STARTUP: readonly IndustrySlug[] = ["emprendimiento"];
 
 export const QUESTIONS: readonly BankQuestion[] = [
   // Cases: the opening of each demo, which is the case the interviewer starts with.
@@ -93,6 +96,52 @@ export const QUESTIONS: readonly BankQuestion[] = [
     industries: ["banca-de-inversion"],
     fictional: true,
     origin: { file: "demo.ts", snippet: "distribuidora de alimentación regional" },
+  },
+  {
+    id: "caso-legal-due-diligence",
+    type: "caso",
+    mode: "legal",
+    topic: "Due diligence y cambio de control",
+    text: demoOpening("legal"),
+    industries: BIG_LAW,
+    fictional: true,
+    origin: { file: "demo.ts", snippet: "tres contratos que suman el 40 % de las ventas" },
+  },
+  {
+    id: "caso-legal-remedios",
+    type: "caso",
+    mode: "legal",
+    topic: "Remedios contractuales (SPA)",
+    text: "En una compraventa de empresa, ¿cuándo proteges al comprador con manifestaciones y garantías, cuándo con una indemnidad específica y cuándo con una condición suspensiva?",
+    industries: BIG_LAW,
+    fictional: false,
+    origin: {
+      file: "prompts/legal.v1.ts",
+      snippet: "manifestaciones y garantías frente a indemnidades específicas",
+    },
+  },
+  {
+    id: "caso-startup-retencion",
+    type: "caso",
+    mode: "startup",
+    topic: "Retención y runway en startup",
+    text: demoOpening("startup"),
+    industries: STARTUP,
+    fictional: true,
+    origin: { file: "demo.ts", snippet: "retención a seis meses es del 65 %" },
+  },
+  {
+    id: "caso-startup-economia-unitaria",
+    type: "caso",
+    mode: "startup",
+    topic: "Economía unitaria y caja",
+    text: "¿Cómo evalúas si una startup debe acelerar adquisición o frenar el gasto mirando economía unitaria, relación LTV/CAC, payback y runway?",
+    industries: STARTUP,
+    fictional: false,
+    origin: {
+      file: "prompts/startup.v1.ts",
+      snippet: "economía unitaria, relación LTV/CAC y payback",
+    },
   },
 
   // Techniques: the three topics of the technical prompt, from easiest to hardest.
@@ -183,6 +232,57 @@ export const QUESTIONS: readonly BankQuestion[] = [
     origin: {
       file: "prompts/tecnicas.v1.ts",
       snippet: "qué hace atractiva una compañía para un fondo",
+    },
+  },
+
+  // Techniques for AI & Data Science: derived verbatim from demo.ts and prompts/iadatos.v1.ts.
+  {
+    id: "tecnica-ia-fraude-umbral",
+    type: "tecnica",
+    mode: "iadatos",
+    topic: "Evaluación y umbrales",
+    text: demoOpening("iadatos"),
+    industries: AI_DATA,
+    fictional: true,
+    origin: { file: "demo.ts", snippet: "modelo para detectar pedidos fraudulentos" },
+  },
+  {
+    id: "tecnica-datos-ab-test",
+    type: "tecnica",
+    mode: "iadatos",
+    topic: "Experimentación A/B",
+    text: "¿Cómo diseñarías un experimento A/B desde cero y qué métricas guarda vigilarías antes de tomar una decisión?",
+    industries: AI_DATA,
+    fictional: false,
+    origin: {
+      file: "prompts/iadatos.v1.ts",
+      snippet: "diseño de un experimento A/B y métricas guarda",
+    },
+  },
+  {
+    id: "tecnica-ia-validacion",
+    type: "tecnica",
+    mode: "iadatos",
+    topic: "Modelización y validación",
+    text: "¿Qué diferencia hay entre sobreajuste y fuga de datos, y por qué la validación temporal importa en producción?",
+    industries: AI_DATA,
+    fictional: false,
+    origin: {
+      file: "prompts/iadatos.v1.ts",
+      snippet: "sobreajuste, fuga de datos y validación temporal",
+    },
+  },
+  {
+    id: "tecnica-ia-rag-finetuning",
+    type: "tecnica",
+    mode: "iadatos",
+    topic: "Sistemas con LLM",
+    text: "¿Cuándo elegirías RAG frente a ajuste fino en un sistema con LLM, y cómo evaluarías su calidad, latencia y coste?",
+    industries: AI_DATA,
+    fictional: false,
+    origin: {
+      file: "prompts/iadatos.v1.ts",
+      snippet: "cuándo elegir RAG frente a ajuste fino",
     },
   },
 
