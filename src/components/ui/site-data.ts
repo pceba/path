@@ -36,6 +36,7 @@ export const ROUTES = {
   practiceAi: "/preparacion/practica-ia",
   exercises: "/preparacion/ejercicios",
   questionBank: "/preparacion/preguntas",
+  study: "/estudio",
   events: "/eventos",
   alerts: "/alertas",
   semanal: "/semanal",
@@ -106,13 +107,18 @@ export const NAV_PILLARS: readonly NavPillar[] = [
   {
     id: "preparacion",
     label: "Preparación",
-    match: ["/preparacion", "/recursos"],
+    match: ["/preparacion", "/recursos", "/estudio"],
     lead: {
       href: ROUTES.prep,
       label: "Portada de Preparación",
       text: "Por dónde empezar a preparar un proceso.",
     },
     items: [
+      {
+        href: ROUTES.study,
+        label: "Mi estudio",
+        text: "Tu plan de entrevista, progreso, apuntes y repaso.",
+      },
       {
         href: ROUTES.cvBlock,
         label: "CV y carta",
@@ -261,6 +267,7 @@ export const FOOTER_GROUPS: readonly { title: string; links: readonly FooterLink
     title: "Preparar y aplicar",
     links: [
       { href: ROUTES.prep, label: "Preparación" },
+      { href: ROUTES.study, label: "Mi estudio" },
       { href: ROUTES.cvBlock, label: "CV y carta" },
       { href: ROUTES.offers, label: "Ofertas" },
       { href: ROUTES.events, label: "Eventos" },

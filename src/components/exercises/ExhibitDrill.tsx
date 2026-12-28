@@ -14,6 +14,7 @@ import {
   type TableExhibit,
 } from "@/lib/exercises/exhibit-drill";
 import { formatExhibitShareText } from "@/lib/share/format";
+import { recordStudyActivity } from "@/lib/study/activity";
 import styles from "./exhibit-drill.module.css";
 
 const SPRINT_SECONDS = 90;
@@ -419,6 +420,7 @@ export function ExhibitDrill() {
       correct: prev.correct + (checked.correct ? 1 : 0),
       answered: prev.answered + 1,
     }));
+    recordStudyActivity();
     if (checked.correct) {
       setLocalProgress((prev) => {
         if (prev.masteredIds.includes(currentExhibit.id)) return prev;

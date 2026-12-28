@@ -1,23 +1,23 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import { ByokError, PROVIDERS, streamChat, type ChatMessage, type ProviderId } from "@/lib/byok";
 import { useStoredKey } from "@/lib/byok/use-key";
-import { DEMO, DEMO_FEEDBACK } from "@/lib/practice/demo";
+import { DEMO } from "@/lib/practice/demo";
 import { feedbackRequest, parseFeedback, type Feedback } from "@/lib/practice/feedback";
 import { getMode, START_MESSAGE, type ModeId } from "@/lib/practice/modes";
-import { transcriptText } from "@/lib/practice/transcript";
 import { recordSession, useHistory } from "@/lib/practice/use-history";
 import { speak, stopSpeaking } from "@/lib/practice/voice";
 import { Button, Notice, Tag, WindowFrame, toast } from "@/components/ui";
 import { Steps } from "@/components/tool-steps/Steps";
 import { Bubbles, Composer } from "./ChatPanel";
-import { FeedbackCards } from "./FeedbackCards";
-import { HistoryPanel } from "./HistoryPanel";
 import { KeyPanel } from "./KeyPanel";
 import { ModePicker } from "./ModePicker";
 import { SessionClock, useStopwatch } from "./SessionClock";
 import styles from "./practice.module.css";
+
+type HistoryPanelProps = { history: ReturnType<typeof useHistory> };
+type FeedbackCardsProps = { feedback: Feedback };
 
 type Phase = "setup" | "chat" | "feedback";
 
@@ -44,6 +44,12 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
   const [rawFeedback, setRawFeedback] = useState<string | null>(null);
   const [readAloud, setReadAloud] = useState(false);
   const [showSampleFeedback, setShowSampleFeedback] = useState(false);
+  const [sampleFeedbackMap, setSampleFeedbackMap] = useState<Record<ModeId, Feedback> | null>(null);
+  const [HistoryPanelComp, setHistoryPanelComp] = useState<ComponentType<HistoryPanelProps> | null>(
+    null,
+  );
+  const [FeedbackCardsComp, setFeedbackCardsComp] =
+    useState<ComponentType<FeedbackCardsProps> | null>(null);
   const [saved, setSaved] = useState<"yes" | "no" | null>(null);
   const abort = useRef<AbortController | null>(null);
   const readAloudRef = useRef(false);
@@ -62,6 +68,41 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
     },
     [],
   );
+
+  // Lazy-load the browser history panel right after mount so First Load JS stays lean.
+  useEffect(() => {
+    let active = true;
+    void import("./HistoryPanel").then((m) => {
+      if (active) setHistoryPanelComp(() => m.HistoryPanel);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Lazy-load FeedbackCards only when showing a sample preview or finished feedback.
+  useEffect(() => {
+    if ((!showSampleFeedback && phase !== "feedback") || FeedbackCardsComp) return;
+    let active = true;
+    void import("./FeedbackCards").then((m) => {
+      if (active) setFeedbackCardsComp(() => m.FeedbackCards);
+    });
+    return () => {
+      active = false;
+    };
+  }, [showSampleFeedback, phase, FeedbackCardsComp]);
+
+  // Lazy-load sample feedback data only when requested before adding a BYOK key.
+  useEffect(() => {
+    if (!showSampleFeedback || sampleFeedbackMap) return;
+    let active = true;
+    void import("@/lib/practice/demo-feedback").then((m) => {
+      if (active) setSampleFeedbackMap(m.DEMO_FEEDBACK);
+    });
+    return () => {
+      active = false;
+    };
+  }, [showSampleFeedback, sampleFeedbackMap]);
 
   function changeReadAloud(on: boolean) {
     readAloudRef.current = on;
@@ -170,7 +211,8 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
     setError(null);
   }
 
-  function download() {
+  async function download() {
+    const { transcriptText } = await import("@/lib/practice/transcript");
     const text = transcriptText(modeInfo, messages, feedback);
     const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
     const a = document.createElement("a");
@@ -247,7 +289,13 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
                           terminar.
                         </p>
                       </div>
-                      <FeedbackCards feedback={DEMO_FEEDBACK[mode]} />
+                      {sampleFeedbackMap && FeedbackCardsComp ? (
+                        <FeedbackCardsComp feedback={sampleFeedbackMap[mode]} />
+                      ) : (
+                        <p className={styles.muted} role="status">
+                          Cargando ejemplo de feedback...
+                        </p>
+                      )}
                     </div>
                   ) : null}
                 </>
@@ -287,7 +335,11 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
                     >
                       Terminar y pedir feedback
                     </Button>
-                    <Button variant="ghost" onClick={download} disabled={userTurns < 1}>
+                    <Button
+                      variant="ghost"
+                      onClick={() => void download()}
+                      disabled={userTurns < 1}
+                    >
                       Descargar transcripción
                     </Button>
                     <Button variant="ghost" onClick={reset}>
@@ -300,7 +352,13 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
               {phase === "feedback" ? (
                 <>
                   {feedback ? (
-                    <FeedbackCards feedback={feedback} />
+                    FeedbackCardsComp ? (
+                      <FeedbackCardsComp feedback={feedback} />
+                    ) : (
+                      <p className={styles.muted} role="status">
+                        Cargando feedback...
+                      </p>
+                    )
                   ) : (
                     <div className={styles.rawFeedback}>
                       <Notice tone="alert">
@@ -320,7 +378,7 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
                     </p>
                   ) : null}
                   <div className={styles.toolbar}>
-                    <Button onClick={download}>Descargar transcripción</Button>
+                    <Button onClick={() => void download()}>Descargar transcripción</Button>
                     <Button variant="secondary" onClick={reset}>
                       Nueva sesión
                     </Button>
@@ -333,7 +391,7 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
         </div>
       </div>
       <div className={styles.below}>
-        <HistoryPanel history={history} />
+        {HistoryPanelComp ? <HistoryPanelComp history={history} /> : null}
       </div>
     </>
   );

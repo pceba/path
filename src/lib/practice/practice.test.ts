@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { feedbackRequest, parseFeedback } from "./feedback";
-import { DEMO, DEMO_FEEDBACK } from "./demo";
+import { DEMO } from "./demo";
+import { DEMO_FEEDBACK } from "./demo-feedback";
 import { getMode, MODES, modesOf, START_MESSAGE } from "./modes";
 import { transcriptText } from "./transcript";
 

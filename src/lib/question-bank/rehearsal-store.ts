@@ -4,6 +4,8 @@
  * private-browsing try/catch guards, and corrupted-JSON sanitization.
  */
 
+import { recordStudyActivity } from "@/lib/study/activity";
+
 export const QUESTION_PRACTICE_KEY = "path:question-practice.v1";
 export const QUESTION_PRACTICE_EVENT = "path:question-practice-change";
 
@@ -174,6 +176,7 @@ export function saveQuestionPractice(
       cachedRaw = null;
       cachedMap = next;
     }
+    recordStudyActivity();
     emitChange();
   }
 

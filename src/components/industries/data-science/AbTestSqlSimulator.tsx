@@ -443,7 +443,12 @@ export function AbTestSqlSimulator() {
             </div>
           </div>
 
-          <pre className={styles.sqlPreview} aria-label="Vista previa de la consulta SQL">
+          <pre
+            className={styles.sqlPreview}
+            tabIndex={0}
+            role="region"
+            aria-label="Vista previa de la consulta SQL"
+          >
             <code>{sqlSnippet}</code>
           </pre>
 

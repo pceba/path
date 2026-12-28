@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, useSyncExternalStore } from "react";
-import { getQuickChecksForChapter, type QuickCheckItem } from "@/lib/guide/quick-checks";
+import type { QuickCheckItem } from "@/lib/guide/quick-checks";
 import {
   getQuickCheckSnapshot,
   getServerQuickCheckSnapshot,
@@ -78,14 +78,7 @@ function QuickCheckCard({ item }: { item: QuickCheckItem }) {
  * Intentionally uses `<section>` + `<p>` (never `<h2>`) so chapter heading invariants and TOC anchors
  * remain exact.
  */
-export function ChapterQuickCheck({
-  industrySlug,
-  chapterSlug,
-}: {
-  industrySlug: string;
-  chapterSlug: string;
-}) {
-  const items = getQuickChecksForChapter(industrySlug, chapterSlug);
+export function ChapterQuickCheck({ items }: { items: readonly QuickCheckItem[] }) {
   if (items.length === 0) return null;
 
   return (

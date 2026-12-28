@@ -10,6 +10,7 @@ import { HubProgress } from "@/components/guide/HubProgress";
 import { readGuideSource } from "@/components/guide/source";
 import { HubTools } from "@/components/industries/hub/HubTools";
 import hub from "@/components/industries/hub/hub.module.css";
+import { HubExerciseStatus } from "@/components/study/HubExerciseStatus";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
@@ -23,7 +24,7 @@ import {
 } from "../../../../../content/catalog";
 import { isIndexablePath } from "@/lib/seo/indexing";
 import { breadcrumbJsonLd, canonicalUrl } from "@/lib/seo/structured-data";
-import { loadMeta } from "../_lib/content";
+import { loadMeta } from "../_lib/meta";
 import styles from "@/components/guide/guide.module.css";
 
 export const dynamicParams = false;
@@ -214,6 +215,7 @@ export default async function IndustryHub({ params }: { params: Promise<{ slug: 
             Ejercicio sin IA
           </h2>
           <div className={`${styles.blockBody} ${hub.exercise}`}>
+            <HubExerciseStatus slug={industry.slug} />
             <p className={hub.exerciseText}>{exercise.summary}</p>
             <ButtonLink href={pageHref(industry.slug, exercise.slug)} arrow>
               Hacer ejercicio

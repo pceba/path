@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import { Callout } from "@/components/ui";
-import { markExerciseDone } from "@/lib/exercises/simulators";
+import { markExerciseDone } from "@/lib/exercises/done-store";
 import {
   CHECKLIST,
   CLARIFYING,

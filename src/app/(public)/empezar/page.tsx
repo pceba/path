@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ResumeStudyBanner } from "@/components/study/ResumeStudyBanner";
 import { Card, Heading, Page, PageHeader, ROUTES } from "@/components/ui";
 import styles from "./empezar.module.css";
 
@@ -38,6 +39,12 @@ const EXITS = [
     text: "Preguntas de otros estudiantes, práctica en pareja (18+) y asociaciones.",
     href: ROUTES.community,
   },
+  {
+    answer: "Ya sé mi industria y tengo entrevista pronto",
+    name: "Mi estudio",
+    text: "Crea un plan por fechas, sigue tu avance y guarda apuntes en este navegador.",
+    href: ROUTES.study,
+  },
 ] as const;
 
 export default function EmpezarPage() {
@@ -49,6 +56,7 @@ export default function EmpezarPage() {
         title="¿En qué punto estás?"
         lead="Elige lo que más se parece a tu situación hoy y te llevamos a la página que te sirve. No hace falta cuenta y no guardamos tu respuesta."
       />
+      <ResumeStudyBanner />
       <section className={styles.wrap} aria-labelledby="empezar-question">
         <Heading level="h2" id="empezar-question">
           Hoy me pasa esto

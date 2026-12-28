@@ -52,17 +52,26 @@ test("?industria= filters to that industry plus the any-industry questions", asy
   await expect(page.getByText("distribuidora de alimentación regional")).toBeVisible();
 });
 
-test("an industry with no cases or techniques says so and still has behaviour questions", async ({
+test("all 7 industries have own questions and incompatible filters show an honest empty state", async ({
   page,
 }) => {
   await page.goto(`${PATH}?industria=big-law`);
-  await expect(
-    page.getByRole("status").filter({ hasText: "solo tenemos preguntas" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Casos" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Comportamiento" })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "Casos" })).toHaveCount(0);
+  await expect(page.getByRole("status").filter({ hasText: "solo tenemos preguntas" })).toHaveCount(
+    0,
+  );
 
-  await page.goto(`${PATH}?industria=big-law&tipo=caso`);
+  await page.goto(`${PATH}?industria=inteligencia-artificial`);
+  await expect(page.getByRole("heading", { level: 2, name: "Técnicas" })).toBeVisible();
+
+  await page.goto(`${PATH}?industria=data-science`);
+  await expect(page.getByRole("heading", { level: 2, name: "Técnicas" })).toBeVisible();
+
+  await page.goto(`${PATH}?industria=emprendimiento`);
+  await expect(page.getByRole("heading", { level: 2, name: "Casos" })).toBeVisible();
+
+  await page.goto(`${PATH}?industria=consultoria&tipo=tecnica`);
   await expect(
     page.getByRole("heading", { level: 2, name: "No hay preguntas con estos filtros" }),
   ).toBeVisible();
@@ -70,7 +79,7 @@ test("an industry with no cases or techniques says so and still has behaviour qu
     "href",
     PATH,
   );
-  await expect(page.getByRole("link", { name: /Ver la guía de Big Law/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Ver la guía de Consultoría/ })).toBeVisible();
   await expect(blocks(page)).toHaveCount(0);
 });
 
@@ -199,8 +208,33 @@ test("print: one question per block never splits across pages in the PDF", async
   expect(pdf.subarray(0, 4).toString()).toBe("%PDF");
 });
 
+test("solo zero-AI rehearsal opens a 2-minute workbench, saves self-rating, and stays hidden in print", async ({
+  page,
+}) => {
+  await page.goto(`${PATH}?industria=consultoria`);
+  const first = blocks(page).first();
+  const toggle = first.getByRole("button", { name: "Ensayar sin IA (2 min)" });
+  await toggle.click();
+
+  await expect(first.getByText("2:00")).toBeVisible();
+  const fourButtons = first.getByRole("button", { name: /: 4 de 5$/ });
+  await expect(fourButtons).toHaveCount(4);
+  for (let i = 0; i < 4; i++) {
+    await fourButtons.nth(i).click();
+  }
+  await first.getByRole("button", { name: /Guardar autoevaluación/ }).click();
+  await expect(first.getByText(/Ensayada: 4,0\/5/)).toBeVisible();
+
+  await page.emulateMedia({ media: "print" });
+  await expect(toggle).toBeHidden();
+});
+
 test("no horizontal scroll and no axe violations, unfiltered and filtered", async ({ page }) => {
-  for (const url of [PATH, `${PATH}?industria=big-law`, `${PATH}?industria=big-law&tipo=caso`]) {
+  for (const url of [
+    PATH,
+    `${PATH}?industria=big-law`,
+    `${PATH}?industria=consultoria&tipo=tecnica`,
+  ]) {
     await page.goto(url);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(

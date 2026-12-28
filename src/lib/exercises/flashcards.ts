@@ -4,6 +4,7 @@
  */
 
 import type { IndustrySlug } from "../../../content/catalog";
+import { recordStudyActivity } from "@/lib/study/activity";
 
 export const FLASHCARDS_KEY = "path:flashcards.v1";
 export const FLASHCARDS_EVENT = "path:flashcards-change";
@@ -760,6 +761,7 @@ export function rateCard(
       cachedRaw = null;
       cachedState = next;
     }
+    recordStudyActivity();
     emitChange();
   }
 

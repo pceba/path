@@ -112,7 +112,7 @@ export function QuestionRehearsal({ q }: { q: BankQuestion }) {
 
         {saved ? (
           <span className={styles.pill} data-testid={`rehearsal-pill-${q.id}`}>
-            Ensayada · {formatRehearsalScore(saved.avgScore)}/5
+            Ensayada: {formatRehearsalScore(saved.avgScore)}/5
           </span>
         ) : null}
       </div>

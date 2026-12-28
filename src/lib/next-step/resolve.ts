@@ -216,6 +216,7 @@ const MAP: Entry[] = [
   { pattern: ROUTES.cvReview, actions: [FIT, OFFERS] },
   { pattern: `${ROUTES.prep}/guias/[guia]`, actions: [EXERCISES, PRACTICE_AI] },
   { pattern: ROUTES.exercises, actions: [QUESTION_BANK, PRACTICE_AI] },
+  { pattern: ROUTES.study, actions: [EXERCISES, QUESTION_BANK] },
   { pattern: ROUTES.questionBank, actions: [PRACTICE_AI, PEER_PRACTICE] },
   { pattern: ROUTES.practiceAi, actions: [QUESTION_BANK, OFFERS] },
   { pattern: ROUTES.resources, actions: [PREP, OFFERS] },

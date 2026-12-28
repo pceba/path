@@ -79,7 +79,12 @@ export function HubProgress({
 
       <div className={hub.progressActions}>
         {readCount === 0 ? (
-          <span className={hub.progressNote}>Tu avance se guarda solo en este navegador</span>
+          <>
+            <span className={hub.progressNote}>Tu avance se guarda solo en este navegador</span>
+            <Link href={`/estudio?industria=${industrySlug}`} className={hub.progressContinue}>
+              Plan de estudio <span aria-hidden="true">→</span>
+            </Link>
+          </>
         ) : (
           <>
             {next ? (
@@ -87,6 +92,9 @@ export function HubProgress({
                 Seguir por «{next.title}» <span aria-hidden="true">→</span>
               </Link>
             ) : null}
+            <Link href={`/estudio?industria=${industrySlug}`} className={hub.progressContinue}>
+              Plan de estudio <span aria-hidden="true">→</span>
+            </Link>
             <button
               type="button"
               className={hub.progressReset}

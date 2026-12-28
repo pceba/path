@@ -99,13 +99,13 @@ async function seedHistory(page: Page, value: unknown = SEED) {
 }
 
 test.describe("case types and one choose-one pattern", () => {
-  test("a case family with four cases, each with its own demo and a guide link", async ({
+  test("a case family with six cases, each with its own demo and a guide link", async ({
     page,
   }) => {
     await page.goto("/preparacion/practica-ia");
     const log = page.getByRole("log", { name: "Conversación" });
     const cases = page.getByRole("radiogroup", { name: "Tipo de caso" });
-    await expect(cases.getByRole("radio")).toHaveCount(4);
+    await expect(cases.getByRole("radio")).toHaveCount(6);
 
     await cases.getByRole("radio", { name: "Mercado" }).click();
     await expect(log).toContainText("bicicletas eléctricas");
@@ -123,20 +123,53 @@ test.describe("case types and one choose-one pattern", () => {
       "href",
       "/industrias/banca-de-inversion/como-funciona",
     );
+
+    await cases.getByRole("radio", { name: "Legal" }).click();
+    await expect(page.getByRole("link", { name: /Big Law/i })).toHaveAttribute(
+      "href",
+      "/industrias/big-law/proceso",
+    );
+
+    await cases.getByRole("radio", { name: "Startup" }).click();
+    await expect(page.getByRole("link", { name: /emprendimiento/i })).toHaveAttribute(
+      "href",
+      "/industrias/emprendimiento/proceso",
+    );
   });
 
-  test("technical and behavioural practice have no case picker; switching back remembers nothing odd", async ({
+  test("technical practice shows a sub-picker (Finanzas and IA y Datos); behavioural has none", async ({
     page,
   }) => {
     await page.goto("/preparacion/practica-ia");
     const types = page.getByRole("radiogroup", { name: "Tipo de práctica" });
     await types.getByRole("radio", { name: "Técnicas" }).click();
     await expect(page.getByRole("radiogroup", { name: "Tipo de caso" })).toHaveCount(0);
+    const tech = page.getByRole("radiogroup", { name: "Tipo de técnica" });
+    await expect(tech.getByRole("radio")).toHaveCount(2);
     await expect(page.getByRole("log", { name: "Conversación" })).toContainText("amortiza");
+    await tech.getByRole("radio", { name: "IA y Datos" }).click();
+    await expect(page.getByRole("link", { name: /inteligencia artificial/i })).toHaveAttribute(
+      "href",
+      "/industrias/inteligencia-artificial/proceso",
+    );
     await types.getByRole("radio", { name: "Comportamiento" }).click();
+    await expect(page.getByRole("radiogroup", { name: "Tipo de técnica" })).toHaveCount(0);
     await expect(page.getByRole("log", { name: "Conversación" })).toContainText("desacuerdo");
     await types.getByRole("radio", { name: "Caso" }).click();
     await expect(page.getByRole("radiogroup", { name: "Tipo de caso" })).toBeVisible();
+  });
+
+  test("pre-BYOK sample feedback preview opens and closes before adding an API key", async ({
+    page,
+  }) => {
+    await page.goto("/preparacion/practica-ia");
+    const show = page.getByRole("button", { name: "Ver ejemplo de feedback" });
+    await expect(show).toBeVisible();
+    await show.click();
+    await expect(page.getByRole("heading", { name: "Feedback de la sesión" })).toBeVisible();
+    const hide = page.getByRole("button", { name: "Ocultar ejemplo de feedback" });
+    await hide.click();
+    await expect(page.getByRole("heading", { name: "Feedback de la sesión" })).toHaveCount(0);
   });
 
   test("provider and practice type are the same control and the provider is keyboard-operable", async ({

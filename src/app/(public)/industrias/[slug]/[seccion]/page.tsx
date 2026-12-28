@@ -30,6 +30,7 @@ import {
   related,
 } from "../../../../../../content/catalog";
 import { isIndexablePath } from "@/lib/seo/indexing";
+import { getQuickChecksForChapter } from "@/lib/guide/quick-checks";
 import { articleJsonLd, breadcrumbJsonLd, canonicalUrl } from "@/lib/seo/structured-data";
 import { citedOn, loadMeta, loadPage } from "../../_lib/content";
 
@@ -98,6 +99,7 @@ export default async function IndustrySection({ params }: { params: Params }) {
       : null;
 
   const path = pageHref(slug, page.slug);
+  const quickChecks = getQuickChecksForChapter(industry.slug, page.slug);
 
   return (
     <Page wide>
@@ -177,7 +179,7 @@ export default async function IndustrySection({ params }: { params: Params }) {
               <Content components={components} />
             </GuideArticleBody>
 
-            <ChapterQuickCheck industrySlug={industry.slug} chapterSlug={page.slug} />
+            {quickChecks.length > 0 ? <ChapterQuickCheck items={quickChecks} /> : null}
 
             <footer className={guide.articleFoot}>
               <ChapterEnd

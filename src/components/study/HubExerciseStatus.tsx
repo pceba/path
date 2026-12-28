@@ -1,12 +1,15 @@
 "use client";
 
-import { useMemo, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import type { IndustrySlug } from "../../../content/catalog";
-import { aggregateStudyState, getStudyStorageFingerprint } from "@/lib/study/aggregate";
-import { isValidIndustrySlug, subscribeStudyStorage } from "@/lib/study/planner";
+import {
+  getDoneExercisesSnapshot,
+  splitDoneExercisesSnapshot,
+  subscribeExerciseDone,
+} from "@/lib/exercises/done-store";
 import styles from "./hub-exercise-status.module.css";
 
-const SERVER_FINGERPRINT = "";
+const SERVER_SNAPSHOT = "";
 
 /**
  * Compact completion badge for industry hubs (Band 4) and `/preparacion/ejercicios` cards.
@@ -19,19 +22,12 @@ export function HubExerciseStatus({
   slug: IndustrySlug | string;
   compact?: boolean;
 }) {
-  const fingerprint = useSyncExternalStore(
-    subscribeStudyStorage,
-    () => getStudyStorageFingerprint(),
-    () => SERVER_FINGERPRINT,
+  const snapshot = useSyncExternalStore(
+    subscribeExerciseDone,
+    getDoneExercisesSnapshot,
+    () => SERVER_SNAPSHOT,
   );
-  const mounted = fingerprint !== SERVER_FINGERPRINT;
-
-  const completed = useMemo(() => {
-    if (!mounted || !isValidIndustrySlug(slug)) return false;
-    const snap = aggregateStudyState();
-    return snap.byIndustry.some((item) => item.slug === slug && item.simulatorDone);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- fingerprint invalidates when localStorage changes
-  }, [mounted, fingerprint, slug]);
+  const completed = splitDoneExercisesSnapshot(snapshot).includes(slug);
 
   if (!completed) {
     return null;

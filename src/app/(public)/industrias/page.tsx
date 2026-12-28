@@ -3,6 +3,8 @@ import { ButtonLink, Eyebrow, Page, PageHeader, Reveal, RouteDivider } from "@/c
 import { CompareButton } from "@/components/compare/CompareButton";
 import { CompareView } from "@/components/compare/CompareView";
 import { IndustryCard } from "@/components/marketing/IndustryCard";
+import { IndustryProgressBadge } from "@/components/study/IndustryProgressBadge";
+import { ResumeStudyBanner } from "@/components/study/ResumeStudyBanner";
 import { INDUSTRY_NOTES } from "@/components/home/industries/notes";
 import { INDUSTRIES, PREP_GUIDES } from "../../../../content/catalog";
 import styles from "./hub.module.css";
@@ -44,7 +46,10 @@ export default function IndustriesPage() {
             photo={photo}
             note={near.length ? `Comparte preparación con ${near.join(", ")}.` : extra}
           />
-          <CompareButton slug={i.slug} title={i.title} />
+          <div className={styles.cardActions}>
+            <CompareButton slug={i.slug} title={i.title} />
+            <IndustryProgressBadge slug={i.slug} />
+          </div>
         </div>
       ),
     };
@@ -58,6 +63,7 @@ export default function IndustriesPage() {
         title="Las industrias, paso a paso"
         lead="Cada industria tiene su propia página con los mismos diez capítulos, en el mismo orden, para que puedas compararlas."
       />
+      <ResumeStudyBanner />
       <Reveal>
         <section aria-label="Industrias" className={styles.block}>
           <ul className={styles.grid}>

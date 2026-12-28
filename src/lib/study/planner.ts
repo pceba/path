@@ -5,21 +5,40 @@
  * All storage access is SSR-safe, private-browsing safe, and resilient to corrupted JSON.
  */
 
+import {
+  activeDaysLast7,
+  computeStudyStreak,
+  dispatchStudyChange,
+  getBrowserStorage,
+  isoToUtcMs,
+  isValidIsoDate,
+  parseStudyActivity,
+  recordStudyActivity,
+  STUDY_ACTIVITY_KEY,
+  STUDY_SYNC_EVENT,
+  STUDY_WATCHED_EVENTS,
+  subscribeStudyStorage,
+  toLocalIsoDate,
+  type StorageLike,
+} from "./activity";
 import { getIndustry, INDUSTRIES, pageHref, type IndustrySlug } from "../../../content/catalog";
 
-export const STUDY_PLAN_KEY = "path:study-plan.v1";
-export const STUDY_ACTIVITY_KEY = "path:study-activity.v1";
-export const STUDY_SYNC_EVENT = "path:study-change";
-
-export const STUDY_WATCHED_EVENTS = [
+export {
+  activeDaysLast7,
+  computeStudyStreak,
+  dispatchStudyChange,
+  isValidIsoDate,
+  parseStudyActivity,
+  recordStudyActivity,
+  STUDY_ACTIVITY_KEY,
   STUDY_SYNC_EVENT,
-  "path:guide-read-change",
-  "path:exercise-done-change",
-  "path:flashcards-change",
-  "path:study-notes-change",
-  "path:quick-check-change",
-  "path:question-practice-change",
-] as const;
+  STUDY_WATCHED_EVENTS,
+  subscribeStudyStorage,
+  toLocalIsoDate,
+  type StorageLike,
+};
+
+export const STUDY_PLAN_KEY = "path:study-plan.v1";
 
 export type StudyHorizon = "1-semana" | "2-semanas" | "1-mes" | "explorar";
 
@@ -90,13 +109,9 @@ export type StudyPlanState = {
   completedTaskIds: string[];
 };
 
-export type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">;
-
 const INDUSTRY_SLUGS = new Set<string>(INDUSTRIES.map((industry) => industry.slug));
 const HORIZON_IDS = new Set<string>(HORIZONS.map((horizon) => horizon.id));
-const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const MS_PER_DAY = 86_400_000;
-const MAX_ACTIVITY_DAYS = 365;
 
 /** Type guard for valid Path industry slugs. */
 export function isValidIndustrySlug(value: unknown): value is IndustrySlug {
@@ -106,43 +121,6 @@ export function isValidIndustrySlug(value: unknown): value is IndustrySlug {
 /** Type guard for valid study horizons. */
 export function isValidStudyHorizon(value: unknown): value is StudyHorizon {
   return typeof value === "string" && HORIZON_IDS.has(value);
-}
-
-/** Validates a calendar date in strict `YYYY-MM-DD` format (rejects e.g. `2026-02-30`). */
-export function isValidIsoDate(value: unknown): value is string {
-  if (typeof value !== "string") return false;
-  const match = ISO_DATE_RE.exec(value);
-  if (!match) return false;
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  if (month < 1 || month > 12 || day < 1 || day > 31) return false;
-  const date = new Date(Date.UTC(year, month - 1, day));
-  return (
-    date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
-  );
-}
-
-function isoToUtcMs(iso: string): number | null {
-  if (!isValidIsoDate(iso)) return null;
-  const [yearStr, monthStr, dayStr] = iso.split("-");
-  return Date.UTC(Number(yearStr), Number(monthStr) - 1, Number(dayStr));
-}
-
-function utcMsToIso(ms: number): string {
-  const date = new Date(ms);
-  const year = String(date.getUTCFullYear()).padStart(4, "0");
-  const month = String(date.getUTCMonth() + 1).padStart(2, "0");
-  const day = String(date.getUTCDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
-/** Formats a Date object as local calendar `YYYY-MM-DD`. */
-export function toLocalIsoDate(date: Date = new Date()): string {
-  const year = String(date.getFullYear()).padStart(4, "0");
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
 }
 
 /**
@@ -484,25 +462,6 @@ export function generateStudyPlan(industry: IndustrySlug, horizon: StudyHorizon)
   ];
 }
 
-function getBrowserStorage(): StorageLike | null {
-  if (typeof window === "undefined") return null;
-  try {
-    return window.localStorage;
-  } catch {
-    return null;
-  }
-}
-
-/** Dispatches the local study change event so sibling components re-sync immediately. */
-export function dispatchStudyChange(): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.dispatchEvent(new CustomEvent(STUDY_SYNC_EVENT));
-  } catch {
-    // Ignore environments without CustomEvent support.
-  }
-}
-
 function sanitizeCompletedTaskIds(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];
   const seen = new Set<string>();
@@ -600,117 +559,4 @@ export function togglePlanTask(
     recordStudyActivity(undefined, storage);
   }
   return saved;
-}
-
-/** Parses raw JSON into a sorted, deduplicated list of valid `YYYY-MM-DD` activity dates. */
-export function parseStudyActivity(raw: string | null | undefined): string[] {
-  if (!raw) return [];
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    const unique = new Set<string>();
-    for (const item of parsed) {
-      if (isValidIsoDate(item)) unique.add(item);
-    }
-    return [...unique].sort();
-  } catch {
-    return [];
-  }
-}
-
-/**
- * Records a study activity day (`todayIso` or local today) into `path:study-activity.v1`.
- * Keeps dates sorted, unique, and capped at the most recent 365 days.
- */
-export function recordStudyActivity(todayIso?: string, storage?: StorageLike): string[] {
-  const day = todayIso && isValidIsoDate(todayIso) ? todayIso : toLocalIsoDate();
-  const store = storage ?? getBrowserStorage();
-  if (!store) return [day];
-
-  let existing: string[] = [];
-  try {
-    existing = parseStudyActivity(store.getItem(STUDY_ACTIVITY_KEY));
-  } catch {
-    existing = [];
-  }
-
-  if (existing.includes(day)) return existing;
-  const updated = [...existing, day].sort().slice(-MAX_ACTIVITY_DAYS);
-  try {
-    store.setItem(STUDY_ACTIVITY_KEY, JSON.stringify(updated));
-  } catch {
-    // Private browsing or quota exceeded: degrade silently.
-  }
-  if (!storage) dispatchStudyChange();
-  return updated;
-}
-
-/**
- * Computes the active daily study streak ending on `todayIso` (or `todayIso - 1` if today
- * has not been logged yet so an active streak does not vanish at midnight).
- */
-export function computeStudyStreak(dates: readonly string[], todayIso?: string): number {
-  const baseIso = todayIso ?? toLocalIsoDate();
-  const baseMs = isoToUtcMs(baseIso);
-  if (baseMs === null) return 0;
-
-  const valid = new Set<string>();
-  for (const item of dates) {
-    if (isValidIsoDate(item) && item <= baseIso) {
-      valid.add(item);
-    }
-  }
-  if (valid.size === 0) return 0;
-
-  let cursorMs = baseMs;
-  if (!valid.has(baseIso)) {
-    const yesterdayMs = baseMs - MS_PER_DAY;
-    if (!valid.has(utcMsToIso(yesterdayMs))) return 0;
-    cursorMs = yesterdayMs;
-  }
-
-  let streak = 0;
-  while (valid.has(utcMsToIso(cursorMs))) {
-    streak += 1;
-    cursorMs -= MS_PER_DAY;
-  }
-  return streak;
-}
-
-/** Counts distinct active study days in the inclusive 7-day window ending on `todayIso`. */
-export function activeDaysLast7(dates: readonly string[], todayIso?: string): number {
-  const baseIso = todayIso ?? toLocalIsoDate();
-  const baseMs = isoToUtcMs(baseIso);
-  if (baseMs === null) return 0;
-
-  const startMs = baseMs - 6 * MS_PER_DAY;
-  const seen = new Set<string>();
-  for (const item of dates) {
-    const ms = isoToUtcMs(item);
-    if (ms !== null && ms >= startMs && ms <= baseMs) {
-      seen.add(item);
-    }
-  }
-  return seen.size;
-}
-
-/**
- * Subscribes to same-tab custom events across all Path study tools and cross-tab `storage` events.
- * Safe during SSR (returns a no-op cleanup).
- */
-export function subscribeStudyStorage(listener: () => void): () => void {
-  if (typeof window === "undefined") return () => {};
-
-  const onEvent = () => listener();
-  window.addEventListener("storage", onEvent);
-  for (const eventName of STUDY_WATCHED_EVENTS) {
-    window.addEventListener(eventName, onEvent);
-  }
-
-  return () => {
-    window.removeEventListener("storage", onEvent);
-    for (const eventName of STUDY_WATCHED_EVENTS) {
-      window.removeEventListener(eventName, onEvent);
-    }
-  };
 }

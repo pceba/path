@@ -20,6 +20,7 @@ import {
   type DrillQuestion,
   type MathDrillRecord,
 } from "@/lib/exercises/math-drill";
+import { recordStudyActivity } from "@/lib/study/activity";
 import styles from "./math-drill.module.css";
 
 const SPRINT_DURATION = 60;
@@ -372,6 +373,7 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
       saveMathDrillRecord(next);
       return next;
     });
+    recordStudyActivity();
 
     focusTargetRef.current = "next";
   }
