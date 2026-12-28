@@ -1,0 +1,31 @@
+/* Tiny inline progress badge for industry cards. Tokens only. */
+
+.wrap {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+
+.pill,
+.simPill {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-full);
+  font: 600 var(--text-2xs) / 1.35 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
+  white-space: nowrap;
+}
+
+.pill {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  border: 1px solid color-mix(in oklch, var(--color-accent) 35%, transparent);
+}
+
+.simPill {
+  background: var(--color-surface);
+  color: var(--color-success);
+  border: 1px solid color-mix(in oklch, var(--color-success) 45%, transparent);
+}
