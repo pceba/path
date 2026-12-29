@@ -183,7 +183,13 @@ select is(
 );
 
 select ok(
-  (select count(*) from public.audit_log where target_table = 'feature_flags' and target_id = 'alerts_send') = 1,
+  (
+    select count(*)
+    from public.audit_log
+    where target_table = 'feature_flags'
+      and target_id = 'alerts_send'
+      and action = 'flag.update'
+  ) = 1,
   'audit_log automatically recorded owner flag toggle'
 );
 
