@@ -86,3 +86,36 @@ export interface AdminMetricRow {
   key: string;
   count: number;
 }
+
+export interface CommunityReportRecord {
+  id: string;
+  target_type: "question" | "answer" | "debrief" | "practice_profile";
+  target_id: string;
+  category: "spam" | "harassment" | "misinformation" | "minor_safety" | "illegal" | "other";
+  details: string;
+  status: "open" | "resolved" | "dismissed";
+  created_at: string;
+}
+
+export interface ModerationActionRecord {
+  id: number;
+  report_id: string | null;
+  target_type: string;
+  target_id: string;
+  action: string;
+  reason_code: string;
+  statement_of_reasons: string;
+  created_at: string;
+}
+
+export interface SponsorshipSummaryRecord {
+  id: string;
+  sponsor: string;
+  title: string;
+  kind: "programa" | "evento" | "reto" | "newsletter";
+  industry_slugs: string[];
+  disclosure_label: string;
+  active: boolean;
+  starts_at: string;
+  expires_at: string;
+}

@@ -7,13 +7,16 @@ import {
   type AdminMetricRow,
   type AdminRole,
   type AuditLogRecord,
+  type CommunityReportRecord,
   type FeatureFlagRecord,
+  type ModerationActionRecord,
+  type SponsorshipSummaryRecord,
   type SubmissionRecord,
   type SubmissionStatus,
 } from "@/lib/admin/types";
 import styles from "./admin.module.css";
 
-type TabId = "submissions" | "flags" | "metrics" | "audit";
+type TabId = "submissions" | "moderation" | "sponsorships" | "flags" | "metrics" | "audit";
 
 interface AdminDashboardProps {
   role: AdminRole;
@@ -22,6 +25,9 @@ interface AdminDashboardProps {
   initialFlags: FeatureFlagRecord[];
   initialMetrics: AdminMetricRow[];
   initialAudit: AuditLogRecord[];
+  initialReports: CommunityReportRecord[];
+  initialModActions: ModerationActionRecord[];
+  initialSponsorships: SponsorshipSummaryRecord[];
 }
 
 function formatDateTime(iso: string): string {
@@ -42,19 +48,27 @@ export function AdminDashboard({
   initialFlags,
   initialMetrics,
   initialAudit,
+  initialReports,
+  initialModActions,
+  initialSponsorships,
 }: AdminDashboardProps) {
   const [activeTab, setActiveTab] = useState<TabId>("submissions");
   const [statusFilter, setStatusFilter] = useState<"all" | SubmissionStatus>("pending");
   const [submissions, setSubmissions] = useState<SubmissionRecord[]>(initialSubmissions);
   const [flags, setFlags] = useState<FeatureFlagRecord[]>(initialFlags);
+  const [reports, setReports] = useState<CommunityReportRecord[]>(initialReports);
+  const [modActions, setModActions] = useState<ModerationActionRecord[]>(initialModActions);
   const [notes, setNotes] = useState<Record<string, string>>({});
+  const [statements, setStatements] = useState<Record<string, string>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const canReviewSubmissions = role === "owner" || role === "editor";
+  const canModerate = role === "owner" || role === "moderator";
   const canToggleFlags = role === "owner";
 
   const pendingCount = submissions.filter((s) => s.status === "pending").length;
+  const openReportsCount = reports.filter((r) => r.status === "open").length;
   const enabledFlagsCount = flags.filter((f) => f.enabled).length;
   const totalMetricHits = initialMetrics.reduce((acc, row) => acc + Number(row.count || 0), 0);
 
@@ -140,6 +154,46 @@ export function AdminDashboard({
     }
   }
 
+  async function handleModeration(report: CommunityReportRecord, action: "hide" | "dismiss") {
+    setFeedback(null);
+    setBusyId(report.id);
+    try {
+      const res = await fetch("/api/admin/moderation", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          reportId: report.id,
+          targetType: report.target_type,
+          targetId: report.target_id,
+          action,
+          reasonCode: report.category,
+          statementOfReasons: statements[report.id] ?? "",
+        }),
+      });
+      const json = (await res.json()) as {
+        ok: boolean;
+        error?: string;
+        action?: ModerationActionRecord;
+        reportStatus?: "resolved" | "dismissed";
+      };
+      if (!res.ok || !json.ok || !json.action || !json.reportStatus) {
+        setFeedback(json.error ?? "No se pudo registrar la decisión de moderación.");
+        return;
+      }
+      setReports((prev) =>
+        prev.map((item) =>
+          item.id === report.id ? { ...item, status: json.reportStatus! } : item,
+        ),
+      );
+      setModActions((prev) => [json.action!, ...prev]);
+      setFeedback("Decisión DSA registrada en moderation_actions.");
+    } catch {
+      setFeedback("Error de red al registrar la moderación.");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   return (
     <div>
       <div className={styles.pageHeader}>
@@ -182,6 +236,24 @@ export function AdminDashboard({
           onClick={() => setActiveTab("submissions")}
         >
           Bandeja ({pendingCount})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "moderation"}
+          className={`${styles.tab} ${activeTab === "moderation" ? styles.tabActive : ""}`}
+          onClick={() => setActiveTab("moderation")}
+        >
+          Moderación DSA ({openReportsCount})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "sponsorships"}
+          className={`${styles.tab} ${activeTab === "sponsorships" ? styles.tabActive : ""}`}
+          onClick={() => setActiveTab("sponsorships")}
+        >
+          Patrocinios ({initialSponsorships.length})
         </button>
         <button
           type="button"
@@ -303,6 +375,122 @@ export function AdminDashboard({
                 </article>
               ))}
             </div>
+          )}
+        </section>
+      ) : null}
+
+      {activeTab === "moderation" ? (
+        <section aria-label="Cola de moderación DSA" className={styles.list}>
+          {reports.length === 0 ? (
+            <p className={styles.meta}>No hay avisos de comunidad registrados.</p>
+          ) : (
+            reports.map((report) => (
+              <article key={report.id} className={styles.card}>
+                <div className={styles.cardTop}>
+                  <span className={styles.tag}>{report.target_type}</span>
+                  <span className={styles.tag}>{report.category}</span>
+                  <span className={styles.tag}>{report.status}</span>
+                  <span className={styles.meta}>{formatDateTime(report.created_at)}</span>
+                </div>
+                <p className={styles.meta}>Objetivo: {report.target_id}</p>
+                <p className={styles.details}>{report.details}</p>
+                {canModerate && report.status === "open" ? (
+                  <div className={styles.controls}>
+                    <input
+                      type="text"
+                      aria-label={`Declaración de motivos DSA para ${report.id}`}
+                      placeholder="Declaración de motivos DSA (mínimo 10 caracteres)"
+                      value={statements[report.id] ?? ""}
+                      onChange={(e) =>
+                        setStatements((prev) => ({ ...prev, [report.id]: e.target.value }))
+                      }
+                      className={styles.noteInput}
+                    />
+                    <div className={styles.actions}>
+                      <button
+                        type="button"
+                        className={`${styles.btn} ${styles.btnPrimary}`}
+                        disabled={busyId === report.id}
+                        onClick={() => handleModeration(report, "hide")}
+                      >
+                        Ocultar contenido
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.btn}
+                        disabled={busyId === report.id}
+                        onClick={() => handleModeration(report, "dismiss")}
+                      >
+                        Descartar aviso
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
+              </article>
+            ))
+          )}
+          {modActions.length > 0 ? (
+            <div className={styles.tableWrap}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Acción</th>
+                    <th>Motivo</th>
+                    <th>Declaración DSA</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {modActions.map((act) => (
+                    <tr key={act.id}>
+                      <td>{formatDateTime(act.created_at)}</td>
+                      <td>
+                        <code>{act.action}</code>
+                      </td>
+                      <td>{act.reason_code}</td>
+                      <td>{act.statement_of_reasons}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+
+      {activeTab === "sponsorships" ? (
+        <section aria-label="Patrocinios" className={styles.tableWrap}>
+          {initialSponsorships.length === 0 ? (
+            <p className={styles.feedback}>
+              No hay bloques patrocinados visibles en la base de datos.
+            </p>
+          ) : (
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>Patrocinador</th>
+                  <th>Título</th>
+                  <th>Etiqueta</th>
+                  <th>Industrias</th>
+                  <th>Ventana</th>
+                </tr>
+              </thead>
+              <tbody>
+                {initialSponsorships.map((sp) => (
+                  <tr key={sp.id}>
+                    <td>{sp.sponsor}</td>
+                    <td>{sp.title}</td>
+                    <td>
+                      <span className={styles.tag}>{sp.disclosure_label}</span>
+                    </td>
+                    <td>{sp.industry_slugs.join(", ")}</td>
+                    <td>
+                      {formatDateTime(sp.starts_at)} / {formatDateTime(sp.expires_at)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           )}
         </section>
       ) : null}

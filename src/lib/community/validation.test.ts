@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { validateDebriefInput, validateQuestionInput, validateReportInput } from "./validation";
+import {
+  validateAnswerInput,
+  validateDebriefInput,
+  validateModerationDecision,
+  validatePracticeProfileInput,
+  validatePracticeRequestInput,
+  validateQuestionInput,
+  validateReportInput,
+} from "./validation";
 
 describe("validateQuestionInput", () => {
   it("accepts a valid community question", () => {
@@ -84,5 +92,73 @@ describe("validateDebriefInput", () => {
       summary: "Muy corto",
     });
     expect(res.ok).toBe(false);
+  });
+});
+
+describe("validateAnswerInput", () => {
+  it("accepts a valid answer and rejects short ones", () => {
+    expect(validateAnswerInput({ body: "Practica con temporizador y estructura clara." }).ok).toBe(
+      true,
+    );
+    expect(validateAnswerInput({ body: "Corto" }).ok).toBe(false);
+  });
+});
+
+describe("validatePracticeProfileInput & validatePracticeRequestInput", () => {
+  it("deduplicates slots and validates peer practice profile", () => {
+    const res = validatePracticeProfileInput({
+      industrySlug: "consultoria",
+      practiceKind: "caso",
+      availabilitySlots: ["mar-tarde", "jue-tarde", "mar-tarde"],
+      bio: "Preparando entrevistas de otoño.",
+    });
+    expect(res).toEqual({
+      ok: true,
+      value: {
+        industrySlug: "consultoria",
+        practiceKind: "caso",
+        availabilitySlots: ["mar-tarde", "jue-tarde"],
+        bio: "Preparando entrevistas de otoño.",
+        active: true,
+      },
+    });
+  });
+
+  it("validates peer practice request payload", () => {
+    expect(
+      validatePracticeRequestInput({
+        toUserId: "00000000-0000-4000-8000-000000000001",
+        message: "¿Practicamos un caso de rentabilidad el martes?",
+      }).ok,
+    ).toBe(true);
+    expect(validatePracticeRequestInput({ toUserId: "bad", message: "ok" }).ok).toBe(false);
+  });
+});
+
+describe("validateModerationDecision", () => {
+  it("requires a DSA statement of reasons of at least 10 characters", () => {
+    expect(
+      validateModerationDecision({
+        reportId: "00000000-0000-4000-8000-000000000001",
+        targetType: "question",
+        targetId: "00000000-0000-4000-8000-000000000002",
+        action: "hide",
+        reasonCode: "spam",
+        statementOfReasons: "corto",
+      }).ok,
+    ).toBe(false);
+
+    const okRes = validateModerationDecision({
+      reportId: "00000000-0000-4000-8000-000000000001",
+      targetType: "question",
+      targetId: "00000000-0000-4000-8000-000000000002",
+      action: "dismiss",
+      reasonCode: "other",
+      statementOfReasons: "Revisado manualmente: cumple las normas editoriales de comunidad.",
+    });
+    expect(okRes.ok).toBe(true);
+    if (okRes.ok) {
+      expect(okRes.value.reportStatus).toBe("dismissed");
+    }
   });
 });
