@@ -1,4 +1,7 @@
+import Link from "next/link";
 import type { CSSProperties } from "react";
+import { Icon } from "@/components/icons";
+import { COMPANIES_HREF, companyByLogo, companyHref } from "@/lib/companies/data";
 import { loadLogos, splitRows, type FirmLogo } from "./logos";
 import styles from "./logo-wall.module.css";
 
@@ -11,8 +14,9 @@ const ROWS = 4;
  * repeats on the wall and the count can grow with the industries.
  *
  * Logos are the firms' own SVGs (sources in `config/logos.yaml`), painted in one ink colour through
- * a CSS mask so no brand colour reaches the page. They are not links (per-company pages will come
- * later), so nothing on the wall takes focus. Each row holds its list twice for a seamless loop;
+ * a CSS mask so no brand colour reaches the page. Each one links to the firm's profile, out of the
+ * tab order: they move, so a focused one could be off screen, and 38 stops would stand between the
+ * keyboard and the page. "Ver todas las empresas" is the keyboard's way to the same profiles. Each row holds its list twice for a seamless loop;
  * the copy is `aria-hidden`. Each firm is read once by assistive tech (rows differ; the loop copies are hidden).
  * The motion pauses on hover and is replaced by one static wrapped list under reduced motion.
  * Server component, no state.
@@ -28,6 +32,10 @@ export function LogoWall() {
           Empresas que analizan las guías
         </h2>
         <p className={styles.fine}>Path no está afiliado a ninguna de ellas.</p>
+        <Link href={COMPANIES_HREF} className={styles.all}>
+          Ver todas las empresas
+          <Icon name="arrow-right" size={16} />
+        </Link>
       </div>
       <div className={styles.rows}>
         {rows.map((row, i) => (
@@ -63,10 +71,27 @@ function Logo({ logo }: { logo: FirmLogo }) {
     width: `${logo.width}rem`,
     height: `${logo.height}rem`,
   } as CSSProperties;
-  return (
-    <li className={styles.item}>
+  const company = companyByLogo(logo.id);
+  const content = (
+    <>
       <span className={styles.srOnly}>{logo.name}</span>
       <span className={styles.mark} style={mark} aria-hidden="true" />
+    </>
+  );
+  return (
+    <li>
+      {company ? (
+        <Link
+          href={companyHref(company.slug)}
+          prefetch={false}
+          tabIndex={-1}
+          className={styles.item}
+        >
+          {content}
+        </Link>
+      ) : (
+        <span className={styles.item}>{content}</span>
+      )}
     </li>
   );
 }

@@ -1,17 +1,18 @@
 "use client";
 
-import Image from "next/image";
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Icon } from "@/components/icons";
 import { ButtonLink } from "@/components/ui/Button";
-import { SCREEN, screenSrc, type HomeTool } from "./tools-data";
+import { Tag } from "@/components/ui/Tag";
+import type { HomeTool } from "./tools-data";
 import styles from "./tools.module.css";
 
 /**
- * Vertical WAI-ARIA tabs: the tools on the left, the selected one's screenshot on the right
- * (stacked on phones). Automatic activation; Up/Down (and Left/Right) move, Home and End jump.
- * Each panel holds one screenshot; hidden panels' images are lazy, so only the visible one loads.
+ * WAI-ARIA tabs: the tools on the left (a row that scrolls sideways on phones), the selected one's
+ * view on the right. Automatic activation; arrows move, Home and End jump. The view is a picture of
+ * the tool, not the tool: it is inert and has a text alternative.
  */
-export function ToolTabs({ tools }: { tools: HomeTool[] }) {
+export function ToolTabs({ tools }: { tools: readonly (HomeTool & { preview: ReactNode })[] }) {
   const base = useId();
   const [active, setActive] = useState(0);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -37,6 +38,7 @@ export function ToolTabs({ tools }: { tools: HomeTool[] }) {
     e.preventDefault();
     setActive(to);
     refs.current[to]?.focus();
+    refs.current[to]?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
 
   return (
@@ -63,8 +65,13 @@ export function ToolTabs({ tools }: { tools: HomeTool[] }) {
             className={styles.tab}
             onClick={() => setActive(i)}
           >
-            <span className={styles.tabName}>{t.name}</span>
-            <span className={styles.tabLine}>{t.line}</span>
+            <span className={styles.tabIcon}>
+              <Icon name={t.icon} size={20} />
+            </span>
+            <span className={styles.tabText}>
+              <span className={styles.tabName}>{t.name}</span>
+              <span className={styles.tabLine}>{t.line}</span>
+            </span>
           </button>
         ))}
       </div>
@@ -77,26 +84,19 @@ export function ToolTabs({ tools }: { tools: HomeTool[] }) {
           hidden={i !== active}
           className={styles.panel}
         >
-          <figure className={styles.figure}>
-            <div className={styles.frame}>
-              <Image
-                src={screenSrc(t.id)}
-                alt={t.alt}
-                width={SCREEN.width}
-                height={SCREEN.height}
-                sizes="(min-width: 64rem) 52rem, 100vw"
-                className={styles.shot}
-              />
+          <div className={styles.stage} role="img" aria-label={t.alt}>
+            <div className={styles.view} inert>
+              {t.preview}
             </div>
-            <figcaption className={styles.caption}>
-              {t.sample ? "Captura real con datos ficticios." : "Captura real."}
-            </figcaption>
-          </figure>
+          </div>
           <div className={styles.panelText}>
             <p className={styles.text}>{t.text}</p>
-            <ButtonLink href={t.href} variant="secondary" arrow>
-              {t.cta}
-            </ButtonLink>
+            <div className={styles.panelActions}>
+              <ButtonLink href={t.href} arrow>
+                {t.cta}
+              </ButtonLink>
+              {t.sample ? <Tag tone="muted">Ejemplo con datos ficticios</Tag> : null}
+            </div>
           </div>
         </div>
       ))}

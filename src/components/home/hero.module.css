@@ -15,7 +15,7 @@
     grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
     column-gap: var(--space-10);
     align-items: start;
-    padding-block: var(--space-2) var(--space-8);
+    padding-block: var(--space-8) var(--space-10);
   }
 }
 

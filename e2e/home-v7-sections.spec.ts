@@ -28,11 +28,17 @@ async function open(page: Page) {
 const wall = (page: Page) => page.getByRole("region", { name: "Empresas que analizan las guías" });
 
 test.describe("logo wall", () => {
-  test("every firm once, in four rows with no repeats, no links", async ({ page }) => {
+  test("every firm once, in four rows with no repeats, linked to its profile", async ({ page }) => {
     await open(page);
     // Never a hard-coded count: the wall grows with the industries.
     expect(FIRMS).toBeGreaterThanOrEqual(32);
-    await expect(wall(page).getByRole("link")).toHaveCount(0);
+    const directory = wall(page).getByRole("link", { name: "Ver todas las empresas" });
+    await expect(directory).toHaveAttribute("href", "/empresas");
+    // One link per firm plus the directory; the moving ones stay out of the tab order.
+    await expect(wall(page).getByRole("link")).toHaveCount(FIRMS + 1);
+    await expect(wall(page).locator('li a[href^="/empresas/"][tabindex="-1"]')).toHaveCount(
+      FIRMS * 2,
+    );
     await expect(wall(page).getByRole("checkbox")).toHaveCount(0);
     await expect(wall(page).getByText("Detener el movimiento")).toHaveCount(0);
     // Each firm is exposed once (the loop copies are hidden).
@@ -295,12 +301,12 @@ test.describe("home on the built site", () => {
 });
 
 test.describe("tools", () => {
-  test("vertical tabs work with the keyboard and show a real screenshot", async ({ page }) => {
+  test("vertical tabs work with the keyboard and show a live view", async ({ page }) => {
     await open(page);
     const list = page.getByRole("tablist", { name: "Herramientas" });
     await expect(list).toHaveAttribute("aria-orientation", "vertical");
     const tabs = list.getByRole("tab");
-    await expect(tabs).toHaveCount(6);
+    await expect(tabs).toHaveCount(7);
     await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
 
     await tabs.first().focus();
@@ -314,7 +320,7 @@ test.describe("tools", () => {
     await page.keyboard.press("ArrowUp");
     await expect(tabs.last()).toHaveAttribute("aria-selected", "true");
 
-    await tabs.nth(2).click();
+    await tabs.filter({ hasText: "Candidaturas" }).click();
     const panel = page
       .getByRole("region", { name: "Todo lo que necesitas para entrar" })
       .getByRole("tabpanel");
@@ -323,12 +329,17 @@ test.describe("tools", () => {
       "href",
       "/candidaturas",
     );
-    const shot = panel.locator("img:visible");
-    await expect(shot).toHaveCount(1);
-    await expect(shot).toHaveAttribute("src", /candidaturas-light\.jpg/);
-    await expect
-      .poll(() => shot.evaluate((i: HTMLImageElement) => i.naturalWidth))
-      .toBeGreaterThan(0);
+    // A picture of the tool made of its own components: described, and out of the tab order.
+    const view = panel.getByRole("img", { name: /tres candidaturas/ });
+    await expect(view).toBeVisible();
+    await expect(view.locator("[inert]")).toHaveCount(1);
+    await expect(panel.getByText("Ejemplo con datos ficticios")).toBeVisible();
+
+    await tabs.first().click();
+    await expect(panel.getByRole("link", { name: "Ver empresas" })).toHaveAttribute(
+      "href",
+      "/empresas",
+    );
   });
 });
 
