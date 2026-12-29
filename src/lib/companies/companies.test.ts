@@ -15,6 +15,7 @@ import {
   type Company,
 } from "./data";
 import { companyKey, initials } from "./match";
+import { COMPANY_NAMES } from "./names";
 
 const cited = (c: Company) => [
   ...c.bio,
@@ -39,6 +40,12 @@ describe("company profiles", () => {
         i.slug,
       ).toBe(true);
     }
+  });
+
+  it("keeps the palette's short list in step with the profiles", () => {
+    expect(COMPANY_NAMES.map(([slug, name, kind]) => [slug, name, kind])).toEqual(
+      COMPANIES.map((c) => [c.slug, c.name, c.kind]),
+    );
   });
 
   it("cites a listed source for every fact, and uses every source", () => {

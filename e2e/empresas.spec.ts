@@ -1,0 +1,88 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { closeFilters, openFilters } from "./helpers";
+
+// Company profiles: the directory, its filters, and one profile end to end. The facts and their
+// sources are unit-tested in src/lib/companies/companies.test.ts.
+const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+test("directory: grouped by industry, then narrowed by the filters in the URL", async ({
+  page,
+}) => {
+  await page.goto("/empresas");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Conoce la empresa antes de aplicar",
+  );
+  await expect(page.getByRole("heading", { level: 2, name: "Consultoría" })).toBeVisible();
+
+  await page.getByLabel("Buscar empresa").fill("deloitte");
+  const main = page.getByRole("main");
+  await expect(main.getByRole("status")).toHaveText("1 empresa");
+  await expect(page).toHaveURL(/q=deloitte/);
+
+  await page.goto("/empresas?industria=big-law");
+  await expect(main.getByRole("link", { name: /Garrigues/ })).toBeVisible();
+  await expect(main.getByRole("link", { name: /McKinsey/ })).toHaveCount(0);
+  await openFilters(page);
+  await page
+    .getByRole("group", { name: "Industria" })
+    .getByRole("button", { name: "Todas" })
+    .click();
+  await closeFilters(page);
+  await expect(main.getByRole("link", { name: /McKinsey/ }).first()).toBeVisible();
+});
+
+test("directory: a search with no result offers a way back", async ({ page }) => {
+  await page.goto("/empresas?q=zzzz");
+  await page.getByRole("button", { name: "Quitar filtros" }).last().click();
+  await expect(page.getByRole("main").getByRole("status")).toContainText("en siete industrias");
+});
+
+test("profile: who they are, how to get in, sources and similar firms", async ({ page }) => {
+  await page.goto("/empresas/deloitte");
+  const main = page.getByRole("main");
+  await expect(main.getByRole("heading", { level: 1, name: "Deloitte" })).toBeVisible();
+  for (const name of ["Quiénes son", "Cómo se entra", "Prepárate para entrar"]) {
+    await expect(main.getByRole("heading", { name })).toBeVisible();
+  }
+  const kinds = main.getByRole("list", { name: "Clasificación" });
+  await expect(kinds).toContainText("Big Four");
+  await expect(kinds.getByRole("link", { name: "Consultoría" })).toHaveAttribute(
+    "href",
+    "/industrias/consultoria",
+  );
+  await expect(
+    main.getByRole("region", { name: "Empresas parecidas" }).getByRole("link").first(),
+  ).toBeVisible();
+});
+
+test("profile: adding the firm puts it in the tracker of this browser", async ({ page }) => {
+  await page.goto("/empresas/garrigues");
+  await page.getByRole("button", { name: "Añadir a candidaturas" }).click();
+  await expect(page.getByText("Garrigues añadida a tus candidaturas.")).toBeVisible();
+  await page.goto("/candidaturas");
+  await expect(page.getByRole("main").getByText("Garrigues").first()).toBeVisible();
+});
+
+test("an unknown firm is a 404", async ({ page }) => {
+  const res = await page.goto("/empresas/no-existe");
+  expect(res?.status()).toBe(404);
+});
+
+for (const path of ["/empresas", "/empresas/deloitte"]) {
+  test(`axe: ${path}`, async ({ page }) => {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(600);
+    const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+    expect(violations.map((v) => [v.id, v.nodes.slice(0, 3).map((n) => n.target)])).toEqual([]);
+  });
+
+  test(`no sideways scroll: ${path}`, async ({ page }) => {
+    await page.goto(path);
+    const extra = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(extra).toBeLessThanOrEqual(0);
+  });
+}

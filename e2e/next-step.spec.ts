@@ -14,6 +14,7 @@ const LIVE = [
   "/ofertas",
   "/encaje",
   "/calendario",
+  "/empresas",
   "/candidaturas",
   "/contribuir",
 ];

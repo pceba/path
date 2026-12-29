@@ -213,6 +213,13 @@ so nothing showed where one thing ended and the next began.
 - **Every page header has a picture.** `Scene` draws the tool or topic; industries use photos.
   Titles are smaller, so the header, the filters and the first results fit in one screen.
 - **Menus fit a 650 px high window.** Two columns, an icon and one line per link.
+- **A guide chapter opens with a summary**: photo, key figures (`content/industrias/facts.ts`, every
+  one cited) and then blocks. The blocks come from the MDX headings (`config/mdx/guide-blocks.mjs`), so
+  the authors keep writing plain MDX.
+- **No screenshots of our own product.** They go stale; the home renders the real components with
+  sample data instead.
+- **Rows are full.** Five cards are two plus three, seven are four plus three.
+- **Photos match the topic and are free** (CC0 or public domain), listed in `docs/credits.md`.
 
 ## 014 — Company profiles in `/empresas`; sponsors in `/para-empresas` (2026-12-29)
 

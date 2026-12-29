@@ -20,6 +20,8 @@ describe("resolveNextSteps", () => {
     ]);
     expect(hrefs("/encaje")).toEqual(["/candidaturas", "/alertas"]);
     expect(hrefs("/ofertas")).toEqual(["/alertas", "/candidaturas"]);
+    expect(hrefs("/empresas")).toEqual(["/calendario", "/candidaturas"]);
+    expect(hrefs("/empresas/deloitte")).toEqual([]);
     expect(hrefs("/comunidad/universidades/uam")).toEqual(["/comunidad/asociaciones", "/eventos"]);
   });
 

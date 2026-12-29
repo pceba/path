@@ -225,6 +225,8 @@ const MAP: Entry[] = [
   { pattern: ROUTES.fit, actions: [TRACKER, ALERTS] },
   { pattern: ROUTES.events, actions: [CALENDAR, ASSOCIATIONS] },
   { pattern: ROUTES.calendar, actions: [ALERTS, TRACKER] },
+  // A profile has its own next steps ("Prepárate para entrar"), so only the directory shows the band.
+  { pattern: ROUTES.companies, actions: [CALENDAR, TRACKER] },
   { pattern: ROUTES.tracker, actions: [CALENDAR, PREP] },
   { pattern: ROUTES.alerts, actions: [OFFERS, FIT] },
 
