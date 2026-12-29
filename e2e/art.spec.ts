@@ -192,20 +192,13 @@ test.describe("where the art is used", () => {
     }
   });
 
-  test("an industry without a photo opens with its cover art, decorative", async ({ page }) => {
-    await page.goto("/industrias/emprendimiento");
-    const main = page.getByRole("main");
-    await expect(main.locator('svg[data-cover="emprendimiento"][data-size="hero"]')).toBeVisible();
-    await expect(main.locator('svg[data-cover="emprendimiento"]').first()).toHaveAttribute(
-      "aria-hidden",
-      "true",
-    );
-  });
-
-  test("an industry guide opens with its own photo, decorative", async ({ page }) => {
-    await page.goto("/industrias/consultoria");
-    await expect(page.getByRole("main").locator("img[alt='']").first()).toBeVisible();
-  });
+  // Every guide has a photo now; the generated cover is the fallback (src/components/art/art.test.tsx).
+  for (const slug of ["consultoria", "emprendimiento"]) {
+    test(`the ${slug} guide opens with its own photo, decorative`, async ({ page }) => {
+      await page.goto(`/industrias/${slug}`);
+      await expect(page.getByRole("main").locator("img[alt='']").first()).toBeVisible();
+    });
+  }
 
   test("an empty tracker shows its illustration", async ({ page }) => {
     await page.goto("/candidaturas");

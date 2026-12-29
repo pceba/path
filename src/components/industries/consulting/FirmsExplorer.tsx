@@ -149,7 +149,12 @@ export function FirmsExplorer({ firms }: { firms: FirmRow[] }) {
                   <span className={styles.firm}>
                     <CompanyLogo name={f.name} logo={f.logo} size="sm" />
                     <span>
-                      <span className={styles.type}>{f.type}</span>
+                      {/* Sources sit by the type, not by the name: next to another link they would be
+                          too small a target. */}
+                      <span className={styles.type}>
+                        {f.type}
+                        {cites(f)}
+                      </span>
                       <span className={styles.name}>
                         {f.href ? (
                           <Link href={f.href} prefetch={false} className={styles.profile}>
@@ -158,7 +163,6 @@ export function FirmsExplorer({ firms }: { firms: FirmRow[] }) {
                         ) : (
                           f.name
                         )}
-                        {cites(f)}
                       </span>
                     </span>
                   </span>

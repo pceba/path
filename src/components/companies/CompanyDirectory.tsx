@@ -77,7 +77,7 @@ function View({
   return (
     <div className={styles.directory}>
       <FilterBar
-        label="Filtrar empresas"
+        label="Filtros de empresas"
         activeCount={[industry, city].filter(Boolean).length}
         search={
           <SearchField

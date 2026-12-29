@@ -119,7 +119,8 @@
   .withAside {
     grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
     column-gap: var(--space-10);
-    align-items: center;
+    /* From the top, not centred: the title stays in the same place from one page to the next. */
+    align-items: start;
   }
   .withAside .aside,
   .asidePhone .aside {

@@ -37,14 +37,15 @@ const SIMULATOR_PAGES = [
 ] as const;
 
 test.describe("interactive industry simulators (7/7)", () => {
-  test("every simulator page renders an inline SVG visual, zero <img> tags, and keeps written accordions intact", async ({
+  test("every simulator page renders an inline SVG visual, no informative <img>, and keeps written accordions intact", async ({
     page,
   }) => {
     for (const sim of SIMULATOR_PAGES) {
       await page.goto(sim.path);
       await expect(page.getByRole("heading", { level: 1, name: "Ejercicio" })).toBeVisible();
-      // Guide chapter invariant: zero <img> tags inside <main>.
-      expect(await page.getByRole("main").locator("img").count(), sim.path).toBe(0);
+      // The only image is the chapter's photo, decorative: the exercise itself never needs one.
+      const meaningful = page.getByRole("main").locator("img:not([alt=''])");
+      expect(await meaningful.count(), sim.path).toBe(0);
       // Inline SVG visual renders inside the simulator shell.
       expect(await page.getByRole("main").locator("svg").count(), sim.path).toBeGreaterThan(0);
       // Written accordion fallback stays intact.

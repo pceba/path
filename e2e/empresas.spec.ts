@@ -15,9 +15,12 @@ test("directory: grouped by industry, then narrowed by the filters in the URL", 
   );
   await expect(page.getByRole("heading", { level: 2, name: "Consultoría" })).toBeVisible();
 
-  await page.getByLabel("Buscar empresa").fill("deloitte");
   const main = page.getByRole("main");
-  await expect(main.getByRole("status")).toHaveText("1 empresa");
+  // The page is static and the filters start with the script: type again if it was not ready yet.
+  await expect(async () => {
+    await page.getByLabel("Buscar empresa").fill("deloitte");
+    await expect(main.getByRole("status")).toHaveText("1 empresa", { timeout: 1000 });
+  }).toPass();
   await expect(page).toHaveURL(/q=deloitte/);
 
   await page.goto("/empresas?industria=big-law");

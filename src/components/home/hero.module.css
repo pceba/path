@@ -18,6 +18,12 @@
     padding-block: var(--space-8) var(--space-10);
   }
 }
+/* On a short laptop screen the whole hero still fits above the fold. */
+@media (min-width: 64rem) and (max-height: 48rem) {
+  .hero {
+    padding-block-start: var(--space-2);
+  }
+}
 
 /* The text column is also the size container of the rotating word (cqi below). */
 .text {
