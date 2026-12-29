@@ -37,7 +37,7 @@ import {
   similarCompanies,
   type Company,
 } from "@/lib/companies/data";
-import { formatRange } from "@/lib/events/events";
+import { formatRange, statusOf, todayInSpain } from "@/lib/events/events";
 import { loadEvents } from "@/lib/events/load";
 import { fetchCompaniesPostings } from "@/lib/postings/query";
 import { breadcrumbJsonLd, canonicalUrl } from "@/lib/seo/structured-data";
@@ -125,6 +125,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   const name = main.short ?? main.title;
   const path = companyHref(c.slug);
   const programmes = loadProgrammes().programmes.filter((p) => companyByName(p.firm) === c);
+  const today = todayInSpain();
   const events = loadEvents().events.filter((e) => companyByName(e.organiser) === c);
   const postings = (await fetchCompaniesPostings(NAMES))
     .filter((p) => companyByName(p.company) === c)
@@ -312,8 +313,10 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
                     meta={
                       p.opens || p.closes
                         ? [
-                            p.opens && `Abre el ${formatDate(p.opens)}`,
-                            p.closes && `Cierra el ${formatDate(p.closes)}`,
+                            p.opens &&
+                              `${p.opens < today ? "Abrió" : "Abre"} el ${formatDate(p.opens)}`,
+                            p.closes &&
+                              `${p.closes < today ? "Cerró" : "Cierra"} el ${formatDate(p.closes)}`,
                           ]
                             .filter(Boolean)
                             .join(", ")
@@ -327,7 +330,11 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
                     key={e.id}
                     title={e.name}
                     text={e.note}
-                    meta={e.starts ? formatRange(e.starts, e.ends) : "Fechas en la web oficial"}
+                    meta={
+                      e.starts
+                        ? `${statusOf(e, today) === "past" ? "Última edición: " : ""}${formatRange(e.starts, e.ends)}`
+                        : "Fechas en la web oficial"
+                    }
                     href={e.source_url}
                   />
                 ))}

@@ -54,6 +54,10 @@ test("profile: who they are, how to get in, sources and similar firms", async ({
     "href",
     "/industrias/consultoria",
   );
+  // An edition that is over says so, instead of looking like a date to come.
+  await expect(
+    main.getByText(/^Última edición: 9 de febrero al 12 de marzo de 2026$/),
+  ).toBeVisible();
   await expect(
     main.getByRole("region", { name: "Empresas parecidas" }).getByRole("link").first(),
   ).toBeVisible();
