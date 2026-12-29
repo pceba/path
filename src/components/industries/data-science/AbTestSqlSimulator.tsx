@@ -7,6 +7,8 @@ import {
   type SimulatorStepMeta,
 } from "@/components/exercises/InteractiveCaseShell";
 import { gradeNumeric, type NumericGradeResult } from "@/lib/exercises/simulators";
+import { NumberField, RadioQuestion, SelectField } from "@/components/exercises/SimulatorFields";
+import sim from "@/components/exercises/simulator.module.css";
 import styles from "./ab-simulator.module.css";
 
 const STEPS: readonly SimulatorStepMeta[] = [
@@ -80,21 +82,21 @@ function GuardrailChartSvg({ highlightAlert }: { highlightAlert: boolean }) {
   const refBH = 9.5 * scalePct;
 
   return (
-    <div className={styles.visualWrap}>
-      <div className={styles.visualHead}>
-        <h4 className={styles.visualTitle}>
+    <div className={sim.visualWrap}>
+      <div className={sim.visualHead}>
+        <h4 className={sim.visualTitle}>
           Experimento A/B BiciSur: Conversión 7d frente a Reembolsos (n = 10.000/rama)
         </h4>
-        <p className={styles.visualMeta}>Latencia pago: Control A 1,1 s, Variante B 1,2 s</p>
+        <p className={sim.visualMeta}>Latencia pago: Control A 1,1 s, Variante B 1,2 s</p>
       </div>
 
       <svg
-        className={styles.svg}
+        className={sim.svg}
         viewBox="0 0 560 184"
         role="img"
         aria-label="Comparativa Control A frente a Variante B en BiciSur: conversión a 7 días 8,0 % en A frente a 8,5 % en B (no significativo, z igual a 1,29); tasa de reembolso 4,0 % en A frente a 9,5 % en B (alerta crítica de más 5,5 puntos porcentuales)."
       >
-        <line x1="20" y1={baseline} x2="540" y2={baseline} className={styles.svgAxis} />
+        <line x1="20" y1={baseline} x2="540" y2={baseline} className={sim.svgAxis} />
 
         {/* Group 1: Conversion 7d */}
         <rect x="64" y="12" width="152" height="22" rx="11" className={styles.svgBadgeBg} />
@@ -178,15 +180,15 @@ function GuardrailChartSvg({ highlightAlert }: { highlightAlert: boolean }) {
       </svg>
 
       <ul className={styles.legend}>
-        <li className={styles.legendItem}>
-          <span className={`${styles.swatch} ${styles.swatchA}`} aria-hidden="true" />
+        <li className={sim.legendItem}>
+          <span className={`${styles.swatch} ${sim.swatchA}`} aria-hidden="true" />
           Control A (flujo actual)
         </li>
-        <li className={styles.legendItem}>
+        <li className={sim.legendItem}>
           <span className={`${styles.swatch} ${styles.swatchB}`} aria-hidden="true" />
           Variante B (conversión)
         </li>
-        <li className={styles.legendItem}>
+        <li className={sim.legendItem}>
           <span className={`${styles.swatch} ${styles.swatchAlert}`} aria-hidden="true" />
           Variante B (reembolsos en alerta)
         </li>
@@ -358,89 +360,75 @@ export function AbTestSqlSimulator() {
       visual={<GuardrailChartSvg highlightAlert={step >= 2 || s3Done || isSummaryStep} />}
     >
       {step === 0 ? (
-        <form className={styles.form} onSubmit={submitStep1} noValidate>
-          <div className={styles.stepHead}>
-            <h4 className={styles.stepTitle}>
-              Paso 1: constructor de consulta SQL de conversión 7d
-            </h4>
-            <p className={styles.stepPrompt}>
+        <form className={sim.form} onSubmit={submitStep1} noValidate>
+          <div className={sim.stepHead}>
+            <h4 className={sim.stepTitle}>Paso 1: constructor de consulta SQL de conversión 7d</h4>
+            <p className={sim.stepPrompt}>
               Elige las tres cláusulas clave para evitar los errores más frecuentes en entrevistas
               de Data Science (eliminar no pagadores, duplicar pagos y truncar la ventana de 7
               días).
             </p>
           </div>
 
-          <div className={styles.selectGrid}>
-            <div className={styles.selectField}>
-              <label htmlFor={`${uid}-sql-join`} className={styles.label}>
-                1. Unión entre usuarios y pagos (filtrando no reembolsados en 7 días)
-              </label>
-              <select
-                id={`${uid}-sql-join`}
-                className={styles.select}
-                value={sqlJoin}
-                data-state={s1Checked ? (sqlJoin === "left-on" ? "good" : "bad") : undefined}
-                onChange={(e) => {
-                  setSqlJoin(e.target.value);
-                  setS1Checked(false);
-                }}
-              >
-                <option value="">Selecciona la cláusula JOIN…</option>
-                <option value="left-on">
-                  LEFT JOIN pagos con p.reembolsado = FALSE y ventana 7d dentro del ON
-                </option>
-                <option value="left-where">
-                  LEFT JOIN pagos y filtrar p.reembolsado = FALSE en el WHERE
-                </option>
-                <option value="inner">INNER JOIN pagos para unir solo a quienes pagaron</option>
-              </select>
-            </div>
+          <div className={sim.selectGrid}>
+            <SelectField
+              id={`${uid}-sql-join`}
+              label="1. Unión entre usuarios y pagos (filtrando no reembolsados en 7 días)"
+              answer="left-on"
+              checked={s1Checked}
+              value={sqlJoin}
+              onChange={(value) => {
+                setSqlJoin(value);
+                setS1Checked(false);
+              }}
+            >
+              <option value="">Selecciona la cláusula JOIN…</option>
+              <option value="left-on">
+                LEFT JOIN pagos con p.reembolsado = FALSE y ventana 7d dentro del ON
+              </option>
+              <option value="left-where">
+                LEFT JOIN pagos y filtrar p.reembolsado = FALSE en el WHERE
+              </option>
+              <option value="inner">INNER JOIN pagos para unir solo a quienes pagaron</option>
+            </SelectField>
 
-            <div className={styles.selectField}>
-              <label htmlFor={`${uid}-sql-agg`} className={styles.label}>
-                2. Agregación de usuarios asignados y convertidos
-              </label>
-              <select
-                id={`${uid}-sql-agg`}
-                className={styles.select}
-                value={sqlAgg}
-                data-state={s1Checked ? (sqlAgg === "distinct" ? "good" : "bad") : undefined}
-                onChange={(e) => {
-                  setSqlAgg(e.target.value);
-                  setS1Checked(false);
-                }}
-              >
-                <option value="">Selecciona la agregación…</option>
-                <option value="distinct">
-                  COUNT(DISTINCT p.usuario_id) / COUNT(DISTINCT u.usuario_id)
-                </option>
-                <option value="count-all">COUNT(p.pago_id) / COUNT(*)</option>
-              </select>
-            </div>
+            <SelectField
+              id={`${uid}-sql-agg`}
+              label="2. Agregación de usuarios asignados y convertidos"
+              answer="distinct"
+              checked={s1Checked}
+              value={sqlAgg}
+              onChange={(value) => {
+                setSqlAgg(value);
+                setS1Checked(false);
+              }}
+            >
+              <option value="">Selecciona la agregación…</option>
+              <option value="distinct">
+                COUNT(DISTINCT p.usuario_id) / COUNT(DISTINCT u.usuario_id)
+              </option>
+              <option value="count-all">COUNT(p.pago_id) / COUNT(*)</option>
+            </SelectField>
 
-            <div className={styles.selectField}>
-              <label htmlFor={`${uid}-sql-mature`} className={styles.label}>
-                3. Ventana de maduración de 7 días (evitar censura por la derecha)
-              </label>
-              <select
-                id={`${uid}-sql-mature`}
-                className={styles.select}
-                value={sqlMature}
-                data-state={s1Checked ? (sqlMature === "mature-7d" ? "good" : "bad") : undefined}
-                onChange={(e) => {
-                  setSqlMature(e.target.value);
-                  setS1Checked(false);
-                }}
-              >
-                <option value="">Selecciona el filtro temporal…</option>
-                <option value="mature-7d">
-                  WHERE u.fecha_alta &lt; CURRENT_DATE - INTERVAL &apos;7 days&apos;
-                </option>
-                <option value="no-mature">
-                  Sin filtro de maduración: incluir usuarios dados de alta ayer
-                </option>
-              </select>
-            </div>
+            <SelectField
+              id={`${uid}-sql-mature`}
+              label="3. Ventana de maduración de 7 días (evitar censura por la derecha)"
+              answer="mature-7d"
+              checked={s1Checked}
+              value={sqlMature}
+              onChange={(value) => {
+                setSqlMature(value);
+                setS1Checked(false);
+              }}
+            >
+              <option value="">Selecciona el filtro temporal…</option>
+              <option value="mature-7d">
+                WHERE u.fecha_alta &lt; CURRENT_DATE - INTERVAL &apos;7 days&apos;
+              </option>
+              <option value="no-mature">
+                Sin filtro de maduración: incluir usuarios dados de alta ayer
+              </option>
+            </SelectField>
           </div>
 
           <pre
@@ -452,7 +440,7 @@ export function AbTestSqlSimulator() {
             <code>{sqlSnippet}</code>
           </pre>
 
-          <button type="submit" className={styles.checkBtn}>
+          <button type="submit" className={sim.checkBtn}>
             Comprobar paso 1
           </button>
 
@@ -474,91 +462,56 @@ export function AbTestSqlSimulator() {
       ) : null}
 
       {step === 1 ? (
-        <form className={styles.form} onSubmit={submitStep2} noValidate>
-          <div className={styles.stepHead}>
-            <h4 className={styles.stepTitle}>Paso 2: mejora relativa y estadístico z</h4>
-            <p className={styles.stepPrompt}>
+        <form className={sim.form} onSubmit={submitStep2} noValidate>
+          <div className={sim.stepHead}>
+            <h4 className={sim.stepTitle}>Paso 2: mejora relativa y estadístico z</h4>
+            <p className={sim.stepPrompt}>
               Control A convierte 8,00 % (800/10.000) y Variante B convierte 8,50 % (850/10.000).
               Calcula el lift relativo y el estadístico z (error estándar agrupado ≈ 0,00389).
             </p>
           </div>
 
-          <div className={styles.fieldGrid}>
-            <div className={styles.field}>
-              <label htmlFor={`${uid}-lift`} className={styles.label}>
-                Mejora relativa (lift)
-              </label>
-              <div
-                className={styles.inputWrap}
-                data-state={gLift ? (gLift.correct ? "good" : "bad") : undefined}
-              >
-                <input
-                  id={`${uid}-lift`}
-                  className={styles.input}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="Ej. 6,25"
-                  value={liftInput}
-                  onChange={(e) => {
-                    setLiftInput(e.target.value);
-                    setS2Checked(false);
-                  }}
-                />
-                <span className={styles.unit}>%</span>
-              </div>
-            </div>
+          <div className={sim.fieldGrid}>
+            <NumberField
+              id={`${uid}-lift`}
+              label="Mejora relativa (lift)"
+              unit="%"
+              placeholder="Ej. 6,25"
+              grade={gLift}
+              value={liftInput}
+              onChange={(value) => {
+                setLiftInput(value);
+                setS2Checked(false);
+              }}
+            />
 
-            <div className={styles.field}>
-              <label htmlFor={`${uid}-z`} className={styles.label}>
-                Estadístico z
-              </label>
-              <div
-                className={styles.inputWrap}
-                data-state={gZ ? (gZ.correct ? "good" : "bad") : undefined}
-              >
-                <input
-                  id={`${uid}-z`}
-                  className={styles.input}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="Ej. 1,29"
-                  value={zInput}
-                  onChange={(e) => {
-                    setZInput(e.target.value);
-                    setS2Checked(false);
-                  }}
-                />
-                <span className={styles.unit}>z</span>
-              </div>
-            </div>
+            <NumberField
+              id={`${uid}-z`}
+              label="Estadístico z"
+              unit="z"
+              placeholder="Ej. 1,29"
+              grade={gZ}
+              value={zInput}
+              onChange={(value) => {
+                setZInput(value);
+                setS2Checked(false);
+              }}
+            />
           </div>
 
-          <fieldset className={styles.fieldset}>
-            <legend>¿Es estadísticamente significativa la mejora al 5 % bilateral?</legend>
-            {SIG_CHOICES.map((c) => {
-              const selected = sigChoice === c.id;
-              return (
-                <label
-                  key={c.id}
-                  className={styles.option}
-                  data-state={s2Checked && selected ? (c.good ? "good" : "bad") : undefined}
-                >
-                  <input
-                    type="radio"
-                    name={`${uid}-sig`}
-                    checked={selected}
-                    onChange={() => {
-                      setSigChoice(c.id);
-                      setS2Checked(false);
-                    }}
-                  />
-                  <span>{c.label}</span>
-                </label>
-              );
-            })}
-          </fieldset>
+          <RadioQuestion
+            name={`${uid}-sig`}
+            legend="¿Es estadísticamente significativa la mejora al 5 % bilateral?"
+            choices={SIG_CHOICES}
+            checked={s2Checked}
+            value={sigChoice}
+            onChange={(id) => {
+              setSigChoice(id);
+              setS2Checked(false);
+            }}
+          />
 
-          <button type="submit" className={styles.checkBtn}>
+          <button type="submit" className={sim.checkBtn}>
             Comprobar paso 2
           </button>
 
@@ -579,43 +532,30 @@ export function AbTestSqlSimulator() {
       ) : null}
 
       {step === 2 ? (
-        <form className={styles.form} onSubmit={submitStep3} noValidate>
-          <div className={styles.stepHead}>
-            <h4 className={styles.stepTitle}>
+        <form className={sim.form} onSubmit={submitStep3} noValidate>
+          <div className={sim.stepHead}>
+            <h4 className={sim.stepTitle}>
               Paso 3: lectura de métricas de salvaguarda (guardrails)
             </h4>
-            <p className={styles.stepPrompt}>
+            <p className={sim.stepPrompt}>
               Observa el gráfico comparativo superior entre Control A y Variante B. ¿Qué señal de
               alarma aparece incluso antes de hablar de potencia estadística?
             </p>
           </div>
 
-          <fieldset className={styles.fieldset}>
-            <legend>Identifica el fallo de salvaguarda:</legend>
-            {GUARDRAIL_CHOICES.map((c) => {
-              const selected = guardrailChoice === c.id;
-              return (
-                <label
-                  key={c.id}
-                  className={styles.option}
-                  data-state={s3Checked && selected ? (c.good ? "good" : "bad") : undefined}
-                >
-                  <input
-                    type="radio"
-                    name={`${uid}-guard`}
-                    checked={selected}
-                    onChange={() => {
-                      setGuardrailChoice(c.id);
-                      setS3Checked(false);
-                    }}
-                  />
-                  <span>{c.label}</span>
-                </label>
-              );
-            })}
-          </fieldset>
+          <RadioQuestion
+            name={`${uid}-guard`}
+            legend="Identifica el fallo de salvaguarda:"
+            choices={GUARDRAIL_CHOICES}
+            checked={s3Checked}
+            value={guardrailChoice}
+            onChange={(id) => {
+              setGuardrailChoice(id);
+              setS3Checked(false);
+            }}
+          />
 
-          <button type="submit" className={styles.checkBtn}>
+          <button type="submit" className={sim.checkBtn}>
             Comprobar paso 3
           </button>
 
@@ -636,41 +576,28 @@ export function AbTestSqlSimulator() {
       ) : null}
 
       {step === 3 ? (
-        <form className={styles.form} onSubmit={submitStep4} noValidate>
-          <div className={styles.stepHead}>
-            <h4 className={styles.stepTitle}>Paso 4: recomendación final al equipo de producto</h4>
-            <p className={styles.stepPrompt}>
+        <form className={sim.form} onSubmit={submitStep4} noValidate>
+          <div className={sim.stepHead}>
+            <h4 className={sim.stepTitle}>Paso 4: recomendación final al equipo de producto</h4>
+            <p className={sim.stepPrompt}>
               Tienes que cerrar la reunión semanal con una decisión clara y el siguiente paso de
               investigación. ¿Qué recomiendas?
             </p>
           </div>
 
-          <fieldset className={styles.fieldset}>
-            <legend>Elige la recomendación ejecutiva:</legend>
-            {DECISION_CHOICES.map((c) => {
-              const selected = decisionChoice === c.id;
-              return (
-                <label
-                  key={c.id}
-                  className={styles.option}
-                  data-state={s4Checked && selected ? (c.good ? "good" : "bad") : undefined}
-                >
-                  <input
-                    type="radio"
-                    name={`${uid}-decision`}
-                    checked={selected}
-                    onChange={() => {
-                      setDecisionChoice(c.id);
-                      setS4Checked(false);
-                    }}
-                  />
-                  <span>{c.label}</span>
-                </label>
-              );
-            })}
-          </fieldset>
+          <RadioQuestion
+            name={`${uid}-decision`}
+            legend="Elige la recomendación ejecutiva:"
+            choices={DECISION_CHOICES}
+            checked={s4Checked}
+            value={decisionChoice}
+            onChange={(id) => {
+              setDecisionChoice(id);
+              setS4Checked(false);
+            }}
+          />
 
-          <button type="submit" className={styles.checkBtn}>
+          <button type="submit" className={sim.checkBtn}>
             Comprobar paso 4
           </button>
 
@@ -691,13 +618,13 @@ export function AbTestSqlSimulator() {
       ) : null}
 
       {isSummaryStep ? (
-        <div className={styles.form}>
+        <div className={sim.form}>
           <VerdictBanner tone="success" title="Laboratorio SQL y A/B completado">
             Has validado la consulta SQL sin sesgos, el cálculo de lift (+6,25 %) y z (1,29), la
             alerta en reembolsos (9,5 %) y la recomendación de mantener Control A e iterar a B2.
           </VerdictBanner>
 
-          <ul className={styles.summaryList}>
+          <ul className={sim.summaryList}>
             <li>
               <strong>SQL:</strong> <code>LEFT JOIN ... ON</code> + <code>COUNT(DISTINCT)</code> +
               maduración de 7 días.

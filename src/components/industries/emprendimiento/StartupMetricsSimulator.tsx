@@ -12,6 +12,8 @@ import {
   gradeNumeric,
   type NumericGradeResult,
 } from "@/lib/exercises/simulators";
+import { NumberField, RadioQuestion } from "@/components/exercises/SimulatorFields";
+import sim from "@/components/exercises/simulator.module.css";
 import styles from "./startup-simulator.module.css";
 
 const STEPS: readonly SimulatorStepMeta[] = [
@@ -89,14 +91,14 @@ function CapTableVisual({
   const xInv = xEsop + wEsop;
 
   return (
-    <div className={styles.visualWrap}>
-      <div className={styles.visualHead}>
-        <h4 className={styles.visualTitle}>
+    <div className={sim.visualWrap}>
+      <div className={sim.visualHead}>
+        <h4 className={sim.visualTitle}>
           {capUnlocked
             ? "Cap Table post-Seed (inversión 1,0 M€, ESOP en pre-money)"
             : "Panel en vivo: NubeTaller SaaS S.L."}
         </h4>
-        <p className={styles.visualMeta}>
+        <p className={sim.visualMeta}>
           {capUnlocked
             ? `Post-money ${formatSpanishNumber(cap.postMoneyM, 1)} M€, pre-money efectivo fundadores ${formatSpanishNumber(cap.effectivePreMoneyM, 2)} M€`
             : "Completa los pasos para desbloquear todas las métricas"}
@@ -106,7 +108,7 @@ function CapTableVisual({
       {capUnlocked ? (
         <>
           <svg
-            className={styles.svg}
+            className={sim.svg}
             viewBox="0 0 540 60"
             role="img"
             aria-label={`Reparto de capital post-ronda Seed: Cofundador 1 ${formatSpanishNumber(cap.cofounderPct, 1)} %, Cofundador 2 ${formatSpanishNumber(cap.cofounderPct, 1)} %, pool ESOP ${formatSpanishNumber(cap.esopPct, 1)} %, inversores Seed ${formatSpanishNumber(cap.investorPct, 1)} %.`}
@@ -164,19 +166,19 @@ function CapTableVisual({
           </svg>
 
           <ul className={styles.legend}>
-            <li className={styles.legendItem}>
-              <span className={`${styles.swatch} ${styles.swatchA}`} aria-hidden="true" />
+            <li className={sim.legendItem}>
+              <span className={`${styles.swatch} ${sim.swatchA}`} aria-hidden="true" />
               Cofundador 1: <strong>{formatSpanishNumber(cap.cofounderPct, 1)} %</strong>
             </li>
-            <li className={styles.legendItem}>
+            <li className={sim.legendItem}>
               <span className={`${styles.swatch} ${styles.swatchB}`} aria-hidden="true" />
               Cofundador 2: <strong>{formatSpanishNumber(cap.cofounderPct, 1)} %</strong>
             </li>
-            <li className={styles.legendItem}>
+            <li className={sim.legendItem}>
               <span className={`${styles.swatch} ${styles.swatchEsop}`} aria-hidden="true" />
               ESOP: <strong>{formatSpanishNumber(cap.esopPct, 1)} %</strong>
             </li>
-            <li className={styles.legendItem}>
+            <li className={sim.legendItem}>
               <span className={`${styles.swatch} ${styles.swatchInv}`} aria-hidden="true" />
               Inversores Seed: <strong>{formatSpanishNumber(cap.investorPct, 1)} %</strong>
             </li>
@@ -184,22 +186,22 @@ function CapTableVisual({
         </>
       ) : null}
 
-      <div className={styles.kpiStrip}>
-        <div className={styles.kpi}>
-          <span className={styles.kpiLabel}>LTV / CAC</span>
-          <span className={styles.kpiVal}>{unitUnlocked ? "4,0x (10 m)" : "Pendiente"}</span>
+      <div className={sim.kpiStrip}>
+        <div className={sim.kpi}>
+          <span className={sim.kpiLabel}>LTV / CAC</span>
+          <span className={sim.kpiVal}>{unitUnlocked ? "4,0x (10 m)" : "Pendiente"}</span>
         </div>
-        <div className={styles.kpi}>
-          <span className={styles.kpiLabel}>Runway</span>
-          <span className={styles.kpiVal}>{runwayUnlocked ? "12 meses" : "Pendiente"}</span>
+        <div className={sim.kpi}>
+          <span className={sim.kpiLabel}>Runway</span>
+          <span className={sim.kpiVal}>{runwayUnlocked ? "12 meses" : "Pendiente"}</span>
         </div>
-        <div className={styles.kpi}>
-          <span className={styles.kpiLabel}>Burn Multiple</span>
-          <span className={styles.kpiVal}>{burnMultUnlocked ? "1,25x" : "Pendiente"}</span>
+        <div className={sim.kpi}>
+          <span className={sim.kpiLabel}>Burn Multiple</span>
+          <span className={sim.kpiVal}>{burnMultUnlocked ? "1,25x" : "Pendiente"}</span>
         </div>
-        <div className={styles.kpi}>
-          <span className={styles.kpiLabel}>Pre-money efectivo</span>
-          <span className={`${styles.kpiVal} ${styles.kpiAccent}`}>
+        <div className={sim.kpi}>
+          <span className={sim.kpiLabel}>Pre-money efectivo</span>
+          <span className={`${sim.kpiVal} ${sim.kpiAccent}`}>
             {capUnlocked ? `${formatSpanishNumber(cap.effectivePreMoneyM, 2)} M€` : "Pendiente"}
           </span>
         </div>
@@ -397,153 +399,98 @@ export function StartupMetricsSimulator() {
       }
     >
       {step === 0 ? (
-        <form className={styles.form} onSubmit={submitStep1} noValidate>
-          <div className={styles.stepHead}>
-            <h4 className={styles.stepTitle}>Paso 1: Unit Economics sobre margen bruto</h4>
-            <p className={styles.stepPrompt}>
+        <form className={sim.form} onSubmit={submitStep1} noValidate>
+          <div className={sim.stepHead}>
+            <h4 className={sim.stepTitle}>Paso 1: Unit Economics sobre margen bruto</h4>
+            <p className={sim.stepPrompt}>
               Calcula el margen bruto por cliente, la vida media, el LTV, el ratio LTV/CAC y los
               meses de Payback.
             </p>
           </div>
 
-          <ul className={styles.facts} aria-label="Datos SaaS">
-            <li className={styles.fact}>
+          <ul className={sim.facts} aria-label="Datos SaaS">
+            <li className={sim.fact}>
               ARPU: <strong>150 €/mes</strong>
             </li>
-            <li className={styles.fact}>
+            <li className={sim.fact}>
               Margen bruto: <strong>80 %</strong>
             </li>
-            <li className={styles.fact}>
+            <li className={sim.fact}>
               Churn mensual: <strong>2,5 %</strong>
             </li>
-            <li className={styles.fact}>
+            <li className={sim.fact}>
               CAC: <strong>1.200 €</strong>
             </li>
           </ul>
 
-          <div className={styles.fieldGrid}>
-            <div className={styles.field}>
-              <label htmlFor={`${uid}-gm`} className={styles.label}>
-                Margen bruto / cliente
-              </label>
-              <div
-                className={styles.inputWrap}
-                data-state={gGm ? (gGm.correct ? "good" : "bad") : undefined}
-              >
-                <input
-                  id={`${uid}-gm`}
-                  className={styles.input}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="Ej. 120"
-                  value={gmInput}
-                  onChange={(e) => {
-                    setGmInput(e.target.value);
-                    setS1Checked(false);
-                  }}
-                />
-                <span className={styles.unit}>€/mes</span>
-              </div>
-            </div>
+          <div className={sim.fieldGrid}>
+            <NumberField
+              id={`${uid}-gm`}
+              label="Margen bruto / cliente"
+              unit="€/mes"
+              placeholder="Ej. 120"
+              grade={gGm}
+              value={gmInput}
+              onChange={(value) => {
+                setGmInput(value);
+                setS1Checked(false);
+              }}
+            />
 
-            <div className={styles.field}>
-              <label htmlFor={`${uid}-life`} className={styles.label}>
-                Vida media estimada
-              </label>
-              <div
-                className={styles.inputWrap}
-                data-state={gLife ? (gLife.correct ? "good" : "bad") : undefined}
-              >
-                <input
-                  id={`${uid}-life`}
-                  className={styles.input}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="Ej. 40"
-                  value={lifeInput}
-                  onChange={(e) => {
-                    setLifeInput(e.target.value);
-                    setS1Checked(false);
-                  }}
-                />
-                <span className={styles.unit}>meses</span>
-              </div>
-            </div>
+            <NumberField
+              id={`${uid}-life`}
+              label="Vida media estimada"
+              unit="meses"
+              placeholder="Ej. 40"
+              grade={gLife}
+              value={lifeInput}
+              onChange={(value) => {
+                setLifeInput(value);
+                setS1Checked(false);
+              }}
+            />
 
-            <div className={styles.field}>
-              <label htmlFor={`${uid}-ltv`} className={styles.label}>
-                LTV (margen bruto)
-              </label>
-              <div
-                className={styles.inputWrap}
-                data-state={gLtv ? (gLtv.correct ? "good" : "bad") : undefined}
-              >
-                <input
-                  id={`${uid}-ltv`}
-                  className={styles.input}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="Ej. 4.800"
-                  value={ltvInput}
-                  onChange={(e) => {
-                    setLtvInput(e.target.value);
-                    setS1Checked(false);
-                  }}
-                />
-                <span className={styles.unit}>€</span>
-              </div>
-            </div>
+            <NumberField
+              id={`${uid}-ltv`}
+              label="LTV (margen bruto)"
+              unit="€"
+              placeholder="Ej. 4.800"
+              grade={gLtv}
+              value={ltvInput}
+              onChange={(value) => {
+                setLtvInput(value);
+                setS1Checked(false);
+              }}
+            />
 
-            <div className={styles.field}>
-              <label htmlFor={`${uid}-ratio`} className={styles.label}>
-                Ratio LTV / CAC
-              </label>
-              <div
-                className={styles.inputWrap}
-                data-state={gRatio ? (gRatio.correct ? "good" : "bad") : undefined}
-              >
-                <input
-                  id={`${uid}-ratio`}
-                  className={styles.input}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="Ej. 4,0"
-                  value={ratioInput}
-                  onChange={(e) => {
-                    setRatioInput(e.target.value);
-                    setS1Checked(false);
-                  }}
-                />
-                <span className={styles.unit}>x</span>
-              </div>
-            </div>
+            <NumberField
+              id={`${uid}-ratio`}
+              label="Ratio LTV / CAC"
+              unit="x"
+              placeholder="Ej. 4,0"
+              grade={gRatio}
+              value={ratioInput}
+              onChange={(value) => {
+                setRatioInput(value);
+                setS1Checked(false);
+              }}
+            />
 
-            <div className={styles.field}>
-              <label htmlFor={`${uid}-payback`} className={styles.label}>
-                CAC Payback
-              </label>
-              <div
-                className={styles.inputWrap}
-                data-state={gPayback ? (gPayback.correct ? "good" : "bad") : undefined}
-              >
-                <input
-                  id={`${uid}-payback`}
-                  className={styles.input}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="Ej. 10"
-                  value={paybackInput}
-                  onChange={(e) => {
-                    setPaybackInput(e.target.value);
-                    setS1Checked(false);
-                  }}
-                />
-                <span className={styles.unit}>meses</span>
-              </div>
-            </div>
+            <NumberField
+              id={`${uid}-payback`}
+              label="CAC Payback"
+              unit="meses"
+              placeholder="Ej. 10"
+              grade={gPayback}
+              value={paybackInput}
+              onChange={(value) => {
+                setPaybackInput(value);
+                setS1Checked(false);
+              }}
+            />
           </div>
 
-          <button type="submit" className={styles.checkBtn}>
+          <button type="submit" className={sim.checkBtn}>
             Comprobar paso 1
           </button>
 
@@ -564,91 +511,56 @@ export function StartupMetricsSimulator() {
       ) : null}
 
       {step === 1 ? (
-        <form className={styles.form} onSubmit={submitStep2} noValidate>
-          <div className={styles.stepHead}>
-            <h4 className={styles.stepTitle}>Paso 2: Net Burn mensual y Runway</h4>
-            <p className={styles.stepPrompt}>
+        <form className={sim.form} onSubmit={submitStep2} noValidate>
+          <div className={sim.stepHead}>
+            <h4 className={sim.stepTitle}>Paso 2: Net Burn mensual y Runway</h4>
+            <p className={sim.stepPrompt}>
               Con 30.000 €/mes de MRR, 65.000 €/mes de gastos y 420.000 € en caja, calcula tu
               colchón real y cuándo lanzarías la ronda.
             </p>
           </div>
 
-          <div className={styles.fieldGrid}>
-            <div className={styles.field}>
-              <label htmlFor={`${uid}-burn`} className={styles.label}>
-                Net Burn mensual
-              </label>
-              <div
-                className={styles.inputWrap}
-                data-state={gBurn ? (gBurn.correct ? "good" : "bad") : undefined}
-              >
-                <input
-                  id={`${uid}-burn`}
-                  className={styles.input}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="Ej. 35.000"
-                  value={burnInput}
-                  onChange={(e) => {
-                    setBurnInput(e.target.value);
-                    setS2Checked(false);
-                  }}
-                />
-                <span className={styles.unit}>€/mes</span>
-              </div>
-            </div>
+          <div className={sim.fieldGrid}>
+            <NumberField
+              id={`${uid}-burn`}
+              label="Net Burn mensual"
+              unit="€/mes"
+              placeholder="Ej. 35.000"
+              grade={gBurn}
+              value={burnInput}
+              onChange={(value) => {
+                setBurnInput(value);
+                setS2Checked(false);
+              }}
+            />
 
-            <div className={styles.field}>
-              <label htmlFor={`${uid}-runway`} className={styles.label}>
-                Runway conservador
-              </label>
-              <div
-                className={styles.inputWrap}
-                data-state={gRunway ? (gRunway.correct ? "good" : "bad") : undefined}
-              >
-                <input
-                  id={`${uid}-runway`}
-                  className={styles.input}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="Ej. 12"
-                  value={runwayInput}
-                  onChange={(e) => {
-                    setRunwayInput(e.target.value);
-                    setS2Checked(false);
-                  }}
-                />
-                <span className={styles.unit}>meses</span>
-              </div>
-            </div>
+            <NumberField
+              id={`${uid}-runway`}
+              label="Runway conservador"
+              unit="meses"
+              placeholder="Ej. 12"
+              grade={gRunway}
+              value={runwayInput}
+              onChange={(value) => {
+                setRunwayInput(value);
+                setS2Checked(false);
+              }}
+            />
           </div>
 
-          <fieldset className={styles.fieldset}>
-            <legend>¿Cuándo empezarías a preparar la ronda Seed?</legend>
-            {RUNWAY_CHOICES.map((c) => {
-              const selected = runwayTiming === c.id;
-              return (
-                <label
-                  key={c.id}
-                  className={styles.option}
-                  data-state={s2Checked && selected ? (c.good ? "good" : "bad") : undefined}
-                >
-                  <input
-                    type="radio"
-                    name={`${uid}-runway-choice`}
-                    checked={selected}
-                    onChange={() => {
-                      setRunwayTiming(c.id);
-                      setS2Checked(false);
-                    }}
-                  />
-                  <span>{c.label}</span>
-                </label>
-              );
-            })}
-          </fieldset>
+          <RadioQuestion
+            name={`${uid}-runway-choice`}
+            legend="¿Cuándo empezarías a preparar la ronda Seed?"
+            choices={RUNWAY_CHOICES}
+            checked={s2Checked}
+            value={runwayTiming}
+            onChange={(id) => {
+              setRunwayTiming(id);
+              setS2Checked(false);
+            }}
+          />
 
-          <button type="submit" className={styles.checkBtn}>
+          <button type="submit" className={sim.checkBtn}>
             Comprobar paso 2
           </button>
 
@@ -668,65 +580,41 @@ export function StartupMetricsSimulator() {
       ) : null}
 
       {step === 2 ? (
-        <form className={styles.form} onSubmit={submitStep3} noValidate>
-          <div className={styles.stepHead}>
-            <h4 className={styles.stepTitle}>Paso 3: Burn Multiple trimestral</h4>
-            <p className={styles.stepPrompt}>
+        <form className={sim.form} onSubmit={submitStep3} noValidate>
+          <div className={sim.stepHead}>
+            <h4 className={sim.stepTitle}>Paso 3: Burn Multiple trimestral</h4>
+            <p className={sim.stepPrompt}>
               En el último trimestre quemaste 105.000 € netos y añadiste 7.000 € de nuevo MRR neto
               (84.000 € de nuevo ARR neto). Calcula el Burn Multiple e interprétalo.
             </p>
           </div>
 
-          <div className={styles.field}>
-            <label htmlFor={`${uid}-bm`} className={styles.label}>
-              Burn Multiple
-            </label>
-            <div
-              className={styles.inputWrap}
-              data-state={gBurnMult ? (gBurnMult.correct ? "good" : "bad") : undefined}
-            >
-              <input
-                id={`${uid}-bm`}
-                className={styles.input}
-                inputMode="decimal"
-                autoComplete="off"
-                placeholder="Ej. 1,25"
-                value={burnMultInput}
-                onChange={(e) => {
-                  setBurnMultInput(e.target.value);
-                  setS3Checked(false);
-                }}
-              />
-              <span className={styles.unit}>x</span>
-            </div>
-          </div>
+          <NumberField
+            id={`${uid}-bm`}
+            label="Burn Multiple"
+            unit="x"
+            placeholder="Ej. 1,25"
+            grade={gBurnMult}
+            value={burnMultInput}
+            onChange={(value) => {
+              setBurnMultInput(value);
+              setS3Checked(false);
+            }}
+          />
 
-          <fieldset className={styles.fieldset}>
-            <legend>¿Cómo leería un fondo Seed este Burn Multiple?</legend>
-            {BURN_MULT_CHOICES.map((c) => {
-              const selected = burnMultChoice === c.id;
-              return (
-                <label
-                  key={c.id}
-                  className={styles.option}
-                  data-state={s3Checked && selected ? (c.good ? "good" : "bad") : undefined}
-                >
-                  <input
-                    type="radio"
-                    name={`${uid}-bm-choice`}
-                    checked={selected}
-                    onChange={() => {
-                      setBurnMultChoice(c.id);
-                      setS3Checked(false);
-                    }}
-                  />
-                  <span>{c.label}</span>
-                </label>
-              );
-            })}
-          </fieldset>
+          <RadioQuestion
+            name={`${uid}-bm-choice`}
+            legend="¿Cómo leería un fondo Seed este Burn Multiple?"
+            choices={BURN_MULT_CHOICES}
+            checked={s3Checked}
+            value={burnMultChoice}
+            onChange={(id) => {
+              setBurnMultChoice(id);
+              setS3Checked(false);
+            }}
+          />
 
-          <button type="submit" className={styles.checkBtn}>
+          <button type="submit" className={sim.checkBtn}>
             Comprobar paso 3
           </button>
 
@@ -747,114 +635,70 @@ export function StartupMetricsSimulator() {
       ) : null}
 
       {step === 3 ? (
-        <form className={styles.form} onSubmit={submitStep4} noValidate>
-          <div className={styles.stepHead}>
-            <h4 className={styles.stepTitle}>Paso 4: Cap Table Seed con ESOP en pre-money</h4>
-            <p className={styles.stepPrompt}>
+        <form className={sim.form} onSubmit={submitStep4} noValidate>
+          <div className={sim.stepHead}>
+            <h4 className={sim.stepTitle}>Paso 4: Cap Table Seed con ESOP en pre-money</h4>
+            <p className={sim.stepPrompt}>
               Dos cofundadores al 50 % reciben 1,0 M€ a 4,0 M€ pre-money con un ESOP del 10 %
               post-money a cargo del pre-money. Calcula el reparto final.
             </p>
           </div>
 
-          <div className={styles.fieldGrid}>
-            <div className={styles.field}>
-              <label htmlFor={`${uid}-post`} className={styles.label}>
-                Valoración post-money
-              </label>
-              <div
-                className={styles.inputWrap}
-                data-state={gPost ? (gPost.correct ? "good" : "bad") : undefined}
-              >
-                <input
-                  id={`${uid}-post`}
-                  className={styles.input}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="Ej. 5,0"
-                  value={postMoneyInput}
-                  onChange={(e) => {
-                    setPostMoneyInput(e.target.value);
-                    setS4Checked(false);
-                  }}
-                />
-                <span className={styles.unit}>M€</span>
-              </div>
-            </div>
+          <div className={sim.fieldGrid}>
+            <NumberField
+              id={`${uid}-post`}
+              label="Valoración post-money"
+              unit="M€"
+              placeholder="Ej. 5,0"
+              grade={gPost}
+              value={postMoneyInput}
+              onChange={(value) => {
+                setPostMoneyInput(value);
+                setS4Checked(false);
+              }}
+            />
 
-            <div className={styles.field}>
-              <label htmlFor={`${uid}-inv`} className={styles.label}>
-                Inversores Seed
-              </label>
-              <div
-                className={styles.inputWrap}
-                data-state={gInv ? (gInv.correct ? "good" : "bad") : undefined}
-              >
-                <input
-                  id={`${uid}-inv`}
-                  className={styles.input}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="Ej. 20"
-                  value={invPctInput}
-                  onChange={(e) => {
-                    setInvPctInput(e.target.value);
-                    setS4Checked(false);
-                  }}
-                />
-                <span className={styles.unit}>%</span>
-              </div>
-            </div>
+            <NumberField
+              id={`${uid}-inv`}
+              label="Inversores Seed"
+              unit="%"
+              placeholder="Ej. 20"
+              grade={gInv}
+              value={invPctInput}
+              onChange={(value) => {
+                setInvPctInput(value);
+                setS4Checked(false);
+              }}
+            />
 
-            <div className={styles.field}>
-              <label htmlFor={`${uid}-esop`} className={styles.label}>
-                Pool de empleados (ESOP)
-              </label>
-              <div
-                className={styles.inputWrap}
-                data-state={gEsop ? (gEsop.correct ? "good" : "bad") : undefined}
-              >
-                <input
-                  id={`${uid}-esop`}
-                  className={styles.input}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="Ej. 10"
-                  value={esopPctInput}
-                  onChange={(e) => {
-                    setEsopPctInput(e.target.value);
-                    setS4Checked(false);
-                  }}
-                />
-                <span className={styles.unit}>%</span>
-              </div>
-            </div>
+            <NumberField
+              id={`${uid}-esop`}
+              label="Pool de empleados (ESOP)"
+              unit="%"
+              placeholder="Ej. 10"
+              grade={gEsop}
+              value={esopPctInput}
+              onChange={(value) => {
+                setEsopPctInput(value);
+                setS4Checked(false);
+              }}
+            />
 
-            <div className={styles.field}>
-              <label htmlFor={`${uid}-cof`} className={styles.label}>
-                Cada cofundador
-              </label>
-              <div
-                className={styles.inputWrap}
-                data-state={gCof ? (gCof.correct ? "good" : "bad") : undefined}
-              >
-                <input
-                  id={`${uid}-cof`}
-                  className={styles.input}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="Ej. 35"
-                  value={cofounderPctInput}
-                  onChange={(e) => {
-                    setCofounderPctInput(e.target.value);
-                    setS4Checked(false);
-                  }}
-                />
-                <span className={styles.unit}>%</span>
-              </div>
-            </div>
+            <NumberField
+              id={`${uid}-cof`}
+              label="Cada cofundador"
+              unit="%"
+              placeholder="Ej. 35"
+              grade={gCof}
+              value={cofounderPctInput}
+              onChange={(value) => {
+                setCofounderPctInput(value);
+                setS4Checked(false);
+              }}
+            />
           </div>
 
-          <button type="submit" className={styles.checkBtn}>
+          <button type="submit" className={sim.checkBtn}>
             Comprobar paso 4
           </button>
 
@@ -875,7 +719,7 @@ export function StartupMetricsSimulator() {
       ) : null}
 
       {isSummaryStep ? (
-        <div className={styles.form}>
+        <div className={sim.form}>
           <VerdictBanner tone="success" title="Diagnóstico Seed completado">
             Con el term sheet seleccionado ({formatSpanishNumber(preMoneyM, 1)} M€ pre-money,{" "}
             {formatSpanishNumber(esopPostPct, 0)} % ESOP e inversión de 1,0 M€), cada cofundador
@@ -884,18 +728,18 @@ export function StartupMetricsSimulator() {
             <strong>{formatSpanishNumber(liveCap.effectivePreMoneyM, 2)} M€</strong>.
           </VerdictBanner>
 
-          <div className={styles.playground}>
-            <div className={styles.sliderGrid}>
-              <div className={styles.sliderRow}>
-                <div className={styles.sliderHead}>
-                  <label htmlFor={`${uid}-premoney`} className={styles.label}>
+          <div className={sim.playground}>
+            <div className={sim.sliderGrid}>
+              <div className={sim.sliderRow}>
+                <div className={sim.sliderHead}>
+                  <label htmlFor={`${uid}-premoney`} className={sim.label}>
                     Valoración Pre-money (2,5 – 8,0 M€)
                   </label>
-                  <span className={styles.sliderVal}>{formatSpanishNumber(preMoneyM, 1)} M€</span>
+                  <span className={sim.sliderVal}>{formatSpanishNumber(preMoneyM, 1)} M€</span>
                 </div>
                 <input
                   id={`${uid}-premoney`}
-                  className={styles.range}
+                  className={sim.range}
                   type="range"
                   min={2.5}
                   max={8.0}
@@ -905,16 +749,16 @@ export function StartupMetricsSimulator() {
                 />
               </div>
 
-              <div className={styles.sliderRow}>
-                <div className={styles.sliderHead}>
-                  <label htmlFor={`${uid}-esop-slider`} className={styles.label}>
+              <div className={sim.sliderRow}>
+                <div className={sim.sliderHead}>
+                  <label htmlFor={`${uid}-esop-slider`} className={sim.label}>
                     Pool ESOP post-money (5 % – 20 %)
                   </label>
-                  <span className={styles.sliderVal}>{formatSpanishNumber(esopPostPct, 0)} %</span>
+                  <span className={sim.sliderVal}>{formatSpanishNumber(esopPostPct, 0)} %</span>
                 </div>
                 <input
                   id={`${uid}-esop-slider`}
-                  className={styles.range}
+                  className={sim.range}
                   type="range"
                   min={5}
                   max={20}
@@ -924,7 +768,7 @@ export function StartupMetricsSimulator() {
                 />
               </div>
             </div>
-            <p className={styles.stepPrompt}>
+            <p className={sim.stepPrompt}>
               Al crearse el ESOP dentro del pre-money, cada punto extra de pool reduce directamente
               la participación de los fundadores sin diluir al inversor entrante.
             </p>

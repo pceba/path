@@ -1,31 +1,3 @@
-/* DueDiligenceSimulator — Norte Frío Logística, S.L. (Big Law M&A) */
-
-.visualWrap {
-  display: grid;
-  gap: var(--space-3);
-  min-width: 0;
-}
-
-.visualHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.visualTitle {
-  margin: 0;
-  font: 600 var(--text-sm) / 1.3 var(--font-sans);
-  color: var(--color-text);
-}
-
-.visualMeta {
-  margin: 0;
-  font: 500 var(--text-xs) / 1.3 var(--font-sans);
-  color: var(--color-text-muted);
-}
-
 .matrixLayout {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
@@ -37,12 +9,6 @@
   .matrixLayout {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-
-.svg {
-  display: block;
-  inline-size: 100%;
-  block-size: auto;
 }
 
 .cellLow {
@@ -154,117 +120,12 @@
   color: var(--color-text-muted);
 }
 
-/* ---------- Form & step layout ---------- */
-.form {
-  display: grid;
-  gap: var(--space-4);
-}
-
-.stepHead {
-  display: grid;
-  gap: var(--space-1);
-}
-
-.stepTitle {
-  margin: 0;
-  font: var(--weight-display) var(--text-lg) / var(--leading-tight) var(--font-display);
-  color: var(--color-text);
-}
-
-.stepPrompt {
-  margin: 0;
-  font: 400 var(--text-sm) / var(--leading-normal) var(--font-sans);
-  color: var(--color-text-body);
-}
-
-.fieldset {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-
-.fieldset legend {
-  margin-block-end: var(--space-2);
-  padding: 0;
-  font: 600 var(--text-sm) / 1.35 var(--font-sans);
-  color: var(--color-text);
-}
-
-.option {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: var(--space-3);
-  align-items: start;
-  min-block-size: var(--tap);
-  padding: var(--space-3);
-  border: 1px solid var(--color-border-control);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  font-size: var(--text-sm);
-  line-height: var(--leading-normal);
-  color: var(--color-text-body);
-  cursor: pointer;
-}
-
-.option input {
-  inline-size: 1.25rem;
-  block-size: 1.25rem;
-  margin-block-start: 0.1rem;
-  accent-color: var(--color-accent);
-  cursor: pointer;
-}
-
-.option:has(input:checked) {
-  border-color: var(--color-text);
-  color: var(--color-text);
-}
-
-.option[data-state="good"] {
-  border-color: var(--color-success);
-  box-shadow: inset 3px 0 0 var(--color-success);
-}
-
-.option[data-state="bad"] {
-  border-color: var(--color-danger);
-  box-shadow: inset 3px 0 0 var(--color-danger);
-}
-
 .inlineNote {
   display: block;
   margin-block-start: var(--space-1);
   font-style: normal;
   font-size: var(--text-xs);
   color: var(--color-text-muted);
-}
-
-.checkBtn {
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-block-size: var(--tap);
-  padding: var(--space-2) var(--space-5);
-  border-radius: var(--radius-full);
-  border: 1px solid var(--color-accent);
-  background: var(--color-accent);
-  color: var(--color-accent-contrast);
-  font: 600 var(--text-sm) / 1.1 var(--font-sans);
-  cursor: pointer;
-}
-
-.checkBtn:focus-visible {
-  outline: var(--focus-ring-w) solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .checkBtn:hover {
-    background: var(--color-accent-hover);
-    border-color: var(--color-accent-hover);
-  }
 }
 
 .memoCard {

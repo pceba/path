@@ -6,6 +6,8 @@ import {
   VerdictBanner,
   type SimulatorStepMeta,
 } from "@/components/exercises/InteractiveCaseShell";
+import { RadioQuestion } from "@/components/exercises/SimulatorFields";
+import sim from "@/components/exercises/simulator.module.css";
 import styles from "./dd-simulator.module.css";
 
 const STEPS: readonly SimulatorStepMeta[] = [
@@ -156,15 +158,15 @@ function RiskHeatMatrix({
         : styles.nodeOpen;
 
   return (
-    <div className={styles.visualWrap}>
-      <div className={styles.visualHead}>
-        <h4 className={styles.visualTitle}>Matriz de riesgos: Norte Frío Logística (12 M€)</h4>
-        <p className={styles.visualMeta}>Se actualiza conforme cierras cada protección en el SPA</p>
+    <div className={sim.visualWrap}>
+      <div className={sim.visualHead}>
+        <h4 className={sim.visualTitle}>Matriz de riesgos: Norte Frío Logística (12 M€)</h4>
+        <p className={sim.visualMeta}>Se actualiza conforme cierras cada protección en el SPA</p>
       </div>
 
       <div className={styles.matrixLayout}>
         <svg
-          className={styles.svg}
+          className={sim.svg}
           viewBox="0 0 280 210"
           role="img"
           aria-label={`Matriz de riesgos de due diligence: R1 Change of Control (${statusLabel(cocStatus, "protegido con condición suspensiva", "en análisis")}), R2 14 falsos autónomos (${statusLabel(laborStatus, "cubierto con indemnidad y escrow", "escalado a Laboral")}), R3 gasto fiscal 320.000 euros (${statusLabel(taxStatus, "cubierto con indemnidad y escrow", "escalado a Fiscal")}).`}
@@ -391,68 +393,40 @@ export function DueDiligenceSimulator() {
       }
     >
       {step === 0 ? (
-        <form className={styles.form} onSubmit={submitStep1} noValidate>
-          <div className={styles.stepHead}>
-            <h4 className={styles.stepTitle}>
-              Paso 1: cláusula de cambio de control (38 % ingresos)
-            </h4>
-            <p className={styles.stepPrompt}>
+        <form className={sim.form} onSubmit={submitStep1} noValidate>
+          <div className={sim.stepHead}>
+            <h4 className={sim.stepTitle}>Paso 1: cláusula de cambio de control (38 % ingresos)</h4>
+            <p className={sim.stepPrompt}>
               El cliente principal puede resolver el contrato sin penalización si cambia más del 50
               % del capital sin consentimiento previo, y el vendedor exige cerrar en 10 días.
             </p>
           </div>
 
-          <fieldset className={styles.fieldset}>
-            <legend>1. ¿Cómo clasificas este hallazgo para el comprador?</legend>
-            {RISK_LEVEL_CHOICES.map((c) => {
-              const selected = riskLevel === c.id;
-              return (
-                <label
-                  key={c.id}
-                  className={styles.option}
-                  data-state={s1Checked && selected ? (c.good ? "good" : "bad") : undefined}
-                >
-                  <input
-                    type="radio"
-                    name={`${uid}-risk`}
-                    checked={selected}
-                    onChange={() => {
-                      setRiskLevel(c.id);
-                      setS1Checked(false);
-                    }}
-                  />
-                  <span>{c.label}</span>
-                </label>
-              );
-            })}
-          </fieldset>
+          <RadioQuestion
+            name={`${uid}-risk`}
+            legend="1. ¿Cómo clasificas este hallazgo para el comprador?"
+            choices={RISK_LEVEL_CHOICES}
+            checked={s1Checked}
+            value={riskLevel}
+            onChange={(id) => {
+              setRiskLevel(id);
+              setS1Checked(false);
+            }}
+          />
 
-          <fieldset className={styles.fieldset}>
-            <legend>2. ¿Qué solución contractual propones en el SPA?</legend>
-            {COC_MECHANISM_CHOICES.map((c) => {
-              const selected = cocMech === c.id;
-              return (
-                <label
-                  key={c.id}
-                  className={styles.option}
-                  data-state={s1Checked && selected ? (c.good ? "good" : "bad") : undefined}
-                >
-                  <input
-                    type="radio"
-                    name={`${uid}-coc`}
-                    checked={selected}
-                    onChange={() => {
-                      setCocMech(c.id);
-                      setS1Checked(false);
-                    }}
-                  />
-                  <span>{c.label}</span>
-                </label>
-              );
-            })}
-          </fieldset>
+          <RadioQuestion
+            name={`${uid}-coc`}
+            legend="2. ¿Qué solución contractual propones en el SPA?"
+            choices={COC_MECHANISM_CHOICES}
+            checked={s1Checked}
+            value={cocMech}
+            onChange={(id) => {
+              setCocMech(id);
+              setS1Checked(false);
+            }}
+          />
 
-          <button type="submit" className={styles.checkBtn}>
+          <button type="submit" className={sim.checkBtn}>
             Comprobar paso 1
           </button>
 
@@ -476,17 +450,17 @@ export function DueDiligenceSimulator() {
       ) : null}
 
       {step === 1 ? (
-        <form className={styles.form} onSubmit={submitStep2} noValidate>
-          <div className={styles.stepHead}>
-            <h4 className={styles.stepTitle}>Paso 2: activar equipos especialistas</h4>
-            <p className={styles.stepPrompt}>
+        <form className={sim.form} onSubmit={submitStep2} noValidate>
+          <div className={sim.stepHead}>
+            <h4 className={sim.stepTitle}>Paso 2: activar equipos especialistas</h4>
+            <p className={sim.stepPrompt}>
               Detectas 14 conductores en exclusiva con camiones rotulados y rutas fijadas, más un
               gasto deducido de 320.000 € sin factura en el Impuesto sobre Sociedades. Marca qué
               equipos debes activar hoy mismo.
             </p>
           </div>
 
-          <fieldset className={styles.fieldset}>
+          <fieldset className={sim.fieldset}>
             <legend>Selecciona exactamente los equipos especialistas que debes escalar:</legend>
             {TEAM_OPTIONS.map((opt) => {
               const checked = teams.includes(opt.id);
@@ -500,7 +474,7 @@ export function DueDiligenceSimulator() {
                     : undefined
                 : undefined;
               return (
-                <label key={opt.id} className={styles.option} data-state={state}>
+                <label key={opt.id} className={sim.option} data-state={state}>
                   <input type="checkbox" checked={checked} onChange={() => toggleTeam(opt.id)} />
                   <span>
                     <strong>{opt.label}</strong>
@@ -513,7 +487,7 @@ export function DueDiligenceSimulator() {
             })}
           </fieldset>
 
-          <button type="submit" className={styles.checkBtn}>
+          <button type="submit" className={sim.checkBtn}>
             Comprobar paso 2
           </button>
 
@@ -534,70 +508,40 @@ export function DueDiligenceSimulator() {
       ) : null}
 
       {step === 2 ? (
-        <form className={styles.form} onSubmit={submitStep3} noValidate>
-          <div className={styles.stepHead}>
-            <h4 className={styles.stepTitle}>Paso 3: estructura de garantías en el SPA</h4>
-            <p className={styles.stepPrompt}>
+        <form className={sim.form} onSubmit={submitStep3} noValidate>
+          <div className={sim.stepHead}>
+            <h4 className={sim.stepTitle}>Paso 3: estructura de garantías en el SPA</h4>
+            <p className={sim.stepPrompt}>
               El vendedor propone limitar su responsabilidad total (cap) al 10 % del precio (1,2
               M€). Define cómo proteger económicamente al comprador ante riesgos ya conocidos.
             </p>
           </div>
 
-          <fieldset className={styles.fieldset}>
-            <legend>
-              1. ¿Qué cláusula cubre riesgos laborales y fiscales ya detectados en DD?
-            </legend>
-            {SPA_INDEMNITY_CHOICES.map((c) => {
-              const selected = spaIndemnity === c.id;
-              return (
-                <label
-                  key={c.id}
-                  className={styles.option}
-                  data-state={s3Checked && selected ? (c.good ? "good" : "bad") : undefined}
-                >
-                  <input
-                    type="radio"
-                    name={`${uid}-indemnity`}
-                    checked={selected}
-                    onChange={() => {
-                      setSpaIndemnity(c.id);
-                      setS3Checked(false);
-                    }}
-                  />
-                  <span>{c.label}</span>
-                </label>
-              );
-            })}
-          </fieldset>
+          <RadioQuestion
+            name={`${uid}-indemnity`}
+            legend="1. ¿Qué cláusula cubre riesgos laborales y fiscales ya detectados en DD?"
+            choices={SPA_INDEMNITY_CHOICES}
+            checked={s3Checked}
+            value={spaIndemnity}
+            onChange={(id) => {
+              setSpaIndemnity(id);
+              setS3Checked(false);
+            }}
+          />
 
-          <fieldset className={styles.fieldset}>
-            <legend>
-              2. ¿Cómo aseguras que el comprador podrá cobrar si se materializa el riesgo?
-            </legend>
-            {SPA_SECURITY_CHOICES.map((c) => {
-              const selected = spaSecurity === c.id;
-              return (
-                <label
-                  key={c.id}
-                  className={styles.option}
-                  data-state={s3Checked && selected ? (c.good ? "good" : "bad") : undefined}
-                >
-                  <input
-                    type="radio"
-                    name={`${uid}-security`}
-                    checked={selected}
-                    onChange={() => {
-                      setSpaSecurity(c.id);
-                      setS3Checked(false);
-                    }}
-                  />
-                  <span>{c.label}</span>
-                </label>
-              );
-            })}
-          </fieldset>
+          <RadioQuestion
+            name={`${uid}-security`}
+            legend="2. ¿Cómo aseguras que el comprador podrá cobrar si se materializa el riesgo?"
+            choices={SPA_SECURITY_CHOICES}
+            checked={s3Checked}
+            value={spaSecurity}
+            onChange={(id) => {
+              setSpaSecurity(id);
+              setS3Checked(false);
+            }}
+          />
 
-          <button type="submit" className={styles.checkBtn}>
+          <button type="submit" className={sim.checkBtn}>
             Comprobar paso 3
           </button>
 
@@ -618,41 +562,28 @@ export function DueDiligenceSimulator() {
       ) : null}
 
       {step === 3 ? (
-        <form className={styles.form} onSubmit={submitStep4} noValidate>
-          <div className={styles.stepHead}>
-            <h4 className={styles.stepTitle}>Paso 4: síntesis ejecutiva para el socio</h4>
-            <p className={styles.stepPrompt}>
+        <form className={sim.form} onSubmit={submitStep4} noValidate>
+          <div className={sim.stepHead}>
+            <h4 className={sim.stepTitle}>Paso 4: síntesis ejecutiva para el socio</h4>
+            <p className={sim.stepPrompt}>
               El socio tiene cinco minutos antes de llamar al cliente. Elige la estructura de memo
               más útil para fijar la estrategia negociadora.
             </p>
           </div>
 
-          <fieldset className={styles.fieldset}>
-            <legend>¿Cómo ordenarías los tres puntos de tu correo ejecutivo?</legend>
-            {MEMO_ORDER_CHOICES.map((c) => {
-              const selected = memoOrder === c.id;
-              return (
-                <label
-                  key={c.id}
-                  className={styles.option}
-                  data-state={s4Checked && selected ? (c.good ? "good" : "bad") : undefined}
-                >
-                  <input
-                    type="radio"
-                    name={`${uid}-memo`}
-                    checked={selected}
-                    onChange={() => {
-                      setMemoOrder(c.id);
-                      setS4Checked(false);
-                    }}
-                  />
-                  <span>{c.label}</span>
-                </label>
-              );
-            })}
-          </fieldset>
+          <RadioQuestion
+            name={`${uid}-memo`}
+            legend="¿Cómo ordenarías los tres puntos de tu correo ejecutivo?"
+            choices={MEMO_ORDER_CHOICES}
+            checked={s4Checked}
+            value={memoOrder}
+            onChange={(id) => {
+              setMemoOrder(id);
+              setS4Checked(false);
+            }}
+          />
 
-          <button type="submit" className={styles.checkBtn}>
+          <button type="submit" className={sim.checkBtn}>
             Comprobar paso 4
           </button>
 
@@ -674,14 +605,14 @@ export function DueDiligenceSimulator() {
       ) : null}
 
       {isSummaryStep ? (
-        <div className={styles.form}>
+        <div className={sim.form}>
           <VerdictBanner tone="success" title="Due diligence y estrategia de SPA completadas">
             Los tres hallazgos de Norte Frío Logística quedan clasificados y mitigados en el
             contrato de compraventa.
           </VerdictBanner>
 
           <div className={styles.memoCard}>
-            <h4 className={styles.stepTitle}>Hoja de ruta negociadora (Grupo Alcor Industrial)</h4>
+            <h4 className={sim.stepTitle}>Hoja de ruta negociadora (Grupo Alcor Industrial)</h4>
             <ol className={styles.memoList}>
               <li>
                 <strong>Bloqueo de cierre (R1):</strong> rechazar firma y cierre en 10 días; exigir
