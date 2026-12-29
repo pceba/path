@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      full_e2e:
+        description: "Run the full Playwright E2E suite"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -93,8 +99,13 @@ jobs:
         run: node scripts/bundle-budget.mjs
       - name: Sponsorship disclosure, expiry, flag, and RLS guardrails
         run: node scripts/ops/check-sponsorships.mjs
-      - name: Playwright smoke
-        if: ${{ github.ref == 'refs/heads/main' || github.event_name == 'pull_request' }}
+      - name: Playwright smoke (PRs)
+        if: ${{ github.event_name == 'pull_request' }}
+        run: |
+          npx playwright install --with-deps chromium
+          npm run e2e:smoke
+      - name: Playwright full suite (main / manual)
+        if: ${{ github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && inputs.full_e2e) }}
         run: |
           npx playwright install --with-deps chromium
           npm run e2e
