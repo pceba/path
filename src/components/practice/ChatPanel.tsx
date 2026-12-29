@@ -37,9 +37,11 @@ const AI_DOT_STYLE: CSSProperties = {
 
 /** The conversation. The `[INICIO]` marker that opens every session is never shown. */
 export function Bubbles({ messages, streaming }: { messages: ChatMessage[]; streaming?: string }) {
-  const end = useRef<HTMLDivElement>(null);
+  const log = useRef<HTMLDivElement>(null);
+  // Follow the conversation inside its own box: scrollIntoView would also move the whole page.
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "nearest" });
+    const box = log.current;
+    if (box) box.scrollTop = box.scrollHeight;
   }, [messages.length, streaming]);
 
   const shown = messages.filter((m) => m.content !== START_MESSAGE);
@@ -50,6 +52,7 @@ export function Bubbles({ messages, streaming }: { messages: ChatMessage[]; stre
         <span>{AI_DISCLOSURE}</span>
       </p>
       <div
+        ref={log}
         role="log"
         aria-live="polite"
         aria-label="Conversación"
@@ -71,7 +74,6 @@ export function Bubbles({ messages, streaming }: { messages: ChatMessage[]; stre
             <p className={styles.said}>{streaming}</p>
           </div>
         ) : null}
-        <div ref={end} />
       </div>
     </>
   );

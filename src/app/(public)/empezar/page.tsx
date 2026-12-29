@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Scene } from "@/components/art/Scene";
+import { SceneCards, type SceneCard } from "@/components/art/SceneCards";
 import { ResumeStudyBanner } from "@/components/study/ResumeStudyBanner";
-import { Card, Heading, Page, PageHeader, ROUTES } from "@/components/ui";
+import { Heading, Page, PageHeader, ROUTES } from "@/components/ui";
 import styles from "./empezar.module.css";
 
 export const metadata: Metadata = {
@@ -11,42 +12,47 @@ export const metadata: Metadata = {
 };
 
 /**
- * The triage (docs/design/product-map-neon.md §2 and §5). Four exits, each a plain link: the
+ * The triage (docs/design/product-map-neon.md §2 and §5). Five exits, each a plain link: the
  * answer is the destination, so nothing is stored, no JavaScript is needed, and a keyboard or
- * screen reader gets a list of four links. Order follows how far along someone is.
+ * screen reader gets a list of five links. Order follows how far along someone is.
  */
-const EXITS = [
+const EXITS: readonly SceneCard[] = [
   {
-    answer: "No sé qué industria encaja conmigo",
-    name: "Diagnóstico",
+    title: "No sé qué industria encaja conmigo",
+    eyebrow: "Diagnóstico",
     text: "Ocho preguntas para ordenar las industrias según tú. No guardamos tus respuestas.",
     href: ROUTES.diagnostic,
+    scene: "diagnostic",
   },
   {
-    answer: "Ya tengo CV y busco ofertas",
-    name: "Encaje",
+    title: "Ya tengo CV y busco ofertas",
+    eyebrow: "Encaje",
     text: "Tu CV frente a industrias y ofertas. Se procesa en tu navegador y no sale de él.",
     href: ROUTES.fit,
+    scene: "fit",
   },
   {
-    answer: "Tengo una entrevista pronto",
-    name: "Preparación",
+    title: "Tengo una entrevista pronto",
+    eyebrow: "Preparación",
     text: "Guías, ejercicios y práctica para llegar con el proceso claro.",
     href: ROUTES.prep,
+    scene: "prep",
   },
   {
-    answer: "Quiero conocer gente o clubes",
-    name: "Comunidad",
+    title: "Quiero conocer gente o clubes",
+    eyebrow: "Comunidad",
     text: "Preguntas de otros estudiantes, práctica en pareja (18+) y asociaciones.",
     href: ROUTES.community,
+    scene: "community",
   },
   {
-    answer: "Ya sé mi industria y tengo entrevista pronto",
-    name: "Mi estudio",
+    title: "Ya sé mi industria y tengo entrevista pronto",
+    eyebrow: "Mi estudio",
     text: "Crea un plan por fechas, sigue tu avance y guarda apuntes en este navegador.",
     href: ROUTES.study,
+    scene: "study",
   },
-] as const;
+];
 
 export default function EmpezarPage() {
   return (
@@ -63,15 +69,7 @@ export default function EmpezarPage() {
         <Heading level="h2" id="empezar-question">
           Hoy me pasa esto
         </Heading>
-        <ul className={styles.list}>
-          {EXITS.map((e) => (
-            <li key={e.href}>
-              <Card variant="link" eyebrow={e.name} title={e.answer} href={e.href}>
-                {e.text}
-              </Card>
-            </li>
-          ))}
-        </ul>
+        <SceneCards items={EXITS} />
       </section>
     </Page>
   );

@@ -1,0 +1,113 @@
+/* Overview cards with a scene: see SceneCards.tsx. */
+.frame {
+  container-type: inline-size;
+}
+.grid {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+}
+.scene {
+  border-radius: var(--radius-lg);
+}
+.body {
+  display: grid;
+  gap: var(--space-1);
+  padding-inline-end: var(--space-2);
+}
+.eyebrow {
+  margin: 0;
+  font: 600 var(--text-xs) / 1.3 var(--font-sans);
+  color: var(--color-accent);
+}
+.title {
+  margin: 0;
+  font: var(--weight-display) var(--text-lg) / 1.25 var(--font-display);
+  letter-spacing: var(--tracking-display);
+}
+.link {
+  color: var(--color-text);
+  text-decoration: none;
+}
+/* The whole card is the target; the ring goes around it too. */
+.link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-xl);
+}
+.link:focus-visible {
+  outline-color: transparent;
+}
+.link:focus-visible::after {
+  outline: var(--focus-ring-w) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+.text {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+.card:active {
+  scale: 0.995;
+}
+
+/* Rows are always full: two by two, then three by three; two and four cards stay in pairs and
+ * five make two plus three. */
+@container (min-width: 43rem) {
+  .grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .card {
+    grid-column: span 3;
+  }
+  .card:last-child:nth-child(odd) {
+    grid-column: span 6;
+  }
+}
+@container (min-width: 64rem) {
+  .card,
+  .card:last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
+  .card:nth-last-child(5):first-child,
+  .card:nth-last-child(5):first-child + .card,
+  .card:nth-last-child(2):first-child,
+  .card:nth-last-child(2):first-child + .card,
+  .card:nth-last-child(4):first-child,
+  .card:nth-last-child(4):first-child ~ .card {
+    grid-column: span 3;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    border-color: var(--color-border-control);
+    box-shadow: var(--elevation-2);
+  }
+  .card:hover .link {
+    color: var(--color-accent);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card {
+    transition:
+      border-color var(--dur-fast) var(--ease-enter),
+      box-shadow var(--dur-base) var(--ease-enter),
+      scale var(--dur-fast) var(--ease-enter);
+  }
+}

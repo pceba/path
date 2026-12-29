@@ -28,11 +28,21 @@ export const SCENE_KINDS = [
   "start",
   "editorial",
   "contribute",
+  "university",
+  "challenge",
 ] as const;
 export type SceneKind = (typeof SCENE_KINDS)[number];
 
 /** Scenes on the sage ground; the rest sit on the teal tint, so neighbours do not all match. */
-const SAGE = new Set<SceneKind>(["calendar", "study", "community", "resources", "start", "events"]);
+const SAGE = new Set<SceneKind>([
+  "calendar",
+  "study",
+  "community",
+  "resources",
+  "start",
+  "events",
+  "university",
+]);
 
 const c = styles;
 
@@ -574,6 +584,56 @@ function Contribute() {
   );
 }
 
+/** A campus: the main building with its columns, and a row of books in front. */
+function University() {
+  return (
+    <>
+      <path d="M40 186H344" className={c.stroke} />
+      <Paper x={60} y={112} w={76} h={74} r={6} />
+      <Paper x={248} y={112} w={76} h={74} r={6} />
+      {[74, 102, 262, 290].map((x) => (
+        <rect key={x} x={x} y={128} width={16} height={22} rx={4} className={c.soft} />
+      ))}
+      <rect x={124} y={88} width={136} height={98} rx={6} className={c.accent} />
+      <path d="M112 90L192 42l80 48z" className={c.ink} />
+      <Dot x={192} y={72} r={9} k={c.support} />
+      {[136, 162, 206, 232].map((x) => (
+        <rect key={x} x={x} y={102} width={14} height={70} rx={4} className={c.onAccent} />
+      ))}
+      <rect x={182} y={128} width={20} height={58} rx={4} className={c.support} />
+      <rect x={116} y={176} width={152} height={12} rx={4} className={c.paper} />
+      <path d="M192 42V20" className={c.stroke} />
+      <path d="M192 20h24l-6 7 6 7h-24z" className={c.support} />
+    </>
+  );
+}
+
+/** A case challenge: three steps of a podium and the cup on the middle one. */
+function Challenge() {
+  return (
+    <>
+      <path d="M52 192H332" className={c.stroke} />
+      <Paper x={84} y={140} w={70} h={52} r={8} />
+      <rect x={157} y={110} width={70} height={82} rx={8} className={c.accent} />
+      <Paper x={230} y={154} w={70} h={38} r={8} />
+      <Bar x={104} y={160} w={30} />
+      <Bar x={250} y={170} w={30} />
+      <Bar x={174} y={132} w={36} h={7} k={c.onAccent} />
+      <Bar x={180} y={148} w={24} h={6} k={c.onAccent} />
+      <path d="M170 34h44v20a22 22 0 0 1-44 0z" className={c.support} />
+      <path d="M170 40h-12a14 14 0 0 0 14 18M214 40h12a14 14 0 0 1-14 18" className={c.stroke} />
+      <rect x={188} y={74} width={8} height={18} rx={3} className={c.ink} />
+      <rect x={174} y={92} width={36} height={12} rx={4} className={c.ink} />
+      <Dot x={119} y={116} r={12} k={c.ink} />
+      <Dot x={265} y={130} r={12} k={c.support} />
+      <Tick x={192} y={49} k={c.tickInk} />
+      <Dot x={82} y={62} r={4} />
+      <Dot x={304} y={74} r={4} k={c.ink} />
+      <Dot x={286} y={40} r={3} k={c.support} />
+    </>
+  );
+}
+
 const SCENES: Record<SceneKind, () => ReactNode> = {
   offers: Offers,
   companies: Companies,
@@ -595,6 +655,8 @@ const SCENES: Record<SceneKind, () => ReactNode> = {
   start: Start,
   editorial: Editorial,
   contribute: Contribute,
+  university: University,
+  challenge: Challenge,
 };
 
 /** Contour lines of the map under every scene, cropped by the frame. */

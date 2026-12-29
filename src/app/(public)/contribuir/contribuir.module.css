@@ -1,45 +1,88 @@
-/* Reading text keeps a comfortable measure inside the wide page. */
-.measure {
-  max-width: var(--measure);
-}
 .section {
-  margin-block: var(--space-12);
+  display: grid;
+  gap: var(--space-5);
+  margin-block-end: var(--space-12);
 }
 
-/* What we ask: an index of hairline rows, two columns on wide screens. */
+/* What we ask: five cards, two and three, so no row is left with a gap. */
 .asks {
   display: grid;
-  margin: var(--space-4) 0 0;
+  gap: var(--space-4);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 .ask {
   display: grid;
+  align-content: start;
   gap: var(--space-2);
-  padding-block: var(--space-5);
-  border-block-start: 1px solid var(--color-rule);
+  padding: var(--pad-card);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
 }
-.ask:last-child {
-  border-block-end: 1px solid var(--color-rule);
+.askIcon {
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  margin-block-end: var(--space-1);
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
 }
 .askTitle {
   margin: 0;
-  font: var(--weight-display) var(--text-xl) / var(--leading-tight) var(--font-display);
+  font: var(--weight-display) var(--text-lg) / 1.3 var(--font-display);
   letter-spacing: var(--tracking-display);
 }
 .askBody {
   margin: 0;
-  max-width: 52ch;
-  color: var(--color-text-body);
+  max-inline-size: 60ch;
+  font-size: var(--text-sm);
   line-height: 1.55;
+  color: var(--color-text-body);
   text-wrap: pretty;
 }
 @media (min-width: 64rem) {
   .asks {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--gap-split);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
-  .ask:nth-last-child(2):nth-child(odd) {
-    border-block-end: 1px solid var(--color-rule);
+  .ask {
+    grid-column: span 2;
+  }
+  .ask:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+}
+
+/* How it works on the left, what you get on the right. */
+.split {
+  display: grid;
+  gap: var(--space-8);
+  align-items: start;
+  padding-block-end: var(--space-12);
+}
+.how,
+.side {
+  display: grid;
+  gap: var(--space-5);
+  min-inline-size: 0;
+}
+.how {
+  max-inline-size: var(--measure);
+}
+.reward {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--pad-card);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+}
+@media (min-width: 64rem) {
+  .split {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    gap: var(--gap-split);
   }
 }

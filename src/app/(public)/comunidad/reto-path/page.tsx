@@ -91,7 +91,7 @@ export default function PageRetoPath() {
 
       <div className={styles.wrap}>
         <PageHeader
-          aside={<Scene kind="exercises" />}
+          aside={<Scene kind="challenge" />}
           size="page"
           eyebrow="Comunidad"
           title="Reto Path"

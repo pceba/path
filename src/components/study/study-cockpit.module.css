@@ -358,10 +358,9 @@
 
 .taskRow {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
+  gap: var(--space-2);
   padding-block: var(--space-3);
   border-block-end: 1px solid var(--color-border);
 }
@@ -370,7 +369,7 @@
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
-  flex: 1 1 16rem;
+  flex: 1 1 auto;
   min-inline-size: 0;
   min-block-size: var(--tap);
   padding-block: var(--space-1);
@@ -420,6 +419,7 @@
 }
 
 .taskLink {
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
@@ -462,9 +462,23 @@
   }
 }
 
+@media (44rem <= width < 68rem) {
+  .industryCard:last-child:nth-child(odd),
+  .gymCard:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Seven industries: four and three, so the last row is full too. */
 @media (min-width: 68rem) {
   .industryGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .industryCard {
+    grid-column: span 4;
+  }
+  .industryCard:nth-child(-n + 4) {
+    grid-column: span 3;
   }
 }
 
@@ -475,8 +489,17 @@
   padding: var(--space-5);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   min-inline-size: 0;
+  overflow: clip;
+}
+.industryPhoto {
+  /* Bleeds to the card's edges, over its padding. */
+  inline-size: calc(100% + 2 * var(--space-5));
+  max-inline-size: none;
+  block-size: 6.5rem;
+  margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-5)) 0;
+  object-fit: cover;
 }
 
 .industryTop {
@@ -668,9 +691,16 @@
   }
 }
 
+/* Five tools: two and three. */
 @media (min-width: 68rem) {
   .gymGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .gymCard {
+    grid-column: span 2;
+  }
+  .gymCard:nth-child(-n + 2) {
+    grid-column: span 3;
   }
 }
 

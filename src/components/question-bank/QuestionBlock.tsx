@@ -18,40 +18,41 @@ export function QuestionBlock({ q, n }: { q: BankQuestion; n: number }) {
   const rubric = rubricOf(q);
   return (
     <li id={q.id} className={styles.block}>
-      <article aria-labelledby={`${q.id}-t`}>
-        <div className={styles.meta}>
-          <Tag tone="accent">{type?.label}</Tag>
-          {q.fictional ? <Tag tone="muted">Ejemplo inventado</Tag> : null}
+      <article aria-labelledby={`${q.id}-t`} className={styles.inner}>
+        <div className={styles.content}>
+          <div className={styles.meta}>
+            <Tag tone="accent">{type?.label}</Tag>
+            {q.fictional ? <Tag tone="muted">Ejemplo inventado</Tag> : null}
+          </div>
+          <h3 className={styles.topic} id={`${q.id}-t`}>
+            <span className={styles.num}>{n}.</span> {q.topic}
+          </h3>
+          <p className={styles.question}>{q.text}</p>
+
+          <h4 className={styles.rubricTitle} id={`${q.id}-r`}>
+            Qué cubre una buena respuesta
+          </h4>
+          <ul className={styles.rubric} aria-labelledby={`${q.id}-r`}>
+            {rubric.map((c) => (
+              <li key={c.id}>
+                <span className={styles.criterion}>
+                  <strong>{c.label}.</strong> {c.hint}
+                </span>
+                <span className={styles.score} aria-hidden="true">
+                  / 5
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
-        <h3 className={styles.topic} id={`${q.id}-t`}>
-          <span className={styles.num}>{n}.</span> {q.topic}
-        </h3>
-        <p className={styles.question}>{q.text}</p>
 
-        <h4 className={styles.rubricTitle} id={`${q.id}-r`}>
-          Qué cubre una buena respuesta
-        </h4>
-        <ul className={styles.rubric} aria-labelledby={`${q.id}-r`}>
-          {rubric.map((c) => (
-            <li key={c.id}>
-              <span className={styles.criterion}>
-                <strong>{c.label}.</strong> {c.hint}
-              </span>
-              <span className={styles.score} aria-hidden="true">
-                / 5
-              </span>
-            </li>
-          ))}
-        </ul>
-
-        <div className={styles.noPrint}>
-          <p className={styles.practice}>
+        <div className={`${styles.actions} ${styles.noPrint}`}>
+          <QuestionRehearsal q={q}>
             <Link href={practiceHref(q)} className={styles.practiceLink}>
               Practicar con IA
               <span className={styles.srOnly}> esta pregunta: {q.topic}</span>
             </Link>
-          </p>
-          <QuestionRehearsal q={q} />
+          </QuestionRehearsal>
         </div>
       </article>
     </li>

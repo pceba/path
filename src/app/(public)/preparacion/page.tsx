@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Scene, type SceneKind } from "@/components/art/Scene";
+import { Scene } from "@/components/art/Scene";
+import { SceneCards, type SceneCard } from "@/components/art/SceneCards";
 import { PREP_PHOTOS } from "@/components/guide/prep-photos";
 import { PrepLibrary, type PrepCard } from "@/components/library/PrepLibrary";
 import { ResumeStudyBanner } from "@/components/study/ResumeStudyBanner";
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 /** Everything inside Preparación but the guides, which have their own section below. */
-const AREAS: readonly { href: string; title: string; text: string; scene: SceneKind }[] = [
+const AREAS: readonly SceneCard[] = [
   {
     href: ROUTES.study,
     scene: "study",
@@ -93,19 +93,7 @@ export default function PreparationIndex() {
         <h2 id="areas" className={styles.areasTitle}>
           Qué hay en Preparación
         </h2>
-        <ul className={styles.areaList}>
-          {AREAS.map((a) => (
-            <li key={a.title}>
-              <Link href={a.href} className={styles.areaLink}>
-                <Scene kind={a.scene} className={styles.areaScene} />
-                <span className={styles.areaBody}>
-                  <span className={styles.areaName}>{a.title}</span>
-                  <span className={styles.areaText}>{a.text}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <SceneCards items={AREAS} />
       </section>
 
       <section aria-labelledby="guias-titulo" id="guias" className={styles.areas}>

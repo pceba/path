@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Button } from "@/components/ui";
 import { rubricOf, type BankQuestion } from "@/lib/question-bank/questions";
 import {
@@ -24,9 +24,10 @@ function formatTimer(seconds: number): string {
 
 /**
  * Zero-AI solo rehearsal island mounted inside each QuestionBlock.
+ * `children` sits next to the button (the link to the AI practice).
  * Uses <div>/<fieldset> (never <ul>) to preserve the 4-item rubric list structure in QuestionBlock.
  */
-export function QuestionRehearsal({ q }: { q: BankQuestion }) {
+export function QuestionRehearsal({ q, children }: { q: BankQuestion; children?: ReactNode }) {
   const panelId = useId();
   const notesId = useId();
   const rubric = rubricOf(q);
@@ -115,6 +116,7 @@ export function QuestionRehearsal({ q }: { q: BankQuestion }) {
             Ensayada: {formatRehearsalScore(saved.avgScore)}/5
           </span>
         ) : null}
+        {children}
       </div>
 
       {open ? (

@@ -46,6 +46,7 @@ export default function Page() {
     <OutlinePage
       crumbs={CRUMBS}
       eyebrow="Comunidad"
+      scene="university"
       title="Tu universidad y entorno"
       lead="Busca tu universidad y mira en una sola página los clubes, las comunidades abiertas y los eventos de tu entorno."
       sections={SECTIONS}
