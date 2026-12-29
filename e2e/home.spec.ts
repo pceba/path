@@ -69,7 +69,10 @@ test("skip link is the first tab stop and moves focus to main", async ({ page })
 const DEV_URL = process.env.DEV_URL ?? "http://localhost:3100";
 
 test.describe("tabs", () => {
-  test.skip(!!process.env.BASE_URL && !process.env.DEV_URL, "dev-only route");
+  test.skip(
+    process.env.E2E_SMOKE === "1" || (!!process.env.BASE_URL && !process.env.DEV_URL),
+    "dev-only route",
+  );
   test.use({ baseURL: DEV_URL });
 
   test("work with the keyboard", async ({ page }) => {

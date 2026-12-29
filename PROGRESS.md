@@ -1,29 +1,21 @@
 # PROGRESS
 
-Last updated: 2026-12-28 (Design system consistency, variable Source Sans 3, and unified 1.75 px icon set)
+Last updated: 2026-12-29 (Agile verify + PR smoke E2E split)
 
 ## Current step
 
-Stacked branch `ws-a/design-system-consistency` (branched from PR #43 `feat/active-learning-studio-and-simulators` at `e5fdd45`):
+Branch `chore/agile-verify-and-ci` (from `main` at `2cbcdfb`, after PRs #43 and #44 merged):
 
-- **Tokens & frame rhythm:** added append-only `--pad-card`, `--pad-card-compact`, `--pad-panel`, `--gap-split`, `--border-w`, `--border-accent-w`, `--focus-ring-w`, `--focus-ring-offset`, and `--icon-xs/sm/md/lg` in `src/styles/tokens.css`; aligned `/comunidad/asociaciones`, `/consejo-editorial`, and `/semanal` to `<Page wide>`; tightened `<Breadcrumbs>` → `<PageHeader>` spacing.
-- **Typography:** upgraded `Source Sans 3` to variable weight (`<= 2` preloads verified), unified `.h3` to Newsreader display, moved non-code UI counters/timers/scores to tabular `--font-sans`, bumped live 11 px badges/keycaps to `--text-caption` (12 px), and removed stray uppercase/raw tracking.
-- **Zero-dep icons (1.75 px):** expanded `src/components/icons/shapes.ts` with 11 glyphs, bumped `Icon` and `BottomBar` stroke to `1.75 px`, and refactored 17 hand-rolled inline SVGs across UI, nav, postings, calendar, CV, guides, hero, and study badges.
-- **Norman/Krug signifiers & polish:** promoted interactive control borders to `--color-border-control` (WCAG 1.4.11), unified 53 focus rings to `--focus-ring-w` (3 px) and accent bars to `--border-accent-w` (3 px), separated static `Tag` (`--radius-sm`) from clickable pill actions (`--radius-full`), unified solid `var(--color-surface)` cards/callouts, brought `Toast.close` to `--tap` (44 px), and removed raw spacing/border literals.
-- **Bundle trim:** dropped barrel import from `src/app/error.tsx`, cutting **15.7 kB gzip** off every route (50/50 routes green, max **186.3 kB** on `/preparacion/practica-ia`).
-
-## Verification
-
-- `format:check`, `typecheck`, `lint`, `check-wasm-stamp`, `check-sponsorships`: exit 0.
-- `npm test`: all suites passing (including `contrast.test.ts`, `punctuation.test.ts`, `art.test.tsx`, `primitives.test.tsx`).
-- `next build`: 161/161 static pages; `bundle-budget`: 50/50 routes <= 200 kB (max 186.3 kB gzip).
-- Playwright E2E (15 affected specs): **395 passed, 79 skipped, 0 failed**.
+- **Fast local verify:** `npm run verify` now runs `typecheck`, `lint`, `format:check`, `vitest` (677 unit tests), and `check-wasm-stamp` (~70 s total, no browser or Next build needed for small edits).
+- **Smoke E2E (`npm run e2e:smoke`):** added `scripts/e2e-smoke.mjs` and `E2E_SMOKE=1` mode in `playwright.config.ts` (single production server on `:3000`, `desktop` project only; runs `home`, `plumbing`, `security` — 46 passed in ~52 s).
+- **Full local check (`npm run verify:full`):** runs `verify` + `next build` + `bundle-budget` + `check-sponsorships` + `e2e:smoke`.
+- **CI split (`.github/workflows/ci.yml`):** PRs run `e2e:smoke`; pushes to `main` and manual `workflow_dispatch` runs execute the full 66-spec Playwright suite.
+- **Agent guidance (`AGENTS.md`):** updated workflow instructions to use fast `verify` by default and `verify:full` / targeted specs only when needed.
 
 ## Next task
 
-1. Wait for CI on stacked PR `ws-a/design-system-consistency` (base `feat/active-learning-studio-and-simulators`), squash-merge PR #43 into `main`, then rebase/merge this PR.
-2. Optional cleanup: remove unused `src/components/guide/PagerCards.tsx` and `.pager*`/`.compactNavs` CSS; refresh visual baselines if desired.
-3. Optional technical polish: review open Dependabot PRs (`#35` `thiserror`, `#40`, `#41`, `#42`); apply `20261226090000_sponsorships.sql` before enabling sponsorships.
+1. Merge `chore/agile-verify-and-ci` into `main` once CI is green.
+2. Next feature options (disjoint from design work): E21 (`submissions` inbox + thin `/admin` with MFA/audit log), E32–E34 community behind feature flags, or Dependabot PR cleanup (`#35`, `#40`, `#41`, `#42`).
 
 ## Human-only launch queue (Feb 2027)
 

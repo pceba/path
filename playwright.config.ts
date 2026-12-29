@@ -3,6 +3,10 @@ import { defineConfig, devices } from "@playwright/test";
 // BASE_URL lets CI point the smoke test at a Vercel preview; locally it starts the built app.
 const baseURL = process.env.BASE_URL ?? "http://localhost:3000";
 
+// E2E_SMOKE=1 runs only the core desktop specs against the single production server on port 3000,
+// skipping `next dev` (3100), mock-postgrest (3259), and the fixture server (3250) for fast PRs.
+const isSmoke = process.env.E2E_SMOKE === "1";
+
 // `/dev/*` routes only exist outside production, so their specs run against `next dev` on its own
 // port (see e2e/encaje.spec.ts). Against a deployed BASE_URL those specs are skipped.
 const DEV_URL = "http://localhost:3100";
@@ -24,30 +28,37 @@ export default defineConfig({
   snapshotPathTemplate: "{testDir}/{testFileName}-snapshots/{platform}/{arg}{ext}",
   expect: { toHaveScreenshot: { animations: "disabled", scale: "css" } },
   use: { baseURL, trace: "on-first-retry" },
-  projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
-    { name: "mobile-375", use: { ...devices["Pixel 5"], viewport: { width: 375, height: 812 } } },
-  ],
-  webServer: process.env.BASE_URL
-    ? undefined
+  projects: isSmoke
+    ? [{ name: "desktop", use: { ...devices["Desktop Chrome"] } }]
     : [
-        { command: "npm run start", url: baseURL, reuseExistingServer: !process.env.CI },
+        { name: "desktop", use: { ...devices["Desktop Chrome"] } },
         {
-          command: "node e2e/mock-postgrest.mjs",
-          url: `${MOCK_POSTGREST}/health`,
-          reuseExistingServer: !process.env.CI,
-        },
-        {
-          command: "npx next start -p 3250",
-          url: FIXTURE_URL,
-          reuseExistingServer: !process.env.CI,
-          env: { E2E_POSTGREST_URL: MOCK_POSTGREST },
-        },
-        {
-          command: "npx next dev -p 3100",
-          url: DEV_URL,
-          reuseExistingServer: !process.env.CI,
-          timeout: 120_000,
+          name: "mobile-375",
+          use: { ...devices["Pixel 5"], viewport: { width: 375, height: 812 } },
         },
       ],
+  webServer: process.env.BASE_URL
+    ? undefined
+    : isSmoke
+      ? [{ command: "npm run start", url: baseURL, reuseExistingServer: !process.env.CI }]
+      : [
+          { command: "npm run start", url: baseURL, reuseExistingServer: !process.env.CI },
+          {
+            command: "node e2e/mock-postgrest.mjs",
+            url: `${MOCK_POSTGREST}/health`,
+            reuseExistingServer: !process.env.CI,
+          },
+          {
+            command: "npx next start -p 3250",
+            url: FIXTURE_URL,
+            reuseExistingServer: !process.env.CI,
+            env: { E2E_POSTGREST_URL: MOCK_POSTGREST },
+          },
+          {
+            command: "npx next dev -p 3100",
+            url: DEV_URL,
+            reuseExistingServer: !process.env.CI,
+            timeout: 120_000,
+          },
+        ],
 });
