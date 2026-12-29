@@ -1,0 +1,220 @@
+-- E32, E33, E34: pgTAP proofs for 18+ age gates, DSA append-only moderation,
+-- peer practice isolation, and >= 3 report aggregation threshold on interview debriefs.
+begin;
+create extension if not exists pgtap with schema extensions;
+select * from no_plan();
+
+-- ---------------------------------------------------------------------------------------------
+-- 1. Fixtures: minor (17), undeclared adult (22), 3 declared adults (22-24), and a moderator
+-- ---------------------------------------------------------------------------------------------
+insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data)
+values
+  ('00000000-0000-0000-0000-00000000c001', '00000000-0000-0000-0000-000000000000', 'authenticated',
+   'authenticated', 'minor17@example.test', jsonb_build_object('birth_year', extract(year from now())::integer - 17)),
+  ('00000000-0000-0000-0000-00000000c002', '00000000-0000-0000-0000-000000000000', 'authenticated',
+   'authenticated', 'undeclared@example.test', '{"birth_year": 2003}'),
+  ('00000000-0000-0000-0000-00000000c003', '00000000-0000-0000-0000-000000000000', 'authenticated',
+   'authenticated', 'adult1@example.test', '{"birth_year": 2002}'),
+  ('00000000-0000-0000-0000-00000000c004', '00000000-0000-0000-0000-000000000000', 'authenticated',
+   'authenticated', 'adult2@example.test', '{"birth_year": 2001}'),
+  ('00000000-0000-0000-0000-00000000c005', '00000000-0000-0000-0000-000000000000', 'authenticated',
+   'authenticated', 'adult3@example.test', '{"birth_year": 2000}'),
+  ('00000000-0000-0000-0000-00000000c006', '00000000-0000-0000-0000-000000000000', 'authenticated',
+   'authenticated', 'mod@example.test', '{"birth_year": 1999}');
+
+-- Even if a 17-year-old sets adult_declared_at, birth_year check (< 18) still blocks them.
+update public.profiles
+set adult_declared_at = now()
+where id in (
+  '00000000-0000-0000-0000-00000000c001',
+  '00000000-0000-0000-0000-00000000c003',
+  '00000000-0000-0000-0000-00000000c004',
+  '00000000-0000-0000-0000-00000000c005'
+);
+
+insert into public.admin_roles (user_id, role)
+values ('00000000-0000-0000-0000-00000000c006', 'moderator');
+
+-- ---------------------------------------------------------------------------------------------
+-- 2. RLS enabled on every new community table
+-- ---------------------------------------------------------------------------------------------
+select ok(
+  (select rowsecurity from pg_tables where schemaname = 'public' and tablename = t),
+  t || ': row level security enabled'
+) from unnest(array[
+  'community_questions',
+  'community_answers',
+  'community_reports',
+  'moderation_actions',
+  'practice_profiles',
+  'practice_requests',
+  'interview_debriefs'
+]) as x(t);
+
+-- ---------------------------------------------------------------------------------------------
+-- 3. 17-year-old is blocked from posting Q&A, peer practice, and debriefs
+-- ---------------------------------------------------------------------------------------------
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c001","role":"authenticated"}',
+  true
+);
+
+select throws_ok(
+  $$insert into public.community_questions (author_id, industry_slug, title, body)
+    values ('00000000-0000-0000-0000-00000000c001', 'consultoria', 'Pregunta de menor de edad', 'Este texto tiene más de veinte caracteres para probar el gate.')$$,
+  '42501', null, '17-year-old cannot post a community question'
+);
+
+select throws_ok(
+  $$insert into public.practice_profiles (user_id, industry_slug, practice_kind)
+    values ('00000000-0000-0000-0000-00000000c001', 'consultoria', 'caso')$$,
+  '42501', null, '17-year-old cannot create a peer practice profile'
+);
+
+select throws_ok(
+  $$insert into public.interview_debriefs (author_id, firm_slug, industry_slug, role_level, process_year, rounds_count, difficulty, summary)
+    values ('00000000-0000-0000-0000-00000000c001', 'mckinsey', 'consultoria', 'practicas', 2026, 3, 4, 'Proceso con dos rondas de casos y una entrevista de experiencia.')$$,
+  '42501', null, '17-year-old cannot submit an interview debrief'
+);
+
+reset role;
+
+-- ---------------------------------------------------------------------------------------------
+-- 4. Adult WITHOUT explicit adult_declared_at is still blocked from posting
+-- ---------------------------------------------------------------------------------------------
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c002","role":"authenticated"}',
+  true
+);
+
+select throws_ok(
+  $$insert into public.community_questions (author_id, industry_slug, title, body)
+    values ('00000000-0000-0000-0000-00000000c002', 'consultoria', 'Adulto sin declarar 18+', 'Este texto tiene más de veinte caracteres para probar el gate.')$$,
+  '42501', null, 'undeclared adult cannot post a question'
+);
+
+reset role;
+
+-- ---------------------------------------------------------------------------------------------
+-- 5. Declared adults CAN post Q&A, create practice profiles, and submit debriefs
+-- ---------------------------------------------------------------------------------------------
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c003","role":"authenticated"}',
+  true
+);
+
+select lives_ok(
+  $$insert into public.community_questions (author_id, industry_slug, title, body)
+    values ('00000000-0000-0000-0000-00000000c003', 'consultoria', '¿Cómo preparar el caso escrito?', 'Busco consejos prácticos sobre gestión del tiempo en el caso escrito.')$$,
+  'declared 18+ adult can post a community question'
+);
+
+select lives_ok(
+  $$insert into public.practice_profiles (user_id, industry_slug, practice_kind, availability_slots, bio)
+    values ('00000000-0000-0000-0000-00000000c003', 'consultoria', 'caso', array['mar-tarde', 'jue-tarde'], 'Preparando procesos de otoño.')$$,
+  'declared 18+ adult can create a peer practice profile'
+);
+
+select lives_ok(
+  $$insert into public.interview_debriefs (author_id, firm_slug, industry_slug, role_level, process_year, rounds_count, difficulty, summary)
+    values ('00000000-0000-0000-0000-00000000c003', 'acme-advisory', 'consultoria', 'graduado', 2026, 3, 4, 'Test online, primera ronda con dos casos y ronda final con socios.')$$,
+  'adult 1 submits debrief #1 for acme-advisory'
+);
+
+reset role;
+
+-- Adult 2 submits debrief #2 (still below the >= 3 threshold)
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c004","role":"authenticated"}',
+  true
+);
+
+select is((select count(*) from public.interview_debriefs), 0::bigint, 'adult 2 cannot read adult 1 individual debrief');
+
+select lives_ok(
+  $$insert into public.interview_debriefs (author_id, firm_slug, industry_slug, role_level, process_year, rounds_count, difficulty, summary)
+    values ('00000000-0000-0000-0000-00000000c004', 'acme-advisory', 'consultoria', 'graduado', 2026, 4, 5, 'Casos de rentabilidad y market sizing con bastante cálculo mental.')$$,
+  'adult 2 submits debrief #2 for acme-advisory'
+);
+
+reset role;
+
+-- With only 2 debriefs, anon gets 0 rows from published_interview_debriefs()
+set local role anon;
+select is(
+  (select count(*) from public.published_interview_debriefs('consultoria') where firm_slug = 'acme-advisory'),
+  0::bigint,
+  'published_interview_debriefs hides firms with fewer than 3 reports'
+);
+reset role;
+
+-- Adult 3 submits debrief #3 -> crosses the >= 3 publication threshold
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c005","role":"authenticated"}',
+  true
+);
+
+select lives_ok(
+  $$insert into public.interview_debriefs (author_id, firm_slug, industry_slug, role_level, process_year, rounds_count, difficulty, summary)
+    values ('00000000-0000-0000-0000-00000000c005', 'acme-advisory', 'consultoria', 'practicas', 2026, 2, 3, 'Entrevista de fit y un caso de entrada a mercado en España.')$$,
+  'adult 3 submits debrief #3 for acme-advisory'
+);
+
+reset role;
+
+-- Now anon sees the aggregated firm row (report_count = 3, avg_rounds = 3.0, avg_difficulty = 4.0)
+set local role anon;
+select is(
+  (select report_count from public.published_interview_debriefs('consultoria') where firm_slug = 'acme-advisory'),
+  3::bigint,
+  'published_interview_debriefs publishes firm once 3 reports exist'
+);
+select is(
+  (select count(*) from public.community_questions),
+  1::bigint,
+  'anon can read visible community questions'
+);
+reset role;
+
+-- ---------------------------------------------------------------------------------------------
+-- 6. DSA moderation_actions requires aal2 moderator and is append-only
+-- ---------------------------------------------------------------------------------------------
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c006","role":"authenticated","aal":"aal2"}',
+  true
+);
+
+select lives_ok(
+  $$insert into public.moderation_actions (actor_id, target_type, target_id, action, reason_code, statement_of_reasons)
+    values (
+      '00000000-0000-0000-0000-00000000c006',
+      'question',
+      (select id from public.community_questions limit 1),
+      'hide',
+      'off_topic',
+      'Ocultado temporalmente por contenido fuera de ámbito según las normas de comunidad.'
+    )$$,
+  'moderator at aal2 can record a DSA moderation action with statement of reasons'
+);
+
+reset role;
+
+select throws_ok(
+  $$delete from public.moderation_actions$$,
+  '42501', null, 'append-only trigger blocks deletes on moderation_actions'
+);
+
+select * from finish();
+rollback;
