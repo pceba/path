@@ -15,6 +15,8 @@ import {
 } from "@/lib/exercises/exhibit-drill";
 import { formatExhibitShareText } from "@/lib/share/format";
 import { recordStudyActivity } from "@/lib/study/activity";
+import { DrillSummary } from "./DrillSummary";
+import drill from "./drill.module.css";
 import styles from "./exhibit-drill.module.css";
 
 const SPRINT_SECONDS = 90;
@@ -312,7 +314,6 @@ export function ExhibitDrill() {
   const [completed, setCompleted] = useState(false);
   const [localProgress, setLocalProgress] = useState<LocalProgress>(EMPTY_PROGRESS);
   const [announcement, setAnnouncement] = useState("");
-  const [shareState, setShareState] = useState<"idle" | "copied" | "failed">("idle");
 
   const exhibits = filterExhibits(filter);
   const currentExhibit = exhibits[index] ?? exhibits[0]!;
@@ -477,19 +478,8 @@ export function ExhibitDrill() {
     timedMode: sprintOn,
   });
 
-  async function handleCopyShare() {
-    try {
-      await navigator.clipboard.writeText(shareText);
-      setShareState("copied");
-      setAnnouncement("Resultado copiado para compartir.");
-    } catch {
-      setShareState("failed");
-      setAnnouncement("No se ha podido copiar al portapapeles.");
-    }
-  }
-
   return (
-    <div ref={cardRef} className={styles.card} data-testid="exhibit-drill">
+    <div ref={cardRef} className={drill.card} data-testid="exhibit-drill">
       <div className={styles.progressTrack} aria-hidden="true">
         <span
           className={styles.progressFill}
@@ -498,7 +488,7 @@ export function ExhibitDrill() {
         />
       </div>
 
-      <div className={styles.toolbar}>
+      <div className={drill.toolbar}>
         <div role="radiogroup" aria-label="Sector de los gráficos" className={styles.sectors}>
           {EXHIBIT_SECTORS.map((sector, sectorIdx) => {
             const active = filter === sector.id;
@@ -565,79 +555,31 @@ export function ExhibitDrill() {
       </div>
 
       {completed ? (
-        <div className={styles.summary} data-testid="exhibit-summary">
-          <div className={styles.summaryHead}>
-            <Tag tone="accent" variant="mono">
-              Ronda completada
-            </Tag>
-            <h3 className={styles.summaryTitle}>
-              Has practicado {exhibits.length} gráficos y tablas
-            </h3>
-            <p className={styles.summaryText}>{roundSummaryCopy(score)}</p>
-          </div>
-
-          <dl className={styles.summaryGrid}>
-            <div className={styles.summaryStat}>
-              <dt>Aciertos</dt>
-              <dd>
-                {score.correct} / {score.answered}
-              </dd>
-            </div>
-            <div className={styles.summaryStat}>
-              <dt>Precisión</dt>
-              <dd>{accuracyPct} %</dd>
-            </div>
-            <div className={styles.summaryStat}>
-              <dt>Sector</dt>
-              <dd>{activeSectorLabel}</dd>
-            </div>
-          </dl>
-
-          <div className={styles.shareBox} data-testid="exhibit-share-card">
-            <p className={styles.shareLabel}>Comparte tu resultado sin rastreo ni cookies</p>
-            <p className={styles.sharePreview}>{shareText}</p>
-          </div>
-
-          <div className={styles.actions}>
-            <Button type="button" variant="primary" onClick={handleCopyShare}>
-              Copiar resultado
+        <DrillSummary
+          testId="exhibit-summary"
+          shareTestId="exhibit-share-card"
+          tag="Ronda completada"
+          title={`Has practicado ${exhibits.length} gráficos y tablas`}
+          text={roundSummaryCopy(score)}
+          stats={[
+            ["Aciertos", `${score.correct} / ${score.answered}`],
+            ["Precisión", `${accuracyPct} %`],
+            ["Sector", activeSectorLabel],
+          ]}
+          shareText={shareText}
+          onAnnounce={setAnnouncement}
+        >
+          <Button variant="secondary" data-exhibit-restart="true" onClick={handleRestart}>
+            Reiniciar ronda
+          </Button>
+          {filter !== "todos" ? (
+            <Button variant="secondary" onClick={() => handleFilterChange("todos")}>
+              Practicar todos los sectores
             </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              data-exhibit-restart="true"
-              onClick={() => {
-                setShareState("idle");
-                handleRestart();
-              }}
-            >
-              Reiniciar ronda
-            </Button>
-            {filter !== "todos" ? (
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => {
-                  setShareState("idle");
-                  handleFilterChange("todos");
-                }}
-              >
-                Practicar todos los sectores
-              </Button>
-            ) : null}
-          </div>
-          {shareState === "copied" ? (
-            <p className={styles.shareFeedback} role="status">
-              Resultado copiado. Listo para pegar en WhatsApp o LinkedIn.
-            </p>
-          ) : shareState === "failed" ? (
-            <p className={styles.shareFeedback} role="status">
-              No hemos podido acceder al portapapeles; puedes copiar el texto de arriba manualmente.
-            </p>
           ) : null}
-        </div>
+        </DrillSummary>
       ) : (
-        <div className={styles.stage}>
+        <div className={drill.stage}>
           <div className={styles.stageHead}>
             <div className={styles.meta}>
               <Tag tone="accent" variant="mono">
@@ -770,7 +712,7 @@ export function ExhibitDrill() {
                 </div>
               </div>
 
-              <div className={styles.actions}>
+              <div className={drill.actions}>
                 <Button
                   type="button"
                   variant="primary"
