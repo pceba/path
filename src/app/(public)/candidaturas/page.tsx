@@ -3,6 +3,7 @@ import { Scene } from "@/components/art/Scene";
 import { Page, PageActionSlot, PageHeader } from "@/components/ui";
 import { LocalTracker } from "@/components/tracker/LocalTracker";
 import { RemoteTracker } from "@/components/tracker/RemoteTracker";
+import { COMPANY_REFS } from "@/lib/companies/data";
 import { createClient } from "@/lib/supabase/server";
 import type { Application } from "@/lib/tracker/types";
 
@@ -39,7 +40,11 @@ export default async function CandidaturasPage() {
           title="Mis candidaturas"
           lead="Un tablero sencillo para no perder el hilo de lo que has enviado y lo que toca hacer."
         />
-        {remote ? <RemoteTracker initial={remote} /> : <LocalTracker />}
+        {remote ? (
+          <RemoteTracker initial={remote} companies={COMPANY_REFS} />
+        ) : (
+          <LocalTracker companies={COMPANY_REFS} />
+        )}
       </Page>
       {/* Phones: "Añadir candidatura" sticks above the bottom bar (registered by the tracker). */}
       <PageActionSlot name="primary" label="Candidaturas" />

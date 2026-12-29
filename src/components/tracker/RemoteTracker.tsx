@@ -9,6 +9,7 @@ import {
   moveApplication,
   updateApplication,
 } from "@/lib/tracker/actions";
+import type { CompanyRef } from "@/lib/companies/match";
 import type { Application } from "@/lib/tracker/types";
 import { TrackerView, type TrackerActions } from "./TrackerView";
 import { useLocalApplications } from "./useLocalApplications";
@@ -17,7 +18,13 @@ import styles from "./tracker.module.css";
 const byCreated = (a: Application, b: Application) => (a.created_at < b.created_at ? -1 : 1);
 
 /** Tracker for a signed-in user: Supabase is the source of truth, the server re-validates. */
-export function RemoteTracker({ initial }: { initial: Application[] }) {
+export function RemoteTracker({
+  initial,
+  companies,
+}: {
+  initial: Application[];
+  companies: readonly CompanyRef[];
+}) {
   const [items, setItems] = useState(initial);
   const local = useLocalApplications();
   const [importing, setImporting] = useState(false);
@@ -81,6 +88,7 @@ export function RemoteTracker({ initial }: { initial: Application[] }) {
   return (
     <TrackerView
       items={items}
+      companies={companies}
       actions={actions}
       banner={banner}
       storageNote="Con tu cuenta, se guardan en ella y las ves desde cualquier dispositivo."

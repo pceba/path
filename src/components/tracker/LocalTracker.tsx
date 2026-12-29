@@ -2,12 +2,13 @@
 
 import { useMemo } from "react";
 import { newId } from "@/lib/tracker/store";
+import type { CompanyRef } from "@/lib/companies/match";
 import type { Application } from "@/lib/tracker/types";
 import { TrackerView, type TrackerActions } from "./TrackerView";
 import { useLocalApplications } from "./useLocalApplications";
 
 /** Tracker for visitors without an account: everything stays in this browser. */
-export function LocalTracker() {
+export function LocalTracker({ companies }: { companies: readonly CompanyRef[] }) {
   const { items, save, persisted } = useLocalApplications();
 
   const actions = useMemo<TrackerActions>(() => {
@@ -37,6 +38,7 @@ export function LocalTracker() {
   return (
     <TrackerView
       items={items}
+      companies={companies}
       actions={actions}
       persisted={persisted}
       storageNote="Sin cuenta, se guarda solo en este navegador."
