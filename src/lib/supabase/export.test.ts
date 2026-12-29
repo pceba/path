@@ -10,8 +10,24 @@ import { describe, expect, it } from "vitest";
 const root = path.resolve(__dirname, "../../..");
 const migrations = path.join(root, "supabase/migrations");
 
+/**
+ * Internal admin/moderation/anonymised-thread tables whose actor/author columns reference
+ * auth.users with `on delete cascade` or `on delete set null` (preserving replies/audit trails
+ * without blocking account erasure) and are not part of the personal workspace export.
+ */
+const NON_WORKSPACE_USER_REF_TABLES = new Set([
+  "admin_roles",
+  "audit_log",
+  "community_answers",
+  "community_questions",
+  "community_reports",
+  "feature_flags",
+  "moderation_actions",
+  "submissions",
+]);
+
 /** Tables created in public.* whose definition references auth.users. */
-function userTables(): { table: string; definition: string }[] {
+function tablesReferencingUsers(): { table: string; definition: string }[] {
   const out: { table: string; definition: string }[] = [];
   for (const file of readdirSync(migrations).filter((f) => f.endsWith(".sql"))) {
     const sql = readFileSync(path.join(migrations, file), "utf8");
@@ -25,16 +41,30 @@ function userTables(): { table: string; definition: string }[] {
 }
 
 describe("user data tables", () => {
-  const tables = userTables();
+  const all = tablesReferencingUsers();
+  const tables = all.filter((t) => !NON_WORKSPACE_USER_REF_TABLES.has(t.table));
+  const nonWorkspaceTables = all.filter((t) => NON_WORKSPACE_USER_REF_TABLES.has(t.table));
 
   it("finds the tables of the current migrations", () => {
     expect(tables.map((t) => t.table).sort()).toEqual([
       "alert_subscriptions",
       "applications",
       "consents",
+      "interview_debriefs",
+      "practice_profiles",
+      "practice_requests",
       "profiles",
       "saved_items",
     ]);
+  });
+
+  it("keeps internal admin and anonymised community tables non-blocking on user deletion", () => {
+    expect(nonWorkspaceTables.map((t) => t.table).sort()).toEqual(
+      [...NON_WORKSPACE_USER_REF_TABLES].sort(),
+    );
+    for (const { definition } of nonWorkspaceTables) {
+      expect(definition).toMatch(/references auth\.users \(id\) on delete (cascade|set null)/);
+    }
   });
 
   it.each(tables)("$table is deleted with the auth user (on delete cascade)", ({ definition }) => {
