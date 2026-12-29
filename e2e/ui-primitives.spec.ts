@@ -202,9 +202,15 @@ test.describe("filters in the URL", () => {
   test("/calendario keeps the industry in the URL without jumping", async ({ page }) => {
     await page.goto("/calendario");
     await openFilters(page);
-    await page.getByRole("button", { name: "Big Law" }).click();
-    await expect(page).toHaveURL(/industria=big-law/);
-    expect(await page.evaluate(() => window.scrollY)).toBeLessThan(400);
+    // By keyboard: a retried click makes Playwright scroll by itself, which looks like a jump.
+    const chip = page.getByRole("button", { name: "Big Law" });
+    await expect(async () => {
+      await chip.focus();
+      const before = await page.evaluate(() => window.scrollY);
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(/industria=big-law/, { timeout: 1000 });
+      expect(await page.evaluate(() => window.scrollY)).toBe(before);
+    }).toPass();
 
     await page.reload();
     await openFilters(page);
