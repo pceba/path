@@ -1,22 +1,15 @@
 import { createClient } from "@/lib/supabase/server";
 import { isCommunityFlagEnabled } from "@/lib/community/flags";
 import { validateDebriefInput } from "@/lib/community/validation";
+import { failure, readJsonObject, success } from "@/lib/http/json";
 
 export const dynamic = "force-dynamic";
-
-const NO_STORE = {
-  "Cache-Control": "no-store",
-  "Referrer-Policy": "no-referrer",
-} as const;
 
 export async function GET(request: Request) {
   const supabase = await createClient();
   const enabled = await isCommunityFlagEnabled(supabase, "interview_debriefs");
   if (!enabled || !supabase) {
-    return Response.json(
-      { ok: false, error: "Los informes agregados de entrevistas todavía no están activados." },
-      { status: 503, headers: NO_STORE },
-    );
+    return failure(503, "Los informes agregados de entrevistas todavía no están activados.");
   }
 
   const url = new URL(request.url);
@@ -27,56 +20,30 @@ export async function GET(request: Request) {
   });
 
   if (error) {
-    return Response.json(
-      { ok: false, error: "No pudimos cargar los informes agregados." },
-      { status: 500, headers: NO_STORE },
-    );
+    return failure(500, "No pudimos cargar los informes agregados.");
   }
 
-  return Response.json({ ok: true, debriefs: data ?? [] }, { status: 200, headers: NO_STORE });
+  return success({ debriefs: data ?? [] });
 }
 
 export async function POST(request: Request) {
   const supabase = await createClient();
   const enabled = await isCommunityFlagEnabled(supabase, "interview_debriefs");
   if (!enabled || !supabase) {
-    return Response.json(
-      { ok: false, error: "Los informes de entrevistas todavía no están activados." },
-      { status: 503, headers: NO_STORE },
-    );
+    return failure(503, "Los informes de entrevistas todavía no están activados.");
   }
 
   const { data: userData } = await supabase.auth.getUser();
   if (!userData.user) {
-    return Response.json(
-      { ok: false, error: "Inicia sesión para compartir tu experiencia (solo mayores de 18)." },
-      { status: 401, headers: NO_STORE },
-    );
+    return failure(401, "Inicia sesión para compartir tu experiencia (solo mayores de 18).");
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return Response.json(
-      { ok: false, error: "Formato JSON no válido." },
-      { status: 400, headers: NO_STORE },
-    );
-  }
+  const read = await readJsonObject(request);
+  if (!read.ok) return read.response;
 
-  if (!body || typeof body !== "object") {
-    return Response.json(
-      { ok: false, error: "Solicitud no válida." },
-      { status: 400, headers: NO_STORE },
-    );
-  }
-
-  const validation = validateDebriefInput(body as Record<string, unknown>);
+  const validation = validateDebriefInput(read.body);
   if (!validation.ok) {
-    return Response.json(
-      { ok: false, error: validation.error, fieldErrors: validation.fieldErrors },
-      { status: 400, headers: NO_STORE },
-    );
+    return failure(400, validation.error, { fieldErrors: validation.fieldErrors });
   }
 
   const { data, error } = await supabase
@@ -96,19 +63,13 @@ export async function POST(request: Request) {
 
   if (error) {
     if (error.code === "42501") {
-      return Response.json(
-        {
-          ok: false,
-          error: "Compartir un informe requiere tener 18 años y haberlo declarado en tu cuenta.",
-        },
-        { status: 403, headers: NO_STORE },
+      return failure(
+        403,
+        "Compartir un informe requiere tener 18 años y haberlo declarado en tu cuenta.",
       );
     }
-    return Response.json(
-      { ok: false, error: "No pudimos guardar tu informe ahora mismo." },
-      { status: 500, headers: NO_STORE },
-    );
+    return failure(500, "No pudimos guardar tu informe ahora mismo.");
   }
 
-  return Response.json({ ok: true, debrief: data }, { status: 201, headers: NO_STORE });
+  return success({ debrief: data }, 201);
 }

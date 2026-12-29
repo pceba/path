@@ -1,7 +1,7 @@
 .shell {
   min-height: 100dvh;
   background: var(--color-bg);
-  color: var(--color-ink);
+  color: var(--color-text);
 }
 
 .header {
@@ -22,8 +22,8 @@
 .brand {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: var(--text-h3);
-  color: var(--color-ink);
+  font-size: var(--text-xl);
+  color: var(--color-text);
   text-decoration: none;
 }
 
@@ -32,7 +32,7 @@
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
   border: var(--border-w) solid var(--color-border);
-  color: var(--color-muted);
+  color: var(--color-text-muted);
   background: var(--color-bg);
 }
 
@@ -43,8 +43,8 @@
 }
 
 .navLink {
-  font-size: var(--text-small);
-  color: var(--color-ink);
+  font-size: var(--text-sm);
+  color: var(--color-text);
   text-decoration: none;
 }
 
@@ -69,15 +69,15 @@
 
 .title {
   font-family: var(--font-display);
-  font-size: var(--text-h1);
+  font-size: var(--text-h1-tool);
   line-height: 1.15;
   margin: 0;
 }
 
 .subtitle {
   margin: var(--space-2) 0 0;
-  color: var(--color-muted);
-  font-size: var(--text-small);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }
 
 .summaryGrid {
@@ -96,12 +96,12 @@
 
 .statLabel {
   font-size: var(--text-caption);
-  color: var(--color-muted);
+  color: var(--color-text-muted);
   margin: 0 0 var(--space-1);
 }
 
 .statValue {
-  font-size: var(--text-h2);
+  font-size: var(--text-2xl);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   margin: 0;
@@ -122,16 +122,16 @@
   border-radius: var(--radius-full);
   border: var(--border-w) solid var(--color-border-control);
   background: var(--color-surface);
-  color: var(--color-ink);
-  font-size: var(--text-small);
+  color: var(--color-text);
+  font-size: var(--text-sm);
   font-weight: 500;
   cursor: pointer;
 }
 
 .tabActive {
-  background: var(--color-ink);
-  color: var(--color-surface);
-  border-color: var(--color-ink);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  border-color: var(--color-accent);
 }
 
 .filterRow {
@@ -147,13 +147,13 @@
   border-radius: var(--radius-full);
   border: var(--border-w) solid var(--color-border-control);
   background: var(--color-surface);
-  color: var(--color-ink);
+  color: var(--color-text);
   font-size: var(--text-caption);
   cursor: pointer;
 }
 
 .filterBtnActive {
-  border-color: var(--color-ink);
+  border-color: var(--color-accent);
   font-weight: 600;
 }
 
@@ -189,20 +189,20 @@
 }
 
 .cardTitle {
-  font-size: var(--text-h3);
+  font-size: var(--text-xl);
   font-family: var(--font-display);
   margin: 0;
 }
 
 .meta {
   font-size: var(--text-caption);
-  color: var(--color-muted);
+  color: var(--color-text-muted);
   margin: 0;
 }
 
 .details {
   margin: 0;
-  font-size: var(--text-body);
+  font-size: var(--text-base);
   line-height: 1.5;
   white-space: pre-wrap;
 }
@@ -222,9 +222,9 @@
   border-radius: var(--radius-sm);
   border: var(--border-w) solid var(--color-border-control);
   background: var(--color-bg);
-  color: var(--color-ink);
+  color: var(--color-text);
   font: inherit;
-  font-size: var(--text-small);
+  font-size: var(--text-sm);
 }
 
 .actions {
@@ -239,16 +239,16 @@
   border-radius: var(--radius-full);
   border: var(--border-w) solid var(--color-border-control);
   background: var(--color-surface);
-  color: var(--color-ink);
-  font-size: var(--text-small);
+  color: var(--color-text);
+  font-size: var(--text-sm);
   font-weight: 500;
   cursor: pointer;
 }
 
 .btnPrimary {
-  background: var(--color-ink);
-  color: var(--color-surface);
-  border-color: var(--color-ink);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  border-color: var(--color-accent);
 }
 
 .btn:disabled {
@@ -257,7 +257,7 @@
 }
 
 .feedback {
-  font-size: var(--text-small);
+  font-size: var(--text-sm);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-sm);
   border: var(--border-w) solid var(--color-border);
@@ -275,7 +275,7 @@
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: var(--text-small);
+  font-size: var(--text-sm);
 }
 
 .table th,
@@ -288,7 +288,7 @@
 
 .table th {
   font-size: var(--text-caption);
-  color: var(--color-muted);
+  color: var(--color-text-muted);
   font-weight: 600;
 }
 
@@ -316,9 +316,9 @@
   min-height: var(--tap);
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-full);
-  background: var(--color-ink);
-  color: var(--color-surface);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
   text-decoration: none;
-  font-size: var(--text-small);
+  font-size: var(--text-sm);
   font-weight: 500;
 }

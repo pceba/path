@@ -1,12 +1,8 @@
 import { getAdminSession } from "@/lib/admin/session";
 import { validateModerationDecision } from "@/lib/community/validation";
+import { failure, readJsonObject, success } from "@/lib/http/json";
 
 export const dynamic = "force-dynamic";
-
-const NO_STORE = {
-  "Cache-Control": "no-store",
-  "Referrer-Policy": "no-referrer",
-} as const;
 
 /**
  * Resolves or dismisses a DSA community report and records an append-only
@@ -18,35 +14,15 @@ export async function POST(request: Request) {
   if (!session.ok) {
     const status =
       session.reason === "unconfigured" ? 503 : session.reason === "unauthenticated" ? 401 : 403;
-    return Response.json(
-      { ok: false, error: "Acceso denegado.", reason: session.reason },
-      { status, headers: NO_STORE },
-    );
+    return failure(status, "Acceso denegado.", { reason: session.reason });
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return Response.json(
-      { ok: false, error: "Formato JSON no válido." },
-      { status: 400, headers: NO_STORE },
-    );
-  }
+  const read = await readJsonObject(request);
+  if (!read.ok) return read.response;
 
-  if (!body || typeof body !== "object") {
-    return Response.json(
-      { ok: false, error: "Solicitud no válida." },
-      { status: 400, headers: NO_STORE },
-    );
-  }
-
-  const validation = validateModerationDecision(body as Record<string, unknown>);
+  const validation = validateModerationDecision(read.body);
   if (!validation.ok) {
-    return Response.json(
-      { ok: false, error: validation.error },
-      { status: 400, headers: NO_STORE },
-    );
+    return failure(400, validation.error);
   }
 
   const decision = validation.value;
@@ -68,10 +44,7 @@ export async function POST(request: Request) {
     .single();
 
   if (actionError) {
-    return Response.json(
-      { ok: false, error: "No se pudo registrar la acción de moderación." },
-      { status: 500, headers: NO_STORE },
-    );
+    return failure(500, "No se pudo registrar la acción de moderación.");
   }
 
   // Apply content visibility change when targeting a question or answer.
@@ -98,14 +71,8 @@ export async function POST(request: Request) {
     .eq("id", decision.reportId);
 
   if (reportError) {
-    return Response.json(
-      { ok: false, error: "Acción registrada, pero no se pudo cerrar el aviso." },
-      { status: 500, headers: NO_STORE },
-    );
+    return failure(500, "Acción registrada, pero no se pudo cerrar el aviso.");
   }
 
-  return Response.json(
-    { ok: true, action: actionRow, reportStatus: decision.reportStatus },
-    { status: 201, headers: NO_STORE },
-  );
+  return success({ action: actionRow, reportStatus: decision.reportStatus }, 201);
 }
