@@ -3,7 +3,10 @@ import { getAdminSession } from "@/lib/admin/session";
 import type {
   AdminMetricRow,
   AuditLogRecord,
+  CommunityReportRecord,
   FeatureFlagRecord,
+  ModerationActionRecord,
+  SponsorshipSummaryRecord,
   SubmissionRecord,
 } from "@/lib/admin/types";
 import { AdminDashboard } from "./AdminDashboard";
@@ -55,7 +58,15 @@ export default async function AdminPage() {
     );
   }
 
-  const [submissionsRes, flagsRes, metricsRes, auditRes] = await Promise.all([
+  const [
+    submissionsRes,
+    flagsRes,
+    metricsRes,
+    auditRes,
+    reportsRes,
+    modActionsRes,
+    sponsorshipsRes,
+  ] = await Promise.all([
     session.supabase
       .from("submissions")
       .select(
@@ -73,6 +84,25 @@ export default async function AdminPage() {
       .select("id, at, actor_id, role, action, target_table, target_id, reason, before, after")
       .order("at", { ascending: false })
       .limit(40),
+    session.supabase
+      .from("community_reports")
+      .select("id, target_type, target_id, category, details, status, created_at")
+      .order("created_at", { ascending: false })
+      .limit(50),
+    session.supabase
+      .from("moderation_actions")
+      .select(
+        "id, report_id, target_type, target_id, action, reason_code, statement_of_reasons, created_at",
+      )
+      .order("created_at", { ascending: false })
+      .limit(40),
+    session.supabase
+      .from("sponsorships")
+      .select(
+        "id, sponsor, title, kind, industry_slugs, disclosure_label, active, starts_at, expires_at",
+      )
+      .order("starts_at", { ascending: false })
+      .limit(50),
   ]);
 
   return (
@@ -83,6 +113,9 @@ export default async function AdminPage() {
       initialFlags={(flagsRes.data ?? []) as FeatureFlagRecord[]}
       initialMetrics={(metricsRes.data ?? []) as AdminMetricRow[]}
       initialAudit={(auditRes.data ?? []) as AuditLogRecord[]}
+      initialReports={(reportsRes.data ?? []) as CommunityReportRecord[]}
+      initialModActions={(modActionsRes.data ?? []) as ModerationActionRecord[]}
+      initialSponsorships={(sponsorshipsRes.data ?? []) as SponsorshipSummaryRecord[]}
     />
   );
 }
