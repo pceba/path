@@ -1,7 +1,7 @@
 import { Skeleton } from "@/components/ui";
 import styles from "./postings.module.css";
 
-/** Placeholder rows for `loading.tsx`: same hairline list as the real one, so nothing jumps. */
+/** Placeholder rows for `loading.tsx`: same cards as the real list, so nothing jumps. */
 export function PostingsSkeleton({ count = 6 }: { count?: number }) {
   return (
     <div role="status" aria-label="Cargando ofertas" className={styles.skelWrap}>

@@ -3,6 +3,7 @@ import { Scene } from "@/components/art/Scene";
 import { CalendarView } from "@/components/calendar/CalendarView";
 import { Page, PageHeader, ReviewedBy, SourceList } from "@/components/ui";
 import { loadProgrammes } from "@/lib/calendar/programmes";
+import { COMPANY_REFS } from "@/lib/companies/data";
 
 export const metadata: Metadata = {
   title: "Calendario de procesos",
@@ -21,7 +22,7 @@ export default function CalendarioPage() {
         title="Calendario de procesos"
         lead="Ventanas de solicitud de prácticas y programas graduate. Solo mostramos una fecha si la web oficial de la empresa la publica; si no, lo decimos y te llevamos a la fuente."
       />
-      <CalendarView programmes={data.programmes} />
+      <CalendarView programmes={data.programmes} companies={COMPANY_REFS} />
       <ReviewedBy
         reviewer={data.reviewer}
         reviewedAt={data.reviewed_at}

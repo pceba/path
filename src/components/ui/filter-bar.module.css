@@ -96,6 +96,12 @@
  * Narrow containers (a phone, or the 375 px frame in /dev/ui): the groups leave the page and live
  * in the "Filtros" sheet (FilterBar.tsx measures the same 40 rem). Until that runs, hide them.
  */
+/* With the groups in view, a top row that only holds the hidden button would be an empty gap. */
+@container (min-width: 40rem) {
+  .top:not(:has(> .search, > .sort)) {
+    display: none;
+  }
+}
 @container (max-width: 39.99rem) {
   .toggle {
     display: inline-flex;

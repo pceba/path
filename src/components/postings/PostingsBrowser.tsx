@@ -16,7 +16,9 @@ import {
   Tag,
   toast,
 } from "@/components/ui";
+import { CompanyLogo } from "@/components/companies/CompanyLogo";
 import { RouteArt } from "@/components/data-views/RouteArt";
+import { matchCompany, type CompanyRef } from "@/lib/companies/match";
 import { loadProfile } from "@/components/match/profile-store";
 import { addPostingApplication, type PostingResult } from "@/lib/tracker/actions";
 import { loadLocal, saveLocal } from "@/lib/tracker/store";
@@ -49,14 +51,14 @@ import styles from "./postings.module.css";
 
 export const formatPosted = formatDay;
 
-function Wordmark({ name }: { name: string }) {
-  return (
-    <span className={styles.wordmark}>
-      <span className={styles.monogram} aria-hidden="true">
-        {name.trim().charAt(0).toUpperCase()}
-      </span>
-      <span className={styles.firm}>{name}</span>
-    </span>
+/** The firm behind a posting: its name, linked to its profile when there is one. */
+function Firm({ name, company }: { name: string; company?: CompanyRef }) {
+  return company ? (
+    <Link href={`/empresas/${company.slug}`} prefetch={false} className={styles.firmLink}>
+      {name}
+    </Link>
+  ) : (
+    <span className={styles.firm}>{name}</span>
   );
 }
 
@@ -124,6 +126,7 @@ export function PostingsBrowser({
   signedIn = false,
   savedRefs = [],
   onlySaved = false,
+  companies = [],
 }: {
   postings: Posting[];
   filters: Filters;
@@ -136,6 +139,8 @@ export function PostingsBrowser({
   savedRefs?: string[];
   /** `?guardadas=1`: show only the saved postings among the ones loaded. */
   onlySaved?: boolean;
+  /** Firms with a profile: their postings carry the logo and link to it. */
+  companies?: readonly CompanyRef[];
 }) {
   const [query, setQuery] = useState(initialQuery);
   const [sort, setSort] = useState<SortMode>(initialSort);
@@ -413,6 +418,7 @@ export function PostingsBrowser({
               {shown.map((p) => {
                 const src = sourceLabel(p);
                 const posted = formatPosted(p.posted_at);
+                const company = matchCompany(p.company, companies);
                 const where = [
                   p.city ?? p.location,
                   p.remote && !p.location?.toLowerCase().includes("remot") ? "Remoto" : null,
@@ -433,7 +439,9 @@ export function PostingsBrowser({
                             {p.title}
                           </button>
                         </h2>
-                        <p className={styles.rowCompany}>{p.company}</p>
+                        <p className={styles.rowCompany}>
+                          <Firm name={p.company} company={company} />
+                        </p>
                         <p className={styles.rowMeta}>
                           <Tag tone="accent">{LEVELS[p.level] ?? p.level}</Tag>
                           {fresh ? <Tag tone="success">Nueva</Tag> : null}
@@ -462,24 +470,21 @@ export function PostingsBrowser({
                 return (
                   <li key={p.id} data-testid="posting">
                     <article className={styles.entry}>
+                      <CompanyLogo name={p.company} logo={company?.logo ?? null} />
                       <div className={styles.entryMain}>
                         <h2 className={styles.entryTitle}>
                           <button type="button" className={styles.titleButton} onClick={openIt}>
                             {p.title}
                           </button>
                         </h2>
-                        <Wordmark name={p.company} />
-                        {where ? <p className={styles.where}>{where}</p> : null}
-                      </div>
-                      <div className={styles.entryMeta}>
+                        <p className={styles.entryFirm}>
+                          <Firm name={p.company} company={company} />
+                          {where ? <span className={styles.where}>{where}</span> : null}
+                        </p>
                         <p className={styles.chipsRow}>
                           <Tag tone="accent">{LEVELS[p.level] ?? p.level}</Tag>
                           <Tag>{INDUSTRY_LABELS[p.industry] ?? INDUSTRY_LABELS.other}</Tag>
                           {fresh ? <Tag tone="success">Nueva</Tag> : null}
-                        </p>
-                        <p className={styles.source}>
-                          Fuente: {src.name}
-                          {posted ? `, ${posted}` : ""}
                         </p>
                       </div>
                       <div className={styles.entryAction}>
@@ -497,6 +502,10 @@ export function PostingsBrowser({
                           </span>
                         </Button>
                       </div>
+                      <p className={styles.source}>
+                        Fuente: {src.name}
+                        {posted ? `, ${posted}` : ""}
+                      </p>
                     </article>
                   </li>
                 );
@@ -516,7 +525,13 @@ export function PostingsBrowser({
       >
         {open && openSrc ? (
           <div className={styles.detail}>
-            <Wordmark name={open.company} />
+            <div className={styles.detailFirm}>
+              <CompanyLogo
+                name={open.company}
+                logo={matchCompany(open.company, companies)?.logo ?? null}
+              />
+              <Firm name={open.company} company={matchCompany(open.company, companies)} />
+            </div>
             <p className={styles.chipsRow}>
               <Tag tone="accent">{LEVELS[open.level] ?? open.level}</Tag>
               <Tag>{INDUSTRY_LABELS[open.industry] ?? INDUSTRY_LABELS.other}</Tag>
