@@ -27,6 +27,7 @@ const AI_ACT_LABEL = "Estás hablando con una IA:";
 
 const PUNCTUATION_DIRS = [
   "src/app/(public)/empresas",
+  "src/app/(public)/para-empresas",
   "src/app/(public)/consejo-editorial",
   "src/app/(public)/semanal",
   "src/app/(public)/comunidad/asociaciones",

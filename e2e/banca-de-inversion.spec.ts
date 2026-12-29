@@ -67,5 +67,5 @@ test("private equity chapters now render full cited content with sources", async
   const article = page.getByRole("article");
   await expect(article.getByRole("heading", { level: 2 }).first()).toBeVisible();
   await expect(page.getByRole("region", { name: "Fuentes" })).toBeVisible();
-  await expect(page.getByText(/Revisado por/)).toBeVisible();
+  await expect(page.getByText(/Falta la revisión de un profesional/)).toBeVisible();
 });

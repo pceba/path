@@ -16,15 +16,15 @@
 
 .inner {
   display: grid;
-  gap: var(--space-8);
+  gap: var(--space-6);
   max-width: var(--shell-max);
   margin-inline: auto;
-  padding: var(--space-8) var(--shell-gutter) var(--space-8);
+  padding: var(--space-6) var(--shell-gutter) var(--space-6);
 }
 
 .lead {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-2);
   align-content: start;
 }
 
@@ -45,17 +45,16 @@
   text-wrap: pretty;
 }
 
-/* "Quién hay detrás": a quiet note under a hairline, not a card. */
+/* "Quién hay detrás": a quiet note, not a card. */
 .who {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-1);
   max-width: 38ch;
-  padding-block-start: var(--space-4);
-  border-block-start: 1px solid var(--color-border);
+  padding-block-start: var(--space-3);
 }
 .whoTitle {
   margin: 0;
-  font: var(--weight-display) var(--text-lg) / 1.2 var(--font-display);
+  font: 600 var(--text-sm) / 1.4 var(--font-sans);
   color: var(--color-text);
 }
 .whoText {
@@ -77,10 +76,8 @@
 }
 
 .groupTitle {
-  margin: 0 0 var(--space-2);
-  padding-block-end: var(--space-2);
-  border-block-end: 1px solid var(--color-border);
-  font: var(--weight-display) var(--text-lg) / 1.2 var(--font-display);
+  margin: 0 0 var(--space-1);
+  font: 600 var(--text-sm) / 1.6 var(--font-sans);
   color: var(--color-text);
 }
 
@@ -102,6 +99,12 @@
   text-decoration: none;
   border-radius: var(--radius-sm);
 }
+/* With a mouse the rows close up: 28 px each, above the 24 px target floor (WCAG 2.5.8). */
+@media (min-width: 52rem) and (pointer: fine) {
+  .link {
+    min-height: 1.75rem;
+  }
+}
 .link:active {
   opacity: 0.7;
 }
@@ -119,7 +122,7 @@
   align-items: center;
   gap: 0 var(--space-2);
   margin: 0;
-  padding-block-start: var(--space-5);
+  padding-block-start: var(--space-4);
   border-block-start: 1px solid var(--color-border);
   font-size: var(--text-xs);
   color: var(--color-text-muted);

@@ -1,5 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Scene, type SceneKind } from "@/components/art/Scene";
+import { Icon } from "@/components/icons";
+import { navIcon } from "@/components/nav/nav-icons";
 import { Breadcrumbs, type Crumb } from "@/components/nav/Breadcrumbs";
 import { Page, PageHeader } from "@/components/ui";
 import styles from "./outline.module.css";
@@ -51,8 +54,13 @@ export function Outline({
             {links.map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className={styles.link}>
-                  <span className={styles.linkLabel}>{l.label}</span>
-                  {l.text ? <span className={styles.linkText}>{l.text}</span> : null}
+                  <span className={styles.linkIcon}>
+                    <Icon name={navIcon(l.href)} size={20} />
+                  </span>
+                  <span className={styles.linkBody}>
+                    <span className={styles.linkLabel}>{l.label}</span>
+                    {l.text ? <span className={styles.linkText}>{l.text}</span> : null}
+                  </span>
                 </Link>
               </li>
             ))}
@@ -69,17 +77,26 @@ export function OutlinePage({
   title,
   eyebrow,
   lead,
+  scene = "community",
   ...outline
 }: {
   crumbs: readonly Crumb[];
   title: string;
   eyebrow?: string;
   lead: string;
+  /** The illustration next to the title. */
+  scene?: SceneKind;
 } & Parameters<typeof Outline>[0]) {
   return (
     <Page wide>
       <Breadcrumbs items={[...crumbs]} />
-      <PageHeader size="tool" eyebrow={eyebrow} title={title} lead={lead} />
+      <PageHeader
+        aside={<Scene kind={scene} />}
+        size="tool"
+        eyebrow={eyebrow}
+        title={title}
+        lead={lead}
+      />
       <Outline {...outline} />
     </Page>
   );

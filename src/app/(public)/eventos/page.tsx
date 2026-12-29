@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Scene } from "@/components/art/Scene";
 import { EventList } from "@/components/events/EventList";
 import {
   Chip,
@@ -52,6 +53,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
   return (
     <Page wide>
       <PageHeader
+        aside={<Scene kind="events" />}
         size="tool"
         eyebrow="Oportunidades"
         title="Eventos para estudiantes"

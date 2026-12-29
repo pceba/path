@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Scene } from "@/components/art/Scene";
 import { Page, PageHeader } from "@/components/ui";
 import { Quiz } from "@/components/quiz/Quiz";
 
@@ -12,6 +13,7 @@ export default function DiagnosticoPage() {
   return (
     <Page wide>
       <PageHeader
+        aside={<Scene kind="diagnostic" />}
         size="tool"
         eyebrow="Herramientas"
         title="¿Qué industria encaja contigo?"

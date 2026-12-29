@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Scene } from "@/components/art/Scene";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { StudyCockpit, StudyCockpitSkeleton } from "@/components/study/StudyCockpit";
 import { Page, PageHeader, ROUTES } from "@/components/ui";
@@ -22,6 +23,7 @@ export default function StudyPage() {
     <Page wide>
       <Breadcrumbs items={CRUMBS} />
       <PageHeader
+        aside={<Scene kind="study" />}
         size="tool"
         eyebrow="Tu espacio local"
         title="Mi estudio"

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Scene } from "@/components/art/Scene";
 import { Page, PageHeader } from "@/components/ui";
 import { PostingsBrowser } from "@/components/postings/PostingsBrowser";
 import { fetchPostings, PAGE_SIZE } from "@/lib/postings/query";
@@ -40,6 +41,7 @@ export default async function OffersPage({ searchParams }: { searchParams: Searc
   return (
     <Page wide>
       <PageHeader
+        aside={<Scene kind="offers" />}
         size="tool"
         eyebrow="Ofertas"
         title={

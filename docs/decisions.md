@@ -200,3 +200,28 @@ magic links. Each subscription stays in the same weekday bucket permanently.
 
 Next trigger: upgrade to Resend Pro (USD 20/month) around ~300 subscribers, or earlier if monthly
 volume approaches 3,000 emails.
+
+## 013 — Presentation v9: blocks, scenes and compact menus (2026-12-29)
+
+The palette stays; what changes is how information is laid out. Pages were hairlines on a flat ground,
+so nothing showed where one thing ended and the next began.
+
+- **One idea per block.** Content sits on `Block` surfaces (`src/components/ui/Block.tsx`); the
+  figures to know first go in `KeyFacts`. No block inside a block. `--color-surface` is lighter than
+  before so a block reads as one without a heavy border.
+- **Filters are a block too** (`FilterBar`), never loose chips above a list.
+- **Every page header has a picture.** `Scene` draws the tool or topic; industries use photos.
+  Titles are smaller, so the header, the filters and the first results fit in one screen.
+- **Menus fit a 650 px high window.** Two columns, an icon and one line per link.
+
+## 014 — Company profiles in `/empresas`; sponsors in `/para-empresas` (2026-12-29)
+
+`/empresas` was the sales page for sponsors, but a student expects companies there. It is now a
+directory of the firms the guides analyse, with a page for each one. The sales page moved to
+`/para-empresas` (footer). No redirect: the old URL now has its own content.
+
+- Facts come from the firm's own site or from Wikipedia and Wikidata through their public APIs, and
+  each one cites its source (`content/empresas/types.ts` has the rules). What we could not verify is
+  left out and the page says so.
+- A profile is editorial. Nobody pays to be in it, and sponsorship never changes what it says.
+- Open postings and programmes on a profile are matched by exact name or alias (`matchCompany`).

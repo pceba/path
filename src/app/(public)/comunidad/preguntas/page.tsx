@@ -47,6 +47,7 @@ export default function Page() {
     <OutlinePage
       crumbs={CRUMBS}
       eyebrow="Comunidad"
+      scene="questions"
       title="Preguntas y respuestas"
       lead="Dudas de estudiantes sobre industrias, procesos y preparación, con respuestas públicas y sin mensajes privados."
       sections={SECTIONS}

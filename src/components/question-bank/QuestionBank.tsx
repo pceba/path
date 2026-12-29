@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Scene } from "@/components/art/Scene";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import {
   Button,
@@ -79,6 +80,7 @@ export function QuestionBank({
             ]}
           />
           <PageHeader
+            aside={<Scene kind="questions" />}
             size="tool"
             eyebrow="Preparación"
             title="Banco de preguntas y rúbricas"

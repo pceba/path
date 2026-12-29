@@ -23,6 +23,7 @@ export function ButtonLink({
   variant = "primary",
   size = "md",
   arrow = false,
+  external = false,
   children,
 }: {
   href: string;
@@ -31,8 +32,21 @@ export function ButtonLink({
   size?: Size;
   /** Adds a trailing arrow: use for the one forward action in a view. */
   arrow?: boolean;
+  /** Another site: opens in a new tab, says so to screen readers. */
+  external?: boolean;
   children: ReactNode;
 }) {
+  if (external) {
+    return (
+      <a href={href} className={cls(variant, size)} target="_blank" rel="noopener noreferrer">
+        {children}
+        <span className={styles.arrow} aria-hidden="true">
+          ↗
+        </span>
+        <span className={styles.srOnly}> (se abre en una pestaña nueva)</span>
+      </a>
+    );
+  }
   return (
     <Link href={href} className={cls(variant, size)}>
       {children}

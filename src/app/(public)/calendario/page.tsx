@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Scene } from "@/components/art/Scene";
 import { CalendarView } from "@/components/calendar/CalendarView";
 import { Page, PageHeader, ReviewedBy, SourceList } from "@/components/ui";
 import { loadProgrammes } from "@/lib/calendar/programmes";
@@ -14,6 +15,7 @@ export default function CalendarioPage() {
   return (
     <Page wide>
       <PageHeader
+        aside={<Scene kind="calendar" />}
         size="tool"
         eyebrow="Herramienta"
         title="Calendario de procesos"

@@ -60,7 +60,8 @@ const KEYWORDS: Record<string, string> = {
   [ROUTES.universities]: "campus universidad",
   [ROUTES.contribute]: "colaborar revisar fuentes",
   [ROUTES.editorialBoard]: "fuentes rigor revisores metodo",
-  [ROUTES.companies]: "patrocinio firmas empleadores piloto",
+  [ROUTES.companies]: "firmas perfiles fichas directorio empleadores",
+  [ROUTES.forCompanies]: "patrocinio firmas empleadores piloto",
 };
 
 const key = (href: string, label: string) => `${href}|${label}`;
@@ -157,12 +158,12 @@ export function buildPaletteItems(): PaletteItem[] {
         keywords: KEYWORDS[ROUTES.editorialBoard],
       });
       add({
-        id: "empresas",
+        id: "para-empresas",
         group,
-        title: "Empresas",
+        title: "Para empresas",
         hint: "Patrocinio ético y colaboración con firmas y empleadores.",
-        href: ROUTES.companies,
-        keywords: KEYWORDS[ROUTES.companies],
+        href: ROUTES.forCompanies,
+        keywords: KEYWORDS[ROUTES.forCompanies],
       });
     }
   }

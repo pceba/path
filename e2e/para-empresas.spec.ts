@@ -7,10 +7,10 @@ const VIEWPORTS = [
 ] as const;
 
 for (const viewport of VIEWPORTS) {
-  test(`/empresas renders cleanly and passes axe at ${viewport.name}`, async ({ page }) => {
+  test(`/para-empresas renders cleanly and passes axe at ${viewport.name}`, async ({ page }) => {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
 
-    const response = await page.goto("/empresas");
+    const response = await page.goto("/para-empresas");
     expect(response?.status()).toBeLessThan(400);
 
     const h1 = page.getByRole("heading", { level: 1 });

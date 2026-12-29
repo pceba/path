@@ -30,3 +30,23 @@ owners, shown only to say which firms work in each industry the guides cover. Pa
 affiliated with any of them. They are painted in one ink colour by CSS; the files are unchanged
 except for removed metadata, classes and inline styles (A&O Shearman's vertical mark rotated to
 horizontal, the missing viewBox of Inditex and Ardian added from their width and height).
+
+## Company profile logos (`public/company-logos/`)
+
+Word marks for five firms whose own site has no usable SVG. Downloaded from Wikimedia Commons on
+2026-12-29, where they are marked as public domain (simple text logos, below the threshold of
+originality). They stay trademarks of their owners and are used only to identify the firm on its
+profile. Changes: metadata removed, artboard trimmed to the letters and, in BCG's, the green square
+behind them.
+
+| File                 | Commons file                  |
+| -------------------- | ----------------------------- |
+| `mckinsey.svg`       | McKinsey_Script_Mark_2019.svg |
+| `bcg.svg`            | BCG_Corporate_Logo.svg        |
+| `accenture.svg`      | Accenture.svg                 |
+| `bbva.svg`           | BBVA_logo_2025.svg            |
+| `cliffordchance.svg` | Clifford_Chance_logo.svg      |
+
+## Illustrations (`src/components/art/Scene.tsx`)
+
+Our own drawings, made of SVG shapes in the site's palette. CC BY-SA like the rest of the content.

@@ -1,3 +1,15 @@
+/*
+ * The toolbar is a block of its own, so filters never read as part of the list below. On a phone the
+ * groups live in a sheet and one row is left: no box around it.
+ */
+@media (min-width: 48rem) {
+  .panel {
+    padding: var(--pad-panel);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+  }
+}
 .bar {
   container-type: inline-size;
   display: grid;

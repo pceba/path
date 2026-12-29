@@ -70,40 +70,42 @@ export function FilterBar({
   children?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
-  const barRef = useRef<HTMLElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
   const narrow = useNarrow(barRef);
   const Landmark = landmark === "navigation" ? "nav" : "section";
   return (
-    <Landmark aria-label={label} className={styles.bar} ref={barRef}>
-      {search || sort || extras || children ? (
-        <div className={styles.top}>
-          {search ? <div className={styles.search}>{search}</div> : null}
-          {sort ? <div className={styles.sort}>{sort}</div> : null}
-          {extras ? <div className={styles.sort}>{extras}</div> : null}
-          {children ? (
-            <button
-              type="button"
-              className={styles.toggle}
-              aria-haspopup="dialog"
-              aria-expanded={open && narrow}
-              onClick={() => setOpen(true)}
-            >
-              <Icon name="filter" size={16} className={styles.icon} />
-              {label}
-              {activeCount > 0 ? <span className={styles.badge}>{activeCount}</span> : null}
-            </button>
-          ) : null}
-        </div>
-      ) : null}
-      {children && !narrow ? <div className={styles.body}>{children}</div> : null}
-      {children && narrow ? (
-        <Sheet open={open} onClose={() => setOpen(false)} title={label}>
-          <div className={styles.sheetBody}>{children}</div>
-          <div className={styles.sheetFoot}>
-            <Button onClick={() => setOpen(false)}>Ver resultados</Button>
+    <Landmark aria-label={label} className={styles.panel}>
+      <div className={styles.bar} ref={barRef}>
+        {search || sort || extras || children ? (
+          <div className={styles.top}>
+            {search ? <div className={styles.search}>{search}</div> : null}
+            {sort ? <div className={styles.sort}>{sort}</div> : null}
+            {extras ? <div className={styles.sort}>{extras}</div> : null}
+            {children ? (
+              <button
+                type="button"
+                className={styles.toggle}
+                aria-haspopup="dialog"
+                aria-expanded={open && narrow}
+                onClick={() => setOpen(true)}
+              >
+                <Icon name="filter" size={16} className={styles.icon} />
+                {label}
+                {activeCount > 0 ? <span className={styles.badge}>{activeCount}</span> : null}
+              </button>
+            ) : null}
           </div>
-        </Sheet>
-      ) : null}
+        ) : null}
+        {children && !narrow ? <div className={styles.body}>{children}</div> : null}
+        {children && narrow ? (
+          <Sheet open={open} onClose={() => setOpen(false)} title={label}>
+            <div className={styles.sheetBody}>{children}</div>
+            <div className={styles.sheetFoot}>
+              <Button onClick={() => setOpen(false)}>Ver resultados</Button>
+            </div>
+          </Sheet>
+        ) : null}
+      </div>
     </Landmark>
   );
 }

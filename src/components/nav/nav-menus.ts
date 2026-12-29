@@ -1,4 +1,4 @@
-import { INDUSTRIES, industryHref } from "../../../content/catalog";
+import { INDUSTRIES, industryHref, type IndustrySlug } from "../../../content/catalog";
 import { NAV_PILLARS, pillarItems, type NavItem, type NavPillar } from "../ui/site-data";
 
 /**
@@ -6,6 +6,20 @@ import { NAV_PILLARS, pillarItems, type NavItem, type NavPillar } from "../ui/si
  * every industry comes from the catalog. Header, phone bottom bar and palette all read this.
  */
 export type Pillar = Omit<NavPillar, "items"> & { items: readonly NavItem[] };
+
+/**
+ * One short line per industry for the menu, where the catalogue's full sentence wraps to three
+ * lines. A new industry without an entry falls back to that sentence.
+ */
+const MENU_LINES: Partial<Record<IndustrySlug, string>> = {
+  consultoria: "Estrategia, gestión y tecnología.",
+  "inteligencia-artificial": "Construir y evaluar sistemas de IA.",
+  "data-science": "Datos y modelos para decidir.",
+  "private-equity": "Comprar, mejorar y vender empresas.",
+  "banca-de-inversion": "Compras, ventas y salidas a bolsa.",
+  "big-law": "Grandes despachos de negocios.",
+  emprendimiento: "Crear una empresa o crecer en una.",
+};
 
 export function resolvePillars(): Pillar[] {
   return NAV_PILLARS.map((p) =>
@@ -15,7 +29,7 @@ export function resolvePillars(): Pillar[] {
           items: INDUSTRIES.map((i) => ({
             href: industryHref(i.slug),
             label: i.title,
-            text: i.line,
+            text: MENU_LINES[i.slug] ?? i.line,
           })),
         }
       : p,

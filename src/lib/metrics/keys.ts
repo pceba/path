@@ -27,6 +27,7 @@ const STATIC_PAGE_PATHS = new Set<string>([
   "/recursos",
   "/contribuir",
   "/empresas",
+  "/para-empresas",
   "/consejo-editorial",
   "/comunidad",
   "/comunidad/asociaciones",
@@ -93,6 +94,11 @@ export function metricKeyForPath(pathname: string): string | null {
     PREP_GUIDE_SLUGS.has(parts[2] ?? "")
   ) {
     return checkedKey(`page:/preparacion/guias/${parts[2]}`);
+  }
+
+  // Company profiles share one counter: enough to know if they are used, and no firm-by-firm log.
+  if (parts[0] === "empresas" && parts.length === 2 && /^[a-z0-9-]{1,48}$/.test(parts[1] ?? "")) {
+    return checkedKey("page:/empresas/ficha");
   }
 
   return null;

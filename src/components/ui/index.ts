@@ -1,4 +1,5 @@
 export { Accordion, type AccordionItem } from "./Accordion";
+export { Block, BlockLayout, KeyFacts, type KeyFact } from "./Block";
 export { Button, ButtonLink } from "./Button";
 export { Callout } from "./Callout";
 export { Dialog } from "./Dialog";

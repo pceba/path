@@ -1,0 +1,134 @@
+.card {
+  position: relative;
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  overflow: clip;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+}
+.plate {
+  display: grid;
+  block-size: 6.5rem;
+  padding: var(--space-6) clamp(2rem, 18%, 4rem);
+  background: color-mix(in oklch, var(--color-accent) 7%, var(--color-surface));
+  border-block-end: 1px solid var(--color-border);
+}
+.text {
+  display: grid;
+  gap: var(--space-1-5);
+  align-content: start;
+  padding: var(--space-4) var(--space-5) var(--space-3);
+}
+.kind {
+  margin: 0;
+  font: 600 var(--text-xs) / 1.3 var(--font-sans);
+  color: var(--color-accent);
+}
+.name {
+  margin: 0;
+  font: var(--weight-display) var(--text-xl) / 1.2 var(--font-display);
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+.name a {
+  color: inherit;
+  text-decoration: none;
+}
+.name a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.name a:focus-visible {
+  outline: 3px solid transparent;
+}
+.card:has(.name a:focus-visible) {
+  outline: var(--focus-ring-w) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+.line {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+  text-wrap: pretty;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  align-self: end;
+  min-block-size: 1.25rem;
+  margin: 0;
+  padding: 0 var(--space-5) var(--space-4);
+  list-style: none;
+  font: 500 var(--text-xs) / 1.4 var(--font-sans);
+  color: var(--color-text-muted);
+}
+.meta li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+.meta svg {
+  flex: none;
+  color: var(--color-accent);
+}
+.card:active {
+  scale: 0.995;
+}
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    border-color: var(--color-border-control);
+    box-shadow: var(--elevation-2);
+  }
+  .card:hover .name {
+    color: var(--color-accent);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card {
+    transition:
+      border-color var(--dur-fast) var(--ease-enter),
+      box-shadow var(--dur-base) var(--ease-enter),
+      scale var(--dur-fast) var(--ease-enter);
+  }
+}
+
+/* Phone: one compact row per firm, logo on the left, so 50 firms stay scannable. */
+@media (max-width: 40rem) {
+  .card {
+    grid-row: auto;
+    grid-template: auto 1fr / 7rem minmax(0, 1fr);
+    border-radius: var(--radius-lg);
+  }
+  .plate {
+    grid-row: 1 / -1;
+    block-size: auto;
+    padding: var(--space-3) var(--space-4);
+    border-block-end: 0;
+    border-inline-end: 1px solid var(--color-border);
+  }
+  .text {
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-4) var(--space-2);
+  }
+  .name {
+    font-size: var(--text-lg);
+  }
+  .line {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: clip;
+    font-size: var(--text-xs);
+  }
+  .meta {
+    align-self: start;
+    min-block-size: 0;
+    padding: 0 var(--space-4) var(--space-3);
+  }
+}

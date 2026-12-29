@@ -42,14 +42,41 @@ function postingsSource(): { url: string; headers: Record<string, string> } | nu
  * Live postings, newest first. Reads with the anon key (RLS only exposes active rows). Returns an
  * empty list when Supabase is not configured or unreachable, so the page always renders.
  */
-export async function fetchPostings(
-  filters: Filters,
+export function fetchPostings(filters: Filters, fetcher: typeof fetch = fetch): Promise<Posting[]> {
+  return readPostings(buildQuery(filters), fetcher);
+}
+
+/**
+ * Query for the live postings of a set of firms. Broad on purpose (`ilike` on every name): the
+ * caller keeps the exact matches with `matchCompany`. Names of three letters or fewer ("EY") must
+ * be equal, or they would match half the table.
+ */
+export function buildCompaniesQuery(names: readonly string[]): string {
+  const clean = names.map((n) => n.replace(/["\\*%()]/g, "").trim()).filter(Boolean);
+  const terms = clean.map((n) => (n.length > 3 ? `company.ilike."*${n}*"` : `company.eq."${n}"`));
+  return new URLSearchParams({
+    select: COLUMNS,
+    active: "eq.true",
+    order: "posted_at.desc.nullslast,first_seen_at.desc",
+    limit: "200",
+    or: `(${terms.join(",")})`,
+  }).toString();
+}
+
+/** Every profile asks for the same list, so 53 pages share one cached request. */
+export function fetchCompaniesPostings(
+  names: readonly string[],
   fetcher: typeof fetch = fetch,
 ): Promise<Posting[]> {
+  if (names.length === 0) return Promise.resolve([]);
+  return readPostings(buildCompaniesQuery(names), fetcher);
+}
+
+async function readPostings(query: string, fetcher: typeof fetch): Promise<Posting[]> {
   const source = postingsSource();
   if (!source) return [];
   try {
-    const res = await fetcher(`${source.url}/rest/v1/postings?${buildQuery(filters)}`, {
+    const res = await fetcher(`${source.url}/rest/v1/postings?${query}`, {
       headers: source.headers,
       next: { revalidate: 1800 },
     });

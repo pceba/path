@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { INDUSTRIES, pageHref } from "../../../../../content/catalog";
+import { Scene } from "@/components/art/Scene";
 import { LazyExhibitDrill } from "@/components/exercises/LazyExhibitDrill";
 import { LazyFlashcardDrill } from "@/components/exercises/LazyFlashcardDrill";
 import { MathDrill } from "@/components/exercises/MathDrill";
@@ -43,6 +44,7 @@ export default function PageExercises() {
     <Page wide>
       <Breadcrumbs items={CRUMBS} />
       <PageHeader
+        aside={<Scene kind="exercises" />}
         size="tool"
         eyebrow="Preparación"
         title="Ejercicios prácticos sin IA"

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Scene } from "@/components/art/Scene";
 import { PrepLibrary, type PrepCard } from "@/components/library/PrepLibrary";
 import { ResumeStudyBanner } from "@/components/study/ResumeStudyBanner";
 import { Page, PageHeader, ROUTES } from "@/components/ui";
@@ -76,6 +77,7 @@ export default function PreparationIndex() {
         ]}
       />
       <PageHeader
+        aside={<Scene kind="prep" />}
         size="tool"
         title="Preparación de procesos"
         eyebrow="Preparación"

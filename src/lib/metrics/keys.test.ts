@@ -18,6 +18,8 @@ describe("metricKeyForPath", () => {
       ["/recursos", "page:/recursos"],
       ["/contribuir", "page:/contribuir"],
       ["/empresas", "page:/empresas"],
+      ["/empresas/bcg", "page:/empresas/ficha"],
+      ["/para-empresas", "page:/para-empresas"],
       ["/consejo-editorial", "page:/consejo-editorial"],
       ["/comunidad", "page:/comunidad"],
       ["/comunidad/asociaciones", "page:/comunidad/asociaciones"],

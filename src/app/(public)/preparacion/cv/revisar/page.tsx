@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Scene } from "@/components/art/Scene";
 import { CvReview } from "@/components/cv-review/CvReview";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Page, PageHeader, ROUTES } from "@/components/ui";
@@ -33,6 +34,7 @@ export default async function CvPage({ searchParams }: { searchParams: Search })
         ]}
       />
       <PageHeader
+        aside={<Scene kind="cv" />}
         size="tool"
         eyebrow="CV y carta"
         title="Revisar CV con IA"

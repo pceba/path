@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Scene } from "@/components/art/Scene";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Page, PageHeader, ROUTES, Tag } from "@/components/ui";
 import styles from "./reto-path.module.css";
@@ -90,6 +91,7 @@ export default function PageRetoPath() {
 
       <div className={styles.wrap}>
         <PageHeader
+          aside={<Scene kind="exercises" />}
           size="page"
           eyebrow="Comunidad"
           title="Reto Path"
@@ -204,7 +206,7 @@ export default function PageRetoPath() {
             <Link href={ROUTES.sponsorship} className={styles.secondaryLink}>
               Leer política de patrocinio
             </Link>
-            <Link href={ROUTES.companies} className={styles.secondaryLink}>
+            <Link href={ROUTES.forCompanies} className={styles.secondaryLink}>
               Información para empresas
             </Link>
             {firmMailto ? (

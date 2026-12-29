@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Scene } from "@/components/art/Scene";
 import { ResumeStudyBanner } from "@/components/study/ResumeStudyBanner";
 import { Card, Heading, Page, PageHeader, ROUTES } from "@/components/ui";
 import styles from "./empezar.module.css";
@@ -51,6 +52,7 @@ export default function EmpezarPage() {
   return (
     <Page wide>
       <PageHeader
+        aside={<Scene kind="start" />}
         size="tool"
         eyebrow="Empezar"
         title="¿En qué punto estás?"

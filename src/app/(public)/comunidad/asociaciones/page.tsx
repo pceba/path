@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Scene } from "@/components/art/Scene";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { EmptyState, Page, PageHeader, ROUTES, Tag, formatDate } from "@/components/ui";
 import { INDUSTRIES, type IndustrySlug } from "../../../../../content/catalog";
@@ -123,6 +124,7 @@ export default function PageAsociaciones() {
     <Page wide>
       <Breadcrumbs items={CRUMBS} />
       <PageHeader
+        aside={<Scene kind="community" />}
         eyebrow="Comunidad"
         title="Asociaciones y clubes universitarios"
         lead="Kit gratuito para juntas directivas en España y directorio verificado de clubes que organizan sesiones abiertas para entrar en cada industria."

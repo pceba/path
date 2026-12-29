@@ -5,7 +5,7 @@
 export const CAMPAIGNS = {
   clubes: "/comunidad/asociaciones",
   consultoria: "/industrias/consultoria",
-  empresas: "/empresas",
+  empresas: "/para-empresas",
   empezar: "/empezar",
   encaje: "/encaje",
   practica: "/preparacion/practica-ia",

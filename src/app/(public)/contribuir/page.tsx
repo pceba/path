@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Scene } from "@/components/art/Scene";
 import {
   ButtonLink,
   Callout,
@@ -73,6 +74,7 @@ export default function ContribuirPage() {
         ]}
       />
       <PageHeader
+        aside={<Scene kind="contribute" />}
         size="tool"
         eyebrow="Comunidad"
         title="Contribuir a Path"
