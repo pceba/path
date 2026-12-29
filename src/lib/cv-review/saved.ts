@@ -5,7 +5,7 @@
  */
 import { sanitizeReview, type Review } from "./review";
 
-export const SAVED_KEY = "path.cvreview.v1";
+const SAVED_KEY = "path.cvreview.v1";
 
 export type SavedReview = {
   /** Catalogue slug of the industry the review was written for. */

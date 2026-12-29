@@ -25,28 +25,27 @@
   color: var(--color-text);
   font-weight: 600;
 }
-/* Comfortable density: an index of entries between hairlines, no cards. */
+/* Comfortable density: one card per posting. Logo, what and where, then what to do. */
 .list {
+  display: grid;
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
-  border-block-start: 1px solid var(--color-rule);
-}
-.list > li {
-  border-block-end: 1px solid var(--color-border);
 }
 .entry {
   display: grid;
-  gap: var(--space-3);
-  padding-block: var(--space-5);
-  transition: background-color var(--dur-fast) var(--ease-standard);
-}
-.entry:hover {
-  background: color-mix(in oklch, var(--color-sunken) 45%, transparent);
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
 }
 .entryMain {
   display: grid;
-  gap: var(--space-1-5);
+  gap: var(--space-2);
   min-inline-size: 0;
 }
 .entryTitle {
@@ -55,13 +54,37 @@
   letter-spacing: var(--tracking-display);
   text-wrap: balance;
 }
-.entryMeta {
-  display: grid;
-  gap: var(--space-2);
-  align-content: start;
+.entryFirm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  font-size: var(--text-sm);
+}
+/* On a phone the place goes under the firm; beside it, a dot separates them. */
+@media (max-width: 47.99rem) {
+  .entryFirm {
+    display: grid;
+    justify-items: start;
+  }
+}
+@media (min-width: 48rem) {
+  .entryFirm > * + *::before {
+    content: "";
+    display: inline-block;
+    inline-size: 0.25rem;
+    block-size: 0.25rem;
+    margin-inline-end: var(--space-3);
+    border-radius: var(--radius-full);
+    background: var(--color-border-control);
+    vertical-align: middle;
+  }
 }
 .source {
+  grid-column: 1 / -1;
   margin: 0;
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border);
   font: 500 var(--text-xs) / 1.4 var(--font-sans);
   color: var(--color-text-muted);
   font-variant-numeric: var(--numeric-tabular);
@@ -69,41 +92,68 @@
 .entryAction {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
   gap: var(--space-2);
+  grid-column: 1 / -1;
+}
+/* On a phone both actions share one row: the visible label is «Guardar», the name stays whole. */
+@media (max-width: 47.99rem) {
+  .entryAction {
+    justify-content: space-between;
+  }
+  .saveWhat {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: clip;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 @media (min-width: 48rem) {
   .entry {
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) auto;
-    align-items: start;
-    gap: var(--space-6);
-    padding-inline: var(--space-3);
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--space-4) var(--space-5);
   }
   .entryAction {
+    grid-column: 3;
+    align-items: center;
     justify-content: flex-end;
   }
 }
-.wordmark {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-inline-size: 0;
+@media (hover: hover) and (pointer: fine) {
+  .entry:hover {
+    border-color: var(--color-border-control);
+  }
 }
-.monogram {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  inline-size: 1.5rem;
-  block-size: 1.5rem;
-  font: 700 var(--text-xs) var(--font-sans);
-  color: var(--color-accent);
-  background: var(--color-accent-soft);
-  border-radius: var(--radius-md);
+@media (prefers-reduced-motion: no-preference) {
+  .entry {
+    transition: border-color var(--dur-fast) var(--ease-enter);
+  }
 }
-.firm {
-  font: 600 var(--text-sm) / 1.2 var(--font-sans);
-  letter-spacing: var(--tracking-display-lg);
+.firm,
+.firmLink {
+  color: var(--color-text);
+  font-weight: 600;
   overflow-wrap: anywhere;
+}
+.firmLink {
+  text-decoration-color: var(--color-rule);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+.firmLink:active {
+  color: var(--color-accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .firmLink:hover {
+    color: var(--color-accent);
+    text-decoration-color: currentColor;
+  }
+}
+.detailFirm {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
 }
 .titleButton {
   min-block-size: var(--tap);
@@ -115,8 +165,13 @@
   border: 0;
   cursor: pointer;
 }
-.titleButton:hover {
-  text-decoration: underline;
+.titleButton:active {
+  color: var(--color-accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .titleButton:hover {
+    color: var(--color-accent);
+  }
 }
 .chipsRow {
   display: flex;
@@ -132,11 +187,6 @@
   margin: 0;
   font-size: var(--text-sm);
   color: var(--color-text-muted);
-}
-.actions {
-  margin-block-start: auto;
-  padding-block-start: var(--space-3);
-  border-block-start: 1px solid var(--color-border);
 }
 .detail {
   display: grid;
@@ -169,22 +219,17 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
 }
-.sr {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
 .skelWrap {
   padding-block-start: var(--space-8);
 }
 .skel {
   display: grid;
   gap: var(--space-2);
-  min-block-size: 6.75rem;
-  padding-block: var(--space-5);
+  min-block-size: 10rem;
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
 }
 
 /* Compact density: one dense row per posting instead of a card. */
@@ -192,11 +237,14 @@
   display: grid;
   margin: 0;
   padding: 0;
+  overflow: clip;
   list-style: none;
-  border-block-start: 1px solid var(--color-rule);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
 }
-.rows > li {
-  border-block-end: 1px solid var(--color-border);
+.rows > li + li {
+  border-block-start: 1px solid var(--color-border);
 }
 .row {
   display: grid;
@@ -207,7 +255,7 @@
     "meta action";
   align-items: center;
   gap: var(--space-1) var(--space-4);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-5);
 }
 .rowTitle {
   grid-area: title;
@@ -248,13 +296,11 @@
 }
 
 .skelList {
+  display: grid;
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
-  border-block-start: 1px solid var(--color-rule);
-}
-.skelList > li {
-  border-block-end: 1px solid var(--color-border);
 }
 
 .bookmark {
@@ -286,16 +332,19 @@
 
 /* «Guardadas» in Mi cuenta. */
 .savedList {
+  display: grid;
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
-  border-block-start: 1px solid var(--color-rule);
 }
 .savedItem {
   display: grid;
   gap: var(--space-3);
-  padding-block: var(--space-4);
-  border-block-end: 1px solid var(--color-border);
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
 }
 .savedMain {
   display: grid;

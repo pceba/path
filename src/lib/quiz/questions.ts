@@ -17,16 +17,16 @@ export const QUIZ_INDUSTRIES = [
 export type QuizIndustry = (typeof QUIZ_INDUSTRIES)[number]["slug"];
 export const INDUSTRY_ORDER: readonly QuizIndustry[] = QUIZ_INDUSTRIES.map((i) => i.slug);
 
-export type Weights = Partial<Record<QuizIndustry, number>>;
+type Weights = Partial<Record<QuizIndustry, number>>;
 
-export interface QuizOption {
+interface QuizOption {
   label: string;
   /** Shown in the result as "por qué" when this answer pushed the industry up. */
   because: string;
   weights: Weights;
 }
 
-export interface QuizQuestion {
+interface QuizQuestion {
   id: string;
   prompt: string;
   options: readonly QuizOption[];

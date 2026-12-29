@@ -4,17 +4,15 @@
 .band {
   display: grid;
   gap: var(--space-4);
-  max-inline-size: var(--measure);
 }
 
 .card {
   display: grid;
   gap: var(--space-3);
   padding: var(--space-5);
-  border: 1px solid var(--color-border);
-  border-inline-start: var(--border-accent-w) solid var(--color-accent);
-  border-radius: var(--radius-xs) var(--radius-lg) var(--radius-lg) var(--radius-xs);
-  background: var(--color-bg);
+  border: 1px dashed var(--color-accent);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
 }
 
 @media (min-width: 40rem) {

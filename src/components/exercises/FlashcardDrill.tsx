@@ -22,6 +22,7 @@ import {
   type FlashcardFilter,
   type FlashcardRating,
 } from "@/lib/exercises/flashcards";
+import drill from "./drill.module.css";
 import styles from "./flashcard-drill.module.css";
 
 function isInteractiveTarget(target: EventTarget | null): boolean {
@@ -168,12 +169,12 @@ export function FlashcardDrill() {
   const cardProgress = activeCard ? progress[activeCard.id] : undefined;
 
   return (
-    <div className={styles.card} data-testid="flashcard-drill">
+    <div className={drill.card} data-testid="flashcard-drill">
       <div className={styles.progressTrack} aria-hidden="true">
         <span className={styles.progressFill} style={{ width: `${masteryPct}%` }} />
       </div>
 
-      <div className={styles.toolbar}>
+      <div className={drill.toolbar}>
         <div role="radiogroup" aria-label="Industria de las tarjetas" className={styles.filters}>
           {FLASHCARD_INDUSTRIES.map((item, idx) => {
             const active = industry === item.id;
@@ -222,7 +223,7 @@ export function FlashcardDrill() {
         <span className={styles.sessionStat}>Repasadas hoy: {sessionReviewed}</span>
       </div>
 
-      <div className={styles.srOnly} role="status" aria-live="polite">
+      <div className="sr-only" role="status" aria-live="polite">
         {announcement}
       </div>
 
@@ -239,7 +240,7 @@ export function FlashcardDrill() {
             {FLASHCARDS.length} conceptos en este navegador. Las tarjetas volverán automáticamente
             cuando toque repasarlas.
           </p>
-          <div className={styles.actions}>
+          <div className={drill.actions}>
             <Button type="button" variant="primary" onClick={handleReviewAll}>
               Repasar todas las tarjetas
             </Button>
@@ -258,7 +259,7 @@ export function FlashcardDrill() {
           </div>
         </div>
       ) : (
-        <div className={styles.stage}>
+        <div className={drill.stage}>
           <div className={styles.cardMeta}>
             <div className={styles.tags}>
               <Tag tone="accent" variant="mono">
@@ -347,7 +348,7 @@ export function FlashcardDrill() {
               </div>
             </div>
           ) : (
-            <div className={styles.actions}>
+            <div className={drill.actions}>
               <Button type="button" variant="primary" onClick={() => setFlipped(true)}>
                 Ver respuesta
               </Button>

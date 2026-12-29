@@ -44,14 +44,6 @@ export function parseStored(raw: string | null): SavedItem[] {
   }
 }
 
-export function loadLocal(): SavedItem[] {
-  try {
-    return parseStored(window.localStorage.getItem(STORAGE_KEY));
-  } catch {
-    return [];
-  }
-}
-
 /** Returns false when the browser refused to store (the UI warns that nothing will persist). */
 export function saveLocal(items: SavedItem[]): boolean {
   try {

@@ -15,7 +15,7 @@ import styles from "./practice.module.css";
 const never = () => () => {};
 
 /** True only in the browser, only if the API exists. The server and first render say false. */
-export function useCanDictate(): boolean {
+function useCanDictate(): boolean {
   return useSyncExternalStore(
     never,
     () => getRecognitionCtor(window) !== null,
@@ -23,7 +23,7 @@ export function useCanDictate(): boolean {
   );
 }
 
-export function useCanReadAloud(): boolean {
+function useCanReadAloud(): boolean {
   return useSyncExternalStore(
     never,
     () => canReadAloud(window),
@@ -84,7 +84,7 @@ export function useDictation(onFinal: (text: string) => void) {
   return { listening, interim, problem, toggle: () => (listening ? stop() : start()), stop };
 }
 
-export type Dictation = ReturnType<typeof useDictation>;
+type Dictation = ReturnType<typeof useDictation>;
 
 /**
  * Voice controls under the answer box: dictation button and the optional "read replies aloud"

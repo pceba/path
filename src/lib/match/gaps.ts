@@ -19,7 +19,7 @@ export type GapItem = ExpectedSkill & {
   matchedAs?: string;
 };
 
-export type IndustryGaps = {
+type IndustryGaps = {
   industry: Industry;
   status: IndustrySkills["status"];
   reviewed: string;

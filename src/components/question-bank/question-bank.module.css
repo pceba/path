@@ -5,15 +5,6 @@
   min-width: 0;
 }
 
-.srOnly {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* The search box is a plain GET form: it works without JavaScript. */
 .search {
   display: flex;
@@ -83,15 +74,31 @@
   gap: var(--space-4);
   /* Two columns on a wide screen: a question is a short block, not a long article. */
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
-  align-items: start;
 }
 
+/* Each card spans two shared rows, the question and its actions: in a row both cards end at the
+ * same height, and opening one rehearsal does not move the buttons of the other. */
 .block {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  row-gap: 0;
   min-width: 0;
   padding: var(--space-5);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-xl);
+}
+.inner {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.actions {
+  margin-block-start: var(--space-5);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--color-rule);
 }
 .block:target {
   border-color: var(--color-accent);
@@ -157,11 +164,9 @@
 .score {
   display: none;
 }
-.practice {
-  margin: var(--space-4) 0 0;
-}
 .practiceLink {
   display: inline-flex;
+  margin-inline-start: auto;
   align-items: center;
   min-block-size: var(--tap);
   color: var(--color-accent);
@@ -198,15 +203,6 @@
 /* Only the printed sheet shows this. */
 .printHead {
   display: none;
-}
-
-@media (max-width: 30rem) {
-  .search {
-    flex-wrap: wrap;
-  }
-  .searchLabel {
-    flex-basis: 100%;
-  }
 }
 
 /*
@@ -255,6 +251,10 @@
   .list {
     display: block;
   }
+  .block,
+  .inner {
+    display: block;
+  }
   .block {
     break-inside: avoid;
     margin-block-end: 4mm;
@@ -300,8 +300,5 @@
     padding-block-end: 0.5mm;
     border-block-end: 0.75pt solid #000;
     text-align: end;
-  }
-  .practice {
-    display: none;
   }
 }

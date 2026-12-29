@@ -11,7 +11,7 @@ import { StickyActions } from "./StickyActions";
  * `Page`, and the sticky bar appears on phones only while an action is registered. No provider:
  * a tiny module-level store, like `toast()`.
  */
-export type PageActionSpec = {
+type PageActionSpec = {
   label: string;
   onAction: () => void;
   disabled?: boolean;

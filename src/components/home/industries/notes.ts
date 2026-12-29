@@ -5,6 +5,7 @@ import bigLawPhoto from "../../../../public/photos/big-law.jpg";
 import consultoriaPhoto from "../../../../public/photos/consultoria.webp";
 import dataSciencePhoto from "../../../../public/photos/data-science.webp";
 import aiPhoto from "../../../../public/photos/inteligencia-artificial.webp";
+import emprendimientoPhoto from "../../../../public/photos/emprendimiento.webp";
 import privateEquityPhoto from "../../../../public/photos/private-equity.webp";
 
 export type IndustryPhoto = {
@@ -17,7 +18,7 @@ export type IndustryPhoto = {
  * line only says what the guide covers (or will cover), never a number or a date, so it needs no
  * citation. A guide without a photo yet shows its cover art in the card. Photo sources and licences are listed in docs/credits.md.
  */
-export type IndustryNote = { extra: string; photo?: IndustryPhoto };
+type IndustryNote = { extra: string; photo?: IndustryPhoto };
 
 export const INDUSTRY_NOTES: Record<IndustrySlug, IndustryNote> = {
   consultoria: {
@@ -64,5 +65,9 @@ export const INDUSTRY_NOTES: Record<IndustrySlug, IndustryNote> = {
   },
   emprendimiento: {
     extra: "Startups propias, aceleradoras y primeros empleos en startups.",
+    photo: {
+      src: emprendimientoPhoto,
+      alt: "Un equipo pequeño trabaja con portátiles y cuadernos en una mesa de madera.",
+    },
   },
 };

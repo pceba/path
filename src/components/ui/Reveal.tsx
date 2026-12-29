@@ -3,8 +3,6 @@
 import { createElement, type ReactNode } from "react";
 import { useReveal } from "@/lib/motion/useReveal";
 
-export { useReveal };
-
 type Tag = "div" | "li" | "section" | "article" | "p" | "figure" | "ul" | "ol";
 
 /**

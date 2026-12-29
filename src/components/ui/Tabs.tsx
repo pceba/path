@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import styles from "./tabs.module.css";
 
-export type TabItem = { id: string; label: string; content: ReactNode };
+type TabItem = { id: string; label: string; content: ReactNode };
 
 /**
  * WAI-ARIA tabs with automatic activation: arrows, Home and End move between tabs.

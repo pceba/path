@@ -1,33 +1,25 @@
 .card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  overflow: hidden;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  block-size: 100%;
+  overflow: clip;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
-  background: var(--color-surface);
+}
+.link {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
   color: var(--color-text-body);
   text-decoration: none;
 }
-
+.link:focus-visible {
+  outline-offset: -3px;
+  border-radius: var(--radius-xl);
+}
 .art {
   display: block;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-block-end: 1px solid var(--color-border);
-}
-@media (max-width: 39.99rem) {
-  .art {
-    aspect-ratio: 2 / 1;
-  }
-}
-.svg {
-  transform-origin: 50% 60%;
-}
-.art[data-photo] {
-  position: relative;
-  aspect-ratio: 3 / 2;
+  overflow: clip;
   background: var(--color-sunken);
 }
 .photo {
@@ -36,93 +28,80 @@
   block-size: 100%;
   object-fit: cover;
 }
-
 .body {
-  position: relative;
   display: grid;
-  flex: 1;
   align-content: start;
-  gap: var(--space-2);
-  padding: var(--space-5) var(--space-6) var(--space-6);
+  gap: var(--space-1-5);
+  padding: var(--space-4) var(--space-5);
 }
-
-.fact {
-  color: var(--color-text-muted);
-  font: 500 var(--text-eyebrow) / 1.4 var(--font-sans);
-  font-variant-numeric: var(--numeric-tabular);
-}
-.fact[data-live] {
-  color: var(--color-accent);
-}
-
 .name {
   color: var(--color-text);
-  font-size: var(--text-xl);
-  font-weight: var(--weight-display);
+  font: var(--weight-display) var(--text-2xl) / 1.15 var(--font-display);
   letter-spacing: var(--tracking-display);
-  line-height: 1.2;
 }
 .line {
-  max-width: 42ch;
   font-size: var(--text-sm);
-  line-height: 1.55;
-  color: var(--color-text-muted);
+  line-height: 1.5;
+  text-wrap: pretty;
 }
 .note {
-  padding-inline-end: var(--space-6);
   font-size: var(--text-xs);
   line-height: 1.5;
   color: var(--color-text-muted);
 }
-
-.go {
-  position: absolute;
-  inset-block-end: var(--space-5);
-  inset-inline-end: var(--space-6);
-  color: var(--color-text);
-  font-size: var(--text-lg);
-  opacity: 0.4;
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-inline: var(--space-5);
+  padding-block: var(--space-2);
+  border-block-start: 1px solid var(--color-border);
+}
+.fact {
+  margin-inline-end: auto;
+  color: var(--color-text-muted);
+  font: 500 var(--text-xs) / 1.4 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
+}
+@media (min-width: 40rem) {
+  .link {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 12rem 1fr;
+  }
+  .body {
+    padding: var(--space-5);
+  }
 }
 
-.card:focus-visible {
-  outline-offset: 3px;
+.link:active .name {
+  color: var(--color-accent);
 }
-
 @media (hover: hover) and (pointer: fine) {
-  .card:hover {
-    border-color: var(--color-rule);
-    color: var(--color-text-body);
+  .card:has(.link:hover) {
+    border-color: var(--color-border-control);
     box-shadow: var(--elevation-2);
   }
-  .card:hover .go {
-    opacity: 1;
+  .link:hover {
+    color: var(--color-text-body);
+    text-decoration: none;
+  }
+  .link:hover .name {
+    color: var(--color-accent);
   }
 }
-
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
   .card {
     transition:
-      translate var(--dur-base) var(--ease-enter),
-      box-shadow var(--dur-base) var(--ease-enter),
-      border-color var(--dur-base) var(--ease-enter);
+      border-color var(--dur-fast) var(--ease-enter),
+      box-shadow var(--dur-base) var(--ease-enter);
   }
-  .card:hover {
-    translate: 0 -4px;
-  }
-  .svg,
   .photo {
-    transition: transform var(--dur-slow) var(--ease-enter);
+    transition: scale var(--dur-slow) var(--ease-enter);
   }
-  .card:hover .svg,
-  .card:hover .photo {
-    transform: scale(1.04);
-  }
-  .go {
-    transition:
-      opacity var(--dur-base) var(--ease-enter),
-      translate var(--dur-base) var(--ease-enter);
-  }
-  .card:hover .go {
-    translate: 0.25rem 0;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .link:hover .photo {
+    scale: 1.03;
   }
 }

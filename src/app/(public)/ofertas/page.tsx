@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { Scene } from "@/components/art/Scene";
 import { Page, PageHeader } from "@/components/ui";
 import { PostingsBrowser } from "@/components/postings/PostingsBrowser";
+import { COMPANY_REFS } from "@/lib/companies/data";
 import { fetchPostings, PAGE_SIZE } from "@/lib/postings/query";
 import { createClient } from "@/lib/supabase/server";
 import { parseFilters } from "@/lib/postings/types";
@@ -40,6 +42,7 @@ export default async function OffersPage({ searchParams }: { searchParams: Searc
   return (
     <Page wide>
       <PageHeader
+        aside={<Scene kind="offers" />}
         size="tool"
         eyebrow="Ofertas"
         title={
@@ -59,6 +62,7 @@ export default async function OffersPage({ searchParams }: { searchParams: Searc
         signedIn={saved.signedIn}
         savedRefs={saved.refs}
         onlySaved={first(params.guardadas) === "1"}
+        companies={COMPANY_REFS}
       />
 
       <p className={styles.note}>

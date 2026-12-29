@@ -5,7 +5,7 @@ import styles from "./route.module.css";
 type Stop = { title: string; text: string; href: string; link: string };
 
 /** Five stops, in order; each links to the page that does that step. */
-export const ROUTE_STOPS: readonly Stop[] = [
+const ROUTE_STOPS: readonly Stop[] = [
   {
     title: "Encuentra tu industria",
     text: "Qué se hace en cada una, quién contrata en España y cómo se sube.",

@@ -31,7 +31,7 @@ export function MessageTemplate({ children }: { children?: ReactNode }) {
       <div ref={body} className={styles.body}>
         {children}
       </div>
-      <p role="status" className={styles.sr}>
+      <p role="status" className="sr-only">
         {copied ? "Plantilla copiada al portapapeles" : ""}
       </p>
     </figure>

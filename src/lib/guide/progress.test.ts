@@ -5,7 +5,6 @@ import {
   getReadSnapshot,
   GUIDE_PROGRESS_EVENT,
   GUIDE_PROGRESS_KEY,
-  isChapterRead,
   markChapterRead,
   nextUnreadChapter,
   parseProgress,
@@ -94,8 +93,6 @@ describe("localStorage guide progress", () => {
     expect(markChapterRead("consultoria", "como-funciona")).toEqual(["como-funciona"]);
     expect(markChapterRead("consultoria", "subsectores")).toEqual(["como-funciona", "subsectores"]);
 
-    expect(isChapterRead("consultoria", "como-funciona")).toBe(true);
-    expect(isChapterRead("consultoria", "sueldos")).toBe(false);
     expect(getReadChapters("consultoria")).toEqual(["como-funciona", "subsectores"]);
     expect(splitReadSnapshot(getReadSnapshot("consultoria"))).toEqual([
       "como-funciona",

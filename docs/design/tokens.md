@@ -14,14 +14,13 @@ so a value that drops below AA fails `npm test`).
 | ----------------------- | --------------------------------- | ------------------------------------------------------------------------------------------- |
 | `--font-display`        | Newsreader, variable, `opsz`      | h1-h3, `PageHeader` title, big figures (`Stat`, card values). Weight 500, light 400         |
 | `--font-display-italic` | Newsreader italic                 | an emphasised word inside a heading (`h1 em`); separate file, never preloaded               |
-| `--font-serif`          | alias of `--font-display`         | old name, kept                                                                              |
 | `--font-sans`           | Source Sans 3 (variable, 400-700) | body, UI, buttons, labels, tables, eyebrows, counters, chapter numbers, badges, h4 and down |
 | `--font-mono`           | system monospace stack            | `code` and `pre` only (no webfont)                                                          |
 
 Both faces are self-hosted by `next/font/google` with `display: swap`; only the two upright files
 are preloaded. Eyebrows, counters and chapter numbers ("01") are sentence case in the text face
 with `font-variant-numeric: var(--numeric-tabular)` (`tabular-nums lining-nums`) and no
-letter-spacing: `--tracking-eyebrow` and `--tracking-label` stay as names at `0`.
+letter-spacing (`--tracking-eyebrow` is `0`).
 
 | Token                                    | Value                      | Note                                     |
 | ---------------------------------------- | -------------------------- | ---------------------------------------- |
@@ -35,22 +34,24 @@ letter-spacing: `--tracking-eyebrow` and `--tracking-label` stay as names at `0`
 Small steps are fixed (body copy must not drift with the viewport). From `xl` up, each step is a
 `clamp()` between its 375 px and 1280 px size.
 
-| Token                                 | 375 px | 768 px | 1280 px | Use                           |
-| ------------------------------------- | ------ | ------ | ------- | ----------------------------- |
-| `--text-2xs`                          | 11     | 11     | 11      | mockup micro labels only      |
-| `--text-caption`                      | 12     | 12     | 12      | captions                      |
-| `--text-xs` (= `--text-eyebrow`)      | 13     | 13     | 13      | meta, tags, eyebrow           |
-| `--text-sm`                           | 15     | 15     | 15      | UI text, buttons, table cells |
-| `--text-base`                         | 17     | 17     | 17      | body                          |
-| `--text-lg`                           | 19     | 19     | 19      | large body                    |
-| `--text-lead`                         | 18     | 19     | 20      | page lead paragraph           |
-| `--text-xl`                           | 21     | 22     | 24      | h3                            |
-| `--text-2xl`                          | 26     | 29     | 33      | h2                            |
-| `--text-3xl` (= `--text-h1-tool`)     | 33     | 39     | 46      | h1 of a tool page             |
-| `--text-stat`                         | 41     | 51     | 60      | big numbers in bands          |
-| `--text-display` (= `--text-h1-page`) | 42     | 53     | 68      | h1 of a content page          |
-| `--text-band`                         | 36     | 49     | 64      | marketing band headlines      |
-| `--text-hero` (= `--text-h1-hero`)    | 46     | 71     | 96      | home hero                     |
+| Token                            | 375 px | 768 px | 1280 px | Use                           |
+| -------------------------------- | ------ | ------ | ------- | ----------------------------- |
+| `--text-2xs`                     | 11     | 11     | 11      | mockup micro labels only      |
+| `--text-caption`                 | 12     | 12     | 12      | captions                      |
+| `--text-xs` (= `--text-eyebrow`) | 13     | 13     | 13      | meta, tags, eyebrow           |
+| `--text-sm`                      | 15     | 15     | 15      | UI text, buttons, table cells |
+| `--text-base`                    | 17     | 17     | 17      | body                          |
+| `--text-lg`                      | 19     | 19     | 19      | large body                    |
+| `--text-lead`                    | 18     | 19     | 20      | page lead paragraph           |
+| `--text-xl`                      | 21     | 22     | 24      | h3                            |
+| `--text-2xl`                     | 26     | 29     | 33      | h2                            |
+| `--text-3xl`                     | 32     | 39     | 46      | section title of a band       |
+| `--text-h1-tool`                 | 30     | 35     | 42      | h1 of a tool page (v9)        |
+| `--text-h1-page`                 | 34     | 41     | 50      | h1 of a content page (v9)     |
+| `--text-h1-hero`                 | 36     | 45     | 56      | h1 of `/industrias` (v9)      |
+| `--text-stat`                    | 41     | 51     | 60      | big numbers in bands          |
+| `--text-display`                 | 42     | 53     | 68      | display lines in bands        |
+| `--text-band`                    | 36     | 49     | 64      | marketing band headlines      |
 
 The wordmark lockup (`wordmark.module.css`, 1.5 rem / 2.25 rem) is a logo, not text: its size is
 the only intentional literal font size left.
@@ -61,8 +62,7 @@ the only intentional literal font size left.
 24`. Half steps exist for hairline gaps only. Optical offsets that sit between steps (`0.15rem`,
 `0.4rem`, `0.55rem`, one-off `calc()`) stay as they are: do not invent a token for them.
 
-Radii: `--radius-xs 2 · sm 6 · md 8 · lg 10 · xl 16 · 2xl 24 · full 9999`. `--radius-pill` is an alias
-of `--radius-full` (one value, two valid names; new code writes `--radius-full`). Shape grammar:
+Radii: `--radius-xs 2 · sm 6 · md 8 · lg 10 · xl 16 · 2xl 24 · full 9999`. Shape grammar:
 `--radius-full` for clickable pills and actions (`Button`, `Chip`, `Segmented`), `--radius-sm` for
 non-clickable labels (`Tag`), `--radius-md` for inputs and controls, `--radius-lg` for cards and
 callouts, `--radius-xl` for workbenches and simulators.
@@ -84,15 +84,13 @@ Media queries cannot read custom properties; breakpoints are written as literals
 
 Each level is a shadow plus the border colour that goes with it. Use them as a pair.
 
-| Level           | Shadow             | Border                 | Use                         |
-| --------------- | ------------------ | ---------------------- | --------------------------- |
-| `--elevation-0` | none               | `--elevation-0-border` | card on the page            |
-| `--elevation-1` | 1 px / 2 px blur   | `--elevation-1-border` | active tab, segmented thumb |
-| `--elevation-2` | 14 px / 32 px      | `--elevation-2-border` | hovered card, dropdown      |
-| `--elevation-3` | 16 px / 40 px      | `--elevation-3-border` | toast, drag preview         |
-| `--elevation-4` | ring + long shadow | `--elevation-4-border` | dialog, product window      |
-
-`--shadow-sm|lift|float|window` still work (aliases of levels 1–4).
+| Level           | Shadow              | Border                 | Use                         |
+| --------------- | ------------------- | ---------------------- | --------------------------- |
+| `--elevation-0` | none                | `--elevation-0-border` | card on the page            |
+| `--elevation-1` | 1 px + 4 px / 12 px | `--elevation-1-border` | active tab, segmented thumb |
+| `--elevation-2` | 14 px / 32 px       | `--elevation-2-border` | hovered card, dropdown      |
+| `--elevation-3` | 16 px / 40 px       | `--elevation-3-border` | toast, drag preview         |
+| `--elevation-4` | ring + long shadow  | `--elevation-4-border` | dialog, product window      |
 
 ## Stacking
 
@@ -102,7 +100,7 @@ lives in the top layer and needs none. Inside a component's own stacking context
 
 ## Motion
 
-Durations: `--dur-instant 90 · fast 140 · base 220 · slow 360 · slower 480` ms (`--dur` = `base`),
+Durations: `--dur-instant 90 · fast 140 · base 220 · slow 360 · slower 480` ms,
 `--dur-loop 1600` for infinite loops (they are gated by their own `no-preference` query),
 `--stagger 70` for sequenced entrances (multiply with `calc()`). Easings: `--ease-standard` (state
 changes), `--ease-enter` (decelerate in; = the old `--ease-out`), `--ease-exit` (accelerate out),
@@ -157,12 +155,12 @@ Two inline-SVG textures, used as masks so their ink is a themed token (no image 
 Utility classes live in [`src/styles/textures.css`](../../src/styles/textures.css); a demo is on
 `/dev/ui`.
 
-| Token / class                                           | Use                                                                                 |
-| ------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `--texture-grain`, `-size`, `-ink`                      | paper grain. On by default behind the page (`body::before`, fixed, 7 % / 4.5 % ink) |
-| `.texture-grain`                                        | the grain over an element's own background (a card, a band)                         |
-| `--texture-route`, `-ink`                               | a dotted route with waypoints, in the accent at 22 %                                |
-| `.texture-route` (+ `--route-size`, `--route-position`) | the route anchored to a corner of a block (default 40 rem, right top)               |
+| Token / class                                           | Use                                                                                   |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `--texture-grain`, `-size`, `-ink`                      | paper grain. On by default behind the page (`body::before`, fixed, 3.5 % / 4.5 % ink) |
+| `.texture-grain`                                        | the grain over an element's own background (a card, a band)                           |
+| `--texture-route`, `-ink`                               | a dotted route with waypoints, in the accent at 22 %                                  |
+| `.texture-route` (+ `--route-size`, `--route-position`) | the route anchored to a corner of a block (default 40 rem, right top)                 |
 
 Both inks become `transparent` under `prefers-reduced-transparency: reduce`, and the textures are
 hidden in forced colours. They sit behind content (`z-index: var(--z-below)` inside an isolated
@@ -178,39 +176,39 @@ the surface named after "over" (in sRGB: a close approximation of the oklch mix)
 | Foreground | Background | Min | Light | Inverse | Note |
 | -------------------------- | ------------------------------------------- | --- | ----- | ----- | ------- | ---------------------------- |
 | `--color-text` | `--color-bg` | 4.5 | 15.10 | 14.66 | |
-| `--color-text` | `--color-surface` | 4.5 | 16.40 | 12.22 | |
+| `--color-text` | `--color-surface` | 4.5 | 17.29 | 12.22 | |
 | `--color-text` | `--color-sunken` | 4.5 | 13.86 | 15.56 | |
 | `--color-text-body` | `--color-bg` | 4.5 | 11.15 | 10.79 | |
-| `--color-text-body` | `--color-surface` | 4.5 | 12.11 | 8.99 | |
+| `--color-text-body` | `--color-surface` | 4.5 | 12.76 | 8.99 | |
 | `--color-text-body` | `--color-sunken` | 4.5 | 10.24 | 11.44 | |
 | `--color-text-muted` | `--color-bg` | 4.5 | 5.78 | 8.01 | weakest text pair |
-| `--color-text-muted` | `--color-surface` | 4.5 | 6.28 | 6.68 | |
+| `--color-text-muted` | `--color-surface` | 4.5 | 6.62 | 6.68 | |
 | `--color-text-muted` | `--color-sunken` | 4.5 | 5.31 | 8.50 | |
 | `--color-accent` | `--color-bg` | 4.5 | 6.40 | 8.27 | links |
-| `--color-accent` | `--color-surface` | 4.5 | 6.96 | 6.90 | |
+| `--color-accent` | `--color-surface` | 4.5 | 7.33 | 6.90 | |
 | `--color-accent` | `--color-sunken` | 4.5 | 5.88 | 8.78 | |
 | `--color-accent-hover` | `--color-bg` | 4.5 | 9.26 | 10.76 | link hover |
-| `--color-accent-hover` | `--color-surface` | 4.5 | 10.06 | 8.97 | |
+| `--color-accent-hover` | `--color-surface` | 4.5 | 10.60 | 8.97 | |
 | `--color-accent-contrast` | `--color-accent` | 4.5 | 6.96 | 8.84 | teal button |
 | `--color-accent-contrast` | `--color-accent-hover` | 4.5 | 10.06 | 11.50 | teal button, hover |
 | `--color-bg` | `--color-text` | 4.5 | 15.10 | 14.66 | ink button (primary) |
 | `--color-bg` | `--color-danger` | 4.5 | 5.61 | 7.76 | danger button hover |
 | `--color-success` | `--color-bg` | 4.5 | 5.56 | 9.91 | |
-| `--color-success` | `--color-surface` | 4.5 | 6.04 | 8.26 | |
+| `--color-success` | `--color-surface` | 4.5 | 6.36 | 8.26 | |
 | `--color-danger` | `--color-bg` | 4.5 | 5.61 | 7.76 | |
-| `--color-danger` | `--color-surface` | 4.5 | 6.09 | 6.47 | |
+| `--color-danger` | `--color-surface` | 4.5 | 6.42 | 6.47 | |
 | `--color-text` | `--color-accent-soft over --color-bg` | 4.5 | 13.02 | 11.79 | active chip |
 | `--color-accent` | `--color-accent-soft over --color-bg` | 4.5 | 5.52 | 6.65 | active chip |
-| `--color-text` | `--color-warning over --color-surface` | 4.5 | 13.99 | 8.34 | warning tag (18% tint) |
+| `--color-text` | `--color-warning over --color-surface` | 4.5 | 14.64 | 8.34 | warning tag (18% tint) |
 | `--color-support-contrast` | `--color-support` | 4.5 | 9.38 | 11.68 | salvia highlight fill |
 | `--color-text` | `--color-support-soft over --color-bg` | 4.5 | 12.86 | 5.99 | salvia marker tint |
-| `--color-text` | `--color-support-soft over --color-surface` | 4.5 | 13.62 | 5.13 | salvia marker tint |
-| `--color-text-muted` | `--texture-grain-ink over --color-bg` | 4.5 | 5.07 | 7.96 | page grain, strongest pixel |
-| `--color-accent` | `--texture-grain-ink over --color-bg` | 4.5 | 5.61 | 8.22 | page grain, strongest pixel |
+| `--color-text` | `--color-support-soft over --color-surface` | 4.5 | 14.13 | 5.13 | salvia marker tint |
+| `--color-text-muted` | `--texture-grain-ink over --color-bg` | 4.5 | 5.42 | 7.99 | page grain, strongest pixel |
+| `--color-accent` | `--texture-grain-ink over --color-bg` | 4.5 | 6.00 | 8.25 | page grain, strongest pixel |
 | `--color-focus` | `--color-bg` | 3 | 6.40 | 8.27 | focus ring |
-| `--color-focus` | `--color-surface` | 3 | 6.96 | 6.90 | |
+| `--color-focus` | `--color-surface` | 3 | 7.33 | 6.90 | |
 | `--color-border-control` | `--color-bg` | 3 | 3.37 | 4.48 | input, select, textarea edge |
-| `--color-border-control` | `--color-surface` | 3 | 3.66 | 3.74 | |
+| `--color-border-control` | `--color-surface` | 3 | 3.86 | 3.74 | |
 
 Decorative, no minimum: `--color-border` on `--color-bg` is about 1.1:1 and `--color-rule` about
 1.4:1 in light. That is deliberate (hairlines, not content); anything the user must find uses

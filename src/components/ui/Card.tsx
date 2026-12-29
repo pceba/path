@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import styles from "./card.module.css";
 
-export type CardVariant = "default" | "link" | "stat" | "tool" | "posting" | "resource";
+type CardVariant = "default" | "link" | "stat" | "tool" | "posting" | "resource";
 
 /**
  * One card for every list of things. `variant` picks the shape:

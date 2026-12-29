@@ -11,13 +11,13 @@ import type { PrepSlug } from "../../../../../../content/catalog";
  * time, so file reads never run on a live request.
  */
 
-export type PrepMdxModule = {
+type PrepMdxModule = {
   default: ComponentType<{ components?: MDXComponents }>;
   /** Extra source numbers cited by custom components, not by inline `<Cite>`. */
   cites?: number[];
 };
 
-export type PrepMeta = {
+type PrepMeta = {
   meta: { reviewer: string | null; reviewed_at: string | null; next_review: string | null };
   sources: Source[];
 };

@@ -195,7 +195,7 @@ export function InteractiveCaseShell({
         </p>
       ) : null}
 
-      <p role="status" className={styles.srOnly}>
+      <p role="status" className="sr-only">
         {statusAnnouncement ?? ""}
       </p>
     </section>

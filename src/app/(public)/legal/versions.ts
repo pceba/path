@@ -31,5 +31,3 @@ export const LEGAL_DATES = {
   accessibility: "3 de diciembre de 2026",
   sponsorship: "3 de diciembre de 2026",
 } as const;
-
-export type LegalVersions = typeof LEGAL_VERSIONS;

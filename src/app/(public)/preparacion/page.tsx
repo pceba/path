@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Scene } from "@/components/art/Scene";
+import { SceneCards, type SceneCard } from "@/components/art/SceneCards";
+import { PREP_PHOTOS } from "@/components/guide/prep-photos";
 import { PrepLibrary, type PrepCard } from "@/components/library/PrepLibrary";
 import { ResumeStudyBanner } from "@/components/study/ResumeStudyBanner";
 import { Page, PageHeader, ROUTES } from "@/components/ui";
@@ -13,44 +15,45 @@ export const metadata: Metadata = {
     "CV y carta, guías de selección, ejercicios sin IA, banco de preguntas, práctica con IA y recursos para preparar un proceso de selección.",
 };
 
-/** Everything inside Preparación, in the order of the menu. */
-const AREAS = [
+/** Everything inside Preparación but the guides, which have their own section below. */
+const AREAS: readonly SceneCard[] = [
   {
     href: ROUTES.study,
+    scene: "study",
     title: "Mi estudio y plan",
     text: "Plan para tu entrevista, progreso por sector, apuntes y cola de repaso.",
   },
   {
     href: ROUTES.cvBlock,
+    scene: "cv",
     title: "CV y carta",
     text: "Guía, reglas por sector y plantillas, con la revisión del CV con IA.",
   },
   {
-    href: "#guias",
-    title: "Guías de selección",
-    text: "Las pruebas habituales: casos, técnicas, modelización, assessment centres, fit y networking.",
-  },
-  {
     href: ROUTES.exercises,
+    scene: "exercises",
     title: "Ejercicios sin IA",
     text: "Gimnasio de cálculo mental, lectura de gráficos (Exhibit Drill) y un ejercicio guiado por industria.",
   },
   {
     href: ROUTES.questionBank,
+    scene: "questions",
     title: "Banco de preguntas",
     text: "Preguntas tipo y una rúbrica que puedes imprimir.",
   },
   {
     href: ROUTES.practiceAi,
+    scene: "practice",
     title: "Práctica con IA",
     text: "Entrevistas simuladas con tu propia clave, que no sale de tu navegador.",
   },
   {
     href: ROUTES.resources,
+    scene: "resources",
     title: "Recursos",
     text: "Biblioteca de material externo revisado, con la fecha de revisión.",
   },
-] as const;
+];
 
 export default function PreparationIndex() {
   // The CV guide is the CV block (listed above), not a card here.
@@ -65,6 +68,7 @@ export default function PreparationIndex() {
         ? "Todas las industrias"
         : g.industries.map((s) => getIndustry(s)?.title ?? s).join(", "),
     ready: g.hasContent,
+    photo: PREP_PHOTOS[g.slug],
   }));
   const industries = INDUSTRIES.map((i) => ({ slug: i.slug, title: i.title }));
   return (
@@ -76,6 +80,7 @@ export default function PreparationIndex() {
         ]}
       />
       <PageHeader
+        aside={<Scene kind="prep" />}
         size="tool"
         title="Preparación de procesos"
         eyebrow="Preparación"
@@ -88,16 +93,7 @@ export default function PreparationIndex() {
         <h2 id="areas" className={styles.areasTitle}>
           Qué hay en Preparación
         </h2>
-        <ul className={styles.areaList}>
-          {AREAS.map((a) => (
-            <li key={a.title}>
-              <Link href={a.href} className={styles.areaLink}>
-                <span className={styles.areaName}>{a.title}</span>
-                <span className={styles.areaText}>{a.text}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <SceneCards items={AREAS} />
       </section>
 
       <section aria-labelledby="guias-titulo" id="guias" className={styles.areas}>

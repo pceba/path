@@ -21,7 +21,7 @@ const KIND_LABELS: Record<SponsoredKind, string> = {
   reto: "Reto",
 };
 
-export type SponsoredCardProps = {
+type SponsoredCardProps = {
   placement: SponsoredPlacement;
   className?: string;
 };
@@ -56,7 +56,7 @@ export function SponsoredCard({ placement, className }: SponsoredCardProps) {
           className={styles.link}
         >
           <span>{placement.ctaLabel}</span>
-          <span className={styles.srOnly}>
+          <span className="sr-only">
             {" "}
             ({placement.title}, de {placement.sponsor}, se abre en una nueva pestaña)
           </span>

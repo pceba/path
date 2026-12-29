@@ -29,7 +29,7 @@ export async function loadOgFonts() {
 }
 
 /** What the card shows on the right: an industry cover or a tool's icon cover. */
-export type OgArt = { industry: IndustrySlug } | { tool: IconName };
+type OgArt = { industry: IndustrySlug } | { tool: IconName };
 
 const ART_W = 448;
 const ART_H = 280;

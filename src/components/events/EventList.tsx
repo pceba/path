@@ -1,4 +1,5 @@
-import { EmptyState, Tag } from "@/components/ui";
+import { Icon } from "@/components/icons";
+import { EmptyState } from "@/components/ui";
 import { formatDate } from "@/components/ui/Sources";
 import { formatRange } from "@/lib/events/events";
 import { FORMAT_LABELS, KIND_LABELS, type CareerEvent, type EventStatus } from "@/lib/events/types";
@@ -7,16 +8,37 @@ import styles from "./events.module.css";
 
 const INDUSTRY_TITLES = new Map<string, string>(INDUSTRIES.map((i) => [i.slug, i.title]));
 
-const STATUS_TAG: Record<EventStatus, { label: string; tone: "accent" | "neutral" | "muted" }> = {
-  upcoming: { label: "Próximo", tone: "accent" },
-  nodates: { label: "Sin fechas", tone: "neutral" },
-  past: { label: "Ya celebrado", tone: "muted" },
-};
+const MONTHS = [
+  "ene",
+  "feb",
+  "mar",
+  "abr",
+  "may",
+  "jun",
+  "jul",
+  "ago",
+  "sept",
+  "oct",
+  "nov",
+  "dic",
+];
 
-/** Where and how, only what the official page states. */
-function whereLine(e: CareerEvent): string {
-  const parts = [e.city, e.format ? FORMAT_LABELS[e.format] : null].filter(Boolean);
-  return parts.length > 0 ? parts.join(", ") : "Ciudad y formato en la web oficial";
+/** The day like a calendar leaf. Decorative: the full date is written next to it. */
+function DateLeaf({ iso }: { iso: string | null }) {
+  const [year, month, day] = iso ? iso.split("-").map(Number) : [];
+  return (
+    <span className={styles.leaf} data-empty={iso ? undefined : ""} aria-hidden="true">
+      {iso ? (
+        <>
+          <span className={styles.leafMonth}>{MONTHS[month! - 1]}</span>
+          <span className={styles.leafDay}>{day}</span>
+          <span className={styles.leafYear}>{year}</span>
+        </>
+      ) : (
+        <Icon name="calendar" size={24} />
+      )}
+    </span>
+  );
 }
 
 function Row({ e, status }: { e: CareerEvent; status: EventStatus }) {
@@ -24,48 +46,67 @@ function Row({ e, status }: { e: CareerEvent; status: EventStatus }) {
     e.industries.length === 0
       ? "Todas las industrias"
       : e.industries.map((s) => INDUSTRY_TITLES.get(s) ?? s).join(", ");
+  // Where and how, only what the official page states.
+  const where = [e.city, e.format ? FORMAT_LABELS[e.format] : null].filter(Boolean).join(", ");
   return (
-    <li className={styles.row}>
+    <li className={styles.card} data-status={status}>
       <div className={styles.head}>
-        <h3 className={styles.name}>{e.name}</h3>
-        <Tag tone={STATUS_TAG[status].tone}>{STATUS_TAG[status].label}</Tag>
-        <Tag tone="muted">{KIND_LABELS[e.kind]}</Tag>
+        <DateLeaf iso={e.starts} />
+        <div className={styles.headText}>
+          <p className={styles.kind}>{KIND_LABELS[e.kind]}</p>
+          <h3 className={styles.name}>{e.name}</h3>
+          <p className={styles.when}>
+            {e.starts ? (
+              <>
+                {status === "past" ? "Última edición: " : ""}
+                <time dateTime={e.starts}>{formatRange(e.starts, e.ends)}</time>
+              </>
+            ) : (
+              "Fechas en la web oficial"
+            )}
+          </p>
+        </div>
       </div>
-      <p className={styles.when}>
-        {e.starts ? (
-          <>
-            {status === "past" ? "Última edición: " : ""}
-            <time dateTime={e.starts}>{formatRange(e.starts, e.ends)}</time>
-            {` (${e.edition})`}
-          </>
-        ) : (
-          <>Fechas en la web oficial ({e.edition})</>
-        )}
-      </p>
-      <p className={styles.where}>
-        {whereLine(e)}. {topics}.
-      </p>
-      <p className={styles.organiser}>Organiza: {e.organiser}.</p>
       <p className={styles.note}>
         {e.note}
         {status === "past" ? " Para la próxima edición, mira la web oficial." : ""}
       </p>
-      <div className={styles.actions}>
-        <a className={styles.link} href={e.source_url} target="_blank" rel="noopener noreferrer">
-          Web oficial
-          <span className={styles.sr}> de {e.name} (se abre en una pestaña nueva)</span>
-        </a>
-        {status === "upcoming" ? (
-          <a className={styles.link} href={`/eventos/ics/${e.id}`} download={`${e.id}.ics`}>
-            Añadir al calendario
-            <span className={styles.sr}> ({e.name})</span>
+      <dl className={styles.facts}>
+        <div>
+          <dt>Edición</dt>
+          <dd>{e.edition}</dd>
+        </div>
+        <div>
+          <dt>Dónde</dt>
+          <dd>{where || "En la web oficial"}</dd>
+        </div>
+        <div>
+          <dt>Industrias</dt>
+          <dd>{topics}</dd>
+        </div>
+        <div>
+          <dt>Organiza</dt>
+          <dd>{e.organiser}</dd>
+        </div>
+      </dl>
+      <div className={styles.foot}>
+        <div className={styles.actions}>
+          <a className={styles.link} href={e.source_url} target="_blank" rel="noopener noreferrer">
+            Web oficial
+            <span className="sr-only"> de {e.name} (se abre en una pestaña nueva)</span>
           </a>
-        ) : null}
+          {status === "upcoming" ? (
+            <a className={styles.link} href={`/eventos/ics/${e.id}`} download={`${e.id}.ics`}>
+              Añadir al calendario
+              <span className="sr-only"> ({e.name})</span>
+            </a>
+          ) : null}
+        </div>
+        <p className={styles.checked}>
+          Comprobado el <time dateTime={e.reviewed_at}>{formatDate(e.reviewed_at)}</time>; próxima
+          revisión <time dateTime={e.next_review}>{formatDate(e.next_review)}</time>.
+        </p>
       </div>
-      <p className={styles.checked}>
-        Comprobado el <time dateTime={e.reviewed_at}>{formatDate(e.reviewed_at)}</time>; próxima
-        revisión <time dateTime={e.next_review}>{formatDate(e.next_review)}</time>.
-      </p>
     </li>
   );
 }

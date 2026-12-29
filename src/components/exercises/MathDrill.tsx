@@ -21,6 +21,8 @@ import {
   type MathDrillRecord,
 } from "@/lib/exercises/math-drill";
 import { recordStudyActivity } from "@/lib/study/activity";
+import { DrillSummary } from "./DrillSummary";
+import drill from "./drill.module.css";
 import styles from "./math-drill.module.css";
 
 const SPRINT_DURATION = 60;
@@ -159,7 +161,6 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
   const [sprintState, setSprintState] = useState<SprintState>("idle");
   const [secondsLeft, setSecondsLeft] = useState(SPRINT_DURATION);
   const [sprintStats, setSprintStats] = useState<Stats>(EMPTY_STATS);
-  const [shareState, setShareState] = useState<"idle" | "copied" | "failed">("idle");
   const [announcement, setAnnouncement] = useState("");
 
   // Hydrate personal record only after mount so SSR and initial render match cleanly.
@@ -227,7 +228,6 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
 
   function handleModeChange(nextMode: DrillMode) {
     setMode(nextMode);
-    setShareState("idle");
     if (sprintMode && sprintState === "finished") {
       setSprintState("running");
       setSecondsLeft(SPRINT_DURATION);
@@ -239,7 +239,6 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
 
   function handleDifficultyChange(nextDifficulty: DrillDifficulty) {
     setDifficulty(nextDifficulty);
-    setShareState("idle");
     const label = DIFFICULTY_OPTIONS.find((d) => d.id === nextDifficulty)?.label ?? "Entrevista";
     setAnnouncement(`Dificultad cambiada a ${label}.`);
     resetQuestion(mode, nextDifficulty, false);
@@ -286,7 +285,6 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
   }
 
   function handleToggleSprint() {
-    setShareState("idle");
     if (sprintMode) {
       setSprintMode(false);
       setSprintState("idle");
@@ -303,7 +301,6 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
   }
 
   function handleRestartSprint() {
-    setShareState("idle");
     setSprintMode(true);
     setSprintState("running");
     setSecondsLeft(SPRINT_DURATION);
@@ -313,7 +310,6 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
   }
 
   function handleExitSprint() {
-    setShareState("idle");
     setSprintMode(false);
     setSprintState("idle");
     setSecondsLeft(SPRINT_DURATION);
@@ -410,19 +406,8 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
     difficultyLabel,
   });
 
-  async function handleCopyShare() {
-    try {
-      await navigator.clipboard.writeText(shareText);
-      setShareState("copied");
-      setAnnouncement("Resultado del sprint copiado al portapapeles.");
-    } catch {
-      setShareState("failed");
-      setAnnouncement("No se ha podido copiar al portapapeles.");
-    }
-  }
-
   return (
-    <div ref={cardRef} className={styles.card} data-testid="math-drill">
+    <div ref={cardRef} className={drill.card} data-testid="math-drill">
       {sprintMode ? (
         <div className={styles.sprintTrack} aria-hidden="true">
           <span
@@ -433,7 +418,7 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
         </div>
       ) : null}
 
-      <div className={styles.toolbar}>
+      <div className={drill.toolbar}>
         <div role="radiogroup" aria-label="Categoría de ejercicio" className={styles.categories}>
           {DRILL_CATEGORIES.map((cat, index) => {
             const active = mode === cat.id;
@@ -540,65 +525,34 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
         ) : null}
       </dl>
 
-      <div className={styles.srOnly} role="status" aria-live="polite">
+      <div className="sr-only" role="status" aria-live="polite">
         {announcement}
       </div>
 
       {sprintMode && sprintState === "finished" ? (
-        <div className={styles.summary} data-testid="sprint-summary">
-          <div className={styles.summaryHead}>
-            <Tag tone="accent" variant="mono">
-              Sprint completado
-            </Tag>
-            <h3 className={styles.summaryTitle}>60 segundos terminados</h3>
-            <p className={styles.summaryText}>{sprintFeedbackCopy(sprintStats)}</p>
-          </div>
-
-          <dl className={styles.summaryGrid}>
-            <div className={styles.summaryStat}>
-              <dt>Aciertos</dt>
-              <dd>
-                {sprintStats.correct} / {sprintStats.attempted}
-              </dd>
-            </div>
-            <div className={styles.summaryStat}>
-              <dt>Precisión</dt>
-              <dd>{accuracyPct !== null ? `${accuracyPct} %` : "0 %"}</dd>
-            </div>
-            <div className={styles.summaryStat}>
-              <dt>Mejor racha</dt>
-              <dd>{sprintStats.bestStreak}</dd>
-            </div>
-          </dl>
-
-          <div className={styles.shareBox} data-testid="math-share-card">
-            <p className={styles.shareLabel}>Comparte tu resultado sin rastreo ni cookies</p>
-            <p className={styles.sharePreview}>{shareText}</p>
-          </div>
-
-          <div className={styles.actions}>
-            <Button type="button" variant="primary" onClick={handleCopyShare}>
-              Copiar resultado
-            </Button>
-            <Button variant="secondary" data-sprint-restart="true" onClick={handleRestartSprint}>
-              Repetir sprint de 60 s
-            </Button>
-            <Button variant="ghost" onClick={handleExitSprint}>
-              Volver al modo sin reloj
-            </Button>
-          </div>
-          {shareState === "copied" ? (
-            <p className={styles.shareFeedback} role="status">
-              Resultado copiado. Listo para pegar donde quieras.
-            </p>
-          ) : shareState === "failed" ? (
-            <p className={styles.shareFeedback} role="status">
-              No hemos podido acceder al portapapeles; puedes copiar el texto de arriba manualmente.
-            </p>
-          ) : null}
-        </div>
+        <DrillSummary
+          testId="sprint-summary"
+          shareTestId="math-share-card"
+          tag="Sprint completado"
+          title="60 segundos terminados"
+          text={sprintFeedbackCopy(sprintStats)}
+          stats={[
+            ["Aciertos", `${sprintStats.correct} / ${sprintStats.attempted}`],
+            ["Precisión", `${accuracyPct ?? 0} %`],
+            ["Mejor racha", sprintStats.bestStreak],
+          ]}
+          shareText={shareText}
+          onAnnounce={setAnnouncement}
+        >
+          <Button variant="secondary" data-sprint-restart="true" onClick={handleRestartSprint}>
+            Repetir sprint de 60 s
+          </Button>
+          <Button variant="ghost" onClick={handleExitSprint}>
+            Volver al modo sin reloj
+          </Button>
+        </DrillSummary>
       ) : (
-        <div className={styles.stage}>
+        <div className={drill.stage}>
           <div className={styles.meta}>
             <Tag tone="accent" variant="mono">
               {question.categoryLabel}
@@ -654,7 +608,7 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
             ) : null}
 
             {phase === "idle" ? (
-              <div className={styles.actions}>
+              <div className={drill.actions}>
                 <Button type="button" variant="ghost" onClick={handleReveal}>
                   Ver truco sin responder
                 </Button>

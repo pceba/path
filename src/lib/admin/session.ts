@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import type { AdminRole } from "./types";
 
-export type AdminSessionResult =
+type AdminSessionResult =
   | { ok: false; reason: "unconfigured" | "unauthenticated" | "mfa_required" | "forbidden" }
   | {
       ok: true;

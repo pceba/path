@@ -5,11 +5,11 @@
 .header {
   display: grid;
   /* One top-padding rule for every page, whatever the size. */
-  padding-block: var(--page-top) var(--space-10);
+  padding-block: var(--page-top) var(--space-8);
 }
 .body {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-3);
   justify-items: start;
   align-content: start;
   min-inline-size: 0;
@@ -52,7 +52,7 @@
   font-style: italic;
 }
 .hero .title {
-  max-width: 16ch;
+  max-width: 20ch;
   font-size: var(--text-h1-hero);
   line-height: var(--leading-hero);
   letter-spacing: var(--tracking-hero);
@@ -98,31 +98,35 @@
   justify-content: center;
 }
 
-/* Aside: hidden on a phone unless asked for; to the right from 64 rem. */
+/*
+ * Aside: hidden on a phone unless asked for; to the right from 48 rem. A picture or an illustration
+ * there balances the title, so the top of a page is never half empty.
+ */
 .aside {
   display: none;
   min-inline-size: 0;
 }
 .asidePhone .aside {
   display: block;
-  margin-block-start: var(--space-8);
+  margin-block-start: var(--space-6);
 }
 .aside > :where(img, svg) {
   max-inline-size: 100%;
   block-size: auto;
 }
 
-@media (min-width: 64rem) {
+@media (min-width: 48rem) {
   .withAside {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.7fr);
-    column-gap: var(--space-12);
-    align-items: end;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+    column-gap: var(--space-10);
+    /* From the top, not centred: the title stays in the same place from one page to the next. */
+    align-items: start;
   }
   .withAside .aside,
   .asidePhone .aside {
     display: block;
     margin-block-start: 0;
     justify-self: end;
-    inline-size: min(100%, 28rem);
+    inline-size: 100%;
   }
 }

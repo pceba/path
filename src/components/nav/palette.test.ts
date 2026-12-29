@@ -15,6 +15,7 @@ describe("command palette data", () => {
         "Guías de industria",
         "Preparación",
         "Oportunidades",
+        "Empresas",
         "Comunidad",
         "Cuenta",
         "Legal",
@@ -62,6 +63,12 @@ describe("searchPalette", () => {
     expect(hits.length).toBeGreaterThan(0);
     expect(hits[0]?.href).toBe("/industrias/banca-de-inversion/proceso");
     expect(searchPalette(items, "zzzz qqqq")).toEqual([]);
+  });
+
+  it("finds a firm by its name or by the name people use", () => {
+    expect(searchPalette(items, "deloitte")[0]?.href).toBe("/empresas/deloitte");
+    expect(searchPalette(items, "bcg")[0]?.href).toBe("/empresas/bcg");
+    expect(searchPalette(items, "uria")[0]?.href).toBe("/empresas/uria-menendez");
   });
 
   it("finds tools by the words people use", () => {

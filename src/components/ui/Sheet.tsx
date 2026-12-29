@@ -66,7 +66,7 @@ export function Sheet({
       }}
     >
       <div className={styles.panel}>
-        <div className={hideTitle ? styles.srOnly : styles.head}>
+        <div className={hideTitle ? "sr-only" : styles.head}>
           <h2 id={titleId} className={styles.title}>
             {title}
           </h2>

@@ -8,7 +8,7 @@ import { ROUTES } from "@/components/ui/site-data";
 import { validateNewsletterInput, type NewsletterFieldErrors } from "@/lib/newsletter/validation";
 import styles from "./newsletter.module.css";
 
-export type NewsletterIndustryOption = {
+type NewsletterIndustryOption = {
   slug: IndustrySlug;
   label: string;
 };

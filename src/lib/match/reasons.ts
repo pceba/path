@@ -5,7 +5,7 @@
  * pinned to the Rust strings by `reasons.test.ts`; a reason this file does not know is shown as
  * the engine wrote it, never dropped.
  */
-export type Explained = {
+type Explained = {
   /** Short label, the part to scan. */
   title: string;
   /** One sentence: what matched and in which field of the profile. `null` for unknown reasons. */

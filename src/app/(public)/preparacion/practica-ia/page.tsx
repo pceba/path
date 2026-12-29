@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Scene } from "@/components/art/Scene";
 import { PracticeApp } from "@/components/practice/PracticeApp";
 import { MODES, type ModeId } from "@/lib/practice/modes";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
@@ -53,6 +54,7 @@ export default async function PracticePage({ searchParams }: { searchParams: Sea
           ]}
         />
         <PageHeader
+          aside={<Scene kind="practice" />}
           size="tool"
           eyebrow="Preparación"
           title="Práctica de entrevistas con IA"

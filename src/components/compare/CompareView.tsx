@@ -94,7 +94,7 @@ export function CompareView({ initial }: { initial?: IndustrySlug[] }) {
         <>
           <div className={styles.tableWrap} data-testid="compare-table">
             <table className={styles.table}>
-              <caption className={styles.srOnly}>Comparación de industrias</caption>
+              <caption className="sr-only">Comparación de industrias</caption>
               <thead>
                 <tr>
                   <td />

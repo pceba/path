@@ -1,15 +1,3 @@
-/* Interactive mental-math drill card (Identity v8: Piedra y salvia, light only). */
-
-.card {
-  display: grid;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--elevation-1);
-  overflow: clip;
-  min-width: 0;
-}
-
 /* ---------- Sprint progress track ---------- */
 .sprintTrack {
   block-size: 4px;
@@ -32,18 +20,6 @@
   .sprintFill {
     transition: width var(--dur-base) var(--ease-standard);
   }
-}
-
-/* ---------- Top control bar ---------- */
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-4) clamp(var(--space-4), 3vw, var(--space-6));
-  border-block-end: 1px solid var(--color-border);
-  min-width: 0;
 }
 
 .categories {
@@ -229,14 +205,6 @@
   text-underline-offset: 4px;
 }
 
-/* ---------- Question stage ---------- */
-.stage {
-  display: grid;
-  gap: var(--space-5);
-  padding: clamp(var(--space-5), 3.5vw, var(--space-8)) clamp(var(--space-4), 3vw, var(--space-6));
-  min-width: 0;
-}
-
 .meta {
   display: flex;
   flex-wrap: wrap;
@@ -350,13 +318,6 @@
   font: 600 var(--text-sm) / 1 var(--font-sans);
   font-variant-numeric: var(--numeric-tabular);
   white-space: nowrap;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
 }
 
 .error {
@@ -480,102 +441,6 @@
   font-family: var(--font-mono);
   font-size: var(--text-caption);
   color: var(--color-text);
-}
-
-/* ---------- Sprint summary ---------- */
-.summary {
-  display: grid;
-  gap: var(--space-5);
-  padding: clamp(var(--space-5), 3.5vw, var(--space-8)) clamp(var(--space-4), 3vw, var(--space-6));
-}
-
-.summaryHead {
-  display: grid;
-  gap: var(--space-2);
-}
-
-.summaryTitle {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: var(--weight-display);
-  font-size: var(--text-2xl);
-  line-height: var(--leading-tight);
-  color: var(--color-text);
-}
-
-.summaryText {
-  margin: 0;
-  max-width: 56ch;
-  font: 400 var(--text-base) / var(--leading-normal) var(--font-sans);
-  color: var(--color-text-body);
-}
-
-.summaryGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
-  gap: var(--space-3);
-  margin: 0;
-}
-
-.summaryStat {
-  display: grid;
-  gap: var(--space-1);
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-bg);
-}
-
-.summaryStat dt {
-  font: 500 var(--text-xs) / 1.2 var(--font-sans);
-  color: var(--color-text-muted);
-}
-
-.summaryStat dd {
-  margin: 0;
-  font-family: var(--font-sans);
-  font-size: var(--text-2xl);
-  font-weight: 600;
-  line-height: 1.1;
-  font-variant-numeric: var(--numeric-tabular);
-  color: var(--color-text);
-}
-
-.shareBox {
-  display: grid;
-  gap: var(--space-2);
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-bg);
-}
-
-.shareLabel {
-  margin: 0;
-  font: 600 var(--text-xs) / 1.3 var(--font-sans);
-  color: var(--color-text-muted);
-}
-
-.sharePreview {
-  margin: 0;
-  font: 400 var(--text-xs) / 1.5 var(--font-sans);
-  color: var(--color-text-body);
-  white-space: pre-line;
-}
-
-.shareFeedback {
-  margin: 0;
-  font: 500 var(--text-xs) / 1.4 var(--font-sans);
-  color: var(--color-accent);
-}
-
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 @media (max-width: 34rem) {

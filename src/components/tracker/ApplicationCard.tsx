@@ -1,0 +1,98 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { CompanyLogo } from "@/components/companies/CompanyLogo";
+import { Icon } from "@/components/icons";
+import { Tag } from "@/components/ui/Tag";
+import { matchCompany, type CompanyRef } from "@/lib/companies/match";
+import { INDUSTRY_LABELS } from "@/lib/postings/types";
+import type { Deadline } from "@/lib/tracker/insights";
+import type { Application } from "@/lib/tracker/types";
+import styles from "./application-card.module.css";
+
+const dateFmt = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short" });
+export function formatDay(iso: string): string {
+  return dateFmt.format(new Date(`${iso}T00:00:00`));
+}
+
+type CardApplication = Pick<
+  Application,
+  "firm" | "industry" | "role" | "applied_on" | "next_step" | "next_step_on" | "url"
+>;
+
+/**
+ * One application in three zones that never blend: who and what (logo, firm, role), what comes
+ * next (tinted, with its date and whether it is late) and what you can do with it (`actions`).
+ * Presentational, so the home shows the same card people get in /candidaturas.
+ */
+export function ApplicationCard({
+  application: a,
+  companies,
+  deadline = null,
+  headingLevel: Heading = "h3",
+  actions,
+}: {
+  application: CardApplication;
+  /** Known firms, to show the logo and link to the profile. */
+  companies: readonly CompanyRef[];
+  deadline?: Deadline;
+  headingLevel?: "h3" | "h4";
+  actions?: ReactNode;
+}) {
+  const company = matchCompany(a.firm, companies);
+  const hasNext = Boolean(a.next_step || a.next_step_on);
+  return (
+    <>
+      <div className={styles.who}>
+        <CompanyLogo name={a.firm} logo={company?.logo} size="sm" />
+        {deadline ? (
+          <Tag tone={deadline === "overdue" ? "danger" : "warning"}>
+            {deadline === "overdue" ? "Vencido" : "Esta semana"}
+          </Tag>
+        ) : null}
+        <div className={styles.names}>
+          <Heading className={styles.firm}>
+            {company ? <Link href={`/empresas/${company.slug}`}>{a.firm}</Link> : a.firm}
+          </Heading>
+          {a.role ? <p className={styles.role}>{a.role}</p> : null}
+        </div>
+      </div>
+      {a.industry || a.applied_on || a.url ? (
+        <ul className={styles.facts}>
+          {a.industry ? <li>{INDUSTRY_LABELS[a.industry]}</li> : null}
+          {a.applied_on ? <li>Enviada el {formatDay(a.applied_on)}</li> : null}
+          {a.url ? (
+            <li>
+              <a href={a.url} target="_blank" rel="noopener noreferrer">
+                Ver oferta
+              </a>
+            </li>
+          ) : null}
+        </ul>
+      ) : null}
+      <div
+        className={styles.next}
+        data-deadline={deadline ?? undefined}
+        data-empty={!hasNext || undefined}
+      >
+        <p className={styles.nextHead}>
+          <Icon name="flag" size={14} />
+          <span>Próximo paso</span>
+        </p>
+        {hasNext ? (
+          <p className={styles.nextText}>
+            {a.next_step_on ? (
+              <time dateTime={a.next_step_on}>{formatDay(a.next_step_on)}</time>
+            ) : null}
+            {a.next_step ? <span>{a.next_step}</span> : null}
+          </p>
+        ) : (
+          <p className={styles.nextText}>Sin apuntar</p>
+        )}
+      </div>
+      {actions ? <div className={styles.actions}>{actions}</div> : null}
+    </>
+  );
+}
+
+/** The card's own box, for the list item (or div) that holds an `ApplicationCard`. */
+export const applicationCardClass = styles.card!;

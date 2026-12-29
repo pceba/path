@@ -30,8 +30,8 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
   const groups = useMemo(() => {
     const found = query.trim()
       ? searchPalette(all, query)
-      : // Without a query keep it short: the guide pages are one search away.
-        all.filter((i) => i.group !== "Guías de industria");
+      : // Without a query keep it short: the guide pages and the firms are one search away.
+        all.filter((i) => i.group !== "Guías de industria" && i.group !== "Empresas");
     const map = new Map<string, PaletteItem[]>();
     for (const item of found) map.set(item.group, [...(map.get(item.group) ?? []), item]);
     return [...map.entries()];

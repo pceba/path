@@ -5,12 +5,10 @@ import { RouteArt } from "@/components/data-views/RouteArt";
 import {
   Button,
   EmptyState,
-  FilterBar,
   Notice,
   Skeleton,
   SortSelect,
   StatBar,
-  Tag,
   usePageAction,
 } from "@/components/ui";
 import { groupByStage, localDate, upcomingSteps } from "@/lib/tracker/derive";
@@ -29,6 +27,9 @@ import {
   type ApplicationDraft,
   type Stage,
 } from "@/lib/tracker/types";
+import { Icon } from "@/components/icons";
+import type { CompanyRef } from "@/lib/companies/match";
+import { ApplicationCard, applicationCardClass, formatDay } from "./ApplicationCard";
 import { ApplicationForm } from "./ApplicationForm";
 import { ExportBar } from "./ExportBar";
 import { UndoBar } from "./UndoBar";
@@ -40,11 +41,6 @@ export interface TrackerActions {
   update(id: string, draft: ApplicationDraft): Promise<string | null>;
   move(id: string, stage: Stage): Promise<string | null>;
   remove(id: string): Promise<string | null>;
-}
-
-const dateFmt = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short" });
-function formatDay(iso: string): string {
-  return dateFmt.format(new Date(`${iso}T00:00:00`));
 }
 
 /** The editable part of an entry, to put it back after "Deshacer". */
@@ -71,6 +67,7 @@ export function TrackerView({
   storageNote,
   persisted = true,
   banner,
+  companies = [],
 }: {
   /** `null` while the browser has not loaded yet. */
   items: Application[] | null;
@@ -79,6 +76,8 @@ export function TrackerView({
   storageNote: ReactNode;
   persisted?: boolean;
   banner?: ReactNode;
+  /** Firms with a profile: logo, link and suggestions in the form. */
+  companies?: readonly CompanyRef[];
 }) {
   const [panel, setPanel] = useState<Panel>(null);
   const [error, setError] = useState<string | null>(null);
@@ -118,7 +117,7 @@ export function TrackerView({
       <div className={styles.tracker}>
         <p className={styles.note}>{storageNote}</p>
         <div className={styles.loading} role="status">
-          <span className={styles.srOnly}>Cargando tus candidaturas…</span>
+          <span className="sr-only">Cargando tus candidaturas…</span>
           <Skeleton width="3rem" height="3rem" />
           <Skeleton width="min(16rem, 70%)" height="1.4rem" />
           <Skeleton lines={3} />
@@ -167,6 +166,7 @@ export function TrackerView({
       <ApplicationForm
         key={panel}
         initial={editing ?? null}
+        companies={companies}
         onCancel={() => setPanel(null)}
         onSubmit={async (draft) => {
           const message = await run(
@@ -204,7 +204,7 @@ export function TrackerView({
       ) : null}
       {banner}
       {error ? <Notice tone="alert">{error}</Notice> : null}
-      <p role="status" aria-live="polite" className={styles.srOnly}>
+      <p role="status" aria-live="polite" className="sr-only">
         {announce}
       </p>
 
@@ -242,9 +242,12 @@ export function TrackerView({
                   <ul className={styles.upcomingList}>
                     {upcoming.map((a) => (
                       <li key={a.id} className={styles.upcomingItem}>
-                        <span className={styles.date}>{formatDay(a.next_step_on!)}</span>
+                        <time dateTime={a.next_step_on!} className={styles.date}>
+                          {formatDay(a.next_step_on!)}
+                        </time>
                         <span>
-                          <strong>{a.firm}</strong>: {a.next_step ?? "Próximo paso"}
+                          <strong>{a.firm}</strong>
+                          <span>{a.next_step ?? "Próximo paso"}</span>
                         </span>
                       </li>
                     ))}
@@ -257,31 +260,26 @@ export function TrackerView({
           <div className={styles.bar}>
             <div className={styles.filter}>
               {items.length > 0 ? (
-                <FilterBar
-                  label="Filtros"
-                  sort={
-                    <SortSelect
-                      label="Filtrar por sector"
-                      value={sector}
-                      onChange={(v) => setSector(v as SectorFilter)}
-                      options={[
-                        { value: "all", label: "Todos" },
-                        ...INDUSTRY_SLUGS.map((slug) => ({
-                          value: slug,
-                          label: INDUSTRY_LABELS[slug],
-                        })),
-                        { value: "none", label: "Sin sector" },
-                      ]}
-                    />
-                  }
-                  extras={
-                    sector !== "all" ? (
-                      <span className={styles.filterCount}>
-                        {visible.length} de {items.length}
-                      </span>
-                    ) : null
-                  }
-                />
+                <>
+                  <SortSelect
+                    label="Filtrar por sector"
+                    value={sector}
+                    onChange={(v) => setSector(v as SectorFilter)}
+                    options={[
+                      { value: "all", label: "Todos" },
+                      ...INDUSTRY_SLUGS.map((slug) => ({
+                        value: slug,
+                        label: INDUSTRY_LABELS[slug],
+                      })),
+                      { value: "none", label: "Sin sector" },
+                    ]}
+                  />
+                  {sector !== "all" ? (
+                    <span className={styles.filterCount}>
+                      {visible.length} de {items.length}
+                    </span>
+                  ) : null}
+                </>
               ) : null}
             </div>
             <div className={styles.barActions}>
@@ -316,72 +314,52 @@ export function TrackerView({
                   onDrop={(e) => onDrop(e, slug)}
                 >
                   <h2 id={`stage-${slug}`} className={styles.columnTitle}>
-                    <span className={styles.stop} aria-hidden="true" />
                     {label} <span className={styles.count}>{column.length}</span>
                   </h2>
+                  {column.length === 0 ? <p className={styles.empty}>Nada aquí</p> : null}
                   <ul className={styles.cards}>
                     {column.map((a) => {
                       const deadline = deadlineStatus(a, today);
                       return (
                         <li
                           key={a.id}
-                          className={`${styles.item} ${deadline ? styles[deadline] : ""}`}
+                          className={`${applicationCardClass} ${styles.item}`}
                           data-testid="application"
                           data-app-id={a.id}
                           draggable
                           onDragStart={(e) => onDragStart(e, a)}
                         >
-                          <div className={styles.entryTop}>
-                            <h3 className={styles.firm}>{a.firm}</h3>
-                            {deadline ? (
-                              <Tag tone={deadline === "overdue" ? "danger" : "warning"}>
-                                {deadline === "overdue" ? "Vencido" : "Esta semana"}
-                              </Tag>
-                            ) : null}
-                          </div>
-                          {a.industry ? (
-                            <p className={styles.sector}>{INDUSTRY_LABELS[a.industry]}</p>
-                          ) : null}
-                          {a.role ? <p className={styles.role}>{a.role}</p> : null}
-                          {a.next_step || a.next_step_on ? (
-                            <p className={styles.next}>
-                              {a.next_step_on ? (
-                                <span className={styles.date}>{formatDay(a.next_step_on)}</span>
-                              ) : null}{" "}
-                              {a.next_step ?? ""}
-                            </p>
-                          ) : null}
-                          {a.url ? (
-                            <p className={styles.role}>
-                              <a href={a.url} target="_blank" rel="noopener noreferrer">
-                                Ver oferta
-                              </a>
-                            </p>
-                          ) : null}
-                          <div className={styles.cardActions}>
-                            <label className={styles.stageLabel}>
-                              <span className={styles.moveLabel}>Mover a…</span>
-                              <span className={styles.srOnly}> Fase de {a.firm}</span>
-                              <select
-                                className={styles.select}
-                                value={a.stage}
-                                onChange={(e) => void moveTo(a, e.target.value as Stage)}
-                              >
-                                {STAGES.map((s) => (
-                                  <option key={s.slug} value={s.slug}>
-                                    {STAGE_LABELS[s.slug]}
-                                  </option>
-                                ))}
-                              </select>
-                            </label>
-                            <Button
-                              variant="ghost"
-                              onClick={() => setPanel(a.id)}
-                              aria-label={`Editar ${a.firm}`}
-                            >
-                              Editar
-                            </Button>
-                          </div>
+                          <ApplicationCard
+                            application={a}
+                            companies={companies}
+                            deadline={deadline}
+                            actions={
+                              <>
+                                <label className={styles.stageLabel}>
+                                  <span className="sr-only">Fase de {a.firm}</span>
+                                  <select
+                                    className={styles.select}
+                                    value={a.stage}
+                                    onChange={(e) => void moveTo(a, e.target.value as Stage)}
+                                  >
+                                    {STAGES.map((s) => (
+                                      <option key={s.slug} value={s.slug}>
+                                        {STAGE_LABELS[s.slug]}
+                                      </option>
+                                    ))}
+                                  </select>
+                                </label>
+                                <button
+                                  type="button"
+                                  className={styles.edit}
+                                  onClick={() => setPanel(a.id)}
+                                  aria-label={`Editar ${a.firm}`}
+                                >
+                                  <Icon name="pen" size={18} />
+                                </button>
+                              </>
+                            }
+                          />
                         </li>
                       );
                     })}

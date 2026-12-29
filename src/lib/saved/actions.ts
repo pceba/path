@@ -11,8 +11,8 @@ const FULL = `Has llegado al máximo de ${MAX_SAVED} ofertas guardadas. Quita al
 const UNIQUE_VIOLATION = "23505";
 
 /** `signedOut` tells the caller to fall back to this browser's storage. */
-export type SaveResult = { error: string | null; duplicate?: boolean; signedOut?: boolean };
-export type ImportResult = { error: string | null; refs?: string[] };
+type SaveResult = { error: string | null; duplicate?: boolean; signedOut?: boolean };
+type ImportResult = { error: string | null; refs?: string[] };
 
 async function authed() {
   const supabase = await createClient();

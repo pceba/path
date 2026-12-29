@@ -21,11 +21,22 @@
   line-height: 1.4;
 }
 .fine {
-  flex: 1 1 24rem;
+  flex: 1 1 16rem;
   margin: 0;
   color: var(--color-text-muted);
   font-size: var(--text-sm);
   line-height: 1.5;
+}
+
+.all {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-block-size: var(--tap);
+  color: var(--color-accent);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-underline-offset: 3px;
 }
 
 .rows {
@@ -62,6 +73,15 @@
   place-items: center;
   min-block-size: var(--tap);
   padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-md);
+}
+a.item:active .mark {
+  background-color: var(--color-accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  a.item:hover .mark {
+    background-color: var(--color-text);
+  }
 }
 
 .mark {
@@ -74,15 +94,6 @@
     forced-color-adjust: none;
     background-color: CanvasText;
   }
-}
-
-.srOnly {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 /* Motion: only when the visitor has not asked for less; hovering the wall pauses it. */

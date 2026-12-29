@@ -15,14 +15,6 @@
   font: 400 var(--text-xs) / 1.5 var(--font-sans);
   font-variant-numeric: var(--numeric-tabular);
 }
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
 .dash {
   font-family: var(--font-sans);
   color: var(--color-text-muted);
@@ -38,8 +30,10 @@
 .source,
 .guide,
 .headNote a {
-  display: inline-block;
-  margin-top: var(--space-2);
+  display: block;
+  inline-size: fit-content;
+  margin-block-start: var(--space-1);
+  font-family: var(--font-sans);
   color: var(--color-accent);
   font-size: var(--text-xs);
   text-underline-offset: 3px;
@@ -92,6 +86,9 @@
   }
   .tableWrap {
     display: block;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
   }
   .table {
     width: 100%;
@@ -101,25 +98,33 @@
     font-size: var(--text-sm);
     line-height: 1.5;
   }
+  /* Fixed layout: the first row sets the widths, and its first cell is the empty corner. */
+  .table thead td {
+    width: 12rem;
+    border-block-end: 1px solid var(--color-border);
+  }
   .colHead {
     position: sticky;
     top: var(--header-h);
     z-index: var(--z-raised);
     padding: var(--space-4);
-    background: var(--color-bg);
-    border-bottom: 1px solid var(--color-rule);
-    text-align: left;
-    font-size: var(--text-lg);
+    background: var(--color-surface);
+    border-block-end: 1px solid var(--color-border);
+    border-start-end-radius: var(--radius-xl);
+    text-align: start;
+    font: var(--weight-display) var(--text-xl) / 1.2 var(--font-display);
+    letter-spacing: var(--tracking-display);
   }
   .rowHead {
-    width: 9rem;
-    padding: var(--space-4) var(--space-4) var(--space-4) 0;
+    padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
     border-bottom: 1px solid var(--color-border);
-    color: var(--color-text-muted);
-    font: 400 var(--text-xs) / 1.4 var(--font-sans);
-    text-align: left;
+    color: var(--color-text);
+    font: 600 var(--text-sm) / 1.4 var(--font-sans);
+    text-align: start;
     vertical-align: top;
-    font-variant-numeric: var(--numeric-tabular);
+  }
+  .table tbody tr:last-child > * {
+    border-block-end: 0;
   }
   .cell {
     padding: var(--space-4);

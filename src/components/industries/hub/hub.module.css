@@ -1,72 +1,209 @@
-/* Bands 3 and 4 of an industry hub. Bands 1 and 2 reuse src/components/guide/guide.module.css. */
+/* An industry hub: header (guide.module.css), progress, then one band per question. */
+.band {
+  display: grid;
+  gap: var(--space-5);
+  padding-block-start: var(--space-section);
+}
+.bandFirst {
+  padding-block-start: var(--space-8);
+}
+.bandHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+}
+.bandTitle {
+  margin: 0;
+  font: var(--weight-display) var(--text-3xl) / 1.12 var(--font-display);
+  letter-spacing: var(--tracking-display-lg);
+  text-wrap: balance;
+}
+
+.bandLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-block-size: var(--tap);
+  color: var(--color-accent);
+  font: 600 var(--text-sm) / 1.4 var(--font-sans);
+  text-underline-offset: 3px;
+}
+
+/* --- Phases of the guide --------------------------------------------------------------------- */
+.phase {
+  display: grid;
+  gap: var(--space-3);
+}
+.phase + .phase {
+  margin-block-start: var(--space-4);
+}
+.phaseHead {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+.phaseTitle {
+  margin: 0;
+  font: 600 var(--text-base) / 1.4 var(--font-sans);
+  letter-spacing: 0;
+  color: var(--color-text);
+}
+.phaseMeta {
+  color: var(--color-text-muted);
+  font: 400 var(--text-sm) / 1.4 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
+}
+
+/* --- Firms ----------------------------------------------------------------------------------- */
+.firms {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(46%, 12rem), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.firm {
+  display: grid;
+  block-size: 100%;
+  overflow: clip;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text);
+  text-decoration: none;
+}
+.firmLogo {
+  display: grid;
+  block-size: 5rem;
+  padding: var(--space-5) 18%;
+}
+.firmName {
+  padding: var(--space-2) var(--space-3);
+  border-block-start: 1px solid var(--color-border);
+  font: 600 var(--text-xs) / 1.4 var(--font-sans);
+  text-align: center;
+}
+
+/* --- Tools ----------------------------------------------------------------------------------- */
 .groups {
   display: grid;
-  gap: var(--space-8);
+  gap: var(--space-4);
 }
-@media (min-width: 48rem) {
+@media (min-width: 60rem) {
   .groups {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-6);
   }
 }
 .group {
-  display: grid;
-  align-content: start;
-  gap: var(--space-3);
+  padding: var(--space-5) var(--space-3) var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
 }
 .groupTitle {
-  margin: 0;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-text-muted);
+  margin: 0 0 var(--space-2);
+  padding-inline: var(--space-3);
+  font: 600 var(--text-base) / 1.4 var(--font-sans);
+  letter-spacing: 0;
 }
 .tools {
   margin: 0;
   padding: 0;
   list-style: none;
-  border-block-start: 1px solid var(--color-rule);
-}
-.tools li {
-  border-block-end: 1px solid var(--color-rule);
 }
 .tool {
-  display: grid;
-  gap: var(--space-1);
+  display: flex;
+  gap: var(--space-3);
   min-block-size: var(--tap);
-  padding-block: var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
   color: var(--color-text);
   text-decoration: none;
 }
+.toolIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+.toolBody {
+  display: grid;
+  gap: var(--space-0-5);
+}
 .toolName {
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-  font-weight: var(--weight-display);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-display);
+  font: 600 var(--text-base) / 1.3 var(--font-sans);
 }
 .toolText {
   font-size: var(--text-sm);
-  line-height: 1.5;
+  line-height: 1.45;
   color: var(--color-text-muted);
 }
-.tool:hover .toolName,
-.tool:focus-visible .toolName {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
 
+/* --- Exercise -------------------------------------------------------------------------------- */
 .exercise {
   display: grid;
-  gap: var(--space-4);
+  overflow: clip;
+  background: color-mix(in oklch, var(--color-support) 20%, var(--color-surface));
+  border: 1px solid color-mix(in oklch, var(--color-support) 55%, var(--color-surface));
+  border-radius: var(--radius-xl);
+}
+.exercisePhoto {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  aspect-ratio: 5 / 2;
+  object-fit: cover;
+}
+.exerciseBody {
+  display: grid;
+  align-content: center;
   justify-items: start;
+  gap: var(--space-4);
+  padding: clamp(1.25rem, 0.75rem + 2vw, 2.5rem);
+}
+@media (min-width: 48rem) {
+  .exercise {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+  }
+  .exercisePhoto {
+    order: 1;
+    block-size: 0;
+    min-block-size: 100%;
+    aspect-ratio: auto;
+  }
 }
 .exerciseText {
   margin: 0;
   max-inline-size: 52ch;
   font-size: var(--text-lg);
   line-height: 1.5;
-  color: var(--color-text);
 }
+
+.firm:active,
+.tool:active {
+  background: var(--color-sunken);
+}
+@media (hover: hover) and (pointer: fine) {
+  .firm:hover {
+    border-color: var(--color-border-control);
+    box-shadow: var(--elevation-2);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+  .tool:hover {
+    background: var(--color-bg);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+}
+
 /* Local study progress strip between the hero and the chapter index. */
 .progressStrip {
   display: flex;
@@ -178,34 +315,4 @@
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
-}
-
-/* Study phases inside Band 2 ("La guía, en orden"). */
-.phaseHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin: var(--space-7) 0 var(--space-2);
-}
-.phaseHeadFirst {
-  margin-block-start: 0;
-}
-.phaseTitle {
-  margin: 0;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-text-muted);
-}
-.phaseMeta {
-  color: var(--color-text-muted);
-  font: 400 var(--text-xs) / 1.4 var(--font-sans);
-  font-variant-numeric: var(--numeric-tabular);
-}
-
-.annexTitle {
-  margin: var(--space-7) 0 var(--space-2);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-text-muted);
 }

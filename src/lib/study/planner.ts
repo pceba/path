@@ -15,7 +15,6 @@ import {
   parseStudyActivity,
   recordStudyActivity,
   STUDY_ACTIVITY_KEY,
-  STUDY_SYNC_EVENT,
   STUDY_WATCHED_EVENTS,
   subscribeStudyStorage,
   toLocalIsoDate,
@@ -26,12 +25,10 @@ import { getIndustry, INDUSTRIES, pageHref, type IndustrySlug } from "../../../c
 export {
   activeDaysLast7,
   computeStudyStreak,
-  dispatchStudyChange,
   isValidIsoDate,
   parseStudyActivity,
   recordStudyActivity,
   STUDY_ACTIVITY_KEY,
-  STUDY_SYNC_EVENT,
   STUDY_WATCHED_EVENTS,
   subscribeStudyStorage,
   toLocalIsoDate,
@@ -42,7 +39,7 @@ export const STUDY_PLAN_KEY = "path:study-plan.v1";
 
 export type StudyHorizon = "1-semana" | "2-semanas" | "1-mes" | "explorar";
 
-export type HorizonOption = {
+type HorizonOption = {
   id: StudyHorizon;
   label: string;
   shortLabel: string;
@@ -76,7 +73,7 @@ export const HORIZONS: readonly HorizonOption[] = [
   },
 ] as const;
 
-export type StudyTaskKind = "guia" | "simulador" | "gimnasio" | "preguntas" | "cv" | "aplicacion";
+type StudyTaskKind = "guia" | "simulador" | "gimnasio" | "preguntas" | "cv" | "aplicacion";
 
 export const TASK_KIND_LABELS: Record<StudyTaskKind, string> = {
   guia: "Guía",
@@ -87,7 +84,7 @@ export const TASK_KIND_LABELS: Record<StudyTaskKind, string> = {
   aplicacion: "Aplicación",
 };
 
-export type StudyPlanTask = {
+type StudyPlanTask = {
   id: string;
   title: string;
   detail: string;
@@ -95,7 +92,7 @@ export type StudyPlanTask = {
   kind: StudyTaskKind;
 };
 
-export type StudyPlanPhase = {
+type StudyPlanPhase = {
   id: string;
   title: string;
   window: string;
@@ -119,7 +116,7 @@ export function isValidIndustrySlug(value: unknown): value is IndustrySlug {
 }
 
 /** Type guard for valid study horizons. */
-export function isValidStudyHorizon(value: unknown): value is StudyHorizon {
+function isValidStudyHorizon(value: unknown): value is StudyHorizon {
   return typeof value === "string" && HORIZON_IDS.has(value);
 }
 

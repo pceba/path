@@ -5,7 +5,7 @@ import styles from "./route-art.module.css";
  * lit dot where the first entry will land. Each `kind` adds one small detail of its page.
  * Decorative (`aria-hidden`): the title and text of the `EmptyState` carry the meaning.
  */
-export type RouteArtKind = "tracker" | "postings" | "week" | "dates";
+type RouteArtKind = "tracker" | "postings" | "week" | "dates";
 
 const ROUTE = "M6 74C46 74 62 36 108 38s68 32 100 8 22-26 26-30";
 

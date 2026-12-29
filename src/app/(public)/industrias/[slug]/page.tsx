@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ButtonLink, formatDate, Page, ROUTES } from "@/components/ui";
+import { Icon } from "@/components/icons";
+import { CHAPTER_PHOTOS } from "@/components/guide/chapter-photos";
 import { CopyLink } from "@/components/guide/CopyLink";
 import { ErrorReportLink } from "@/components/guide/ErrorReportLink";
 import { GuideHero } from "@/components/guide/GuideHero";
@@ -8,6 +12,7 @@ import { GuideIndex } from "@/components/guide/GuideIndex";
 import { readingMinutes } from "@/components/guide/headings";
 import { HubProgress } from "@/components/guide/HubProgress";
 import { readGuideSource } from "@/components/guide/source";
+import { HubCompanies } from "@/components/industries/hub/HubCompanies";
 import { HubTools } from "@/components/industries/hub/HubTools";
 import hub from "@/components/industries/hub/hub.module.css";
 import { HubExerciseStatus } from "@/components/study/HubExerciseStatus";
@@ -21,7 +26,9 @@ import {
   pageHref,
   type Industry,
   type Page as ChapterPage,
+  type SectionSlug,
 } from "../../../../../content/catalog";
+import { COMPANIES_HREF } from "@/lib/companies/data";
 import { isIndexablePath } from "@/lib/seo/indexing";
 import { breadcrumbJsonLd, canonicalUrl } from "@/lib/seo/structured-data";
 import { loadMeta } from "../_lib/meta";
@@ -56,15 +63,16 @@ const toItem = (industry: Industry, minutesBySlug: Map<string, number>) => (p: C
   summary: p.summary,
   minutes: minutesBySlug.get(p.slug),
   chapterSlug: p.slug,
+  photo: CHAPTER_PHOTOS[p.slug as SectionSlug],
 });
 
 const sumMinutes = (pages: readonly ChapterPage[], minutesBySlug: Map<string, number>) =>
   pages.reduce((total, p) => total + (minutesBySlug.get(p.slug) ?? 0), 0);
 
 /**
- * One template for every industry (docs/design/product-map-neon.md §3). Four bands, always in
- * this order: header, the chapters, the shared tools filtered for the industry, and the
- * industry's own exercise.
+ * One template for every industry (docs/design/product-map-neon.md §3). Five bands, always in
+ * this order: header, the chapters, the firms, the shared tools filtered for the industry, and
+ * the industry's own exercise.
  */
 export default async function IndustryHub({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -85,9 +93,11 @@ export default async function IndustryHub({ params }: { params: Promise<{ slug: 
     industry.sections.map((p) => [p.slug, readingMinutes(readGuideSource(industry.slug, p.slug))]),
   );
   const totalMinutes = sumMinutes(industry.sections, minutesBySlug);
-  const phaseUnderstandMinutes = sumMinutes(phaseUnderstand, minutesBySlug);
-  const phasePrepareMinutes = sumMinutes(phasePrepare, minutesBySlug);
-  const annexMinutes = sumMinutes(annex, minutesBySlug);
+  const phases = [
+    { title: "Entender el sector", chapters: phaseUnderstand, start: 1 },
+    { title: "Prepararte y aplicar", chapters: phasePrepare, start: phaseUnderstand.length + 1 },
+    { title: "Anexos del sector", chapters: annex, start: undefined },
+  ];
 
   const progressChapters = industry.sections.map((p) => ({
     slug: p.slug,
@@ -160,66 +170,70 @@ export default async function IndustryHub({ params }: { params: Promise<{ slug: 
       <HubProgress industrySlug={industry.slug} chapters={progressChapters} />
 
       {/* Band 2: the chapters, in order */}
-      <section aria-labelledby="secciones" className={`${styles.block} ${styles.blockFirst}`}>
-        <h2 id="secciones" className={styles.blockTitle}>
+      <section aria-labelledby="secciones" className={`${hub.band} ${hub.bandFirst}`}>
+        <h2 id="secciones" className={hub.bandTitle}>
           La guía, en orden
         </h2>
-        <div className={styles.blockBody}>
-          <div className={`${hub.phaseHead} ${hub.phaseHeadFirst}`}>
-            <h3 className={hub.phaseTitle}>Entender el sector</h3>
-            <span className={hub.phaseMeta}>{phaseUnderstandMinutes} min</span>
+        {phases.map((phase) => (
+          <div key={phase.title} className={hub.phase}>
+            <div className={hub.phaseHead}>
+              <h3 className={hub.phaseTitle}>{phase.title}</h3>
+              <span className={hub.phaseMeta}>{sumMinutes(phase.chapters, minutesBySlug)} min</span>
+            </div>
+            <GuideIndex
+              numbered={phase.start != null}
+              startNumber={phase.start}
+              industrySlug={industry.slug}
+              items={phase.chapters.map(toItem(industry, minutesBySlug))}
+            />
           </div>
-          <GuideIndex
-            numbered
-            startNumber={1}
-            industrySlug={industry.slug}
-            items={phaseUnderstand.map(toItem(industry, minutesBySlug))}
-          />
-
-          <div className={hub.phaseHead}>
-            <h3 className={hub.phaseTitle}>Prepararte y aplicar</h3>
-            <span className={hub.phaseMeta}>{phasePrepareMinutes} min</span>
-          </div>
-          <GuideIndex
-            numbered
-            startNumber={phaseUnderstand.length + 1}
-            industrySlug={industry.slug}
-            items={phasePrepare.map(toItem(industry, minutesBySlug))}
-          />
-
-          <div className={hub.phaseHead}>
-            <h3 className={hub.phaseTitle}>Anexos del sector</h3>
-            <span className={hub.phaseMeta}>{annexMinutes} min</span>
-          </div>
-          <GuideIndex
-            industrySlug={industry.slug}
-            items={annex.map(toItem(industry, minutesBySlug))}
-          />
-        </div>
+        ))}
       </section>
 
-      {/* Band 3: shared tools, filtered for this industry */}
-      <section aria-labelledby="herramientas" className={styles.block}>
-        <h2 id="herramientas" className={styles.blockTitle}>
+      {/* Band 3: the firms, linked to their profiles */}
+      <section aria-labelledby="empresas" className={hub.band}>
+        <div className={hub.bandHead}>
+          <h2 id="empresas" className={hub.bandTitle}>
+            Empresas de {industry.short ?? industry.title}
+          </h2>
+          <Link href={`${COMPANIES_HREF}?industria=${industry.slug}`} className={hub.bandLink}>
+            Ver todas las fichas
+            <Icon name="arrow-right" size={16} />
+          </Link>
+        </div>
+        <HubCompanies slug={industry.slug} />
+      </section>
+
+      {/* Band 4: shared tools, filtered for this industry */}
+      <section aria-labelledby="herramientas" className={hub.band}>
+        <h2 id="herramientas" className={hub.bandTitle}>
           Herramientas para {industry.short ?? industry.title}
         </h2>
-        <div className={styles.blockBody}>
-          <HubTools industry={industry} />
-        </div>
+        <HubTools industry={industry} />
       </section>
 
-      {/* Band 4: the industry's own exercise */}
+      {/* Band 5: the industry's own exercise */}
       {exercise ? (
-        <section aria-labelledby="ejercicio" className={styles.block}>
-          <h2 id="ejercicio" className={styles.blockTitle}>
-            Ejercicio sin IA
-          </h2>
-          <div className={`${styles.blockBody} ${hub.exercise}`}>
-            <HubExerciseStatus slug={industry.slug} />
-            <p className={hub.exerciseText}>{exercise.summary}</p>
-            <ButtonLink href={pageHref(industry.slug, exercise.slug)} arrow>
-              Hacer ejercicio
-            </ButtonLink>
+        <section aria-labelledby="ejercicio" className={hub.band}>
+          <div className={hub.exercise}>
+            {CHAPTER_PHOTOS.ejercicio ? (
+              <Image
+                src={CHAPTER_PHOTOS.ejercicio}
+                alt=""
+                sizes="(min-width: 48rem) 24rem, 100vw"
+                className={hub.exercisePhoto}
+              />
+            ) : null}
+            <div className={hub.exerciseBody}>
+              <h2 id="ejercicio" className={hub.bandTitle}>
+                Ejercicio sin IA
+              </h2>
+              <HubExerciseStatus slug={industry.slug} />
+              <p className={hub.exerciseText}>{exercise.summary}</p>
+              <ButtonLink href={pageHref(industry.slug, exercise.slug)} arrow>
+                Hacer ejercicio
+              </ButtonLink>
+            </div>
           </div>
         </section>
       ) : null}

@@ -1,11 +1,9 @@
 /**
- * Versioned system prompt for the CV review. Change the text, bump the `v1` in the file name and
- * `REVIEW_PROMPT_VERSION`. The model gets the industry's real guide pages (title and summary) and
+ * Versioned system prompt for the CV review. Change the text, bump the `v1` in the file name.
+ * The model gets the industry's real guide pages (title and summary) and
  * answers with a page *slug*, never a URL, so the UI can only ever link to pages that exist.
  */
 import type { IndustryOption } from "../industries";
-
-export const REVIEW_PROMPT_VERSION = "review.v1";
 
 export function reviewPromptV1(industry: IndustryOption): string {
   const guides = industry.guide.map((g) => `- ${g.slug}: ${g.title} (${g.summary})`).join("\n");

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { formatDate, Page, ROUTES } from "@/components/ui";
+import { Cite, formatDate, KeyFacts, Page, ROUTES } from "@/components/ui";
 import { notFound, permanentRedirect } from "next/navigation";
 import { GuideArticleBody, guideMdxComponents } from "@/components/guide/article";
+import { CHAPTER_PHOTOS } from "@/components/guide/chapter-photos";
 import { ChapterEnd } from "@/components/guide/ChapterEnd";
 import { ChapterQuickCheck } from "@/components/guide/ChapterQuickCheck";
 import { ChapterReadMarker } from "@/components/guide/ChapterReadMarker";
@@ -28,7 +29,9 @@ import {
   neighbours,
   pageHref,
   related,
+  type SectionSlug,
 } from "../../../../../../content/catalog";
+import { guideFacts } from "../../../../../../content/industrias/facts";
 import { isIndexablePath } from "@/lib/seo/indexing";
 import { getQuickChecksForChapter } from "@/lib/guide/quick-checks";
 import { articleJsonLd, breadcrumbJsonLd, canonicalUrl } from "@/lib/seo/structured-data";
@@ -141,6 +144,7 @@ export default async function IndustrySection({ params }: { params: Params }) {
           <GuideHero
             slug={industry.slug}
             variant="section"
+            photo={CHAPTER_PHOTOS[page.slug as SectionSlug]}
             eyebrow={where}
             title={page.title}
             titleId="titulo"
@@ -175,6 +179,19 @@ export default async function IndustrySection({ params }: { params: Params }) {
           />
 
           <article id="guia-articulo" className={guide.article} aria-labelledby="titulo">
+            <KeyFacts
+              size="lg"
+              label="Cifras clave del capítulo"
+              items={guideFacts(industry.slug, page.slug).map(({ cite, note, ...fact }) => ({
+                ...fact,
+                note: (
+                  <>
+                    {note}
+                    <Cite n={cite} />
+                  </>
+                ),
+              }))}
+            />
             <GuideArticleBody>
               <Content components={components} />
             </GuideArticleBody>

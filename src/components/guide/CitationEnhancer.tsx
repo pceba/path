@@ -6,18 +6,18 @@ import styles from "./citations.module.css";
 
 export const CITES_STORAGE_KEY = "path:guide-cites";
 export const ARTICLE_ID = "guia-articulo";
-export const CITES_VISIBILITY_EVENT = "path:cites-visibility";
+const CITES_VISIBILITY_EVENT = "path:cites-visibility";
 
-export type CiteVisibility = "visible" | "hidden";
+type CiteVisibility = "visible" | "hidden";
 
-export type SourcePreviewData = {
+type SourcePreviewData = {
   id: string;
   number: string;
   title: string;
   meta: string;
 };
 
-export type RectBox = {
+type RectBox = {
   top: number;
   bottom: number;
   left: number;
@@ -26,7 +26,7 @@ export type RectBox = {
   height: number;
 };
 
-export type PreviewPosition = {
+type PreviewPosition = {
   left: number;
   top: number;
   placement: "above" | "below";

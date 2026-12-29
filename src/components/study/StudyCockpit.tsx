@@ -1,9 +1,11 @@
 "use client";
 
 import { useId, useMemo, useState, useSyncExternalStore } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { INDUSTRIES, industryHref, type IndustrySlug } from "../../../content/catalog";
+import { INDUSTRY_NOTES } from "@/components/home/industries/notes";
 import {
   Button,
   ButtonLink,
@@ -38,6 +40,19 @@ import {
 import styles from "./study-cockpit.module.css";
 
 const SERVER_FINGERPRINT = "";
+
+/** The photo of the guide, cropped as a strip. Decorative: the name is right below. */
+function IndustryPhoto({ slug }: { slug: IndustrySlug }) {
+  const { photo } = INDUSTRY_NOTES[slug];
+  return photo ? (
+    <Image
+      src={photo.src}
+      alt=""
+      sizes="(min-width: 68rem) 24rem, (min-width: 44rem) 50vw, 100vw"
+      className={styles.industryPhoto}
+    />
+  ) : null;
+}
 
 const HORIZON_OPTIONS: SegmentedOption<StudyHorizon>[] = HORIZONS.map((horizon) => ({
   value: horizon.id,
@@ -229,7 +244,7 @@ export function StudyCockpit() {
     <div className={styles.stack}>
       {/* Band 1: Summary stats & single best resume action */}
       <section aria-labelledby="resumen-h" className={styles.band}>
-        <h2 id="resumen-h" className={styles.srOnly}>
+        <h2 id="resumen-h" className="sr-only">
           Resumen de avance y retoma
         </h2>
 
@@ -478,6 +493,7 @@ export function StudyCockpit() {
               item.totalCount > 0 ? Math.round((item.readCount / item.totalCount) * 100) : 0;
             return (
               <li key={item.slug} className={styles.industryCard}>
+                <IndustryPhoto slug={item.slug} />
                 <div className={styles.industryTop}>
                   <h3 className={styles.industryTitle}>
                     <Link href={industryHref(item.slug)} className={styles.industryTitleLink}>

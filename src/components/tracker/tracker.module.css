@@ -10,62 +10,78 @@
   color: var(--color-text-muted);
 }
 
-/* Overview: the three figures and the next 14 days, side by side from 900 px. */
+/* Overview: the three figures and the next 14 days, each on its own block. */
 .overview {
   display: grid;
-  gap: var(--space-6);
-  align-items: start;
+  gap: var(--space-4);
 }
-@media (min-width: 900px) {
+@media (min-width: 60rem) {
   .overview:has(.upcoming) {
-    grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
-    gap: var(--space-10);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
   }
 }
-
-/* Upcoming: an editorial list, dates in a tabular column, hairlines between rows. */
 .upcoming {
   min-inline-size: 0;
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
 }
 .upcomingTitle {
-  margin: 0 0 var(--space-2);
-  font: var(--weight-display) var(--text-xl) / 1.2 var(--font-display);
-  letter-spacing: var(--tracking-display);
+  margin: 0 0 var(--space-3);
+  font: 600 var(--text-sm) / 1.3 var(--font-sans);
 }
 .upcomingList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-2) var(--space-5);
   margin: 0;
   padding: 0;
   list-style: none;
-  border-block-start: 1px solid var(--color-rule);
   font-size: var(--text-sm);
 }
 .upcomingItem {
-  display: grid;
-  grid-template-columns: 4.25rem minmax(0, 1fr);
+  display: flex;
   gap: var(--space-3);
-  padding-block: var(--space-2);
-  border-block-end: 1px solid var(--color-border);
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
-.date {
-  font: 500 var(--text-xs) / 1.6 var(--font-sans);
+.upcomingItem strong,
+.upcomingItem strong + span {
+  display: block;
+}
+.upcomingItem strong {
+  font-weight: 600;
+}
+.upcomingItem strong + span {
   color: var(--color-text-muted);
+}
+.date {
+  flex: none;
+  align-self: start;
+  min-inline-size: 4rem;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font: 600 var(--text-xs) / 1.4 var(--font-sans);
   font-variant-numeric: var(--numeric-tabular);
+  text-align: center;
   white-space: nowrap;
 }
 
-/* One bar: sector filter, then add and export. Hairlines above and below, no box. */
+/* One bar: sector filter, then add and export. */
 .bar {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-3) var(--space-5);
-  padding-block: var(--space-3);
-  border-block: 1px solid var(--color-rule);
 }
 .filter {
-  flex: 1 1 14rem;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   min-inline-size: 0;
 }
 .barActions {
@@ -76,6 +92,8 @@
   min-inline-size: 0;
 }
 .filterCount {
+  align-self: end;
+  padding-block-end: var(--space-4);
   font: 500 var(--text-xs) / 1 var(--font-sans);
   color: var(--color-text-muted);
   font-variant-numeric: var(--numeric-tabular);
@@ -87,101 +105,98 @@
   }
 }
 
-/* Board: a list grouped by stage on phones, one column per stage from 900 px, on the route line. */
+/*
+ * Board: one block per stage on phones (only those with entries); columns from 900 px. A stage
+ * with entries takes the room and an empty one stays narrow, so cards are wide enough to read.
+ * With more columns than fit, the board scrolls sideways inside itself.
+ */
 .board {
-  position: relative;
   display: grid;
-  gap: var(--space-8);
+  gap: var(--space-4);
 }
 .column {
-  position: relative;
   min-inline-size: 0;
+  padding: var(--space-3);
+  background: var(--color-sunken);
+  border-radius: var(--radius-xl);
 }
 .columnEmpty {
   display: none;
 }
 .columnTitle {
-  margin: 0 0 var(--space-2);
-  font: var(--weight-display) var(--text-xl) / 1.2 var(--font-display);
-  letter-spacing: var(--tracking-display);
-}
-/* The stop of this stage on the route: hollow while empty, lit once it holds an entry. */
-.stop {
-  display: inline-block;
-  inline-size: 0.5rem;
-  block-size: 0.5rem;
-  margin-inline-end: var(--space-2);
-  border: 1px solid var(--color-text-muted);
-  border-radius: var(--radius-full);
-  background: var(--color-bg);
-}
-.columnFilled .stop {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding-inline: var(--space-1);
+  font: 600 var(--text-sm) / 1.5rem var(--font-sans);
 }
 .count {
-  font: 500 var(--text-xs) / 1 var(--font-sans);
+  min-inline-size: 1.5rem;
+  padding-inline: var(--space-1-5);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
   color: var(--color-text-muted);
+  font: 600 var(--text-xs) / 1.5rem var(--font-sans);
   font-variant-numeric: var(--numeric-tabular);
+  text-align: center;
+}
+.columnFilled .count {
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+.empty {
+  margin: 0;
+  padding: var(--space-4) var(--space-1);
+  border: 1px dashed var(--color-border-dashed);
+  border-radius: var(--radius-md);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  text-align: center;
 }
 .cards {
+  display: grid;
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
-  border-block-start: 1px solid var(--color-rule);
 }
-
-/* One entry: hairline rows, no card. The deadline shows as a bar on the leading edge and as a
-   Tag in words. */
-.item {
-  display: grid;
-  overflow-wrap: break-word;
-  gap: var(--space-1);
-  min-inline-size: 0;
-  padding-block: var(--space-3);
-  padding-inline-start: var(--space-3);
-  border-block-end: 1px solid var(--color-border);
-  border-inline-start: 2px solid transparent;
-}
-.item p {
-  margin: 0;
-  font-size: var(--text-sm);
-}
-.entryTop {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-.firm {
-  margin: 0;
-  font: 600 var(--text-base) / 1.3 var(--font-sans);
-  letter-spacing: var(--tracking-display-lg);
-}
-.sector {
-  color: var(--color-text-muted);
-  font-size: var(--text-xs) !important;
-}
-.role,
-.next {
-  color: var(--color-text-body);
-}
-.cardActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  align-items: end;
-  margin-block-start: var(--space-2);
+@media (min-width: 40rem) and (max-width: 56.24rem) {
+  .cards {
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    align-items: start;
+  }
 }
 .stageLabel {
-  flex: 1 1 7.5rem;
+  flex: 1 1 auto;
+  min-inline-size: 0;
 }
-.moveLabel {
-  display: block;
-  margin-block-end: var(--space-1);
-  font-size: var(--text-xs);
+.edit {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: var(--tap);
+  block-size: var(--tap);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
   color: var(--color-text-muted);
+  cursor: pointer;
+}
+.edit:focus-visible {
+  outline: var(--focus-ring-w) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+.edit:active {
+  background: var(--color-sunken);
+}
+@media (hover: hover) and (pointer: fine) {
+  .edit:hover {
+    border-color: var(--color-border-control);
+    color: var(--color-text);
+  }
 }
 
 .select {
@@ -218,13 +233,6 @@
 .item[draggable="true"] {
   cursor: grab;
 }
-.overdue {
-  border-inline-start-color: var(--color-danger);
-}
-.week {
-  border-inline-start-color: var(--color-accent);
-}
-
 /* Placeholder with the box of the empty state (padding, dashed border, ~394 px tall on a phone,
    ~344 px from 768 px), so nothing below it moves when the browser data arrives. */
 .loading {
@@ -244,32 +252,48 @@
   }
 }
 
-.srOnly {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/* Form: an open panel between two hairlines, fields in a grid, no box. */
+/* Form: a block with two groups of fields side by side. */
 .form {
   display: grid;
+  gap: var(--space-6);
+  padding: var(--pad-panel);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--elevation-1);
+}
+@media (min-width: 60rem) {
+  .form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-10);
+  }
+  .form > :not(fieldset) {
+    grid-column: 1 / -1;
+  }
+}
+.group {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  align-content: start;
   gap: var(--space-4);
-  max-inline-size: 56rem;
-  padding-block: var(--space-6);
-  border-block: 1px solid var(--color-rule);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.group > * {
+  align-content: start;
+}
+.legend {
+  margin-block-end: var(--space-3);
+  padding: 0;
+  font: 600 var(--text-sm) / 1.4 var(--font-sans);
+  color: var(--color-accent);
 }
 .formTitle {
   margin: 0;
   font: var(--weight-display) var(--text-2xl) / 1.15 var(--font-display);
   letter-spacing: var(--tracking-display);
-}
-.row {
-  display: grid;
-  gap: var(--space-4);
 }
 .actions {
   display: flex;
@@ -288,58 +312,35 @@
   gap: var(--space-3);
   align-items: center;
   justify-content: space-between;
-  padding-block: var(--space-3);
-  border-block: 1px solid var(--color-rule);
+  padding: var(--space-3) var(--space-5);
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-lg);
   font-size: var(--text-sm);
 }
 .banner p {
   margin: 0;
 }
 
-@media (min-width: 40rem) {
-  .row {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-@media (min-width: 900px) {
+@media (min-width: 56.25rem) {
   .board {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: var(--space-4);
-    align-items: start;
-    padding-block-start: var(--space-4);
+    display: flex;
+    align-items: stretch;
+    gap: var(--space-3);
+    /* Room for the focus ring and the shadows inside the scroller. */
+    margin: calc(var(--space-1) * -1);
+    padding: var(--space-1);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
   }
-  /* The route line runs behind the six stage dots. */
-  .board::before {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    inset-block-start: calc(var(--space-4) + 0.25rem - 1px);
-    border-block-start: 2px dotted var(--color-rule);
+  .columnFilled {
+    flex: 1 1 13.75rem;
+    min-inline-size: 13.75rem;
+    max-inline-size: 26rem;
   }
   .columnEmpty {
     display: block;
-  }
-  .columnEmpty .cards::before {
-    content: "";
-    display: block;
-    min-block-size: var(--space-8);
-    margin-block-start: var(--space-2);
-    border: 1px dashed var(--color-border-dashed);
-    border-radius: var(--radius-md);
-  }
-  .columnEmpty .cards {
-    border-block-start: 0;
-  }
-  .columnTitle {
-    margin-block-end: var(--space-4);
-    font-size: var(--text-lg);
-  }
-  .stop {
-    position: relative;
-    z-index: var(--z-raised);
-    display: block;
-    margin: 0 0 var(--space-2);
+    flex: 0 0 7rem;
   }
 }
 

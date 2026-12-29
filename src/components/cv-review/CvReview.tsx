@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
+import { KeyStep } from "@/components/byok/KeyStep";
 import { EmptyArt } from "@/components/art";
 import { ByokError, PROVIDERS, streamChat, type ProviderId } from "@/lib/byok";
 import { useStoredKey } from "@/lib/byok/use-key";
@@ -29,7 +30,6 @@ import {
   toast,
 } from "@/components/ui";
 import { Step, Steps } from "@/components/tool-steps/Steps";
-import { KeyBox } from "./KeyBox";
 import { ReviewResult } from "./ReviewResult";
 import styles from "./cv-review.module.css";
 
@@ -401,13 +401,22 @@ export function CvReview({
               ) : null}
             </Step>
 
-            <KeyBox
+            <KeyStep
+              n={3}
+              idPrefix="cv-"
               provider={provider}
               onProvider={setProvider}
               model={models[provider]}
               onModel={(m) => setModels((s) => ({ ...s, [provider]: m }))}
               stored={stored}
               disabled={busy}
+              cost={
+                <>
+                  tu proveedor te factura la llamada según el modelo. Una revisión es una sola
+                  petición con un CV; pon un límite de gasto en la consola y borra la clave cuando
+                  termines.
+                </>
+              }
             />
 
             <Step

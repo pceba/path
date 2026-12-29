@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Scene } from "@/components/art/Scene";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import {
   Button,
@@ -79,6 +80,7 @@ export function QuestionBank({
             ]}
           />
           <PageHeader
+            aside={<Scene kind="questions" />}
             size="tool"
             eyebrow="Preparación"
             title="Banco de preguntas y rúbricas"
@@ -104,7 +106,7 @@ export function QuestionBank({
                 {industry ? <input type="hidden" name="industria" value={industry.slug} /> : null}
                 {type ? <input type="hidden" name="tipo" value={type} /> : null}
                 <label className={styles.searchLabel}>
-                  <span className={styles.srOnly}>Buscar en las preguntas</span>
+                  <span className="sr-only">Buscar en las preguntas</span>
                   <input
                     type="search"
                     name="q"

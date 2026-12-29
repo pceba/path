@@ -13,7 +13,7 @@ import {
   subscribeGuideProgress,
 } from "@/lib/guide/progress";
 
-export type HubProgressChapter = {
+type HubProgressChapter = {
   slug: string;
   title: string;
   href: string;

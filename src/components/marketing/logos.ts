@@ -77,7 +77,7 @@ export function svgRatio(svg: string): number {
   return vb[2]! / vb[3]!;
 }
 
-export function parseLogos(yaml: string, readSvg: (id: string) => string): FirmLogo[] {
+function parseLogos(yaml: string, readSvg: (id: string) => string): FirmLogo[] {
   // The calendar parser reads any file of this restricted shape (top-level scalars, flat maps).
   const file = parseProgrammes(yaml) as unknown as { firms?: Row[] };
   return (file.firms ?? []).map((r) => {

@@ -11,7 +11,7 @@ export const DENSITY_KEY = "path.ofertas.density.v1";
 export const parseDensity = (v: unknown): Density => (v === "compact" ? "compact" : "comfortable");
 
 const DAY = 86_400_000;
-export const NEW_DAYS = 3;
+const NEW_DAYS = 3;
 
 /** "Nueva" = first seen by us less than 3 days ago. */
 export function isNew(p: Pick<Posting, "first_seen_at">, now: number = Date.now()): boolean {

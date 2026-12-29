@@ -130,7 +130,7 @@ function GapRow({ item, link }: { item: GapItem; link: ResolvedLink | undefined 
         {link ? (
           <Link href={link.href}>
             Empezar: {link.label}
-            <span className={styles.sr}> ({item.name})</span>
+            <span className="sr-only"> ({item.name})</span>
           </Link>
         ) : null}
         {source ? (

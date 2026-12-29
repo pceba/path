@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-export type CommunityFlagKey = "community_questions" | "peer_practice" | "interview_debriefs";
+type CommunityFlagKey = "community_questions" | "peer_practice" | "interview_debriefs";
 
 /**
  * Checks whether a community feature flag is explicitly enabled in `public.feature_flags`.

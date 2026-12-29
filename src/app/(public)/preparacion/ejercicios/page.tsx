@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { INDUSTRIES, pageHref } from "../../../../../content/catalog";
+import { Scene } from "@/components/art/Scene";
+import { SceneCards, type SceneCard } from "@/components/art/SceneCards";
 import { LazyExhibitDrill } from "@/components/exercises/LazyExhibitDrill";
 import { LazyFlashcardDrill } from "@/components/exercises/LazyFlashcardDrill";
 import { MathDrill } from "@/components/exercises/MathDrill";
+import { INDUSTRY_NOTES } from "@/components/home/industries/notes";
 import { HubExerciseStatus } from "@/components/study/HubExerciseStatus";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Page, PageHeader, ROUTES, Tag } from "@/components/ui";
@@ -21,18 +25,20 @@ const CRUMBS = [
   { href: ROUTES.exercises, label: "Ejercicios" },
 ];
 
-const CROSS_LINKS = [
+const CROSS_LINKS: readonly SceneCard[] = [
   {
     href: ROUTES.questionBank,
-    label: "Banco de preguntas",
+    scene: "questions",
+    title: "Banco de preguntas",
     text: "Preguntas de caso, técnicas y de comportamiento con rúbrica imprimible.",
   },
   {
     href: ROUTES.practiceAi,
-    label: "Práctica con IA",
+    scene: "practice",
+    title: "Práctica con IA",
     text: "Simula una entrevista completa por escrito usando tu propia clave de IA.",
   },
-] as const;
+];
 
 const ORDERED_INDUSTRIES = [...INDUSTRIES].sort((a, b) =>
   a.slug === "consultoria" ? -1 : b.slug === "consultoria" ? 1 : 0,
@@ -43,6 +49,7 @@ export default function PageExercises() {
     <Page wide>
       <Breadcrumbs items={CRUMBS} />
       <PageHeader
+        aside={<Scene kind="exercises" />}
         size="tool"
         eyebrow="Preparación"
         title="Ejercicios prácticos sin IA"
@@ -107,6 +114,7 @@ export default function PageExercises() {
               const isFeatured = industry.slug === "consultoria";
               const exerciseChapter = industry.sections.find((s) => s.slug === "ejercicio");
               const summary = exerciseChapter?.summary ?? industry.line;
+              const { photo } = INDUSTRY_NOTES[industry.slug];
 
               return (
                 <li
@@ -119,6 +127,18 @@ export default function PageExercises() {
                     className={styles.industryCard}
                     data-featured={isFeatured ? "true" : undefined}
                   >
+                    {photo ? (
+                      <Image
+                        src={photo.src}
+                        alt=""
+                        sizes={
+                          isFeatured
+                            ? "(min-width: 44rem) 32rem, 100vw"
+                            : "(min-width: 64rem) 25rem, (min-width: 44rem) 50vw, 100vw"
+                        }
+                        className={styles.cardPhoto}
+                      />
+                    ) : null}
                     <div className={styles.cardHead}>
                       <h3 className={styles.cardTitle}>{industry.title}</h3>
                       <div className={styles.cardTags}>
@@ -144,21 +164,7 @@ export default function PageExercises() {
           <h2 id="otras-practicas-h" className={styles.sectionTitle}>
             Otras formas de practicar
           </h2>
-          <ul className={styles.crossGrid}>
-            {CROSS_LINKS.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className={styles.crossCard}>
-                  <span className={styles.crossTitle}>
-                    <span>{item.label}</span>
-                    <span className={styles.crossArrow} aria-hidden="true">
-                      →
-                    </span>
-                  </span>
-                  <span className={styles.crossText}>{item.text}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <SceneCards items={CROSS_LINKS} />
         </section>
       </div>
     </Page>

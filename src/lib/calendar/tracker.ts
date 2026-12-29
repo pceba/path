@@ -3,7 +3,7 @@ import type { Application } from "@/lib/tracker/types";
 import { INDUSTRIES } from "../../../content/catalog";
 import { PROGRAMME_LABELS, type Programme } from "./types";
 
-export type AddResult = "added" | "exists" | "failed";
+type AddResult = "added" | "exists" | "failed";
 
 /** Adds a programme to the browser-local tracker as stage `interes`. Never overwrites. */
 export function addToLocalTracker(p: Programme): AddResult {

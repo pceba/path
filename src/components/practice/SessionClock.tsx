@@ -85,7 +85,7 @@ export function useStopwatch() {
   };
 }
 
-export type Stopwatch = ReturnType<typeof useStopwatch>;
+type Stopwatch = ReturnType<typeof useStopwatch>;
 
 /**
  * The visible timer of a case. The ticking figure is not a live region (it would be read every
@@ -100,7 +100,7 @@ export function SessionClock({ clock }: { clock: Stopwatch }) {
       <Button variant="ghost" onClick={() => (clock.running ? clock.pause() : clock.resume())}>
         {clock.running ? "Pausar cronómetro" : "Reanudar cronómetro"}
       </Button>
-      <span className={styles.srOnly} role="status">
+      <span className="sr-only" role="status">
         {clock.announcement}
       </span>
     </div>

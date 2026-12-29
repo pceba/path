@@ -1,3 +1,15 @@
+/*
+ * The toolbar is a block of its own, so filters never read as part of the list below. On a phone the
+ * groups live in a sheet and one row is left: no box around it.
+ */
+@media (min-width: 48rem) {
+  .panel {
+    padding: var(--pad-panel);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+  }
+}
 .bar {
   container-type: inline-size;
   display: grid;
@@ -59,9 +71,11 @@
   font-variant-numeric: var(--numeric-tabular);
 }
 
+/* Short groups share a row; a long one takes a whole row by itself. */
 .body {
-  display: grid;
-  gap: var(--space-5);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5) var(--space-10);
 }
 .group {
   display: grid;
@@ -84,6 +98,12 @@
  * Narrow containers (a phone, or the 375 px frame in /dev/ui): the groups leave the page and live
  * in the "Filtros" sheet (FilterBar.tsx measures the same 40 rem). Until that runs, hide them.
  */
+/* With the groups in view, a top row that only holds the hidden button would be an empty gap. */
+@container (min-width: 40rem) {
+  .top:not(:has(> .search, > .sort)) {
+    display: none;
+  }
+}
 @container (max-width: 39.99rem) {
   .toggle {
     display: inline-flex;
@@ -117,14 +137,6 @@
   font: 500 var(--text-eyebrow) / 1.4 var(--font-sans);
   color: var(--color-text-muted);
   font-variant-numeric: var(--numeric-tabular);
-}
-.srOnly {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 .control {
   inline-size: 100%;

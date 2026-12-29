@@ -32,13 +32,13 @@ export type WeeklyIssueInput = {
   sponsor?: NewsletterSponsor | null;
 };
 
-export type RenderWeeklyOptions = {
+type RenderWeeklyOptions = {
   now?: Date | string;
   env?: FlagEnv;
   origin?: string;
 };
 
-export type RenderedEmail = {
+type RenderedEmail = {
   subject: string;
   text: string;
   html: string;

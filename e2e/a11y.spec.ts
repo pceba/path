@@ -66,6 +66,8 @@ const ROUTES = [
   "/comunidad/asociaciones",
   "/comunidad/universidades",
   "/contribuir",
+  "/comunidad/reto-path",
+  "/para-empresas",
   "/legal/aviso-legal",
   "/legal/privacidad",
   "/legal/cookies",

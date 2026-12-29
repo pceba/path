@@ -307,6 +307,7 @@ test.describe("footer", () => {
       ["Entrar", "/entrar"],
       ["Consejo editorial", "/consejo-editorial"],
       ["Empresas", "/empresas"],
+      ["Para empresas", "/para-empresas"],
       ["Términos de uso", "/legal/terminos"],
       ["Accesibilidad", "/legal/accesibilidad"],
       ["Patrocinio", "/legal/patrocinio"],

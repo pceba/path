@@ -12,6 +12,8 @@
 | Results of tasks         | `docs/handover/`                                                   |
 | Research leads           | `docs/research/<topic>/`                                           |
 | Published facts          | `content/` with `meta.ts` and `claims.yaml`                        |
+| Company profiles         | `content/empresas/` (facts and sources), `src/lib/companies/`      |
+| Photos and their licence | `public/photos/`, `docs/credits.md`                                |
 | Legal internal records   | `docs/legal/` (RAT, DPIA, breach register; private repo)           |
 | Operations               | `docs/ops/` (runbooks, restore log, secrets list by name)          |
 | Monthly metrics          | `docs/metrics/YYYY-MM.md` (aggregate numbers only)                 |

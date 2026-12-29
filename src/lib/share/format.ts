@@ -3,9 +3,9 @@
  * Plain text only, no UTM parameters, no cookies, no user-identifying data.
  */
 
-export const PUBLIC_ORIGIN = "https://pathcareers.app";
+const PUBLIC_ORIGIN = "https://pathcareers.app";
 
-export type DiagnosticShareInput = {
+type DiagnosticShareInput = {
   topLabel: string;
   secondLabel: string;
   origin?: string;
@@ -23,7 +23,7 @@ export function formatDiagnosticShareText({
   ].join("\n");
 }
 
-export type ExhibitShareInput = {
+type ExhibitShareInput = {
   correct: number;
   total: number;
   sectorLabel: string;

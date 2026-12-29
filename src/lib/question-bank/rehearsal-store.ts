@@ -9,16 +9,16 @@ import { recordStudyActivity } from "@/lib/study/activity";
 export const QUESTION_PRACTICE_KEY = "path:question-practice.v1";
 export const QUESTION_PRACTICE_EVENT = "path:question-practice-change";
 
-export type QuestionPracticeRecord = {
+type QuestionPracticeRecord = {
   avgScore: number;
   scores: Record<string, number>;
   practicedAt: string;
   attempts: number;
 };
 
-export type QuestionPracticeMap = Record<string, QuestionPracticeRecord>;
+type QuestionPracticeMap = Record<string, QuestionPracticeRecord>;
 
-export const EMPTY_QUESTION_PRACTICE_MAP: QuestionPracticeMap = Object.freeze({});
+const EMPTY_QUESTION_PRACTICE_MAP: QuestionPracticeMap = Object.freeze({});
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);

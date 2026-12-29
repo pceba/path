@@ -13,7 +13,7 @@ export function CompareButton({ slug, title }: { slug: IndustrySlug; title: stri
   const initial = other ? [slug, other.slug] : [slug];
   return (
     <>
-      <Button variant="secondary" aria-label={`Comparar ${title}`} onClick={() => setOpen(true)}>
+      <Button variant="ghost" aria-label={`Comparar ${title}`} onClick={() => setOpen(true)}>
         Comparar
       </Button>
       <Dialog open={open} onClose={() => setOpen(false)} title={`Comparar ${title}`}>

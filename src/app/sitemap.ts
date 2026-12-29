@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { INDUSTRIES, PREP_GUIDES, prepHref } from "../../content/catalog";
 import { isIndexablePath } from "@/lib/seo/indexing";
+import { COMPANIES } from "@/lib/companies/data";
 import { SITE } from "@/lib/site";
 
 const BASE = SITE.url;
@@ -33,6 +34,7 @@ const STATIC_ROUTES = [
   "/contribuir",
   "/consejo-editorial",
   "/empresas",
+  "/para-empresas",
   "/legal/privacidad",
   "/legal/terminos",
   "/legal/cookies",
@@ -50,6 +52,7 @@ export function paths(): string[] {
   }
   // Every guide has a page (an outline until it has content); `cv-y-carta` is /preparacion/cv.
   for (const g of PREP_GUIDES) if (g.slug !== "cv-y-carta") out.push(prepHref(g.slug));
+  for (const c of COMPANIES) out.push(`/empresas/${c.slug}`);
   return out.filter(isIndexablePath);
 }
 

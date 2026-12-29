@@ -3,7 +3,7 @@
  * text around it, and format an intermediate value the same way. Returns null when the figure is
  * ambiguous (e.g. "2.5"), in which case it is simply shown as is.
  */
-export type CountParts = {
+type CountParts = {
   prefix: string;
   suffix: string;
   target: number;

@@ -24,7 +24,7 @@ function loadEngine(): Promise<Engine> {
   return loading;
 }
 
-export type CvKind = "txt" | "docx" | "pdf";
+type CvKind = "txt" | "docx" | "pdf";
 
 /** File kind from the name, or null when it is not one we read. */
 export function cvKind(fileName: string): CvKind | null {

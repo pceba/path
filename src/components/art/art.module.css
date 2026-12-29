@@ -18,6 +18,3 @@
 .accentFill {
   fill: var(--color-accent);
 }
-.accentSoft {
-  fill: var(--color-accent);
-}

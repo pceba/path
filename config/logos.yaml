@@ -26,7 +26,7 @@
 # Format: the restricted YAML read by src/lib/calendar/parse.ts (quoted strings, flat maps).
 # `industry` is a content/industrias slug. The wall deals the firms into four rows with no firm in
 # two rows, each row mixing industries (see splitRows in logos.ts and LogoWall.tsx).
-# Logos carry no links; per-company pages will be wired later.
+# Each logo links to the firm's profile (/empresas/<slug>, content/empresas).
 
 retrieved: "2026-11-30"
 firms:

@@ -1,24 +1,31 @@
 # PROGRESS
 
-Last updated: 2026-12-29 (DSA moderation + sponsorships in /admin, Q&A answers & 18+ peer practice APIs)
+Last updated: 2026-12-29 (visual identity v9 + cleanup, Claude Code / Opus 5.6)
 
 ## Current step
 
-Branch `feat/admin-moderation-and-community-apis` (isolated worktree, from `main` at `722d304`, after PRs #40, #41, #45, #46, #47 merged):
+Branch `feat/visual-identity-v9`, with `main` at `151e0d7` merged in, goes to `main` in one PR:
 
-- **Community APIs (fail-closed behind `feature_flags`):**
-  - `GET/POST /api/community/questions/[id]/answers` (Q&A answers, 18+ posting under `community_questions` flag).
-  - `GET/PUT /api/community/practice` (18+ peer practice profiles under `peer_practice` flag).
-  - `GET/POST /api/community/practice/requests` (18+ peer practice requests under `peer_practice` flag).
-  - Extended `src/lib/community/validation.ts` + 10 unit tests (`validation.test.ts`).
-- **Admin DSA moderation & sponsorships:**
-  - `POST /api/admin/moderation` (`owner`/`moderator` with `aal2`): records append-only `moderation_actions` with mandatory DSA Art. 17 statement of reasons, updates target content visibility, and resolves/dismisses `community_reports`.
-  - Extended `/admin` (`src/app/(admin)/admin/`) with `Moderación DSA` and `Patrocinios` tabs (still zero edits to `tokens.css`, `ui/`, `nav/`, or public pages).
+- **Visual identity v9** (`docs/decisions.md` 013 and 014): compact menus, home tools drawn live, guides
+  in blocks, cards with fixed zones, `/empresas` with 53 company profiles, photos and scenes.
+- **Cleanup** (`docs/decisions.md` 015): unused files, 244 unused exports, dead styles and token aliases
+  removed; simulators, drills, AI key step and API answers now share one copy of each piece.
+- **Fixed on the way**: `/admin` used eight CSS variables that do not exist, so it had no colours.
 
 ## Next task
 
-1. Confirm CI is green on the new PR and merge into `main`.
-2. Clean up temporary worktree `C:\Users\pablo\path-e21` once merged.
+1. Apply the pending Supabase migrations (see below), then check `/admin` with an owner account.
+2. Dependabot PRs `#35` (thiserror) and `#42` (TypeScript 7).
+
+## Open threads
+
+- **The connected Supabase project stops at `20261129090000`**: the ten migrations from `20261201120000`
+  to `20261229120000` are in the repo but not in the database. Until they run, campaigns metrics,
+  newsletter, sponsorships, submissions, `/admin` and community cannot work there.
+- Company profiles still need a human reviewer (`reviewer: pendiente`; next review 2027-06-29). KPMG has
+  no head office on its profile because the sources disagree.
+- Port 3000 may belong to another project on this machine: run e2e with `BASE_URL`, `DEV_URL` and
+  `FIXTURE_URL` against servers on other ports.
 
 ## Human-only launch queue (Feb 2027)
 

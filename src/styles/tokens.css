@@ -14,9 +14,10 @@
   /* ---- Colour -------------------------------------------------------------------------------- */
 
   /* Neutrals */
+  /* v9: the surface is a step lighter, so a card or a menu reads as a sheet on the stone ground. */
   /* v7 palette C "Piedra y salvia": stone ground with a faint green-grey cast, never blue-grey. */
   --color-bg: #eceee8;
-  --color-surface: #f6f7f3;
+  --color-surface: #fcfdfa;
   --color-sunken: #e2e5de;
   --color-text: #141a17;
   --color-text-body: #2a332e;
@@ -68,7 +69,7 @@
    */
   --texture-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.8 0 0 0 -.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
   --texture-grain-size: 180px;
-  --texture-grain-ink: oklch(0.25 0.02 160 / 0.07);
+  --texture-grain-ink: oklch(0.25 0.02 160 / 0.035);
   --texture-route: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 400' fill='none' stroke='%23000'%3E%3Cpath d='M-8 352C70 340 104 276 176 270s128 46 196 8 70-132 140-150 92-6 140-40' stroke-width='1.5' stroke-linecap='round' stroke-dasharray='2 7'/%3E%3Ccircle cx='176' cy='270' r='4' stroke-width='1.5'/%3E%3Ccircle cx='372' cy='278' r='4' stroke-width='1.5'/%3E%3Ccircle cx='512' cy='128' r='6' fill='%23000'/%3E%3C/svg%3E");
   --texture-route-ink: color-mix(in oklch, var(--color-accent) 22%, transparent);
 
@@ -85,7 +86,6 @@
   --font-display: var(--font-display-face, Georgia), Georgia, "Times New Roman", serif;
   --font-display-italic:
     var(--font-display-italic-face, Georgia), Georgia, "Times New Roman", serif;
-  --font-serif: var(--font-display);
   --font-mono:
     ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
   /* Figures for counters, eyebrows and chapter numbers in the text face. */
@@ -113,16 +113,18 @@
   --text-stat: clamp(2.5rem, 2rem + 2.5vw, 3.75rem);
   --text-display: clamp(2.5rem, 1.9rem + 3vw, 4.25rem);
   /* P3: marketing display sizes (home hero, band headlines) and the eyebrow label. */
-  --text-hero: clamp(2.75rem, 1.35rem + 6.4vw, 6rem);
   --text-band: clamp(2.125rem, 1.5rem + 3.2vw, 4rem);
   /* v7: eyebrows are sentence case in the text face, so they step up from 12 to 13 px. */
   --text-eyebrow: var(--text-xs);
-  /* U1: the three h1 steps used by PageHeader (96 / 68 / 46 px at 1280, fluid down to 375). */
-  --text-h1-hero: var(--text-hero);
-  --text-h1-page: var(--text-display);
-  --text-h1-tool: var(--text-3xl);
+  /*
+   * v9: the three h1 steps used by PageHeader (56 / 50 / 42 px at 1280, fluid down to 375). They
+   * dropped one step so the content of a tool or a listing starts above the fold on a laptop.
+   */
+  --text-h1-hero: clamp(2.25rem, 1.75rem + 2.2vw, 3.5rem);
+  --text-h1-page: clamp(2.125rem, 1.7rem + 1.8vw, 3.125rem);
+  --text-h1-tool: clamp(1.875rem, 1.6rem + 1.3vw, 2.625rem);
   /* U1: the one top-padding rule shared by every page header. */
-  --page-top: clamp(1.5rem, 0.5rem + 4vw, 4rem);
+  --page-top: clamp(1.25rem, 0.75rem + 1.6vw, 2.25rem);
   --leading-hero: 1.02;
   --tracking-hero: -0.02em;
   /* v7: no letter-spacing tricks on labels; both stay as names for old code, at 0. */
@@ -130,7 +132,6 @@
   --leading-tight: 1.18;
   --leading-display: 1.06;
   --leading-normal: 1.6;
-  --tracking-label: 0;
   --measure: 66ch;
 
   /* ---- Spacing: 4-pt grid (1 unit = 0.25rem). Half steps exist only where a 2 px hairline gap is needed. ---- */
@@ -150,7 +151,7 @@
   --space-16: 4rem;
   --space-20: 5rem;
   --space-24: 6rem;
-  --space-section: clamp(3.5rem, 2.25rem + 5vw, 7rem);
+  --space-section: clamp(3rem, 2.25rem + 2.8vw, 5rem);
   --gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
   /* Reading pages (guides, legal, landings) keep --page-max; tools and listings use --page-wide. */
   --page-max: 72rem;
@@ -173,8 +174,6 @@
   --radius-xl: 16px;
   --radius-2xl: 24px;
   --radius-full: 9999px;
-  /* Same value as --radius-full; both names stay valid. New code uses --radius-full. */
-  --radius-pill: var(--radius-full);
   /* Borders, focus rings and icon sizing (append-only). */
   --border-w: 1px;
   --border-accent-w: 3px;
@@ -192,7 +191,7 @@
    */
   --elevation-0: none;
   --elevation-0-border: var(--color-border);
-  --elevation-1: 0 1px 2px oklch(0.3 0.02 160 / 0.06);
+  --elevation-1: 0 1px 2px oklch(0.3 0.02 160 / 0.05), 0 4px 12px -6px oklch(0.3 0.02 160 / 0.08);
   --elevation-1-border: var(--color-border);
   --elevation-2: 0 14px 32px -14px oklch(0.3 0.03 160 / 0.28);
   --elevation-2-border: var(--color-rule);
@@ -203,11 +202,6 @@
     0 0 0 1px oklch(0.3 0.02 160 / 0.08), 0 2px 6px oklch(0.3 0.02 160 / 0.06),
     0 32px 80px -24px oklch(0.3 0.04 160 / 0.35);
   --elevation-4-border: var(--color-border);
-  /* Pre-2.0 names, kept as aliases. */
-  --shadow-sm: var(--elevation-1);
-  --shadow-lift: var(--elevation-2);
-  --shadow-float: var(--elevation-3);
-  --shadow-window: var(--elevation-4);
 
   /* ---- Stacking: the only z-index values a component may use ------------------------------------
    * Lowest to highest: page content (raised) < dropdowns and tooltips < phone bottom bar < sticky
@@ -242,7 +236,6 @@
   --dur-base: 220ms;
   --dur-slow: 360ms;
   --dur-slower: 480ms;
-  --dur: var(--dur-base);
   /* Loops (skeleton shimmer) are gated by their own no-preference media query, not collapsed. */
   --dur-loop: 1600ms;
   --stagger: 70ms;

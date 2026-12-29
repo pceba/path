@@ -11,6 +11,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import { Icon } from "../icons";
+import { navIcon } from "../nav/nav-icons";
 import { currentLink, inPillar, linksOf, resolvePillars } from "../nav/nav-menus";
 import { OPEN_PALETTE_EVENT } from "../nav/palette-events";
 import { SESSION_SCRIPT, syncSessionAttribute } from "./session-state";
@@ -169,6 +170,9 @@ export function Header() {
         aria-current={current === l ? "page" : undefined}
         onClick={closeMenus}
       >
+        <span className={styles.itemIcon} aria-hidden="true">
+          <Icon name={navIcon(l.href)} />
+        </span>
         <span className={styles.itemText}>
           <span className={styles.itemTitle}>{l.label}</span>
           <span className={styles.itemLine}>{l.text}</span>
@@ -178,7 +182,6 @@ export function Header() {
     return (
       <li
         key={pillar.id}
-        className={styles.menu}
         onKeyDown={(e) => onMenuKeyDown(e, pillar.id)}
         onBlur={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
@@ -199,11 +202,7 @@ export function Header() {
           <Icon name="chevron-down" className={styles.chevron} />
         </button>
         {isOpen ? (
-          <div
-            id={`panel-${pillar.id}`}
-            className={styles.panel}
-            data-cols={pillar.industries ? 2 : 1}
-          >
+          <div id={`panel-${pillar.id}`} className={styles.panel}>
             {pillar.lead ? <div className={styles.panelLead}>{renderLink(pillar.lead)}</div> : null}
             <div className={styles.panelGrid}>{pillar.items.map(renderLink)}</div>
             {pillar.foot?.length ? (
@@ -309,6 +308,7 @@ export function Header() {
                         aria-current={current === l ? "page" : undefined}
                         onClick={closeSheet}
                       >
+                        <Icon name={navIcon(l.href)} className={styles.sheetIcon} />
                         {l.label}
                       </Link>
                     </li>

@@ -171,7 +171,7 @@ export function CaseSimulator() {
         <ol className={styles.progress} aria-label="Progreso del caso">
           {STEPS.map((s, i) => (
             <li key={s} aria-current={i === step ? "step" : undefined} data-done={i < step}>
-              <span className={styles.progressText}>{s}</span>
+              <span className="sr-only">{s}</span>
             </li>
           ))}
         </ol>

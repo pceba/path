@@ -2,7 +2,7 @@ import type { Industry } from "@/lib/generated/Industry";
 import { localDate } from "./derive";
 import { STAGE_LABELS, type Application } from "./types";
 
-export interface Stats {
+interface Stats {
   total: number;
   /** Sent and still open: enviada, pruebas or entrevista. */
   inProgress: number;

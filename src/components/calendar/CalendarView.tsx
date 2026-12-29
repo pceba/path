@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useMemo, useState, useSyncExternalStore } from "react";
+import { createContext, Suspense, use, useMemo, useState, useSyncExternalStore } from "react";
+import { CompanyLogo } from "@/components/companies/CompanyLogo";
 import { Icon } from "@/components/icons";
 import {
   Button,
@@ -33,6 +34,7 @@ import {
   subscribeWatchlist,
   toggleWatched,
 } from "@/lib/calendar/watchlist";
+import { matchCompany, type CompanyRef } from "@/lib/companies/match";
 import { INDUSTRIES, type IndustrySlug } from "../../../content/catalog";
 import styles from "./calendar.module.css";
 
@@ -42,6 +44,9 @@ const TONE: Record<Status, "success" | "accent" | "muted" | "neutral"> = {
   closed: "muted",
   nodates: "neutral",
 };
+
+/** Firms with a profile, given by the page so their text never ships to the browser. */
+const Companies = createContext<readonly CompanyRef[]>([]);
 
 const noop = () => () => {};
 
@@ -108,11 +113,33 @@ function WatchButton({
     >
       <Icon name={watched ? "check" : "alerts"} size={18} className={styles.watchIcon} />
       {watched ? "Siguiendo" : "Avísame cuando abra"}
-      <span className={styles.sr}>
+      <span className="sr-only">
         {" "}
         ({p.firm}, {PROGRAMME_LABELS[p.programme]})
       </span>
     </button>
+  );
+}
+
+/** Logo and name of the firm, linked to its profile when there is one. */
+function Firm({ p, heading: Heading }: { p: Programme; heading: "h3" | "h4" }) {
+  const company = matchCompany(p.firm, use(Companies));
+  return (
+    <div className={styles.firmHead}>
+      <CompanyLogo name={p.firm} logo={company?.logo ?? null} />
+      <div>
+        <Heading className={styles.firm}>
+          {company ? (
+            <Link href={`/empresas/${company.slug}`} prefetch={false} className={styles.firmLink}>
+              {p.firm}
+            </Link>
+          ) : (
+            p.firm
+          )}
+        </Heading>
+        <p className={styles.programme}>{PROGRAMME_LABELS[p.programme]}</p>
+      </div>
+    </div>
   );
 }
 
@@ -129,24 +156,25 @@ function Row({
 }) {
   const dated = p.opens !== null || p.closes !== null;
   return (
-    <li className={styles.row}>
-      <div className={styles.rowHead}>
-        <h3 className={styles.firm}>{p.firm}</h3>
+    <li className={styles.card}>
+      <div className={styles.cardHead}>
+        <Firm p={p} heading="h3" />
         <Tag tone={TONE[status]}>{statusLabel(status)}</Tag>
-        <Tag tone="muted">{PROGRAMME_LABELS[p.programme]}</Tag>
       </div>
-      <p className={styles.dates}>
-        {dated ? (
-          <>
-            {p.opens ? `Abre el ${formatDate(p.opens)}` : "Apertura sin fecha"}
-            {", "}
-            {p.closes ? `cierra el ${formatDate(p.closes)}` : "cierre sin fecha"}
-          </>
-        ) : (
-          "Fechas aún no publicadas: mira la web oficial"
-        )}
-      </p>
-      <p className={styles.note}>{p.status_note}</p>
+      <div className={styles.cardBody}>
+        <p className={styles.dates}>
+          {dated ? (
+            <>
+              {p.opens ? `Abre el ${formatDate(p.opens)}` : "Apertura sin fecha"}
+              {", "}
+              {p.closes ? `cierra el ${formatDate(p.closes)}` : "cierre sin fecha"}
+            </>
+          ) : (
+            "Fechas aún no publicadas: mira la web oficial"
+          )}
+        </p>
+        <p className={styles.note}>{p.status_note}</p>
+      </div>
       <div className={styles.actions}>
         <WatchButton p={p} watched={watched} onToggle={onToggleWatch} />
         <Button variant="secondary" onClick={() => addToTracker(p)}>
@@ -159,17 +187,17 @@ function Row({
         ) : null}
         <a className={styles.source} href={p.source_url} target="_blank" rel="noopener noreferrer">
           Web oficial
-          <span className={styles.sr}> de {p.firm} (se abre en una pestaña nueva)</span>
+          <span className="sr-only"> de {p.firm} (se abre en una pestaña nueva)</span>
         </a>
+        <p className={styles.cardChecked}>Comprobado el {formatDate(p.checked_at)}.</p>
       </div>
-      <p className={styles.checked}>Comprobado el {formatDate(p.checked_at)}.</p>
     </li>
   );
 }
 
 /**
- * Programme without published dates: name, kind, the official page. One line on desktop. No
- * "Sin fechas" tag and no disabled calendar button: the single notice above says it once.
+ * Programme without published dates: name, kind, the official page. No "Sin fechas" tag and no
+ * disabled calendar button: the single notice above says it once.
  */
 function CompactRow({
   p,
@@ -181,21 +209,22 @@ function CompactRow({
   onToggleWatch: () => void;
 }) {
   return (
-    <li className={styles.compact}>
-      <div className={styles.compactName}>
-        <h4 className={styles.firm}>{p.firm}</h4>
-        <Tag tone="muted">{PROGRAMME_LABELS[p.programme]}</Tag>
+    <li className={styles.card}>
+      <div className={styles.cardHead}>
+        <Firm p={p} heading="h4" />
       </div>
-      <p className={styles.compactNote}>{p.status_note}</p>
-      <div className={styles.compactActions}>
+      <div className={styles.cardBody}>
+        <p className={styles.note}>{p.status_note}</p>
+      </div>
+      <div className={styles.actions}>
         <WatchButton p={p} watched={watched} onToggle={onToggleWatch} />
         <Button variant="ghost" onClick={() => addToTracker(p)}>
           Añadir a candidaturas
-          <span className={styles.sr}> ({p.firm})</span>
+          <span className="sr-only"> ({p.firm})</span>
         </Button>
         <a className={styles.source} href={p.source_url} target="_blank" rel="noopener noreferrer">
           Web oficial
-          <span className={styles.sr}> de {p.firm} (se abre en una pestaña nueva)</span>
+          <span className="sr-only"> de {p.firm} (se abre en una pestaña nueva)</span>
         </a>
       </div>
     </li>
@@ -418,7 +447,7 @@ function CalendarBody({
                 {groupByMonth(dated).map((g) => (
                   <div key={g.key}>
                     <h3 className={styles.month}>{g.label}</h3>
-                    <ul className={styles.list}>
+                    <ul className={styles.cards}>
                       {g.rows.map((p) => (
                         <Row
                           key={`${p.firm}-${p.programme}`}
@@ -432,7 +461,7 @@ function CalendarBody({
                   </div>
                 ))}
               </div>
-              <ul className={`${styles.list} ${styles.desktopOnly}`}>
+              <ul className={`${styles.cards} ${styles.desktopOnly}`}>
                 {dated.map((p) => (
                   <Row
                     key={`${p.firm}-${p.programme}`}
@@ -474,7 +503,7 @@ function CalendarBody({
                     {g.title}
                     <span className={styles.groupCount}> ({g.rows.length})</span>
                   </h3>
-                  <ul className={styles.compactList}>
+                  <ul className={styles.cards}>
                     {g.rows.map((p) => (
                       <CompactRow
                         key={`${p.firm}-${p.programme}`}
@@ -532,12 +561,20 @@ function CalendarUrl({ programmes }: { programmes: Programme[] }) {
   );
 }
 
-export function CalendarView({ programmes }: { programmes: Programme[] }) {
+export function CalendarView({
+  programmes,
+  companies = [],
+}: {
+  programmes: Programme[];
+  companies?: readonly CompanyRef[];
+}) {
   return (
-    <Suspense
-      fallback={<CalendarBody programmes={programmes} industry={null} onIndustry={() => {}} />}
-    >
-      <CalendarUrl programmes={programmes} />
-    </Suspense>
+    <Companies value={companies}>
+      <Suspense
+        fallback={<CalendarBody programmes={programmes} industry={null} onIndustry={() => {}} />}
+      >
+        <CalendarUrl programmes={programmes} />
+      </Suspense>
+    </Companies>
   );
 }

@@ -1,0 +1,166 @@
+/* Page scenes: see Scene.tsx. Colours are tokens, so the drawings follow the palette. */
+.scene {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--radius-xl);
+  overflow: clip;
+}
+.teal {
+  --scene-ground: color-mix(in oklch, var(--color-accent) 17%, var(--color-surface));
+  --scene-line: color-mix(in oklch, var(--color-accent) 22%, transparent);
+}
+.sage {
+  --scene-ground: color-mix(in oklch, var(--color-support) 38%, var(--color-surface));
+  --scene-line: color-mix(in oklch, var(--color-support) 75%, transparent);
+}
+.ground {
+  fill: var(--scene-ground);
+}
+.contour {
+  fill: none;
+  stroke: var(--scene-line);
+  stroke-width: 1.25;
+}
+
+.paper {
+  fill: var(--color-surface);
+}
+.shade {
+  fill: color-mix(in oklch, var(--color-text) 9%, transparent);
+}
+.column {
+  fill: color-mix(in oklch, var(--color-surface) 55%, transparent);
+}
+.accent {
+  fill: var(--color-accent);
+}
+.accentSoftSolid {
+  fill: color-mix(in oklch, var(--color-accent) 35%, var(--color-surface));
+}
+.support {
+  fill: var(--color-support);
+}
+.ink,
+.inkBar {
+  fill: var(--color-text);
+}
+.inkBar {
+  opacity: 0.82;
+}
+.soft {
+  fill: var(--color-rule);
+}
+.faint {
+  fill: var(--color-sunken);
+}
+.mutedDot {
+  fill: var(--color-border-control);
+}
+.tint {
+  fill: color-mix(in oklch, var(--color-accent) 16%, var(--color-surface));
+}
+.tintBar {
+  fill: var(--color-support);
+}
+.onAccent {
+  fill: var(--color-surface);
+  opacity: 0.92;
+}
+.stop {
+  fill: var(--color-surface);
+  stroke: var(--color-accent);
+  stroke-width: 2.5;
+}
+
+.stroke,
+.hair,
+.dash,
+.ring,
+.track,
+.progress,
+.radar,
+.tick,
+.tickOn,
+.tickOnSmall,
+.tickInk,
+.onAccentLine,
+.road,
+.roadDash {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.stroke {
+  stroke: var(--color-border-control);
+  stroke-width: 2;
+}
+.hair {
+  stroke: var(--color-rule);
+  stroke-width: 2;
+}
+.dash {
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-dasharray: 1 7;
+}
+.ring {
+  stroke: var(--color-accent);
+  stroke-width: 1.5;
+  opacity: 0.35;
+}
+.radar {
+  fill: color-mix(in oklch, var(--color-accent) 30%, transparent);
+  stroke: var(--color-accent);
+  stroke-width: 2.5;
+}
+.track,
+.progress {
+  stroke: var(--color-sunken);
+  stroke-width: 10;
+}
+.progress {
+  stroke: var(--color-accent);
+  stroke-dasharray: 68 100;
+  rotate: -90deg;
+  transform-origin: 122px 100px;
+}
+.tick,
+.tickOn,
+.tickOnSmall,
+.tickInk {
+  stroke: var(--color-accent);
+  stroke-width: 2.5;
+}
+.tickOn {
+  stroke: var(--color-surface);
+}
+.tickOnSmall {
+  stroke: var(--color-surface);
+  stroke-width: 2;
+}
+.tickInk {
+  stroke: var(--color-text);
+  stroke-width: 2;
+}
+.onAccentLine {
+  stroke: var(--color-surface);
+  stroke-width: 3.5;
+}
+.road {
+  stroke: var(--color-surface);
+  stroke-width: 18;
+}
+.roadDash {
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-dasharray: 1 8;
+}
+.glyph {
+  fill: var(--color-accent);
+  font: 500 44px / 1 var(--font-display);
+}
+.cite {
+  fill: var(--color-accent);
+  font: 600 14px / 1 var(--font-sans);
+}

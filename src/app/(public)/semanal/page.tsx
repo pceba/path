@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { INDUSTRIES } from "../../../../content/catalog";
 import { ISSUES, WEEKLY_SECTIONS } from "../../../../content/semanal/issues";
+import { Scene } from "@/components/art/Scene";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { NewsletterForm } from "@/components/newsletter/NewsletterForm";
 import { Card, EmptyState, Heading, Notice, Page, PageHeader, Tag } from "@/components/ui";
@@ -56,6 +57,7 @@ export default async function SemanalPage({
       />
 
       <PageHeader
+        aside={<Scene kind="newsletter" />}
         size="page"
         eyebrow="Oportunidades"
         title="Path Semanal"

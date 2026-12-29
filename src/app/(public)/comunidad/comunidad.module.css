@@ -1,0 +1,5 @@
+.places {
+  display: grid;
+  gap: var(--space-5);
+  padding-block-end: var(--space-12);
+}

@@ -34,15 +34,6 @@
   }
 }
 
-.srOnly {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: clip;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* --- The sheet: a bordered frame with four L-shaped corner marks ----------------------------- */
 .sheet {
   position: relative;

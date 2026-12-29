@@ -1,7 +1,7 @@
 import Link from "next/link";
 import styles from "./error-report.module.css";
 
-export type ErrorReportLinkProps = {
+type ErrorReportLinkProps = {
   pagePath: string;
   pageTitle: string;
   contactEmail?: string;

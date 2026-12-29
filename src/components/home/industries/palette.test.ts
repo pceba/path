@@ -2,12 +2,8 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-// Pablo, 2026-12-01: the home hero relief and the industries block use only the main green and
-// its tints. The sage (--color-support, #b9c46a) stays elsewhere on the site for now.
-const FILES = [
-  "src/components/home/industries/industries.module.css",
-  "src/components/home/relief/relief.module.css",
-];
+// Pablo, 2026-12-01: the home industries block uses only the main green and its tints. The sage (--color-support, #b9c46a) stays elsewhere on the site for now.
+const FILES = ["src/components/home/industries/industries.module.css"];
 
 describe("home sage removal", () => {
   for (const file of FILES) {

@@ -19,7 +19,7 @@ type RoseColors = {
   northDark: string;
 };
 
-export const ROSE_COLORS: Record<RoseVariant, RoseColors> = {
+const ROSE_COLORS: Record<RoseVariant, RoseColors> = {
   default: { light: "#bfc6bb", dark: "#78837b", north: "#0f5f5a", northDark: "#0a4541" },
   inverse: { light: "#f6f7f3", dark: "#d3d9cf", north: "#c9d27e", northDark: "#a9b45a" },
 };

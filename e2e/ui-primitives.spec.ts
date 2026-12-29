@@ -123,9 +123,12 @@ test.describe("layout rules", () => {
 
 const H1_SIZES = {
   hero: ["/industrias"],
-  // P1: `page` is for reading pages; listings, tools and account pages are `tool`. The home v7
-  // headline is a long sentence and uses the 68 px step (docs/handover/h1-hero.md).
-  page: ["/", "/legal/privacidad", "/preparacion/entrevistas-de-caso"],
+  // The home v7 headline is a long sentence with its own step (docs/handover/h1-hero.md).
+  home: ["/"],
+  // P1: `page` is for reading pages; listings, tools and account pages are `tool`.
+  page: ["/legal/privacidad"],
+  // A guide chapter has its own header, with the photo of the topic beside the title.
+  chapter: ["/preparacion/entrevistas-de-caso", "/industrias/consultoria/proceso"],
   tool: [
     "/preparacion",
     "/recursos",
@@ -146,10 +149,12 @@ const H1_SIZES = {
 test.describe("page header sizes (1280 px)", () => {
   test.skip(({ isMobile }) => isMobile, "sizes are asserted at desktop width");
 
-  test("hero 96 px, page 68 px, tool 46 px, one top offset per size", async ({ page }) => {
+  test("hero 56, home 68, page 50, chapter 46, tool 42 px, one top offset per size", async ({
+    page,
+  }) => {
     // `next dev` compiles each route on its first visit.
     test.setTimeout(180_000);
-    const tops: Record<string, number[]> = { hero: [], page: [], tool: [] };
+    const tops: Record<string, number[]> = { hero: [], home: [], page: [], chapter: [], tool: [] };
     const toolTops: Record<string, number> = {};
     for (const [size, paths] of Object.entries(H1_SIZES)) {
       for (const path of paths) {
@@ -157,7 +162,13 @@ test.describe("page header sizes (1280 px)", () => {
         const h1 = page.getByRole("heading", { level: 1 }).first();
         await expect(h1, path).toBeVisible();
         const fontSize = await h1.evaluate((el) => getComputedStyle(el).fontSize);
-        const expected = { hero: "96px", page: "68px", tool: "46px" }[size];
+        const expected = {
+          hero: "56px",
+          home: "68px",
+          page: "50px",
+          chapter: "46px",
+          tool: "42px",
+        }[size];
         expect(fontSize, path).toBe(expected);
         // Pages with breadcrumbs (also /practica, which redirects to one, and /contribuir) sit one line lower by design; the rest share one offset.
         if (["/preparacion", "/recursos", "/practica", "/contribuir"].includes(path)) continue;
@@ -191,9 +202,15 @@ test.describe("filters in the URL", () => {
   test("/calendario keeps the industry in the URL without jumping", async ({ page }) => {
     await page.goto("/calendario");
     await openFilters(page);
-    await page.getByRole("button", { name: "Big Law" }).click();
-    await expect(page).toHaveURL(/industria=big-law/);
-    expect(await page.evaluate(() => window.scrollY)).toBeLessThan(400);
+    // By keyboard: a retried click makes Playwright scroll by itself, which looks like a jump.
+    const chip = page.getByRole("button", { name: "Big Law" });
+    await expect(async () => {
+      await chip.focus();
+      const before = await page.evaluate(() => window.scrollY);
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(/industria=big-law/, { timeout: 1000 });
+      expect(await page.evaluate(() => window.scrollY)).toBe(before);
+    }).toPass();
 
     await page.reload();
     await openFilters(page);

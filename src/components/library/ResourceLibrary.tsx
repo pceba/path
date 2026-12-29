@@ -132,20 +132,20 @@ export function ResourceLibrary({
                     ) : (
                       <a href={r.url} rel="noopener noreferrer" target="_blank">
                         {r.title}
-                        <span className={styles.srOnly}> (se abre en otra pestaña)</span>
+                        <span className="sr-only"> (se abre en otra pestaña)</span>
                       </a>
                     )
                   }
                   meta={
                     <>
-                      {r.publisher}, <span className={styles.domain}>{domain(r.url)}</span>
-                      {r.industries ? `, ${r.industries}` : ""}
+                      <p className={styles.line}>
+                        {r.publisher}, <span className={styles.domain}>{domain(r.url)}</span>
+                      </p>
+                      {r.industries ? <p className={styles.line}>{r.industries}</p> : null}
+                      <p className={styles.line}>
+                        Revisado el <time dateTime={r.checked}>{r.checkedLabel}</time>
+                      </p>
                     </>
-                  }
-                  footer={
-                    <p className={styles.checked}>
-                      Revisado el <time dateTime={r.checked}>{r.checkedLabel}</time>
-                    </p>
                   }
                 >
                   {r.note}

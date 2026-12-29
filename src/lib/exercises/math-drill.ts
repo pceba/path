@@ -78,7 +78,7 @@ export function saveMathDrillRecord(record: MathDrillRecord): boolean {
   }
 }
 
-export type MathDrillRecordUpdate = {
+type MathDrillRecordUpdate = {
   attemptedDelta?: number;
   correctDelta?: number;
   streak?: number;
@@ -172,7 +172,7 @@ export type CheckResult = {
 };
 
 /** Mulberry32 deterministic 32-bit PRNG returning values in [0, 1). */
-export function createRng(seed: number): () => number {
+function createRng(seed: number): () => number {
   let state = seed >>> 0;
   if (state === 0) state = 0x6d2b79f5;
   return () => {

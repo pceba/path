@@ -211,3 +211,16 @@ html:has(dialog[open]) {
       translate var(--dur-slow) var(--ease-enter) var(--reveal-delay, 0ms);
   }
 }
+
+/* Text for screen readers only. The one copy: never redefine it in a CSS module. */
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: clip;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -28,7 +28,7 @@ test("every table-of-contents link points at a heading that exists, on every gui
   }
 });
 
-test("hero band: compact header on chapters and decorative industry photo on hubs", async ({
+test("hero band: decorative photo on chapters and hubs, title and meta in view", async ({
   page,
 }) => {
   await page.goto(LONG);
@@ -37,8 +37,11 @@ test("hero band: compact header on chapters and decorative industry photo on hub
   await expect(main.getByText(/\d+ min de lectura/)).toBeVisible();
   await expect(main.getByText(/Revisada el/).first()).toBeVisible();
   await expect(main.getByText(/sección \d+ de \d+/i)).toBeVisible();
-  // Chapter headers stay compact without a decorative photo.
-  expect(await main.locator("img").count()).toBe(0);
+  // The chapter's photo is decorative, and the text starts within the first screen.
+  const chapterPhoto = main.locator("header img");
+  await expect(chapterPhoto).toHaveCount(1);
+  await expect(chapterPhoto).toHaveAttribute("alt", "");
+  await expect(main.locator("article h2").first()).toBeInViewport();
 
   // The industry hub keeps the decorative photo with an empty alt.
   await page.goto("/industrias/big-law");
@@ -119,7 +122,7 @@ test("Copiar enlace copies the page address and shows a toast", async ({ page, c
   );
 });
 
-test("the hubs share one template: hero, ten chapters, tools, exercise and D1(b) status line", async ({
+test("the hubs share one template: hero, ten chapters, firms, tools, exercise and D1(b) status line", async ({
   page,
 }) => {
   for (const [slug, name] of [
@@ -134,7 +137,7 @@ test("the hubs share one template: hero, ten chapters, tools, exercise and D1(b)
     await expect(page.getByRole("link", { name: /Empieza por/ })).toBeVisible();
     await expect(page.getByRole("button", { name: "Copiar enlace" })).toBeVisible();
     const main = page.getByRole("main");
-    await expect(main.locator("h2:not(aside h2)")).toHaveCount(3);
+    await expect(main.locator("h2:not(aside h2)")).toHaveCount(4);
     await expect(
       main.getByRole("region", { name: "La guía, en orden" }).getByRole("listitem"),
     ).toHaveCount(9);

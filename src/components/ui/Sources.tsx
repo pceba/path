@@ -61,7 +61,14 @@ function isoDay(iso: string | undefined): string | null {
   return match ? (match[1] ?? null) : null;
 }
 
-/** "Revisado por X el DD/MM/AAAA" badge; dates are ISO strings from front matter. */
+/** Value of `reviewer` in `content/` while no professional has signed the page. */
+const NO_REVIEWER = "pendiente";
+
+/**
+ * "Revisado por X el DD/MM/AAAA" badge; dates are ISO strings from front matter. Without a named
+ * reviewer it says what did happen (the sources were read that day) and what is still missing,
+ * never "reviewed" with a tick.
+ */
 export function ReviewedBy({
   reviewer,
   reviewedAt,
@@ -77,15 +84,23 @@ export function ReviewedBy({
   const nextDay = isoDay(nextReview);
   const currentDay = isoDay(today);
   const overdue = Boolean(nextDay && currentDay && nextDay < currentDay);
+  const pending = reviewer.trim().toLowerCase() === NO_REVIEWER;
 
   return (
     <p className={styles.reviewed}>
-      <span aria-hidden="true" className={styles.seal}>
-        ✓
+      <span aria-hidden="true" className={styles.seal} data-pending={pending || undefined}>
+        {pending ? null : "✓"}
       </span>
       <span>
-        Revisado por <strong>{reviewer}</strong> el{" "}
+        {pending ? (
+          <>Fuentes leídas el </>
+        ) : (
+          <>
+            Revisado por <strong>{reviewer}</strong> el{" "}
+          </>
+        )}
         <time dateTime={reviewedAt}>{formatDate(reviewedAt)}</time>
+        {pending ? ". Falta la revisión de un profesional del sector" : null}
         {nextReview ? (
           <>
             {" "}

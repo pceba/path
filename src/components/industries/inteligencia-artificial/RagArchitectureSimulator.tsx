@@ -6,6 +6,8 @@ import {
   VerdictBanner,
   type SimulatorStepMeta,
 } from "@/components/exercises/InteractiveCaseShell";
+import { RadioQuestion, SelectField } from "@/components/exercises/SimulatorFields";
+import sim from "@/components/exercises/simulator.module.css";
 import styles from "./rag-simulator.module.css";
 
 const STEPS: readonly SimulatorStepMeta[] = [
@@ -87,16 +89,16 @@ function RagPipelineSvg({
     done ? styles.stageDone : active ? styles.stageActive : styles.stagePending;
 
   return (
-    <div className={styles.visualWrap}>
-      <div className={styles.visualHead}>
-        <h4 className={styles.visualTitle}>Pipeline RAG en vivo: Banca Iberia Digital</h4>
-        <p className={styles.visualMeta}>
+    <div className={sim.visualWrap}>
+      <div className={sim.visualHead}>
+        <h4 className={sim.visualTitle}>Pipeline RAG en vivo: Banca Iberia Digital</h4>
+        <p className={sim.visualMeta}>
           {[s1Done, s2Done, s3Done, s4Done].filter(Boolean).length} / 4 etapas validadas
         </p>
       </div>
 
       <svg
-        className={styles.svg}
+        className={sim.svg}
         viewBox="0 0 600 94"
         role="img"
         aria-label={`Diagrama del pipeline RAG: 1 Filtro PII (${s4Done ? "validado" : "pendiente"}), 2 Ingesta estructural y metadatos (${s2Done ? "validado" : "pendiente"}), 3 Híbrido BM25 más embeddings y re-ranker (${s2Done ? "validado" : "pendiente"}), 4 LLM con citas y abstención (${s1Done && s4Done ? "validado" : s1Done ? "parcial" : "pendiente"}), 5 Evaluación Recall@5, Faithfulness y TTFT (${s3Done ? "validado" : "pendiente"}).`}
@@ -354,41 +356,28 @@ export function RagArchitectureSimulator() {
       visual={<RagPipelineSvg s1Done={s1Done} s2Done={s2Done} s3Done={s3Done} s4Done={s4Done} />}
     >
       {step === 0 ? (
-        <form className={styles.form} onSubmit={submitStep1} noValidate>
-          <div className={styles.stepHead}>
-            <h4 className={styles.stepTitle}>Paso 1: elegir enfoque (RAG frente a fine-tuning)</h4>
-            <p className={styles.stepPrompt}>
+        <form className={sim.form} onSubmit={submitStep1} noValidate>
+          <div className={sim.stepHead}>
+            <h4 className={sim.stepTitle}>Paso 1: elegir enfoque (RAG frente a fine-tuning)</h4>
+            <p className={sim.stepPrompt}>
               Los 4.500 documentos cambian cada semana y cada respuesta exige citar norma y versión
               vigente. ¿Qué arquitectura eliges?
             </p>
           </div>
 
-          <fieldset className={styles.fieldset}>
-            <legend>Selecciona la arquitectura principal:</legend>
-            {APPROACH_CHOICES.map((c) => {
-              const selected = approach === c.id;
-              return (
-                <label
-                  key={c.id}
-                  className={styles.option}
-                  data-state={s1Checked && selected ? (c.good ? "good" : "bad") : undefined}
-                >
-                  <input
-                    type="radio"
-                    name={`${uid}-approach`}
-                    checked={selected}
-                    onChange={() => {
-                      setApproach(c.id);
-                      setS1Checked(false);
-                    }}
-                  />
-                  <span>{c.label}</span>
-                </label>
-              );
-            })}
-          </fieldset>
+          <RadioQuestion
+            name={`${uid}-approach`}
+            legend="Selecciona la arquitectura principal:"
+            choices={APPROACH_CHOICES}
+            checked={s1Checked}
+            value={approach}
+            onChange={(id) => {
+              setApproach(id);
+              setS1Checked(false);
+            }}
+          />
 
-          <button type="submit" className={styles.checkBtn}>
+          <button type="submit" className={sim.checkBtn}>
             Comprobar paso 1
           </button>
 
@@ -409,16 +398,16 @@ export function RagArchitectureSimulator() {
       ) : null}
 
       {step === 1 ? (
-        <form className={styles.form} onSubmit={submitStep2} noValidate>
-          <div className={styles.stepHead}>
-            <h4 className={styles.stepTitle}>Paso 2: ingesta, troceado y recuperación</h4>
-            <p className={styles.stepPrompt}>
+        <form className={sim.form} onSubmit={submitStep2} noValidate>
+          <div className={sim.stepHead}>
+            <h4 className={sim.stepTitle}>Paso 2: ingesta, troceado y recuperación</h4>
+            <p className={sim.stepPrompt}>
               Hay tablas de comisiones y códigos exactos («Circular 2026-14», «Tarifa PYME-B»).
               Selecciona los 4 bloques correctos de tu pipeline de recuperación.
             </p>
           </div>
 
-          <fieldset className={styles.fieldset}>
+          <fieldset className={sim.fieldset}>
             <legend>Marca exactamente los 4 componentes que incluirías:</legend>
             {RETRIEVAL_BLOCKS.map((b) => {
               const checked = blocks.includes(b.id);
@@ -432,7 +421,7 @@ export function RagArchitectureSimulator() {
                     : undefined
                 : undefined;
               return (
-                <label key={b.id} className={styles.option} data-state={state}>
+                <label key={b.id} className={sim.option} data-state={state}>
                   <input type="checkbox" checked={checked} onChange={() => toggleBlock(b.id)} />
                   <span>{b.label}</span>
                 </label>
@@ -440,7 +429,7 @@ export function RagArchitectureSimulator() {
             })}
           </fieldset>
 
-          <button type="submit" className={styles.checkBtn}>
+          <button type="submit" className={sim.checkBtn}>
             Comprobar paso 2
           </button>
 
@@ -461,91 +450,73 @@ export function RagArchitectureSimulator() {
       ) : null}
 
       {step === 2 ? (
-        <form className={styles.form} onSubmit={submitStep3} noValidate>
-          <div className={styles.stepHead}>
-            <h4 className={styles.stepTitle}>Paso 3: tríada de evaluación pre-lanzamiento</h4>
-            <p className={styles.stepPrompt}>
+        <form className={sim.form} onSubmit={submitStep3} noValidate>
+          <div className={sim.stepHead}>
+            <h4 className={sim.stepTitle}>Paso 3: tríada de evaluación pre-lanzamiento</h4>
+            <p className={sim.stepPrompt}>
               Sobre un conjunto dorado de 150–300 preguntas validadas, asigna la métrica correcta a
               cada capa del sistema.
             </p>
           </div>
 
-          <div className={styles.selectGrid}>
-            <div className={styles.selectField}>
-              <label htmlFor={`${uid}-eval-ret`} className={styles.label}>
-                1. Capa de recuperación (¿encontró el fragmento correcto?)
-              </label>
-              <select
-                id={`${uid}-eval-ret`}
-                className={styles.select}
-                value={evalRetrieval}
-                data-state={
-                  s3Checked ? (evalRetrieval === "recall-mrr" ? "good" : "bad") : undefined
-                }
-                onChange={(e) => {
-                  setEvalRetrieval(e.target.value);
-                  setS3Checked(false);
-                }}
-              >
-                <option value="">Selecciona una métrica…</option>
-                <option value="recall-mrr">Recall@5 y MRR sobre los fragmentos recuperados</option>
-                <option value="bleu">BLEU / ROUGE léxico contra respuestas largas</option>
-                <option value="gpu-temp">Uso de GPU medio en el clúster de entrenamiento</option>
-              </select>
-            </div>
+          <div className={sim.selectGrid}>
+            <SelectField
+              id={`${uid}-eval-ret`}
+              label="1. Capa de recuperación (¿encontró el fragmento correcto?)"
+              answer="recall-mrr"
+              checked={s3Checked}
+              value={evalRetrieval}
+              onChange={(value) => {
+                setEvalRetrieval(value);
+                setS3Checked(false);
+              }}
+            >
+              <option value="">Selecciona una métrica…</option>
+              <option value="recall-mrr">Recall@5 y MRR sobre los fragmentos recuperados</option>
+              <option value="bleu">BLEU / ROUGE léxico contra respuestas largas</option>
+              <option value="gpu-temp">Uso de GPU medio en el clúster de entrenamiento</option>
+            </SelectField>
 
-            <div className={styles.selectField}>
-              <label htmlFor={`${uid}-eval-gen`} className={styles.label}>
-                2. Capa de generación y trazabilidad (¿responde solo con soporte real?)
-              </label>
-              <select
-                id={`${uid}-eval-gen`}
-                className={styles.select}
-                value={evalGen}
-                data-state={
-                  s3Checked ? (evalGen === "faithfulness-abstention" ? "good" : "bad") : undefined
-                }
-                onChange={(e) => {
-                  setEvalGen(e.target.value);
-                  setS3Checked(false);
-                }}
-              >
-                <option value="">Selecciona una métrica…</option>
-                <option value="length">Longitud media en palabras de la respuesta</option>
-                <option value="faithfulness-abstention">
-                  Faithfulness (fidelidad al contexto), precisión de citas y abstención correcta
-                </option>
-                <option value="clicks">Número de consultas totales por gestor al día</option>
-              </select>
-            </div>
+            <SelectField
+              id={`${uid}-eval-gen`}
+              label="2. Capa de generación y trazabilidad (¿responde solo con soporte real?)"
+              answer="faithfulness-abstention"
+              checked={s3Checked}
+              value={evalGen}
+              onChange={(value) => {
+                setEvalGen(value);
+                setS3Checked(false);
+              }}
+            >
+              <option value="">Selecciona una métrica…</option>
+              <option value="length">Longitud media en palabras de la respuesta</option>
+              <option value="faithfulness-abstention">
+                Faithfulness (fidelidad al contexto), precisión de citas y abstención correcta
+              </option>
+              <option value="clicks">Número de consultas totales por gestor al día</option>
+            </SelectField>
 
-            <div className={styles.selectField}>
-              <label htmlFor={`${uid}-eval-ops`} className={styles.label}>
-                3. Capa de operación (¿cumple SLA con 20.000 consultas/día?)
-              </label>
-              <select
-                id={`${uid}-eval-ops`}
-                className={styles.select}
-                value={evalOps}
-                data-state={
-                  s3Checked ? (evalOps === "ttft-latency-cost" ? "good" : "bad") : undefined
-                }
-                onChange={(e) => {
-                  setEvalOps(e.target.value);
-                  setS3Checked(false);
-                }}
-              >
-                <option value="">Selecciona una métrica…</option>
-                <option value="accuracy-train">Loss de entrenamiento del modelo base</option>
-                <option value="ttft-latency-cost">
-                  TTFT p95 &lt; 1,5 s, latencia total p95 &lt; 5 s y coste medio por consulta
-                </option>
-                <option value="doc-count">Número total de PDFs almacenados en disco</option>
-              </select>
-            </div>
+            <SelectField
+              id={`${uid}-eval-ops`}
+              label="3. Capa de operación (¿cumple SLA con 20.000 consultas/día?)"
+              answer="ttft-latency-cost"
+              checked={s3Checked}
+              value={evalOps}
+              onChange={(value) => {
+                setEvalOps(value);
+                setS3Checked(false);
+              }}
+            >
+              <option value="">Selecciona una métrica…</option>
+              <option value="accuracy-train">Loss de entrenamiento del modelo base</option>
+              <option value="ttft-latency-cost">
+                TTFT p95 &lt; 1,5 s, latencia total p95 &lt; 5 s y coste medio por consulta
+              </option>
+              <option value="doc-count">Número total de PDFs almacenados en disco</option>
+            </SelectField>
           </div>
 
-          <button type="submit" className={styles.checkBtn}>
+          <button type="submit" className={sim.checkBtn}>
             Comprobar paso 3
           </button>
 
@@ -566,77 +537,64 @@ export function RagArchitectureSimulator() {
       ) : null}
 
       {step === 3 ? (
-        <form className={styles.form} onSubmit={submitStep4} noValidate>
-          <div className={styles.stepHead}>
-            <h4 className={styles.stepTitle}>Paso 4: guardrails en producción</h4>
-            <p className={styles.stepPrompt}>
+        <form className={sim.form} onSubmit={submitStep4} noValidate>
+          <div className={sim.stepHead}>
+            <h4 className={sim.stepTitle}>Paso 4: guardrails en producción</h4>
+            <p className={sim.stepPrompt}>
               Asigna una medida técnica concreta para mitigar los tres fallos críticos en
               producción.
             </p>
           </div>
 
-          <div className={styles.selectGrid}>
-            <div className={styles.selectField}>
-              <label htmlFor={`${uid}-g-pii`} className={styles.label}>
-                Fallo 1: un gestor pega un DNI o IBAN de cliente en la consulta
-              </label>
-              <select
-                id={`${uid}-g-pii`}
-                className={styles.select}
-                value={guardPii}
-                data-state={
-                  s4Checked ? (guardPii === "pii-filter-vpc" ? "good" : "bad") : undefined
-                }
-                onChange={(e) => {
-                  setGuardPii(e.target.value);
-                  setS4Checked(false);
-                }}
-              >
-                <option value="">Elige un guardrail…</option>
-                <option value="pii-filter-vpc">
-                  Filtro previo determinista que bloquea/anonimiza PII + retención cero o VPC
-                  europea
-                </option>
-                <option value="prompt-warning">
-                  Pedir educadamente al gestor en el pie de página que no pegue datos personales
-                </option>
-              </select>
-            </div>
+          <div className={sim.selectGrid}>
+            <SelectField
+              id={`${uid}-g-pii`}
+              label="Fallo 1: un gestor pega un DNI o IBAN de cliente en la consulta"
+              answer="pii-filter-vpc"
+              checked={s4Checked}
+              value={guardPii}
+              onChange={(value) => {
+                setGuardPii(value);
+                setS4Checked(false);
+              }}
+            >
+              <option value="">Elige un guardrail…</option>
+              <option value="pii-filter-vpc">
+                Filtro previo determinista que bloquea/anonimiza PII + retención cero o VPC europea
+              </option>
+              <option value="prompt-warning">
+                Pedir educadamente al gestor en el pie de página que no pegue datos personales
+              </option>
+            </SelectField>
 
-            <div className={styles.selectField}>
-              <label htmlFor={`${uid}-g-stale`} className={styles.label}>
-                Fallo 2: el buscador devuelve una circular de tarifas del mes pasado
-              </label>
-              <select
-                id={`${uid}-g-stale`}
-                className={styles.select}
-                value={guardStale}
-                data-state={
-                  s4Checked ? (guardStale === "metadata-deprecate" ? "good" : "bad") : undefined
-                }
-                onChange={(e) => {
-                  setGuardStale(e.target.value);
-                  setS4Checked(false);
-                }}
-              >
-                <option value="">Elige un guardrail…</option>
-                <option value="manual-delete">
-                  Borrar PDFs manualmente una vez al trimestre cuando alguien reporte un error
-                </option>
-                <option value="metadata-deprecate">
-                  Metadato obligatorio de vigencia y desactivación automática de versiones previas
-                  al publicar una nueva circular
-                </option>
-              </select>
-            </div>
+            <SelectField
+              id={`${uid}-g-stale`}
+              label="Fallo 2: el buscador devuelve una circular de tarifas del mes pasado"
+              answer="metadata-deprecate"
+              checked={s4Checked}
+              value={guardStale}
+              onChange={(value) => {
+                setGuardStale(value);
+                setS4Checked(false);
+              }}
+            >
+              <option value="">Elige un guardrail…</option>
+              <option value="manual-delete">
+                Borrar PDFs manualmente una vez al trimestre cuando alguien reporte un error
+              </option>
+              <option value="metadata-deprecate">
+                Metadato obligatorio de vigencia y desactivación automática de versiones previas al
+                publicar una nueva circular
+              </option>
+            </SelectField>
 
-            <div className={styles.selectField}>
-              <label htmlFor={`${uid}-g-hall`} className={styles.label}>
+            <div className={sim.selectField}>
+              <label htmlFor={`${uid}-g-hall`} className={sim.label}>
                 Fallo 3: el gestor pregunta algo que no consta en ningún documento
               </label>
               <select
                 id={`${uid}-g-hall`}
-                className={styles.select}
+                className={sim.select}
                 value={guardHallucination}
                 data-state={
                   s4Checked
@@ -662,7 +620,7 @@ export function RagArchitectureSimulator() {
             </div>
           </div>
 
-          <button type="submit" className={styles.checkBtn}>
+          <button type="submit" className={sim.checkBtn}>
             Comprobar paso 4
           </button>
 
@@ -686,7 +644,7 @@ export function RagArchitectureSimulator() {
       ) : null}
 
       {isSummaryStep ? (
-        <div className={styles.form}>
+        <div className={sim.form}>
           <VerdictBanner tone="success" title="Arquitectura RAG completa validada">
             Tu diseño para Banca Iberia Digital cumple trazabilidad normativa, actualización
             semanal, latencia p95 y protección de datos personales.

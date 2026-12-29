@@ -3,7 +3,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 
 /** localStorage key for saved library items. Ids are `r:<resource id>` or `p:<guide slug>`. */
-export const SAVED_KEY = "path.saved.v1";
+const SAVED_KEY = "path.saved.v1";
 
 const EMPTY: readonly string[] = [];
 let cache: { raw: string | null; value: readonly string[] } = { raw: null, value: EMPTY };

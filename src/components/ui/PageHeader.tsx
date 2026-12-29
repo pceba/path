@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import styles from "./page-header.module.css";
 
-export type PageHeaderSize = "hero" | "page" | "tool";
+type PageHeaderSize = "hero" | "page" | "tool";
 
 /**
  * The one page header, the standard top of every inner page. `size` decides the h1 step (hero

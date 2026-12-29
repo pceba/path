@@ -34,14 +34,14 @@ export type CoverShape = Base &
     | { k: "path"; d: string }
   );
 
-export function hashSeed(text: string): number {
+function hashSeed(text: string): number {
   let h = 2166136261;
   for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
   return h >>> 0;
 }
 
 /** Small LCG: the same sequence on server and client. */
-export function seeded(seed: number) {
+function seeded(seed: number) {
   let s = seed >>> 0;
   return () => {
     s = (Math.imul(s, 1664525) + 1013904223) >>> 0;

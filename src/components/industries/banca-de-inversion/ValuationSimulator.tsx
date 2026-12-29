@@ -12,6 +12,8 @@ import {
   gradeNumeric,
   type NumericGradeResult,
 } from "@/lib/exercises/simulators";
+import { NumberField, RadioQuestion } from "@/components/exercises/SimulatorFields";
+import sim from "@/components/exercises/simulator.module.css";
 import styles from "./valuation-simulator.module.css";
 
 const STEPS: readonly SimulatorStepMeta[] = [
@@ -76,16 +78,16 @@ function ValuationBridgeSvg({
   const eqY = chartBottom - eqH;
 
   return (
-    <div className={styles.visualWrap}>
-      <div className={styles.visualHead}>
-        <h4 className={styles.visualTitle}>Puente en vivo: Enterprise Value a Equity Value</h4>
-        <p className={styles.visualMeta}>
+    <div className={sim.visualWrap}>
+      <div className={sim.visualHead}>
+        <h4 className={sim.visualTitle}>Puente en vivo: Enterprise Value a Equity Value</h4>
+        <p className={sim.visualMeta}>
           Múltiplo aplicado: {formatSpanishNumber(multiple, 1)}x, EBITDA 18 M€
         </p>
       </div>
 
       <svg
-        className={styles.svg}
+        className={sim.svg}
         viewBox="0 0 560 182"
         role="img"
         aria-label={
@@ -94,7 +96,7 @@ function ValuationBridgeSvg({
             : "Puente de valoración interactivo de Ibérica de Componentes S.A. que se completa conforme validas cada paso."
         }
       >
-        <line x1="20" y1={chartBottom} x2="540" y2={chartBottom} className={styles.svgAxis} />
+        <line x1="20" y1={chartBottom} x2="540" y2={chartBottom} className={sim.svgAxis} />
 
         {/* Bar 1: EV */}
         <rect
@@ -103,7 +105,7 @@ function ValuationBridgeSvg({
           width="88"
           height={evUnlocked ? evH : 44}
           rx="6"
-          className={evUnlocked ? styles.svgBarEv : styles.svgBarPending}
+          className={evUnlocked ? styles.svgBarEv : sim.svgBarPending}
         />
         <text
           x="88"
@@ -129,7 +131,7 @@ function ValuationBridgeSvg({
           width="88"
           height={bridgeUnlocked ? debtH : 36}
           rx="6"
-          className={bridgeUnlocked ? styles.svgBarDebt : styles.svgBarPending}
+          className={bridgeUnlocked ? styles.svgBarDebt : sim.svgBarPending}
         />
         <text
           x="220"
@@ -155,7 +157,7 @@ function ValuationBridgeSvg({
           width="88"
           height={bridgeUnlocked ? cashH : 24}
           rx="6"
-          className={bridgeUnlocked ? styles.svgBarCash : styles.svgBarPending}
+          className={bridgeUnlocked ? styles.svgBarCash : sim.svgBarPending}
         />
         <text
           x="352"
@@ -181,7 +183,7 @@ function ValuationBridgeSvg({
           width="88"
           height={bridgeUnlocked ? eqH : 40}
           rx="6"
-          className={bridgeUnlocked ? styles.svgBarEquity : styles.svgBarPending}
+          className={bridgeUnlocked ? styles.svgBarEquity : sim.svgBarPending}
         />
         <text
           x="476"
@@ -196,26 +198,26 @@ function ValuationBridgeSvg({
         </text>
       </svg>
 
-      <div className={styles.kpiStrip}>
-        <div className={styles.kpi}>
-          <span className={styles.kpiLabel}>Enterprise Value</span>
-          <span className={styles.kpiVal}>
+      <div className={sim.kpiStrip}>
+        <div className={sim.kpi}>
+          <span className={sim.kpiLabel}>Enterprise Value</span>
+          <span className={sim.kpiVal}>
             {evUnlocked ? `${formatSpanishNumber(bridge.evM, 1)} M€` : "Pendiente"}
           </span>
         </div>
-        <div className={styles.kpi}>
-          <span className={styles.kpiLabel}>Deuda neta</span>
-          <span className={styles.kpiVal}>{bridgeUnlocked ? "30 M€" : "Pendiente"}</span>
+        <div className={sim.kpi}>
+          <span className={sim.kpiLabel}>Deuda neta</span>
+          <span className={sim.kpiVal}>{bridgeUnlocked ? "30 M€" : "Pendiente"}</span>
         </div>
-        <div className={styles.kpi}>
-          <span className={styles.kpiLabel}>Equity Value</span>
-          <span className={styles.kpiVal}>
+        <div className={sim.kpi}>
+          <span className={sim.kpiLabel}>Equity Value</span>
+          <span className={sim.kpiVal}>
             {bridgeUnlocked ? `${formatSpanishNumber(bridge.equityM, 1)} M€` : "Pendiente"}
           </span>
         </div>
-        <div className={styles.kpi}>
-          <span className={styles.kpiLabel}>Precio por acción</span>
-          <span className={`${styles.kpiVal} ${styles.kpiAccent}`}>
+        <div className={sim.kpi}>
+          <span className={sim.kpiLabel}>Precio por acción</span>
+          <span className={`${sim.kpiVal} ${sim.kpiAccent}`}>
             {bridgeUnlocked ? `${formatSpanishNumber(bridge.pricePerShare, 2)} €` : "Pendiente"}
           </span>
         </div>
@@ -405,84 +407,57 @@ export function ValuationSimulator() {
       }
     >
       {step === 0 ? (
-        <form className={styles.form} onSubmit={submitStep1} noValidate>
-          <div className={styles.stepHead}>
-            <h4 className={styles.stepTitle}>Paso 1: calcular el EBITDA anual</h4>
-            <p className={styles.stepPrompt}>
+        <form className={sim.form} onSubmit={submitStep1} noValidate>
+          <div className={sim.stepHead}>
+            <h4 className={sim.stepTitle}>Paso 1: calcular el EBITDA anual</h4>
+            <p className={sim.stepPrompt}>
               Obtén el EBITDA de Ibérica de Componentes S.A. a partir de sus datos operativos y
               confirma por qué es consistente emparejarlo con Enterprise Value.
             </p>
           </div>
 
-          <ul className={styles.facts} aria-label="Datos del paso 1">
-            <li className={styles.fact}>
+          <ul className={sim.facts} aria-label="Datos del paso 1">
+            <li className={sim.fact}>
               Ingresos: <strong>120 M€</strong>
             </li>
-            <li className={styles.fact}>
+            <li className={sim.fact}>
               Margen EBITDA: <strong>15 %</strong>
             </li>
-            <li className={styles.fact}>
+            <li className={sim.fact}>
               D&amp;A: <strong>4 M€</strong>
             </li>
           </ul>
 
-          <div className={styles.field}>
-            <label htmlFor={`${uid}-ebitda`} className={styles.label}>
-              EBITDA anual
-            </label>
-            <div
-              className={styles.inputWrap}
-              data-state={gEbitda ? (gEbitda.correct ? "good" : "bad") : undefined}
-            >
-              <input
-                id={`${uid}-ebitda`}
-                className={styles.input}
-                inputMode="decimal"
-                autoComplete="off"
-                placeholder="Ej. 18"
-                value={ebitdaInput}
-                onChange={(e) => {
-                  setEbitdaInput(e.target.value);
-                  setStep1Checked(false);
-                }}
-              />
-              <span className={styles.unit}>M€</span>
-            </div>
-            {gEbitda ? (
-              <p className={styles.fieldHint} data-state={gEbitda.correct ? "good" : "bad"}>
-                {gEbitda.correct
-                  ? "Correcto: 120 M€ × 15 % = 18 M€ (D&A no se resta al EBITDA)."
-                  : "No coincide. Multiplica 120 M€ por 15 % (10 % = 12 M€, más la mitad = 6 M€)."}
-              </p>
-            ) : null}
-          </div>
+          <NumberField
+            id={`${uid}-ebitda`}
+            label="EBITDA anual"
+            unit="M€"
+            placeholder="Ej. 18"
+            grade={gEbitda}
+            hint={{
+              good: "Correcto: 120 M€ × 15 % = 18 M€ (D&A no se resta al EBITDA).",
+              bad: "No coincide. Multiplica 120 M€ por 15 % (10 % = 12 M€, más la mitad = 6 M€).",
+            }}
+            value={ebitdaInput}
+            onChange={(value) => {
+              setEbitdaInput(value);
+              setStep1Checked(false);
+            }}
+          />
 
-          <fieldset className={styles.fieldset}>
-            <legend>¿Por qué usamos EBITDA y no beneficio neto con Enterprise Value?</legend>
-            {EBITDA_CHOICES.map((choice) => {
-              const selected = ebitdaReason === choice.id;
-              return (
-                <label
-                  key={choice.id}
-                  className={styles.option}
-                  data-state={step1Checked && selected ? (choice.good ? "good" : "bad") : undefined}
-                >
-                  <input
-                    type="radio"
-                    name={`${uid}-ebitda-reason`}
-                    checked={selected}
-                    onChange={() => {
-                      setEbitdaReason(choice.id);
-                      setStep1Checked(false);
-                    }}
-                  />
-                  <span>{choice.label}</span>
-                </label>
-              );
-            })}
-          </fieldset>
+          <RadioQuestion
+            name={`${uid}-ebitda-reason`}
+            legend="¿Por qué usamos EBITDA y no beneficio neto con Enterprise Value?"
+            choices={EBITDA_CHOICES}
+            checked={step1Checked}
+            value={ebitdaReason}
+            onChange={(id) => {
+              setEbitdaReason(id);
+              setStep1Checked(false);
+            }}
+          />
 
-          <button type="submit" className={styles.checkBtn}>
+          <button type="submit" className={sim.checkBtn}>
             Comprobar paso 1
           </button>
 
@@ -504,10 +479,10 @@ export function ValuationSimulator() {
       ) : null}
 
       {step === 1 ? (
-        <form className={styles.form} onSubmit={submitStep2} noValidate>
-          <div className={styles.stepHead}>
-            <h4 className={styles.stepTitle}>Paso 2: múltiplo de comparables</h4>
-            <p className={styles.stepPrompt}>
+        <form className={sim.form} onSubmit={submitStep2} noValidate>
+          <div className={sim.stepHead}>
+            <h4 className={sim.stepTitle}>Paso 2: múltiplo de comparables</h4>
+            <p className={sim.stepPrompt}>
               Calcula el EV/EBITDA de las tres comparables cotizadas y obtén la mediana y el rango.
             </p>
           </div>
@@ -541,63 +516,36 @@ export function ValuationSimulator() {
             </table>
           </div>
 
-          <div className={styles.field}>
-            <label htmlFor={`${uid}-mult`} className={styles.label}>
-              Mediana EV/EBITDA del grupo
-            </label>
-            <div
-              className={styles.inputWrap}
-              data-state={gMult ? (gMult.correct ? "good" : "bad") : undefined}
-            >
-              <input
-                id={`${uid}-mult`}
-                className={styles.input}
-                inputMode="decimal"
-                autoComplete="off"
-                placeholder="Ej. 9,0"
-                value={multipleInput}
-                onChange={(e) => {
-                  setMultipleInput(e.target.value);
-                  setStep2Checked(false);
-                }}
-              />
-              <span className={styles.unit}>x</span>
-            </div>
-            {gMult ? (
-              <p className={styles.fieldHint} data-state={gMult.correct ? "good" : "bad"}>
-                {gMult.correct
-                  ? "Correcto: 160/20 = 8,0x, 225/25 = 9,0x, 150/15 = 10,0x → mediana 9,0x."
-                  : "Divide el EV entre el EBITDA de cada comparable y toma el valor central."}
-              </p>
-            ) : null}
-          </div>
+          <NumberField
+            id={`${uid}-mult`}
+            label="Mediana EV/EBITDA del grupo"
+            unit="x"
+            placeholder="Ej. 9,0"
+            grade={gMult}
+            hint={{
+              good: "Correcto: 160/20 = 8,0x, 225/25 = 9,0x, 150/15 = 10,0x → mediana 9,0x.",
+              bad: "Divide el EV entre el EBITDA de cada comparable y toma el valor central.",
+            }}
+            value={multipleInput}
+            onChange={(value) => {
+              setMultipleInput(value);
+              setStep2Checked(false);
+            }}
+          />
 
-          <fieldset className={styles.fieldset}>
-            <legend>¿Cuál es el rango completo de múltiplos del grupo?</legend>
-            {RANGE_CHOICES.map((choice) => {
-              const selected = rangeChoice === choice.id;
-              return (
-                <label
-                  key={choice.id}
-                  className={styles.option}
-                  data-state={step2Checked && selected ? (choice.good ? "good" : "bad") : undefined}
-                >
-                  <input
-                    type="radio"
-                    name={`${uid}-range`}
-                    checked={selected}
-                    onChange={() => {
-                      setRangeChoice(choice.id);
-                      setStep2Checked(false);
-                    }}
-                  />
-                  <span>{choice.label}</span>
-                </label>
-              );
-            })}
-          </fieldset>
+          <RadioQuestion
+            name={`${uid}-range`}
+            legend="¿Cuál es el rango completo de múltiplos del grupo?"
+            choices={RANGE_CHOICES}
+            checked={step2Checked}
+            value={rangeChoice}
+            onChange={(id) => {
+              setRangeChoice(id);
+              setStep2Checked(false);
+            }}
+          />
 
-          <button type="submit" className={styles.checkBtn}>
+          <button type="submit" className={sim.checkBtn}>
             Comprobar paso 2
           </button>
 
@@ -617,89 +565,56 @@ export function ValuationSimulator() {
       ) : null}
 
       {step === 2 ? (
-        <form className={styles.form} onSubmit={submitStep3} noValidate>
-          <div className={styles.stepHead}>
-            <h4 className={styles.stepTitle}>Paso 3: estimar el Enterprise Value y su rango</h4>
-            <p className={styles.stepPrompt}>
+        <form className={sim.form} onSubmit={submitStep3} noValidate>
+          <div className={sim.stepHead}>
+            <h4 className={sim.stepTitle}>Paso 3: estimar el Enterprise Value y su rango</h4>
+            <p className={sim.stepPrompt}>
               Aplica la mediana (9,0x) y el rango (8,0x–10,0x) al EBITDA de 18 M€.
             </p>
           </div>
 
-          <div className={styles.fieldGrid}>
-            <div className={styles.field}>
-              <label htmlFor={`${uid}-ev-low`} className={styles.label}>
-                EV mínimo (8,0x)
-              </label>
-              <div
-                className={styles.inputWrap}
-                data-state={gEvLow ? (gEvLow.correct ? "good" : "bad") : undefined}
-              >
-                <input
-                  id={`${uid}-ev-low`}
-                  className={styles.input}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="Ej. 144"
-                  value={evLowInput}
-                  onChange={(e) => {
-                    setEvLowInput(e.target.value);
-                    setStep3Checked(false);
-                  }}
-                />
-                <span className={styles.unit}>M€</span>
-              </div>
-            </div>
+          <div className={sim.fieldGrid}>
+            <NumberField
+              id={`${uid}-ev-low`}
+              label="EV mínimo (8,0x)"
+              unit="M€"
+              placeholder="Ej. 144"
+              grade={gEvLow}
+              value={evLowInput}
+              onChange={(value) => {
+                setEvLowInput(value);
+                setStep3Checked(false);
+              }}
+            />
 
-            <div className={styles.field}>
-              <label htmlFor={`${uid}-ev-mid`} className={styles.label}>
-                EV central (9,0x)
-              </label>
-              <div
-                className={styles.inputWrap}
-                data-state={gEv ? (gEv.correct ? "good" : "bad") : undefined}
-              >
-                <input
-                  id={`${uid}-ev-mid`}
-                  className={styles.input}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="Ej. 162"
-                  value={evInput}
-                  onChange={(e) => {
-                    setEvInput(e.target.value);
-                    setStep3Checked(false);
-                  }}
-                />
-                <span className={styles.unit}>M€</span>
-              </div>
-            </div>
+            <NumberField
+              id={`${uid}-ev-mid`}
+              label="EV central (9,0x)"
+              unit="M€"
+              placeholder="Ej. 162"
+              grade={gEv}
+              value={evInput}
+              onChange={(value) => {
+                setEvInput(value);
+                setStep3Checked(false);
+              }}
+            />
 
-            <div className={styles.field}>
-              <label htmlFor={`${uid}-ev-high`} className={styles.label}>
-                EV máximo (10,0x)
-              </label>
-              <div
-                className={styles.inputWrap}
-                data-state={gEvHigh ? (gEvHigh.correct ? "good" : "bad") : undefined}
-              >
-                <input
-                  id={`${uid}-ev-high`}
-                  className={styles.input}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="Ej. 180"
-                  value={evHighInput}
-                  onChange={(e) => {
-                    setEvHighInput(e.target.value);
-                    setStep3Checked(false);
-                  }}
-                />
-                <span className={styles.unit}>M€</span>
-              </div>
-            </div>
+            <NumberField
+              id={`${uid}-ev-high`}
+              label="EV máximo (10,0x)"
+              unit="M€"
+              placeholder="Ej. 180"
+              grade={gEvHigh}
+              value={evHighInput}
+              onChange={(value) => {
+                setEvHighInput(value);
+                setStep3Checked(false);
+              }}
+            />
           </div>
 
-          <button type="submit" className={styles.checkBtn}>
+          <button type="submit" className={sim.checkBtn}>
             Comprobar paso 3
           </button>
 
@@ -720,105 +635,72 @@ export function ValuationSimulator() {
       ) : null}
 
       {step === 3 ? (
-        <form className={styles.form} onSubmit={submitStep4} noValidate>
-          <div className={styles.stepHead}>
-            <h4 className={styles.stepTitle}>Paso 4: puente a Equity Value y precio por acción</h4>
-            <p className={styles.stepPrompt}>
+        <form className={sim.form} onSubmit={submitStep4} noValidate>
+          <div className={sim.stepHead}>
+            <h4 className={sim.stepTitle}>Paso 4: puente a Equity Value y precio por acción</h4>
+            <p className={sim.stepPrompt}>
               Con EV central de 162 M€, deuda financiera bruta de 38 M€, caja de 8 M€ y 12 millones
               de acciones, completa el puente hasta el precio indicativo por acción.
             </p>
           </div>
 
-          <ul className={styles.facts} aria-label="Datos del balance">
-            <li className={styles.fact}>
+          <ul className={sim.facts} aria-label="Datos del balance">
+            <li className={sim.fact}>
               EV central: <strong>162 M€</strong>
             </li>
-            <li className={styles.fact}>
+            <li className={sim.fact}>
               Deuda bruta: <strong>38 M€</strong>
             </li>
-            <li className={styles.fact}>
+            <li className={sim.fact}>
               Caja: <strong>8 M€</strong>
             </li>
-            <li className={styles.fact}>
+            <li className={sim.fact}>
               Acciones: <strong>12 M</strong>
             </li>
           </ul>
 
-          <div className={styles.fieldGrid}>
-            <div className={styles.field}>
-              <label htmlFor={`${uid}-netdebt`} className={styles.label}>
-                Deuda neta
-              </label>
-              <div
-                className={styles.inputWrap}
-                data-state={gNetDebt ? (gNetDebt.correct ? "good" : "bad") : undefined}
-              >
-                <input
-                  id={`${uid}-netdebt`}
-                  className={styles.input}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="Ej. 30"
-                  value={netDebtInput}
-                  onChange={(e) => {
-                    setNetDebtInput(e.target.value);
-                    setStep4Checked(false);
-                  }}
-                />
-                <span className={styles.unit}>M€</span>
-              </div>
-            </div>
+          <div className={sim.fieldGrid}>
+            <NumberField
+              id={`${uid}-netdebt`}
+              label="Deuda neta"
+              unit="M€"
+              placeholder="Ej. 30"
+              grade={gNetDebt}
+              value={netDebtInput}
+              onChange={(value) => {
+                setNetDebtInput(value);
+                setStep4Checked(false);
+              }}
+            />
 
-            <div className={styles.field}>
-              <label htmlFor={`${uid}-equity`} className={styles.label}>
-                Equity Value central
-              </label>
-              <div
-                className={styles.inputWrap}
-                data-state={gEquity ? (gEquity.correct ? "good" : "bad") : undefined}
-              >
-                <input
-                  id={`${uid}-equity`}
-                  className={styles.input}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="Ej. 132"
-                  value={equityInput}
-                  onChange={(e) => {
-                    setEquityInput(e.target.value);
-                    setStep4Checked(false);
-                  }}
-                />
-                <span className={styles.unit}>M€</span>
-              </div>
-            </div>
+            <NumberField
+              id={`${uid}-equity`}
+              label="Equity Value central"
+              unit="M€"
+              placeholder="Ej. 132"
+              grade={gEquity}
+              value={equityInput}
+              onChange={(value) => {
+                setEquityInput(value);
+                setStep4Checked(false);
+              }}
+            />
 
-            <div className={styles.field}>
-              <label htmlFor={`${uid}-price`} className={styles.label}>
-                Precio indicativo por acción
-              </label>
-              <div
-                className={styles.inputWrap}
-                data-state={gSharePrice ? (gSharePrice.correct ? "good" : "bad") : undefined}
-              >
-                <input
-                  id={`${uid}-price`}
-                  className={styles.input}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="Ej. 11,00"
-                  value={sharePriceInput}
-                  onChange={(e) => {
-                    setSharePriceInput(e.target.value);
-                    setStep4Checked(false);
-                  }}
-                />
-                <span className={styles.unit}>€/acción</span>
-              </div>
-            </div>
+            <NumberField
+              id={`${uid}-price`}
+              label="Precio indicativo por acción"
+              unit="€/acción"
+              placeholder="Ej. 11,00"
+              grade={gSharePrice}
+              value={sharePriceInput}
+              onChange={(value) => {
+                setSharePriceInput(value);
+                setStep4Checked(false);
+              }}
+            />
           </div>
 
-          <button type="submit" className={styles.checkBtn}>
+          <button type="submit" className={sim.checkBtn}>
             Comprobar paso 4
           </button>
 
@@ -839,23 +721,23 @@ export function ValuationSimulator() {
       ) : null}
 
       {isSummaryStep ? (
-        <div className={styles.form}>
+        <div className={sim.form}>
           <VerdictBanner tone="success" title="Valoración completada">
             Has resuelto la valoración completa de Ibérica de Componentes S.A.: EV central de 162
             M€, Equity Value de 132 M€ y 11,00 €/acción.
           </VerdictBanner>
 
-          <div className={styles.playground}>
-            <div className={styles.sliderRow}>
-              <div className={styles.sliderHead}>
-                <label htmlFor={`${uid}-mult-slider`} className={styles.label}>
+          <div className={sim.playground}>
+            <div className={sim.sliderRow}>
+              <div className={sim.sliderHead}>
+                <label htmlFor={`${uid}-mult-slider`} className={sim.label}>
                   Sensibilidad del múltiplo EV/EBITDA (7,5x – 11,0x)
                 </label>
-                <span className={styles.sliderVal}>{formatSpanishNumber(sliderMultiple, 1)}x</span>
+                <span className={sim.sliderVal}>{formatSpanishNumber(sliderMultiple, 1)}x</span>
               </div>
               <input
                 id={`${uid}-mult-slider`}
-                className={styles.range}
+                className={sim.range}
                 type="range"
                 min={7.5}
                 max={11.0}
@@ -865,13 +747,13 @@ export function ValuationSimulator() {
               />
             </div>
 
-            <p className={styles.stepPrompt}>
+            <p className={sim.stepPrompt}>
               Cada +0,5x de múltiplo añade <strong>+9,0 M€</strong> al Enterprise Value y al Equity
               Value (<strong>+0,75 €/acción</strong>), manteniendo la deuda neta constante en 30 M€.
             </p>
           </div>
 
-          <ul className={styles.summaryList}>
+          <ul className={sim.summaryList}>
             <li>
               <strong>Caso base (9,0x):</strong> EV 162 M€, Equity 132 M€, 11,00 €/acción.
             </li>

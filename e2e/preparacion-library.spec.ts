@@ -1,17 +1,22 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { openFilters } from "./helpers";
+
+/** The cards of the guides library; the areas above it have their own headings. */
+const guides = (page: Page) =>
+  page.getByRole("region", { name: "Guías de selección" }).locator("h3:not(aside h3)");
 
 test("/preparacion: search and industry chips filter the guides", async ({ page }) => {
   await page.goto("/preparacion");
   const main = page.getByRole("main");
-  const all = await main.locator("h3:not(aside h3)").count();
+  const all = await guides(page).count();
   expect(all).toBeGreaterThan(2);
 
-  await main.getByRole("searchbox", { name: "Buscar guías" }).fill("caso");
-  // count() does not retry: poll until the client-side filter has re-rendered.
-  const headings = () => main.locator("h3:not(aside h3)").count();
-  await expect.poll(headings).toBeLessThan(all);
-  expect(await headings()).toBeGreaterThan(0);
+  // The list is static until the script runs: type again if it was not ready yet.
+  await expect(async () => {
+    await main.getByRole("searchbox", { name: "Buscar guías" }).fill("caso");
+    await expect.poll(() => guides(page).count(), { timeout: 1000 }).toBeLessThan(all);
+  }).toPass();
+  expect(await guides(page).count()).toBeGreaterThan(0);
   await main.getByRole("searchbox", { name: "Buscar guías" }).fill("");
 
   await openFilters(page);
@@ -19,7 +24,7 @@ test("/preparacion: search and industry chips filter the guides", async ({ page 
     .getByRole("group", { name: "Industria" })
     .getByRole("button", { name: "Consultoría" })
     .click();
-  expect(await main.locator("h3:not(aside h3)").count()).toBeLessThan(all);
+  expect(await guides(page).count()).toBeLessThan(all);
 });
 
 test("/preparacion: saving a guide shows it under Guardados and survives a reload", async ({
@@ -32,7 +37,7 @@ test("/preparacion: saving a guide shows it under Guardados and survives a reloa
   const toggle = main.getByRole("button", { name: /^Guardados/ });
   await expect(toggle).toContainText("1");
   await toggle.click();
-  await expect(main.locator("h3:not(aside h3)")).toHaveCount(1);
+  await expect(guides(page)).toHaveCount(1);
   await expect(main.getByRole("link", { name: "Entrevistas de caso" })).toBeVisible();
 });
 

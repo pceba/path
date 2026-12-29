@@ -2,10 +2,10 @@ import { toDbIndustries, type DbIndustry } from "./industries";
 
 /** Same limits as the `alert_subscriptions` check constraints (plus a per-item length cap). */
 export const LIMITS = { industries: 7, roles: 10, skills: 20, locations: 10, item: 80 } as const;
-export const REMOTE_VALUES = ["any", "remote", "onsite"] as const;
-export type RemotePref = (typeof REMOTE_VALUES)[number];
+const REMOTE_VALUES = ["any", "remote", "onsite"] as const;
+type RemotePref = (typeof REMOTE_VALUES)[number];
 
-export interface Preferences {
+interface Preferences {
   industries: DbIndustry[];
   roles: string[];
   skills: string[];
@@ -23,7 +23,7 @@ export function splitList(text: string): string[] {
   return [...seen];
 }
 
-export type PreferencesResult = { ok: true; value: Preferences } | { ok: false; error: string };
+type PreferencesResult = { ok: true; value: Preferences } | { ok: false; error: string };
 
 /** Validates untrusted form input on the server; the database enforces the same numbers. */
 export function validatePreferences(input: {

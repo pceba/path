@@ -15,18 +15,18 @@ export const STUDY_PREFS_KEY = "path:study-prefs.v1";
 export const STUDY_NOTES_KEY = "path:study-notes.v1";
 export const QUICK_CHECK_KEY = "path:quick-check.v1";
 
-export const STUDY_PREFS_EVENT = "path:study-prefs-change";
-export const STUDY_NOTES_EVENT = "path:study-notes-change";
-export const QUICK_CHECK_EVENT = "path:quick-check-change";
+const STUDY_PREFS_EVENT = "path:study-prefs-change";
+const STUDY_NOTES_EVENT = "path:study-notes-change";
+const QUICK_CHECK_EVENT = "path:quick-check-change";
 
-export type StudyFontSize = "normal" | "large";
+type StudyFontSize = "normal" | "large";
 
-export type StudyPrefs = {
+type StudyPrefs = {
   fontSize: StudyFontSize;
   focusMode: boolean;
 };
 
-export type StudyNoteEntry = {
+type StudyNoteEntry = {
   bookmarked: boolean;
   note: string;
   title: string;
@@ -34,13 +34,13 @@ export type StudyNoteEntry = {
   updatedAt: string;
 };
 
-export type StudyNotesMap = Record<string, StudyNoteEntry>;
+type StudyNotesMap = Record<string, StudyNoteEntry>;
 
-export type QuickCheckStatus = "mastered" | "review";
+type QuickCheckStatus = "mastered" | "review";
 
-export type QuickCheckMap = Record<string, QuickCheckStatus>;
+type QuickCheckMap = Record<string, QuickCheckStatus>;
 
-export type StudyNoteMeta = {
+type StudyNoteMeta = {
   title: string;
   href: string;
 };
@@ -50,7 +50,7 @@ export const DEFAULT_STUDY_PREFS: StudyPrefs = {
   focusMode: false,
 };
 
-export const SERVER_STUDY_PREFS_SNAPSHOT = "normal|0";
+const SERVER_STUDY_PREFS_SNAPSHOT = "normal|0";
 
 const UNSAFE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 const SNAPSHOT_SEP = "\u001f";
@@ -129,12 +129,6 @@ export function writeStudyPrefs(prefs: StudyPrefs): StudyPrefs {
   }
   notifyChange(STUDY_PREFS_EVENT, { prefs: sanitized });
   return sanitized;
-}
-
-export function setStudyFontSize(fontSize: StudyFontSize): StudyPrefs {
-  const current = readStudyPrefs();
-  if (current.fontSize === fontSize) return current;
-  return writeStudyPrefs({ ...current, fontSize });
 }
 
 export function toggleStudyFontSize(): StudyPrefs {
@@ -252,11 +246,6 @@ export function readAllStudyNotes(): StudyNotesMap {
 export function getStudyNote(noteKey: string): StudyNoteEntry | null {
   if (!isSafeKey(noteKey)) return null;
   return readAllStudyNotes()[noteKey] ?? null;
-}
-
-/** True when `noteKey` is bookmarked. */
-export function isNoteBookmarked(noteKey: string): boolean {
-  return getStudyNote(noteKey)?.bookmarked === true;
 }
 
 /** Toggles the bookmark flag for `noteKey`. Removes the entry if unbookmarked and note is empty. */
@@ -511,16 +500,6 @@ export function getQuickCheckStatus(itemId: string): QuickCheckStatus | null {
   return readAllQuickChecks()[itemId] ?? null;
 }
 
-/** Sets a quick-check rating for `itemId`. */
-export function setQuickCheckStatus(itemId: string, status: QuickCheckStatus): QuickCheckMap {
-  if (!isSafeKey(itemId)) return readAllQuickChecks();
-  const map = readAllQuickChecks();
-  if (map[itemId] === status) return map;
-  map[itemId] = status;
-  writeAllQuickChecks(map, itemId);
-  return map;
-}
-
 /** Toggles a quick-check rating: clicking the active rating clears it; otherwise sets it. */
 export function toggleQuickCheckStatus(
   itemId: string,
@@ -536,16 +515,6 @@ export function toggleQuickCheckStatus(
   map[itemId] = status;
   writeAllQuickChecks(map, itemId);
   return status;
-}
-
-/** Removes a quick-check rating for `itemId`. */
-export function clearQuickCheckStatus(itemId: string): QuickCheckMap {
-  if (!isSafeKey(itemId)) return readAllQuickChecks();
-  const map = readAllQuickChecks();
-  if (!(itemId in map)) return map;
-  delete map[itemId];
-  writeAllQuickChecks(map, itemId);
-  return map;
 }
 
 /** Primitive snapshot (`""`, `"mastered"`, or `"review"`) for `useSyncExternalStore`. */

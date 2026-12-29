@@ -1,30 +1,20 @@
 import { isCommunityFlagEnabled } from "@/lib/community/flags";
 import { validatePracticeProfileInput } from "@/lib/community/validation";
 import { createClient } from "@/lib/supabase/server";
+import { failure, readJsonObject, success } from "@/lib/http/json";
 
 export const dynamic = "force-dynamic";
-
-const NO_STORE = {
-  "Cache-Control": "no-store",
-  "Referrer-Policy": "no-referrer",
-} as const;
 
 export async function GET(request: Request) {
   const supabase = await createClient();
   const enabled = await isCommunityFlagEnabled(supabase, "peer_practice");
   if (!enabled || !supabase) {
-    return Response.json(
-      { ok: false, error: "La práctica en pareja (18+) todavía no está activada." },
-      { status: 503, headers: NO_STORE },
-    );
+    return failure(503, "La práctica en pareja (18+) todavía no está activada.");
   }
 
   const { data: userData } = await supabase.auth.getUser();
   if (!userData.user) {
-    return Response.json(
-      { ok: false, error: "Inicia sesión para ver perfiles de práctica en pareja (18+)." },
-      { status: 401, headers: NO_STORE },
-    );
+    return failure(401, "Inicia sesión para ver perfiles de práctica en pareja (18+).");
   }
 
   const url = new URL(request.url);
@@ -43,56 +33,30 @@ export async function GET(request: Request) {
 
   const { data, error } = await query;
   if (error) {
-    return Response.json(
-      { ok: false, error: "No pudimos cargar los perfiles de práctica." },
-      { status: 500, headers: NO_STORE },
-    );
+    return failure(500, "No pudimos cargar los perfiles de práctica.");
   }
 
-  return Response.json({ ok: true, profiles: data ?? [] }, { status: 200, headers: NO_STORE });
+  return success({ profiles: data ?? [] });
 }
 
 export async function PUT(request: Request) {
   const supabase = await createClient();
   const enabled = await isCommunityFlagEnabled(supabase, "peer_practice");
   if (!enabled || !supabase) {
-    return Response.json(
-      { ok: false, error: "La práctica en pareja (18+) todavía no está activada." },
-      { status: 503, headers: NO_STORE },
-    );
+    return failure(503, "La práctica en pareja (18+) todavía no está activada.");
   }
 
   const { data: userData } = await supabase.auth.getUser();
   if (!userData.user) {
-    return Response.json(
-      { ok: false, error: "Inicia sesión para crear tu perfil de práctica (18+)." },
-      { status: 401, headers: NO_STORE },
-    );
+    return failure(401, "Inicia sesión para crear tu perfil de práctica (18+).");
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return Response.json(
-      { ok: false, error: "Formato JSON no válido." },
-      { status: 400, headers: NO_STORE },
-    );
-  }
+  const read = await readJsonObject(request);
+  if (!read.ok) return read.response;
 
-  if (!body || typeof body !== "object") {
-    return Response.json(
-      { ok: false, error: "Solicitud no válida." },
-      { status: 400, headers: NO_STORE },
-    );
-  }
-
-  const validation = validatePracticeProfileInput(body as Record<string, unknown>);
+  const validation = validatePracticeProfileInput(read.body);
   if (!validation.ok) {
-    return Response.json(
-      { ok: false, error: validation.error, fieldErrors: validation.fieldErrors },
-      { status: 400, headers: NO_STORE },
-    );
+    return failure(400, validation.error, { fieldErrors: validation.fieldErrors });
   }
 
   const { data, error } = await supabase
@@ -114,19 +78,13 @@ export async function PUT(request: Request) {
 
   if (error) {
     if (error.code === "42501") {
-      return Response.json(
-        {
-          ok: false,
-          error: "La práctica en pareja requiere tener 18 años y haberlo declarado en tu cuenta.",
-        },
-        { status: 403, headers: NO_STORE },
+      return failure(
+        403,
+        "La práctica en pareja requiere tener 18 años y haberlo declarado en tu cuenta.",
       );
     }
-    return Response.json(
-      { ok: false, error: "No pudimos guardar tu perfil de práctica." },
-      { status: 500, headers: NO_STORE },
-    );
+    return failure(500, "No pudimos guardar tu perfil de práctica.");
   }
 
-  return Response.json({ ok: true, profile: data }, { status: 200, headers: NO_STORE });
+  return success({ profile: data });
 }

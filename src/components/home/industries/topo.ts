@@ -10,9 +10,9 @@
 export const TOPO_W = 448;
 export const TOPO_H = 400;
 
-export type TopoLevel = { d: string; tint: number };
+type TopoLevel = { d: string; tint: number };
 
-export type TopoArt = {
+type TopoArt = {
   full: boolean;
   levels: TopoLevel[];
   /** One dashed route climbing from the lower left to the summit. */

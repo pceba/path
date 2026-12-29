@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Scene } from "@/components/art/Scene";
 import { Chip, FilterGroup, formatDate, Page, PageHeader, ROUTES } from "@/components/ui";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { ResourceLibrary, type ResourceCard } from "@/components/library/ResourceLibrary";
@@ -56,6 +57,7 @@ export default async function ResourcesPage({ searchParams }: { searchParams: Se
         ]}
       />
       <PageHeader
+        aside={<Scene kind="resources" />}
         size="tool"
         eyebrow="Material revisado"
         title="Recursos revisados"

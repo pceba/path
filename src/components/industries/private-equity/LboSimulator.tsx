@@ -12,6 +12,8 @@ import {
   gradeNumeric,
   type NumericGradeResult,
 } from "@/lib/exercises/simulators";
+import { NumberField, RadioQuestion } from "@/components/exercises/SimulatorFields";
+import sim from "@/components/exercises/simulator.module.css";
 import styles from "./lbo-simulator.module.css";
 
 const STEPS: readonly SimulatorStepMeta[] = [
@@ -74,7 +76,7 @@ function LboWaterfallSvg({
   const exitY = chartBottom - exitH;
 
   const multClass = !unlocked
-    ? styles.svgBarPending
+    ? sim.svgBarPending
     : res.multipleValueM > 0
       ? styles.svgBarMultPos
       : res.multipleValueM < 0
@@ -85,17 +87,17 @@ function LboWaterfallSvg({
     n > 0 ? `+${formatSpanishNumber(n, 0)}` : `${formatSpanishNumber(n, 0)}`;
 
   return (
-    <div className={styles.visualWrap}>
-      <div className={styles.visualHead}>
-        <h4 className={styles.visualTitle}>Returns Waterfall: creación de valor en 5 años</h4>
-        <p className={styles.visualMeta}>
+    <div className={sim.visualWrap}>
+      <div className={sim.visualHead}>
+        <h4 className={sim.visualTitle}>Returns Waterfall: creación de valor en 5 años</h4>
+        <p className={sim.visualMeta}>
           Salida {formatSpanishNumber(exitMultiple, 1)}x, Cash Sweep{" "}
           {formatSpanishNumber(cashSweepPct, 0)} %
         </p>
       </div>
 
       <svg
-        className={styles.svg}
+        className={sim.svg}
         viewBox="0 0 580 184"
         role="img"
         aria-label={
@@ -104,7 +106,7 @@ function LboWaterfallSvg({
             : "Cascada de retornos LBO de Iberia Envases Industriales S.L. que se activa conforme resuelves los pasos."
         }
       >
-        <line x1="16" y1={chartBottom} x2="564" y2={chartBottom} className={styles.svgAxis} />
+        <line x1="16" y1={chartBottom} x2="564" y2={chartBottom} className={sim.svgAxis} />
 
         {/* 1. Entry Equity */}
         <rect
@@ -113,7 +115,7 @@ function LboWaterfallSvg({
           width="82"
           height={unlocked ? entryH : 38}
           rx="5"
-          className={unlocked ? styles.svgBarBase : styles.svgBarPending}
+          className={unlocked ? styles.svgBarBase : sim.svgBarPending}
         />
         <text
           x="69"
@@ -134,7 +136,7 @@ function LboWaterfallSvg({
           width="82"
           height={unlocked ? growthH : 34}
           rx="5"
-          className={unlocked ? styles.svgBarGrowth : styles.svgBarPending}
+          className={unlocked ? styles.svgBarGrowth : sim.svgBarPending}
         />
         <text
           x="179"
@@ -155,7 +157,7 @@ function LboWaterfallSvg({
           width="82"
           height={unlocked ? delevH : 28}
           rx="5"
-          className={unlocked ? styles.svgBarDelev : styles.svgBarPending}
+          className={unlocked ? styles.svgBarDelev : sim.svgBarPending}
         />
         <text
           x="289"
@@ -197,7 +199,7 @@ function LboWaterfallSvg({
           width="82"
           height={unlocked ? exitH : 54}
           rx="5"
-          className={unlocked ? styles.svgBarBase : styles.svgBarPending}
+          className={unlocked ? styles.svgBarBase : sim.svgBarPending}
         />
         <text
           x="509"
@@ -212,31 +214,31 @@ function LboWaterfallSvg({
         </text>
       </svg>
 
-      <div className={styles.kpiStrip}>
-        <div className={styles.kpi}>
-          <span className={styles.kpiLabel}>Equity salida</span>
-          <span className={styles.kpiVal}>
+      <div className={sim.kpiStrip}>
+        <div className={sim.kpi}>
+          <span className={sim.kpiLabel}>Equity salida</span>
+          <span className={sim.kpiVal}>
             {unlocked ? `${formatSpanishNumber(res.exitEquityM, 1)} M€` : "Pendiente"}
           </span>
         </div>
-        <div className={styles.kpi}>
-          <span className={styles.kpiLabel}>Deuda Año 5</span>
-          <span className={styles.kpiVal}>
+        <div className={sim.kpi}>
+          <span className={sim.kpiLabel}>Deuda Año 5</span>
+          <span className={sim.kpiVal}>
             {unlocked ? `${formatSpanishNumber(res.exitDebtM, 1)} M€` : "Pendiente"}
           </span>
         </div>
-        <div className={styles.kpi}>
-          <span className={styles.kpiLabel}>MOIC</span>
+        <div className={sim.kpi}>
+          <span className={sim.kpiLabel}>MOIC</span>
           <span
-            className={`${styles.kpiVal} ${unlocked ? (res.moic >= 2 ? styles.kpiGood : styles.kpiWarn) : ""}`}
+            className={`${sim.kpiVal} ${unlocked ? (res.moic >= 2 ? styles.kpiGood : styles.kpiWarn) : ""}`}
           >
             {unlocked ? `${formatSpanishNumber(res.moic, 2)}x` : "Pendiente"}
           </span>
         </div>
-        <div className={styles.kpi}>
-          <span className={styles.kpiLabel}>TIR (5 años)</span>
+        <div className={sim.kpi}>
+          <span className={sim.kpiLabel}>TIR (5 años)</span>
           <span
-            className={`${styles.kpiVal} ${unlocked ? (res.irrPct >= 15 ? styles.kpiGood : styles.kpiWarn) : ""}`}
+            className={`${sim.kpiVal} ${unlocked ? (res.irrPct >= 15 ? styles.kpiGood : styles.kpiWarn) : ""}`}
           >
             {unlocked ? `${formatSpanishNumber(res.irrPct, 1)} %` : "Pendiente"}
           </span>
@@ -445,102 +447,69 @@ export function LboSimulator() {
       }
     >
       {step === 0 ? (
-        <form className={styles.form} onSubmit={submitStep1} noValidate>
-          <div className={styles.stepHead}>
-            <h4 className={styles.stepTitle}>Paso 1: Fuentes y Usos a la entrada</h4>
-            <p className={styles.stepPrompt}>
+        <form className={sim.form} onSubmit={submitStep1} noValidate>
+          <div className={sim.stepHead}>
+            <h4 className={sim.stepTitle}>Paso 1: Fuentes y Usos a la entrada</h4>
+            <p className={sim.stepPrompt}>
               Con EBITDA Año 0 de 20 M€, múltiplo de entrada 8,0x y deuda bancaria de 4,0x EBITDA,
               calcula la estructura inicial.
             </p>
           </div>
 
-          <ul className={styles.facts} aria-label="Supuestos de entrada">
-            <li className={styles.fact}>
+          <ul className={sim.facts} aria-label="Supuestos de entrada">
+            <li className={sim.fact}>
               EBITDA Y0: <strong>20 M€</strong>
             </li>
-            <li className={styles.fact}>
+            <li className={sim.fact}>
               Entry Multiple: <strong>8,0x</strong>
             </li>
-            <li className={styles.fact}>
+            <li className={sim.fact}>
               Deuda senior: <strong>4,0x EBITDA</strong>
             </li>
           </ul>
 
-          <div className={styles.fieldGrid}>
-            <div className={styles.field}>
-              <label htmlFor={`${uid}-ev`} className={styles.label}>
-                EV de entrada
-              </label>
-              <div
-                className={styles.inputWrap}
-                data-state={gEntryEv ? (gEntryEv.correct ? "good" : "bad") : undefined}
-              >
-                <input
-                  id={`${uid}-ev`}
-                  className={styles.input}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="Ej. 160"
-                  value={entryEv}
-                  onChange={(e) => {
-                    setEntryEv(e.target.value);
-                    setS1Checked(false);
-                  }}
-                />
-                <span className={styles.unit}>M€</span>
-              </div>
-            </div>
+          <div className={sim.fieldGrid}>
+            <NumberField
+              id={`${uid}-ev`}
+              label="EV de entrada"
+              unit="M€"
+              placeholder="Ej. 160"
+              grade={gEntryEv}
+              value={entryEv}
+              onChange={(value) => {
+                setEntryEv(value);
+                setS1Checked(false);
+              }}
+            />
 
-            <div className={styles.field}>
-              <label htmlFor={`${uid}-debt`} className={styles.label}>
-                Deuda inicial
-              </label>
-              <div
-                className={styles.inputWrap}
-                data-state={gEntryDebt ? (gEntryDebt.correct ? "good" : "bad") : undefined}
-              >
-                <input
-                  id={`${uid}-debt`}
-                  className={styles.input}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="Ej. 80"
-                  value={entryDebt}
-                  onChange={(e) => {
-                    setEntryDebt(e.target.value);
-                    setS1Checked(false);
-                  }}
-                />
-                <span className={styles.unit}>M€</span>
-              </div>
-            </div>
+            <NumberField
+              id={`${uid}-debt`}
+              label="Deuda inicial"
+              unit="M€"
+              placeholder="Ej. 80"
+              grade={gEntryDebt}
+              value={entryDebt}
+              onChange={(value) => {
+                setEntryDebt(value);
+                setS1Checked(false);
+              }}
+            />
 
-            <div className={styles.field}>
-              <label htmlFor={`${uid}-eq`} className={styles.label}>
-                Cheque de Equity inicial
-              </label>
-              <div
-                className={styles.inputWrap}
-                data-state={gEntryEq ? (gEntryEq.correct ? "good" : "bad") : undefined}
-              >
-                <input
-                  id={`${uid}-eq`}
-                  className={styles.input}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="Ej. 80"
-                  value={entryEquity}
-                  onChange={(e) => {
-                    setEntryEquity(e.target.value);
-                    setS1Checked(false);
-                  }}
-                />
-                <span className={styles.unit}>M€</span>
-              </div>
-            </div>
+            <NumberField
+              id={`${uid}-eq`}
+              label="Cheque de Equity inicial"
+              unit="M€"
+              placeholder="Ej. 80"
+              grade={gEntryEq}
+              value={entryEquity}
+              onChange={(value) => {
+                setEntryEquity(value);
+                setS1Checked(false);
+              }}
+            />
           </div>
 
-          <button type="submit" className={styles.checkBtn}>
+          <button type="submit" className={sim.checkBtn}>
             Comprobar paso 1
           </button>
 
@@ -560,90 +529,57 @@ export function LboSimulator() {
       ) : null}
 
       {step === 1 ? (
-        <form className={styles.form} onSubmit={submitStep2} noValidate>
-          <div className={styles.stepHead}>
-            <h4 className={styles.stepTitle}>Paso 2: Cash Sweep, deuda residual y Equity Año 5</h4>
-            <p className={styles.stepPrompt}>
+        <form className={sim.form} onSubmit={submitStep2} noValidate>
+          <div className={sim.stepHead}>
+            <h4 className={sim.stepTitle}>Paso 2: Cash Sweep, deuda residual y Equity Año 5</h4>
+            <p className={sim.stepPrompt}>
               El EBITDA suma 22 + 24 + 26 + 28 + 30 = 130 M€ en los 5 años, con un 40 % destinado a
               repagar deuda y salida a 8,0x sobre el EBITDA del Año 5 (30 M€).
             </p>
           </div>
 
-          <div className={styles.fieldGrid}>
-            <div className={styles.field}>
-              <label htmlFor={`${uid}-sweep`} className={styles.label}>
-                Cash Sweep acumulado (5 años)
-              </label>
-              <div
-                className={styles.inputWrap}
-                data-state={gSweep ? (gSweep.correct ? "good" : "bad") : undefined}
-              >
-                <input
-                  id={`${uid}-sweep`}
-                  className={styles.input}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="Ej. 52"
-                  value={sweepInput}
-                  onChange={(e) => {
-                    setSweepInput(e.target.value);
-                    setS2Checked(false);
-                  }}
-                />
-                <span className={styles.unit}>M€</span>
-              </div>
-            </div>
+          <div className={sim.fieldGrid}>
+            <NumberField
+              id={`${uid}-sweep`}
+              label="Cash Sweep acumulado (5 años)"
+              unit="M€"
+              placeholder="Ej. 52"
+              grade={gSweep}
+              value={sweepInput}
+              onChange={(value) => {
+                setSweepInput(value);
+                setS2Checked(false);
+              }}
+            />
 
-            <div className={styles.field}>
-              <label htmlFor={`${uid}-exdebt`} className={styles.label}>
-                Deuda neta al final Año 5
-              </label>
-              <div
-                className={styles.inputWrap}
-                data-state={gExitDebt ? (gExitDebt.correct ? "good" : "bad") : undefined}
-              >
-                <input
-                  id={`${uid}-exdebt`}
-                  className={styles.input}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="Ej. 28"
-                  value={exitDebtInput}
-                  onChange={(e) => {
-                    setExitDebtInput(e.target.value);
-                    setS2Checked(false);
-                  }}
-                />
-                <span className={styles.unit}>M€</span>
-              </div>
-            </div>
+            <NumberField
+              id={`${uid}-exdebt`}
+              label="Deuda neta al final Año 5"
+              unit="M€"
+              placeholder="Ej. 28"
+              grade={gExitDebt}
+              value={exitDebtInput}
+              onChange={(value) => {
+                setExitDebtInput(value);
+                setS2Checked(false);
+              }}
+            />
 
-            <div className={styles.field}>
-              <label htmlFor={`${uid}-exeq`} className={styles.label}>
-                Equity de salida (a 8,0x)
-              </label>
-              <div
-                className={styles.inputWrap}
-                data-state={gExitEq ? (gExitEq.correct ? "good" : "bad") : undefined}
-              >
-                <input
-                  id={`${uid}-exeq`}
-                  className={styles.input}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="Ej. 212"
-                  value={exitEquityInput}
-                  onChange={(e) => {
-                    setExitEquityInput(e.target.value);
-                    setS2Checked(false);
-                  }}
-                />
-                <span className={styles.unit}>M€</span>
-              </div>
-            </div>
+            <NumberField
+              id={`${uid}-exeq`}
+              label="Equity de salida (a 8,0x)"
+              unit="M€"
+              placeholder="Ej. 212"
+              grade={gExitEq}
+              value={exitEquityInput}
+              onChange={(value) => {
+                setExitEquityInput(value);
+                setS2Checked(false);
+              }}
+            />
           </div>
 
-          <button type="submit" className={styles.checkBtn}>
+          <button type="submit" className={sim.checkBtn}>
             Comprobar paso 2
           </button>
 
@@ -664,138 +600,83 @@ export function LboSimulator() {
       ) : null}
 
       {step === 2 ? (
-        <form className={styles.form} onSubmit={submitStep3} noValidate>
-          <div className={styles.stepHead}>
-            <h4 className={styles.stepTitle}>Paso 3: MOIC, TIR y Returns Waterfall</h4>
-            <p className={styles.stepPrompt}>
+        <form className={sim.form} onSubmit={submitStep3} noValidate>
+          <div className={sim.stepHead}>
+            <h4 className={sim.stepTitle}>Paso 3: MOIC, TIR y Returns Waterfall</h4>
+            <p className={sim.stepPrompt}>
               Con 80 M€ invertidos y 212 M€ recuperados en 5 años (+132 M€ de ganancia), calcula el
               MOIC, la TIR aproximada y el aporte de cada palanca.
             </p>
           </div>
 
-          <div className={styles.fieldGrid}>
-            <div className={styles.field}>
-              <label htmlFor={`${uid}-moic`} className={styles.label}>
-                MOIC
-              </label>
-              <div
-                className={styles.inputWrap}
-                data-state={gMoic ? (gMoic.correct ? "good" : "bad") : undefined}
-              >
-                <input
-                  id={`${uid}-moic`}
-                  className={styles.input}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="Ej. 2,65"
-                  value={moicInput}
-                  onChange={(e) => {
-                    setMoicInput(e.target.value);
-                    setS3Checked(false);
-                  }}
-                />
-                <span className={styles.unit}>x</span>
-              </div>
-            </div>
+          <div className={sim.fieldGrid}>
+            <NumberField
+              id={`${uid}-moic`}
+              label="MOIC"
+              unit="x"
+              placeholder="Ej. 2,65"
+              grade={gMoic}
+              value={moicInput}
+              onChange={(value) => {
+                setMoicInput(value);
+                setS3Checked(false);
+              }}
+            />
 
-            <div className={styles.field}>
-              <label htmlFor={`${uid}-irr`} className={styles.label}>
-                TIR anualizada (aprox.)
-              </label>
-              <div
-                className={styles.inputWrap}
-                data-state={gIrr ? (gIrr.correct ? "good" : "bad") : undefined}
-              >
-                <input
-                  id={`${uid}-irr`}
-                  className={styles.input}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="Ej. 21,5"
-                  value={irrInput}
-                  onChange={(e) => {
-                    setIrrInput(e.target.value);
-                    setS3Checked(false);
-                  }}
-                />
-                <span className={styles.unit}>%</span>
-              </div>
-            </div>
+            <NumberField
+              id={`${uid}-irr`}
+              label="TIR anualizada (aprox.)"
+              unit="%"
+              placeholder="Ej. 21,5"
+              grade={gIrr}
+              value={irrInput}
+              onChange={(value) => {
+                setIrrInput(value);
+                setS3Checked(false);
+              }}
+            />
 
-            <div className={styles.field}>
-              <label htmlFor={`${uid}-growth`} className={styles.label}>
-                Palanca: crecimiento EBITDA
-              </label>
-              <div
-                className={styles.inputWrap}
-                data-state={gGrowth ? (gGrowth.correct ? "good" : "bad") : undefined}
-              >
-                <input
-                  id={`${uid}-growth`}
-                  className={styles.input}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="Ej. 80"
-                  value={growthInput}
-                  onChange={(e) => {
-                    setGrowthInput(e.target.value);
-                    setS3Checked(false);
-                  }}
-                />
-                <span className={styles.unit}>M€</span>
-              </div>
-            </div>
+            <NumberField
+              id={`${uid}-growth`}
+              label="Palanca: crecimiento EBITDA"
+              unit="M€"
+              placeholder="Ej. 80"
+              grade={gGrowth}
+              value={growthInput}
+              onChange={(value) => {
+                setGrowthInput(value);
+                setS3Checked(false);
+              }}
+            />
 
-            <div className={styles.field}>
-              <label htmlFor={`${uid}-delev`} className={styles.label}>
-                Palanca: desapalancamiento
-              </label>
-              <div
-                className={styles.inputWrap}
-                data-state={gDelev ? (gDelev.correct ? "good" : "bad") : undefined}
-              >
-                <input
-                  id={`${uid}-delev`}
-                  className={styles.input}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="Ej. 52"
-                  value={delevInput}
-                  onChange={(e) => {
-                    setDelevInput(e.target.value);
-                    setS3Checked(false);
-                  }}
-                />
-                <span className={styles.unit}>M€</span>
-              </div>
-            </div>
+            <NumberField
+              id={`${uid}-delev`}
+              label="Palanca: desapalancamiento"
+              unit="M€"
+              placeholder="Ej. 52"
+              grade={gDelev}
+              value={delevInput}
+              onChange={(value) => {
+                setDelevInput(value);
+                setS3Checked(false);
+              }}
+            />
 
-            <div className={styles.field}>
-              <label htmlFor={`${uid}-mult`} className={styles.label}>
-                Palanca: expansión de múltiplo
-              </label>
-              <div
-                className={styles.inputWrap}
-                data-state={gMult ? (gMult.correct ? "good" : "bad") : undefined}
-              >
-                <input
-                  id={`${uid}-mult`}
-                  className={styles.input}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="Ej. 0"
-                  value={multInput}
-                  onChange={(e) => {
-                    setMultInput(e.target.value);
-                    setS3Checked(false);
-                  }}
-                />
-                <span className={styles.unit}>M€</span>
-              </div>
-            </div>
+            <NumberField
+              id={`${uid}-mult`}
+              label="Palanca: expansión de múltiplo"
+              unit="M€"
+              placeholder="Ej. 0"
+              grade={gMult}
+              value={multInput}
+              onChange={(value) => {
+                setMultInput(value);
+                setS3Checked(false);
+              }}
+            />
           </div>
 
-          <button type="submit" className={styles.checkBtn}>
+          <button type="submit" className={sim.checkBtn}>
             Comprobar paso 3
           </button>
 
@@ -816,91 +697,56 @@ export function LboSimulator() {
       ) : null}
 
       {step === 3 ? (
-        <form className={styles.form} onSubmit={submitStep4} noValidate>
-          <div className={styles.stepHead}>
-            <h4 className={styles.stepTitle}>Paso 4: Downside a 6,5x y criterio de comité</h4>
-            <p className={styles.stepPrompt}>
+        <form className={sim.form} onSubmit={submitStep4} noValidate>
+          <div className={sim.stepHead}>
+            <h4 className={sim.stepTitle}>Paso 4: Downside a 6,5x y criterio de comité</h4>
+            <p className={sim.stepPrompt}>
               Si el múltiplo de salida cae 1,5 vueltas hasta 6,5x (manteniendo deuda final en 28 M€
               y EBITDA Año 5 en 30 M€), recalcula el retorno y elige la postura para el comité.
             </p>
           </div>
 
-          <div className={styles.fieldGrid}>
-            <div className={styles.field}>
-              <label htmlFor={`${uid}-downeq`} className={styles.label}>
-                Equity de salida a 6,5x
-              </label>
-              <div
-                className={styles.inputWrap}
-                data-state={gDownEq ? (gDownEq.correct ? "good" : "bad") : undefined}
-              >
-                <input
-                  id={`${uid}-downeq`}
-                  className={styles.input}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="Ej. 167"
-                  value={downEqInput}
-                  onChange={(e) => {
-                    setDownEqInput(e.target.value);
-                    setS4Checked(false);
-                  }}
-                />
-                <span className={styles.unit}>M€</span>
-              </div>
-            </div>
+          <div className={sim.fieldGrid}>
+            <NumberField
+              id={`${uid}-downeq`}
+              label="Equity de salida a 6,5x"
+              unit="M€"
+              placeholder="Ej. 167"
+              grade={gDownEq}
+              value={downEqInput}
+              onChange={(value) => {
+                setDownEqInput(value);
+                setS4Checked(false);
+              }}
+            />
 
-            <div className={styles.field}>
-              <label htmlFor={`${uid}-downmoic`} className={styles.label}>
-                MOIC en escenario downside
-              </label>
-              <div
-                className={styles.inputWrap}
-                data-state={gDownMoic ? (gDownMoic.correct ? "good" : "bad") : undefined}
-              >
-                <input
-                  id={`${uid}-downmoic`}
-                  className={styles.input}
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="Ej. 2,09"
-                  value={downMoicInput}
-                  onChange={(e) => {
-                    setDownMoicInput(e.target.value);
-                    setS4Checked(false);
-                  }}
-                />
-                <span className={styles.unit}>x</span>
-              </div>
-            </div>
+            <NumberField
+              id={`${uid}-downmoic`}
+              label="MOIC en escenario downside"
+              unit="x"
+              placeholder="Ej. 2,09"
+              grade={gDownMoic}
+              value={downMoicInput}
+              onChange={(value) => {
+                setDownMoicInput(value);
+                setS4Checked(false);
+              }}
+            />
           </div>
 
-          <fieldset className={styles.fieldset}>
-            <legend>¿Qué recomendación llevarías al comité de inversión?</legend>
-            {COMMITTEE_CHOICES.map((c) => {
-              const selected = committeeChoice === c.id;
-              return (
-                <label
-                  key={c.id}
-                  className={styles.option}
-                  data-state={s4Checked && selected ? (c.good ? "good" : "bad") : undefined}
-                >
-                  <input
-                    type="radio"
-                    name={`${uid}-committee`}
-                    checked={selected}
-                    onChange={() => {
-                      setCommitteeChoice(c.id);
-                      setS4Checked(false);
-                    }}
-                  />
-                  <span>{c.label}</span>
-                </label>
-              );
-            })}
-          </fieldset>
+          <RadioQuestion
+            name={`${uid}-committee`}
+            legend="¿Qué recomendación llevarías al comité de inversión?"
+            choices={COMMITTEE_CHOICES}
+            checked={s4Checked}
+            value={committeeChoice}
+            onChange={(id) => {
+              setCommitteeChoice(id);
+              setS4Checked(false);
+            }}
+          />
 
-          <button type="submit" className={styles.checkBtn}>
+          <button type="submit" className={sim.checkBtn}>
             Comprobar paso 4
           </button>
 
@@ -920,7 +766,7 @@ export function LboSimulator() {
       ) : null}
 
       {isSummaryStep ? (
-        <div className={styles.form}>
+        <div className={sim.form}>
           <VerdictBanner
             tone={livePlay.moic >= 2 ? "success" : "info"}
             title={
@@ -936,18 +782,18 @@ export function LboSimulator() {
             {formatSpanishNumber(livePlay.exitEquityM, 1)} M€).
           </VerdictBanner>
 
-          <div className={styles.playground}>
-            <div className={styles.sliderGrid}>
-              <div className={styles.sliderRow}>
-                <div className={styles.sliderHead}>
-                  <label htmlFor={`${uid}-exit-mult`} className={styles.label}>
+          <div className={sim.playground}>
+            <div className={sim.sliderGrid}>
+              <div className={sim.sliderRow}>
+                <div className={sim.sliderHead}>
+                  <label htmlFor={`${uid}-exit-mult`} className={sim.label}>
                     Múltiplo de salida (6,0x – 10,0x)
                   </label>
-                  <span className={styles.sliderVal}>{formatSpanishNumber(exitMultiple, 1)}x</span>
+                  <span className={sim.sliderVal}>{formatSpanishNumber(exitMultiple, 1)}x</span>
                 </div>
                 <input
                   id={`${uid}-exit-mult`}
-                  className={styles.range}
+                  className={sim.range}
                   type="range"
                   min={6.0}
                   max={10.0}
@@ -957,16 +803,16 @@ export function LboSimulator() {
                 />
               </div>
 
-              <div className={styles.sliderRow}>
-                <div className={styles.sliderHead}>
-                  <label htmlFor={`${uid}-sweep-pct`} className={styles.label}>
+              <div className={sim.sliderRow}>
+                <div className={sim.sliderHead}>
+                  <label htmlFor={`${uid}-sweep-pct`} className={sim.label}>
                     Cash Sweep sobre EBITDA (25 % – 55 %)
                   </label>
-                  <span className={styles.sliderVal}>{formatSpanishNumber(cashSweepPct, 0)} %</span>
+                  <span className={sim.sliderVal}>{formatSpanishNumber(cashSweepPct, 0)} %</span>
                 </div>
                 <input
                   id={`${uid}-sweep-pct`}
-                  className={styles.range}
+                  className={sim.range}
                   type="range"
                   min={25}
                   max={55}
@@ -976,7 +822,7 @@ export function LboSimulator() {
                 />
               </div>
             </div>
-            <p className={styles.stepPrompt}>
+            <p className={sim.stepPrompt}>
               Observa cómo cada +0,5x de múltiplo suma <strong>+15 M€</strong> al Equity final,
               mientras que subir el Cash Sweep en +5 pp añade <strong>+6,5 M€</strong> de
               desapalancamiento acumulado.

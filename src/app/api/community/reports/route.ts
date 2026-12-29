@@ -1,55 +1,28 @@
 import { createClient } from "@/lib/supabase/server";
 import { isCommunityFlagEnabled } from "@/lib/community/flags";
 import { validateReportInput } from "@/lib/community/validation";
+import { failure, readJsonObject, success } from "@/lib/http/json";
 
 export const dynamic = "force-dynamic";
-
-const NO_STORE = {
-  "Cache-Control": "no-store",
-  "Referrer-Policy": "no-referrer",
-} as const;
 
 export async function POST(request: Request) {
   const supabase = await createClient();
   const enabled = await isCommunityFlagEnabled(supabase, "community_questions");
   if (!enabled || !supabase) {
-    return Response.json(
-      { ok: false, error: "Los avisos de comunidad todavía no están activados." },
-      { status: 503, headers: NO_STORE },
-    );
+    return failure(503, "Los avisos de comunidad todavía no están activados.");
   }
 
   const { data: userData } = await supabase.auth.getUser();
   if (!userData.user) {
-    return Response.json(
-      { ok: false, error: "Inicia sesión para enviar un aviso de moderación." },
-      { status: 401, headers: NO_STORE },
-    );
+    return failure(401, "Inicia sesión para enviar un aviso de moderación.");
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return Response.json(
-      { ok: false, error: "Formato JSON no válido." },
-      { status: 400, headers: NO_STORE },
-    );
-  }
+  const read = await readJsonObject(request);
+  if (!read.ok) return read.response;
 
-  if (!body || typeof body !== "object") {
-    return Response.json(
-      { ok: false, error: "Solicitud no válida." },
-      { status: 400, headers: NO_STORE },
-    );
-  }
-
-  const validation = validateReportInput(body as Record<string, unknown>);
+  const validation = validateReportInput(read.body);
   if (!validation.ok) {
-    return Response.json(
-      { ok: false, error: validation.error, fieldErrors: validation.fieldErrors },
-      { status: 400, headers: NO_STORE },
-    );
+    return failure(400, validation.error, { fieldErrors: validation.fieldErrors });
   }
 
   const { error } = await supabase.from("community_reports").insert({
@@ -61,11 +34,8 @@ export async function POST(request: Request) {
   });
 
   if (error) {
-    return Response.json(
-      { ok: false, error: "No pudimos registrar tu aviso ahora mismo." },
-      { status: 500, headers: NO_STORE },
-    );
+    return failure(500, "No pudimos registrar tu aviso ahora mismo.");
   }
 
-  return Response.json({ ok: true }, { status: 201, headers: NO_STORE });
+  return success({}, 201);
 }

@@ -1,8 +1,21 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import createMDX from "@next/mdx";
 
 // MDX lets guides mix Markdown with React components (case simulators, calendars).
-// remark/rehype plugins are added later by WS-B (content), not here.
-const withMDX = createMDX({});
+// One local plugin turns their sections and lists into blocks. Turbopack needs it as a string, and
+// @next/mdx resolves it from the MDX file's folder, hence the absolute path.
+const guideBlocks = fileURLToPath(new URL("./config/mdx/guide-blocks.mjs", import.meta.url));
+// The build cache keys on these options, not on the plugin's code: its hash makes an edit to the
+// plugin recompile the guides instead of serving the old ones.
+const guideBlocksHash = createHash("sha256").update(readFileSync(guideBlocks)).digest("hex");
+
+const withMDX = createMDX({
+  options: {
+    rehypePlugins: [[guideBlocks, { hash: guideBlocksHash }]],
+  },
+});
 
 const isDev = process.env.NODE_ENV === "development";
 

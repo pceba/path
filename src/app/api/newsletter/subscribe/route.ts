@@ -1,11 +1,7 @@
 import { isNewsletterEnabled, validateNewsletterInput } from "@/lib/newsletter/validation";
+import { failure, readJsonObject } from "@/lib/http/json";
 
 export const dynamic = "force-dynamic";
-
-const NO_STORE = {
-  "Cache-Control": "no-store",
-  "Referrer-Policy": "no-referrer",
-} as const;
 
 /**
  * Subscribe to Path Semanal (double opt-in).
@@ -17,33 +13,16 @@ const NO_STORE = {
  */
 export async function POST(request: Request) {
   if (!isNewsletterEnabled()) {
-    return Response.json(
-      {
-        ok: false,
-        error: "Path Semanal todavía no está abierto. Se activará con el lanzamiento de 2027.",
-      },
-      { status: 503, headers: NO_STORE },
+    return failure(
+      503,
+      "Path Semanal todavía no está abierto. Se activará con el lanzamiento de 2027.",
     );
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return Response.json(
-      { ok: false, error: "La solicitud no tiene un formato JSON válido." },
-      { status: 400, headers: NO_STORE },
-    );
-  }
+  const read = await readJsonObject(request);
+  if (!read.ok) return read.response;
 
-  if (!body || typeof body !== "object") {
-    return Response.json(
-      { ok: false, error: "La solicitud no tiene un formato válido." },
-      { status: 400, headers: NO_STORE },
-    );
-  }
-
-  const payload = body as Record<string, unknown>;
+  const payload = read.body;
   const validation = validateNewsletterInput({
     email: payload.email,
     industries: payload.industries,
@@ -51,25 +30,14 @@ export async function POST(request: Request) {
   });
 
   if (!validation.ok) {
-    return Response.json(
-      {
-        ok: false,
-        error: validation.error,
-        fieldErrors: validation.fieldErrors,
-      },
-      { status: 400, headers: NO_STORE },
-    );
+    return failure(400, validation.error, { fieldErrors: validation.fieldErrors });
   }
 
   // Phase C: hand off validated requests to the Resend confirmation-email worker
   // (server-side rate limiting + service_role RPC call) rather than using the public
   // anon key or returning a false 202 before confirmation emails can be sent.
-  return Response.json(
-    {
-      ok: false,
-      error:
-        "El envío de correos de confirmación de Path Semanal todavía no está configurado en este entorno. Se activará con el lanzamiento de 2027.",
-    },
-    { status: 503, headers: NO_STORE },
+  return failure(
+    503,
+    "El envío de correos de confirmación de Path Semanal todavía no está configurado en este entorno. Se activará con el lanzamiento de 2027.",
   );
 }

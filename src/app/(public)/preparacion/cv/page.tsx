@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Scene } from "@/components/art/Scene";
 import { CvTemplates } from "@/components/cv/CvTemplates";
 import { ErrorReportLink } from "@/components/guide/ErrorReportLink";
 import { GuideToc } from "@/components/guide/GuideToc";
@@ -207,6 +208,7 @@ export default function CvGuidePage() {
       <Breadcrumbs items={[...CRUMBS]} />
 
       <PageHeader
+        aside={<Scene kind="cv" />}
         size="page"
         eyebrow="Preparación"
         title="Prepara tu CV y carta"

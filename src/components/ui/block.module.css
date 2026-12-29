@@ -1,0 +1,144 @@
+/* Block: one idea on its own surface. KeyFacts: the figures to know first. */
+.block {
+  container-type: inline-size;
+  padding: var(--pad-panel);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  scroll-margin-block-start: calc(var(--header-h) + var(--space-6));
+}
+.block[data-tone="tint"] {
+  background: color-mix(in oklch, var(--color-support) 20%, var(--color-surface));
+  border-color: color-mix(in oklch, var(--color-support) 55%, var(--color-surface));
+}
+.block[data-tone="plain"] {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block-end: var(--space-4);
+}
+.icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+.titles {
+  min-inline-size: 0;
+}
+.title {
+  margin: 0;
+  font: var(--weight-display) var(--text-xl) / 1.2 var(--font-display);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-text);
+  text-wrap: balance;
+}
+.note {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+.action {
+  flex: none;
+  margin-inline-start: auto;
+}
+.body > :first-child {
+  margin-block-start: 0;
+}
+.body > :last-child {
+  margin-block-end: 0;
+}
+
+.stack {
+  display: grid;
+  gap: var(--space-5);
+  min-inline-size: 0;
+}
+.layout {
+  display: grid;
+  gap: var(--space-5);
+}
+.side {
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+  min-inline-size: 0;
+}
+@media (min-width: 64rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+    align-items: start;
+  }
+  .side {
+    position: sticky;
+    inset-block-start: calc(var(--header-h) + var(--space-5));
+  }
+}
+
+/* The gap paints the dividers, so a wrapped row keeps them without a rule per column count. */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  margin: 0;
+  overflow: clip;
+  background: var(--color-border);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+}
+.fact {
+  flex: 1 1 9.5rem;
+  display: grid;
+  align-content: start;
+  gap: var(--space-1-5);
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-surface);
+}
+.factLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: 500 var(--text-xs) / 1.3 var(--font-sans);
+  color: var(--color-text-muted);
+}
+.factLabel svg {
+  flex: none;
+  color: var(--color-accent);
+}
+.factValue {
+  margin: 0;
+  font: 600 var(--text-base) / 1.35 var(--font-sans);
+  color: var(--color-text);
+  font-variant-numeric: var(--numeric-tabular);
+  text-wrap: pretty;
+}
+.facts[data-size="lg"] .factValue {
+  font: var(--weight-display) var(--text-2xl) / 1.1 var(--font-display);
+  letter-spacing: var(--tracking-display);
+  white-space: nowrap;
+}
+/* Two by two on a phone. */
+.facts[data-size="lg"] .fact {
+  flex-basis: min(11rem, 40%);
+}
+@media (max-width: 30rem) {
+  .facts[data-size="lg"] .fact {
+    padding: var(--space-4);
+  }
+}
+.factNote {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}

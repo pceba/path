@@ -41,7 +41,12 @@ test("home logo wall keeps non-affiliation notice and footer drops GitHub", asyn
   const wall = page.getByRole("region", { name: "Empresas que analizan las guías" });
   await expect(wall).toBeVisible();
   await expect(wall.getByText("Path no está afiliado a ninguna de ellas.")).toBeVisible();
-  await expect(wall.getByRole("link")).toHaveCount(0);
+  // A logo leads to the firm's profile on Path (plus one link to all of them), never out of the site.
+  const targets = await wall
+    .getByRole("link")
+    .evaluateAll((links) => links.map((a) => a.getAttribute("href")));
+  expect(targets.length).toBeGreaterThan(0);
+  for (const href of targets) expect(href).toMatch(/^\/empresas(\/[a-z0-9-]+)?$/);
   await expect(wall.locator("[data-copy]")).toHaveCount(4);
 
   const footer = page.locator("footer");

@@ -20,18 +20,18 @@ export const EXHIBIT_SECTOR_LABELS: Record<ExhibitSector, string> = {
   "datos-ia": "Datos e IA",
 };
 
-export type ExhibitOption = {
+type ExhibitOption = {
   id: ExhibitOptionId;
   text: string;
 };
 
-export type ExhibitBarMetric = {
+type ExhibitBarMetric = {
   label: string;
   unit: string;
   max: number;
 };
 
-export type ExhibitBarItem = {
+type ExhibitBarItem = {
   label: string;
   primary: number;
   primaryLabel: string;
@@ -48,12 +48,12 @@ export type ExhibitBarsData = {
   items: readonly ExhibitBarItem[];
 };
 
-export type ExhibitTableColumn = {
+type ExhibitTableColumn = {
   label: string;
   align?: "left" | "right";
 };
 
-export type ExhibitTableRow = {
+type ExhibitTableRow = {
   cells: readonly string[];
   /** Emphasized after the user answers to connect the data to the synthesis. */
   highlight?: boolean;

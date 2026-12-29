@@ -48,7 +48,10 @@ export const ROUTES = {
   associations: "/comunidad/asociaciones",
   retoPath: "/comunidad/reto-path",
   universities: "/comunidad/universidades",
+  /** Company profiles for students. */
   companies: "/empresas",
+  /** Sponsorship page for employers (it lived at /empresas until December 2026). */
+  forCompanies: "/para-empresas",
   editorialBoard: "/consejo-editorial",
   privacy: "/legal/privacidad",
   terms: "/legal/terminos",
@@ -100,7 +103,7 @@ export const NAV_PILLARS: readonly NavPillar[] = [
       {
         href: ROUTES.diagnostic,
         label: "Diagnóstico",
-        text: "Descubre qué industria encaja contigo en ocho preguntas.",
+        text: "Qué industria encaja contigo, en ocho preguntas.",
       },
     ],
   },
@@ -117,7 +120,7 @@ export const NAV_PILLARS: readonly NavPillar[] = [
       {
         href: ROUTES.study,
         label: "Mi estudio",
-        text: "Tu plan de entrevista, progreso, apuntes y repaso.",
+        text: "Plan, progreso, apuntes y repaso.",
       },
       {
         href: ROUTES.cvBlock,
@@ -137,7 +140,7 @@ export const NAV_PILLARS: readonly NavPillar[] = [
       {
         href: ROUTES.questionBank,
         label: "Banco de preguntas",
-        text: "Preguntas tipo y rúbrica imprimible.",
+        text: "Preguntas tipo con rúbrica.",
       },
       {
         href: ROUTES.practiceAi,
@@ -147,7 +150,7 @@ export const NAV_PILLARS: readonly NavPillar[] = [
       {
         href: ROUTES.resources,
         label: "Recursos",
-        text: "Biblioteca de material externo revisado.",
+        text: "Libros, webs y cursos revisados.",
       },
     ],
   },
@@ -156,6 +159,7 @@ export const NAV_PILLARS: readonly NavPillar[] = [
     label: "Oportunidades",
     match: [
       "/ofertas",
+      "/empresas",
       "/encaje",
       "/eventos",
       "/calendario",
@@ -167,12 +171,17 @@ export const NAV_PILLARS: readonly NavPillar[] = [
       {
         href: ROUTES.offers,
         label: "Ofertas",
-        text: "Prácticas y puestos junior de fuentes oficiales.",
+        text: "Prácticas y puestos junior.",
+      },
+      {
+        href: ROUTES.companies,
+        label: "Empresas",
+        text: "Quién es cada una y cómo se entra.",
       },
       {
         href: ROUTES.fit,
         label: "Encaje",
-        text: "Tu CV frente a industrias y ofertas, en tu navegador.",
+        text: "Tu CV frente a las ofertas.",
       },
       {
         href: ROUTES.events,
@@ -187,12 +196,12 @@ export const NAV_PILLARS: readonly NavPillar[] = [
       {
         href: ROUTES.tracker,
         label: "Candidaturas",
-        text: "Sigue tus solicitudes de guardada a oferta.",
+        text: "Tus solicitudes, fase a fase.",
       },
       {
         href: ROUTES.alerts,
         label: "Alertas",
-        text: "Avisos por email cuando salgan ofertas nuevas.",
+        text: "Avisos por email de ofertas nuevas.",
       },
     ],
   },
@@ -214,22 +223,22 @@ export const NAV_PILLARS: readonly NavPillar[] = [
       {
         href: ROUTES.peerPractice,
         label: "Práctica en pareja",
-        text: "Encuentra pareja para simular entrevistas (18+).",
+        text: "Simula entrevistas con alguien (18+).",
       },
       {
         href: ROUTES.associations,
         label: "Asociaciones y comunidades",
-        text: "Clubes universitarios y comunidades abiertas.",
+        text: "Clubes universitarios y abiertos.",
       },
       {
         href: ROUTES.universities,
         label: "Universidades",
-        text: "Clubes, comunidades y eventos en tu entorno.",
+        text: "Qué hay en la tuya.",
       },
       {
         href: ROUTES.contribute,
         label: "Contribuir",
-        text: "Revisa guías o propón fuentes, clubes y eventos.",
+        text: "Revisa guías o propón fuentes.",
       },
     ],
   },
@@ -259,8 +268,10 @@ export const FOOTER_GROUPS: readonly { title: string; links: readonly FooterLink
     links: [
       { href: ROUTES.start, label: "Empezar" },
       { href: ROUTES.industries, label: "Industrias" },
+      { href: ROUTES.companies, label: "Empresas" },
       { href: ROUTES.diagnostic, label: "Diagnóstico" },
       { href: ROUTES.fit, label: "Encaje" },
+      { href: ROUTES.semanal, label: "Path Semanal" },
     ],
   },
   {
@@ -274,7 +285,6 @@ export const FOOTER_GROUPS: readonly { title: string; links: readonly FooterLink
       { href: ROUTES.calendar, label: "Calendario" },
       { href: ROUTES.tracker, label: "Candidaturas" },
       { href: ROUTES.alerts, label: "Alertas" },
-      { href: ROUTES.semanal, label: "Path Semanal" },
     ],
   },
   {
@@ -293,7 +303,7 @@ export const FOOTER_GROUPS: readonly { title: string; links: readonly FooterLink
       { href: ROUTES.signIn, label: "Entrar", auth: "out" },
       { href: ROUTES.account, label: "Mi cuenta", auth: "in" },
       { href: ROUTES.editorialBoard, label: "Consejo editorial" },
-      { href: ROUTES.companies, label: "Empresas" },
+      { href: ROUTES.forCompanies, label: "Para empresas" },
       { href: ROUTES.privacy, label: "Privacidad" },
       { href: ROUTES.terms, label: "Términos de uso" },
       { href: ROUTES.cookies, label: "Cookies" },

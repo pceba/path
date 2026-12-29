@@ -12,7 +12,7 @@ export type ResolvedLink = { href: string; label: string };
 /** Key of a skill in the resolved map: `<industry>/<name>`. */
 export const gapKey = (industry: Industry, name: string) => `${industry}/${name}`;
 
-export function resolveLink(link: ExpectedLink): ResolvedLink | null {
+function resolveLink(link: ExpectedLink): ResolvedLink | null {
   if (link.kind === "prep") {
     const guide = getPrepGuide(link.slug);
     return guide ? { href: prepHref(link.slug), label: `Guía: ${guide.title}` } : null;

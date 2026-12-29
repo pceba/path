@@ -40,17 +40,17 @@ export default function IndustriesPage() {
     return {
       slug: i.slug,
       card: (
-        <div className={styles.cardWrap}>
-          <IndustryCard
-            industry={i}
-            photo={photo}
-            note={near.length ? `Comparte preparación con ${near.join(", ")}.` : extra}
-          />
-          <div className={styles.cardActions}>
-            <CompareButton slug={i.slug} title={i.title} />
-            <IndustryProgressBadge slug={i.slug} />
-          </div>
-        </div>
+        <IndustryCard
+          industry={i}
+          photo={photo}
+          note={near.length ? `Comparte preparación con ${near.join(", ")}.` : extra}
+          actions={
+            <>
+              <IndustryProgressBadge slug={i.slug} />
+              <CompareButton slug={i.slug} title={i.title} />
+            </>
+          }
+        />
       ),
     };
   });

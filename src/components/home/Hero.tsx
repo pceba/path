@@ -27,13 +27,13 @@ const ORDER: readonly string[] = [
 
 const phrase = (slug: string, title: string) => PHRASE[slug] ?? title.toLowerCase();
 
-export const HERO_WORDS: readonly string[] = [
+const HERO_WORDS: readonly string[] = [
   ...ORDER.flatMap((slug) => INDUSTRIES.filter((i) => i.slug === slug)),
   ...INDUSTRIES.filter((i) => !ORDER.includes(i.slug)),
 ].map((i) => phrase(i.slug, i.title));
 
 /** Verifiable value proposition for ambitious university students in Spain. */
-export const HERO_LEAD =
+const HERO_LEAD =
   "Guías con fuentes verificadas en España, rangos salariales citados, procesos reales y herramientas gratuitas que corren en tu navegador.";
 
 const TRUST_ITEMS: readonly string[] = [

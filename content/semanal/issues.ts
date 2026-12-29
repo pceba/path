@@ -3,7 +3,7 @@
  * ISSUES stays honestly empty until Issue #0 ships to beta testers in February 2027.
  */
 
-export interface NewsletterIssue {
+interface NewsletterIssue {
   number: number;
   slug: string;
   title: string;
@@ -12,7 +12,7 @@ export interface NewsletterIssue {
   highlights: readonly string[];
 }
 
-export interface WeeklySection {
+interface WeeklySection {
   order: number;
   title: string;
   description: string;

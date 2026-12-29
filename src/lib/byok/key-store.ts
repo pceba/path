@@ -6,7 +6,6 @@ import type { ProviderId } from "./types";
  * wrapped in try/catch because storage can be blocked. Nothing here ever sends the key anywhere.
  */
 const KEY_PREFIX = "path.byok.key.";
-const REMEMBER = "path.byok.remember";
 
 function safe<T>(fn: () => T, fallback: T): T {
   try {
@@ -44,17 +43,6 @@ export function clearKey(provider: ProviderId) {
   const name = KEY_PREFIX + provider;
   safe(() => sessionStorage.removeItem(name), undefined);
   safe(() => localStorage.removeItem(name), undefined);
-}
-
-/** Last choice of the checkbox (not the key). */
-export function loadRememberPreference(): boolean {
-  return safe(() => localStorage.getItem(REMEMBER) === "1", false);
-}
-export function saveRememberPreference(on: boolean) {
-  safe(
-    () => (on ? localStorage.setItem(REMEMBER, "1") : localStorage.removeItem(REMEMBER)),
-    undefined,
-  );
 }
 
 /** `AIza••••1a2b`: enough to recognise the key, never enough to use it. */

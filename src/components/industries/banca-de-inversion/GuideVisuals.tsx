@@ -21,7 +21,7 @@ export function DealFlow({ steps }: { steps: TimelineStep[] }) {
   );
 }
 
-export type PayColumn = { profile: string; cells: { base: string; bonus: string }[] };
+type PayColumn = { profile: string; cells: { base: string; bonus: string }[] };
 
 /** Pay ranges: one row per level, one column per profile; base and bonus share a cell. */
 export function PayRanges({

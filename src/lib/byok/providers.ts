@@ -5,7 +5,7 @@ import { ByokError, type ChatRequest, type ProviderId } from "./types";
  * the key travels only in a header of that request (never in a URL, never to our server).
  * These three hosts are the only `connect-src` the site would need if it ever sets a CSP.
  */
-export type ProviderInfo = {
+type ProviderInfo = {
   id: ProviderId;
   label: string;
   host: string;

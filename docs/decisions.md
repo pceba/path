@@ -200,3 +200,50 @@ magic links. Each subscription stays in the same weekday bucket permanently.
 
 Next trigger: upgrade to Resend Pro (USD 20/month) around ~300 subscribers, or earlier if monthly
 volume approaches 3,000 emails.
+
+## 013 — Presentation v9: blocks, scenes and compact menus (2026-12-29)
+
+The palette stays; what changes is how information is laid out. Pages were hairlines on a flat ground,
+so nothing showed where one thing ended and the next began.
+
+- **One idea per block.** Content sits on `Block` surfaces (`src/components/ui/Block.tsx`); the
+  figures to know first go in `KeyFacts`. No block inside a block. `--color-surface` is lighter than
+  before so a block reads as one without a heavy border.
+- **Filters are a block too** (`FilterBar`), never loose chips above a list.
+- **Every page header has a picture.** `Scene` draws the tool or topic; industries use photos.
+  Titles are smaller, so the header, the filters and the first results fit in one screen.
+- **Menus fit a 650 px high window.** Two columns, an icon and one line per link.
+- **A guide chapter opens with a summary**: photo, key figures (`content/industrias/facts.ts`, every
+  one cited) and then blocks. The blocks come from the MDX headings (`config/mdx/guide-blocks.mjs`), so
+  the authors keep writing plain MDX.
+- **No screenshots of our own product.** They go stale; the home renders the real components with
+  sample data instead.
+- **Rows are full.** Five cards are two plus three, seven are four plus three.
+- **Photos match the topic and are free** (CC0 or public domain), listed in `docs/credits.md`.
+
+## 014 — Company profiles in `/empresas`; sponsors in `/para-empresas` (2026-12-29)
+
+`/empresas` was the sales page for sponsors, but a student expects companies there. It is now a
+directory of the firms the guides analyse, with a page for each one. The sales page moved to
+`/para-empresas` (footer). No redirect: the old URL now has its own content.
+
+- Facts come from the firm's own site or from Wikipedia and Wikidata through their public APIs, and
+  each one cites its source (`content/empresas/types.ts` has the rules). What we could not verify is
+  left out and the page says so.
+- A profile is editorial. Nobody pays to be in it, and sponsorship never changes what it says.
+- Open postings and programmes on a profile are matched by exact name or alias (`matchCompany`).
+
+## 015 — One copy of each shared piece (2026-12-29)
+
+An audit with `knip`, `jscpd` and our own checks removed what nothing used and merged what was copied.
+Neither tool is a dependency: run them with `npx` when an audit is due.
+
+- **Hidden text**: the global class `sr-only` (`src/styles/globals.css`). Never a copy in a module.
+- **Simulators**: fields in `src/components/exercises/SimulatorFields.tsx`, common styles in
+  `simulator.module.css`. A simulator's own module holds only what it alone draws.
+- **Gym drills**: card, bars and end screen in `drill.module.css` and `DrillSummary.tsx`.
+- **AI key step**: `src/components/byok/KeyStep.tsx`, for every tool that calls a model.
+- **API routes**: answer with `success` and `failure` and read the body with `readJsonObject`
+  (`src/lib/http/json.ts`), so no route forgets the `no-store` header.
+- **Exports**: export only what another file imports.
+- **CSS variables**: `src/lib/design/tokens-usage.test.ts` fails on a `var()` nobody declares.

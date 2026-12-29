@@ -11,7 +11,7 @@ import { recordStudyActivity } from "@/lib/study/activity";
 export const GUIDE_PROGRESS_KEY = "path:guide-read";
 export const GUIDE_PROGRESS_EVENT = "path:guide-read-change";
 
-export type GuideProgressMap = Record<string, string[]>;
+type GuideProgressMap = Record<string, string[]>;
 
 const UNSAFE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
@@ -104,11 +104,6 @@ export function getReadSnapshot(industrySlug: string): string {
 /** Parses a snapshot produced by `getReadSnapshot` back into chapter slugs. */
 export function splitReadSnapshot(snapshot: string): string[] {
   return snapshot ? snapshot.split("\u001f") : [];
-}
-
-/** True when `chapterSlug` is marked read for `industrySlug`. */
-export function isChapterRead(industrySlug: string, chapterSlug: string): boolean {
-  return getReadChapters(industrySlug).includes(chapterSlug);
 }
 
 /**

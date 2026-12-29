@@ -10,6 +10,7 @@ import {
   STAGES,
   type ApplicationDraft,
 } from "@/lib/tracker/types";
+import type { CompanyRef } from "@/lib/companies/match";
 import { validateDraft, type DraftErrors } from "@/lib/tracker/validate";
 import styles from "./tracker.module.css";
 
@@ -18,11 +19,14 @@ const val = (v: string | null) => v ?? "";
 /** Add/edit panel. Validates with the same rules as the server, then hands a clean draft up. */
 export function ApplicationForm({
   initial,
+  companies = [],
   onSubmit,
   onCancel,
   onDelete,
 }: {
   initial: ApplicationDraft | null;
+  /** Firms with a profile, suggested while typing the name. */
+  companies?: readonly CompanyRef[];
   onSubmit: (draft: ApplicationDraft) => Promise<string | null> | string | null;
   onCancel: () => void;
   onDelete?: () => void;
@@ -64,22 +68,29 @@ export function ApplicationForm({
         {editing ? "Editar candidatura" : "Añadir candidatura"}
       </h2>
 
-      <Field id="f-firm" label="Empresa *" hint={err("firm")}>
-        <Input
-          id="f-firm"
-          name="firm"
-          defaultValue={start.firm}
-          maxLength={LIMITS.firm}
-          required
-          autoFocus
-          aria-invalid={!!errors.firm}
-        />
-      </Field>
-      <Field id="f-role" label="Puesto o programa" hint={err("role")}>
-        <Input id="f-role" name="role" defaultValue={val(start.role)} maxLength={LIMITS.role} />
-      </Field>
-
-      <div className={styles.row}>
+      <fieldset className={styles.group}>
+        <legend className={styles.legend}>La oferta</legend>
+        <Field id="f-firm" label="Empresa *" hint={err("firm")}>
+          <Input
+            id="f-firm"
+            name="firm"
+            list="f-firm-list"
+            defaultValue={start.firm}
+            maxLength={LIMITS.firm}
+            required
+            autoFocus
+            autoComplete="off"
+            aria-invalid={!!errors.firm}
+          />
+          <datalist id="f-firm-list">
+            {companies.map((c) => (
+              <option key={c.slug} value={c.name} />
+            ))}
+          </datalist>
+        </Field>
+        <Field id="f-role" label="Puesto o programa" hint={err("role")}>
+          <Input id="f-role" name="role" defaultValue={val(start.role)} maxLength={LIMITS.role} />
+        </Field>
         <Field id="f-industry" label="Sector">
           <select
             id="f-industry"
@@ -95,6 +106,21 @@ export function ApplicationForm({
             ))}
           </select>
         </Field>
+        <Field id="f-url" label="Enlace a la oferta" hint={err("url") ?? "Solo https://"}>
+          <Input
+            id="f-url"
+            name="url"
+            type="url"
+            inputMode="url"
+            defaultValue={val(start.url)}
+            maxLength={LIMITS.url}
+            placeholder="https://"
+          />
+        </Field>
+      </fieldset>
+
+      <fieldset className={styles.group}>
+        <legend className={styles.legend}>En qué punto estás</legend>
         <Field id="f-stage" label="Fase">
           <select id="f-stage" name="stage" className={styles.select} defaultValue={start.stage}>
             {STAGES.map((s) => (
@@ -104,13 +130,14 @@ export function ApplicationForm({
             ))}
           </select>
         </Field>
-      </div>
-
-      <Field id="f-applied" label="Fecha de envío" hint={err("applied_on")}>
-        <Input id="f-applied" name="applied_on" type="date" defaultValue={val(start.applied_on)} />
-      </Field>
-
-      <div className={styles.row}>
+        <Field id="f-applied" label="Fecha de envío" hint={err("applied_on")}>
+          <Input
+            id="f-applied"
+            name="applied_on"
+            type="date"
+            defaultValue={val(start.applied_on)}
+          />
+        </Field>
         <Field id="f-next" label="Próximo paso" hint={err("next_step")}>
           <Input
             id="f-next"
@@ -128,26 +155,14 @@ export function ApplicationForm({
             defaultValue={val(start.next_step_on)}
           />
         </Field>
-      </div>
-
-      <Field id="f-url" label="Enlace a la oferta" hint={err("url") ?? "Solo https://"}>
-        <Input
-          id="f-url"
-          name="url"
-          type="url"
-          inputMode="url"
-          defaultValue={val(start.url)}
-          maxLength={LIMITS.url}
-          placeholder="https://"
-        />
-      </Field>
+      </fieldset>
 
       <Field id="f-notes" label="Notas" hint={err("notes")}>
         <textarea
           id="f-notes"
           name="notes"
           className={styles.textarea}
-          rows={4}
+          rows={3}
           maxLength={LIMITS.notes}
           defaultValue={val(start.notes)}
         />

@@ -5,6 +5,7 @@ import {
   PREP_GUIDES,
   prepHref,
 } from "../../../content/catalog";
+import { COMPANY_NAMES } from "@/lib/companies/names";
 import { ROUTES } from "../ui/site-data";
 import { linksOf, resolvePillars } from "./nav-menus";
 
@@ -19,6 +20,7 @@ export type PaletteGroup =
   | "Guías de industria"
   | "Preparación"
   | "Oportunidades"
+  | "Empresas"
   | "Comunidad"
   | "Cuenta"
   | "Legal"
@@ -60,7 +62,8 @@ const KEYWORDS: Record<string, string> = {
   [ROUTES.universities]: "campus universidad",
   [ROUTES.contribute]: "colaborar revisar fuentes",
   [ROUTES.editorialBoard]: "fuentes rigor revisores metodo",
-  [ROUTES.companies]: "patrocinio firmas empleadores piloto",
+  [ROUTES.companies]: "firmas perfiles fichas directorio empleadores",
+  [ROUTES.forCompanies]: "patrocinio firmas empleadores piloto",
 };
 
 const key = (href: string, label: string) => `${href}|${label}`;
@@ -138,6 +141,16 @@ export function buildPaletteItems(): PaletteItem[] {
         href: ROUTES.semanal,
         keywords: "newsletter boletin domingo semanal",
       });
+      for (const [slug, name, kind, also] of COMPANY_NAMES) {
+        add({
+          id: `company-${slug}`,
+          group: "Empresas",
+          title: name,
+          hint: `${kind}. Qué hace y cómo se entra.`,
+          href: `${ROUTES.companies}/${slug}`,
+          keywords: also,
+        });
+      }
     }
     if (pillar.id === "comunidad") {
       add({
@@ -157,12 +170,12 @@ export function buildPaletteItems(): PaletteItem[] {
         keywords: KEYWORDS[ROUTES.editorialBoard],
       });
       add({
-        id: "empresas",
+        id: "para-empresas",
         group,
-        title: "Empresas",
+        title: "Para empresas",
         hint: "Patrocinio ético y colaboración con firmas y empleadores.",
-        href: ROUTES.companies,
-        keywords: KEYWORDS[ROUTES.companies],
+        href: ROUTES.forCompanies,
+        keywords: KEYWORDS[ROUTES.forCompanies],
       });
     }
   }
@@ -236,7 +249,8 @@ export function normalize(text: string): string {
 
 /**
  * Every word of the query must appear in the title, hint or keywords. Title matches rank first
- * (a match at the start of the title first of all); the catalog order breaks ties.
+ * (a match at the start of the title first of all), then the exact keywords ("BCG"); the catalog
+ * order breaks ties.
  */
 export function searchPalette(items: readonly PaletteItem[], query: string): PaletteItem[] {
   const words = normalize(query).split(/\s+/).filter(Boolean);
@@ -244,12 +258,13 @@ export function searchPalette(items: readonly PaletteItem[], query: string): Pal
   const scored: { item: PaletteItem; score: number; index: number }[] = [];
   items.forEach((item, index) => {
     const title = normalize(item.title);
+    const keywords = normalize(item.keywords ?? "").split(/\s+/);
     const rest = normalize(`${item.hint} ${item.keywords ?? ""}`);
     let score = 0;
     for (const w of words) {
       if (title.startsWith(w)) score += 4;
       else if (title.split(/[\s:]+/).some((t) => t.startsWith(w))) score += 3;
-      else if (title.includes(w)) score += 2;
+      else if (title.includes(w) || keywords.includes(w)) score += 2;
       else if (rest.includes(w)) score += 1;
       else return;
     }
