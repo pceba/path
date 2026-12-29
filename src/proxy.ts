@@ -17,8 +17,13 @@ function isPrefetch(request: NextRequest): boolean {
 export async function proxy(request: NextRequest, event: NextFetchEvent) {
   const { pathname } = request.nextUrl;
 
-  // Account routes keep their exact auth and cookie refresh behaviour.
-  if (pathname === "/cuenta" || pathname.startsWith("/cuenta/")) {
+  // Account and admin routes keep their exact auth and cookie refresh behaviour.
+  if (
+    pathname === "/cuenta" ||
+    pathname.startsWith("/cuenta/") ||
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/")
+  ) {
     return updateSession(request);
   }
 
@@ -38,9 +43,10 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
 export const config = {
   matcher: [
     "/cuenta/:path*",
+    "/admin/:path*",
     {
       source:
-        "/((?!cuenta(?:/|$)|api(?:/|$)|_next/static|_next/image|favicon\\.ico|sitemap\\.xml|robots\\.txt|.*\\.(?:svg|png|jpg|jpeg|webp|ico|css|js|wasm|txt|xml|json|woff2)$).*)",
+        "/((?!cuenta(?:/|$)|admin(?:/|$)|api(?:/|$)|_next/static|_next/image|favicon\\.ico|sitemap\\.xml|robots\\.txt|.*\\.(?:svg|png|jpg|jpeg|webp|ico|css|js|wasm|txt|xml|json|woff2)$).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },
