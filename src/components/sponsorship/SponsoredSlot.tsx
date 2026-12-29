@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { type FlagEnv, isSponsorshipsEnabled } from "@/lib/flags";
-import { SponsoredCard, type SponsoredKind, type SponsoredPlacement } from "./SponsoredCard";
+import { SponsoredCard, type SponsoredPlacement } from "./SponsoredCard";
 import styles from "./sponsored-card.module.css";
 
-export { SponsoredCard, type SponsoredKind, type SponsoredPlacement };
+export { type SponsoredPlacement };
 
 /** Maximum number of sponsored placements allowed on any single page. */
 export const MAX_PLACEMENTS_PER_PAGE = 3;
 
-export type SelectPlacementsOptions = {
+type SelectPlacementsOptions = {
   industrySlug?: string;
   now?: Date | string;
 };
@@ -72,7 +72,7 @@ export function selectActivePlacements(
   return active;
 }
 
-export type SponsoredSlotProps = {
+type SponsoredSlotProps = {
   placements: readonly SponsoredPlacement[];
   industrySlug?: string;
   now?: Date | string;

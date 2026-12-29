@@ -93,12 +93,12 @@ function Row({ e, status }: { e: CareerEvent; status: EventStatus }) {
         <div className={styles.actions}>
           <a className={styles.link} href={e.source_url} target="_blank" rel="noopener noreferrer">
             Web oficial
-            <span className={styles.sr}> de {e.name} (se abre en una pestaña nueva)</span>
+            <span className="sr-only"> de {e.name} (se abre en una pestaña nueva)</span>
           </a>
           {status === "upcoming" ? (
             <a className={styles.link} href={`/eventos/ics/${e.id}`} download={`${e.id}.ics`}>
               Añadir al calendario
-              <span className={styles.sr}> ({e.name})</span>
+              <span className="sr-only"> ({e.name})</span>
             </a>
           ) : null}
         </div>

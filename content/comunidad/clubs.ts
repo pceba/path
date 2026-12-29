@@ -1,6 +1,6 @@
 import type { IndustrySlug } from "../catalog";
 
-export type ClubEntry = {
+type ClubEntry = {
   slug: string;
   name: string;
   university: string;

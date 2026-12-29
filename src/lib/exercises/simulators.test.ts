@@ -1,11 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  computeAbProportions,
-  computeBurnMultiple,
-  computeBurnRunway,
   computeLboSensitivity,
   computeSeedCapTable,
-  computeUnitEconomics,
   computeValuationBridge,
   EXERCISE_DONE_EVENT,
   EXERCISE_DONE_KEY,
@@ -281,25 +277,7 @@ describe("computeLboSensitivity (Iberia Envases Industriales S.L.)", () => {
 });
 
 describe("Emprendimiento helpers (NubeTaller SaaS S.L.)", () => {
-  it("computes unit economics, burn/runway, burn multiple, and seed cap table", () => {
-    expect(computeUnitEconomics(150, 80, 2.5, 1200)).toEqual({
-      grossMarginPerCustomer: 120,
-      lifetimeMonths: 40,
-      ltv: 4800,
-      ltvCacRatio: 4,
-      cacPaybackMonths: 10,
-    });
-
-    expect(computeBurnRunway(30000, 65000, 420000)).toEqual({
-      netBurnMonthly: 35000,
-      runwayMonths: 12,
-    });
-
-    expect(computeBurnMultiple(105000, 7000)).toEqual({
-      newNetArr: 84000,
-      burnMultiple: 1.25,
-    });
-
+  it("computes the seed cap table", () => {
     expect(computeSeedCapTable(4, 1, 10)).toEqual({
       postMoneyM: 5,
       investorPct: 20,
@@ -314,17 +292,5 @@ describe("Emprendimiento helpers (NubeTaller SaaS S.L.)", () => {
     expect(highEsop.foundersTotalPct).toBe(65);
     expect(highEsop.cofounderPct).toBe(32.5);
     expect(highEsop.effectivePreMoneyM).toBe(3.25);
-  });
-});
-
-describe("computeAbProportions (BiciSur A/B test)", () => {
-  it("matches relative lift +6,25 % and non-significant z-score ~1,29", () => {
-    const ab = computeAbProportions(10000, 800, 10000, 850);
-    expect(ab.rateAPct).toBe(8);
-    expect(ab.rateBPct).toBe(8.5);
-    expect(ab.absDiffPp).toBe(0.5);
-    expect(ab.relLiftPct).toBe(6.25);
-    expect(ab.zScore).toBe(1.29);
-    expect(ab.significantAt5Pct).toBe(false);
   });
 });

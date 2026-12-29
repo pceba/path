@@ -1,15 +1,6 @@
 /* Compact study workbench controls and inline bookmark/notes panel.
    Tokens only (src/styles/tokens.css). */
 
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: clip;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .toolbar {
   display: inline-flex;
   flex-wrap: wrap;

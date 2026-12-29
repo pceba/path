@@ -1,14 +1,8 @@
-import {
-  COMPANIES,
-  COMPANIES_META,
-  COMPANY_KINDS,
-  type Company,
-  type CompanyKind,
-} from "../../../content/empresas";
+import { COMPANIES, COMPANIES_META, COMPANY_KINDS, type Company } from "../../../content/empresas";
 import type { IndustrySlug } from "../../../content/catalog";
 import { companyKey, matchCompany, type CompanyRef } from "./match";
 
-export { COMPANIES, COMPANIES_META, COMPANY_KINDS, type Company, type CompanyKind };
+export { COMPANIES, COMPANIES_META, COMPANY_KINDS, type Company };
 
 export const COMPANIES_HREF = "/empresas";
 export const companyHref = (slug: string) => `${COMPANIES_HREF}/${slug}`;

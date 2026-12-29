@@ -540,7 +540,7 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
         ) : null}
       </dl>
 
-      <div className={styles.srOnly} role="status" aria-live="polite">
+      <div className="sr-only" role="status" aria-live="polite">
         {announcement}
       </div>
 

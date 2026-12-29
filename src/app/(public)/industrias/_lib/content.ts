@@ -16,8 +16,7 @@ type MdxModule = {
   outline?: boolean;
 };
 
-import { loadMeta, type IndustryMeta } from "./meta";
-export { loadMeta, type IndustryMeta };
+export { loadMeta } from "./meta";
 
 export async function loadPage(industry: string, page: string): Promise<MdxModule> {
   return import(`../../../../../content/industrias/${industry}/${page}.mdx`);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { currentStep, doneSteps, sanitizeState, toggleStep } from "./state";
+import { currentStep, doneSteps, sanitizeState } from "./state";
 
 describe("onboarding state", () => {
   it("drops unknown keys and non-true values", () => {
@@ -8,14 +8,6 @@ describe("onboarding state", () => {
     });
     expect(sanitizeState(null)).toEqual({});
     expect(sanitizeState("a")).toEqual({});
-  });
-
-  it("toggles a step on and off without mutating", () => {
-    const a = {};
-    const b = toggleStep(a, "guia");
-    expect(b).toEqual({ guia: true });
-    expect(a).toEqual({});
-    expect(toggleStep(b, "guia")).toEqual({});
   });
 
   it("merges ticked and detected steps and finds the current one", () => {

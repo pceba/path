@@ -128,7 +128,7 @@ export function SearchField({
 }) {
   return (
     <label className={styles.field}>
-      <span className={hideLabel ? styles.srOnly : styles.fieldLabel}>{label}</span>
+      <span className={hideLabel ? "sr-only" : styles.fieldLabel}>{label}</span>
       <input
         type="search"
         className={styles.control}

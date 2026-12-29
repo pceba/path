@@ -64,7 +64,7 @@ export function SavedList({ items }: { items: SavedItem[] }) {
               <p className={styles.savedTitle}>
                 <a href={item.ref} target="_blank" rel="noopener noreferrer nofollow">
                   {item.data.title}
-                  <span className={styles.sr}> (se abre en otra pestaña)</span>
+                  <span className="sr-only"> (se abre en otra pestaña)</span>
                 </a>
               </p>
               {item.data.company ? (
@@ -79,11 +79,11 @@ export function SavedList({ items }: { items: SavedItem[] }) {
                 onClick={() => addToTracker(item)}
               >
                 Añadir a candidaturas
-                <span className={styles.sr}> ({item.data.title})</span>
+                <span className="sr-only"> ({item.data.title})</span>
               </Button>
               <Button variant="ghost" disabled={busy === item.ref} onClick={() => remove(item)}>
                 Quitar
-                <span className={styles.sr}> {item.data.title} de guardadas</span>
+                <span className="sr-only"> {item.data.title} de guardadas</span>
               </Button>
             </div>
           </li>

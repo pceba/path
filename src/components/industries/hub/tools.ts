@@ -1,8 +1,8 @@
 import { ROUTES } from "@/components/ui/site-data";
 import type { Industry } from "../../../../content/catalog";
 
-export type HubTool = { href: string; label: string; text: string };
-export type HubToolGroup = { id: string; title: string; tools: HubTool[] };
+type HubTool = { href: string; label: string; text: string };
+type HubToolGroup = { id: string; title: string; tools: HubTool[] };
 
 /** `href` with the industry filter (`?industria=<slug>`) the shared tools read. */
 export function withIndustry(href: string, value: string): string {

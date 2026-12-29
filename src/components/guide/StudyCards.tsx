@@ -1,14 +1,14 @@
 import { useId, type ReactNode } from "react";
 import styles from "./study-cards.module.css";
 
-export type StudyCardItem = {
+type StudyCardItem = {
   id?: string;
   title: string;
   badge?: string;
   content: ReactNode;
 };
 
-export type StudyCardsProps = {
+type StudyCardsProps = {
   items: StudyCardItem[];
   /** Heading level for card titles (defaults to h3 to sit under chapter h2 headings). */
   headingLevel?: "h3" | "h4";
@@ -40,7 +40,7 @@ export function StudyCards({ items, headingLevel = "h3", columns = 2, label }: S
   );
 }
 
-export type ComparisonRow = {
+type ComparisonRow = {
   id?: string;
   /** Primary entity label (firm, programme, or phase), rendered as <th scope="row">. */
   label: ReactNode;
@@ -50,7 +50,7 @@ export type ComparisonRow = {
   cells: ReactNode[];
 };
 
-export type ComparisonTableProps = {
+type ComparisonTableProps = {
   /** Column headers; columns[0] labels the row-header column. */
   columns: string[];
   rows: ComparisonRow[];

@@ -7,7 +7,7 @@ import { Chip, Cite, FilterGroup } from "@/components/ui";
 import type { Firm } from "../../../../content/industrias/consultoria/firms";
 import styles from "./firms.module.css";
 
-export type FirmRow = Firm & {
+type FirmRow = Firm & {
   logo: string | null;
   /** The firm's profile on Path. */
   href: string | null;
@@ -118,7 +118,7 @@ export function FirmsExplorer({ firms }: { firms: FirmRow[] }) {
                   target="_blank"
                   className={styles.out}
                 >
-                  Web oficial de carreras<span className={styles.sr}> de {f.name}</span>
+                  Web oficial de carreras<span className="sr-only"> de {f.name}</span>
                   <span aria-hidden="true"> ↗</span>
                 </a>
               </div>
@@ -130,7 +130,7 @@ export function FirmsExplorer({ firms }: { firms: FirmRow[] }) {
       {/* Desktop: table */}
       <div className={styles.tableWrap}>
         <table className={styles.table}>
-          <caption className={styles.sr}>Firmas de consultoría en España</caption>
+          <caption className="sr-only">Firmas de consultoría en España</caption>
           <thead>
             <tr>
               <th scope="col">Firma</th>
@@ -138,7 +138,7 @@ export function FirmsExplorer({ firms }: { firms: FirmRow[] }) {
               <th scope="col">Barcelona</th>
               <th scope="col">Vía de entrada</th>
               <th scope="col">
-                <span className={styles.sr}>Enlace</span>
+                <span className="sr-only">Enlace</span>
               </th>
             </tr>
           </thead>
@@ -181,7 +181,7 @@ export function FirmsExplorer({ firms }: { firms: FirmRow[] }) {
                     target="_blank"
                     className={styles.out}
                   >
-                    Web<span className={styles.sr}> oficial de carreras de {f.name}</span>
+                    Web<span className="sr-only"> oficial de carreras de {f.name}</span>
                     <span aria-hidden="true"> ↗</span>
                   </a>
                 </td>

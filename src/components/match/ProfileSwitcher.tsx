@@ -140,7 +140,7 @@ export function ProfileSwitcher({
         </div>
       )}
       {full ? <p className={styles.meta}>Ya tienes {MAX_PROFILES} perfiles, el máximo.</p> : null}
-      <p className={styles.sr} role="status" aria-live="polite">
+      <p className="sr-only" role="status" aria-live="polite">
         {message}
       </p>
     </section>

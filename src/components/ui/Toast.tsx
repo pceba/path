@@ -29,7 +29,7 @@ function remove(id: number) {
 }
 
 /** Plays the exit (unless motion is reduced) and then removes the toast. */
-export function dismissToast(id: number) {
+function dismissToast(id: number) {
   const item = items.find((t) => t.id === id);
   if (!item || item.leaving) return;
   const reduced =

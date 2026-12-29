@@ -113,7 +113,7 @@ function WatchButton({
     >
       <Icon name={watched ? "check" : "alerts"} size={18} className={styles.watchIcon} />
       {watched ? "Siguiendo" : "Avísame cuando abra"}
-      <span className={styles.sr}>
+      <span className="sr-only">
         {" "}
         ({p.firm}, {PROGRAMME_LABELS[p.programme]})
       </span>
@@ -187,7 +187,7 @@ function Row({
         ) : null}
         <a className={styles.source} href={p.source_url} target="_blank" rel="noopener noreferrer">
           Web oficial
-          <span className={styles.sr}> de {p.firm} (se abre en una pestaña nueva)</span>
+          <span className="sr-only"> de {p.firm} (se abre en una pestaña nueva)</span>
         </a>
         <p className={styles.cardChecked}>Comprobado el {formatDate(p.checked_at)}.</p>
       </div>
@@ -220,11 +220,11 @@ function CompactRow({
         <WatchButton p={p} watched={watched} onToggle={onToggleWatch} />
         <Button variant="ghost" onClick={() => addToTracker(p)}>
           Añadir a candidaturas
-          <span className={styles.sr}> ({p.firm})</span>
+          <span className="sr-only"> ({p.firm})</span>
         </Button>
         <a className={styles.source} href={p.source_url} target="_blank" rel="noopener noreferrer">
           Web oficial
-          <span className={styles.sr}> de {p.firm} (se abre en una pestaña nueva)</span>
+          <span className="sr-only"> de {p.firm} (se abre en una pestaña nueva)</span>
         </a>
       </div>
     </li>

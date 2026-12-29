@@ -17,13 +17,13 @@ import {
 import { CompanyCard, type CompanyCardData } from "./CompanyCard";
 import styles from "./directory.module.css";
 
-export type DirectoryCompany = CompanyCardData & {
+type DirectoryCompany = CompanyCardData & {
   /** First industry is where the firm is filed. */
   industries: readonly string[];
   /** Accent-free text the search looks in. */
   haystack: string;
 };
-export type DirectoryIndustry = { slug: string; title: string; line: string };
+type DirectoryIndustry = { slug: string; title: string; line: string };
 
 const fold = (s: string) =>
   s
@@ -155,7 +155,7 @@ function View({
                 </div>
                 <Link href={`/industrias/${i.slug}`} className={styles.groupLink}>
                   Ver la guía
-                  <span className={styles.srOnly}> de {i.title}</span>
+                  <span className="sr-only"> de {i.title}</span>
                 </Link>
               </div>
               <Grid companies={rows} />

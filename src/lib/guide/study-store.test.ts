@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  clearQuickCheckStatus,
   clearStudyNote,
   DEFAULT_STUDY_PREFS,
   exportStudyNotesMarkdown,
@@ -13,7 +12,6 @@ import {
   getStudyNote,
   getStudyNoteSnapshot,
   getStudyPrefsSnapshot,
-  isNoteBookmarked,
   parseQuickChecks,
   parseStudyNotes,
   parseStudyNoteSnapshot,
@@ -24,9 +22,7 @@ import {
   readAllStudyNotes,
   readStudyPrefs,
   saveStudyNote,
-  setQuickCheckStatus,
   setStudyFocusMode,
-  setStudyFontSize,
   splitSnapshotKeys,
   STUDY_NOTES_KEY,
   STUDY_PREFS_KEY,
@@ -177,7 +173,7 @@ describe("study-store localStorage operations", () => {
     expect(readStudyPrefs()).toEqual({ fontSize: "large", focusMode: true });
     expect(getStudyPrefsSnapshot()).toBe("large|1");
 
-    setStudyFontSize("normal");
+    toggleStudyFontSize();
     setStudyFocusMode(false);
     expect(readStudyPrefs()).toEqual({ fontSize: "normal", focusMode: false });
     // Default state cleans up the key from storage.
@@ -204,14 +200,12 @@ describe("study-store localStorage operations", () => {
     };
 
     expect(getStudyNote("consultoria/como-funciona")).toBeNull();
-    expect(isNoteBookmarked("consultoria/como-funciona")).toBe(false);
     expect(getStudyNoteSnapshot("consultoria/como-funciona")).toBe("");
 
     // Bookmarking creates the entry.
     const bookmarked = toggleBookmark("consultoria/como-funciona", meta);
     expect(bookmarked?.bookmarked).toBe(true);
     expect(bookmarked?.note).toBe("");
-    expect(isNoteBookmarked("consultoria/como-funciona")).toBe(true);
     expect(splitSnapshotKeys(getBookmarkedKeysSnapshot("consultoria/"))).toEqual(["como-funciona"]);
 
     // Saving a note preserves the bookmark.
@@ -253,7 +247,7 @@ describe("study-store localStorage operations", () => {
     unsub();
   });
 
-  it("toggles, sets and clears quick-check statuses cleanly", () => {
+  it("toggles quick-check statuses cleanly", () => {
     const listener = vi.fn();
     const unsub = subscribeQuickChecks(listener);
 
@@ -265,17 +259,13 @@ describe("study-store localStorage operations", () => {
     expect(readAllQuickChecks()).toEqual({ "consultoria-como-funciona": "mastered" });
 
     // Switching to review updates value.
-    setQuickCheckStatus("consultoria-como-funciona", "review");
+    expect(toggleQuickCheckStatus("consultoria-como-funciona", "review")).toBe("review");
     expect(getQuickCheckStatus("consultoria-como-funciona")).toBe("review");
 
     // Clicking active status toggles it off and cleans up storage.
     expect(toggleQuickCheckStatus("consultoria-como-funciona", "review")).toBeNull();
     expect(readAllQuickChecks()).toEqual({});
     expect(storage.getItem(QUICK_CHECK_KEY)).toBeNull();
-
-    setQuickCheckStatus("big-law-proceso", "mastered");
-    clearQuickCheckStatus("big-law-proceso");
-    expect(readAllQuickChecks()).toEqual({});
 
     win.dispatchEvent(Object.assign(new Event("storage"), { key: QUICK_CHECK_KEY }));
     expect(listener).toHaveBeenCalled();

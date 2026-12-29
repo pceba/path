@@ -13,7 +13,7 @@ export type FlashcardIndustry = IndustrySlug;
 export type FlashcardFilter = "todos" | FlashcardIndustry;
 export type FlashcardRating = "again" | "hard" | "good";
 
-export type Flashcard = {
+type Flashcard = {
   id: string;
   industry: FlashcardIndustry;
   industryLabel: string;
@@ -23,7 +23,7 @@ export type Flashcard = {
   tip: string;
 };
 
-export type FlashcardProgress = {
+type FlashcardProgress = {
   /** Leitner box from 1 (revisit now) to 5 (long-term mastery). Mastered when >= 3. */
   box: number;
   /** Epoch milliseconds when this card becomes due again. */
@@ -33,9 +33,9 @@ export type FlashcardProgress = {
   lastRating: FlashcardRating;
 };
 
-export type FlashcardState = Record<string, FlashcardProgress>;
+type FlashcardState = Record<string, FlashcardProgress>;
 
-export type FlashcardQueueFilter =
+type FlashcardQueueFilter =
   | FlashcardFilter
   | {
       industry: FlashcardFilter;
@@ -530,7 +530,7 @@ const BOX_INTERVALS_MS: Record<number, number> = {
   5: 21 * DAY_MS,
 };
 
-export const MASTERED_BOX_THRESHOLD = 3;
+const MASTERED_BOX_THRESHOLD = 3;
 export const EMPTY_FLASHCARD_STATE: FlashcardState = Object.freeze({});
 
 function isRecord(value: unknown): value is Record<string, unknown> {

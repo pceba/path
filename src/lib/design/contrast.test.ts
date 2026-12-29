@@ -295,7 +295,6 @@ describe("tokens.css structure", () => {
       "--color-panel",
       "--font-sans",
       "--font-display",
-      "--font-serif",
       "--font-mono",
       "--weight-display",
       "--tracking-display",
@@ -308,7 +307,6 @@ describe("tokens.css structure", () => {
       "--text-2xl",
       "--text-3xl",
       "--text-display",
-      "--text-hero",
       "--text-band",
       "--text-eyebrow",
       "--text-h1-hero",
@@ -321,7 +319,6 @@ describe("tokens.css structure", () => {
       "--leading-tight",
       "--leading-display",
       "--leading-normal",
-      "--tracking-label",
       "--measure",
       "--space-1",
       "--space-2",
@@ -344,15 +341,9 @@ describe("tokens.css structure", () => {
       "--radius-xl",
       "--radius-2xl",
       "--radius-full",
-      "--radius-pill",
-      "--shadow-sm",
-      "--shadow-float",
-      "--shadow-window",
-      "--shadow-lift",
       "--ease-out",
       "--ease-in-out",
       "--dur-fast",
-      "--dur",
       "--dur-slow",
     ];
     expect(legacy.filter((n) => !rootDecls.has(n))).toEqual([]);
@@ -368,10 +359,6 @@ describe("tokens.css structure", () => {
     );
     expect(reduced?.decls.get("--texture-grain-ink")).toBe("transparent");
     expect(reduced?.decls.get("--texture-route-ink")).toBe("transparent");
-  });
-
-  it("--radius-pill and --radius-full are one value", () => {
-    expect(rootDecls.get("--radius-pill")).toBe("var(--radius-full)");
   });
 
   it("has elevation 0..4, each with a border", () => {

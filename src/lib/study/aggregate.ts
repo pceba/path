@@ -44,7 +44,7 @@ export const ALL_STUDY_KEYS = {
 
 export const STUDY_STORAGE_KEY_LIST: readonly string[] = Object.values(ALL_STUDY_KEYS);
 
-export type StorageSource = StorageLike | Record<string, string | null | undefined>;
+type StorageSource = StorageLike | Record<string, string | null | undefined>;
 
 export type IndustryStudyProgress = {
   slug: IndustrySlug;
@@ -105,7 +105,7 @@ export type StudySnapshot = {
   resumeTarget: ResumeTarget | null;
 };
 
-export type StudyDataBackup = {
+type StudyDataBackup = {
   version: 1;
   exportedAt: string;
   keys: Record<string, unknown>;

@@ -6,7 +6,7 @@
 
 import { formatSpanishNumber, parseSpanishNumber } from "./number-format";
 
-export { formatSpanishNumber, parseSpanishNumber };
+export { formatSpanishNumber };
 export {
   EXERCISE_DONE_EVENT,
   EXERCISE_DONE_KEY,
@@ -149,7 +149,7 @@ export function gradeNumeric(
 
 /* ------------------------------------------- Investment Banking: EV -> Equity */
 
-export type ValuationBridgeResult = {
+type ValuationBridgeResult = {
   evM: number;
   netDebtM: number;
   equityM: number;
@@ -173,7 +173,7 @@ export function computeValuationBridge(
 
 /* ------------------------------------------ Private Equity: Paper LBO model */
 
-export const LBO_CASE_PARAMS = {
+const LBO_CASE_PARAMS = {
   entryEbitdaM: 20,
   entryMultiple: 8,
   entryEvM: 160,
@@ -185,7 +185,7 @@ export const LBO_CASE_PARAMS = {
   years: 5,
 } as const;
 
-export type LboSensitivityResult = {
+type LboSensitivityResult = {
   cashSweepM: number;
   exitDebtM: number;
   exitEvM: number;
@@ -242,77 +242,9 @@ export function computeLboSensitivity(
   };
 }
 
-/* ----------------------------------- Emprendimiento: Unit Economics & Cap Table */
+/* ----------------------------------- Emprendimiento: Cap Table */
 
-export type UnitEconomicsResult = {
-  grossMarginPerCustomer: number;
-  lifetimeMonths: number;
-  ltv: number;
-  ltvCacRatio: number;
-  cacPaybackMonths: number;
-};
-
-/**
- * Computes SaaS unit economics on a gross-margin basis.
- * @param arpu Monthly average revenue per user (€)
- * @param grossMarginPct Gross margin percentage (0–100, e.g. 80)
- * @param monthlyChurnPct Monthly logo churn percentage (0–100, e.g. 2.5)
- * @param cac Customer acquisition cost (€)
- */
-export function computeUnitEconomics(
-  arpu: number,
-  grossMarginPct: number,
-  monthlyChurnPct: number,
-  cac: number,
-): UnitEconomicsResult {
-  const grossMarginPerCustomer = roundTo(arpu * (grossMarginPct / 100), 2);
-  const churnRatio = monthlyChurnPct / 100;
-  const lifetimeMonths = churnRatio > 0 ? roundTo(1 / churnRatio, 2) : 0;
-  const ltv = roundTo(grossMarginPerCustomer * lifetimeMonths, 2);
-  const ltvCacRatio = cac > 0 ? roundTo(ltv / cac, 2) : 0;
-  const cacPaybackMonths =
-    grossMarginPerCustomer > 0 ? roundTo(cac / grossMarginPerCustomer, 2) : 0;
-  return {
-    grossMarginPerCustomer,
-    lifetimeMonths,
-    ltv,
-    ltvCacRatio,
-    cacPaybackMonths,
-  };
-}
-
-export type BurnRunwayResult = {
-  netBurnMonthly: number;
-  runwayMonths: number;
-};
-
-/** Computes monthly net burn and conservative cash runway in months. */
-export function computeBurnRunway(
-  mrr: number,
-  monthlyOpex: number,
-  cashOnHand: number,
-): BurnRunwayResult {
-  const netBurnMonthly = roundTo(Math.max(0, monthlyOpex - mrr), 2);
-  const runwayMonths = netBurnMonthly > 0 ? roundTo(cashOnHand / netBurnMonthly, 2) : Infinity;
-  return { netBurnMonthly, runwayMonths };
-}
-
-export type BurnMultipleResult = {
-  newNetArr: number;
-  burnMultiple: number;
-};
-
-/** Computes quarterly/period Burn Multiple = Net Burn / New Net ARR. */
-export function computeBurnMultiple(
-  periodNetBurn: number,
-  periodNewNetMrr: number,
-): BurnMultipleResult {
-  const newNetArr = roundTo(periodNewNetMrr * 12, 2);
-  const burnMultiple = newNetArr > 0 ? roundTo(periodNetBurn / newNetArr, 2) : 0;
-  return { newNetArr, burnMultiple };
-}
-
-export type SeedCapTableResult = {
+type SeedCapTableResult = {
   postMoneyM: number;
   investorPct: number;
   esopPct: number;
@@ -347,48 +279,5 @@ export function computeSeedCapTable(
     foundersTotalPct,
     cofounderPct,
     effectivePreMoneyM,
-  };
-}
-
-/* ------------------------------------------- Data Science: A/B proportions */
-
-export type AbProportionResult = {
-  rateAPct: number;
-  rateBPct: number;
-  absDiffPp: number;
-  relLiftPct: number;
-  pooledStdErr: number;
-  zScore: number;
-  significantAt5Pct: boolean;
-};
-
-/** Computes two-proportion z-test summary for an A/B experiment. */
-export function computeAbProportions(
-  nA: number,
-  convA: number,
-  nB: number,
-  convB: number,
-): AbProportionResult {
-  const pA = nA > 0 ? convA / nA : 0;
-  const pB = nB > 0 ? convB / nB : 0;
-  const rateAPct = roundTo(pA * 100, 2);
-  const rateBPct = roundTo(pB * 100, 2);
-  const absDiffPp = roundTo((pB - pA) * 100, 2);
-  const relLiftPct = pA > 0 ? roundTo(((pB - pA) / pA) * 100, 2) : 0;
-
-  const totalN = nA + nB;
-  const pooledP = totalN > 0 ? (convA + convB) / totalN : 0;
-  const pooledStdErr =
-    nA > 0 && nB > 0 ? roundTo(Math.sqrt(pooledP * (1 - pooledP) * (1 / nA + 1 / nB)), 5) : 0;
-  const zScore = pooledStdErr > 0 ? roundTo((pB - pA) / pooledStdErr, 2) : 0;
-
-  return {
-    rateAPct,
-    rateBPct,
-    absDiffPp,
-    relLiftPct,
-    pooledStdErr,
-    zScore,
-    significantAt5Pct: Math.abs(zScore) >= 1.96,
   };
 }

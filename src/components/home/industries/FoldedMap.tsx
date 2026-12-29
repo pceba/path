@@ -82,7 +82,7 @@ function Fold({ industry }: { industry: Industry }) {
         <span className={styles.label}>
           <span className={styles.dot} aria-hidden="true" />
           <span className={styles.labelText}>{industry.title}</span>
-          <span className={styles.srOnly}>, {status.name}</span>
+          <span className="sr-only">, {status.name}</span>
         </span>
         <span className={styles.card} aria-hidden="true">
           <span className={styles.status}>{status.word}</span>

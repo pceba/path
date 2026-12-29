@@ -38,7 +38,7 @@ function paintProps(shape: CoverShape, pal: CoverPalette) {
  * The shapes of one cover as SVG elements (no `<svg>` wrapper). A plain function, not a
  * component: Satori only accepts intrinsic elements inside `<svg>`.
  */
-export function renderShapes(shapes: CoverShape[], palette: CoverPalette): React.JSX.Element[] {
+function renderShapes(shapes: CoverShape[], palette: CoverPalette): React.JSX.Element[] {
   return shapes.map((s, i) => {
     const p = paintProps(s, palette);
     if (s.k === "rect") {
@@ -49,7 +49,7 @@ export function renderShapes(shapes: CoverShape[], palette: CoverPalette): React
   });
 }
 
-export const COVER_VIEWBOX_ATTR = `0 0 ${COVER_VIEWBOX.w} ${COVER_VIEWBOX.h}`;
+const COVER_VIEWBOX_ATTR = `0 0 ${COVER_VIEWBOX.w} ${COVER_VIEWBOX.h}`;
 
 type SvgRest = Omit<SVGProps<SVGSVGElement>, "viewBox">;
 

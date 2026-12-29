@@ -14,14 +14,13 @@ so a value that drops below AA fails `npm test`).
 | ----------------------- | --------------------------------- | ------------------------------------------------------------------------------------------- |
 | `--font-display`        | Newsreader, variable, `opsz`      | h1-h3, `PageHeader` title, big figures (`Stat`, card values). Weight 500, light 400         |
 | `--font-display-italic` | Newsreader italic                 | an emphasised word inside a heading (`h1 em`); separate file, never preloaded               |
-| `--font-serif`          | alias of `--font-display`         | old name, kept                                                                              |
 | `--font-sans`           | Source Sans 3 (variable, 400-700) | body, UI, buttons, labels, tables, eyebrows, counters, chapter numbers, badges, h4 and down |
 | `--font-mono`           | system monospace stack            | `code` and `pre` only (no webfont)                                                          |
 
 Both faces are self-hosted by `next/font/google` with `display: swap`; only the two upright files
 are preloaded. Eyebrows, counters and chapter numbers ("01") are sentence case in the text face
 with `font-variant-numeric: var(--numeric-tabular)` (`tabular-nums lining-nums`) and no
-letter-spacing: `--tracking-eyebrow` and `--tracking-label` stay as names at `0`.
+letter-spacing (`--tracking-eyebrow` is `0`).
 
 | Token                                    | Value                      | Note                                     |
 | ---------------------------------------- | -------------------------- | ---------------------------------------- |
@@ -53,7 +52,6 @@ Small steps are fixed (body copy must not drift with the viewport). From `xl` up
 | `--text-stat`                    | 41     | 51     | 60      | big numbers in bands          |
 | `--text-display`                 | 42     | 53     | 68      | display lines in bands        |
 | `--text-band`                    | 36     | 49     | 64      | marketing band headlines      |
-| `--text-hero`                    | 46     | 71     | 96      | home hero                     |
 
 The wordmark lockup (`wordmark.module.css`, 1.5 rem / 2.25 rem) is a logo, not text: its size is
 the only intentional literal font size left.
@@ -64,8 +62,7 @@ the only intentional literal font size left.
 24`. Half steps exist for hairline gaps only. Optical offsets that sit between steps (`0.15rem`,
 `0.4rem`, `0.55rem`, one-off `calc()`) stay as they are: do not invent a token for them.
 
-Radii: `--radius-xs 2 · sm 6 · md 8 · lg 10 · xl 16 · 2xl 24 · full 9999`. `--radius-pill` is an alias
-of `--radius-full` (one value, two valid names; new code writes `--radius-full`). Shape grammar:
+Radii: `--radius-xs 2 · sm 6 · md 8 · lg 10 · xl 16 · 2xl 24 · full 9999`. Shape grammar:
 `--radius-full` for clickable pills and actions (`Button`, `Chip`, `Segmented`), `--radius-sm` for
 non-clickable labels (`Tag`), `--radius-md` for inputs and controls, `--radius-lg` for cards and
 callouts, `--radius-xl` for workbenches and simulators.
@@ -95,8 +92,6 @@ Each level is a shadow plus the border colour that goes with it. Use them as a p
 | `--elevation-3` | 16 px / 40 px       | `--elevation-3-border` | toast, drag preview         |
 | `--elevation-4` | ring + long shadow  | `--elevation-4-border` | dialog, product window      |
 
-`--shadow-sm|lift|float|window` still work (aliases of levels 1–4).
-
 ## Stacking
 
 `--z-below -1 · base 0 · raised 1 · dropdown 10 · sticky 20 · header 40 · overlay 50 · dialog 60 ·
@@ -105,7 +100,7 @@ lives in the top layer and needs none. Inside a component's own stacking context
 
 ## Motion
 
-Durations: `--dur-instant 90 · fast 140 · base 220 · slow 360 · slower 480` ms (`--dur` = `base`),
+Durations: `--dur-instant 90 · fast 140 · base 220 · slow 360 · slower 480` ms,
 `--dur-loop 1600` for infinite loops (they are gated by their own `no-preference` query),
 `--stagger 70` for sequenced entrances (multiply with `calc()`). Easings: `--ease-standard` (state
 changes), `--ease-enter` (decelerate in; = the old `--ease-out`), `--ease-exit` (accelerate out),

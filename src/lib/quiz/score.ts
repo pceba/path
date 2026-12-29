@@ -1,9 +1,9 @@
 import { INDUSTRY_ORDER, QUESTIONS, type QuizIndustry } from "./questions";
 
 /** One chosen option index per question, in order. `null` = not answered yet. */
-export type Answers = readonly (number | null)[];
+type Answers = readonly (number | null)[];
 
-export interface RankedIndustry {
+interface RankedIndustry {
   slug: QuizIndustry;
   score: number;
   /** 0-100: score against the most this industry could get with this question set. */
@@ -17,7 +17,7 @@ const MAX = Object.fromEntries(INDUSTRY_ORDER.map((s) => [s, maxFor(s)])) as Rec
   number
 >;
 
-export function scoreAnswers(answers: Answers): Record<QuizIndustry, number> {
+function scoreAnswers(answers: Answers): Record<QuizIndustry, number> {
   const totals = Object.fromEntries(INDUSTRY_ORDER.map((s) => [s, 0])) as Record<
     QuizIndustry,
     number

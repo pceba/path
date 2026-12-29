@@ -364,7 +364,7 @@ export function rubricOf(q: BankQuestion): readonly Criterion[] {
   return getMode(q.mode).rubric;
 }
 
-export type BankFilter = {
+type BankFilter = {
   industry?: IndustrySlug;
   type?: QuestionType;
   /** Free text, matched against the topic and the question (accent and case insensitive). */

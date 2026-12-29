@@ -10,7 +10,7 @@ import type { Level } from "@/lib/generated/Level";
 import type { Posting as PostingFields } from "@/lib/generated/Posting";
 import type { Source } from "@/lib/generated/Source";
 
-export type { Industry, Level, Source };
+export type { Industry, Level };
 
 /** A row of the `postings` table: what the pipeline writes plus what the database adds. */
 export type Posting = PostingFields & {

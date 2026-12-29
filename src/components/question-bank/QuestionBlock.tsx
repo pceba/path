@@ -50,7 +50,7 @@ export function QuestionBlock({ q, n }: { q: BankQuestion; n: number }) {
           <QuestionRehearsal q={q}>
             <Link href={practiceHref(q)} className={styles.practiceLink}>
               Practicar con IA
-              <span className={styles.srOnly}> esta pregunta: {q.topic}</span>
+              <span className="sr-only"> esta pregunta: {q.topic}</span>
             </Link>
           </QuestionRehearsal>
         </div>

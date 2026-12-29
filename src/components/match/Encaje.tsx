@@ -421,7 +421,7 @@ export function Encaje({
                     }}
                   >
                     Añadir a candidaturas
-                    <span className={styles.sr}>
+                    <span className="sr-only">
                       {" "}
                       ({posting.title}, {posting.company})
                     </span>

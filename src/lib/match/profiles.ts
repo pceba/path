@@ -9,7 +9,7 @@
 import type { Profile } from "@/lib/generated/Profile";
 import { EMPTY_PROFILE, sanitizeProfile } from "@/components/match/profile-store";
 
-export const PROFILES_KEY = "path.encaje.profiles.v1";
+const PROFILES_KEY = "path.encaje.profiles.v1";
 export const MAX_PROFILES = 3;
 export const MAX_NAME = 30;
 

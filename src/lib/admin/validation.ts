@@ -14,7 +14,7 @@ const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const FLAG_KEY_RE = /^[a-z][a-z0-9_]{1,62}$/;
 
-export interface ValidatedSubmissionInput {
+interface ValidatedSubmissionInput {
   kind: SubmissionKind;
   title: string;
   details: string;
@@ -101,7 +101,7 @@ export function isValidFlagKey(value: string): boolean {
   return FLAG_KEY_RE.test(value);
 }
 
-export interface ValidatedSubmissionReview {
+interface ValidatedSubmissionReview {
   status: SubmissionStatus;
   reviewNote: string | null;
 }
@@ -135,7 +135,7 @@ export function validateSubmissionReview(
   };
 }
 
-export interface ValidatedFlagUpdate {
+interface ValidatedFlagUpdate {
   enabled: boolean;
   environments?: FlagEnvironment[];
   note?: string;

@@ -5,7 +5,7 @@ import { NAV_PILLARS, pillarItems, type NavItem, type NavPillar } from "../ui/si
  * The four pillars with their concrete links: `NAV_PILLARS` (site-data.ts) holds the fixed frame,
  * every industry comes from the catalog. Header, phone bottom bar and palette all read this.
  */
-export type Pillar = Omit<NavPillar, "items"> & { items: readonly NavItem[] };
+type Pillar = Omit<NavPillar, "items"> & { items: readonly NavItem[] };
 
 /**
  * One short line per industry for the menu, where the catalogue's full sentence wraps to three

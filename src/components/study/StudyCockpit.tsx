@@ -244,7 +244,7 @@ export function StudyCockpit() {
     <div className={styles.stack}>
       {/* Band 1: Summary stats & single best resume action */}
       <section aria-labelledby="resumen-h" className={styles.band}>
-        <h2 id="resumen-h" className={styles.srOnly}>
+        <h2 id="resumen-h" className="sr-only">
           Resumen de avance y retoma
         </h2>
 

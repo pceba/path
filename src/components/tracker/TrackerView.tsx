@@ -117,7 +117,7 @@ export function TrackerView({
       <div className={styles.tracker}>
         <p className={styles.note}>{storageNote}</p>
         <div className={styles.loading} role="status">
-          <span className={styles.srOnly}>Cargando tus candidaturas…</span>
+          <span className="sr-only">Cargando tus candidaturas…</span>
           <Skeleton width="3rem" height="3rem" />
           <Skeleton width="min(16rem, 70%)" height="1.4rem" />
           <Skeleton lines={3} />
@@ -204,7 +204,7 @@ export function TrackerView({
       ) : null}
       {banner}
       {error ? <Notice tone="alert">{error}</Notice> : null}
-      <p role="status" aria-live="polite" className={styles.srOnly}>
+      <p role="status" aria-live="polite" className="sr-only">
         {announce}
       </p>
 
@@ -336,7 +336,7 @@ export function TrackerView({
                             actions={
                               <>
                                 <label className={styles.stageLabel}>
-                                  <span className={styles.srOnly}>Fase de {a.firm}</span>
+                                  <span className="sr-only">Fase de {a.firm}</span>
                                   <select
                                     className={styles.select}
                                     value={a.stage}

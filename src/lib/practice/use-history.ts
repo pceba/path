@@ -70,7 +70,7 @@ export function recordSession(
 }
 
 /** Returns false when the browser would not store it. */
-export function saveSession(entry: HistoryEntry): boolean {
+function saveSession(entry: HistoryEntry): boolean {
   return write(addEntry(parseHistory(read()), entry));
 }
 

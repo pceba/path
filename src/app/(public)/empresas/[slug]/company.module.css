@@ -273,14 +273,6 @@
   font-size: var(--text-xs);
   color: var(--color-text-muted);
 }
-.srOnly {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
 
 .sources {
   padding: 0 var(--pad-panel) var(--space-4);

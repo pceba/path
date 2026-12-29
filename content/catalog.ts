@@ -95,7 +95,7 @@ export const SECTION_SLUGS = [
 export type SectionSlug = (typeof SECTION_SLUGS)[number];
 
 /** One title per chapter, shared by all industries. */
-export const SECTION_TITLES: Record<SectionSlug, string> = {
+const SECTION_TITLES: Record<SectionSlug, string> = {
   "como-funciona": "Cómo funciona",
   subsectores: "Subsectores y roles",
   "el-trabajo": "El trabajo",
@@ -485,7 +485,7 @@ export type PrepSlug =
   | "fit-y-comportamiento"
   | "networking";
 
-export type PrepGuide = {
+type PrepGuide = {
   slug: PrepSlug;
   title: string;
   summary: string;
@@ -606,7 +606,7 @@ export type Resource = {
 };
 
 /** Entries are taken from the consulting guide's cited sources (content/industrias/consultoria). */
-export const RESOURCES: readonly Resource[] = [
+const RESOURCES: readonly Resource[] = [
   {
     id: "ie-guide-consulting",
     title: "Professional Guide: consulting",
@@ -964,7 +964,7 @@ export function getPrepGuide(slug: string): PrepGuide | undefined {
   return PREP_GUIDES.find((g) => g.slug === slug);
 }
 
-export type PageKind = "section" | "segment";
+type PageKind = "section" | "segment";
 
 /** A section or segment of an industry, with its kind. */
 export function getPage(

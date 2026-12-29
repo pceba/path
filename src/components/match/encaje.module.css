@@ -80,15 +80,6 @@
   gap: var(--space-3);
 }
 
-.sr {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* ---- CV picker: a label over a visually hidden native input, plus a drop target ---- */
 .drop {
   position: relative;

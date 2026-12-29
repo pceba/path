@@ -51,7 +51,7 @@ export function fetchPostings(filters: Filters, fetcher: typeof fetch = fetch): 
  * caller keeps the exact matches with `matchCompany`. Names of three letters or fewer ("EY") must
  * be equal, or they would match half the table.
  */
-export function buildCompaniesQuery(names: readonly string[]): string {
+function buildCompaniesQuery(names: readonly string[]): string {
   const clean = names.map((n) => n.replace(/["\\*%()]/g, "").trim()).filter(Boolean);
   const terms = clean.map((n) => (n.length > 3 ? `company.ilike."*${n}*"` : `company.eq."${n}"`));
   return new URLSearchParams({

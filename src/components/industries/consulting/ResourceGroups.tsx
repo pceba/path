@@ -43,7 +43,7 @@ export function ResourceGroups({ industry }: { industry: string }) {
                       ) : (
                         <a href={r.url} rel="noopener noreferrer" target="_blank">
                           {r.title}
-                          <span className={styles.sr}> (se abre en otra pestaña)</span>
+                          <span className="sr-only"> (se abre en otra pestaña)</span>
                         </a>
                       )
                     }

@@ -12,12 +12,12 @@ export function formatClock(totalSeconds: number): string {
 }
 
 /** Spoken form for the polite announcement: "5 minutos", "1 minuto". */
-export function minutesLabel(minutes: number): string {
+function minutesLabel(minutes: number): string {
   return `${minutes} ${minutes === 1 ? "minuto" : "minutos"}`;
 }
 
 /** Announce every this many minutes; one message every second would drown a screen reader. */
-export const ANNOUNCE_EVERY_MIN = 5;
+const ANNOUNCE_EVERY_MIN = 5;
 
 /**
  * The message to announce for a given elapsed time, or "" when it is not a milestone. Only exact

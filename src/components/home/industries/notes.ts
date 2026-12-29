@@ -18,7 +18,7 @@ export type IndustryPhoto = {
  * line only says what the guide covers (or will cover), never a number or a date, so it needs no
  * citation. A guide without a photo yet shows its cover art in the card. Photo sources and licences are listed in docs/credits.md.
  */
-export type IndustryNote = { extra: string; photo?: IndustryPhoto };
+type IndustryNote = { extra: string; photo?: IndustryPhoto };
 
 export const INDUSTRY_NOTES: Record<IndustrySlug, IndustryNote> = {
   consultoria: {

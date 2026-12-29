@@ -11,7 +11,7 @@ import {
 import styles from "./hero.module.css";
 
 /** One rotation step. The brief fixes it at 2.5 s. */
-export const ROTATE_MS = 2500;
+const ROTATE_MS = 2500;
 
 /** How long the outgoing word stays mounted: its fade (see `word-out` in hero.module.css). */
 const OUT_MS = 220;
@@ -130,7 +130,7 @@ export function HeroHeadline({
   return (
     <>
       <h1 ref={ref} id={titleId} className={styles.title}>
-        Path te ayuda a construir tu carrera en <span className={styles.srOnly}>{words[0]}</span>
+        Path te ayuda a construir tu carrera en <span className="sr-only">{words[0]}</span>
         <span
           className={styles.rotator}
           aria-hidden="true"

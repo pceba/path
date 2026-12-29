@@ -12,7 +12,7 @@ export type ChatRequest = {
 };
 
 /** Why a call failed, in terms the UI can explain. Messages are Spanish and never contain the key. */
-export type ByokErrorKind = "auth" | "rate" | "model" | "network" | "other";
+type ByokErrorKind = "auth" | "rate" | "model" | "network" | "other";
 
 export class ByokError extends Error {
   readonly kind: ByokErrorKind;

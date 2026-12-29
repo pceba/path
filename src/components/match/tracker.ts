@@ -2,7 +2,7 @@ import { loadLocal, newId, saveLocal } from "@/lib/tracker/store";
 import type { Application } from "@/lib/tracker/types";
 import type { Posting } from "@/lib/postings/types";
 
-export type AddResult = "added" | "exists" | "failed";
+type AddResult = "added" | "exists" | "failed";
 
 /** Adds a ranked posting to the browser-local tracker as stage `interes`. Never overwrites. */
 export function addPostingToTracker(p: Posting): AddResult {

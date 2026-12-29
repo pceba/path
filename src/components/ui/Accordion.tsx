@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import styles from "./accordion.module.css";
 
-export type AccordionItem = { id: string; title: string; content: ReactNode; open?: boolean };
+type AccordionItem = { id: string; title: string; content: ReactNode; open?: boolean };
 
 /** Native <details>: keyboard and screen-reader support for free, works without JS. */
 export function Accordion({ items }: { items: AccordionItem[] }) {

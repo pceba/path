@@ -7,8 +7,8 @@ import { Breadcrumbs, type Crumb } from "@/components/nav/Breadcrumbs";
 import { Page, PageHeader } from "@/components/ui";
 import styles from "./outline.module.css";
 
-export type OutlineSection = { title: string; text: string };
-export type OutlineLink = { href: string; label: string; text?: string };
+type OutlineSection = { title: string; text: string };
+type OutlineLink = { href: string; label: string; text?: string };
 
 /**
  * The body of an empty page: what the page is for, as plain content. A heading plus one sentence

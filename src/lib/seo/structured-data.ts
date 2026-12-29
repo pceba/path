@@ -1,11 +1,11 @@
 import { SITE } from "@/lib/site";
 
-export type BreadcrumbItem = {
+type BreadcrumbItem = {
   name: string;
   path: string;
 };
 
-export type ArticleJsonLdInput = {
+type ArticleJsonLdInput = {
   title: string;
   description: string;
   path: string;
@@ -14,7 +14,7 @@ export type ArticleJsonLdInput = {
   authorName?: string;
 };
 
-export type OrganizationJsonLd = {
+type OrganizationJsonLd = {
   "@context": "https://schema.org";
   "@type": "Organization";
   name: string;
@@ -23,7 +23,7 @@ export type OrganizationJsonLd = {
   areaServed: "ES";
 };
 
-export type WebSiteJsonLd = {
+type WebSiteJsonLd = {
   "@context": "https://schema.org";
   "@type": "WebSite";
   name: string;
@@ -31,7 +31,7 @@ export type WebSiteJsonLd = {
   inLanguage: "es-ES";
 };
 
-export type BreadcrumbListJsonLd = {
+type BreadcrumbListJsonLd = {
   "@context": "https://schema.org";
   "@type": "BreadcrumbList";
   itemListElement: Array<{
@@ -42,7 +42,7 @@ export type BreadcrumbListJsonLd = {
   }>;
 };
 
-export type ArticleJsonLd = {
+type ArticleJsonLd = {
   "@context": "https://schema.org";
   "@type": "Article";
   inLanguage: "es-ES";

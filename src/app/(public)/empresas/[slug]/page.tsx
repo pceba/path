@@ -438,7 +438,7 @@ function Row({
       </div>
       <p className={styles.rowMeta}>{meta}</p>
       <External href={href}>
-        Web oficial<span className={styles.srOnly}>: {title} (se abre en una pestaña nueva)</span>
+        Web oficial<span className="sr-only">: {title} (se abre en una pestaña nueva)</span>
       </External>
     </li>
   );

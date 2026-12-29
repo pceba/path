@@ -7,7 +7,7 @@ import type { IndustrySlug, SectionSlug } from "../catalog";
  * `src/components/guide/guide-facts.test.ts` fails if it is not. A chapter without three solid
  * figures has no entry and shows none.
  */
-export type GuideFact = {
+type GuideFact = {
   label: string;
   /** Short: it is set large. */
   value: string;

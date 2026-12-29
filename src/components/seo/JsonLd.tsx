@@ -1,6 +1,6 @@
 import { serializeJsonLd } from "@/lib/seo/structured-data";
 
-export type JsonLdProps = {
+type JsonLdProps = {
   data: unknown;
 };
 

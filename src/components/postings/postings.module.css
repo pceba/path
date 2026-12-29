@@ -188,11 +188,6 @@
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
-.actions {
-  margin-block-start: auto;
-  padding-block-start: var(--space-3);
-  border-block-start: 1px solid var(--color-border);
-}
 .detail {
   display: grid;
   gap: var(--space-4);
@@ -223,14 +218,6 @@
   color: var(--color-text);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-}
-.sr {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 .skelWrap {
   padding-block-start: var(--space-8);

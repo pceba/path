@@ -12,7 +12,7 @@ export const CAMPAIGNS = {
   semanal: "/semanal",
 } as const satisfies Readonly<Record<string, `/${string}`>>;
 
-export type CampaignSlug = keyof typeof CAMPAIGNS;
+type CampaignSlug = keyof typeof CAMPAIGNS;
 
 /** Returns the internal destination path for a known campaign slug, or `null`. */
 export function campaignTarget(slug: string): string | null {

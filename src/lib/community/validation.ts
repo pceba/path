@@ -17,7 +17,7 @@ function asTrimmed(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
-export interface ValidatedQuestionInput {
+interface ValidatedQuestionInput {
   industrySlug: ValidIndustrySlug;
   title: string;
   body: string;
@@ -52,7 +52,7 @@ export function validateQuestionInput(
   };
 }
 
-export interface ValidatedReportInput {
+interface ValidatedReportInput {
   targetType: ReportTargetType;
   targetId: string;
   category: ReportCategory;
@@ -98,7 +98,7 @@ export function validateReportInput(
   };
 }
 
-export interface ValidatedDebriefInput {
+interface ValidatedDebriefInput {
   firmSlug: string;
   industrySlug: ValidIndustrySlug;
   roleLevel: DebriefRoleLevel;
@@ -165,7 +165,7 @@ export function validateDebriefInput(
   };
 }
 
-export interface ValidatedAnswerInput {
+interface ValidatedAnswerInput {
   body: string;
 }
 
@@ -183,7 +183,7 @@ export function validateAnswerInput(
   return { ok: true, value: { body } };
 }
 
-export interface ValidatedPracticeProfileInput {
+interface ValidatedPracticeProfileInput {
   industrySlug: ValidIndustrySlug;
   practiceKind: PracticeKind;
   availabilitySlots: string[];
@@ -241,7 +241,7 @@ export function validatePracticeProfileInput(
   };
 }
 
-export interface ValidatedPracticeRequestInput {
+interface ValidatedPracticeRequestInput {
   toUserId: string;
   message: string;
 }
@@ -267,16 +267,10 @@ export function validatePracticeRequestInput(
   return { ok: true, value: { toUserId, message } };
 }
 
-export const MODERATION_ACTIONS = [
-  "hide",
-  "remove",
-  "restore",
-  "dismiss",
-  "restrict_user",
-] as const;
-export type ModerationActionKind = (typeof MODERATION_ACTIONS)[number];
+const MODERATION_ACTIONS = ["hide", "remove", "restore", "dismiss", "restrict_user"] as const;
+type ModerationActionKind = (typeof MODERATION_ACTIONS)[number];
 
-export const MODERATION_REASON_CODES = [
+const MODERATION_REASON_CODES = [
   "spam",
   "harassment",
   "misinformation",
@@ -285,9 +279,9 @@ export const MODERATION_REASON_CODES = [
   "off_topic",
   "other",
 ] as const;
-export type ModerationReasonCode = (typeof MODERATION_REASON_CODES)[number];
+type ModerationReasonCode = (typeof MODERATION_REASON_CODES)[number];
 
-export interface ValidatedModerationDecision {
+interface ValidatedModerationDecision {
   reportId: string;
   targetType: ReportTargetType | "user";
   targetId: string;

@@ -222,7 +222,7 @@ export function FlashcardDrill() {
         <span className={styles.sessionStat}>Repasadas hoy: {sessionReviewed}</span>
       </div>
 
-      <div className={styles.srOnly} role="status" aria-live="polite">
+      <div className="sr-only" role="status" aria-live="polite">
         {announcement}
       </div>
 

@@ -8,7 +8,7 @@ import { reviewPromptV1 } from "./prompts/review.v1";
 import { redactSections, type RedactionCounts, NO_REMOVALS } from "./redact";
 import { SECTION_IDS, SECTION_LABELS, type CvSections, type SectionId } from "./sections";
 
-export type ReviewInput = {
+type ReviewInput = {
   sections: CvSections;
   /** Sections the user agreed to send. */
   include: ReadonlySet<SectionId>;
@@ -16,7 +16,7 @@ export type ReviewInput = {
   industry: IndustryOption;
 };
 
-export type ReviewPayload = {
+type ReviewPayload = {
   system: string;
   userText: string;
   /** Sections actually sent with text, in order. */

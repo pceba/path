@@ -43,7 +43,7 @@ export function isoToUtcMs(iso: string): number | null {
   return Date.UTC(Number(yearStr), Number(monthStr) - 1, Number(dayStr));
 }
 
-export function utcMsToIso(ms: number): string {
+function utcMsToIso(ms: number): string {
   const date = new Date(ms);
   const year = String(date.getUTCFullYear()).padStart(4, "0");
   const month = String(date.getUTCMonth() + 1).padStart(2, "0");

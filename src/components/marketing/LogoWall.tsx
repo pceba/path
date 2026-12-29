@@ -74,7 +74,7 @@ function Logo({ logo }: { logo: FirmLogo }) {
   const company = companyByLogo(logo.id);
   const content = (
     <>
-      <span className={styles.srOnly}>{logo.name}</span>
+      <span className="sr-only">{logo.name}</span>
       <span className={styles.mark} style={mark} aria-hidden="true" />
     </>
   );

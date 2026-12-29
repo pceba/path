@@ -5,8 +5,8 @@ import { STAGE_SLUGS, type Application, type Stage } from "./types";
 import { validateDraft } from "./validate";
 
 /** Result of a write. `item(s)` are the rows as stored, so the client shows what the DB holds. */
-export type ItemResult = { error: string | null; item?: Application };
-export type ItemsResult = { error: string | null; items?: Application[] };
+type ItemResult = { error: string | null; item?: Application };
+type ItemsResult = { error: string | null; items?: Application[] };
 
 const COLUMNS =
   "id, firm, industry, role, stage, applied_on, next_step, next_step_on, url, notes, created_at, updated_at";

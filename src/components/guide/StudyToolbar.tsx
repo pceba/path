@@ -65,7 +65,7 @@ function toggleNotesPanel(noteKey: string): void {
   setNotesPanelOpen(noteKey, !openPanels.has(noteKey));
 }
 
-export type StudyToolbarProps = {
+type StudyToolbarProps = {
   noteKey: string;
   title: string;
   href: string;
@@ -125,7 +125,7 @@ export function StudyToolbar({ noteKey }: StudyToolbarProps) {
       >
         <span className={styles.controlInner}>
           <span className={styles.sizeMark}>{isLarge ? "A+" : "A"}</span>
-          <span className={styles.srOnly}> tamaño de texto</span>
+          <span className="sr-only"> tamaño de texto</span>
         </span>
       </button>
 

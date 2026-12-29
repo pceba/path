@@ -12,19 +12,19 @@ export type NewsletterFieldErrors = {
   acceptedPrivacy?: string;
 };
 
-export type NewsletterInput = {
+type NewsletterInput = {
   email?: unknown;
   industries?: unknown;
   acceptedPrivacy?: unknown;
 };
 
-export type NewsletterValidatedData = {
+type NewsletterValidatedData = {
   email: string;
   industries: IndustrySlug[];
   consentVersion: string;
 };
 
-export type NewsletterValidationResult =
+type NewsletterValidationResult =
   | { ok: true; data: NewsletterValidatedData }
   | { ok: false; error: string; fieldErrors: NewsletterFieldErrors };
 

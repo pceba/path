@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ComponentType } from "react";
 
-export type SimulatorKind =
+type SimulatorKind =
   "consultoria" | "banca" | "pe" | "emprendimiento" | "big-law" | "ia" | "data-science";
 
 const LOADERS: Record<SimulatorKind, () => Promise<ComponentType>> = {

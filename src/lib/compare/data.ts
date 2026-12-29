@@ -18,7 +18,7 @@ export const DIMENSIONS = [
   { id: "ciudades", label: "Ciudades" },
 ] as const;
 
-export type DimensionId = (typeof DIMENSIONS)[number]["id"];
+type DimensionId = (typeof DIMENSIONS)[number]["id"];
 
 /** A value the guide states and cites, or an honest gap. */
 export type Cell =

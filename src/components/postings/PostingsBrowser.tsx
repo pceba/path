@@ -92,7 +92,7 @@ function SaveButton({
           Guardar<span className={styles.saveWhat}> oferta</span>
         </span>
       )}
-      <span className={styles.sr}>
+      <span className="sr-only">
         {saved ? ". Quitar de guardadas" : short ? " oferta" : ""} ({posting.title},{" "}
         {posting.company})
       </span>
@@ -465,7 +465,7 @@ export function PostingsBrowser({
                           />
                           <Button variant="secondary" onClick={() => addToTracker(p)}>
                             Añadir
-                            <span className={styles.sr}>
+                            <span className="sr-only">
                               {" "}
                               a candidaturas ({p.title}, {p.company})
                             </span>
@@ -504,7 +504,7 @@ export function PostingsBrowser({
                         />
                         <Button variant="secondary" onClick={() => addToTracker(p)}>
                           Añadir a candidaturas
-                          <span className={styles.sr}>
+                          <span className="sr-only">
                             {" "}
                             ({p.title}, {p.company})
                           </span>
@@ -576,7 +576,7 @@ export function PostingsBrowser({
                 {isCompanyBoard(open)
                   ? "Solicitar en la web de la empresa"
                   : "Ver el anuncio original"}
-                <span className={styles.sr}> (se abre en otra pestaña)</span>
+                <span className="sr-only"> (se abre en otra pestaña)</span>
               </a>
               <SaveButton
                 posting={open}

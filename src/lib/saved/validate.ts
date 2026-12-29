@@ -1,7 +1,7 @@
 import { COMPANY_MAX, REF_MAX, TITLE_MAX, type SavedItem } from "./types";
 
-export type SavedDraft = { ref: string; data: SavedItem["data"] };
-export type Checked = { ok: true; value: SavedDraft } | { ok: false };
+type SavedDraft = { ref: string; data: SavedItem["data"] };
+type Checked = { ok: true; value: SavedDraft } | { ok: false };
 
 /** Only web links: a saved `ref` ends up in an `href`, so `javascript:` and friends never pass. */
 export function isWebLink(value: string): boolean {

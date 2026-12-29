@@ -43,7 +43,7 @@ export function ButtonLink({
         <span className={styles.arrow} aria-hidden="true">
           ↗
         </span>
-        <span className={styles.srOnly}> (se abre en una pestaña nueva)</span>
+        <span className="sr-only"> (se abre en una pestaña nueva)</span>
       </a>
     );
   }

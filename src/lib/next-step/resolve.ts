@@ -1,7 +1,7 @@
 import { ROUTES } from "@/components/ui/site-data";
 
 /** One concrete thing to do next: a link plus a line saying why. */
-export type NextAction = { href: string; label: string; text: string };
+type NextAction = { href: string; label: string; text: string };
 
 /**
  * Chapters of an industry hub, in reading order (docs/design/product-map-neon.md §3). `ejercicio`

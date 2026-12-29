@@ -14,7 +14,7 @@ export function PostingsSkeleton({ count = 6 }: { count?: number }) {
           </li>
         ))}
       </ul>
-      <span className={styles.sr}>Cargando ofertas…</span>
+      <span className="sr-only">Cargando ofertas…</span>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import styles from "./guide-visuals.module.css";
 
-export type PayLevel = {
+type PayLevel = {
   level: string;
   experience: string;
   fixed: string;

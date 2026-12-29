@@ -2,13 +2,13 @@
  * Icon geometry on a 24 px grid. Pure data, so the same shapes render in the DOM (`Icon`) and
  * inside Satori (OG images). Strokes are 1.75 px, round caps and joins, `currentColor`.
  */
-export type IconShape = {
+type IconShape = {
   d: string;
   /** Solid shape (dots, half discs): filled with `currentColor`, no stroke. */
   fill?: true;
 };
 
-export const circle = (cx: number, cy: number, r: number) =>
+const circle = (cx: number, cy: number, r: number) =>
   `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
 const dot = (cx: number, cy: number, r = 1.4): IconShape => ({ d: circle(cx, cy, r), fill: true });
 const line = (d: string): IconShape => ({ d });

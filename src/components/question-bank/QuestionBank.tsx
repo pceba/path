@@ -106,7 +106,7 @@ export function QuestionBank({
                 {industry ? <input type="hidden" name="industria" value={industry.slug} /> : null}
                 {type ? <input type="hidden" name="tipo" value={type} /> : null}
                 <label className={styles.searchLabel}>
-                  <span className={styles.srOnly}>Buscar en las preguntas</span>
+                  <span className="sr-only">Buscar en las preguntas</span>
                   <input
                     type="search"
                     name="q"

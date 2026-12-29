@@ -23,8 +23,7 @@ export function parseNumber(raw: string): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-export type MathsResult =
-  { status: "invalid" } | { status: "correct" | "close" | "wrong"; value: number };
+type MathsResult = { status: "invalid" } | { status: "correct" | "close" | "wrong"; value: number };
 
 /** "correct" within 1 %, "close" within 10 % (rounding along the way), otherwise "wrong". */
 export function checkAnswer(raw: string, expected: number): MathsResult {

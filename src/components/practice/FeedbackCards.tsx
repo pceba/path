@@ -26,7 +26,7 @@ export function FeedbackCards({ feedback }: { feedback: Feedback }) {
             <p className={styles.score}>
               {c.score ? (
                 <>
-                  <span className={styles.srOnly}>Puntuación: </span>
+                  <span className="sr-only">Puntuación: </span>
                   {c.score}
                   <span className={styles.scoreMax}>/5</span>
                 </>

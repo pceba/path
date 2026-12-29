@@ -18,7 +18,7 @@ export type IndustryOption = {
   live: boolean;
 };
 
-export const CV_GUIDE: GuideLink = {
+const CV_GUIDE: GuideLink = {
   slug: "cv-y-carta",
   title: "CV y carta de presentación",
   href: "/preparacion/cv",

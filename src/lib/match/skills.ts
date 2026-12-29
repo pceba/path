@@ -40,7 +40,3 @@ export type SkillsData = {
 };
 
 export const SKILLS: SkillsData = SKILLS_DATA as SkillsData;
-
-export function sourceById(id: string): SkillSource | undefined {
-  return SKILLS.sources.find((s) => s.id === id);
-}

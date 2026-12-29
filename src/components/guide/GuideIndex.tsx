@@ -7,7 +7,7 @@ import { Icon } from "@/components/icons";
 import { getReadSnapshot, splitReadSnapshot, subscribeGuideProgress } from "@/lib/guide/progress";
 import styles from "./guide-index.module.css";
 
-export type GuideIndexItem = {
+type GuideIndexItem = {
   href: string;
   title: string;
   summary: string;

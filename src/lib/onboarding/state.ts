@@ -1,4 +1,4 @@
-export const ONBOARDING_KEY = "path.onboarding.v1";
+const ONBOARDING_KEY = "path.onboarding.v1";
 
 export const STEP_IDS = ["diagnostico", "guia", "encaje", "candidatura"] as const;
 export type StepId = (typeof STEP_IDS)[number];
@@ -21,21 +21,6 @@ export function loadState(): OnboardingState {
   } catch {
     return {};
   }
-}
-
-export function saveState(state: OnboardingState): void {
-  try {
-    window.localStorage.setItem(ONBOARDING_KEY, JSON.stringify(sanitizeState(state)));
-  } catch {
-    // Private mode or full storage: the page still works for this visit.
-  }
-}
-
-export function toggleStep(state: OnboardingState, id: StepId): OnboardingState {
-  const next = { ...state };
-  if (next[id]) delete next[id];
-  else next[id] = true;
-  return next;
 }
 
 /** A step is done if the user ticked it or existing local state proves it. */

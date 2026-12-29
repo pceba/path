@@ -245,7 +245,7 @@ function TableFigure({ exhibit, revealed }: { exhibit: TableExhibit; revealed: b
     <figure className={styles.exhibitFrame} data-testid="exhibit-table">
       <div className={styles.tableScroll} tabIndex={0} role="region" aria-label={table.regionLabel}>
         <table className={styles.table}>
-          <caption className={styles.srOnly}>{table.caption}</caption>
+          <caption className="sr-only">{table.caption}</caption>
           <thead>
             <tr>
               {table.columns.map((col) => (
@@ -560,7 +560,7 @@ export function ExhibitDrill() {
         </span>
       </div>
 
-      <div className={styles.srOnly} role="status" aria-live="polite">
+      <div className="sr-only" role="status" aria-live="polite">
         {announcement}
       </div>
 

@@ -53,7 +53,7 @@ GitHub Actions (cron)                      Browser
 | `crates/`            | Rust workspace (`cw-domain`, `cw-sources`, `cw-classify`, `cw-pipeline`, `cw-match`, `cw-cv`, `cw-lexicon`, `cw-wasm`, `cw-alerts`) |
 | `supabase/`          | Migrations, seed, pgTAP tests, local config                                                                                         |
 | `e2e/`               | Playwright specs (desktop and 375 px), axe checks, a mock PostgREST server, fixtures                                                |
-| `scripts/`           | Bundle budget, WASM stamp check, hero relief generator                                                                              |
+| `scripts/`           | Bundle budget, WASM stamp check, launch and ops checks                                                                              |
 | `docs/`              | Strategy, decisions, architecture, design, UX and security audits, research                                                         |
 | `.github/workflows/` | CI, Lighthouse, daily postings, weekly alerts, Supabase keep-alive                                                                  |
 
