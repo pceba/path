@@ -1,0 +1,42 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import styles from "./admin/admin.module.css";
+
+export const metadata: Metadata = {
+  title: {
+    default: "Administración",
+    template: "%s | Administración | Path",
+  },
+  robots: {
+    index: false,
+    follow: false,
+    nocache: true,
+  },
+};
+
+export default function AdminLayout({ children }: { children: ReactNode }) {
+  return (
+    <div className={styles.shell}>
+      <header className={styles.header}>
+        <div className={styles.headerInner}>
+          <Link href="/" className={styles.brand}>
+            Path
+          </Link>
+          <span className={styles.badge}>Administración interna</span>
+          <nav aria-label="Navegación de administración" className={styles.headerNav}>
+            <Link href="/admin" className={styles.navLink}>
+              Panel
+            </Link>
+            <Link href="/cuenta" className={styles.navLink}>
+              Mi cuenta
+            </Link>
+          </nav>
+        </div>
+      </header>
+      <main id="contenido" className={styles.main}>
+        {children}
+      </main>
+    </div>
+  );
+}

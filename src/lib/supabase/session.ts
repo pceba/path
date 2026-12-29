@@ -24,7 +24,11 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
     signedIn = !!data.user;
   }
 
-  if (!signedIn && request.nextUrl.pathname.startsWith("/cuenta")) {
+  if (
+    !signedIn &&
+    (request.nextUrl.pathname.startsWith("/cuenta") ||
+      request.nextUrl.pathname.startsWith("/admin"))
+  ) {
     const url = request.nextUrl.clone();
     url.pathname = "/entrar";
     url.search = "";
