@@ -1,21 +1,34 @@
 # PROGRESS
 
-Last updated: 2026-12-29 (Agile verify + PR smoke E2E split)
+Last updated: 2026-12-29 (visual identity v9, Claude Code / Opus 5.6)
 
 ## Current step
 
-Branch `chore/agile-verify-and-ci` (from `main` at `2cbcdfb`, after PRs #43 and #44 merged):
+Branch `feat/visual-identity-v9` (from `main` at `42fecf5`), not pushed yet. Same palette, new way of
+laying out information (`docs/decisions.md` 013 and 014):
 
-- **Fast local verify:** `npm run verify` now runs `typecheck`, `lint`, `format:check`, `vitest` (677 unit tests), and `check-wasm-stamp` (~70 s total, no browser or Next build needed for small edits).
-- **Smoke E2E (`npm run e2e:smoke`):** added `scripts/e2e-smoke.mjs` and `E2E_SMOKE=1` mode in `playwright.config.ts` (single production server on `:3000`, `desktop` project only; runs `home`, `plumbing`, `security` — 46 passed in ~52 s).
-- **Full local check (`npm run verify:full`):** runs `verify` + `next build` + `bundle-budget` + `check-sponsorships` + `e2e:smoke`.
-- **CI split (`.github/workflows/ci.yml`):** PRs run `e2e:smoke`; pushes to `main` and manual `workflow_dispatch` runs execute the full 66-spec Playwright suite.
-- **Agent guidance (`AGENTS.md`):** updated workflow instructions to use fast `verify` by default and `verify:full` / targeted specs only when needed.
+- **Menus** in two compact columns that fit a 650 px high window.
+- **Home**: the tools panel renders the real components with sample data, no screenshots to go stale.
+- **Guides**: a chapter opens with a photo and cited key figures, then one block per idea.
+- **Candidaturas, eventos, calendario, ofertas, industrias**: cards with fixed zones and firm logos.
+- **Company profiles**: `/empresas` (53 firms, every fact with its source) and `/empresas/[slug]`, linked
+  from guides, postings, calendar, logo wall and search. The sponsor page moved to `/para-empresas`.
+- **Images**: a drawn scene per page (`src/components/art`) and free photos (`docs/credits.md`).
+- **Fixed on the way**: Práctica con IA scrolled the page down on load.
 
 ## Next task
 
-1. Merge `chore/agile-verify-and-ci` into `main` once CI is green.
-2. Next feature options (disjoint from design work): E21 (`submissions` inbox + thin `/admin` with MFA/audit log), E32–E34 community behind feature flags, or Dependabot PR cleanup (`#35`, `#40`, `#41`, `#42`).
+1. Pablo reviews the branch, then push and open the PR (CI: `e2e:smoke` and `supabase-rls`).
+2. After the merge: E21 (`submissions` inbox + thin `/admin`), or Dependabot PRs `#35`, `#40`–`#42`.
+
+## Open threads
+
+- `public/photos/tools/*.jpg` and `src/components/home/tools/capture-screens.mjs` are unused: delete them
+  if Pablo agrees.
+- Company profiles still need a human reviewer (`reviewer: pendiente`; next review 2027-06-29). KPMG has
+  no head office on its profile because the sources disagree.
+- Port 3000 may belong to another project on this machine: run e2e with `BASE_URL`, `DEV_URL` and
+  `FIXTURE_URL` against servers on other ports.
 
 ## Human-only launch queue (Feb 2027)
 
