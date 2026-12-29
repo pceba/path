@@ -1,21 +1,24 @@
 # PROGRESS
 
-Last updated: 2026-12-29 (E21: Submissions inbox + thin /admin with MFA and append-only audit log)
+Last updated: 2026-12-29 (E32-E34: Feature-flagged community Q&A, 18+ peer practice, and 3+ debriefs backend)
 
 ## Current step
 
-Branch `feat/e21-submissions-and-admin` (isolated worktree, from `main` at `42fecf5`):
+Branch `feat/e32-e34-community-backend` (isolated worktree, from `main` at `9a0a07a`, after PRs #45 and #46 merged):
 
-- **Supabase migration (`20261229090000_admin_and_submissions.sql`):** added `admin_roles`, `audit_log` (append-only via DB trigger + grants), `submissions` (`asociacion`, `evento`, `correccion`, `empresa`, `patrocinio`), `feature_flags` (seeded off by default), `submit_public_submission` public intake RPC (with 100/hour flood brake, zero `service_role` in web app), `is_admin_aal2` MFA helper, and `admin_metrics_summary` RPC (preserving zero direct table grants on `metrics_daily`).
-- **pgTAP security proofs (`supabase/tests/database/admin_submissions.test.sql`):** proves anon intake, normal user isolation, `aal1` admin block, `editor` vs `owner` permissions, automatic audit-log triggers, and append-only enforcement.
-- **API & session guard:** `POST /api/submissions` (with honeypot + validation), `PATCH /api/admin/submissions/[id]`, `PATCH /api/admin/flags/[key]`, `src/lib/admin/session.ts` (`aal2` + `admin_roles`), `src/lib/admin/validation.ts` + 7 unit tests, and `/admin` proxy auth refresh.
-- **Thin `/admin` UI (`src/app/(admin)/`):** `noindex`, self-contained styles using existing tokens (zero edits to `tokens.css`, `ui/`, `nav/`, or public pages), with Bandeja, Flags, Métricas, and Auditoría tabs.
-- **GDPR export guard (`src/lib/supabase/export.test.ts`):** distinguishes internal admin tables (`on delete cascade/set null`) from student-data export tables.
+- **Supabase migration (`20261229120000_community_and_debriefs.sql`):**
+  - Added `profiles.adult_declared_at` + `is_adult_declared()` SQL helper (18+ year check + explicit declaration; zero DNI or full birth date).
+  - **E32 Q&A & DSA moderation:** `community_questions`, `community_answers`, `community_reports` (notice & action), and append-only `moderation_actions` (DSA Art. 17 statements of reasons, `aal2` moderator/owner only).
+  - **E33 Peer Practice (18+):** `practice_profiles` and `practice_requests` strictly isolated to declared 18+ users.
+  - **E34 Interview Debriefs:** `interview_debriefs` (private per-author rows) + `published_interview_debriefs()` aggregate RPC enforcing `having count(*) >= 3` per `(firm_slug, industry_slug)`.
+  - Seeded `interview_debriefs` flag (default OFF) in `public.feature_flags`.
+- **pgTAP security proofs (`supabase/tests/database/community.test.sql`):** proves 17-year-old block, undeclared adult block, declared 18+ posting, `< 3` vs `>= 3` debrief aggregation threshold, and append-only `moderation_actions`.
+- **Feature-flagged APIs & GDPR export:** `GET/POST /api/community/questions`, `POST /api/community/reports`, `GET/POST /api/community/debriefs` (fail-closed `503` until flags enabled), `src/lib/community/` validation + 6 unit tests, and GDPR Art. 20 export updated in `/cuenta/exportar`.
 
 ## Next task
 
-1. Confirm CI (`check` + `supabase-rls` pgTAP) is green on the E21 PR and merge into `main`.
-2. Next feature options: E32–E34 community behind feature flags, or Dependabot PR cleanup (`#35`, `#40`, `#41`, `#42`).
+1. Confirm CI (`check` + `supabase-rls` pgTAP) is green on the E32–E34 PR and merge into `main`.
+2. Clean up temporary worktree `C:\Users\pablo\path-e21` once merged; optionally merge green Dependabot PRs (`#40`, `#41`).
 
 ## Human-only launch queue (Feb 2027)
 
