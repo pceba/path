@@ -64,11 +64,22 @@ export function BlockLayout({ children, aside }: { children: ReactNode; aside?: 
 
 export type KeyFact = { label: string; value: ReactNode; icon?: IconName; note?: ReactNode };
 
-/** The three or four figures to know first, each in its own cell. Renders nothing when empty. */
-export function KeyFacts({ items, label }: { items: readonly KeyFact[]; label?: string }) {
+/**
+ * The three or four figures to know first, each in its own cell. Renders nothing when empty.
+ * `size="lg"` sets the values as large figures: use it once per page, for short values.
+ */
+export function KeyFacts({
+  items,
+  label,
+  size = "md",
+}: {
+  items: readonly KeyFact[];
+  label?: string;
+  size?: "md" | "lg";
+}) {
   if (items.length === 0) return null;
   return (
-    <dl className={styles.facts} aria-label={label} data-count={items.length}>
+    <dl className={styles.facts} aria-label={label} data-count={items.length} data-size={size}>
       {items.map((f) => (
         <div key={f.label} className={styles.fact}>
           <dt className={styles.factLabel}>

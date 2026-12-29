@@ -122,6 +122,20 @@
   font-variant-numeric: var(--numeric-tabular);
   text-wrap: pretty;
 }
+.facts[data-size="lg"] .factValue {
+  font: var(--weight-display) var(--text-2xl) / 1.1 var(--font-display);
+  letter-spacing: var(--tracking-display);
+  white-space: nowrap;
+}
+/* Two by two on a phone. */
+.facts[data-size="lg"] .fact {
+  flex-basis: min(11rem, 40%);
+}
+@media (max-width: 30rem) {
+  .facts[data-size="lg"] .fact {
+    padding: var(--space-4);
+  }
+}
 .factNote {
   margin: 0;
   font-size: var(--text-xs);

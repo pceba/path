@@ -1,17 +1,17 @@
 import { ViewTransition, type ReactNode } from "react";
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import type { IndustrySlug } from "../../../content/catalog";
 import { INDUSTRY_NOTES } from "../home/industries/notes";
 import { CoverArt } from "../marketing/CoverArt";
 import { PageHeader } from "../ui/PageHeader";
+import { ChapterHeader } from "./ChapterHeader";
 import styles from "./guide.module.css";
 
 /**
  * Header of a guide page.
  * - `hub` (default): `page`-size PageHeader beside the industry's photo (or cover art), cropped
  *   and faded into the paper. Decorative (`alt=""`): the title already names the industry.
- * - `section`: compact editorial chapter header with no photo so the reading body starts above the
- *   fold — eyebrow with the route mark, smaller Newsreader h1, lead, and a quiet meta bar.
+ * - `section`: `ChapterHeader` with the photo of its kind of chapter, or the industry's.
  */
 export function GuideHero({
   slug,
@@ -22,6 +22,7 @@ export function GuideHero({
   facts,
   actions,
   variant = "hub",
+  photo: chapterPhoto,
 }: {
   slug: IndustrySlug;
   eyebrow: ReactNode;
@@ -32,32 +33,25 @@ export function GuideHero({
   facts?: ReactNode[];
   actions?: ReactNode;
   variant?: "hub" | "section";
+  /** Photo of a `section`; without one, the industry's. */
+  photo?: StaticImageData;
 }) {
+  const { photo } = INDUSTRY_NOTES[slug];
   if (variant === "section") {
     return (
-      <header className={styles.sectionHero}>
-        <p className={styles.sectionEyebrow}>{eyebrow}</p>
-        <h1 id={titleId} className={styles.sectionTitle}>
-          {title}
-        </h1>
-        <p className={styles.sectionLead}>{lead}</p>
-        {facts?.length || actions ? (
-          <div className={styles.sectionMeta}>
-            {facts?.length ? (
-              <ul className={styles.sectionFacts}>
-                {facts.map((f, i) => (
-                  <li key={i}>{f}</li>
-                ))}
-              </ul>
-            ) : null}
-            {actions ? <div className={styles.sectionActions}>{actions}</div> : null}
-          </div>
-        ) : null}
-      </header>
+      <ChapterHeader
+        eyebrow={eyebrow}
+        title={title}
+        titleId={titleId}
+        lead={lead}
+        facts={facts}
+        actions={actions}
+        photo={chapterPhoto ?? photo?.src}
+        art={(className) => <CoverArt slug={slug} size="hero" className={className} />}
+      />
     );
   }
 
-  const { photo } = INDUSTRY_NOTES[slug];
   return (
     <div className={styles.hero} data-variant={variant}>
       <PageHeader

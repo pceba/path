@@ -1,164 +1,19 @@
-"use client";
-
-import { useState } from "react";
-import { Chip, Cite, FilterGroup } from "@/components/ui";
+import { companyByName, companyHref, companyLogo } from "@/lib/companies/data";
 import type { Firm } from "../../../../content/industrias/consultoria/firms";
-import styles from "./firms.module.css";
-
-const ALL = "Todas";
-const CITIES = [ALL, "Madrid", "Barcelona"] as const;
-
-function Office({ city, value }: { city: string; value: boolean | null }) {
-  const state = value === null ? "unknown" : value ? "yes" : "no";
-  const text = value === null ? "Sin confirmar" : value ? "Sí" : "No";
-  return (
-    <span className={styles.office} data-state={state}>
-      <span className={styles.dot} aria-hidden="true" />
-      <span className={styles.city}>{city}</span>
-      <span className={styles.officeText}>{text}</span>
-    </span>
-  );
-}
-
-/** One filter row: a `FilterGroup` of `Chip`s, exactly one pressed. */
-function Chips({
-  legend,
-  options,
-  value,
-  onChange,
-}: {
-  legend: string;
-  options: readonly string[];
-  value: string;
-  onChange: (v: string) => void;
-}) {
-  return (
-    <FilterGroup label={legend}>
-      {options.map((o) => (
-        <Chip key={o} pressed={value === o} onClick={() => onChange(o)}>
-          {o}
-        </Chip>
-      ))}
-    </FilterGroup>
-  );
-}
+import { FirmsExplorer } from "./FirmsExplorer";
 
 /**
- * Filterable firm list (type + confirmed office). A real table from 56rem up; cards on phones.
- * Both views render the same filtered rows; CSS shows one of them.
+ * What the guides import. Finds each firm's profile on the server, so the browser only gets a logo
+ * and a link per row, never the profiles' text.
  */
 export function FirmsTable({ firms }: { firms: Firm[] }) {
-  const types = [ALL, ...Array.from(new Set(firms.map((f) => f.type)))];
-  const [type, setType] = useState<string>(ALL);
-  const [city, setCity] = useState<string>(ALL);
-
-  const rows = firms.filter(
-    (f) =>
-      (type === ALL || f.type === type) &&
-      (city === ALL ||
-        (city === "Madrid" && f.madrid === true) ||
-        (city === "Barcelona" && f.barcelona === true)),
-  );
-
-  const cites = (f: Firm) => f.cite?.map((n) => <Cite key={n} n={n} />);
-
-  return (
-    <div className={styles.wrap}>
-      <details className={styles.filterBox}>
-        <summary className={styles.filterSummary}>Filtrar por tipo y oficina</summary>
-        <div className={styles.filters}>
-          {/* A pre-filtered list (e.g. strategy firms only) needs no type filter. */}
-          {types.length > 2 ? (
-            <Chips legend="Tipo" options={types} value={type} onChange={setType} />
-          ) : null}
-          <Chips legend="Oficina confirmada en" options={CITIES} value={city} onChange={setCity} />
-        </div>
-      </details>
-      <p role="status" className={styles.count}>
-        {rows.length} {rows.length === 1 ? "empresa" : "empresas"}
-      </p>
-
-      {/* Phones: one collapsed row per firm, details on demand */}
-      <ul className={styles.cards}>
-        {rows.map((f) => (
-          <li key={f.name} className={styles.card}>
-            <details className={styles.details}>
-              <summary className={styles.summary}>
-                <span className={styles.type}>{f.type}</span>
-                <span className={styles.name}>{f.name}</span>
-              </summary>
-              <div className={styles.body}>
-                <div className={styles.offices}>
-                  <Office city="Madrid" value={f.madrid} />
-                  <Office city="Barcelona" value={f.barcelona} />
-                </div>
-                <p className={styles.entry}>
-                  {f.entry}
-                  {cites(f)}
-                </p>
-                <a
-                  href={f.careersUrl}
-                  rel="noopener noreferrer"
-                  target="_blank"
-                  className={styles.out}
-                >
-                  Web oficial de carreras<span className={styles.sr}> de {f.name}</span>
-                  <span aria-hidden="true"> ↗</span>
-                </a>
-              </div>
-            </details>
-          </li>
-        ))}
-      </ul>
-
-      {/* Desktop: table */}
-      <div className={styles.tableWrap}>
-        <table className={styles.table}>
-          <caption className={styles.sr}>Firmas de consultoría en España</caption>
-          <thead>
-            <tr>
-              <th scope="col">Firma</th>
-              <th scope="col">Madrid</th>
-              <th scope="col">Barcelona</th>
-              <th scope="col">Vía de entrada</th>
-              <th scope="col">
-                <span className={styles.sr}>Enlace</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((f) => (
-              <tr key={f.name}>
-                <th scope="row">
-                  <span className={styles.type}>{f.type}</span>
-                  <span className={styles.name}>
-                    {f.name}
-                    {cites(f)}
-                  </span>
-                </th>
-                <td>
-                  <Office city="Madrid" value={f.madrid} />
-                </td>
-                <td>
-                  <Office city="Barcelona" value={f.barcelona} />
-                </td>
-                <td className={styles.entry}>{f.entry}</td>
-                <td>
-                  <a
-                    href={f.careersUrl}
-                    rel="noopener noreferrer"
-                    target="_blank"
-                    className={styles.out}
-                  >
-                    Web<span className={styles.sr}> oficial de carreras de {f.name}</span>
-                    <span aria-hidden="true"> ↗</span>
-                  </a>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
+  const rows = firms.map((firm) => {
+    const company = companyByName(firm.name);
+    return {
+      ...firm,
+      logo: company ? companyLogo(company) : null,
+      href: company ? companyHref(company.slug) : null,
+    };
+  });
+  return <FirmsExplorer firms={rows} />;
 }

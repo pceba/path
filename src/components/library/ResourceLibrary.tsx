@@ -138,14 +138,14 @@ export function ResourceLibrary({
                   }
                   meta={
                     <>
-                      {r.publisher}, <span className={styles.domain}>{domain(r.url)}</span>
-                      {r.industries ? `, ${r.industries}` : ""}
+                      <p className={styles.line}>
+                        {r.publisher}, <span className={styles.domain}>{domain(r.url)}</span>
+                      </p>
+                      {r.industries ? <p className={styles.line}>{r.industries}</p> : null}
+                      <p className={styles.line}>
+                        Revisado el <time dateTime={r.checked}>{r.checkedLabel}</time>
+                      </p>
                     </>
-                  }
-                  footer={
-                    <p className={styles.checked}>
-                      Revisado el <time dateTime={r.checked}>{r.checkedLabel}</time>
-                    </p>
                   }
                 >
                   {r.note}

@@ -1,259 +1,76 @@
-/* Preparation guide frame. Hairline rows over soft surfaces, like the home index. */
-
-.layout {
-  display: grid;
-  gap: var(--space-10);
-  padding-block-end: var(--space-12);
-}
-@media (min-width: 64rem) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
-    column-gap: var(--gap-split);
-    align-items: start;
-  }
-  .layout[data-article="true"] {
-    grid-template-columns: minmax(0, 50rem) minmax(15rem, 19rem);
-    justify-content: space-between;
-    column-gap: clamp(2.5rem, 4vw, 4.5rem);
-  }
-  .layout[data-article="true"][data-focus-mode="true"] {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .layout[data-article="true"][data-focus-mode="true"] .aside {
-    display: none;
-  }
-  .layout[data-article="true"][data-focus-mode="true"] .main {
-    justify-self: center;
-    inline-size: 100%;
-  }
-}
-.main {
-  display: grid;
-  gap: var(--space-10);
-  min-width: 0;
-  max-width: var(--measure);
-}
-.layout[data-article="true"] .main {
-  max-width: 50rem;
-}
-
-/* Warm reading sheet matching industry guide chapters. */
-.sheet {
-  display: grid;
-  gap: var(--space-4);
-  min-width: 0;
-  margin-inline: calc(-1 * var(--gutter-fluid));
-  padding: var(--space-5) var(--gutter-fluid) var(--space-8);
-  background: var(--color-surface);
-  border-block: 1px solid var(--color-border);
-}
-@media (min-width: 48rem) {
-  .sheet {
-    gap: var(--space-6);
-    margin-inline: 0;
-    padding: var(--space-8) var(--space-10) var(--space-10);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
-  }
-}
-@media (min-width: 75rem) {
-  .sheet {
-    gap: var(--space-7);
-    padding: var(--space-8) var(--space-12) var(--space-12);
-  }
-}
-.sheetControls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-1);
-  padding-block-end: var(--space-3);
-  border-block-end: 1px solid var(--color-border);
-}
-.aside {
-  order: -1;
-  display: grid;
-  gap: var(--space-4);
-  min-width: 0;
-}
-.layout[data-article="true"] .aside {
-  order: 0;
-  gap: var(--space-8);
-}
-@media (min-width: 64rem) {
-  .aside {
-    order: 0;
-    position: sticky;
-    inset-block-start: calc(var(--header-h) + var(--space-6));
-  }
-}
-@media (min-width: 78rem) {
-  .asideSection {
-    padding-block-start: var(--space-6);
-    border-block-start: 1px solid var(--color-rule);
-  }
-}
-
-.facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-6);
-  margin: var(--space-2) 0 0;
-  padding: 0;
-  list-style: none;
-}
-.facts li {
-  color: var(--color-text-muted);
-  font: 400 var(--text-sm) / 1.5 var(--font-sans);
-  font-variant-numeric: var(--numeric-tabular);
-}
-
-.article {
-  display: grid;
-  gap: var(--space-8);
-  min-width: 0;
-}
-.article :is(aside, [role="note"]) {
-  max-width: 100%;
-}
-.articleFoot {
-  display: grid;
-  gap: var(--space-8);
-  padding-block-start: var(--space-8);
-  border-block-start: 1px solid var(--color-rule);
-}
-
-.block {
-  display: grid;
-  gap: var(--space-4);
-}
-.blockTitle {
-  margin: 0;
-  font: var(--weight-display) var(--text-xl) / var(--leading-tight) var(--font-display);
-  letter-spacing: var(--tracking-display);
-}
-
-.list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-block-start: 1px solid var(--color-rule);
-}
-.list > li {
-  border-block-end: 1px solid var(--color-rule);
-}
-.row {
-  display: grid;
-  gap: var(--space-1);
-  padding-block: var(--space-4);
-  color: inherit;
-  text-decoration: none;
-}
-.row:focus-visible,
-.chip:focus-visible {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 2px;
-}
-.rowTitle {
-  font: var(--weight-display) var(--text-lg) / 1.3 var(--font-display);
-}
-.rowText {
-  font-size: var(--text-sm);
-  color: var(--color-text-body);
-}
-.rowMeta {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-}
-@media (hover: hover) and (pointer: fine) {
-  .row:hover .rowTitle {
-    color: var(--color-accent);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-    text-decoration-thickness: 1px;
-  }
-  .chip:hover {
-    color: var(--color-accent);
-    border-color: var(--color-accent);
-  }
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.chip {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap);
-  padding-inline: var(--space-4);
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-full);
-  font-size: var(--text-sm);
-  color: inherit;
-  text-decoration: none;
-}
-
-/* Pillar landing: the areas of Preparación, then the guides library. */
+/* Pillar landing: the areas of Preparación as cards, then the guides library. */
 .areas {
   display: grid;
-  gap: var(--space-4);
-  padding-block-end: var(--space-10);
+  gap: var(--space-5);
+  padding-block-end: var(--space-16);
 }
 .areasTitle {
   margin: 0;
-  font: var(--weight-display) var(--text-xl) / var(--leading-tight) var(--font-display);
-  letter-spacing: var(--tracking-display);
+  font: var(--weight-display) var(--text-2xl) / var(--leading-tight) var(--font-display);
+  letter-spacing: var(--tracking-display-lg);
 }
 .areaLead {
   margin: 0;
-  max-width: var(--measure);
+  max-inline-size: var(--measure);
   color: var(--color-text-body);
 }
 .areaList {
   display: grid;
-  gap: 0 var(--space-8);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
-  border-block-start: 1px solid var(--color-rule);
-}
-@media (min-width: 48rem) {
-  .areaList {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-.areaList > li {
-  border-block-end: 1px solid var(--color-rule);
 }
 .areaLink {
   display: grid;
-  gap: var(--space-1);
-  padding-block: var(--space-4);
-  color: inherit;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  block-size: 100%;
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  color: var(--color-text);
   text-decoration: none;
 }
-.areaLink:focus-visible {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 2px;
+.areaScene {
+  border-radius: var(--radius-lg);
+}
+.areaBody {
+  display: grid;
+  gap: var(--space-1);
+  padding-inline-end: var(--space-2);
 }
 .areaName {
-  font: var(--weight-display) var(--text-lg) / 1.3 var(--font-display);
+  font: var(--weight-display) var(--text-lg) / 1.25 var(--font-display);
+  letter-spacing: var(--tracking-display);
 }
 .areaText {
   font-size: var(--text-sm);
-  color: var(--color-text-body);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+.areaLink:active {
+  scale: 0.995;
 }
 @media (hover: hover) and (pointer: fine) {
+  .areaLink:hover {
+    border-color: var(--color-border-control);
+    box-shadow: var(--elevation-2);
+    color: var(--color-text);
+    text-decoration: none;
+  }
   .areaLink:hover .areaName {
     color: var(--color-accent);
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-    text-decoration-thickness: 1px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .areaLink {
+    transition:
+      border-color var(--dur-fast) var(--ease-enter),
+      box-shadow var(--dur-base) var(--ease-enter),
+      scale var(--dur-fast) var(--ease-enter);
   }
 }

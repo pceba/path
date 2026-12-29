@@ -1,229 +1,366 @@
-/* Scoped typography and hierarchy for industry chapter article bodies.
-   Tokens only (src/styles/tokens.css). Keeps embedded MDX widgets untouched via :not([class])
-   and :where() so component modules own their own layout. */
+/* Guide chapters as blocks. Sections (`section[data-kind]`) and lists (`[data-list]`) are marked at
+   build time by config/mdx/guide-blocks.mjs. Tokens only. Embedded widgets stay untouched via
+   :not([class]) and :where(), so component modules own their own layout. */
 
 .body {
+  display: grid;
+  gap: var(--space-5);
   min-width: 0;
   color: var(--color-text-body);
   font-size: var(--text-base);
-  line-height: 1.68;
+  line-height: 1.65;
   counter-reset: guide-section;
 }
 
-/* Text keeps a comfortable study measure; tables, visuals and widgets may use the full column. */
-.body > :is(p, blockquote, hr),
-.body > :is(ul, ol):not([class]),
-.body > .h3,
-.body > .h4 {
-  max-width: var(--measure);
+/* --- One surface per section ----------------------------------------------------------------- */
+.body > section {
+  container-type: inline-size;
+  min-inline-size: 0;
+  padding: clamp(1.25rem, 0.75rem + 2vw, 2.25rem);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+}
+.body > section[data-kind="summary"] {
+  background: color-mix(in oklab, var(--color-accent) 16%, var(--color-surface));
+  border-color: color-mix(in oklab, var(--color-accent) 30%, var(--color-surface));
+}
+.body > section[data-kind="next"] {
+  background: color-mix(in oklch, var(--color-support) 20%, var(--color-surface));
+  border-color: color-mix(in oklch, var(--color-support) 55%, var(--color-surface));
 }
 
-/* Vertical rhythm: cohesive within a section, generous around embedded widgets and landmarks. */
-.body > * {
+/* Text keeps a comfortable measure; lists, tables and widgets use the full block. */
+.body > section > :is(p, blockquote),
+.body > section > :is(ul, ol):not([class], [data-list]) {
+  max-inline-size: var(--measure);
+}
+.body > section > * {
   margin-block: 0;
 }
-.body > * + * {
+.body > section > * + * {
   margin-block-start: var(--space-4);
 }
-.body > :is(aside, figure, div[role="region"], div[class], ol[class], ul[class]) {
+.body > section > :is(aside, figure, div, [data-list], ol[class], ul[class]),
+.body > section > :is(aside, figure, div, [data-list], ol[class], ul[class]) + * {
   margin-block-start: var(--space-6);
 }
-.body > :is(aside, figure, div[role="region"], div[class], ol[class], ul[class]) + * {
-  margin-block-start: var(--space-6);
-}
-.body > :first-child {
+.body > section > :first-child {
   margin-block-start: 0;
 }
 
-/* --- "En 30 segundos" key takeaways box (fused h2 + adjacent ul) ----------------------------- */
-/* Both halves share a font-independent rem max-width so their right edges stay flush. */
-.summaryHeading {
-  max-width: 40rem;
-  padding: var(--space-3) var(--space-5);
-  background: color-mix(in oklch, var(--color-accent) 6%, var(--color-surface));
-  border: 1px solid color-mix(in oklch, var(--color-accent) 20%, var(--color-border));
-  border-inline-start: var(--border-accent-w) solid var(--color-accent);
-  border-radius: var(--radius-xs) var(--radius-lg) var(--radius-lg) var(--radius-xs);
-  color: var(--color-accent);
-  font: 600 var(--text-sm) / 1.3 var(--font-sans);
-  letter-spacing: var(--tracking-eyebrow);
-  scroll-margin-block-start: var(--space-2);
-}
-.summaryHeading:has(+ ul) {
-  border-block-end: 1px solid color-mix(in oklch, var(--color-accent) 14%, var(--color-border));
-  border-radius: var(--radius-xs) var(--radius-lg) 0 0;
-}
-
-.body > .summaryHeading + ul:not([class]) {
-  max-width: 40rem;
-  margin-block-start: 0;
-  padding: var(--space-4) var(--space-5) var(--space-5);
-  background: color-mix(in oklch, var(--color-accent) 6%, var(--color-surface));
-  border: 1px solid color-mix(in oklch, var(--color-accent) 20%, var(--color-border));
-  border-block-start: 0;
-  border-inline-start: var(--border-accent-w) solid var(--color-accent);
-  border-radius: 0 0 var(--radius-lg) var(--radius-xs);
-  font-size: var(--text-sm);
-  line-height: 1.62;
-  color: var(--color-text-body);
-}
-.body > .summaryHeading + ul:not([class]) > li {
-  padding-inline-start: var(--space-5);
-}
-.body > .summaryHeading + ul:not([class]) > li + li {
-  margin-block-start: var(--space-3);
-  padding-block-start: var(--space-3);
-  border-block-start: 1px solid color-mix(in oklch, var(--color-accent) 12%, var(--color-border));
-}
-.body > .summaryHeading + ul:not([class]) > li::before {
-  inset-block-start: 0.62em;
-  inline-size: 0.375rem;
-  block-size: 0.375rem;
-  background: var(--color-accent);
-}
-.body > .summaryHeading + ul:not([class]) > li + li::before {
-  inset-block-start: calc(var(--space-3) + 0.62em);
-}
-
-@media (min-width: 40rem) {
-  .summaryHeading {
-    padding: var(--space-3) var(--space-6);
-  }
-  .body > .summaryHeading + ul:not([class]) {
-    padding: var(--space-4) var(--space-6) var(--space-5);
-  }
-}
-
-/* --- Major sections (h2): hairline break, optional section number, Newsreader display -------- */
+/* --- Headings -------------------------------------------------------------------------------- */
 .h2 {
-  display: block;
-  margin-block-start: var(--space-10);
-  padding-block-start: var(--space-6);
-  border-block-start: 1px solid color-mix(in oklch, var(--color-rule) 65%, transparent);
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-weight: var(--weight-display);
-  line-height: 1.15;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font: var(--weight-display) var(--text-2xl) / 1.15 var(--font-display);
   letter-spacing: var(--tracking-display);
   color: var(--color-text);
   text-wrap: balance;
-  scroll-margin-block-start: var(--space-2);
-  counter-increment: guide-section;
+  /* Lands with the block's edge in view, not cut at the title. */
+  scroll-margin-block-start: var(--space-10);
 }
-@media (min-width: 40rem) {
-  .h2 {
-    margin-block-start: var(--space-12);
-    padding-block-start: var(--space-8);
-  }
-}
-.body > .h2:first-child {
-  margin-block-start: 0;
-  padding-block-start: 0;
-  border-block-start: 0;
-}
-/* Right after the summary card, the card's own edge separates them; no double hairline. */
-.body > .summaryHeading + ul + .h2 {
-  margin-block-start: var(--space-10);
-  padding-block-start: 0;
-  border-block-start: 0;
-}
-/* Number sections only when there are 2+ regular sections and the chapter is not self-numbered
-   (such as exercises with "Paso 1:", "Paso 2:"). Alt text is empty so heading names stay exact. */
-.body:has(.h2 ~ .h2):not(:has([data-self-numbered])) .h2::before {
-  content: counter(guide-section, decimal-leading-zero) / "";
-  display: block;
-  margin-block-end: var(--space-1-5);
-  font: 600 var(--text-sm) / 1 var(--font-sans);
-  font-variant-numeric: var(--numeric-tabular);
-  color: var(--color-accent);
-}
-.body > .h2 + * {
-  margin-block-start: var(--space-4);
-}
-.body > .h2 + .h3 {
+.body > section > .h2 + * {
   margin-block-start: var(--space-5);
 }
+/* The number and the icon share one plate, the same as `Block`. */
+.h2Icon,
+.body:has(section[data-kind="topic"] ~ section[data-kind="topic"])
+  > section[data-kind="topic"]
+  > .h2::before {
+  flex: none;
+  display: grid;
+  place-items: center;
+  align-self: start;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+.h2Icon {
+  background: var(--color-surface);
+}
+.body > section[data-kind="topic"] {
+  counter-increment: guide-section;
+}
+/* Empty alt text: heading names stay exact for assistive tech and tests. */
+.body:has(section[data-kind="topic"] ~ section[data-kind="topic"])
+  > section[data-kind="topic"]
+  > .h2::before {
+  content: counter(guide-section) / "";
+  font: 600 var(--text-base) / 1 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
+}
+.experience {
+  display: inline-block;
+  padding: var(--space-0-5) var(--space-2);
+  background: var(--color-support-soft);
+  border-radius: var(--radius-full);
+  font: 600 var(--text-xs) / 1.5 var(--font-sans);
+  letter-spacing: 0;
+  vertical-align: middle;
+}
+/* Still read and copied, not drawn. Inline, so the heading's name keeps "(Experiencia)" together. */
+.paren {
+  font-size: 0;
+}
+.body [data-mark] {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: clip;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
-/* --- Sub-sections (h3, h4) ------------------------------------------------------------------- */
 .h3 {
-  margin-block-start: var(--space-8);
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-  font-weight: var(--weight-display);
-  line-height: 1.24;
+  font: var(--weight-display) var(--text-xl) / 1.24 var(--font-display);
   letter-spacing: var(--tracking-display);
   color: var(--color-text);
   text-wrap: balance;
-  scroll-margin-block-start: var(--space-2);
+  scroll-margin-block-start: var(--space-6);
 }
-.body > .h3 + * {
+.body > section > * + .h3 {
+  margin-block-start: var(--space-8);
+}
+.body > section > .h3 + * {
   margin-block-start: var(--space-3);
 }
-.body > .h3 + .h4 {
-  margin-block-start: var(--space-4);
-}
-
 .h4 {
-  margin-block-start: var(--space-6);
   font: 600 var(--text-base) / 1.35 var(--font-sans);
-  letter-spacing: var(--tracking-label);
   color: var(--color-text);
   text-wrap: balance;
 }
-.body > .h4 + * {
+.body > section > * + .h4 {
+  margin-block-start: var(--space-6);
+}
+.body > section > .h4 + * {
   margin-block-start: var(--space-2);
 }
 
-/* --- Emphasis and bold lead-ins -------------------------------------------------------------- */
 .body strong {
   font-weight: 650;
   color: var(--color-text);
 }
 
-/* --- Unordered lists: custom calm dot markers and open study rhythm -------------------------- */
-.body > ul:not([class]) {
+/* --- "En 30 segundos": the points to take away, one line each -------------------------------- */
+.body > section[data-kind="summary"] > ul:not([class]) {
+  display: grid;
+  gap: var(--space-3);
+  max-inline-size: none;
+}
+.body > section[data-kind="summary"] > ul:not([class]) > li {
+  margin: 0;
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-10);
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  color: var(--color-text);
+}
+.body > section[data-kind="summary"] > ul:not([class]) > li::before {
+  content: "✓" / "";
+  inset-inline-start: var(--space-4);
+  inset-block-start: var(--space-3);
+  inline-size: auto;
+  block-size: auto;
+  background: none;
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+/* --- Lists of terms: cards, rows or numbered steps ------------------------------------------- */
+.body [data-list] {
+  max-inline-size: none;
+  margin-block-end: 0;
+  padding: 0;
   list-style: none;
-  padding-inline-start: 0;
 }
-.body > ul:not([class]) > li {
-  position: relative;
-  padding-inline-start: var(--space-5);
+.body [data-list] > li {
+  margin: 0;
+  padding: 0;
 }
-.body > ul:not([class]) > li::before {
-  content: "";
-  position: absolute;
-  inset-inline-start: 0.25rem;
-  inset-block-start: 0.68em;
-  inline-size: 0.3125rem;
-  block-size: 0.3125rem;
-  border-radius: var(--radius-full);
-  background: color-mix(in oklch, var(--color-accent) 70%, var(--color-rule));
+.body [data-term] {
+  font: 650 var(--text-base) / 1.35 var(--font-sans);
+  color: var(--color-text);
+  text-wrap: balance;
 }
-.body > ul:not([class]) > li + li {
+.body [data-desc]::first-letter {
+  text-transform: uppercase;
+}
+.body [data-desc] {
+  font-size: 0.9375em;
+  line-height: 1.6;
+}
+.body [data-desc] > * {
+  margin-block: 0;
+}
+.body [data-desc] > * + * {
   margin-block-start: var(--space-3);
 }
 
-/* --- Ordered lists: numbered step markers for process / how-to lists ------------------------- */
-.body > ol:not([class]) {
-  list-style: none;
-  padding-inline-start: 0;
-  counter-reset: guide-ol;
+.body [data-list="grid"] {
+  display: grid;
+  gap: var(--space-3);
 }
-.body > ol:not([class]) > li {
-  position: relative;
-  padding-inline-start: var(--space-7);
-  counter-increment: guide-ol;
+.body [data-list="grid"] > li {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  background: var(--color-bg);
+  border-radius: var(--radius-lg);
 }
-@media (min-width: 40rem) {
-  .body > ol:not([class]) > li {
-    padding-inline-start: var(--space-8);
+@container (width >= 36rem) {
+  .body [data-list="grid"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .body [data-list="grid"][data-cols="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-.body > ol:not([class]) > li::before {
+
+.body [data-list="rows"] {
+  border-block: 1px solid var(--color-border);
+}
+.body [data-list="rows"] > li {
+  display: grid;
+  gap: var(--space-1) var(--space-6);
+  padding-block: var(--space-4);
+}
+.body [data-list="rows"] > li + li {
+  border-block-start: 1px solid var(--color-border);
+}
+@container (width >= 36rem) {
+  .body [data-list="rows"] > li {
+    grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+  }
+}
+
+/* An entry about a firm with a profile: its logo and name link there. */
+.firm {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  inline-size: fit-content;
+  color: var(--color-text);
+  text-decoration: none;
+  border-radius: var(--radius-lg);
+}
+.firmName {
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+@media (hover: hover) and (pointer: fine) {
+  .firm:hover .firmName {
+    color: var(--color-accent);
+    text-decoration-color: currentColor;
+  }
+}
+.firm:active .firmName {
+  color: var(--color-accent);
+}
+/* A list with firms in it is always one firm per line, whatever its length. */
+.body [data-list]:has([data-firm]) {
+  gap: 0;
+  grid-template-columns: minmax(0, 1fr);
+  border-block: 1px solid var(--color-border);
+}
+.body [data-list]:has([data-firm]) > li {
+  align-items: center;
+  align-content: normal;
+  gap: var(--space-3) var(--space-6);
+  padding: var(--space-5) 0;
+  background: none;
+  border-radius: 0;
+}
+.body [data-list]:has([data-firm]) > li + li {
+  border-block-start: 1px solid var(--color-border);
+}
+@container (width >= 36rem) {
+  .body [data-list]:has([data-firm]) > li {
+    grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+  }
+}
+
+/* Steps hang from one line, like the route on the home. */
+.body [data-list="steps"] {
+  counter-reset: guide-step;
+}
+.body [data-list="steps"] > li {
+  position: relative;
+  display: grid;
+  gap: var(--space-1);
+  padding: 0 0 var(--space-6) var(--space-12);
+  counter-increment: guide-step;
+}
+.body [data-list="steps"] > li:last-child {
+  padding-block-end: 0;
+}
+.body [data-list="steps"] > li::before {
+  content: counter(guide-step) / "";
+  position: absolute;
+  inset-block-start: -0.2rem;
+  inset-inline-start: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  background: var(--color-accent);
+  border-radius: 50%;
+  color: var(--color-accent-contrast);
+  font: 600 var(--text-sm) / 1 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
+}
+.body [data-list="steps"] > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-block: 1.8rem 0.2rem;
+  inset-inline-start: calc(1rem - 1px);
+  border-inline-start: 2px solid var(--color-accent-soft);
+}
+.body [data-list="steps"] [data-desc] {
+  max-inline-size: var(--measure);
+}
+
+/* --- Plain lists ----------------------------------------------------------------------------- */
+.body > section > :is(ul, ol):not([class], [data-list]) {
+  padding-inline-start: 0;
+  list-style: none;
+}
+.body > section > ul:not([class], [data-list]) > li {
+  position: relative;
+  padding-inline-start: var(--space-5);
+}
+.body > section > ul:not([class], [data-list]) > li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0.25rem;
+  inset-block-start: 0.66em;
+  inline-size: 0.375rem;
+  block-size: 0.375rem;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+}
+.body > section > ul:not([class], [data-list]) > li + li {
+  margin-block-start: var(--space-3);
+}
+.body > section > ol:not([class], [data-list]) {
+  counter-reset: guide-ol;
+}
+.body > section > ol:not([class], [data-list]) > li {
+  position: relative;
+  padding-inline-start: var(--space-8);
+  counter-increment: guide-ol;
+}
+.body > section > ol:not([class], [data-list]) > li::before {
   content: counter(guide-ol) / "";
   position: absolute;
   inset-inline-start: 0;
-  inset-block-start: 0.2em;
+  inset-block-start: 0.1em;
   display: inline-grid;
   place-items: center;
   inline-size: 1.5rem;
@@ -234,40 +371,23 @@
   font: 600 var(--text-xs) / 1 var(--font-sans);
   font-variant-numeric: var(--numeric-tabular);
 }
-.body > ol:not([class]) > li + li {
+.body > section > ol:not([class], [data-list]) > li + li {
   margin-block-start: var(--space-4);
 }
 
-/* --- Nested lists inside plain lists (e.g. firm breakdowns under a step) --------------------- */
-.body > :is(ul, ol):not([class]) li > :is(ul, ol) {
+/* Nested lists (firm breakdowns under a step or a row). */
+.body > section > :is(ul, ol):not([class]) li :is(ul, ol) {
   list-style: none;
   margin-block: var(--space-3) var(--space-1);
-  padding-inline-start: var(--space-3);
-  border-inline-start: 1px solid var(--color-border);
-}
-@media (min-width: 40rem) {
-  .body > :is(ul, ol):not([class]) li > :is(ul, ol) {
-    padding-inline-start: var(--space-4);
-  }
-}
-.body > :is(ul, ol):not([class]) li > :is(ul, ol) > li {
-  position: relative;
   padding-inline-start: var(--space-4);
+  border-inline-start: 2px solid var(--color-border);
+}
+.body > section > :is(ul, ol):not([class]) li :is(ul, ol) > li {
   font-size: var(--text-sm);
-  line-height: 1.62;
+  line-height: 1.6;
 }
-.body > :is(ul, ol):not([class]) li > :is(ul, ol) > li::before {
-  content: "";
-  position: absolute;
-  inset-inline-start: 0;
-  inset-block-start: 0.72em;
-  inline-size: 0.375rem;
-  block-size: 1.5px;
-  border-radius: var(--radius-xs);
-  background: var(--color-rule);
-}
-.body > :is(ul, ol):not([class]) li > :is(ul, ol) > li + li {
-  margin-block-start: var(--space-3);
+.body > section > :is(ul, ol):not([class]) li :is(ul, ol) > li + li {
+  margin-block-start: var(--space-2);
 }
 
 /* Lists inside Callout / Accordion stay tidy without overriding widget styles. */
@@ -280,7 +400,7 @@
   margin-block-start: var(--space-2);
 }
 
-/* --- Code, pre, horizontal rule, plain tables ------------------------------------------------ */
+/* --- Code, rules, plain tables --------------------------------------------------------------- */
 :where(.body) :not(pre) > code {
   padding: 0.1em 0.35em;
   border-radius: var(--radius-xs);
@@ -305,13 +425,10 @@
   background: transparent;
   font-size: inherit;
 }
-
-.body > hr {
+.body hr {
   border: 0;
   border-block-start: 1px solid var(--color-border);
-  margin-block: var(--space-8);
 }
-
 :where(.body) table {
   border-collapse: collapse;
   font-size: var(--text-sm);
@@ -320,13 +437,8 @@
 /* --- Large reading text size preference (`data-reading-size="large"`) ------------------------ */
 :global([data-reading-size="large"]) .body {
   font-size: var(--text-lg);
-  line-height: 1.76;
+  line-height: 1.7;
 }
-:global([data-reading-size="large"]) .body > .summaryHeading + ul:not([class]) {
-  font-size: var(--text-base);
-  line-height: 1.68;
-}
-:global([data-reading-size="large"]) .body > :is(ul, ol):not([class]) li > :is(ul, ol) > li {
-  font-size: var(--text-base);
-  line-height: 1.66;
+:global([data-reading-size="large"]) .body [data-term] {
+  font-size: var(--text-lg);
 }

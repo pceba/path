@@ -2,20 +2,24 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GuideArticleBody, guideMdxComponents } from "@/components/guide/article";
+import { ChapterHeader } from "@/components/guide/ChapterHeader";
 import { ChapterShell } from "@/components/guide/ChapterShell";
 import { CitationEnhancer, CitationsToggle } from "@/components/guide/CitationEnhancer";
 import { CopyLink } from "@/components/guide/CopyLink";
 import { ErrorReportLink } from "@/components/guide/ErrorReportLink";
 import { GuideToc } from "@/components/guide/GuideToc";
 import { extractHeadings, makeSlugger, readingMinutes } from "@/components/guide/headings";
+import guide from "@/components/guide/guide.module.css";
+import { PREP_PHOTOS } from "@/components/guide/prep-photos";
 import { ReadingProgress } from "@/components/guide/ReadingProgress";
 import { ChapterNotesPanel, StudyToolbar } from "@/components/guide/StudyToolbar";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
+import { PrepNav } from "@/components/nav/PrepNav";
 import { Related } from "@/components/nav/Related";
 import { ResourceList } from "@/components/nav/ResourceList";
 import { Outline } from "@/components/outline/Outline";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { formatDate, Page, PageHeader, ReviewedBy, ROUTES, SourceList } from "@/components/ui";
+import { formatDate, Page, ReviewedBy, ROUTES, SourceList } from "@/components/ui";
 import { articleJsonLd, breadcrumbJsonLd, canonicalUrl } from "@/lib/seo/structured-data";
 import {
   getIndustry,
@@ -27,7 +31,8 @@ import {
   resourcesFor,
 } from "../../../../../../content/catalog";
 import { citedOnPrep, loadPrepGuide, loadPrepMeta, readPrepGuideSource } from "../_lib/content";
-import styles from "../../preparacion.module.css";
+import { IndustryThumb } from "./IndustryThumb";
+import styles from "./guia.module.css";
 
 type Params = Promise<{ guia: string }>;
 
@@ -50,26 +55,26 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 export default async function PreparationGuide({ params }: { params: Params }) {
-  const guide = getPrepGuide((await params).guia);
-  if (!guide) notFound();
+  const prep = getPrepGuide((await params).guia);
+  if (!prep) notFound();
 
-  const path = prepHref(guide.slug);
-  const industries = guide.industries.flatMap((s) => getIndustry(s) ?? []);
-  const pages = pagesForPrep(guide.slug);
-  const hasResources = resourcesFor({ prep: guide.slug }).length > 0;
-  const others = PREP_GUIDES.filter((g) => g.slug !== guide.slug && g.slug !== "cv-y-carta")
-    .slice(0, 4)
+  const path = prepHref(prep.slug);
+  const industries = prep.industries.flatMap((s) => getIndustry(s) ?? []);
+  const pages = pagesForPrep(prep.slug);
+  const hasResources = resourcesFor({ prep: prep.slug }).length > 0;
+  const others = PREP_GUIDES.filter((g) => g.slug !== prep.slug && g.slug !== "cv-y-carta")
+    .slice(0, 6)
     .map((g) => ({ href: prepHref(g.slug), title: g.title, summary: g.summary }));
 
-  const loaded = guide.hasContent
-    ? await Promise.all([loadPrepGuide(guide.slug), loadPrepMeta(guide.slug)]).then(
+  const loaded = prep.hasContent
+    ? await Promise.all([loadPrepGuide(prep.slug), loadPrepMeta(prep.slug)]).then(
         ([mod, metaMod]) => {
-          const source = readPrepGuideSource(guide.slug);
+          const source = readPrepGuideSource(prep.slug);
           return {
             Content: mod.default,
             meta: metaMod.meta,
             sources: metaMod.sources,
-            cited: citedOnPrep(guide.slug, mod),
+            cited: citedOnPrep(prep.slug, mod),
             toc: extractHeadings(source),
             minutes: readingMinutes(source),
           };
@@ -97,14 +102,14 @@ export default async function PreparationGuide({ params }: { params: Params }) {
         data={breadcrumbJsonLd([
           { name: "Inicio", path: "/" },
           { name: "Preparación", path: ROUTES.prep },
-          { name: guide.title, path },
+          { name: prep.title, path },
         ])}
       />
       {loaded ? (
         <JsonLd
           data={articleJsonLd({
-            title: guide.title,
-            description: guide.summary,
+            title: prep.title,
+            description: prep.summary,
             path,
             dateModified: loaded.meta.reviewed_at ?? undefined,
             sectionName: "Preparación",
@@ -117,62 +122,69 @@ export default async function PreparationGuide({ params }: { params: Params }) {
         items={[
           { href: ROUTES.home, label: "Inicio" },
           { href: ROUTES.prep, label: "Preparación" },
-          { href: path, label: guide.title },
+          { href: path, label: prep.title },
         ]}
       />
-      <PageHeader
-        size="page"
-        eyebrow={loaded ? "Guía de preparación" : undefined}
-        title={guide.title}
-        titleId="titulo"
-        lead={guide.summary}
-        actions={loaded ? <CopyLink /> : undefined}
-      >
-        {loaded ? (
-          <ul className={styles.facts}>
-            <li>{loaded.minutes} min de lectura</li>
-            {reviewed ? (
-              <li>
-                Revisada el <time dateTime={reviewed.at}>{formatDate(reviewed.at)}</time>
-              </li>
-            ) : null}
-          </ul>
-        ) : null}
-      </PageHeader>
+      <ChapterShell className={guide.layout} dataArticle={Boolean(loaded)}>
+        <PrepNav current={prep.slug} toc={loaded?.toc} />
 
-      <ChapterShell className={styles.layout} dataArticle={Boolean(loaded)}>
-        <div className={styles.main}>
+        <div className={guide.sheet}>
+          <ChapterHeader
+            eyebrow="Guía de preparación"
+            title={prep.title}
+            titleId="titulo"
+            lead={prep.summary}
+            photo={PREP_PHOTOS[prep.slug]}
+            facts={
+              loaded
+                ? [
+                    `${loaded.minutes} min de lectura`,
+                    ...(reviewed
+                      ? [
+                          <>
+                            Revisada el{" "}
+                            <time dateTime={reviewed.at}>{formatDate(reviewed.at)}</time>
+                          </>,
+                        ]
+                      : []),
+                  ]
+                : undefined
+            }
+            actions={
+              loaded ? (
+                <>
+                  <StudyToolbar noteKey={`prep/${prep.slug}`} title={prep.title} href={path} />
+                  {loaded.cited.length > 0 ? <CitationsToggle /> : null}
+                  <CopyLink variant="quiet" />
+                </>
+              ) : undefined
+            }
+          />
+
           {loaded && Content ? (
             <>
-              <GuideToc items={loaded.toc} variant="compact" />
-              <div className={styles.sheet}>
-                <div className={styles.sheetControls}>
-                  <StudyToolbar noteKey={`prep/${guide.slug}`} title={guide.title} href={path} />
-                  {loaded.cited.length > 0 ? <CitationsToggle /> : null}
-                </div>
-
-                <ChapterNotesPanel noteKey={`prep/${guide.slug}`} title={guide.title} href={path} />
-
-                <article id="guia-articulo" className={styles.article} aria-labelledby="titulo">
-                  <GuideArticleBody>
-                    <Content components={components} />
-                  </GuideArticleBody>
-
-                  <footer className={styles.articleFoot}>
-                    {loaded.cited.length ? (
-                      <SourceList sources={loaded.sources} only={loaded.cited} />
-                    ) : null}
-                    {reviewed ? (
-                      <ReviewedBy
-                        reviewer={reviewed.by}
-                        reviewedAt={reviewed.at}
-                        nextReview={reviewed.next}
-                      />
-                    ) : null}
-                    <ErrorReportLink pagePath={path} pageTitle={`Preparación: ${guide.title}`} />
-                  </footer>
-                </article>
+              <div className={guide.compactNavs}>
+                <GuideToc items={loaded.toc} variant="compact" />
               </div>
+              <ChapterNotesPanel noteKey={`prep/${prep.slug}`} title={prep.title} href={path} />
+              <article id="guia-articulo" className={guide.article} aria-labelledby="titulo">
+                <GuideArticleBody>
+                  <Content components={components} />
+                </GuideArticleBody>
+                <footer className={styles.foot}>
+                  {loaded.cited.length ? (
+                    <SourceList sources={loaded.sources} only={loaded.cited} />
+                  ) : null}
+                  {reviewed ? (
+                    <ReviewedBy
+                      reviewer={reviewed.by}
+                      reviewedAt={reviewed.at}
+                      nextReview={reviewed.next}
+                    />
+                  ) : null}
+                  <ErrorReportLink pagePath={path} pageTitle={`Preparación: ${prep.title}`} />
+                </footer>
+              </article>
             </>
           ) : (
             <Outline
@@ -192,59 +204,48 @@ export default async function PreparationGuide({ params }: { params: Params }) {
               ]}
             />
           )}
-          {pages.length ? (
-            <section aria-labelledby="paginas" className={styles.block}>
-              <h2 id="paginas" className={styles.blockTitle}>
-                Dónde la tratan las guías de industria
-              </h2>
-              <ul className={styles.list}>
-                {pages.map((p) => (
-                  <li key={p.href}>
-                    <Link href={p.href} className={styles.row}>
-                      <span className={styles.rowTitle}>{p.title}</span>
-                      <span className={styles.rowText}>{p.summary}</span>
-                      <span className={styles.rowMeta}>{p.industry.title}</span>
+
+          <section aria-labelledby="industrias" className={styles.block}>
+            <h2 id="industrias" className={styles.blockTitle}>
+              Industrias que la usan
+            </h2>
+            <ul className={styles.uses}>
+              {industries.map((i) => (
+                <li key={i.slug} className={styles.use}>
+                  <IndustryThumb slug={i.slug} />
+                  <div className={styles.useText}>
+                    <Link href={industryHref(i.slug)} className={styles.useTitle}>
+                      {i.title}
                     </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
+                    {pages
+                      .filter((p) => p.industry.slug === i.slug)
+                      .map((p) => (
+                        <Link
+                          key={p.href}
+                          href={p.href}
+                          className={styles.useChapter}
+                          aria-label={`${p.title} (${i.title})`}
+                        >
+                          {p.title}
+                        </Link>
+                      ))}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
 
           {hasResources ? (
             <section aria-labelledby="recursos" className={styles.block}>
               <h2 id="recursos" className={styles.blockTitle}>
                 Recursos para esta preparación
               </h2>
-              <ResourceList prep={guide.slug} showIndustry />
+              <ResourceList prep={prep.slug} showIndustry />
             </section>
           ) : null}
 
           <Related links={others} title="Otras guías de preparación" />
         </div>
-        <aside
-          className={styles.aside}
-          aria-label={loaded ? "Resumen e industrias" : "Dónde se usa"}
-        >
-          {loaded ? <GuideToc items={loaded.toc} variant="rail" /> : null}
-          <section
-            aria-labelledby="industrias"
-            className={`${styles.block} ${loaded ? styles.asideSection : ""}`}
-          >
-            <h2 id="industrias" className={styles.blockTitle}>
-              Industrias que la usan
-            </h2>
-            <ul className={styles.chips}>
-              {industries.map((i) => (
-                <li key={i.slug}>
-                  <Link href={industryHref(i.slug)} className={styles.chip}>
-                    {i.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </aside>
       </ChapterShell>
     </Page>
   );

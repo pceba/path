@@ -1,10 +1,11 @@
 "use client";
 
+import Image, { type StaticImageData } from "next/image";
 import { useMemo, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { getReadSnapshot, splitReadSnapshot, subscribeGuideProgress } from "@/lib/guide/progress";
-import styles from "./guide.module.css";
+import styles from "./guide-index.module.css";
 
 export type GuideIndexItem = {
   href: string;
@@ -14,16 +15,17 @@ export type GuideIndexItem = {
   minutes?: number;
   /** Chapter slug, paired with `industrySlug` to show local read state. */
   chapterSlug?: string;
+  /** Decorative photo of the chapter; without one the card is text only. */
+  photo?: StaticImageData;
 };
 
 const noopSubscribe = () => () => {};
 const emptySnapshot = () => "";
 
 /**
- * Editorial index of a guide: one hairline row per page, a Newsreader title, its one-line summary,
- * optional reading time and local read state, and an arrow. Numbered rows are an ordered list
- * (with optional `startNumber` so phases continue numbering cleanly); the others are a plain list.
- * One tab stop per row.
+ * Chapters of a guide as cards: the photo the reader will meet at the top of the chapter, its
+ * number, title, one line, reading time and local read state. Numbered cards are an ordered list
+ * (with optional `startNumber` so phases continue cleanly). One tab stop per card.
  */
 export function GuideIndex({
   items,
@@ -45,40 +47,44 @@ export function GuideIndex({
 
   const List = numbered ? "ol" : "ul";
   return (
-    <List className={styles.index} start={numbered && startNumber > 1 ? startNumber : undefined}>
+    <List className={styles.grid} start={numbered && startNumber > 1 ? startNumber : undefined}>
       {items.map((item, i) => {
         const isRead = Boolean(item.chapterSlug && readSet.has(item.chapterSlug));
-        const hasMeta = item.minutes != null || isRead;
         return (
-          <li key={item.href} className={styles.row}>
-            <Link
-              href={item.href}
-              className={styles.rowLink}
-              data-numbered={numbered || undefined}
-              data-read={isRead || undefined}
-            >
-              {numbered ? (
-                <span className={styles.rowN} aria-hidden="true">
-                  {String(startNumber + i).padStart(2, "0")}
-                </span>
+          <li key={item.href}>
+            <Link href={item.href} className={styles.card} data-read={isRead || undefined}>
+              {item.photo ? (
+                <Image
+                  src={item.photo}
+                  alt=""
+                  sizes="(min-width: 64rem) 20rem, (min-width: 40rem) 45vw, 7rem"
+                  className={styles.photo}
+                />
               ) : null}
-              <span className={styles.rowTitle}>{item.title}</span>
-              <span className={styles.rowText}>{item.summary}</span>
-              {hasMeta ? (
-                <span className={styles.rowMeta}>
+              <span className={styles.text}>
+                <span className={styles.title}>
+                  {numbered ? (
+                    <span className={styles.n} aria-hidden="true">
+                      {startNumber + i}
+                    </span>
+                  ) : null}
+                  {item.title}
+                </span>
+                <span className={styles.summary}>{item.summary}</span>
+                <span className={styles.meta}>
+                  {item.minutes != null ? (
+                    <span className={styles.time}>
+                      <Icon name="clock" size={14} />
+                      {item.minutes} min
+                    </span>
+                  ) : null}
                   {isRead ? (
-                    <span className={styles.rowRead}>
-                      <Icon name="check" size={16} className={styles.rowReadIcon} />
+                    <span className={styles.read}>
+                      <Icon name="check" size={14} />
                       Leído
                     </span>
                   ) : null}
-                  {item.minutes != null ? (
-                    <span className={styles.rowTime}>{item.minutes} min</span>
-                  ) : null}
                 </span>
-              ) : null}
-              <span className={styles.rowArrow} aria-hidden="true">
-                →
               </span>
             </Link>
           </li>

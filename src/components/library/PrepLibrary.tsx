@@ -1,5 +1,6 @@
 "use client";
 
+import type { StaticImageData } from "next/image";
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import {
@@ -9,7 +10,6 @@ import {
   FilterBar,
   FilterGroup,
   SearchField,
-  Tag,
   useFilterParams,
 } from "@/components/ui";
 import { EmptyArt } from "@/components/art";
@@ -27,6 +27,7 @@ export type PrepCard = {
   /** Printable "where it is used" line. */
   where: string;
   ready: boolean;
+  photo?: StaticImageData;
 };
 
 type Props = {
@@ -124,11 +125,7 @@ function PrepView({
               <li key={g.slug}>
                 <LibraryEntry
                   headingLevel="h3"
-                  eyebrow={
-                    <Tag variant="mono" tone="neutral">
-                      Guía
-                    </Tag>
-                  }
+                  photo={g.photo}
                   action={
                     <Chip
                       pressed={isSaved}

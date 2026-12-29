@@ -5,6 +5,7 @@ import bigLawPhoto from "../../../../public/photos/big-law.jpg";
 import consultoriaPhoto from "../../../../public/photos/consultoria.webp";
 import dataSciencePhoto from "../../../../public/photos/data-science.webp";
 import aiPhoto from "../../../../public/photos/inteligencia-artificial.webp";
+import emprendimientoPhoto from "../../../../public/photos/emprendimiento.webp";
 import privateEquityPhoto from "../../../../public/photos/private-equity.webp";
 
 export type IndustryPhoto = {
@@ -64,5 +65,9 @@ export const INDUSTRY_NOTES: Record<IndustrySlug, IndustryNote> = {
   },
   emprendimiento: {
     extra: "Startups propias, aceleradoras y primeros empleos en startups.",
+    photo: {
+      src: emprendimientoPhoto,
+      alt: "Un equipo pequeño trabaja con portátiles y cuadernos en una mesa de madera.",
+    },
   },
 };

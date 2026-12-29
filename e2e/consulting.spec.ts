@@ -10,18 +10,29 @@ test("consulting hub lists the chapters and links the first one", async ({ page 
   await expect(page).toHaveURL(/\/industrias\/consultoria\/como-funciona$/);
 });
 
-test("hub has four bands: header, chapters, tools filtered for the industry, the exercise", async ({
+test("hub has five bands: header, chapters, firms, tools filtered for the industry, the exercise", async ({
   page,
 }) => {
   await page.goto("/industrias/consultoria");
   const main = page.getByRole("main");
   await expect(main.locator("h2:not(aside h2)")).toHaveText([
     "La guía, en orden",
+    "Empresas de Consultoría",
     "Herramientas para Consultoría",
     "Ejercicio sin IA",
   ]);
   await expect(main.getByText(/\d+ fuentes/)).toBeVisible();
   await expect(main.getByText(/Revisada el/)).toBeVisible();
+
+  const firms = main.getByRole("region", { name: "Empresas de Consultoría" });
+  await expect(firms.getByRole("link", { name: "Bain & Company" })).toHaveAttribute(
+    "href",
+    "/empresas/bain",
+  );
+  await expect(firms.getByRole("link", { name: "Ver todas las fichas" })).toHaveAttribute(
+    "href",
+    "/empresas?industria=consultoria",
+  );
 
   const tools = main.getByRole("region", { name: "Herramientas para Consultoría" });
   await expect(tools.getByRole("link", { name: /^Encaje/ })).toHaveAttribute(
