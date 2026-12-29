@@ -232,3 +232,18 @@ directory of the firms the guides analyse, with a page for each one. The sales p
   left out and the page says so.
 - A profile is editorial. Nobody pays to be in it, and sponsorship never changes what it says.
 - Open postings and programmes on a profile are matched by exact name or alias (`matchCompany`).
+
+## 015 — One copy of each shared piece (2026-12-29)
+
+An audit with `knip`, `jscpd` and our own checks removed what nothing used and merged what was copied.
+Neither tool is a dependency: run them with `npx` when an audit is due.
+
+- **Hidden text**: the global class `sr-only` (`src/styles/globals.css`). Never a copy in a module.
+- **Simulators**: fields in `src/components/exercises/SimulatorFields.tsx`, common styles in
+  `simulator.module.css`. A simulator's own module holds only what it alone draws.
+- **Gym drills**: card, bars and end screen in `drill.module.css` and `DrillSummary.tsx`.
+- **AI key step**: `src/components/byok/KeyStep.tsx`, for every tool that calls a model.
+- **API routes**: answer with `success` and `failure` and read the body with `readJsonObject`
+  (`src/lib/http/json.ts`), so no route forgets the `no-store` header.
+- **Exports**: export only what another file imports.
+- **CSS variables**: `src/lib/design/tokens-usage.test.ts` fails on a `var()` nobody declares.

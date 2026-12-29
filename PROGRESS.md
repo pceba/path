@@ -1,30 +1,27 @@
 # PROGRESS
 
-Last updated: 2026-12-29 (visual identity v9, Claude Code / Opus 5.6)
+Last updated: 2026-12-29 (visual identity v9 + cleanup, Claude Code / Opus 5.6)
 
 ## Current step
 
-Branch `feat/visual-identity-v9` (from `main` at `42fecf5`), not pushed yet. Same palette, new way of
-laying out information (`docs/decisions.md` 013 and 014):
+Branch `feat/visual-identity-v9`, with `main` at `151e0d7` merged in, goes to `main` in one PR:
 
-- **Menus** in two compact columns that fit a 650 px high window.
-- **Home**: the tools panel renders the real components with sample data, no screenshots to go stale.
-- **Guides**: a chapter opens with a photo and cited key figures, then one block per idea.
-- **Candidaturas, eventos, calendario, ofertas, industrias**: cards with fixed zones and firm logos.
-- **Company profiles**: `/empresas` (53 firms, every fact with its source) and `/empresas/[slug]`, linked
-  from guides, postings, calendar, logo wall and search. The sponsor page moved to `/para-empresas`.
-- **Images**: a drawn scene per page (`src/components/art`) and free photos (`docs/credits.md`).
-- **Fixed on the way**: Práctica con IA scrolled the page down on load.
+- **Visual identity v9** (`docs/decisions.md` 013 and 014): compact menus, home tools drawn live, guides
+  in blocks, cards with fixed zones, `/empresas` with 53 company profiles, photos and scenes.
+- **Cleanup** (`docs/decisions.md` 015): unused files, 244 unused exports, dead styles and token aliases
+  removed; simulators, drills, AI key step and API answers now share one copy of each piece.
+- **Fixed on the way**: `/admin` used eight CSS variables that do not exist, so it had no colours.
 
 ## Next task
 
-1. Pablo reviews the branch, then push and open the PR (CI: `e2e:smoke` and `supabase-rls`).
-2. After the merge: E21 (`submissions` inbox + thin `/admin`), or Dependabot PRs `#35`, `#40`–`#42`.
+1. Apply the pending Supabase migrations (see below), then check `/admin` with an owner account.
+2. Dependabot PRs `#35` (thiserror) and `#42` (TypeScript 7).
 
 ## Open threads
 
-- `public/photos/tools/*.jpg` and `src/components/home/tools/capture-screens.mjs` are unused: delete them
-  if Pablo agrees.
+- **The connected Supabase project stops at `20261129090000`**: the ten migrations from `20261201120000`
+  to `20261229120000` are in the repo but not in the database. Until they run, campaigns metrics,
+  newsletter, sponsorships, submissions, `/admin` and community cannot work there.
 - Company profiles still need a human reviewer (`reviewer: pendiente`; next review 2027-06-29). KPMG has
   no head office on its profile because the sources disagree.
 - Port 3000 may belong to another project on this machine: run e2e with `BASE_URL`, `DEV_URL` and
