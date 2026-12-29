@@ -8,10 +8,10 @@ import { feedbackRequest, parseFeedback, type Feedback } from "@/lib/practice/fe
 import { getMode, START_MESSAGE, type ModeId } from "@/lib/practice/modes";
 import { recordSession, useHistory } from "@/lib/practice/use-history";
 import { speak, stopSpeaking } from "@/lib/practice/voice";
+import { KeyStep } from "@/components/byok/KeyStep";
 import { Button, Notice, Tag, WindowFrame, toast } from "@/components/ui";
 import { Steps } from "@/components/tool-steps/Steps";
 import { Bubbles, Composer } from "./ChatPanel";
-import { KeyPanel } from "./KeyPanel";
 import { ModePicker } from "./ModePicker";
 import { SessionClock, useStopwatch } from "./SessionClock";
 import styles from "./practice.module.css";
@@ -230,12 +230,21 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
     <>
       <div className={styles.layout}>
         <Steps label="Antes de empezar">
-          <KeyPanel
+          <KeyStep
+            n={1}
+            size="stack"
             provider={provider}
             onProvider={setProvider}
             model={models[provider]}
             onModel={(m) => setModels((s) => ({ ...s, [provider]: m }))}
             stored={stored}
+            cost={
+              <>
+                las llamadas las factura tu proveedor a ti, según el modelo y el uso. Una sesión son
+                pocas respuestas cortas, pero pon un límite de gasto en la consola y borra la clave
+                cuando termines.
+              </>
+            }
           />
           <ModePicker value={mode} onChange={setMode} locked={phase !== "setup"} />
         </Steps>

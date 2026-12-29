@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { maskKey, PROVIDER_IDS, PROVIDERS, type ProviderId } from "@/lib/byok";
 import { removeKey, storeKey, type StoredKey } from "@/lib/byok/use-key";
 import { Button, Checkbox, Field, Input, Segmented, toast } from "@/components/ui";
 import { Step } from "@/components/tool-steps/Steps";
-import styles from "./practice.module.css";
+import styles from "./key-step.module.css";
 
-/** Short names for the "choose one" control; the full name appears in the key field label. */
+/** Short names for the narrow layout; the full name always appears in the key field label. */
 const SHORT_LABEL: Record<ProviderId, string> = {
   gemini: "Gemini",
   anthropic: "Claude",
@@ -15,24 +15,39 @@ const SHORT_LABEL: Record<ProviderId, string> = {
 };
 
 /**
- * Provider, key and model. The key is typed into a plain input (no <form>, no `name`), so it can
- * never be submitted or end up in a URL: it goes to sessionStorage (or localStorage if the user
- * asks) and later straight to the provider from `fetch`.
+ * The "Tu clave de IA" step of every tool that calls a model: provider, key and model name.
+ * The key goes into a plain input (no `<form>`, no `name`), so it can never be submitted or end up
+ * in a URL: it is kept in sessionStorage (or localStorage if the user asks) and later sent straight
+ * to the provider from `fetch`. It never reaches our server.
  */
-export function KeyPanel({
+export function KeyStep({
+  n,
+  size = "split",
+  idPrefix = "",
   provider,
   onProvider,
   model,
   onModel,
   stored,
+  disabled = false,
+  cost,
 }: {
+  n: number;
+  /** `stack` is the narrow column: head above, short provider names. */
+  size?: "split" | "stack";
+  idPrefix?: string;
   provider: ProviderId;
   onProvider: (p: ProviderId) => void;
   model: string;
   onModel: (m: string) => void;
   stored: StoredKey;
+  disabled?: boolean;
+  /** Who pays and how much, in the words of the tool. */
+  cost: ReactNode;
 }) {
   const info = PROVIDERS[provider];
+  const keyId = `${idPrefix}api-key`;
+  const modelId = `${idPrefix}api-model`;
   const [draft, setDraft] = useState("");
   const [remember, setRemember] = useState(false);
 
@@ -49,16 +64,18 @@ export function KeyPanel({
 
   return (
     <Step
-      n={1}
-      size="stack"
+      n={n}
+      size={size}
       title="Tu clave de IA"
-      titleId="clave-titulo"
       note="Usas tu propia clave. Se queda en tu navegador."
     >
       <div className={styles.segWrap}>
         <Segmented
           label="Proveedor"
-          options={PROVIDER_IDS.map((id) => ({ value: id, label: SHORT_LABEL[id] }))}
+          options={PROVIDER_IDS.map((id) => ({
+            value: id,
+            label: size === "stack" ? SHORT_LABEL[id] : PROVIDERS[id].label,
+          }))}
           value={provider}
           onChange={onProvider}
         />
@@ -66,7 +83,7 @@ export function KeyPanel({
       <p className={styles.muted}>{info.blurb}</p>
 
       {stored ? (
-        <div className={styles.keyOk}>
+        <div className={styles.key}>
           <p className={styles.keyLine}>
             <span className={styles.dot} aria-hidden="true" />
             Clave guardada <code>{maskKey(stored.key)}</code>
@@ -76,6 +93,7 @@ export function KeyPanel({
           </p>
           <Button
             variant="secondary"
+            disabled={disabled}
             onClick={() => {
               removeKey(provider);
               toast("Clave borrada de este navegador");
@@ -85,20 +103,20 @@ export function KeyPanel({
           </Button>
         </div>
       ) : (
-        <div className={styles.keyForm}>
+        <div className={styles.key}>
           <Field
-            id="api-key"
+            id={keyId}
             label={`Clave de ${info.label}`}
             hint="Se queda en tu navegador. Path no la ve ni la guarda."
           >
             <Input
-              id="api-key"
+              id={keyId}
               type="password"
               autoComplete="off"
               spellCheck={false}
               autoCapitalize="off"
               placeholder={info.keyPlaceholder}
-              aria-describedby="api-key-hint"
+              aria-describedby={`${keyId}-hint`}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
@@ -118,14 +136,15 @@ export function KeyPanel({
         </div>
       )}
 
-      <Field id="api-model" label="Modelo" hint="Puedes cambiarlo por otro que tengas activo.">
+      <Field id={modelId} label="Modelo" hint="Puedes cambiarlo por otro que tengas activo.">
         <Input
-          id="api-model"
+          id={modelId}
           value={model}
           autoComplete="off"
           spellCheck={false}
+          disabled={disabled}
           onChange={(e) => onModel(e.target.value)}
-          aria-describedby="api-model-hint"
+          aria-describedby={`${modelId}-hint`}
         />
       </Field>
 
@@ -144,9 +163,7 @@ export function KeyPanel({
       </details>
 
       <p className={styles.cost}>
-        <strong>Quién paga:</strong> las llamadas las factura tu proveedor a ti, según el modelo y
-        el uso. Una sesión son pocas respuestas cortas, pero pon un límite de gasto en la consola y
-        borra la clave cuando termines.
+        <strong>Quién paga:</strong> {cost}
       </p>
     </Step>
   );
