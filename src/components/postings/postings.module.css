@@ -61,15 +61,24 @@
   margin: 0;
   font-size: var(--text-sm);
 }
-.entryFirm > * + *::before {
-  content: "";
-  display: inline-block;
-  inline-size: 0.25rem;
-  block-size: 0.25rem;
-  margin-inline-end: var(--space-3);
-  border-radius: var(--radius-full);
-  background: var(--color-border-control);
-  vertical-align: middle;
+/* On a phone the place goes under the firm; beside it, a dot separates them. */
+@media (max-width: 47.99rem) {
+  .entryFirm {
+    display: grid;
+    justify-items: start;
+  }
+}
+@media (min-width: 48rem) {
+  .entryFirm > * + *::before {
+    content: "";
+    display: inline-block;
+    inline-size: 0.25rem;
+    block-size: 0.25rem;
+    margin-inline-end: var(--space-3);
+    border-radius: var(--radius-full);
+    background: var(--color-border-control);
+    vertical-align: middle;
+  }
 }
 .source {
   grid-column: 1 / -1;
@@ -85,6 +94,20 @@
   flex-wrap: wrap;
   gap: var(--space-2);
   grid-column: 1 / -1;
+}
+/* On a phone both actions share one row: the visible label is «Guardar», the name stays whole. */
+@media (max-width: 47.99rem) {
+  .entryAction {
+    justify-content: space-between;
+  }
+  .saveWhat {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: clip;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 @media (min-width: 48rem) {
   .entry {

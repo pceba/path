@@ -71,9 +71,11 @@
   font-variant-numeric: var(--numeric-tabular);
 }
 
+/* Short groups share a row; a long one takes a whole row by itself. */
 .body {
-  display: grid;
-  gap: var(--space-5);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5) var(--space-10);
 }
 .group {
   display: grid;

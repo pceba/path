@@ -83,7 +83,15 @@ function SaveButton({
   return (
     <Button variant="ghost" disabled={busy} onClick={() => onToggle(posting)}>
       <Icon name={saved ? "bookmark-filled" : "bookmark"} size={16} className={styles.bookmark} />
-      {saved ? "Guardada" : short ? "Guardar" : "Guardar oferta"}
+      {saved ? (
+        "Guardada"
+      ) : short ? (
+        "Guardar"
+      ) : (
+        <span>
+          Guardar<span className={styles.saveWhat}> oferta</span>
+        </span>
+      )}
       <span className={styles.sr}>
         {saved ? ". Quitar de guardadas" : short ? " oferta" : ""} ({posting.title},{" "}
         {posting.company})
