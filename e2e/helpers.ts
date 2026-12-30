@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 /**
  * Below 40 rem the FilterBar keeps its chip groups behind a "Filtros" button. Call this before
@@ -7,7 +7,12 @@ import type { Page } from "@playwright/test";
 export async function openFilters(page: Page) {
   const toggle = page.getByRole("button", { name: /^Filtros/ }).first();
   if ((await toggle.isVisible()) && (await toggle.getAttribute("aria-expanded")) === "false") {
-    await toggle.click();
+    await expect(async () => {
+      if ((await toggle.getAttribute("aria-expanded")) === "false") {
+        await toggle.click();
+      }
+      await expect(toggle).toHaveAttribute("aria-expanded", "true", { timeout: 500 });
+    }).toPass();
   }
 }
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { LiveRegionHost } from "@/components/ui/LiveRegion";
 import styles from "./admin/admin.module.css";
 
 export const metadata: Metadata = {
@@ -40,6 +41,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       <main id="contenido" tabIndex={-1} className={styles.main}>
         {children}
       </main>
+      <LiveRegionHost />
     </div>
   );
 }

@@ -1,7 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { Field, Input } from "@/components/ui/Form";
+import { Notice } from "@/components/ui/Notice";
 import { Tabs } from "@/components/ui/Tabs";
+import { focusElement, focusHeadingFallback, useListRemovalFocus } from "@/lib/a11y/focus";
 import {
   SUBMISSION_KIND_LABELS,
   SUBMISSION_STATUS_LABELS,
@@ -59,7 +62,17 @@ export function AdminDashboard({
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [statements, setStatements] = useState<Record<string, string>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{
+    message: string;
+    tone: "status" | "alert";
+  } | null>(null);
+
+  const submissionFocusRefs = useRef<Map<string, HTMLElement>>(new Map());
+  const submissionCardRefs = useRef<Map<string, HTMLElement>>(new Map());
+  const submissionsEmptyRef = useRef<HTMLParagraphElement>(null);
+  const reportFocusRefs = useRef<Map<string, HTMLElement>>(new Map());
+  const reportCardRefs = useRef<Map<string, HTMLElement>>(new Map());
+  const lastModeratedReportIdRef = useRef<string | null>(null);
 
   const canReviewSubmissions = role === "owner" || role === "editor";
   const canModerate = role === "owner" || role === "moderator";
@@ -74,6 +87,29 @@ export function AdminDashboard({
     statusFilter === "all"
       ? submissions
       : submissions.filter((item) => item.status === statusFilter);
+  const visibleSubmissionIds = visibleSubmissions.map((item) => item.id);
+  const openReportIds = reports.filter((r) => r.status === "open").map((r) => r.id);
+
+  const { recordRemoval: recordSubmissionRemoval } = useListRemovalFocus(
+    visibleSubmissionIds,
+    (id) => submissionFocusRefs.current.get(id) ?? submissionCardRefs.current.get(id),
+    submissionsEmptyRef,
+    { getFallback: focusHeadingFallback },
+  );
+
+  const { recordRemoval: recordReportRemoval } = useListRemovalFocus(
+    openReportIds,
+    (id) => reportFocusRefs.current.get(id),
+    undefined,
+    {
+      getFallback: () => {
+        const lastId = lastModeratedReportIdRef.current;
+        const moderatedCard = lastId ? reportCardRefs.current.get(lastId) : null;
+        if (moderatedCard && moderatedCard.isConnected !== false) return moderatedCard;
+        return focusHeadingFallback();
+      },
+    },
+  );
 
   async function handleReview(id: string, status: SubmissionStatus) {
     setFeedback(null);
@@ -98,8 +134,15 @@ export function AdminDashboard({
         };
       };
       if (!res.ok || !json.ok || !json.submission) {
-        setFeedback(json.error ?? "No se pudo actualizar el envío.");
+        setFeedback({
+          message: json.error ?? "No se pudo actualizar el envío.",
+          tone: "alert",
+        });
         return;
+      }
+      const leavesVisibleList = statusFilter !== "all" && json.submission.status !== statusFilter;
+      if (leavesVisibleList) {
+        recordSubmissionRemoval(id);
       }
       setSubmissions((prev) =>
         prev.map((item) =>
@@ -114,9 +157,18 @@ export function AdminDashboard({
             : item,
         ),
       );
-      setFeedback(`Envío marcado como ${SUBMISSION_STATUS_LABELS[status].toLowerCase()}.`);
+      if (!leavesVisibleList) {
+        focusElement(submissionFocusRefs.current.get(id) ?? submissionCardRefs.current.get(id));
+      }
+      setFeedback({
+        message: `Envío marcado como ${SUBMISSION_STATUS_LABELS[status].toLowerCase()}.`,
+        tone: "status",
+      });
     } catch {
-      setFeedback("Error de red al guardar la revisión.");
+      setFeedback({
+        message: "Error de red al guardar la revisión.",
+        tone: "alert",
+      });
     } finally {
       setBusyId(null);
     }
@@ -138,15 +190,22 @@ export function AdminDashboard({
         flag?: FeatureFlagRecord;
       };
       if (!res.ok || !json.ok || !json.flag) {
-        setFeedback(json.error ?? "No se pudo actualizar el flag.");
+        setFeedback({
+          message: json.error ?? "No se pudo actualizar el flag.",
+          tone: "alert",
+        });
         return;
       }
       setFlags((prev) => prev.map((item) => (item.key === flag.key ? json.flag! : item)));
-      setFeedback(
-        `Flag "${flag.key}" ${json.flag.enabled ? "activado" : "desactivado"} y registrado en auditoría.`,
-      );
+      setFeedback({
+        message: `Flag "${flag.key}" ${json.flag.enabled ? "activado" : "desactivado"} y registrado en auditoría.`,
+        tone: "status",
+      });
     } catch {
-      setFeedback("Error de red al actualizar el flag.");
+      setFeedback({
+        message: "Error de red al actualizar el flag.",
+        tone: "alert",
+      });
     } finally {
       setBusyId(null);
     }
@@ -175,18 +234,29 @@ export function AdminDashboard({
         reportStatus?: "resolved" | "dismissed";
       };
       if (!res.ok || !json.ok || !json.action || !json.reportStatus) {
-        setFeedback(json.error ?? "No se pudo registrar la decisión de moderación.");
+        setFeedback({
+          message: json.error ?? "No se pudo registrar la decisión de moderación.",
+          tone: "alert",
+        });
         return;
       }
+      lastModeratedReportIdRef.current = report.id;
+      recordReportRemoval(report.id);
       setReports((prev) =>
         prev.map((item) =>
           item.id === report.id ? { ...item, status: json.reportStatus! } : item,
         ),
       );
       setModActions((prev) => [json.action!, ...prev]);
-      setFeedback("Decisión DSA registrada en moderation_actions.");
+      setFeedback({
+        message: "Decisión DSA registrada en moderation_actions.",
+        tone: "status",
+      });
     } catch {
-      setFeedback("Error de red al registrar la moderación.");
+      setFeedback({
+        message: "Error de red al registrar la moderación.",
+        tone: "alert",
+      });
     } finally {
       setBusyId(null);
     }
@@ -226,8 +296,8 @@ export function AdminDashboard({
       </section>
 
       {feedback ? (
-        <div role="status" className={styles.feedback}>
-          {feedback}
+        <div className={styles.feedbackWrap}>
+          <Notice tone={feedback.tone}>{feedback.message}</Notice>
         </div>
       ) : null}
 
@@ -261,11 +331,21 @@ export function AdminDashboard({
                 </div>
 
                 {visibleSubmissions.length === 0 ? (
-                  <p className={styles.meta}>No hay envíos en este estado.</p>
+                  <p ref={submissionsEmptyRef} tabIndex={-1} className={styles.meta}>
+                    No hay envíos en este estado.
+                  </p>
                 ) : (
                   <div className={styles.list}>
                     {visibleSubmissions.map((item) => (
-                      <article key={item.id} className={styles.card}>
+                      <article
+                        key={item.id}
+                        ref={(el) => {
+                          if (el) submissionCardRefs.current.set(item.id, el);
+                          else submissionCardRefs.current.delete(item.id);
+                        }}
+                        tabIndex={-1}
+                        className={styles.card}
+                      >
                         <div className={styles.cardTop}>
                           <span className={styles.tag}>{SUBMISSION_KIND_LABELS[item.kind]}</span>
                           <span className={styles.tag}>
@@ -291,16 +371,30 @@ export function AdminDashboard({
 
                         {canReviewSubmissions ? (
                           <div className={styles.controls}>
-                            <input
-                              type="text"
-                              aria-label={`Nota de revisión para ${item.title}`}
-                              placeholder="Nota interna o motivo de rechazo (obligatorio al rechazar)"
-                              value={notes[item.id] ?? item.review_note ?? ""}
-                              onChange={(e) =>
-                                setNotes((prev) => ({ ...prev, [item.id]: e.target.value }))
+                            <Field
+                              id={`review-note-${item.id}`}
+                              label={
+                                <>
+                                  Nota de revisión
+                                  <span className="sr-only"> para {item.title}</span>
+                                </>
                               }
-                              className={styles.noteInput}
-                            />
+                              hint="Obligatorio al rechazar."
+                            >
+                              <Input
+                                id={`review-note-${item.id}`}
+                                ref={(el) => {
+                                  if (el) submissionFocusRefs.current.set(item.id, el);
+                                  else submissionFocusRefs.current.delete(item.id);
+                                }}
+                                type="text"
+                                placeholder="Nota interna o motivo de rechazo"
+                                value={notes[item.id] ?? item.review_note ?? ""}
+                                onChange={(e) =>
+                                  setNotes((prev) => ({ ...prev, [item.id]: e.target.value }))
+                                }
+                              />
+                            </Field>
                             <div className={styles.actions}>
                               <button
                                 type="button"
@@ -348,7 +442,15 @@ export function AdminDashboard({
                   <p className={styles.meta}>No hay avisos de comunidad registrados.</p>
                 ) : (
                   reports.map((report) => (
-                    <article key={report.id} className={styles.card}>
+                    <article
+                      key={report.id}
+                      ref={(el) => {
+                        if (el) reportCardRefs.current.set(report.id, el);
+                        else reportCardRefs.current.delete(report.id);
+                      }}
+                      tabIndex={-1}
+                      className={styles.card}
+                    >
                       <div className={styles.cardTop}>
                         <span className={styles.tag}>{report.target_type}</span>
                         <span className={styles.tag}>{report.category}</span>
@@ -359,16 +461,29 @@ export function AdminDashboard({
                       <p className={styles.details}>{report.details}</p>
                       {canModerate && report.status === "open" ? (
                         <div className={styles.controls}>
-                          <input
-                            type="text"
-                            aria-label={`Declaración de motivos DSA para ${report.id}`}
-                            placeholder="Declaración de motivos DSA (mínimo 10 caracteres)"
-                            value={statements[report.id] ?? ""}
-                            onChange={(e) =>
-                              setStatements((prev) => ({ ...prev, [report.id]: e.target.value }))
+                          <Field
+                            id={`dsa-statement-${report.id}`}
+                            label={
+                              <>
+                                Declaración de motivos DSA
+                                <span className="sr-only"> para {report.id}</span>
+                              </>
                             }
-                            className={styles.noteInput}
-                          />
+                            hint="Mínimo 10 caracteres."
+                          >
+                            <Input
+                              id={`dsa-statement-${report.id}`}
+                              ref={(el) => {
+                                if (el) reportFocusRefs.current.set(report.id, el);
+                                else reportFocusRefs.current.delete(report.id);
+                              }}
+                              type="text"
+                              value={statements[report.id] ?? ""}
+                              onChange={(e) =>
+                                setStatements((prev) => ({ ...prev, [report.id]: e.target.value }))
+                              }
+                            />
+                          </Field>
                           <div className={styles.actions}>
                             <button
                               type="button"

@@ -28,20 +28,24 @@ Shared files (`package.json`, `tokens.css`, root layout) change only in WS0 or a
 - One branch + one PR per session (`ws-a/design-system`), squash-merged, small PRs.
 - Before pushing: `npm run verify` (fast: typecheck, lint, format, unit tests, script tests,
   action-pinning check, WASM stamp). You can also run `npm run test:scripts` or
-  `node scripts/ops/pin-actions.mjs --check` directly.
+  `node scripts/ops/pin-actions.mjs --check` directly. When editing shell scripts or workflows,
+  also run `shellcheck .githooks/pre-commit .githooks/pre-push crates/cw-wasm/build.sh crates/cw-wasm/inputs-hash.sh`
+  and `actionlint .github/workflows/*.yml` (both run in CI's `check` job).
   Run `npm run verify:full` (adds `next build`, bundle budget, sponsorship guardrails, and
   `e2e:smoke`) or a targeted `npx playwright test e2e/<spec>.spec.ts` only when changing routes,
   build config, or critical UI flows. CI runs `e2e:smoke` on PRs and the full E2E suite on `main`.
   CI also runs `supabase-rls` (needs Docker, not run locally) whenever changes touch
   `supabase/*`, `src/lib/supabase/*`, `src/lib/admin/*`, `src/lib/community/*`,
-  `src/app/(account)/*`, `src/app/api/*`, `src/proxy.ts`, `e2e/a11y-signed-in.spec.ts`, or
-  `.github/workflows/ci.yml`. `ci-gate` is the always-run aggregate CI status check (combining
-  `changes`, `check`, `supabase-rls`, `rust`, `wasm`, and `e2e`): after every push, check
-  `gh run list --limit 3` and do not call a batch done until `ci-gate` is green.
+  `src/app/(account)/*`, `src/app/api/*`, `src/proxy.ts`, `e2e/a11y-signed-in.spec.ts`,
+  `package.json`, `package-lock.json`, or `.github/workflows/ci.yml`. `ci-gate` is the
+  always-run aggregate CI status check (combining `changes`, `check`, `supabase-rls`, `rust`,
+  `wasm`, and `e2e`): after every push, check `gh run list --limit 3` and do not call a batch
+  done until `ci-gate` is green.
 - Git hooks: `npm install` runs `prepare`, which sets `git config core.hooksPath .githooks`
   whenever `.git` is present (and exits cleanly in non-git environments such as Vercel).
-  `.githooks/pre-commit` checks staged files with Prettier and ESLint and runs
-  `node scripts/check-wasm-stamp.mjs` when Rust or engine config inputs are staged.
+  `.githooks/pre-commit` checks staged files with Prettier and ESLint (failing on warnings, matching
+  `npm run lint`) and runs `node scripts/check-wasm-stamp.mjs` when Rust or engine config inputs are
+  staged.
   `.githooks/pre-push` runs `npm run verify` (matching CI's `check` job, which also runs
   `node scripts/check-wasm-stamp.mjs`). Re-enable hooks anytime with `npm run prepare` (or
   `git config core.hooksPath .githooks`). For rapid WIP pushes, bypass `pre-push` with

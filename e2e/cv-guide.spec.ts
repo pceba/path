@@ -89,13 +89,42 @@ test("template workshop switches between Spanish CV, English CV and cover letter
   await page.goto(PATH);
 
   const tablist = page.getByRole("tablist", { name: "Tipo de plantilla" });
+  const tabs = tablist.getByRole("tab");
   const spanishTab = tablist.getByRole("tab", { name: "CV en español" });
   const englishTab = tablist.getByRole("tab", { name: "CV en inglés" });
   const letterTab = tablist.getByRole("tab", { name: "Carta de presentación" });
   const preview = page.getByTestId("cv-template-preview");
 
-  // Default: Spanish CV template.
+  // Every tab's aria-controls resolves to an existing role="tabpanel" in the DOM.
+  await expect(tabs).toHaveCount(3);
+  const tabCount = await tabs.count();
+  for (let i = 0; i < tabCount; i++) {
+    const tab = tabs.nth(i);
+    const tabId = await tab.getAttribute("id");
+    const panelId = await tab.getAttribute("aria-controls");
+    expect(tabId).toBeTruthy();
+    expect(panelId).toBeTruthy();
+
+    const panel = page.locator(`[id="${panelId}"]`);
+    await expect(panel).toHaveCount(1);
+    await expect(panel).toHaveAttribute("role", "tabpanel");
+    await expect(panel).toHaveAttribute("aria-labelledby", tabId!);
+  }
+
+  const spanishPanel = page.locator(`[id="${await spanishTab.getAttribute("aria-controls")}"]`);
+  const englishPanel = page.locator(`[id="${await englishTab.getAttribute("aria-controls")}"]`);
+  const letterPanel = page.locator(`[id="${await letterTab.getAttribute("aria-controls")}"]`);
+
+  // Default: Spanish CV template is visible; inactive panels remain hidden in the DOM.
   await expect(spanishTab).toHaveAttribute("aria-selected", "true");
+  await expect(englishTab).toHaveAttribute("aria-selected", "false");
+  await expect(letterTab).toHaveAttribute("aria-selected", "false");
+  await expect(spanishPanel).not.toHaveAttribute("hidden", "");
+  await expect(spanishPanel).toBeVisible();
+  await expect(englishPanel).toHaveAttribute("hidden", "");
+  await expect(englishPanel).toBeHidden();
+  await expect(letterPanel).toHaveAttribute("hidden", "");
+  await expect(letterPanel).toBeHidden();
   await expect(preview).toContainText("FORMACIÓN ACADÉMICA");
   await expect(preview).toHaveAttribute("lang", "es");
   await expect(preview).toHaveAttribute("tabindex", "0");
@@ -104,6 +133,13 @@ test("template workshop switches between Spanish CV, English CV and cover letter
   await englishTab.click();
   await expect(englishTab).toHaveAttribute("aria-selected", "true");
   await expect(spanishTab).toHaveAttribute("aria-selected", "false");
+  await expect(letterTab).toHaveAttribute("aria-selected", "false");
+  await expect(englishPanel).not.toHaveAttribute("hidden", "");
+  await expect(englishPanel).toBeVisible();
+  await expect(spanishPanel).toHaveAttribute("hidden", "");
+  await expect(spanishPanel).toBeHidden();
+  await expect(letterPanel).toHaveAttribute("hidden", "");
+  await expect(letterPanel).toBeHidden();
   await expect(preview).toContainText("EXTRACURRICULARS & LEADERSHIP");
   await expect(preview).toHaveAttribute("lang", "en");
 
@@ -119,6 +155,14 @@ test("template workshop switches between Spanish CV, English CV and cover letter
   await page.keyboard.press("ArrowRight");
   await expect(letterTab).toBeFocused();
   await expect(letterTab).toHaveAttribute("aria-selected", "true");
+  await expect(englishTab).toHaveAttribute("aria-selected", "false");
+  await expect(spanishTab).toHaveAttribute("aria-selected", "false");
+  await expect(letterPanel).not.toHaveAttribute("hidden", "");
+  await expect(letterPanel).toBeVisible();
+  await expect(spanishPanel).toHaveAttribute("hidden", "");
+  await expect(spanishPanel).toBeHidden();
+  await expect(englishPanel).toHaveAttribute("hidden", "");
+  await expect(englishPanel).toBeHidden();
   await expect(preview).toContainText("Asunto: Candidatura para");
 
   // Copy template and verify toast notification appears.
