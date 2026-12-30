@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState, type ComponentType } from "react";
+import type { ComponentType } from "react";
+import { Button, Notice, useDynamicModule } from "@/components/ui";
 
-type SimulatorKind =
+export type SimulatorKind =
   "consultoria" | "banca" | "pe" | "emprendimiento" | "big-law" | "ia" | "data-science";
 
 const LOADERS: Record<SimulatorKind, () => Promise<ComponentType>> = {
@@ -37,17 +38,20 @@ const LOADERS: Record<SimulatorKind, () => Promise<ComponentType>> = {
  * shared MDX entry chunk so non-exercise chapters and industry hubs stay fast and lean.
  */
 export function SimulatorMount({ kind }: { kind: SimulatorKind }) {
-  const [Component, setComponent] = useState<ComponentType | null>(null);
+  const { value: Component, status, retry } = useDynamicModule(LOADERS[kind]);
 
-  useEffect(() => {
-    let active = true;
-    void LOADERS[kind]().then((Loaded) => {
-      if (active) setComponent(() => Loaded);
-    });
-    return () => {
-      active = false;
-    };
-  }, [kind]);
+  if (status === "error") {
+    return (
+      <div style={{ display: "grid", gap: "var(--space-3)", justifyItems: "start" }}>
+        <Notice tone="alert">
+          No se ha podido cargar el simulador interactivo. Revisa tu conexión e inténtalo de nuevo.
+        </Notice>
+        <Button variant="secondary" onClick={retry}>
+          Reintentar
+        </Button>
+      </div>
+    );
+  }
 
   if (!Component) {
     return (
