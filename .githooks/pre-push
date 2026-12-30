@@ -2,7 +2,7 @@
 set -eu
 
 if [ "${SKIP_PRE_PUSH_VERIFY:-0}" = "1" ]; then
-  echo "pre-push: skipping npm run verify (SKIP_PRE_PUSH_VERIFY=1)."
+  echo "pre-push: skipping verification (SKIP_PRE_PUSH_VERIFY=1)."
   exit 0
 fi
 
@@ -11,3 +11,39 @@ cd "$REPO_ROOT"
 
 echo "pre-push: running npm run verify (set SKIP_PRE_PUSH_VERIFY=1 to bypass)..."
 npm run verify
+
+BASE_REF=""
+if git rev-parse --verify --quiet '@{upstream}' >/dev/null 2>&1; then
+  BASE_REF='@{upstream}'
+elif git rev-parse --verify --quiet origin/main >/dev/null 2>&1; then
+  BASE_REF='origin/main'
+fi
+
+CHECK_RUST=0
+if [ -n "$BASE_REF" ]; then
+  CHANGED_FILES="$(git -c core.quotePath=false diff --name-only "${BASE_REF}...HEAD" 2>/dev/null || git -c core.quotePath=false diff --name-only "$BASE_REF" HEAD 2>/dev/null || true)"
+  OLD_IFS="$IFS"
+  IFS='
+'
+  set -f
+  for file in $CHANGED_FILES; do
+    case "$file" in
+      crates/*|config/*|Cargo.toml|Cargo.lock|rust-toolchain.toml|src/lib/wasm/*|src/lib/generated/*|.github/workflows/ci.yml)
+        CHECK_RUST=1
+        break
+        ;;
+    esac
+  done
+  set +f
+  IFS="$OLD_IFS"
+fi
+
+if [ "$CHECK_RUST" -eq 1 ]; then
+  if command -v cargo >/dev/null 2>&1; then
+    echo "pre-push: Rust paths changed; running npm run verify:rust..."
+    npm run verify:rust
+  else
+    echo "pre-push: warning: Rust paths changed but 'cargo' was not found in PATH; skipping npm run verify:rust." >&2
+    echo "Install Rust (https://rustup.rs) or run 'npm run verify:rust' where cargo is available before merging." >&2
+  fi
+fi
