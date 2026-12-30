@@ -57,10 +57,10 @@
   }
 }
 
-/* Older toasts recede a little so the newest one reads first. */
+/* Older toasts recede slightly by scale while staying opaque so text keeps >= 4.5:1 contrast. */
 .toast {
   scale: calc(1 - var(--depth, 0) * 0.04);
-  opacity: calc(1 - var(--depth, 0) * 0.25);
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: no-preference) {
