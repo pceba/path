@@ -111,6 +111,30 @@ jobs:
         run: node scripts/ops/check-sponsorships.mjs
       - name: GitHub Actions SHA pinning guardrail
         run: node scripts/ops/pin-actions.mjs --check
+      - name: Lint shell scripts (ShellCheck)
+        run: shellcheck .githooks/pre-commit .githooks/pre-push crates/cw-wasm/build.sh crates/cw-wasm/inputs-hash.sh
+      - name: Lint GitHub Actions workflows (actionlint)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTIONLINT_VERSION: "v1.7.12"
+        run: |
+          set -euo pipefail
+          tag="${ACTIONLINT_VERSION}"
+          ver="${tag#v}"
+          ASSET="actionlint_${ver}_linux_amd64.tar.gz"
+          CHECKSUMS="actionlint_${ver}_checksums.txt"
+          dir="$RUNNER_TEMP/actionlint"
+          mkdir -p "$dir"
+          gh release download "$tag" --repo rhysd/actionlint \
+            --pattern "$ASSET" \
+            --pattern "$CHECKSUMS" \
+            --dir "$dir"
+          (
+            cd "$dir"
+            grep -E "[[:space:]]${ASSET}$" "$CHECKSUMS" | sha256sum -c -
+            tar -xzf "$ASSET" actionlint
+          )
+          "$dir/actionlint" .github/workflows/*.yml
       - name: Upload Next.js build artifact
         if: ${{ github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && inputs.full_e2e) }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
