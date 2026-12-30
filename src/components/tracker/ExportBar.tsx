@@ -8,18 +8,22 @@ import type { Application } from "@/lib/tracker/types";
 
 /** Everything is generated in the browser from the entries on screen; nothing is uploaded. */
 export function ExportBar({ items }: { items: Application[] }) {
+  const hasItems = items.length > 0;
   const hasDated = nextStepsIcs(items) !== null;
   return (
     <>
       <Button
         variant="secondary"
-        onClick={() =>
+        disabled={!hasItems}
+        title={hasItems ? undefined : "Añade al menos una candidatura"}
+        onClick={() => {
+          if (items.length === 0) return;
           downloadBlobFile(
             "candidaturas.csv",
             `\uFEFF${toCsv(items, (i) => INDUSTRY_LABELS[i])}`,
             "text/csv;charset=utf-8",
-          )
-        }
+          );
+        }}
       >
         Exportar CSV
       </Button>
@@ -32,7 +36,7 @@ export function ExportBar({ items }: { items: Application[] }) {
           if (ics) downloadBlobFile("proximos-pasos.ics", ics, "text/calendar;charset=utf-8");
         }}
       >
-        Añadir pasos al calendario (.ics)
+        Añadir pasos al calendario
       </Button>
     </>
   );
