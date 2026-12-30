@@ -10,7 +10,6 @@ export { Chip } from "./Chip";
 export { Colophon } from "./Colophon";
 export { EmptyState } from "./EmptyState";
 export { FilterBar, FilterGroup, SearchField, SortSelect } from "./FilterBar";
-export { Kbd } from "./Kbd";
 export { LinkList, type LinkListItem } from "./LinkList";
 export { PageHeader } from "./PageHeader";
 export { Progress } from "./Progress";
@@ -19,7 +18,12 @@ export { Segmented, type SegmentedOption } from "./Segmented";
 export { Sheet } from "./Sheet";
 export { Skeleton } from "./Skeleton";
 export { StatBar, type StatBarItem } from "./StatBar";
-export { Tooltip } from "./Tooltip";
+export {
+  useDynamicModule,
+  type DynamicModuleOptions,
+  type DynamicModuleState,
+  type DynamicModuleStatus,
+} from "./useDynamicModule";
 export { useFilterParams } from "./useFilterParams";
 export { Checkbox, Field, Fieldset, Input, Notice, Panel } from "./Form";
 export { uiMdxComponents } from "./mdx";
@@ -32,5 +36,5 @@ export { Stat } from "./Stat";
 export { Tabs } from "./Tabs";
 export { Tag, type TagTone } from "./Tag";
 export { Timeline, type TimelineStep } from "./Timeline";
-export { Eyebrow, Heading, Kicker, Prose, Text } from "./Typography";
+export { Heading, Prose, Text } from "./Typography";
 export { PathSymbol } from "./PathSymbol";

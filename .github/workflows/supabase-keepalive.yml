@@ -8,9 +8,14 @@ on:
 
 permissions: {}
 
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
 jobs:
   ping:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Ping Supabase REST endpoint
         env:
@@ -21,7 +26,7 @@ jobs:
             echo "Secrets not set yet; skipping."; exit 0
           fi
           # Anonymous role has no table access: a 401/403 on profiles still counts as project activity.
-          code=$(curl -s -o /dev/null -w '%{http_code}' \
+          code=$(curl -s --connect-timeout 10 --max-time 30 -o /dev/null -w '%{http_code}' \
             -H "apikey: $SUPABASE_ANON_KEY" "$SUPABASE_URL/rest/v1/profiles?select=id&limit=1")
           echo "status: $code"
           case "$code" in 200|401|403) ;; *) exit 1 ;; esac

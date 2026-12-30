@@ -18,6 +18,9 @@ export const metadata: Metadata = {
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
     <div className={styles.shell}>
+      <a href="#contenido" className={styles.skip}>
+        Saltar al contenido
+      </a>
       <header className={styles.header}>
         <div className={styles.headerInner}>
           <Link href="/" className={styles.brand}>
@@ -34,7 +37,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           </nav>
         </div>
       </header>
-      <main id="contenido" className={styles.main}>
+      <main id="contenido" tabIndex={-1} className={styles.main}>
         {children}
       </main>
     </div>

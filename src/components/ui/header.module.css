@@ -406,56 +406,7 @@
   }
 }
 
-/* Mobile menu: a native popover laid out as a full-screen sheet. */
-.sheet {
-  inset: 0;
-  width: 100%;
-  max-width: none;
-  height: 100dvh;
-  max-height: none;
-  margin: 0;
-  padding: 0 var(--gutter) var(--space-8);
-  border: 0;
-  background: var(--color-bg);
-  color: var(--color-text);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  opacity: 0;
-  transition:
-    opacity var(--dur-base) var(--ease-enter),
-    display var(--dur-base) allow-discrete,
-    overlay var(--dur-base) allow-discrete;
-}
-.sheet:popover-open {
-  opacity: 1;
-}
-.sheet::backdrop {
-  background: transparent;
-}
-@starting-style {
-  .sheet:popover-open {
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .sheet {
-    translate: 0 -0.75rem;
-    transition:
-      opacity var(--dur-base) var(--ease-enter),
-      translate var(--dur-base) var(--ease-enter),
-      display var(--dur-base) allow-discrete,
-      overlay var(--dur-base) allow-discrete;
-  }
-  .sheet:popover-open {
-    translate: 0 0;
-  }
-  @starting-style {
-    .sheet:popover-open {
-      translate: 0 -0.75rem;
-    }
-  }
-}
-
+/* Mobile menu content inside Sheet (`placement="fullscreen"`). */
 .sheetHead {
   display: flex;
   align-items: center;

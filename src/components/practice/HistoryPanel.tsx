@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { EmptyArt } from "@/components/art";
 import { Button, EmptyState, StatBar, Tag, toast, type StatBarItem } from "@/components/ui";
+import { useListRemovalFocus, useReturnFocus } from "@/lib/a11y/focus";
 import {
   averageScore,
   practisedModes,
@@ -72,22 +73,32 @@ export function HistoryPanel({ history }: { history: HistoryEntry[] }) {
   const [all, setAll] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
+  const deleteBtnRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const clearTriggerRef = useRef<HTMLButtonElement>(null);
+  const confirmGroupRef = useRef<HTMLDivElement>(null);
 
   const modes = practisedModes(history);
   const recent = [...history].reverse();
   const visible = all ? recent : recent.slice(0, SHOWN);
+  const visibleIds = visible.map((e) => e.id);
+
+  const { recordRemoval } = useListRemovalFocus(
+    visibleIds,
+    (id) => deleteBtnRefs.current.get(id),
+    heading,
+  );
+  useReturnFocus(confirming, clearTriggerRef, heading, { initialFocusRef: confirmGroupRef });
 
   function removeOne(e: HistoryEntry) {
+    recordRemoval(e.id);
     deleteSession(e.id);
     toast("Sesión borrada");
-    heading.current?.focus();
   }
 
   function removeAll() {
     clearHistory();
     setConfirming(false);
     toast("Historial borrado de este navegador");
-    heading.current?.focus();
   }
 
   return (
@@ -145,6 +156,10 @@ export function HistoryPanel({ history }: { history: HistoryEntry[] }) {
                     </p>
                   </div>
                   <Button
+                    ref={(el) => {
+                      if (el) deleteBtnRefs.current.set(e.id, el);
+                      else deleteBtnRefs.current.delete(e.id);
+                    }}
                     variant="ghost"
                     onClick={() => removeOne(e)}
                     aria-label={`Borrar la sesión del ${sessionLabel(e)}`}
@@ -163,7 +178,13 @@ export function HistoryPanel({ history }: { history: HistoryEntry[] }) {
 
           <div className={styles.toolbar}>
             {confirming ? (
-              <div role="group" aria-label="Confirmar borrado" className={styles.confirm}>
+              <div
+                ref={confirmGroupRef}
+                tabIndex={-1}
+                role="group"
+                aria-label="Confirmar borrado"
+                className={styles.confirm}
+              >
                 <p className={styles.muted}>
                   ¿Borrar las {history.length} {history.length === 1 ? "sesión" : "sesiones"}{" "}
                   guardadas en este navegador? No se puede deshacer.
@@ -176,7 +197,7 @@ export function HistoryPanel({ history }: { history: HistoryEntry[] }) {
                 </Button>
               </div>
             ) : (
-              <Button variant="secondary" onClick={() => setConfirming(true)}>
+              <Button ref={clearTriggerRef} variant="secondary" onClick={() => setConfirming(true)}>
                 Borrar todo el historial
               </Button>
             )}

@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type ComponentType } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useFocusOnTransition } from "@/lib/a11y/focus";
+import { downloadBlobFile } from "@/lib/browser/download";
 import { ByokError, PROVIDERS, streamChat, type ChatMessage, type ProviderId } from "@/lib/byok";
 import { useStoredKey } from "@/lib/byok/use-key";
 import { DEMO } from "@/lib/practice/demo";
@@ -9,15 +11,38 @@ import { getMode, START_MESSAGE, type ModeId } from "@/lib/practice/modes";
 import { recordSession, useHistory } from "@/lib/practice/use-history";
 import { speak, stopSpeaking } from "@/lib/practice/voice";
 import { KeyStep } from "@/components/byok/KeyStep";
-import { Button, Notice, Tag, toast } from "@/components/ui";
+import { Button, Notice, Tag, toast, useDynamicModule } from "@/components/ui";
 import { Steps } from "@/components/tool-steps/Steps";
 import { Bubbles, Composer } from "./ChatPanel";
 import { ModePicker } from "./ModePicker";
 import { SessionClock, useStopwatch } from "./SessionClock";
 import styles from "./practice.module.css";
 
-type HistoryPanelProps = { history: ReturnType<typeof useHistory> };
-type FeedbackCardsProps = { feedback: Feedback };
+const loadHistoryPanel = () => import("./HistoryPanel").then((m) => m.HistoryPanel);
+const loadFeedbackCards = () => import("./FeedbackCards").then((m) => m.FeedbackCards);
+const loadDemoFeedback = () => import("@/lib/practice/demo-feedback").then((m) => m.DEMO_FEEDBACK);
+
+/**
+ * Dynamically imports the transcript formatter and triggers a `.txt` download.
+ * Returns `false` if the chunk import or download fails so the caller can show an alert notice.
+ */
+export async function downloadPracticeTranscript(
+  mode: ModeId,
+  modeInfo: ReturnType<typeof getMode>,
+  messages: ChatMessage[],
+  feedback: Feedback | null,
+  loadTranscript = () => import("@/lib/practice/transcript"),
+): Promise<boolean> {
+  try {
+    const { transcriptText } = await loadTranscript();
+    const text = transcriptText(modeInfo, messages, feedback);
+    downloadBlobFile(`practica-${mode}.txt`, text);
+    toast("Transcripción descargada");
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 type Phase = "setup" | "chat" | "feedback";
 
@@ -44,21 +69,29 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
   const [rawFeedback, setRawFeedback] = useState<string | null>(null);
   const [readAloud, setReadAloud] = useState(false);
   const [showSampleFeedback, setShowSampleFeedback] = useState(false);
-  const [sampleFeedbackMap, setSampleFeedbackMap] = useState<Record<ModeId, Feedback> | null>(null);
-  const [HistoryPanelComp, setHistoryPanelComp] = useState<ComponentType<HistoryPanelProps> | null>(
-    null,
-  );
-  const [FeedbackCardsComp, setFeedbackCardsComp] =
-    useState<ComponentType<FeedbackCardsProps> | null>(null);
   const [saved, setSaved] = useState<"yes" | "no" | null>(null);
   const abort = useRef<AbortController | null>(null);
   const readAloudRef = useRef(false);
+  const stageBodyRef = useRef<HTMLDivElement>(null);
   const clock = useStopwatch();
   const history = useHistory();
+
+  useFocusOnTransition(phase, stageBodyRef, { preventScroll: true });
 
   const stored = useStoredKey(provider);
   const model = models[provider].trim() || PROVIDERS[provider].defaultModel;
   const modeInfo = getMode(mode);
+
+  // Lazy-load the browser history panel right after mount so First Load JS stays lean.
+  const historyPanel = useDynamicModule(loadHistoryPanel);
+  // Lazy-load FeedbackCards only when showing a sample preview or finished feedback.
+  const feedbackCards = useDynamicModule(loadFeedbackCards, {
+    enabled: showSampleFeedback || phase === "feedback",
+  });
+  // Lazy-load sample feedback data only when requested before adding a BYOK key.
+  const sampleFeedback = useDynamicModule(loadDemoFeedback, {
+    enabled: showSampleFeedback,
+  });
 
   // Leaving the page cancels any reply in flight and any speech.
   useEffect(
@@ -68,41 +101,6 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
     },
     [],
   );
-
-  // Lazy-load the browser history panel right after mount so First Load JS stays lean.
-  useEffect(() => {
-    let active = true;
-    void import("./HistoryPanel").then((m) => {
-      if (active) setHistoryPanelComp(() => m.HistoryPanel);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  // Lazy-load FeedbackCards only when showing a sample preview or finished feedback.
-  useEffect(() => {
-    if ((!showSampleFeedback && phase !== "feedback") || FeedbackCardsComp) return;
-    let active = true;
-    void import("./FeedbackCards").then((m) => {
-      if (active) setFeedbackCardsComp(() => m.FeedbackCards);
-    });
-    return () => {
-      active = false;
-    };
-  }, [showSampleFeedback, phase, FeedbackCardsComp]);
-
-  // Lazy-load sample feedback data only when requested before adding a BYOK key.
-  useEffect(() => {
-    if (!showSampleFeedback || sampleFeedbackMap) return;
-    let active = true;
-    void import("@/lib/practice/demo-feedback").then((m) => {
-      if (active) setSampleFeedbackMap(m.DEMO_FEEDBACK);
-    });
-    return () => {
-      active = false;
-    };
-  }, [showSampleFeedback, sampleFeedbackMap]);
 
   function changeReadAloud(on: boolean) {
     readAloudRef.current = on;
@@ -212,15 +210,13 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
   }
 
   async function download() {
-    const { transcriptText } = await import("@/lib/practice/transcript");
-    const text = transcriptText(modeInfo, messages, feedback);
-    const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `practica-${mode}.txt`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast("Transcripción descargada");
+    setError(null);
+    const ok = await downloadPracticeTranscript(mode, modeInfo, messages, feedback);
+    if (!ok) {
+      setError(
+        "No se ha podido preparar la transcripción. Revisa tu conexión e inténtalo de nuevo.",
+      );
+    }
   }
 
   const userTurns = messages.filter((m) => m.role === "user" && m.content !== START_MESSAGE).length;
@@ -250,7 +246,18 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
         </Steps>
 
         <div className={styles.stage}>
-          <div className={styles.stageBody}>
+          <div
+            className={styles.stageBody}
+            ref={stageBodyRef}
+            tabIndex={-1}
+            aria-label={
+              phase === "setup"
+                ? "Preparación de la práctica"
+                : phase === "chat"
+                  ? "Sesión de práctica"
+                  : "Feedback de la sesión"
+            }
+          >
             {phase === "setup" ? (
               <>
                 <div className={styles.demoHead}>
@@ -297,8 +304,24 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
                         terminar.
                       </p>
                     </div>
-                    {sampleFeedbackMap && FeedbackCardsComp ? (
-                      <FeedbackCardsComp feedback={sampleFeedbackMap[mode]} />
+                    {sampleFeedback.value && feedbackCards.value ? (
+                      <feedbackCards.value feedback={sampleFeedback.value[mode]} />
+                    ) : sampleFeedback.status === "error" || feedbackCards.status === "error" ? (
+                      <div className={styles.errorBox}>
+                        <Notice tone="alert">
+                          No se ha podido cargar el ejemplo de feedback. Revisa tu conexión e
+                          inténtalo de nuevo.
+                        </Notice>
+                        <Button
+                          variant="secondary"
+                          onClick={() => {
+                            if (sampleFeedback.status === "error") sampleFeedback.retry();
+                            if (feedbackCards.status === "error") feedbackCards.retry();
+                          }}
+                        >
+                          Reintentar
+                        </Button>
+                      </div>
                     ) : (
                       <p className={styles.muted} role="status">
                         Cargando ejemplo de feedback...
@@ -356,8 +379,18 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
             {phase === "feedback" ? (
               <>
                 {feedback ? (
-                  FeedbackCardsComp ? (
-                    <FeedbackCardsComp feedback={feedback} />
+                  feedbackCards.value ? (
+                    <feedbackCards.value feedback={feedback} />
+                  ) : feedbackCards.status === "error" ? (
+                    <div className={styles.errorBox}>
+                      <Notice tone="alert">
+                        No se ha podido cargar la vista de feedback. Revisa tu conexión e inténtalo
+                        de nuevo.
+                      </Notice>
+                      <Button variant="secondary" onClick={feedbackCards.retry}>
+                        Reintentar
+                      </Button>
+                    </div>
                   ) : (
                     <p className={styles.muted} role="status">
                       Cargando feedback...
@@ -394,7 +427,19 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
         </div>
       </div>
       <div className={styles.below}>
-        {HistoryPanelComp ? <HistoryPanelComp history={history} /> : null}
+        {historyPanel.value ? (
+          <historyPanel.value history={history} />
+        ) : historyPanel.status === "error" ? (
+          <div className={styles.errorBox}>
+            <Notice tone="alert">
+              No se ha podido cargar tu historial de sesiones. Revisa tu conexión e inténtalo de
+              nuevo.
+            </Notice>
+            <Button variant="secondary" onClick={historyPanel.retry}>
+              Reintentar
+            </Button>
+          </div>
+        ) : null}
       </div>
     </>
   );

@@ -14,7 +14,31 @@
 .stageDone {
   fill: color-mix(in oklch, var(--color-success) 13%, var(--color-surface));
   stroke: var(--color-success);
+  stroke-width: 2.5;
+}
+
+.stageDoneBadge {
+  fill: var(--color-success);
+  stroke: var(--color-surface);
+  stroke-width: 1.5;
+}
+
+.stageDoneCheck {
+  fill: none;
+  stroke: var(--color-surface);
   stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.stageActiveRing {
+  fill: var(--color-surface);
+  stroke: var(--color-accent);
+  stroke-width: 1.5;
+}
+
+.stageActiveDot {
+  fill: var(--color-accent);
 }
 
 .arrow {

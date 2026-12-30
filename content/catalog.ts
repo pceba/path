@@ -14,34 +14,22 @@
  * Plain data and pure helpers only: safe to import from server and client components.
  */
 
-export type IndustrySlug =
-  | "consultoria"
-  | "inteligencia-artificial"
-  | "data-science"
-  | "private-equity"
-  | "banca-de-inversion"
-  | "big-law"
-  | "emprendimiento";
+import {
+  INDUSTRY_META,
+  industryHref,
+  type IndustryMeta,
+  type IndustrySlug,
+  type RustIndustry,
+} from "./catalog-meta";
 
-/**
- * Matches the Rust `Industry` enum (crates/cw-domain) used by postings and matching. It is the
- * engine's list, not the site's: an industry the engine has no rules for yet has no `rust` value.
- */
-export type RustIndustry =
-  | "consulting"
-  | "ai"
-  | "data-science"
-  | "private-equity"
-  | "investment-banking"
-  | "big-law"
-  | "entrepreneurship";
+export { INDUSTRY_META, industryHref, type IndustryMeta, type IndustrySlug, type RustIndustry };
 
 /**
  * `live`: the chapters carry cited content. `preparing`: the ten chapters exist as MDX outlines
  * (what each will cover, no facts). The hub and every chapter render in both cases; the status
  * is never shown to readers as a badge.
  */
-export type Status = "live" | "preparing";
+type Status = "live" | "preparing";
 
 export type Page = {
   slug: string;
@@ -147,10 +135,14 @@ function chapters(info: Record<SectionSlug, Chapter>): Page[] {
   }));
 }
 
+const INDUSTRY_TITLE: Record<IndustrySlug, string> = Object.fromEntries(
+  INDUSTRY_META.map((m) => [m.slug, m.title]),
+) as Record<IndustrySlug, string>;
+
 export const INDUSTRIES: readonly Industry[] = [
   {
     slug: "consultoria",
-    title: "Consultoría",
+    title: INDUSTRY_TITLE.consultoria,
     rust: "consulting",
     line: "Asesorar a empresas por proyectos: estrategia, gestión y tecnología.",
     status: "live",
@@ -197,7 +189,7 @@ export const INDUSTRIES: readonly Industry[] = [
   },
   {
     slug: "inteligencia-artificial",
-    title: "Inteligencia artificial",
+    title: INDUSTRY_TITLE["inteligencia-artificial"],
     short: "IA",
     rust: "ai",
     line: "Construir, integrar y evaluar sistemas de inteligencia artificial, y los puestos que giran en torno a ellos.",
@@ -244,7 +236,7 @@ export const INDUSTRIES: readonly Industry[] = [
   },
   {
     slug: "data-science",
-    title: "Data science",
+    title: INDUSTRY_TITLE["data-science"],
     rust: "data-science",
     line: "Analizar datos y construir modelos que ayudan a tomar decisiones.",
     status: "live",
@@ -289,7 +281,7 @@ export const INDUSTRIES: readonly Industry[] = [
   },
   {
     slug: "private-equity",
-    title: "Private equity",
+    title: INDUSTRY_TITLE["private-equity"],
     rust: "private-equity",
     line: "Fondos que compran participaciones en empresas, las gestionan durante años y las venden.",
     status: "live",
@@ -334,7 +326,7 @@ export const INDUSTRIES: readonly Industry[] = [
   },
   {
     slug: "banca-de-inversion",
-    title: "Banca de inversión",
+    title: INDUSTRY_TITLE["banca-de-inversion"],
     rust: "investment-banking",
     line: "Asesorar a empresas en compras, ventas, fusiones y salidas a bolsa.",
     status: "live",
@@ -385,7 +377,7 @@ export const INDUSTRIES: readonly Industry[] = [
   },
   {
     slug: "big-law",
-    title: "Big Law",
+    title: INDUSTRY_TITLE["big-law"],
     rust: "big-law",
     line: "Los grandes despachos de abogados de negocios: operaciones, litigios y regulación.",
     status: "live",
@@ -429,7 +421,7 @@ export const INDUSTRIES: readonly Industry[] = [
   },
   {
     slug: "emprendimiento",
-    title: "Emprendimiento",
+    title: INDUSTRY_TITLE.emprendimiento,
     rust: "entrepreneurship",
     line: "Montar una empresa propia o crecer dentro de una startup, desde la primera idea hasta el primer cliente.",
     status: "live",
@@ -947,7 +939,6 @@ export function engineIndustry(slug: string): RustIndustry | undefined {
   return getIndustry(slug)?.rust;
 }
 
-export const industryHref = (slug: string) => `/industrias/${slug}`;
 export const pageHref = (industry: string, page: string) => `/industrias/${industry}/${page}`;
 /**
  * Guides live under `/preparacion/guias/<slug>`. `cv-y-carta` is the exception: it became the CV

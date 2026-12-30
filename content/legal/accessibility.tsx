@@ -42,6 +42,12 @@ export function AccessibilityBody() {
           <code>prefers-reduced-motion</code> para desactivar animaciones y movimiento automático.
         </li>
         <li>
+          <strong>Control de movimiento en el muro de empresas:</strong> el carrusel de logotipos de
+          la portada incluye un botón visible para pausar y reanudar el desplazamiento, se detiene
+          al situar el foco del teclado o el puntero sobre él y pasa a una lista estática cuando{" "}
+          <code>prefers-reduced-motion</code> está activado.
+        </li>
+        <li>
           <strong>Comprobación continua:</strong> ejecutamos pruebas automatizadas de accesibilidad
           (axe) en escritorio y móvil.
         </li>
@@ -77,7 +83,7 @@ export function AccessibilityBody() {
       <h2>5. Fecha de esta declaración</h2>
       <p>
         Esta declaración de accesibilidad fue elaborada y revisada el{" "}
-        <strong>3 de diciembre de 2026</strong> mediante pruebas internas manuales con teclado y
+        <strong>30 de diciembre de 2026</strong> mediante pruebas internas manuales con teclado y
         comprobaciones automatizadas con axe.
       </p>
     </>

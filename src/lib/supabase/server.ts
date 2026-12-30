@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { getSupabaseEnv } from "./env";
@@ -20,3 +21,14 @@ export async function createClient() {
     },
   });
 }
+
+/**
+ * Request-scoped server client and authenticated user. Wrapped in `React.cache` so multiple
+ * Server Components or helpers called within the same render share one `auth.getUser()` call.
+ */
+export const getServerAuth = cache(async () => {
+  const supabase = await createClient();
+  if (!supabase) return { supabase: null, user: null };
+  const { data } = await supabase.auth.getUser();
+  return { supabase, user: data.user };
+});

@@ -50,13 +50,6 @@ export function ApplicationForm({
     setFormError((await onSubmit(result.value)) ?? null);
   }
 
-  const err = (key: keyof ApplicationDraft) =>
-    errors[key] ? (
-      <span className={styles.fieldError} role="alert">
-        {errors[key]}
-      </span>
-    ) : null;
-
   return (
     <form
       className={styles.form}
@@ -70,7 +63,7 @@ export function ApplicationForm({
 
       <fieldset className={styles.group}>
         <legend className={styles.legend}>La oferta</legend>
-        <Field id="f-firm" label="Empresa *" hint={err("firm")}>
+        <Field id="f-firm" label="Empresa *" error={errors.firm}>
           <Input
             id="f-firm"
             name="firm"
@@ -80,7 +73,6 @@ export function ApplicationForm({
             required
             autoFocus
             autoComplete="off"
-            aria-invalid={!!errors.firm}
           />
           <datalist id="f-firm-list">
             {companies.map((c) => (
@@ -88,7 +80,7 @@ export function ApplicationForm({
             ))}
           </datalist>
         </Field>
-        <Field id="f-role" label="Puesto o programa" hint={err("role")}>
+        <Field id="f-role" label="Puesto o programa" error={errors.role}>
           <Input id="f-role" name="role" defaultValue={val(start.role)} maxLength={LIMITS.role} />
         </Field>
         <Field id="f-industry" label="Sector">
@@ -106,7 +98,7 @@ export function ApplicationForm({
             ))}
           </select>
         </Field>
-        <Field id="f-url" label="Enlace a la oferta" hint={err("url") ?? "Solo https://"}>
+        <Field id="f-url" label="Enlace a la oferta" hint="Solo https://" error={errors.url}>
           <Input
             id="f-url"
             name="url"
@@ -130,7 +122,7 @@ export function ApplicationForm({
             ))}
           </select>
         </Field>
-        <Field id="f-applied" label="Fecha de envío" hint={err("applied_on")}>
+        <Field id="f-applied" label="Fecha de envío" error={errors.applied_on}>
           <Input
             id="f-applied"
             name="applied_on"
@@ -138,7 +130,7 @@ export function ApplicationForm({
             defaultValue={val(start.applied_on)}
           />
         </Field>
-        <Field id="f-next" label="Próximo paso" hint={err("next_step")}>
+        <Field id="f-next" label="Próximo paso" error={errors.next_step}>
           <Input
             id="f-next"
             name="next_step"
@@ -147,7 +139,7 @@ export function ApplicationForm({
             placeholder="Ej.: Entrevista con RR. HH."
           />
         </Field>
-        <Field id="f-next-on" label="Fecha del paso" hint={err("next_step_on")}>
+        <Field id="f-next-on" label="Fecha del paso" error={errors.next_step_on}>
           <Input
             id="f-next-on"
             name="next_step_on"
@@ -157,7 +149,7 @@ export function ApplicationForm({
         </Field>
       </fieldset>
 
-      <Field id="f-notes" label="Notas" hint={err("notes")}>
+      <Field id="f-notes" label="Notas" error={errors.notes}>
         <textarea
           id="f-notes"
           name="notes"

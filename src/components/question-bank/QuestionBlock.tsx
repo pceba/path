@@ -47,7 +47,10 @@ export function QuestionBlock({ q, n }: { q: BankQuestion; n: number }) {
         </div>
 
         <div className={`${styles.actions} ${styles.noPrint}`}>
-          <QuestionRehearsal q={q}>
+          <QuestionRehearsal
+            questionId={q.id}
+            rubric={rubric.map(({ id, label }) => ({ id, label }))}
+          >
             <Link href={practiceHref(q)} className={styles.practiceLink}>
               Practicar con IA
               <span className="sr-only"> esta pregunta: {q.topic}</span>

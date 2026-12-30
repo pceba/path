@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useId, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Button } from "@/components/ui";
-import { rubricOf, type BankQuestion } from "@/lib/question-bank/questions";
+import { useReturnFocus } from "@/lib/a11y/focus";
 import {
   formatRehearsalScore,
   getQuestionPracticeServerSnapshot,
@@ -14,6 +14,8 @@ import styles from "./question-rehearsal.module.css";
 
 const REHEARSAL_SECONDS = 120;
 const SCORE_STEPS = [1, 2, 3, 4, 5] as const;
+
+type RehearsalCriterion = { id: string; label: string };
 
 function formatTimer(seconds: number): string {
   const clamped = Math.max(0, seconds);
@@ -27,24 +29,34 @@ function formatTimer(seconds: number): string {
  * `children` sits next to the button (the link to the AI practice).
  * Uses <div>/<fieldset> (never <ul>) to preserve the 4-item rubric list structure in QuestionBlock.
  */
-export function QuestionRehearsal({ q, children }: { q: BankQuestion; children?: ReactNode }) {
+export function QuestionRehearsal({
+  questionId,
+  rubric,
+  children,
+}: {
+  questionId: string;
+  rubric: readonly RehearsalCriterion[];
+  children?: ReactNode;
+}) {
   const panelId = useId();
   const notesId = useId();
-  const rubric = rubricOf(q);
 
   const practiceMap = useSyncExternalStore(
     subscribeQuestionPractice,
     getQuestionPracticeSnapshot,
     getQuestionPracticeServerSnapshot,
   );
-  const saved = practiceMap[q.id];
+  const saved = practiceMap[questionId];
 
   const [open, setOpen] = useState(false);
+  const toggleBtnRef = useRef<HTMLButtonElement>(null);
   const [secondsLeft, setSecondsLeft] = useState(REHEARSAL_SECONDS);
   const [running, setRunning] = useState(false);
   const [notes, setNotes] = useState("");
   const [scores, setScores] = useState<Record<string, number>>({});
   const [justSaved, setJustSaved] = useState(false);
+
+  useReturnFocus(open, toggleBtnRef);
 
   useEffect(() => {
     if (!open || !running) return;
@@ -85,7 +97,7 @@ export function QuestionRehearsal({ q, children }: { q: BankQuestion; children?:
   }
 
   function handleSave() {
-    const result = saveQuestionPractice(q.id, scores);
+    const result = saveQuestionPractice(questionId, scores);
     if (!result) return;
     setRunning(false);
     setJustSaved(true);
@@ -101,18 +113,19 @@ export function QuestionRehearsal({ q, children }: { q: BankQuestion; children?:
     <div className={styles.root}>
       <div className={styles.triggerRow}>
         <button
+          ref={toggleBtnRef}
           type="button"
           className={styles.toggleBtn}
           aria-expanded={open}
           aria-controls={panelId}
-          data-testid={`rehearsal-toggle-${q.id}`}
+          data-testid={`rehearsal-toggle-${questionId}`}
           onClick={handleToggleOpen}
         >
           {open ? "Cerrar ensayo" : "Ensayar sin IA (2 min)"}
         </button>
 
         {saved ? (
-          <span className={styles.pill} data-testid={`rehearsal-pill-${q.id}`}>
+          <span className={styles.pill} data-testid={`rehearsal-pill-${questionId}`}>
             Ensayada: {formatRehearsalScore(saved.avgScore)}/5
           </span>
         ) : null}
@@ -120,7 +133,7 @@ export function QuestionRehearsal({ q, children }: { q: BankQuestion; children?:
       </div>
 
       {open ? (
-        <div id={panelId} className={styles.panel} data-testid={`rehearsal-panel-${q.id}`}>
+        <div id={panelId} className={styles.panel} data-testid={`rehearsal-panel-${questionId}`}>
           <div className={styles.timerBar}>
             <div className={styles.timerReadout}>
               <span className={styles.timerLabel}>Cronómetro</span>

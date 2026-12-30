@@ -127,6 +127,28 @@ test("template workshop switches between Spanish CV, English CV and cover letter
   await expect(toastRegion).toContainText(/Plantilla copiada/i);
 });
 
+test("template workshop shows fallback toast when clipboard write fails", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: () => Promise.reject(new DOMException("Permission denied", "NotAllowedError")),
+      },
+    });
+  });
+
+  await page.goto(PATH);
+
+  const copyButton = page.getByRole("button", { name: "Copiar plantilla" });
+  await copyButton.click();
+
+  const toastRegion = page.getByRole("region", { name: "Avisos" });
+  await expect(toastRegion).toContainText(
+    "No se pudo copiar automáticamente. Selecciona el texto en el recuadro.",
+  );
+  await expect(copyButton).toBeVisible();
+});
+
 test("WCAG 2.2 AA check and zero horizontal overflow on desktop and 375 px", async ({ page }) => {
   for (const viewport of [
     { width: 1280, height: 800 },

@@ -3,10 +3,11 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@/components/icons";
 import { Button, Tag, toast } from "@/components/ui";
+import { downloadBlobFile } from "@/lib/browser/download";
 import { CV_TEMPLATES, type CvTemplate } from "../../../content/preparacion/cv-templates";
 import styles from "./cv-templates.module.css";
 
-/** Copies plain text via Clipboard API with a safe textarea fallback. */
+/** Copies plain text via the Clipboard API. */
 async function copyPlainText(text: string): Promise<boolean> {
   try {
     if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
@@ -14,38 +15,10 @@ async function copyPlainText(text: string): Promise<boolean> {
       return true;
     }
   } catch {
-    // Fall back to execCommand when clipboard permissions are restricted.
-  }
-
-  try {
-    const textarea = document.createElement("textarea");
-    textarea.value = text;
-    textarea.setAttribute("readonly", "");
-    textarea.style.position = "fixed";
-    textarea.style.opacity = "0";
-    textarea.style.pointerEvents = "none";
-    document.body.appendChild(textarea);
-    textarea.select();
-    const ok = document.execCommand("copy");
-    document.body.removeChild(textarea);
-    return ok;
-  } catch {
     return false;
   }
-}
 
-/** Triggers a UTF-8 plain-text file download in the browser. */
-function downloadTextFile(filename: string, content: string): void {
-  const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  link.style.display = "none";
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return false;
 }
 
 export function CvTemplates({ templates = CV_TEMPLATES }: { templates?: readonly CvTemplate[] }) {
@@ -83,7 +56,7 @@ export function CvTemplates({ templates = CV_TEMPLATES }: { templates?: readonly
   }
 
   function handleDownload(template: CvTemplate) {
-    downloadTextFile(template.filename, template.content);
+    downloadBlobFile(template.filename, template.content);
     toast(`Descargando ${template.filename}`);
   }
 

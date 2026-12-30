@@ -34,14 +34,38 @@ async function expectNamedModal(page: Page, name: string | RegExp) {
 test.describe(`open states`, () => {
   test.use({ reducedMotion: "reduce" });
 
-  test("mobile menu (popover)", async ({ page, isMobile }) => {
+  test("mobile menu (modal dialog)", async ({ page, isMobile }) => {
     test.skip(!isMobile, "phone only");
     await page.goto("/");
-    await page.getByRole("button", { name: "Menú" }).click();
-    const menu = page.locator("#menu-movil");
-    await expect(menu).toBeVisible();
+    const trigger = page.getByRole("button", { name: "Menú", exact: true });
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(trigger).toHaveAttribute("aria-controls", "menu-movil");
+    await trigger.click();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    const menu = await expectNamedModal(page, "Menú principal");
+    await expect(menu).toHaveId("menu-movil");
     await expect(menu.getByRole("navigation", { name: "Principal (móvil)" })).toBeVisible();
+    await expect(page.locator("#menu-movil :focus")).toHaveCount(1);
+
+    // Tabbing past all controls stays trapped in #menu-movil and never reaches background controls.
+    const tabbableCount = await menu.locator("a[href], button:not([disabled])").count();
+    for (let i = 0; i < tabbableCount + 2; i++) {
+      await page.keyboard.press("Tab");
+      const escapedToBackground = await page.evaluate(() => {
+        const active = document.activeElement;
+        const dialog = document.getElementById("menu-movil");
+        return active !== null && active !== document.body && !dialog?.contains(active);
+      });
+      expect(escapedToBackground, `Tab step ${i + 1} escaped to background`).toBe(false);
+    }
+    await page.keyboard.press("Shift+Tab");
+    await expect(page.locator("#menu-movil :focus")).toHaveCount(1);
+
     await expectClean(page, `mobile menu`);
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(trigger).toBeFocused();
   });
 
   test("desktop dropdown menus, each of the four pillars", async ({ page, isMobile }) => {
@@ -117,6 +141,44 @@ test.describe(`open states`, () => {
     await expectClean(page, `sources drawer`);
   });
 
+  test("calendario: heading order and timeline semantics", async ({ page, isMobile }) => {
+    await page.goto("/calendario");
+    await page.waitForLoadState("networkidle");
+    await expectClean(page, `calendario (${isMobile ? "mobile" : "desktop"})`);
+
+    // axe's heading-order rule is tagged best-practice rather than wcag2*, so check it explicitly.
+    const { violations: headingViolations } = await new AxeBuilder({ page })
+      .withRules(["heading-order"])
+      .analyze();
+    expect(headingViolations, "heading-order violations on /calendario").toEqual([]);
+
+    const emptyHeading = page.getByRole("heading", {
+      level: 2,
+      name: "Aún no hay fechas publicadas",
+    });
+    const timeline = page.getByRole("table", { name: "Calendario de 12 meses" });
+
+    if ((await timeline.count()) > 0 && !isMobile) {
+      await expect(timeline).toHaveAttribute("aria-colcount", "13");
+      const cells = timeline.locator('[role="cell"]');
+      const cellCount = await cells.count();
+      expect(cellCount).toBeGreaterThan(0);
+      for (let i = 0; i < cellCount; i++) {
+        await expect(cells.nth(i)).toHaveAttribute("aria-colspan", "12");
+      }
+      const bars = timeline.locator('[role="cell"] > span[title]');
+      const barCount = await bars.count();
+      for (let i = 0; i < barCount; i++) {
+        const bar = bars.nth(i);
+        await expect(bar.locator(".sr-only")).not.toBeEmpty();
+        const box = await bar.boundingBox();
+        expect(box?.height).toBeCloseTo(12, 0);
+      }
+    } else if ((await emptyHeading.count()) > 0) {
+      await expect(emptyHeading).toBeVisible();
+    }
+  });
+
   test("filter sheet (phone) on /calendario", async ({ page, isMobile }) => {
     test.skip(!isMobile, "the filters are a sheet below 40 rem only");
     await page.goto("/calendario");
@@ -137,6 +199,64 @@ test.describe(`open states`, () => {
     await expect(region).toContainText("candidaturas");
     await expect(region.getByRole("button", { name: "Cerrar aviso" })).toBeVisible();
     await expectClean(page, `toast`);
+  });
+
+  test("stacked toasts stay opaque with AA contrast and pause on hover or focus", async ({
+    page,
+    isMobile,
+  }) => {
+    await page.goto("/calendario");
+    await page.waitForLoadState("networkidle");
+
+    const buttons = page.getByRole("button", { name: /^Añadir a candidaturas/ });
+    for (let i = 0; i < 3; i++) {
+      await buttons.nth(i).click();
+    }
+
+    const region = page.getByRole("region", { name: "Avisos" });
+    const toasts = region.locator("> div");
+    await expect(toasts).toHaveCount(3);
+
+    // Every visible stacked toast (depths 0, 1, 2) stays fully opaque.
+    const opacities = await toasts.evaluateAll((els) =>
+      els.map((el) => getComputedStyle(el).opacity),
+    );
+    expect(opacities).toEqual(["1", "1", "1"]);
+    await expectClean(page, `stacked toasts`);
+
+    // Dismiss existing toasts, then verify pause/resume timing deterministically with a fake clock.
+    for (let i = 0; i < 3; i++) {
+      await region.getByRole("button", { name: "Cerrar aviso" }).first().click();
+    }
+    await expect(toasts).toHaveCount(0);
+
+    await page.clock.install();
+    await buttons.nth(3).click();
+    await expect(toasts).toHaveCount(1);
+
+    // Pause on keyboard focus of the dismiss button beyond the 6000ms auto-dismiss window.
+    await page.clock.runFor(2000);
+    const closeBtn = region.getByRole("button", { name: "Cerrar aviso" }).first();
+    await closeBtn.focus();
+    await page.clock.runFor(10000);
+    await expect(toasts).toHaveCount(1);
+
+    // On desktop, hovering also keeps timers paused even after focus leaves.
+    if (!isMobile) {
+      await toasts.first().hover();
+      await closeBtn.evaluate((el) => (el as HTMLElement).blur());
+      await page.clock.runFor(10000);
+      await expect(toasts).toHaveCount(1);
+      await page.mouse.move(0, 0);
+    } else {
+      await closeBtn.evaluate((el) => (el as HTMLElement).blur());
+    }
+
+    // Remaining time (~4000ms) resumes and dismisses the toast cleanly.
+    await page.clock.runFor(3500);
+    await expect(toasts).toHaveCount(1);
+    await page.clock.runFor(1000);
+    await expect(toasts).toHaveCount(0);
   });
 
   test("tracker: open form, then the undo bar after a delete", async ({ page }) => {

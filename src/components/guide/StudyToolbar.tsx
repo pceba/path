@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { Icon } from "@/components/icons";
+import { downloadBlobFile } from "@/lib/browser/download";
 import {
   clearStudyNote,
   exportStudyNotesMarkdown,
@@ -158,7 +159,12 @@ export function StudyToolbar({ noteKey }: StudyToolbarProps) {
             className={styles.icon}
           />
           <span>{isBookmarked ? "Guardado" : "Guardar"}</span>
-          {!isBookmarked && hasNote ? <span className={styles.noteDot} aria-hidden="true" /> : null}
+          {!isBookmarked && hasNote ? (
+            <>
+              <span className={styles.noteDot} aria-hidden="true" />
+              <span className="sr-only"> (con notas)</span>
+            </>
+          ) : null}
         </span>
       </button>
     </div>
@@ -262,15 +268,7 @@ export function ChapterNotesPanel({ noteKey, title, href }: StudyToolbarProps) {
       setDraft(null);
     }
     const markdown = exportStudyNotesMarkdown(readAllStudyNotes());
-    const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "path-notas.md";
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadBlobFile("path-notas.md", markdown, "text/markdown;charset=utf-8");
   };
 
   const showSavedStatus = savedNotice || isBookmarked || value.trim().length > 0;

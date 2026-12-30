@@ -24,7 +24,7 @@ export type ExpectedSkill = {
   terms: string[];
 };
 
-export type SkillSource = { id: string; label: string; href?: string };
+type SkillSource = { id: string; label: string; href?: string };
 
 export type IndustrySkills = {
   /** `provisional`: the industry guide is not published yet; shown with that label. */

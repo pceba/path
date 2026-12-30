@@ -8,6 +8,7 @@ import {
 } from "@/components/exercises/InteractiveCaseShell";
 import { RadioQuestion, SelectField } from "@/components/exercises/SimulatorFields";
 import sim from "@/components/exercises/simulator.module.css";
+import { Icon } from "@/components/icons";
 import styles from "./rag-simulator.module.css";
 
 const STEPS: readonly SimulatorStepMeta[] = [
@@ -74,6 +75,44 @@ const RETRIEVAL_BLOCKS = [
 
 const REQUIRED_RETRIEVAL = ["structural", "hybrid", "metadata", "reranker"] as const;
 
+function StageBadge({
+  x,
+  width,
+  done,
+  active,
+}: {
+  x: number;
+  width: number;
+  done: boolean;
+  active: boolean;
+}) {
+  const cx = x + width - 6;
+  const cy = 18;
+
+  if (done) {
+    return (
+      <g aria-hidden="true" data-stage-badge="done">
+        <circle cx={cx} cy={cy} r={7} className={styles.stageDoneBadge} />
+        <path
+          d={`M${cx - 3.1} ${cy + 0.2} L${cx - 0.8} ${cy + 2.5} L${cx + 3.2} ${cy - 2.3}`}
+          className={styles.stageDoneCheck}
+        />
+      </g>
+    );
+  }
+
+  if (active) {
+    return (
+      <g aria-hidden="true" data-stage-badge="active">
+        <circle cx={cx} cy={cy} r={5.5} className={styles.stageActiveRing} />
+        <circle cx={cx} cy={cy} r={2.5} className={styles.stageActiveDot} />
+      </g>
+    );
+  }
+
+  return null;
+}
+
 function RagPipelineSvg({
   s1Done,
   s2Done,
@@ -105,6 +144,7 @@ function RagPipelineSvg({
       >
         {/* Stage 1: PII Guardrail */}
         <rect x="6" y="12" width="104" height="70" rx="8" className={stageClass(s4Done, false)} />
+        <StageBadge x={6} width={104} done={s4Done} active={false} />
         <text x="58" y="30" textAnchor="middle" className={styles.stageNum}>
           1. ENTRADA
         </text>
@@ -126,6 +166,7 @@ function RagPipelineSvg({
           rx="8"
           className={stageClass(s2Done, s1Done)}
         />
+        <StageBadge x={128} width={104} done={s2Done} active={s1Done} />
         <text x="180" y="30" textAnchor="middle" className={styles.stageNum}>
           2. ÍNDICE
         </text>
@@ -147,6 +188,7 @@ function RagPipelineSvg({
           rx="8"
           className={stageClass(s2Done, s1Done)}
         />
+        <StageBadge x={250} width={104} done={s2Done} active={s1Done} />
         <text x="302" y="30" textAnchor="middle" className={styles.stageNum}>
           3. RETRIEVAL
         </text>
@@ -168,6 +210,7 @@ function RagPipelineSvg({
           rx="8"
           className={stageClass(s1Done && s4Done, s1Done)}
         />
+        <StageBadge x={372} width={104} done={s1Done && s4Done} active={s1Done} />
         <text x="424" y="30" textAnchor="middle" className={styles.stageNum}>
           4. LLM RAG
         </text>
@@ -182,6 +225,7 @@ function RagPipelineSvg({
 
         {/* Stage 5: Eval Triad */}
         <rect x="494" y="12" width="100" height="70" rx="8" className={stageClass(s3Done, false)} />
+        <StageBadge x={494} width={100} done={s3Done} active={false} />
         <text x="544" y="30" textAnchor="middle" className={styles.stageNum}>
           5. EVAL
         </text>
@@ -407,7 +451,11 @@ export function RagArchitectureSimulator() {
             </p>
           </div>
 
-          <fieldset className={sim.fieldset}>
+          <fieldset
+            className={sim.fieldset}
+            aria-invalid={s2Checked && !s2Done ? true : undefined}
+            aria-describedby={s2Checked ? `${uid}-retrieval-status` : undefined}
+          >
             <legend>Marca exactamente los 4 componentes que incluirías:</legend>
             {RETRIEVAL_BLOCKS.map((b) => {
               const checked = blocks.includes(b.id);
@@ -423,10 +471,42 @@ export function RagArchitectureSimulator() {
               return (
                 <label key={b.id} className={sim.option} data-state={state}>
                   <input type="checkbox" checked={checked} onChange={() => toggleBlock(b.id)} />
-                  <span>{b.label}</span>
+                  <span className={sim.optionContent}>
+                    <span>{b.label}</span>
+                    {state ? (
+                      <span className={sim.optionCue} data-state={state}>
+                        <Icon
+                          name={state === "good" ? "success" : "danger"}
+                          size={14}
+                          className={sim.fieldStatusIcon}
+                        />
+                        <span>
+                          {state === "good" ? "Correcto" : checked ? "No incluir" : "Falta marcar"}
+                        </span>
+                      </span>
+                    ) : null}
+                  </span>
                 </label>
               );
             })}
+            {s2Checked ? (
+              <p
+                id={`${uid}-retrieval-status`}
+                className={sim.fieldStatus}
+                data-state={s2Done ? "good" : "bad"}
+              >
+                <Icon
+                  name={s2Done ? "success" : "danger"}
+                  size={14}
+                  className={sim.fieldStatusIcon}
+                />
+                <span>
+                  {s2Done
+                    ? "Correcto: 4 bloques clave seleccionados"
+                    : "Revisa los bloques marcados y los que faltan"}
+                </span>
+              </p>
+            ) : null}
           </fieldset>
 
           <button type="submit" className={sim.checkBtn}>
@@ -588,36 +668,26 @@ export function RagArchitectureSimulator() {
               </option>
             </SelectField>
 
-            <div className={sim.selectField}>
-              <label htmlFor={`${uid}-g-hall`} className={sim.label}>
-                Fallo 3: el gestor pregunta algo que no consta en ningún documento
-              </label>
-              <select
-                id={`${uid}-g-hall`}
-                className={sim.select}
-                value={guardHallucination}
-                data-state={
-                  s4Checked
-                    ? guardHallucination === "reranker-threshold"
-                      ? "good"
-                      : "bad"
-                    : undefined
-                }
-                onChange={(e) => {
-                  setGuardHallucination(e.target.value);
-                  setS4Checked(false);
-                }}
-              >
-                <option value="">Elige un guardrail…</option>
-                <option value="reranker-threshold">
-                  Umbral mínimo de confianza en el re-ranker → abstención explícita y escalado a
-                  soporte interno
-                </option>
-                <option value="higher-temp">
-                  Subir la temperatura del LLM para que redacte una respuesta más completa
-                </option>
-              </select>
-            </div>
+            <SelectField
+              id={`${uid}-g-hall`}
+              label="Fallo 3: el gestor pregunta algo que no consta en ningún documento"
+              answer="reranker-threshold"
+              checked={s4Checked}
+              value={guardHallucination}
+              onChange={(value) => {
+                setGuardHallucination(value);
+                setS4Checked(false);
+              }}
+            >
+              <option value="">Elige un guardrail…</option>
+              <option value="reranker-threshold">
+                Umbral mínimo de confianza en el re-ranker → abstención explícita y escalado a
+                soporte interno
+              </option>
+              <option value="higher-temp">
+                Subir la temperatura del LLM para que redacte una respuesta más completa
+              </option>
+            </SelectField>
           </div>
 
           <button type="submit" className={sim.checkBtn}>
