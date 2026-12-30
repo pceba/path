@@ -44,24 +44,45 @@ describe("COLUMNS", () => {
 describe("fetchPostings", () => {
   afterEach(() => vi.unstubAllEnvs());
 
-  it("returns an empty list when Supabase is not configured", async () => {
+  it("returns unconfigured when Supabase is not configured", async () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "");
     const spy = vi.fn();
-    expect(await fetchPostings({}, spy as unknown as typeof fetch)).toEqual([]);
+    expect(await fetchPostings({}, spy as unknown as typeof fetch)).toEqual({
+      status: "unconfigured",
+      postings: [],
+    });
     expect(spy).not.toHaveBeenCalled();
   });
 
-  it("returns rows, and [] on errors", async () => {
+  it("returns ok with rows on 2xx responses", async () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://p.supabase.co");
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "anon");
     const ok = vi.fn().mockResolvedValue({ ok: true, json: async () => [{ id: "1" }] });
-    expect(await fetchPostings({}, ok as unknown as typeof fetch)).toHaveLength(1);
+    const result = await fetchPostings({}, ok as unknown as typeof fetch);
+    expect(result.status).toBe("ok");
+    expect(result.postings).toHaveLength(1);
+  });
+
+  it("returns error on HTTP failures, invalid payloads, and network exceptions", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://p.supabase.co");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "anon");
     const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
     const bad = vi.fn().mockResolvedValue({ ok: false, status: 401 });
-    expect(await fetchPostings({}, bad as unknown as typeof fetch)).toEqual([]);
+    expect(await fetchPostings({}, bad as unknown as typeof fetch)).toEqual({
+      status: "error",
+      postings: [],
+    });
+    const nonArray = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ error: "bad" }) });
+    expect(await fetchPostings({}, nonArray as unknown as typeof fetch)).toEqual({
+      status: "error",
+      postings: [],
+    });
     const boom = vi.fn().mockRejectedValue(new Error("down"));
-    expect(await fetchPostings({}, boom as unknown as typeof fetch)).toEqual([]);
+    expect(await fetchPostings({}, boom as unknown as typeof fetch)).toEqual({
+      status: "error",
+      postings: [],
+    });
     quiet.mockRestore();
   });
 

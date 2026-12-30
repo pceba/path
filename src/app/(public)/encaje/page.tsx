@@ -25,7 +25,7 @@ export default async function EncajePage() {
   // Request-time, as in production (where the session check reads cookies). Without Supabase env
   // the build would otherwise bake an empty list into static HTML, hiding the data path from CI.
   await connection();
-  const [postings, signedIn] = await Promise.all([fetchPostings({}), isSignedIn()]);
+  const [postingsResult, signedIn] = await Promise.all([fetchPostings({}), isSignedIn()]);
   return (
     <Page wide>
       <PageHeader
@@ -34,7 +34,12 @@ export default async function EncajePage() {
         title="Tu encaje"
         lead="Sube tu CV, revisa lo que detectamos y mira qué ofertas te convienen mirar primero. No necesitas cuenta."
       />
-      <Encaje postings={postings} signedIn={signedIn} gapLinks={resolveAllLinks()} />
+      <Encaje
+        postings={postingsResult.postings}
+        loadError={postingsResult.status === "error"}
+        signedIn={signedIn}
+        gapLinks={resolveAllLinks()}
+      />
     </Page>
   );
 }
