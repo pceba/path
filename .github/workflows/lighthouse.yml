@@ -8,7 +8,7 @@ name: Lighthouse CI
 
 on:
   schedule:
-    - cron: "23 3 * * *"
+    - cron: "23 3 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -29,6 +29,14 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Cache Next.js build cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('package-lock.json', 'next.config.mjs') }}-${{ hashFiles('src/**', 'content/**', 'config/**') }}
+          restore-keys: |
+            next-${{ runner.os }}-${{ hashFiles('package-lock.json', 'next.config.mjs') }}-
+            next-${{ runner.os }}-
       - run: npm run build
       - name: Lighthouse CI
         run: npx --yes @lhci/cli@0.15.1 autorun --config=lighthouserc.json
