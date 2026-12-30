@@ -142,11 +142,11 @@ describe("POST /api/admin/moderation", () => {
     }
   });
 
-  it("deactivates and restores practice profiles by user_id before resolving the report", async () => {
-    for (const [action, expectedActive] of [
-      ["hide", false],
-      ["remove", false],
-      ["restore", true],
+  it("hides, removes, and restores practice profiles via status by user_id before resolving the report", async () => {
+    for (const [action, expectedStatus] of [
+      ["hide", "hidden"],
+      ["remove", "removed"],
+      ["restore", "visible"],
     ] as const) {
       const { supabase, operations } = createMockSupabase();
       getAdminSessionMock.mockResolvedValue({
@@ -180,7 +180,8 @@ describe("POST /api/admin/moderation", () => {
         matchColumn: "user_id",
         matchValue: TARGET_ID,
       });
-      expect(operations[0]?.payload.active).toBe(expectedActive);
+      expect(operations[0]?.payload.status).toBe(expectedStatus);
+      expect(operations[0]?.payload.active).toBeUndefined();
       expect(typeof operations[0]?.payload.updated_at).toBe("string");
     }
   });
