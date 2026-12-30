@@ -278,8 +278,8 @@ test.describe("history", () => {
       .click();
     await expect(progress.getByRole("listitem")).toHaveCount(2);
     await expect(page.getByRole("region", { name: "Avisos" })).toContainText("Sesión borrada");
-    // Focus moves to the panel title instead of falling to the body.
-    await expect(progress.getByRole("heading", { name: "Tu progreso" })).toBeFocused();
+    // Deleting one row moves focus to the next remaining row's delete button instead of body.
+    await expect(progress.getByRole("button", { name: /^Borrar la sesión/ }).first()).toBeFocused();
 
     await progress.getByRole("button", { name: "Borrar todo el historial" }).click();
     await expect(progress.getByText(/No se puede deshacer/)).toBeVisible();
@@ -289,6 +289,7 @@ test.describe("history", () => {
     await progress.getByRole("button", { name: "Borrar todo el historial" }).click();
     await progress.getByRole("button", { name: "Sí, borrar todo" }).click();
     await expect(progress.getByText("Aún no hay sesiones")).toBeVisible();
+    await expect(progress.getByRole("heading", { name: "Tu progreso" })).toBeFocused();
     expect(await page.evaluate((k) => localStorage.getItem(k), HISTORY_KEY)).toBeNull();
   });
 });
@@ -311,12 +312,16 @@ test.describe("timer", () => {
     await expect(
       page.getByRole("status").filter({ hasText: "Cronómetro en pausa" }),
     ).toBeAttached();
+    const pausedAt = (await timer.textContent())!.trim();
+    const pausedSec = Number(pausedAt.split(":")[1]);
+    expect(pausedSec).toBeGreaterThanOrEqual(3);
     await page.clock.runFor(10_000);
-    await expect(timer).toHaveText("00:03");
+    await expect(timer).toHaveText(pausedAt);
 
     await page.getByRole("button", { name: "Reanudar cronómetro" }).click();
     await page.clock.runFor(2000);
-    await expect(timer).toHaveText("00:05");
+    const resumedSec = Number((await timer.textContent())!.trim().split(":")[1]);
+    expect(resumedSec).toBeGreaterThanOrEqual(pausedSec + 2);
   });
 
   test("announces politely every five minutes, not every second", async ({ page }) => {

@@ -93,9 +93,11 @@ function watchOwnOrigin(page: Page) {
 async function loadCv(page: Page) {
   await page.getByLabel("Archivo PDF, DOCX o TXT").setInputFiles(CV);
   // The first read downloads and compiles the WASM engine: allow for a cold start.
-  await expect(page.getByText("Hemos leído tu CV en este navegador")).toBeVisible({
-    timeout: 20_000,
-  });
+  await expect(page.getByRole("main").getByText("Hemos leído tu CV en este navegador")).toBeVisible(
+    {
+      timeout: 20_000,
+    },
+  );
 }
 
 async function pickConsulting(page: Page) {
@@ -169,7 +171,9 @@ test("a wrong file type and an empty text are explained", async ({ page }) => {
     mimeType: "application/rtf",
     buffer: Buffer.from("{\\rtf1 hola}"),
   });
-  await expect(page.locator("main [role=alert]")).toContainText("Solo leemos archivos PDF");
+  await expect(page.locator('[data-live-region="assertive"]')).toContainText(
+    "Solo leemos archivos PDF",
+  );
 
   await page.getByText("¿Prefieres pegar el texto?").click();
   await page.getByLabel("Texto de tu CV").fill("   ");
@@ -339,7 +343,9 @@ test("cancel stops the request and keeps nothing", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Revisando…" })).toBeDisabled();
   await expect.poll(() => calls.length).toBe(1);
   await page.getByRole("button", { name: "Cancelar" }).click();
-  await expect(page.getByText("Cancelado. No se ha guardado nada.")).toBeVisible();
+  await expect(
+    page.getByRole("main").getByText("Cancelado. No se ha guardado nada."),
+  ).toBeVisible();
   await expect(sendButton(page)).toBeEnabled();
   await expect(page.getByRole("heading", { name: /Tu revisión/ })).toHaveCount(0);
   release();
@@ -355,17 +361,19 @@ test("a rejected key, a rate limit and a blocked network each explain themselves
   await pickConsulting(page);
   await saveKey(page);
   await sendButton(page).click();
-  await expect(page.locator("main [role=alert]")).toContainText("no acepta la clave");
+  await expect(page.locator('[data-live-region="assertive"]')).toContainText("no acepta la clave");
 
   await page.unroute(GEMINI);
   await mockGemini(page, { status: 429 });
   await sendButton(page).click();
-  await expect(page.locator("main [role=alert]")).toContainText("límite");
+  await expect(page.locator('[data-live-region="assertive"]')).toContainText("límite");
 
   await page.unroute(GEMINI);
   await page.route(GEMINI, (r) => r.abort("failed"));
   await sendButton(page).click();
-  await expect(page.locator("main [role=alert]")).toContainText("Comprueba tu conexión");
+  await expect(page.locator('[data-live-region="assertive"]')).toContainText(
+    "Comprueba tu conexión",
+  );
 });
 
 test("a reply that is not JSON is shown as plain text, never as broken cards", async ({ page }) => {
@@ -375,7 +383,9 @@ test("a reply that is not JSON is shown as plain text, never as broken cards", a
   await pickConsulting(page);
   await saveKey(page);
   await sendButton(page).click();
-  await expect(page.getByText("No he podido convertir la respuesta en tarjetas.")).toBeVisible();
+  await expect(
+    page.getByRole("main").getByText("No he podido convertir la respuesta en tarjetas."),
+  ).toBeVisible();
   await expect(page.getByText("Tu CV está bien, pero no puedo darte JSON.")).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Guardar esta revisión en este navegador" }),

@@ -36,7 +36,7 @@ test("POST from the confirm page ends in the done state, without the token in th
       page.getByText("Si este enlace correspondía a una suscripción activa"),
     ).toBeVisible();
   } else {
-    await expect(page.getByText("no se ha podido dar de baja")).toBeVisible();
+    await expect(page.getByRole("main").getByText("no se ha podido dar de baja")).toBeVisible();
   }
 });
 

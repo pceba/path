@@ -29,11 +29,9 @@ test.describe("logo wall", () => {
       "/empresas",
     );
     await expect(wall(page).getByRole("listitem")).toHaveCount(FIRMS);
-    // One link per firm plus the directory; the moving ones stay out of the tab order.
+    // One link per firm plus the directory; only the duplicated marquee copy stays out of tab order.
     await expect(wall(page).getByRole("link")).toHaveCount(FIRMS + 1);
-    await expect(wall(page).locator('li a[href^="/empresas/"][tabindex="-1"]')).toHaveCount(
-      FIRMS * 2,
-    );
+    await expect(wall(page).locator('li a[href^="/empresas/"][tabindex="-1"]')).toHaveCount(FIRMS);
     const rows = page.locator("[data-copy]");
     await expect(rows).toHaveCount(4);
     const all: string[] = [];
