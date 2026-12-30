@@ -8,7 +8,7 @@
 .head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-2) var(--space-6);
 }
 .title {
@@ -28,6 +28,17 @@
   line-height: 1.5;
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.pauseWrap {
+  display: inline-flex;
+}
+
 .all {
   display: inline-flex;
   align-items: center;
@@ -41,12 +52,14 @@
 
 .rows {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-1);
 }
 
 .row {
   --gap: clamp(2rem, 1rem + 4vw, 4.5rem);
   overflow: hidden;
+  /* Room for :focus-visible outlines (3 px + 2 px offset) so overflow: hidden never clips them. */
+  padding-block: var(--space-2);
   /* Soft edges: the logos fade in and out instead of being cut. */
   mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
 }
@@ -78,6 +91,9 @@
 a.item:active .mark {
   background-color: var(--color-accent);
 }
+a.item:focus-visible .mark {
+  background-color: var(--color-text);
+}
 @media (hover: hover) and (pointer: fine) {
   a.item:hover .mark {
     background-color: var(--color-text);
@@ -96,7 +112,7 @@ a.item:active .mark {
   }
 }
 
-/* Motion: only when the visitor has not asked for less; hovering the wall pauses it. */
+/* Motion: only when the visitor has not asked for less; pauses on hover, focus, or toggle. */
 @media (prefers-reduced-motion: no-preference) {
   .track {
     /* About 5 s per logo: slow enough to read, never a ticker. */
@@ -105,7 +121,9 @@ a.item:active .mark {
   .row[data-reverse] .track {
     animation-direction: reverse;
   }
-  .rows:hover .track {
+  .rows:hover .track,
+  .rows:focus-within .track,
+  .rows[data-paused="true"] .track {
     animation-play-state: paused;
   }
 }
@@ -118,6 +136,9 @@ a.item:active .mark {
 
 /* Static layout under reduced motion: each row a wrapped list, no copy, no fade. Every firm is in one row only, so all rows stay. */
 @media (prefers-reduced-motion: reduce) {
+  .pauseWrap {
+    display: none;
+  }
   .row {
     mask-image: none;
   }
