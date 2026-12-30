@@ -16,9 +16,3 @@ Madrid towers to the library.
 
 The moving wall of logos is `src/components/marketing/LogoWall.tsx`. The home is a wide page
 (`data-page-width="wide"`), so the header lines up with the hero.
-
-## Previous home, not used by the site
-
-`HeroShowcase`, `hero-showcase*`, `HomeBackdrop`, `RouteSection`, `tools/`, the rest of `industries/`
-and `src/components/marketing/Bands.tsx` belong to the previous home. `/dev/home-v7` still shows some
-of them. They wait for Pablo's yes to be deleted.

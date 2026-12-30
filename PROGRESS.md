@@ -1,27 +1,23 @@
 # PROGRESS
 
-Last updated: 2026-12-30 (harmony pass, Claude Code / Opus 5.6)
+Last updated: 2026-12-30 (cleanup and database permissions, Claude Code / Opus 5.6)
 
 ## Current step
 
-**Harmony pass** (`docs/decisions.md` 017), PR from `feat/harmony`, done once it is on `main`: five spacing
-steps, one page header, one closing card (`Colophon`), menus without icons, one style for numbers, buttons
-and link lists. Before it: the new home (PR #50) and visual identity v9 (PR #49).
+The site is on the harmony pass (`docs/decisions.md` 017, PR #51) on top of the new home (PR #50) and
+visual identity v9 (PR #49). After it, two small PRs: the previous home and the last unused pieces are
+gone, and the internal Supabase functions are closed to visitors (`supabase/README.md`, "Who can call what").
 
 ## Next task
 
-1. With Pablo's yes, delete what nothing uses: the previous home (list at the end of
-   `src/components/home/README.md`, `src/app/dev/home-v7`, `e2e/home-v7-sections.spec.ts`),
-   `src/components/nav/nav-icons.ts`, `src/components/ui/WindowFrame.tsx` and `window.module.css`.
-2. With Pablo's yes, a PR that revokes EXECUTE for anon on the internal Supabase functions
-   (`audit_*`, `prevent_*`, `handle_new_user`, `is_admin_aal2`, `current_admin_role`,
-   `admin_metrics_summary`).
-3. Give the owner role for `/admin` once Pablo has an account with 2FA.
-4. Dependabot PRs `#35` (thiserror) and `#42` (TypeScript 7).
+1. Give the owner role for `/admin` once Pablo has an account with 2FA.
+2. Dependabot PRs `#35` (thiserror) and `#42` (TypeScript 7).
 
 ## Open threads
 
-- All 15 Supabase migrations are applied in production.
+- Supabase: all 16 migrations are applied in production.
+- The nightly secret scan is green again: its one finding was an invented key in a unit test, accepted by
+  exact line in `.gitleaksignore`. Add a line there only after checking the value is not real.
 - Company profiles still need a human reviewer (`reviewer: pendiente`; next review 2027-06-29). KPMG has
   no head office on its profile because the sources disagree.
 - Port 3000 may belong to another project on this machine: run e2e with `BASE_URL`, `DEV_URL` and

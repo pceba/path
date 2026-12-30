@@ -9,6 +9,9 @@ import { INDUSTRIES } from "../content/catalog";
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const LOGOS_YAML = readFileSync(path.join(__dirname, "..", "config", "logos.yaml"), "utf8");
 const FIRMS = (LOGOS_YAML.match(/^ {2}- id:/gm) ?? []).length;
+const FIRM_INDUSTRIES = new Set(
+  [...LOGOS_YAML.matchAll(/^ {4}industry: "([^"]+)"/gm)].map((m) => m[1]),
+);
 
 const region = (page: Page, name: string) => page.getByRole("region", { name });
 const wall = (page: Page) => region(page, "Empresas que analizan las guías");
@@ -26,6 +29,11 @@ test.describe("logo wall", () => {
       "/empresas",
     );
     await expect(wall(page).getByRole("listitem")).toHaveCount(FIRMS);
+    // One link per firm plus the directory; the moving ones stay out of the tab order.
+    await expect(wall(page).getByRole("link")).toHaveCount(FIRMS + 1);
+    await expect(wall(page).locator('li a[href^="/empresas/"][tabindex="-1"]')).toHaveCount(
+      FIRMS * 2,
+    );
     const rows = page.locator("[data-copy]");
     await expect(rows).toHaveCount(4);
     const all: string[] = [];
@@ -35,7 +43,39 @@ test.describe("logo wall", () => {
       await expect(track).toHaveCSS("animation-name", /marquee/);
       await expect(track).toHaveCSS("animation-direction", i % 2 ? "reverse" : "normal");
     }
+    expect(all).toHaveLength(FIRMS);
     expect(new Set(all).size, "a firm is repeated").toBe(FIRMS);
+    // Logos are local files painted by a CSS mask: nothing loads from another origin.
+    const masks = await rows
+      .first()
+      .evaluate((ul) =>
+        [...ul.querySelectorAll("span[aria-hidden]")].map((s) => getComputedStyle(s).maskImage),
+      );
+    expect(masks.length).toBeGreaterThan(0);
+    for (const m of masks) expect(m).toMatch(/url\(".*\/logos\/[a-z]+\.svg"\)/);
+  });
+
+  test("every industry has firms on the wall", () => {
+    for (const i of INDUSTRIES) expect(FIRM_INDUSTRIES, i.slug).toContain(i.slug);
+  });
+
+  test("a row stops while the mouse is on it", async ({ page, isMobile }) => {
+    test.skip(isMobile, "needs a mouse");
+    const track = page.locator("[data-copy]").first().locator("..");
+    // The row is still while its track moves: hover the row, not a moving logo.
+    await track.locator("..").hover();
+    await expect(track).toHaveCSS("animation-play-state", "paused");
+  });
+
+  test("still, with every firm in sight, under reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(page.locator("[data-copy]").first().locator("..")).toHaveCSS(
+      "animation-name",
+      "none",
+    );
+    await expect(page.locator("[data-copy]").first()).toBeHidden();
+    await expect(wall(page).getByRole("listitem").first()).toBeVisible();
+    await expect(page.locator("[data-extra]:visible")).toHaveCount(3);
   });
 });
 
