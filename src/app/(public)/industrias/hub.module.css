@@ -48,21 +48,3 @@
 .compareTitle {
   composes: title from "@/components/ui/section.module.css";
 }
-/* The way out when none of them calls you: a line and a button, one card like any other. */
-.quizCta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3) var(--space-6);
-  padding: var(--pad-panel);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-}
-.quizCta p {
-  margin: 0;
-  font: var(--weight-display) var(--text-xl) / 1.2 var(--font-display);
-  letter-spacing: var(--tracking-display);
-  color: var(--color-text);
-}
