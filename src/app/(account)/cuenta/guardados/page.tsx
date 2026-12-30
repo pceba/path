@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { getServerAuth } from "@/lib/supabase/server";
 import { ButtonLink, EmptyState, Notice, Page, PageHeader } from "@/components/ui";
 import { SavedImportBanner } from "@/components/postings/SavedImportBanner";
 import { SavedList } from "@/components/postings/SavedList";
-import { listSaved } from "@/lib/saved/actions";
+import { fetchSavedItems } from "@/lib/saved/query";
 
 export const metadata: Metadata = { title: "Ofertas guardadas", robots: { index: false } };
 
@@ -15,12 +15,11 @@ export const metadata: Metadata = { title: "Ofertas guardadas", robots: { index:
  * /cuenta to sign-in).
  */
 export default async function GuardadosPage() {
-  const supabase = await createClient();
+  const { supabase, user } = await getServerAuth();
   if (!supabase) redirect("/entrar?error=config");
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) redirect("/entrar?next=/cuenta/guardados");
+  if (!user) redirect("/entrar?next=/cuenta/guardados");
 
-  const items = await listSaved();
+  const items = await fetchSavedItems(supabase);
 
   return (
     <Page wide>

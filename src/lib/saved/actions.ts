@@ -1,6 +1,7 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
+import { getServerAuth } from "@/lib/supabase/server";
+import { fetchSavedItems } from "./query";
 import { MAX_SAVED, type SavedItem } from "./types";
 import { isWebLink, validateSaved } from "./validate";
 
@@ -15,10 +16,8 @@ type SaveResult = { error: string | null; duplicate?: boolean; signedOut?: boole
 type ImportResult = { error: string | null; refs?: string[] };
 
 async function authed() {
-  const supabase = await createClient();
-  if (!supabase) return null;
-  const { data } = await supabase.auth.getUser();
-  return data.user ? { supabase, userId: data.user.id } : null;
+  const { supabase, user } = await getServerAuth();
+  return supabase && user ? { supabase, userId: user.id } : null;
 }
 
 /** «Guardar oferta», signed in. Saving twice is not an error: the second call changes nothing. */
@@ -94,24 +93,5 @@ export async function importSaved(input: unknown): Promise<ImportResult> {
 export async function listSaved(): Promise<SavedItem[] | null> {
   const auth = await authed();
   if (!auth) return null;
-  const { data, error } = await auth.supabase
-    .from("saved_items")
-    .select("id, ref, data, created_at")
-    .eq("kind", "posting")
-    .order("created_at", { ascending: false })
-    .limit(MAX_SAVED);
-  if (error) return null;
-  return (data ?? []).flatMap((row) => {
-    const checked = validateSaved(row);
-    return checked.ok
-      ? [
-          {
-            id: row.id as string,
-            kind: "posting" as const,
-            ...checked.value,
-            created_at: row.created_at as string,
-          },
-        ]
-      : [];
-  });
+  return fetchSavedItems(auth.supabase);
 }
