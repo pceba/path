@@ -1,44 +1,48 @@
 "use client";
 
-import { useMemo, useSyncExternalStore } from "react";
-import type { IndustrySlug } from "../../../content/catalog";
-import { aggregateStudyState, getStudyStorageFingerprint } from "@/lib/study/aggregate";
-import { isValidIndustrySlug, subscribeStudyStorage } from "@/lib/study/planner";
+import { useSyncExternalStore } from "react";
+import { subscribeStudyStorage } from "@/lib/study/activity";
+import {
+  EMPTY_ENTRY_PROGRESS,
+  getEntryProgressSnapshot,
+  getIndustryEntryProgress,
+} from "@/lib/study/entry-progress";
 import styles from "./industry-progress-badge.module.css";
 
-const SERVER_FINGERPRINT = "";
+const getClientSnapshot = () => getEntryProgressSnapshot();
+const getServerSnapshot = () => EMPTY_ENTRY_PROGRESS;
 
 /**
  * Tiny inline local-progress pill for industry cards on `/industrias`.
  * Returns `null` during SSR and when no chapters or simulator have been completed yet.
  */
-export function IndustryProgressBadge({ slug }: { slug: IndustrySlug | string }) {
-  const fingerprint = useSyncExternalStore(
+export function IndustryProgressBadge({
+  slug,
+  totalCount = 10,
+}: {
+  slug: string;
+  totalCount?: number;
+}) {
+  const snapshot = useSyncExternalStore(
     subscribeStudyStorage,
-    () => getStudyStorageFingerprint(),
-    () => SERVER_FINGERPRINT,
+    getClientSnapshot,
+    getServerSnapshot,
   );
-  const mounted = fingerprint !== SERVER_FINGERPRINT;
 
-  const entry = useMemo(() => {
-    if (!mounted || !isValidIndustrySlug(slug)) return null;
-    const snap = aggregateStudyState();
-    return snap.byIndustry.find((item) => item.slug === slug) ?? null;
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- fingerprint invalidates when localStorage changes
-  }, [mounted, fingerprint, slug]);
+  const { readCount, simulatorDone } = getIndustryEntryProgress(snapshot, slug);
 
-  if (!entry || (entry.readCount === 0 && !entry.simulatorDone)) {
+  if (readCount === 0 && !simulatorDone) {
     return null;
   }
 
   return (
     <span className={styles.wrap} aria-label="Avance local en esta industria">
-      {entry.readCount > 0 ? (
+      {readCount > 0 ? (
         <span className={styles.pill}>
-          {entry.readCount}/{entry.totalCount} leídos
+          {readCount}/{totalCount} leídos
         </span>
       ) : null}
-      {entry.simulatorDone ? <span className={styles.simPill}>Simulador hecho</span> : null}
+      {simulatorDone ? <span className={styles.simPill}>Simulador hecho</span> : null}
     </span>
   );
 }
