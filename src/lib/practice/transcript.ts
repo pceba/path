@@ -1,10 +1,10 @@
-import type { ChatMessage } from "../byok";
+import type { ChatMessage } from "../byok/types";
 import type { Feedback } from "./feedback";
-import { START_MESSAGE, type Mode } from "./modes";
+import { START_MESSAGE, type ModeMeta } from "./mode-meta";
 
 /** Plain-text transcript for "Descargar transcripción". Never contains the key. */
 export function transcriptText(
-  mode: Mode,
+  mode: Pick<ModeMeta, "title" | "promptVersion">,
   messages: ChatMessage[],
   feedback: Feedback | null,
   date = new Date(),
