@@ -6,7 +6,7 @@ import { Button, Tag, toast } from "@/components/ui";
 import { CV_TEMPLATES, type CvTemplate } from "../../../content/preparacion/cv-templates";
 import styles from "./cv-templates.module.css";
 
-/** Copies plain text via Clipboard API with a safe textarea fallback. */
+/** Copies plain text via the Clipboard API. */
 async function copyPlainText(text: string): Promise<boolean> {
   try {
     if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
@@ -14,24 +14,10 @@ async function copyPlainText(text: string): Promise<boolean> {
       return true;
     }
   } catch {
-    // Fall back to execCommand when clipboard permissions are restricted.
-  }
-
-  try {
-    const textarea = document.createElement("textarea");
-    textarea.value = text;
-    textarea.setAttribute("readonly", "");
-    textarea.style.position = "fixed";
-    textarea.style.opacity = "0";
-    textarea.style.pointerEvents = "none";
-    document.body.appendChild(textarea);
-    textarea.select();
-    const ok = document.execCommand("copy");
-    document.body.removeChild(textarea);
-    return ok;
-  } catch {
     return false;
   }
+
+  return false;
 }
 
 /** Triggers a UTF-8 plain-text file download in the browser. */
