@@ -32,7 +32,6 @@ impl std::fmt::Debug for Resend {
 
 impl Resend {
     pub fn new(url: &str, key: &str, from: &str) -> anyhow::Result<Self> {
-        cw_sources::install_tls_provider();
         Ok(Self {
             client: reqwest::Client::builder()
                 .timeout(std::time::Duration::from_secs(30))
