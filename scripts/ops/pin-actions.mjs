@@ -13,14 +13,16 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const SHA40_RE = /^[0-9a-f]{40}$/;
+export const SHA256_RE = /^sha256:[0-9a-f]{64}$/;
 
 const USES_LINE_RE = /^(\s*(?:-\s+)?uses:\s*)(['"]?)([^'"#\s]+)\2(.*)$/;
+const DOCKER_PREFIX = "docker://";
 
 /**
- * Parse a workflow `uses:` line for third-party GitHub Actions.
- * Local (`./`) and Docker (`docker://`) references return null.
+ * Parse a workflow `uses:` line for third-party GitHub Actions, Docker images,
+ * and malformed targets. Local (`./`) references and non-`uses:` lines return null.
  * @param {string} line
- * @returns {{ prefix: string, quote: string, actionPath: string, ownerRepo: string, ref: string, isPinned: boolean } | null}
+ * @returns {{ prefix: string, quote: string, actionPath: string, ownerRepo: string | null, ref: string, isPinned: boolean, kind?: "docker" | "malformed", error?: string } | null}
  */
 export function parseUsesLine(line) {
   const trimmed = line.trim();
@@ -33,20 +35,58 @@ export function parseUsesLine(line) {
   }
 
   const [, prefix, quote, rawTarget] = match;
-  if (rawTarget.startsWith("./") || rawTarget.startsWith("docker://")) {
+  if (rawTarget.startsWith("./")) {
     return null;
+  }
+
+  if (rawTarget.startsWith(DOCKER_PREFIX)) {
+    const atIndex = rawTarget.lastIndexOf("@");
+    const hasImageAndRef = atIndex > DOCKER_PREFIX.length && atIndex < rawTarget.length - 1;
+    const actionPath = hasImageAndRef ? rawTarget.slice(0, atIndex) : rawTarget;
+    const ref = hasImageAndRef ? rawTarget.slice(atIndex + 1) : "";
+    const isPinned = SHA256_RE.test(ref);
+    return {
+      prefix,
+      quote,
+      actionPath,
+      ownerRepo: null,
+      ref,
+      isPinned,
+      kind: "docker",
+      ...(isPinned
+        ? {}
+        : { error: `unpinned docker image "${rawTarget}" (expected @sha256:<64-hex>)` }),
+    };
   }
 
   const atIndex = rawTarget.lastIndexOf("@");
   if (atIndex <= 0 || atIndex === rawTarget.length - 1) {
-    return null;
+    return {
+      prefix,
+      quote,
+      actionPath: rawTarget,
+      ownerRepo: null,
+      ref: "",
+      isPinned: false,
+      kind: "malformed",
+      error: `malformed uses target "${rawTarget}"`,
+    };
   }
 
   const actionPath = rawTarget.slice(0, atIndex);
   const ref = rawTarget.slice(atIndex + 1);
   const segments = actionPath.split("/");
-  if (segments.length < 2) {
-    return null;
+  if (segments.length < 2 || !segments[0] || !segments[1]) {
+    return {
+      prefix,
+      quote,
+      actionPath: rawTarget,
+      ownerRepo: null,
+      ref: "",
+      isPinned: false,
+      kind: "malformed",
+      error: `malformed uses target "${rawTarget}"`,
+    };
   }
 
   return {
@@ -83,6 +123,9 @@ export async function pinWorkflowContent(content, resolveSha) {
         ref: parsed.ref,
       });
       continue;
+    }
+    if (!parsed.ownerRepo) {
+      throw new Error(`Cannot auto-pin line ${i + 1}: ${parsed.error ?? parsed.actionPath}`);
     }
 
     const sha = (await resolveSha(parsed.ownerRepo, parsed.ref)).trim();
@@ -149,13 +192,14 @@ async function runCli() {
       lines.forEach((line, idx) => {
         const parsed = parseUsesLine(line);
         if (parsed && !parsed.isPinned) {
-          unpinned.push(`${rel}:${idx + 1} ${parsed.actionPath}@${parsed.ref}`);
+          const detail = parsed.error ?? `${parsed.actionPath}@${parsed.ref}`;
+          unpinned.push(`${rel}:${idx + 1} ${detail}`);
         }
       });
     }
 
     if (unpinned.length > 0) {
-      console.error("Unpinned GitHub Actions found:");
+      console.error("Unpinned or malformed GitHub Actions found:");
       for (const item of unpinned) {
         console.error(`  - ${item}`);
       }

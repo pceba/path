@@ -7,12 +7,18 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   const supabase = await createClient();
-  const enabled = await isCommunityFlagEnabled(supabase, "peer_practice");
-  if (!enabled || !supabase) {
+  if (!supabase) {
     return failure(503, "La práctica en pareja (18+) todavía no está activada.");
   }
 
-  const { data: userData } = await supabase.auth.getUser();
+  const [enabled, { data: userData }] = await Promise.all([
+    isCommunityFlagEnabled("peer_practice"),
+    supabase.auth.getUser(),
+  ]);
+  if (!enabled) {
+    return failure(503, "La práctica en pareja (18+) todavía no está activada.");
+  }
+
   if (!userData.user) {
     return failure(401, "Inicia sesión para ver perfiles de práctica en pareja (18+).");
   }
@@ -42,12 +48,18 @@ export async function GET(request: Request) {
 
 export async function PUT(request: Request) {
   const supabase = await createClient();
-  const enabled = await isCommunityFlagEnabled(supabase, "peer_practice");
-  if (!enabled || !supabase) {
+  if (!supabase) {
     return failure(503, "La práctica en pareja (18+) todavía no está activada.");
   }
 
-  const { data: userData } = await supabase.auth.getUser();
+  const [enabled, { data: userData }] = await Promise.all([
+    isCommunityFlagEnabled("peer_practice"),
+    supabase.auth.getUser(),
+  ]);
+  if (!enabled) {
+    return failure(503, "La práctica en pareja (18+) todavía no está activada.");
+  }
+
   if (!userData.user) {
     return failure(401, "Inicia sesión para crear tu perfil de práctica (18+).");
   }
