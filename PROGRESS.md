@@ -4,9 +4,9 @@ Last updated: 2026-12-30 (harmony pass, Claude Code / Opus 5.6)
 
 ## Current step
 
-**Harmony pass** (`docs/decisions.md` 017), branch `feat/harmony`: five spacing steps, one page header, one
-closing card (`Colophon`), menus without icons, one style for numbers, buttons and link lists. The new home
-(PR #50) and visual identity v9 (PR #49) are on `main`.
+**Harmony pass** (`docs/decisions.md` 017), PR from `feat/harmony`, done once it is on `main`: five spacing
+steps, one page header, one closing card (`Colophon`), menus without icons, one style for numbers, buttons
+and link lists. Before it: the new home (PR #50) and visual identity v9 (PR #49).
 
 ## Next task
 
