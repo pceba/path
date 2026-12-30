@@ -5,6 +5,7 @@ import { createContext, Suspense, use, useMemo, useState, useSyncExternalStore }
 import { CompanyLogo } from "@/components/companies/CompanyLogo";
 import { Icon } from "@/components/icons";
 import {
+  announce,
   Button,
   ButtonLink,
   Chip,
@@ -305,9 +306,49 @@ function CalendarBody({
   );
   const effectiveOnlyWatched = onlyWatched && watchedCount > 0;
 
+  const announceSelection = (nextIndustry: IndustrySlug | null, nextOnlyWatched: boolean) => {
+    const nextRows = programmes.filter(
+      (p) =>
+        (nextIndustry === null || p.industry === nextIndustry) &&
+        (!nextOnlyWatched || watchedSet.has(programmeKey(p))),
+    );
+    const label = nextIndustry
+      ? (INDUSTRIES.find((i) => i.slug === nextIndustry)?.title ?? null)
+      : null;
+    if (nextRows.length === 0) {
+      announce(
+        nextOnlyWatched
+          ? label
+            ? `Ningún programa seguido en ${label}.`
+            : "Ningún programa seguido."
+          : label
+            ? `Ningún programa en ${label}.`
+            : "Ningún programa encontrado.",
+        "polite",
+      );
+      return;
+    }
+    const countText =
+      nextRows.length === 1
+        ? nextOnlyWatched
+          ? "1 programa seguido"
+          : "1 programa"
+        : nextOnlyWatched
+          ? `${nextRows.length} programas seguidos`
+          : `${nextRows.length} programas`;
+    announce(`Mostrando ${countText}${label ? ` en ${label}` : ""}.`, "polite");
+  };
+
+  const handleIndustryChange = (slug: IndustrySlug | null) => {
+    onIndustry(slug);
+    announceSelection(slug, effectiveOnlyWatched);
+  };
+
   const handleToggleWatch = (p: Programme) => {
     const key = programmeKey(p);
     const result = toggleWatched(key);
+    const nextSet = new Set(result.items);
+    const nextCount = programmes.filter((item) => nextSet.has(programmeKey(item))).length;
     if (result.watched) {
       if (result.persisted) {
         toast(
@@ -320,10 +361,16 @@ function CalendarBody({
       }
     } else {
       toast(`${p.firm} quitado de tus programas seguidos.`);
-      const nextSet = new Set(result.items);
-      const remaining = programmes.filter((item) => nextSet.has(programmeKey(item))).length;
-      if (remaining === 0) setOnlyWatched(false);
+      if (nextCount === 0) setOnlyWatched(false);
     }
+    announce(
+      nextCount === 0
+        ? "No sigues ningún programa en este navegador."
+        : nextCount === 1
+          ? "Sigues 1 programa en este navegador."
+          : `Sigues ${nextCount} programas en este navegador.`,
+      "polite",
+    );
   };
 
   const rows = useMemo(
@@ -348,11 +395,15 @@ function CalendarBody({
       <div className={styles.controls}>
         <FilterBar activeCount={Number(industry !== null)}>
           <FilterGroup label="Industria">
-            <Chip pressed={industry === null} onClick={() => onIndustry(null)}>
+            <Chip pressed={industry === null} onClick={() => handleIndustryChange(null)}>
               Todas
             </Chip>
             {INDUSTRIES.map((i) => (
-              <Chip key={i.slug} pressed={industry === i.slug} onClick={() => onIndustry(i.slug)}>
+              <Chip
+                key={i.slug}
+                pressed={industry === i.slug}
+                onClick={() => handleIndustryChange(i.slug)}
+              >
                 {i.title}
               </Chip>
             ))}
@@ -388,7 +439,11 @@ function CalendarBody({
               <Chip
                 pressed={effectiveOnlyWatched}
                 count={watchedCount}
-                onClick={() => setOnlyWatched((prev) => !prev)}
+                onClick={() => {
+                  const next = !effectiveOnlyWatched;
+                  setOnlyWatched(next);
+                  announceSelection(industry, next);
+                }}
               >
                 Ver solo seguidos
               </Chip>
@@ -412,13 +467,13 @@ function CalendarBody({
           title="Ningún programa seguido en esta industria"
           headingLevel="h2"
           compact
-          live
           action={
             <Button
               variant="secondary"
               onClick={() => {
                 onIndustry(null);
                 setOnlyWatched(false);
+                announceSelection(null, false);
               }}
             >
               Ver todos los programas

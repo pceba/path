@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Button } from "@/components/ui";
+import { announce, Button } from "@/components/ui";
 import {
   addApplication,
   deleteApplication,
@@ -61,14 +61,31 @@ export function RemoteTracker({
   async function importLocal() {
     setImporting(true);
     setImportError(null);
-    const r = await importApplications(local.items ?? []);
-    setImporting(false);
-    if (r.error || !r.items) {
-      setImportError(r.error ?? "No hemos podido importarlas.");
-      return;
+    const count = pending;
+    try {
+      const r = await importApplications(local.items ?? []);
+      if (r.error || !r.items) {
+        const msg = r.error ?? "No hemos podido importarlas.";
+        setImportError(msg);
+        announce(msg, "assertive");
+        return;
+      }
+      const importedCount = r.items.length || count;
+      setItems((cur) => [...cur, ...r.items!].sort(byCreated));
+      local.clear();
+      announce(
+        importedCount === 1
+          ? "1 candidatura importada a tu cuenta."
+          : `${importedCount} candidaturas importadas a tu cuenta.`,
+        "polite",
+      );
+    } catch {
+      const msg = "No hemos podido importarlas.";
+      setImportError(msg);
+      announce(msg, "assertive");
+    } finally {
+      setImporting(false);
     }
-    setItems((cur) => [...cur, ...r.items!].sort(byCreated));
-    local.clear();
   }
 
   const banner =

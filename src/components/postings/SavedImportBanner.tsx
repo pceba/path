@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Button } from "@/components/ui";
+import { announce, Button } from "@/components/ui";
 import { importSaved } from "@/lib/saved/actions";
 import { useLocalSaved } from "./useLocalSaved";
 import styles from "./postings.module.css";
@@ -28,17 +28,28 @@ export function SavedImportBanner({
   async function run() {
     setWorking(true);
     setError(null);
+    const count = pending;
     try {
       const r = await importSaved(local.items ?? []);
       if (r.error || !r.refs) {
-        setError(r.error ?? "No hemos podido importarlas.");
+        const msg = r.error ?? "No hemos podido importarlas.";
+        setError(msg);
+        announce(msg, "assertive");
         return;
       }
       local.clear();
+      announce(
+        count === 1
+          ? "1 oferta guardada importada a tu cuenta."
+          : `${count} ofertas guardadas importadas a tu cuenta.`,
+        "polite",
+      );
       if (onImported) onImported(r.refs);
       else router.refresh();
     } catch {
-      setError("No hemos podido importarlas.");
+      const msg = "No hemos podido importarlas.";
+      setError(msg);
+      announce(msg, "assertive");
     } finally {
       setWorking(false);
     }

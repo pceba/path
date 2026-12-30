@@ -51,6 +51,7 @@ describe("PostingsBrowser", () => {
     expect(out).toContain("Cómodo");
     expect(out).toContain("Compacto");
     expect(out.match(/data-testid="posting"/g)).toHaveLength(2);
+    expect(out).not.toContain('aria-live="polite"');
   });
 });
 

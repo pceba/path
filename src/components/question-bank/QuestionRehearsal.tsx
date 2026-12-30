@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useId, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Button } from "@/components/ui";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { announce, Button } from "@/components/ui";
 import { rubricOf, type BankQuestion } from "@/lib/question-bank/questions";
 import {
   formatRehearsalScore,
@@ -45,6 +45,7 @@ export function QuestionRehearsal({ q, children }: { q: BankQuestion; children?:
   const [notes, setNotes] = useState("");
   const [scores, setScores] = useState<Record<string, number>>({});
   const [justSaved, setJustSaved] = useState(false);
+  const expiredAnnounced = useRef(false);
 
   useEffect(() => {
     if (!open || !running) return;
@@ -52,6 +53,10 @@ export function QuestionRehearsal({ q, children }: { q: BankQuestion; children?:
       /* eslint-disable react-hooks/set-state-in-effect */
       setRunning(false);
       /* eslint-enable react-hooks/set-state-in-effect */
+      if (!expiredAnnounced.current) {
+        expiredAnnounced.current = true;
+        announce("Tiempo terminado. Han pasado 2 minutos.", "polite");
+      }
       return;
     }
     const id = window.setTimeout(() => {
@@ -77,6 +82,7 @@ export function QuestionRehearsal({ q, children }: { q: BankQuestion; children?:
   function handleResetTimer() {
     setRunning(false);
     setSecondsLeft(REHEARSAL_SECONDS);
+    expiredAnnounced.current = false;
   }
 
   function handleScore(criterionId: string, value: number) {
@@ -89,6 +95,7 @@ export function QuestionRehearsal({ q, children }: { q: BankQuestion; children?:
     if (!result) return;
     setRunning(false);
     setJustSaved(true);
+    announce("Autoevaluación guardada en este navegador.", "polite");
   }
 
   const ratedValues = rubric
@@ -125,6 +132,8 @@ export function QuestionRehearsal({ q, children }: { q: BankQuestion; children?:
             <div className={styles.timerReadout}>
               <span className={styles.timerLabel}>Cronómetro</span>
               <span
+                role="timer"
+                aria-label="Tiempo restante de ensayo"
                 className={styles.timerClock}
                 data-urgent={secondsLeft <= 15 && secondsLeft > 0 ? "true" : undefined}
               >
@@ -136,7 +145,10 @@ export function QuestionRehearsal({ q, children }: { q: BankQuestion; children?:
                 type="button"
                 variant="secondary"
                 onClick={() => {
-                  if (secondsLeft === 0) setSecondsLeft(REHEARSAL_SECONDS);
+                  if (secondsLeft === 0) {
+                    setSecondsLeft(REHEARSAL_SECONDS);
+                    expiredAnnounced.current = false;
+                  }
                   setRunning((prev) => !prev);
                 }}
               >
@@ -209,9 +221,7 @@ export function QuestionRehearsal({ q, children }: { q: BankQuestion; children?:
           </div>
 
           {justSaved ? (
-            <p className={styles.savedNote} aria-live="polite">
-              Autoevaluación guardada en este navegador.
-            </p>
+            <p className={styles.savedNote}>Autoevaluación guardada en este navegador.</p>
           ) : null}
         </div>
       ) : null}

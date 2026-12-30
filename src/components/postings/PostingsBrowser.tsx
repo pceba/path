@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { Icon } from "@/components/icons";
 import {
+  announce,
   Button,
   Chip,
   Dialog,
@@ -198,7 +199,10 @@ export function PostingsBrowser({
         setRanking(r);
       })
       .catch(() => {
-        if (!cancelled) setRankError(true);
+        if (!cancelled) {
+          setRankError(true);
+          announce("No se ha podido calcular el encaje; se muestran las recientes.", "polite");
+        }
       });
     return () => {
       cancelled = true;
@@ -220,6 +224,71 @@ export function PostingsBrowser({
     filters.industry || filters.level || filters.city || filters.remote || onlySaved,
   );
   const searching = query.trim() !== "";
+
+  const prevStatusKey = useRef<string | null>(null);
+  const prevQuery = useRef(query.trim());
+
+  useEffect(() => {
+    const trimmed = query.trim();
+    const loadingSaved = onlySaved && !saves.ready;
+    const statusKey = [
+      filters.industry ?? "",
+      filters.level ?? "",
+      filters.city ?? "",
+      Boolean(filters.remote),
+      onlySaved,
+      trimmed,
+      effectiveSort,
+      loadingSaved,
+      shown.length,
+    ].join("|");
+
+    if (prevStatusKey.current === null) {
+      prevStatusKey.current = statusKey;
+      prevQuery.current = trimmed;
+      return;
+    }
+    if (prevStatusKey.current === statusKey) return;
+
+    const queryChanged = prevQuery.current !== trimmed;
+    prevStatusKey.current = statusKey;
+    prevQuery.current = trimmed;
+
+    const message = loadingSaved
+      ? "Buscando tus ofertas guardadas…"
+      : shown.length === 0
+        ? onlySaved && saves.refs.size === 0 && !searching
+          ? "Aún no has guardado ninguna oferta."
+          : searching
+            ? "Nada coincide con tu búsqueda."
+            : filtered
+              ? "Ninguna oferta con esos filtros."
+              : "Aún no hay ofertas."
+        : postings.length >= pageSize && !searching && !onlySaved
+          ? `Mostrando las ${pageSize} ofertas más recientes.`
+          : `${shown.length === 1 ? "1 oferta" : `${shown.length} ofertas`}.`;
+
+    if (queryChanged && !loadingSaved) {
+      const id = window.setTimeout(() => announce(message, "polite"), 250);
+      return () => window.clearTimeout(id);
+    }
+    announce(message, "polite");
+  }, [
+    filters.industry,
+    filters.level,
+    filters.city,
+    filters.remote,
+    onlySaved,
+    query,
+    effectiveSort,
+    saves.ready,
+    saves.refs.size,
+    shown.length,
+    postings.length,
+    pageSize,
+    searching,
+    filtered,
+  ]);
 
   function chooseDensity(next: Density) {
     setDensity(next);
@@ -362,7 +431,6 @@ export function PostingsBrowser({
         className={styles.results}
         data-first={showFilters ? undefined : ""}
         aria-label="Resultados"
-        aria-live="polite"
       >
         {effectiveSort === "encaje" && ranking && !rankError ? (
           <p className={styles.note}>

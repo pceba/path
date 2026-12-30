@@ -4,6 +4,7 @@ export { Button, ButtonLink } from "./Button";
 export { Callout } from "./Callout";
 export { Dialog } from "./Dialog";
 export { Reveal } from "./Reveal";
+export { announce, LiveRegionHost, useAnnounce, type AnnouncementTone } from "./LiveRegion";
 export { toast } from "./Toast";
 export { Card } from "./Card";
 export { Chip } from "./Chip";

@@ -101,7 +101,8 @@ test("a file we cannot read is announced", async ({ page }) => {
     mimeType: "image/png",
     buffer: Buffer.from("x"),
   });
-  await expect(page.getByRole("main").getByRole("alert")).toHaveText(
+  await expect(page.getByRole("main")).toContainText("Solo leemos archivos PDF, DOCX o TXT.");
+  await expect(page.locator('[data-live-region="assertive"]')).toHaveText(
     "Solo leemos archivos PDF, DOCX o TXT.",
   );
 });
