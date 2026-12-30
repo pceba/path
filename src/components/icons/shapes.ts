@@ -58,7 +58,6 @@ export const ICON_NAMES = [
   "chart",
   "layers",
   "bank",
-  "scale",
   "rocket",
   "building",
   "pin",
@@ -68,11 +67,9 @@ export const ICON_NAMES = [
   "flag",
   "cap",
   "cv",
-  "gym",
   "question",
   "study",
   "pen",
-  "mail",
   "map",
   "route",
   "spark",
@@ -124,7 +121,6 @@ export const ICON_LABELS: Record<IconName, string> = {
   chart: "Datos",
   layers: "Private equity",
   bank: "Banca",
-  scale: "Derecho",
   rocket: "Emprendimiento",
   building: "Empresa",
   pin: "Ubicación",
@@ -134,11 +130,9 @@ export const ICON_LABELS: Record<IconName, string> = {
   flag: "Meta",
   cap: "Estudios",
   cv: "CV",
-  gym: "Ejercicios",
   question: "Preguntas",
   study: "Mi estudio",
   pen: "Contribuir",
-  mail: "Email",
   map: "Mapa",
   route: "Ruta",
   spark: "Destacado",
@@ -263,10 +257,6 @@ export const ICON_SHAPES: Record<IconName, IconShape[]> = {
     line("M3.5 12.5L12 17l8.5-4.5M3.5 16.5L12 21l8.5-4.5"),
   ],
   bank: [line("M3.5 9.5L12 4.5l8.5 5zM4 20h16M6 9.5V17M10 9.5V17M14 9.5V17M18 9.5V17M5 17h14")],
-  scale: [
-    line("M12 4v16M8 20h8M5 7h14"),
-    line("M5 7l-2.5 6a2.6 2.6 0 0 0 5 0zM19 7l-2.5 6a2.6 2.6 0 0 0 5 0z"),
-  ],
   rocket: [
     line("M12 3c3 2.2 4.5 5.2 4.5 9L14.5 15.5h-5L7.5 12C7.5 8.2 9 5.2 12 3z"),
     line(circle(12, 9.5, 1.5)),
@@ -300,7 +290,6 @@ export const ICON_SHAPES: Record<IconName, IconShape[]> = {
     line(circle(10, 9, 1.5)),
     line("M8.5 13.5h7M8.5 17h5"),
   ],
-  gym: [line("M8 12h8M6 7.5v9M18 7.5v9M3.5 10v4M20.5 10v4")],
   question: [
     line(
       "M5.5 4.5h13A1.5 1.5 0 0 1 20 6v9a1.5 1.5 0 0 1-1.5 1.5H12L8 20v-3.5H5.5A1.5 1.5 0 0 1 4 15V6a1.5 1.5 0 0 1 1.5-1.5z",
@@ -312,12 +301,6 @@ export const ICON_SHAPES: Record<IconName, IconShape[]> = {
   pen: [
     line("M4 20l1-4.5L16 4.5a1.8 1.8 0 0 1 2.6 0l.9.9a1.8 1.8 0 0 1 0 2.6L8.5 19z"),
     line("M14 6.5l3.5 3.5"),
-  ],
-  mail: [
-    line(
-      "M5 5.5h14A1.5 1.5 0 0 1 20.5 7v10a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 17V7A1.5 1.5 0 0 1 5 5.5z",
-    ),
-    line("M4 7l8 6 8-6"),
   ],
   map: [line("M3.5 6.5L9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5L3.5 20zM9 4v13.5M15 6.5V20")],
   route: [
