@@ -7,7 +7,7 @@ import { SECTION_KEYS, type SectionId } from "./sections";
 
 export type Level = "good" | "improve" | "missing";
 
-export type ReviewSection = {
+type ReviewSection = {
   id: SectionId;
   level: Level | null;
   comment: string;

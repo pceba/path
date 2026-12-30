@@ -5,7 +5,7 @@
  * dependency, auditable in one screen); anything it does not understand throws, so a typo in a
  * config file fails the unit test instead of silently dropping a row.
  */
-export type FlowValue = string | string[];
+type FlowValue = string | string[];
 export type FlowRow = Record<string, FlowValue>;
 
 /** Split on commas that are outside quotes and brackets. */

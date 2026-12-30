@@ -1,4 +1,4 @@
-export const ADMIN_ROLES = ["owner", "editor", "moderator", "support"] as const;
+const ADMIN_ROLES = ["owner", "editor", "moderator", "support"] as const;
 export type AdminRole = (typeof ADMIN_ROLES)[number];
 
 export const SUBMISSION_KINDS = [
