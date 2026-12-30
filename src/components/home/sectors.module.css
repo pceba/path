@@ -1,0 +1,200 @@
+.section {
+  display: grid;
+  gap: clamp(1.75rem, 1rem + 2.6vw, 3.25rem);
+}
+.head {
+  display: grid;
+  gap: var(--space-4) var(--space-12);
+  align-items: end;
+}
+.title {
+  margin: 0;
+  max-width: 11em;
+  font-size: var(--text-band);
+  line-height: 1.04;
+  letter-spacing: var(--tracking-hero);
+  text-wrap: balance;
+}
+.lead {
+  margin: 0;
+  max-width: 24em;
+  font-size: var(--text-lg);
+  line-height: 1.5;
+  color: var(--color-text-body);
+}
+@media (min-width: 56rem) {
+  .head {
+    grid-template-columns: 1fr minmax(0, 24em);
+  }
+}
+
+/*
+ * One number says it all: `--open` is 1 on the strip that is open and 0 on the rest, and every
+ * size and opacity below derives from it. The first strip is open until the keyboard or a mouse
+ * reaches another. Touch does not open strips: a tap must not move the page under the finger.
+ */
+.strips {
+  /* The dark end of the green duotone: the deep accent with a little ink in it. */
+  --duo: color-mix(in srgb, var(--color-accent-hover) 72%, var(--color-text));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.strip {
+  --open: 0;
+  min-inline-size: 0;
+}
+.strips:not(:has(:focus-visible)) .strip:first-child,
+.strip:has(:focus-visible) {
+  --open: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .strips:has(.strip:hover) .strip:not(:hover) {
+    --open: 0;
+  }
+  .strips .strip:hover {
+    --open: 1;
+  }
+}
+
+.link {
+  position: relative;
+  display: block;
+  block-size: calc(4.75rem + 14.75rem * var(--open));
+  overflow: clip;
+  border-radius: var(--radius-xl);
+  background: var(--duo);
+  color: var(--color-accent-contrast);
+  text-decoration: none;
+}
+.link:focus-visible {
+  outline: var(--focus-ring-w) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Duotone: greyscale multiplied on the paper, then lightened by the green. Open: the photo as is. */
+.photo {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  /* Closed, the whites turn a light green, like the towers of the hero. */
+  background: color-mix(
+    in srgb,
+    var(--color-accent) calc(32% * (1 - var(--open))),
+    var(--color-surface)
+  );
+}
+.photo img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  filter: grayscale(calc(1 - var(--open))) contrast(calc(1.15 - 0.15 * var(--open)));
+  mix-blend-mode: multiply;
+}
+.photo::before,
+.photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-raised);
+  opacity: calc(1 - var(--open));
+}
+.photo::before {
+  background: var(--duo);
+  mix-blend-mode: lighten;
+}
+/* The shade under the closed name. */
+.photo::after {
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--duo) 90%, transparent),
+    color-mix(in srgb, var(--duo) 78%, transparent) 65%,
+    color-mix(in srgb, var(--duo) 35%, transparent)
+  );
+}
+
+.name {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--space-5);
+  display: flex;
+  align-items: center;
+  font: var(--weight-display) 1.625rem / 1 var(--font-display);
+  white-space: nowrap;
+  opacity: calc(1 - var(--open));
+}
+.open {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: end;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  background: linear-gradient(
+    transparent 15%,
+    color-mix(in srgb, var(--duo) 60%, transparent) 55%,
+    color-mix(in srgb, var(--duo) 94%, transparent)
+  );
+  line-height: 1.45;
+  opacity: var(--open);
+}
+.open > span {
+  max-inline-size: 25rem;
+}
+.openName {
+  font: var(--weight-display) var(--text-3xl) / 1.04 var(--font-display);
+  letter-spacing: var(--tracking-hero);
+}
+.go {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+
+@media (min-width: 56rem) {
+  .strips {
+    flex-direction: row;
+    gap: var(--space-2);
+    block-size: clamp(27rem, 42vw, 36rem);
+  }
+  .strip {
+    flex: calc(1 + 3.6 * var(--open)) 1 0;
+  }
+  .link {
+    block-size: 100%;
+  }
+  .photo::after {
+    background: linear-gradient(
+      color-mix(in srgb, var(--duo) 8%, transparent) 12%,
+      color-mix(in srgb, var(--duo) 78%, transparent) 48%,
+      color-mix(in srgb, var(--duo) 94%, transparent)
+    );
+  }
+  .name {
+    inset: auto auto var(--space-5) 50%;
+    display: block;
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+    translate: -50% 0;
+    font-size: clamp(1.375rem, 0.7rem + 1.2vw, 1.8125rem);
+  }
+  .open {
+    padding: var(--space-7);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .strip {
+    transition: flex-grow var(--dur-slower) var(--ease-enter);
+  }
+  .link {
+    transition: block-size var(--dur-slow) var(--ease-enter);
+  }
+  .open {
+    transition: opacity var(--dur-slow) var(--ease-enter);
+  }
+}

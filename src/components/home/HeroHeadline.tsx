@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import styles from "./hero.module.css";
 
 /** One rotation step. The brief fixes it at 2.5 s. */
@@ -46,10 +39,12 @@ function Letters({ word }: { word: string }) {
   ));
 }
 
+/** Names this long are set smaller, so they stay on one line (see hero.module.css). */
+const long = (word: string) => word.length > 16 || undefined;
+
 /**
- * The hero h1: "Path te ayuda a construir tu carrera en" plus a rotating industry on its own
- * line. The accessible name is the full sentence with the first word (a visually hidden copy);
- * the rotator is `aria-hidden` decoration. The DOM holds only the current word and, for 220 ms
+ * The hero h1: "Tu carrera en … empieza aquí", with a rotating industry on its own line.
+ * The accessible name is the full sentence with the first word (a visually hidden copy); the rotator is `aria-hidden` decoration. The DOM holds only the current word and, for 220 ms
  * after a change, the outgoing one; the height of the tallest word is reserved by invisible
  * sizers (text from `data-word`, so they are not in the DOM text), so nothing below moves. On a
  * change the old word fades up, then the new letters rise one by one. Rotation pauses while the
@@ -57,16 +52,7 @@ function Letters({ word }: { word: string }) {
  * reduced motion (the server render and no-JS show the first word). There is no pause button:
  * see "WCAG 2.2.2 and moving content" in docs/decisions.md.
  */
-export function HeroHeadline({
-  words,
-  titleId,
-  children,
-}: {
-  words: readonly string[];
-  titleId: string;
-  /** The lead, rendered after the h1. */
-  children?: ReactNode;
-}) {
+export function HeroHeadline({ words, titleId }: { words: readonly string[]; titleId: string }) {
   const ref = useRef<HTMLHeadingElement>(null);
   // `prev` is the word that is leaving, set only for the length of its fade.
   const [{ index, prev }, setStep] = useState<{ index: number; prev: number | null }>({
@@ -128,29 +114,27 @@ export function HeroHeadline({
   }, [prev]);
 
   return (
-    <>
-      <h1 ref={ref} id={titleId} className={styles.title}>
-        Path te ayuda a construir tu carrera en <span className="sr-only">{words[0]}</span>
-        <span
-          className={styles.rotator}
-          aria-hidden="true"
-          data-moved={moved || undefined}
-          data-testid="hero-rotator"
-        >
-          {words.map((w) => (
-            <span key={w} className={styles.sizer} data-word={w} />
-          ))}
-          {prev !== null ? (
-            <span key={`out-${prev}`} className={styles.out}>
-              {words[prev]}
-            </span>
-          ) : null}
-          <span key={index} className={styles.word} data-active>
-            <Letters word={words[index]!} />
+    <h1 ref={ref} id={titleId} className={styles.title}>
+      Tu carrera en <span className="sr-only">{words[0]}</span>
+      <span
+        className={styles.rotator}
+        aria-hidden="true"
+        data-moved={moved || undefined}
+        data-testid="hero-rotator"
+      >
+        {words.map((w) => (
+          <span key={w} className={styles.sizer} data-word={w} data-long={long(w)} />
+        ))}
+        {prev !== null ? (
+          <span key={`out-${prev}`} className={styles.out} data-long={long(words[prev]!)}>
+            {words[prev]}
           </span>
+        ) : null}
+        <span key={index} className={styles.word} data-long={long(words[index]!)} data-active>
+          <Letters word={words[index]!} />
         </span>
-      </h1>
-      {children}
-    </>
+      </span>{" "}
+      empieza aquí
+    </h1>
   );
 }

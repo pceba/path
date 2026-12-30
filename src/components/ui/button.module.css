@@ -36,6 +36,11 @@
   border-color: var(--color-border-control);
   color: var(--color-text);
 }
+/* Sage: the main action on a dark scene. */
+.support {
+  background: var(--color-support);
+  color: var(--color-support-contrast);
+}
 .danger {
   background: transparent;
   border-color: var(--color-danger);
@@ -66,6 +71,9 @@
   .secondary:hover {
     border-color: var(--color-text);
     background: var(--color-sunken);
+  }
+  .support:hover {
+    background: color-mix(in oklch, var(--color-support), var(--color-text) 25%);
   }
   .ghost:hover {
     text-decoration-color: currentcolor;

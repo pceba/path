@@ -1,56 +1,40 @@
+import { ClosingScene } from "@/components/home/ClosingScene";
 import { Hero } from "@/components/home/Hero";
-import { HomeBackdrop, TonalBand } from "@/components/home/HomeBackdrop";
-import { IndustriesSection } from "@/components/home/industries/IndustriesSection";
-import { RouteSection } from "@/components/home/RouteSection";
-import { ToolsSection } from "@/components/home/tools/ToolsSection";
-import { CtaBand } from "@/components/marketing/Bands";
+import { PromisesSection } from "@/components/home/PromisesSection";
+import { RouteTrail } from "@/components/home/RouteTrail";
+import { SectorsSection } from "@/components/home/SectorsSection";
+import { StagesSection } from "@/components/home/StagesSection";
 import { LogoWall } from "@/components/marketing/LogoWall";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { Reveal } from "@/components/ui";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/seo/structured-data";
 import styles from "./home.module.css";
 
 /**
- * Home: hero with the relief, firms, the route, industries, tools and the closing band, all on
- * one backdrop whose dashed lines run the whole length of the page. The home is a wide page, so
- * the header lines up with the hero's edge.
+ * Home: one route from the first screen to the last (docs/decisions.md 016). The hero opens it, the
+ * trail runs through the stages and the promises, and the closing scene ends it at the star. The
+ * home is a wide page, so the header lines up with the hero's edge.
  */
 export default function Home() {
   return (
-    <div data-page-width="wide">
+    <div data-page-width="wide" className={styles.home}>
       <JsonLd data={organizationJsonLd()} />
       <JsonLd data={websiteJsonLd()} />
-      <HomeBackdrop>
-        <Hero />
-
+      <Hero />
+      <div className={styles.wrap}>
+        <LogoWall />
+      </div>
+      <div className={`${styles.wrap} ${styles.block}`}>
+        <SectorsSection />
+      </div>
+      <RouteTrail>
         <div className={styles.wrap}>
-          <LogoWall />
+          <StagesSection />
         </div>
-
-        <TonalBand className={styles.band}>
-          <RouteSection />
-        </TonalBand>
-
-        <div className={styles.wrap}>
-          <div className={styles.block}>
-            <IndustriesSection />
-          </div>
+        <div className={`${styles.wrap} ${styles.block}`}>
+          <PromisesSection />
         </div>
-
-        <TonalBand className={styles.toolsBand}>
-          <div className={styles.wrap}>
-            <ToolsSection />
-          </div>
-        </TonalBand>
-
-        <div className={styles.wrap}>
-          <div className={styles.closing}>
-            <Reveal>
-              <CtaBand />
-            </Reveal>
-          </div>
-        </div>
-      </HomeBackdrop>
+      </RouteTrail>
+      <ClosingScene />
     </div>
   );
 }

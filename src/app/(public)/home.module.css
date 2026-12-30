@@ -1,31 +1,12 @@
-/*
- * Home layout rhythm. Sections alternate between the stone ground (--color-bg) and sunken tonal
- * bands (--color-sunken) so every chapter has a distinct visual cadence leading into the dark CTA.
- */
+/* Decoration that reaches past the window (the hero's route) is cut here, without a scroller. */
+.home {
+  overflow: clip;
+}
 .wrap {
   max-width: var(--page-wide);
   margin-inline: auto;
   padding-inline: var(--gutter-fluid);
 }
-
-/* Open stone sections between tonal bands carry generous top and bottom breathing room. */
 .block {
-  display: grid;
-  gap: var(--space-8);
-  padding-block: clamp(3.5rem, 2.5rem + 3vw, 5.5rem);
-}
-
-/* Balanced gap after the logo wall before the sunken route band begins. */
-.band {
-  margin-block-start: clamp(2rem, 1.5rem + 2vw, 3.25rem);
-}
-
-/* Tools tonal band follows the industries section directly (industries already provides bottom air). */
-.toolsBand {
-  margin-block-start: 0;
-}
-
-/* Deliberate breathing room framing the dark inverse closing band above the footer. */
-.closing {
-  padding-block: clamp(3.5rem, 2.5rem + 3vw, 5.5rem) var(--space-12);
+  padding-block: clamp(4.5rem, 2.5rem + 6vw, 8.5rem);
 }
