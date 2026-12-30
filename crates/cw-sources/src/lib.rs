@@ -19,7 +19,8 @@ pub use boards::{
 pub use error::FetchError;
 pub use general::{
     ADZUNA_API, AdzunaCredentials, JOBICY_API, REMOTIVE_API, fetch_adzuna, fetch_adzuna_from,
-    fetch_jobicy, fetch_remotive, parse_adzuna, parse_jobicy, parse_remotive,
+    fetch_jobicy, fetch_jobicy_from, fetch_remotive, fetch_remotive_from, parse_adzuna,
+    parse_jobicy, parse_remotive,
 };
 pub use http::{HttpClient, USER_AGENT, install_tls_provider};
 pub use postgrest::{PostgrestClient, PostgrestError};
