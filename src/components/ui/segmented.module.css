@@ -44,8 +44,14 @@
   outline: var(--focus-ring-w) solid var(--color-focus);
   outline-offset: var(--focus-ring-offset);
 }
+.group[aria-disabled="true"] {
+  opacity: 0.55;
+}
+.option:disabled {
+  cursor: not-allowed;
+}
 @media (hover: hover) and (pointer: fine) {
-  .option:not(.on):hover {
+  .option:not(.on):not(:disabled):hover {
     color: var(--color-text);
   }
 }
