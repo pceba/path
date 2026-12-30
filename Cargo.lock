@@ -501,6 +501,7 @@ version = "0.1.0"
 dependencies = [
  "aws-lc-rs",
  "cw-domain",
+ "futures",
  "html-escape",
  "jiff",
  "reqwest",

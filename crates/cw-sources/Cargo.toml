@@ -11,6 +11,7 @@ workspace = true
 [dependencies]
 jiff = { version = "0.2", default-features = false, features = ["std"] }
 cw-domain = { version = "0.1.0", path = "../cw-domain" }
+futures = "0.3.34"
 html-escape = "0.3.1"
 reqwest = { version = "0.13.5", default-features = false, features = ["json", "query", "rustls"] }
 serde = { version = "1.0.229", features = ["derive"] }

@@ -5,8 +5,10 @@
 //! - Adzuna: Spanish on-site jobs, free key (`ADZUNA_APP_ID` / `ADZUNA_APP_KEY`); skipped without it.
 
 use std::collections::HashSet;
+use std::sync::atomic::{AtomicU32, Ordering};
 
 use cw_domain::{RawPosting, Source};
+use futures::{StreamExt, TryStreamExt};
 use serde::Deserialize;
 use serde_json::Value;
 
@@ -84,7 +86,14 @@ pub fn parse_remotive(payload: Value) -> Result<Vec<RawPosting>, FetchError> {
 }
 
 pub async fn fetch_remotive(client: &HttpClient) -> Result<Vec<RawPosting>, FetchError> {
-    parse_remotive(client.get_json(REMOTIVE_API, &[]).await?)
+    fetch_remotive_from(client, REMOTIVE_API).await
+}
+
+pub async fn fetch_remotive_from(
+    client: &HttpClient,
+    api_url: &str,
+) -> Result<Vec<RawPosting>, FetchError> {
+    parse_remotive(client.get_json(api_url, &[]).await?)
 }
 
 // --- Jobicy -----------------------------------------------------------------------------------
@@ -135,8 +144,15 @@ pub fn parse_jobicy(payload: Value) -> Result<Vec<RawPosting>, FetchError> {
 }
 
 pub async fn fetch_jobicy(client: &HttpClient) -> Result<Vec<RawPosting>, FetchError> {
+    fetch_jobicy_from(client, JOBICY_API).await
+}
+
+pub async fn fetch_jobicy_from(
+    client: &HttpClient,
+    api_url: &str,
+) -> Result<Vec<RawPosting>, FetchError> {
     let query = [("count", "100".to_owned()), ("geo", "spain".to_owned())];
-    parse_jobicy(client.get_json(JOBICY_API, &query).await?)
+    parse_jobicy(client.get_json(api_url, &query).await?)
 }
 
 // --- Adzuna -----------------------------------------------------------------------------------
@@ -237,6 +253,17 @@ pub async fn fetch_adzuna(
     fetch_adzuna_from(client, ADZUNA_API, credentials, queries).await
 }
 
+/// How many Adzuna keyword queries are fetched at the same time.
+const ADZUNA_CONCURRENCY: usize = 3;
+
+fn try_reserve_request(requests: &AtomicU32, max_requests: u32) -> bool {
+    requests
+        .try_update(Ordering::Relaxed, Ordering::Relaxed, |current| {
+            (current < max_requests).then_some(current + 1)
+        })
+        .is_ok()
+}
+
 pub async fn fetch_adzuna_from(
     client: &HttpClient,
     api_base: &str,
@@ -246,36 +273,49 @@ pub async fn fetch_adzuna_from(
     const PAGES: u32 = 2;
     const PAGE_SIZE: usize = 50;
     let max_requests = terms(Source::Adzuna).max_requests_per_run;
-    let mut seen = HashSet::new();
-    let mut found = Vec::new();
-    let mut requests = 0;
-    for query in queries {
-        for page in 1..=PAGES {
-            if requests >= max_requests {
-                return Ok(found);
-            }
-            requests += 1;
-            let params = [
-                ("app_id", credentials.app_id.clone()),
-                ("app_key", credentials.app_key.clone()),
-                ("what", (*query).to_owned()),
-                ("max_days_old", "30".to_owned()),
-                ("results_per_page", PAGE_SIZE.to_string()),
-                ("sort_by", "date".to_owned()),
-                ("content-type", "application/json".to_owned()),
-            ];
-            let data = client
-                .get_json(&format!("{api_base}/{page}"), &params)
-                .await?;
-            let batch = parse_adzuna(data)?;
-            let batch_len = batch.len();
-            for posting in batch {
-                if seen.insert(posting.external_id.clone()) {
-                    found.push(posting);
+    let requests = AtomicU32::new(0);
+    let requests_ref = &requests;
+
+    // `buffered` keeps per-query results in input `queries` order so deduplication keeps the first
+    // occurrence deterministically regardless of network timing.
+    let batches: Vec<Vec<RawPosting>> = futures::stream::iter(queries)
+        .map(|query| async move {
+            let mut items = Vec::new();
+            for page in 1..=PAGES {
+                if !try_reserve_request(requests_ref, max_requests) {
+                    break;
+                }
+                let params = [
+                    ("app_id", credentials.app_id.clone()),
+                    ("app_key", credentials.app_key.clone()),
+                    ("what", (*query).to_owned()),
+                    ("max_days_old", "30".to_owned()),
+                    ("results_per_page", PAGE_SIZE.to_string()),
+                    ("sort_by", "date".to_owned()),
+                    ("content-type", "application/json".to_owned()),
+                ];
+                let data = client
+                    .get_json(&format!("{api_base}/{page}"), &params)
+                    .await?;
+                let batch = parse_adzuna(data)?;
+                let batch_len = batch.len();
+                items.extend(batch);
+                if batch_len < PAGE_SIZE {
+                    break;
                 }
             }
-            if batch_len < PAGE_SIZE {
-                break;
+            Ok::<Vec<RawPosting>, FetchError>(items)
+        })
+        .buffered(ADZUNA_CONCURRENCY)
+        .try_collect()
+        .await?;
+
+    let mut seen = HashSet::new();
+    let mut found = Vec::new();
+    for batch in batches {
+        for posting in batch {
+            if seen.insert(posting.external_id.clone()) {
+                found.push(posting);
             }
         }
     }
@@ -359,5 +399,173 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(found.len(), 3);
+    }
+
+    #[tokio::test]
+    async fn adzuna_runs_queries_concurrently_bounded_to_three_in_input_order() {
+        use std::sync::{Arc, Mutex};
+        use std::time::Instant;
+        use wiremock::{Request, Respond};
+
+        struct DelayedAdzuna {
+            arrivals: Arc<Mutex<Vec<Instant>>>,
+            delay: Duration,
+        }
+
+        impl Respond for DelayedAdzuna {
+            fn respond(&self, request: &Request) -> ResponseTemplate {
+                self.arrivals.lock().unwrap().push(Instant::now());
+                let query = request
+                    .url
+                    .query_pairs()
+                    .find(|(k, _)| k == "what")
+                    .map(|(_, v)| v.into_owned())
+                    .unwrap_or_default();
+                // Make q0 slightly slower than q1 so q1 finishes first over the network;
+                // deduplication must still keep q0's title for the shared id.
+                let delay = if query == "q0" {
+                    self.delay + Duration::from_millis(40)
+                } else {
+                    self.delay
+                };
+                let mut results = vec![json!({
+                    "id": format!("id-{query}"),
+                    "title": format!("Unique {query}"),
+                    "redirect_url": "https://x"
+                })];
+                if query == "q0" || query == "q1" {
+                    results.push(json!({
+                        "id": "shared-dup",
+                        "title": format!("Dup from {query}"),
+                        "redirect_url": "https://x"
+                    }));
+                }
+                ResponseTemplate::new(200)
+                    .set_delay(delay)
+                    .set_body_json(json!({"results": results}))
+            }
+        }
+
+        let server = MockServer::start().await;
+        let arrivals = Arc::new(Mutex::new(Vec::new()));
+        let delay = Duration::from_millis(150);
+        Mock::given(method("GET"))
+            .and(path("/1"))
+            .respond_with(DelayedAdzuna {
+                arrivals: Arc::clone(&arrivals),
+                delay,
+            })
+            .expect(6)
+            .mount(&server)
+            .await;
+
+        let client = HttpClient::new()
+            .unwrap()
+            .with_backoff(Duration::from_millis(1));
+        let credentials = AdzunaCredentials::new("id", "key");
+        let queries = ["q0", "q1", "q2", "q3", "q4", "q5"];
+
+        let started = Instant::now();
+        let found = fetch_adzuna_from(&client, &server.uri(), &credentials, &queries)
+            .await
+            .unwrap();
+        let elapsed = started.elapsed();
+
+        // Serial execution of 6 queries at 150ms+ each would take >= 940ms.
+        // With concurrency 3, 2 waves take ~340ms.
+        assert!(
+            elapsed < Duration::from_millis(750),
+            "expected concurrent Adzuna queries, took {elapsed:?}"
+        );
+
+        let times = arrivals.lock().unwrap();
+        assert_eq!(times.len(), 6);
+        let first = times[0];
+        // First 3 requests must all be in flight before the 150ms delay completes.
+        assert!(
+            times[2].duration_since(first) < Duration::from_millis(120),
+            "expected 3 concurrent queries in wave 1, wave 1 spread was {:?}",
+            times[2].duration_since(first)
+        );
+        // The 4th request must wait for one of the first 3 to finish (bounded to 3).
+        assert!(
+            times[3].duration_since(first) >= Duration::from_millis(120),
+            "expected concurrency bounded to 3, 4th request started after {:?}",
+            times[3].duration_since(first)
+        );
+
+        // Output order must match input `queries` order, keeping q0's duplicate first.
+        let ids: Vec<&str> = found.iter().map(|p| p.external_id.as_str()).collect();
+        assert_eq!(
+            ids,
+            vec![
+                "id-q0",
+                "shared-dup",
+                "id-q1",
+                "id-q2",
+                "id-q3",
+                "id-q4",
+                "id-q5"
+            ]
+        );
+        let dup = found
+            .iter()
+            .find(|p| p.external_id == "shared-dup")
+            .unwrap();
+        assert_eq!(dup.title, "Dup from q0");
+    }
+
+    #[tokio::test]
+    async fn adzuna_never_exceeds_max_requests_per_run() {
+        use wiremock::{Request, Respond};
+
+        struct FullPageAdzuna;
+
+        impl Respond for FullPageAdzuna {
+            fn respond(&self, request: &Request) -> ResponseTemplate {
+                let query = request
+                    .url
+                    .query_pairs()
+                    .find(|(k, _)| k == "what")
+                    .map(|(_, v)| v.into_owned())
+                    .unwrap_or_default();
+                let page = request.url.path().trim_start_matches('/').to_owned();
+                let results: Vec<Value> = (0..50)
+                    .map(|i| {
+                        json!({
+                            "id": format!("{query}-p{page}-{i}"),
+                            "title": "Junior",
+                            "redirect_url": "https://x"
+                        })
+                    })
+                    .collect();
+                ResponseTemplate::new(200)
+                    .set_delay(Duration::from_millis(10))
+                    .set_body_json(json!({"results": results}))
+            }
+        }
+
+        let server = MockServer::start().await;
+        let max_requests = terms(Source::Adzuna).max_requests_per_run;
+        Mock::given(method("GET"))
+            .respond_with(FullPageAdzuna)
+            .expect(max_requests as u64)
+            .mount(&server)
+            .await;
+
+        let client = HttpClient::new()
+            .unwrap()
+            .with_backoff(Duration::from_millis(1));
+        let credentials = AdzunaCredentials::new("id", "key");
+        // 12 full-page queries * 2 pages = 24 potential requests, capped at 20.
+        let queries = [
+            "q01", "q02", "q03", "q04", "q05", "q06", "q07", "q08", "q09", "q10", "q11", "q12",
+        ];
+        let found = fetch_adzuna_from(&client, &server.uri(), &credentials, &queries)
+            .await
+            .unwrap();
+        let received = server.received_requests().await.unwrap();
+        assert_eq!(received.len(), max_requests as usize);
+        assert_eq!(found.len(), (max_requests as usize) * 50);
     }
 }
