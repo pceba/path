@@ -3,8 +3,8 @@
 //! `alert_recipients()` SQL function because `auth.users` is not exposed by the REST API.
 
 use anyhow::Context;
-use chrono::{DateTime, SecondsFormat, Utc};
 use cw_sources::postgrest::PostgrestClient;
+use jiff::Timestamp;
 
 use crate::model::{Candidate, Recipient};
 
@@ -41,16 +41,16 @@ impl Store {
     }
 
     /// Active postings first seen at or after `since`, newest first.
-    pub async fn candidates(&self, since: DateTime<Utc>) -> anyhow::Result<Vec<Candidate>> {
+    pub async fn candidates(&self, since: Timestamp) -> anyhow::Result<Vec<Candidate>> {
+        let since_rfc3339 = Timestamp::from_second(since.as_second())
+            .expect("timestamp seconds are in range")
+            .to_string();
         let response = self
             .client
             .send(self.client.get("postings").query(&[
                 ("select", POSTING_COLUMNS.to_owned()),
                 ("active", "eq.true".to_owned()),
-                (
-                    "first_seen_at",
-                    format!("gte.{}", since.to_rfc3339_opts(SecondsFormat::Secs, true)),
-                ),
+                ("first_seen_at", format!("gte.{since_rfc3339}")),
                 ("order", "first_seen_at.desc".to_owned()),
                 ("limit", POSTINGS_LIMIT.to_string()),
             ]))
@@ -62,7 +62,10 @@ impl Store {
     }
 
     /// Move the window forward once an email has really gone out.
-    pub async fn mark_sent(&self, subscription_id: &str, now: DateTime<Utc>) -> anyhow::Result<()> {
+    pub async fn mark_sent(&self, subscription_id: &str, now: Timestamp) -> anyhow::Result<()> {
+        let sent_at = Timestamp::from_second(now.as_second())
+            .expect("timestamp seconds are in range")
+            .to_string();
         self.client
             .send(
                 self.client
@@ -70,7 +73,7 @@ impl Store {
                     .query(&[("id", format!("eq.{subscription_id}"))])
                     .header("Prefer", "return=minimal")
                     .json(&serde_json::json!({
-                        "last_sent_at": now.to_rfc3339_opts(SecondsFormat::Secs, true)
+                        "last_sent_at": sent_at
                     })),
             )
             .await
@@ -82,13 +85,13 @@ impl Store {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::TimeZone;
+    use jiff::SignedDuration;
     use serde_json::json;
     use wiremock::matchers::{body_json, header, method, path, query_param};
     use wiremock::{Mock, MockServer, ResponseTemplate};
 
-    fn now() -> DateTime<Utc> {
-        Utc.with_ymd_and_hms(2026, 11, 27, 8, 0, 0).unwrap()
+    fn now() -> Timestamp {
+        "2026-11-27T08:00:00Z".parse().unwrap()
     }
 
     #[tokio::test]
@@ -127,7 +130,7 @@ mod tests {
         let store = Store::new(&server.uri(), "svc").unwrap();
         let recipients = store.recipients().await.unwrap();
         assert_eq!(recipients.len(), 1);
-        let since = now() - chrono::Duration::days(1);
+        let since = now() - SignedDuration::from_hours(24);
         let candidates = store.candidates(since).await.unwrap();
         assert_eq!(candidates[0].posting.title, "Analista");
         store.mark_sent("s1", now()).await.unwrap();

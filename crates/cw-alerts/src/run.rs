@@ -1,7 +1,7 @@
 //! One run of the job: build the digests, then send them (or only count them).
 
-use chrono::{DateTime, Utc};
 use cw_lexicon::Lexicon;
+use jiff::Timestamp;
 
 use crate::digest::{self, Digest};
 use crate::model::{Candidate, Recipient};
@@ -60,7 +60,7 @@ pub struct Settings<'a> {
 pub fn prepare<'a>(
     recipients: &'a [Recipient],
     candidates: &'a [Candidate],
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Vec<Digest<'a>> {
     digest::build(recipients, candidates, &Lexicon::bundled(), now)
 }
@@ -70,7 +70,7 @@ pub async fn run(
     candidates: &[Candidate],
     delivery: &Delivery<'_>,
     settings: &Settings<'_>,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Report {
     let digests = prepare(recipients, candidates, now);
     let mut report = Report {
@@ -126,7 +126,7 @@ mod tests {
 
     #[tokio::test]
     async fn dry_run_counts_and_sends_nothing() {
-        let now = Utc::now();
+        let now = Timestamp::now();
         let report = run(
             &demo::recipients(now),
             &demo::candidates(now),
@@ -168,7 +168,7 @@ mod tests {
             "Alertas <a@site.example>",
         )
         .unwrap();
-        let now = Utc::now();
+        let now = Timestamp::now();
         let report = run(
             &demo::recipients(now),
             &demo::candidates(now),
@@ -206,7 +206,7 @@ mod tests {
     #[tokio::test]
     async fn the_daily_cap_defers_the_rest() {
         assert_eq!(DEFAULT_MAX_EMAILS, 80);
-        let now = Utc::now();
+        let now = Timestamp::now();
         let mut recipients = demo::recipients(now);
         recipients.truncate(1);
         recipients.push(recipients[0].clone());
