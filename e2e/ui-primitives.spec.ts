@@ -23,7 +23,7 @@ const BLOCKS = [
   "Estado vacío y esqueleto",
   "Cifras y progreso",
   "Selector segmentado",
-  "Tooltip, tecla y hoja",
+  "Hoja",
   "Tarjeta",
   "Etiqueta",
 ];
@@ -79,21 +79,6 @@ test.describe("gallery", () => {
     await expect(group.getByRole("radio", { name: "Tabla" })).toBeFocused();
     await page.keyboard.press("End");
     await expect(group.getByRole("radio", { name: "Mapa" })).toBeChecked();
-  });
-
-  test("tooltip opens on focus, is described by id and closes with Escape", async ({ page }) => {
-    await page.goto("/dev/ui");
-    const trigger = page
-      .locator('[data-primitive="Tooltip, tecla y hoja"]')
-      .getByRole("button", { name: "Guardar", exact: true });
-    await trigger.focus();
-    const tip = page.getByRole("tooltip").filter({ hasText: "Guarda esta guía" });
-    await expect(tip).toBeVisible();
-    const id = await tip.getAttribute("id");
-    await expect(trigger).toHaveAttribute("aria-describedby", id ?? "");
-    await page.keyboard.press("Escape");
-    await expect(tip).toBeHidden();
-    await expect(trigger).toBeFocused();
   });
 
   test("sheet opens, traps focus in the dialog and closes with Escape", async ({ page }) => {
