@@ -18,7 +18,7 @@ const BUNDLED_JSON: &str = include_str!(concat!(env!("OUT_DIR"), "/lexicon.json"
 pub enum LexiconError {
     #[cfg(feature = "yaml")]
     #[error("invalid lexicon YAML: {0}")]
-    Yaml(#[from] serde_yaml_ng::Error),
+    Yaml(#[from] serde_saphyr::Error),
     #[error("invalid lexicon JSON: {0}")]
     Json(#[from] serde_json::Error),
     #[error("`{0}` has an empty name or alias")]
@@ -162,7 +162,7 @@ impl Lexicon {
 
     #[cfg(feature = "yaml")]
     pub fn from_yaml(yaml: &str) -> Result<Self, LexiconError> {
-        let raw: RawLexicon = serde_yaml_ng::from_str(yaml)?;
+        let raw: RawLexicon = serde_saphyr::from_str(yaml)?;
         Self::from_raw(raw)
     }
 

@@ -90,7 +90,7 @@ test("CSV and .ics exports, delete with undo", async ({ page }) => {
 
   const [ics] = await Promise.all([
     page.waitForEvent("download"),
-    page.getByRole("button", { name: /\.ics/ }).click(),
+    page.getByRole("button", { name: "Añadir pasos al calendario" }).click(),
   ]);
   const icsText = await readFile((await ics.path())!, "utf8");
   expect(icsText).toContain("BEGIN:VCALENDAR");
@@ -107,4 +107,16 @@ test("CSV and .ics exports, delete with undo", async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
     page.viewportSize()!.width,
   );
+});
+
+test("Exportar CSV is disabled when the tracker has zero applications", async ({ page }) => {
+  await page.goto("/candidaturas");
+  await page.getByRole("button", { name: "Añadir la primera" }).click();
+
+  const csvBtn = page.getByRole("button", { name: "Exportar CSV" });
+  await expect(csvBtn).toBeDisabled();
+  await expect(csvBtn).toHaveAttribute("title", "Añade al menos una candidatura");
+
+  const calendarBtn = page.getByRole("button", { name: "Añadir pasos al calendario" });
+  await expect(calendarBtn).toBeDisabled();
 });

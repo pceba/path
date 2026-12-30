@@ -10,16 +10,16 @@ workspace = true
 
 [features]
 default = ["yaml"]
-yaml = ["dep:serde_yaml_ng"]
+yaml = ["dep:serde-saphyr"]
 
 [dependencies]
 cw-classify = { version = "0.1.0", path = "../cw-classify", default-features = false }
 cw-domain = { version = "0.1.0", path = "../cw-domain", default-features = false }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
-serde_yaml_ng = { version = "0.10.0", optional = true }
+serde-saphyr = { version = "3.2.0", default-features = false, features = ["deserialize"], optional = true }
 thiserror = "2.0.21"
 
 [build-dependencies]
 serde_json = "1.0.154"
-serde_yaml_ng = "0.10.0"
+serde-saphyr = { version = "3.2.0", default-features = false, features = ["deserialize"] }

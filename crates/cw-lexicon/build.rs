@@ -1,5 +1,5 @@
 //! Converts `config/lexicon.yaml` into compact JSON at build time so WASM targets can parse the
-//! bundled lexicon with `serde_json` without linking `serde_yaml_ng` (`unsafe-libyaml`).
+//! bundled lexicon with `serde_json` without linking a YAML parser (`serde-saphyr`).
 
 use std::env;
 use std::fs;
@@ -12,7 +12,7 @@ fn main() {
 
     let yaml = fs::read_to_string(&yaml_path)
         .unwrap_or_else(|e| panic!("failed to read {}: {e}", yaml_path.display()));
-    let value: serde_json::Value = serde_yaml_ng::from_str(&yaml)
+    let value: serde_json::Value = serde_saphyr::from_str(&yaml)
         .unwrap_or_else(|e| panic!("failed to parse {}: {e}", yaml_path.display()));
     let json = serde_json::to_string(&value).expect("failed to serialize lexicon JSON");
 
