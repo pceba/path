@@ -20,6 +20,8 @@ const workerScope = self as unknown as WorkerScope;
 
 let loading: Promise<Engine> | null = null;
 let latestRankId = 0;
+let latestPostingsId = 0;
+let postingsLoadError: string | null = null;
 
 function loadEngine(): Promise<Engine> {
   loading ??= import("@/lib/wasm/cw_wasm")
@@ -38,6 +40,9 @@ workerScope.onmessage = (event: MessageEvent<WasmWorkerRequest>) => {
   const req = event.data;
   if (req.op === "rank") {
     latestRankId = req.id;
+    if (req.postingsJson !== undefined) {
+      latestPostingsId = req.id;
+    }
   }
 
   void handleRequest(req);
@@ -56,14 +61,42 @@ async function handleRequest(req: WasmWorkerRequest): Promise<void> {
     return;
   }
 
-  if (req.op === "rank" && req.id !== latestRankId) {
-    workerScope.postMessage({
-      id: req.id,
-      ok: false,
-      error: "Ranking request superseded by a newer request.",
-      superseded: true,
-    });
-    return;
+  if (req.op === "rank") {
+    // Apply the latest in-flight dataset update even if this rank request was superseded by a
+    // newer profile edit sharing the same dataset (which omits `postingsJson`).
+    if (req.postingsJson !== undefined && req.id === latestPostingsId) {
+      try {
+        engine.set_postings(req.postingsJson);
+        postingsLoadError = null;
+      } catch (error) {
+        postingsLoadError = formatEngineError(error);
+        workerScope.postMessage({
+          id: req.id,
+          ok: false,
+          error: postingsLoadError,
+        });
+        return;
+      }
+    }
+
+    if (req.id !== latestRankId) {
+      workerScope.postMessage({
+        id: req.id,
+        ok: false,
+        error: "Ranking request superseded by a newer request.",
+        superseded: true,
+      });
+      return;
+    }
+
+    if (postingsLoadError !== null) {
+      workerScope.postMessage({
+        id: req.id,
+        ok: false,
+        error: postingsLoadError,
+      });
+      return;
+    }
   }
 
   try {
@@ -73,7 +106,7 @@ async function handleRequest(req: WasmWorkerRequest): Promise<void> {
     } else if (req.op === "cv_sections") {
       json = engine.cv_sections(new Uint8Array(req.buffer), req.kind);
     } else {
-      json = engine.rank(req.profileJson, req.postingsJson);
+      json = engine.rank_cached(req.profileJson);
     }
     workerScope.postMessage({ id: req.id, ok: true, json });
   } catch (error) {

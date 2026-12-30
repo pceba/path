@@ -111,6 +111,49 @@ export function rank(profile_json, postings_json) {
         wasm.__wbindgen_free(deferred4_0, deferred4_1, 1);
     }
 }
+
+/**
+ * Rank the postings previously loaded via [`set_postings`] for a profile (JSON `Profile`).
+ * Returns a JSON array of `Ranked`, best first, or an error string if no postings are loaded.
+ * @param {string} profile_json
+ * @returns {string}
+ */
+export function rank_cached(profile_json) {
+    let deferred3_0;
+    let deferred3_1;
+    try {
+        const ptr0 = passStringToWasm0(profile_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.rank_cached(ptr0, len0);
+        var ptr2 = ret[0];
+        var len2 = ret[1];
+        if (ret[3]) {
+            ptr2 = 0; len2 = 0;
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        deferred3_0 = ptr2;
+        deferred3_1 = len2;
+        return getStringFromWasm0(ptr2, len2);
+    } finally {
+        wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
+    }
+}
+
+/**
+ * Parse and pre-normalise postings (JSON array of `Posting`) into module-local WASM state for
+ * subsequent [`rank_cached`] calls. Returns the number of indexed postings.
+ * @param {string} postings_json
+ * @returns {number}
+ */
+export function set_postings(postings_json) {
+    const ptr0 = passStringToWasm0(postings_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.set_postings(ptr0, len0);
+    if (ret[2]) {
+        throw takeFromExternrefTable0(ret[1]);
+    }
+    return ret[0] >>> 0;
+}
 function __wbg_get_imports() {
     const import0 = {
         __proto__: null,

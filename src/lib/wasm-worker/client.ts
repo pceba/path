@@ -40,7 +40,7 @@ interface PendingRequest {
 export interface WasmWorkerClient {
   parseCv(bytes: Uint8Array, kind: CvKind): Promise<string>;
   cvSections(bytes: Uint8Array, kind: CvKind): Promise<string>;
-  rank(profileJson: string, postingsJson: string): Promise<string>;
+  rank(profileJson: string, postingsJson: string, datasetKey?: object | string): Promise<string>;
 }
 
 function defaultCreateWorker(): WorkerLike {
@@ -75,7 +75,9 @@ export function createWasmWorkerClient(options: WasmWorkerClientOptions = {}): W
   let worker: WorkerLike | null = null;
   let nextId = 1;
   let activeRankId: number | null = null;
+  let loadedDatasetKey: object | string | null = null;
   let fallbackRankSeq = 0;
+  let fallbackDatasetKey: object | string | null = null;
   const pending = new Map<number, PendingRequest>();
 
   function supersedeActiveRank(): void {
@@ -92,6 +94,7 @@ export function createWasmWorkerClient(options: WasmWorkerClientOptions = {}): W
     const broken = worker;
     worker = null;
     activeRankId = null;
+    loadedDatasetKey = null;
     if (broken) {
       broken.onmessage = null;
       broken.onerror = null;
@@ -129,6 +132,9 @@ export function createWasmWorkerClient(options: WasmWorkerClientOptions = {}): W
         } else if (res.superseded) {
           entry.reject(new SupersededRequestError(res.error));
         } else {
+          if (entry.op === "rank") {
+            loadedDatasetKey = null;
+          }
           entry.reject(new Error(res.error));
         }
       };
@@ -203,17 +209,30 @@ export function createWasmWorkerClient(options: WasmWorkerClientOptions = {}): W
     }
   }
 
-  async function rank(profileJson: string, postingsJson: string): Promise<string> {
+  async function rank(
+    profileJson: string,
+    postingsJson: string,
+    datasetKey: object | string = postingsJson,
+  ): Promise<string> {
     const instance = getOrStartWorker();
     if (instance) {
-      return callWorker(instance, { id: nextId++, op: "rank", profileJson, postingsJson });
+      const needsPostings = loadedDatasetKey !== datasetKey;
+      loadedDatasetKey = datasetKey;
+      const request: WasmWorkerRequest = needsPostings
+        ? { id: nextId++, op: "rank", profileJson, postingsJson }
+        : { id: nextId++, op: "rank", profileJson };
+      return callWorker(instance, request);
     }
     const seq = ++fallbackRankSeq;
     const engine = await loadFallbackEngine();
     if (seq !== fallbackRankSeq) {
       throw new SupersededRequestError();
     }
-    return engine.rank(profileJson, postingsJson);
+    if (fallbackDatasetKey !== datasetKey) {
+      engine.set_postings(postingsJson);
+      fallbackDatasetKey = datasetKey;
+    }
+    return engine.rank_cached(profileJson);
   }
 
   return { parseCv, cvSections, rank };
@@ -229,6 +248,10 @@ export function runCvSections(bytes: Uint8Array, kind: CvKind): Promise<string> 
   return sharedClient.cvSections(bytes, kind);
 }
 
-export function runRank(profileJson: string, postingsJson: string): Promise<string> {
-  return sharedClient.rank(profileJson, postingsJson);
+export function runRank(
+  profileJson: string,
+  postingsJson: string,
+  datasetKey?: object | string,
+): Promise<string> {
+  return sharedClient.rank(profileJson, postingsJson, datasetKey);
 }

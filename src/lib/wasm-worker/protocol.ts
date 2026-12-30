@@ -10,7 +10,7 @@ export const UNREADABLE_FILE_ERROR = "No se ha podido leer el archivo.";
 export type WasmWorkerRequest =
   | { id: number; op: "parse_cv"; buffer: ArrayBuffer; kind: CvKind }
   | { id: number; op: "cv_sections"; buffer: ArrayBuffer; kind: CvKind }
-  | { id: number; op: "rank"; profileJson: string; postingsJson: string };
+  | { id: number; op: "rank"; profileJson: string; postingsJson?: string };
 
 export type WasmWorkerResponse =
   | { id: number; ok: true; json: string }

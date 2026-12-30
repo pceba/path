@@ -4,6 +4,8 @@ export const memory: WebAssembly.Memory;
 export const cv_sections: (a: number, b: number, c: number, d: number) => [number, number, number, number];
 export const parse_cv: (a: number, b: number, c: number, d: number) => [number, number, number, number];
 export const rank: (a: number, b: number, c: number, d: number) => [number, number, number, number];
+export const rank_cached: (a: number, b: number) => [number, number, number, number];
+export const set_postings: (a: number, b: number) => [number, number, number];
 export const __wbindgen_exn_store: (a: number) => void;
 export const __externref_table_alloc: () => number;
 export const __wbindgen_externrefs: WebAssembly.Table;

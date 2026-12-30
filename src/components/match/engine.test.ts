@@ -5,10 +5,14 @@ import { EMPTY_PROFILE } from "./profile-store";
 
 const mockInit = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
 const mockRank = vi.fn<(profileJson: string, postingsJson: string) => string>();
+const mockSetPostings = vi.fn<(postingsJson: string) => number>().mockReturnValue(0);
+const mockRankCached = vi.fn<(profileJson: string) => string>();
 
 vi.mock("@/lib/wasm/cw_wasm", () => ({
   default: mockInit,
   rank: mockRank,
+  set_postings: mockSetPostings,
+  rank_cached: mockRankCached,
   parse_cv: vi.fn(),
 }));
 
@@ -58,6 +62,8 @@ describe("rankPostings", () => {
     vi.resetModules();
     mockInit.mockClear();
     mockRank.mockReset();
+    mockSetPostings.mockReset().mockReturnValue(0);
+    mockRankCached.mockReset();
   });
 
   afterEach(() => {
@@ -69,7 +75,8 @@ describe("rankPostings", () => {
     const active: Profile = { ...EMPTY_PROFILE, skills: ["SQL"] };
     await expect(rankPostings(active, [])).resolves.toEqual([]);
     expect(mockInit).not.toHaveBeenCalled();
-    expect(mockRank).not.toHaveBeenCalled();
+    expect(mockSetPostings).not.toHaveBeenCalled();
+    expect(mockRankCached).not.toHaveBeenCalled();
   });
 
   it("returns neutral score 51 with cw-match tie-break order without loading WASM for empty profile", async () => {
@@ -86,7 +93,8 @@ describe("rankPostings", () => {
     const ranked = await rankPostings(EMPTY_PROFILE, postings);
 
     expect(mockInit).not.toHaveBeenCalled();
-    expect(mockRank).not.toHaveBeenCalled();
+    expect(mockSetPostings).not.toHaveBeenCalled();
+    expect(mockRankCached).not.toHaveBeenCalled();
     expect(ranked).toEqual([
       { index: 3, score: 51, reasons: [] }, // newest (2026-04-10T06:00Z)
       { index: 2, score: 51, reasons: [] }, // same-a (2026-04-05T12:00Z, index 2)
@@ -103,7 +111,7 @@ describe("rankPostings", () => {
       makePosting({ external_id: "1", title: "Data Analyst", posted_at: "2026-04-01T10:00:00Z" }),
       makePosting({ external_id: "2", title: "Consultant", posted_at: "2026-04-02T10:00:00Z" }),
     ];
-    mockRank.mockReturnValue(
+    mockRankCached.mockReturnValue(
       JSON.stringify([
         { index: 0, score: 85, reasons: ["Puesto: analyst"] },
         { index: 1, score: 51, reasons: [] },
@@ -118,7 +126,9 @@ describe("rankPostings", () => {
     const second = await rankPostings(profileB, postings);
 
     expect(mockInit).toHaveBeenCalledTimes(1);
-    expect(mockRank).toHaveBeenCalledTimes(2);
+    expect(mockSetPostings).toHaveBeenCalledTimes(1);
+    expect(mockRankCached).toHaveBeenCalledTimes(2);
+    expect(mockRank).not.toHaveBeenCalled();
     expect(first[0]?.score).toBe(85);
     expect(second[0]?.score).toBe(85);
 

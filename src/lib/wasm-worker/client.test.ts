@@ -47,6 +47,8 @@ function makeFakeEngine(overrides: Partial<WasmEngine> = {}): WasmEngine {
     parse_cv: vi.fn(() => JSON.stringify({ skills: ["SQL"] })),
     cv_sections: vi.fn(() => JSON.stringify({ education: "UCM", experience: "" })),
     rank: vi.fn(() => JSON.stringify([{ index: 0, score: 10, reasons: [] }])),
+    set_postings: vi.fn(() => 1),
+    rank_cached: vi.fn(() => JSON.stringify([{ index: 0, score: 10, reasons: [] }])),
     ...overrides,
   } as unknown as WasmEngine;
 }
@@ -194,12 +196,83 @@ describe("createWasmWorkerClient", () => {
     await expect(p2).rejects.toThrow("Worker script failed");
     expect(workers[0]!.terminated).toBe(true);
 
-    // Next call creates a brand-new worker and succeeds.
+    // Next call creates a brand-new worker, re-hydrates postingsJson, and succeeds.
     const p3 = client.rank("{}", "[]");
     expect(workers).toHaveLength(2);
-    const id3 = workers[1]!.posted[0]!.message.id;
-    workers[1]!.emitResponse({ id: id3, ok: true, json: '[{"index":0}]' });
+    const req3 = workers[1]!.posted[0]!.message;
+    expect(req3.op).toBe("rank");
+    if (req3.op === "rank") {
+      expect(req3.postingsJson).toBe("[]");
+    }
+    workers[1]!.emitResponse({ id: req3.id, ok: true, json: '[{"index":0}]' });
     await expect(p3).resolves.toBe('[{"index":0}]');
+  });
+
+  it("omits postingsJson on repeat rank calls for the same dataset and refreshes when dataset changes", async () => {
+    const worker = new FakeWorker();
+    const client = createWasmWorkerClient({
+      hasWorker: () => true,
+      createWorker: () => worker,
+    });
+
+    const datasetA = [{ id: 1 }];
+    const datasetB = [{ id: 2 }];
+
+    const r1 = client.rank('{"v":1}', '[{"id":1}]', datasetA);
+    const req1 = worker.posted[0]!.message;
+    expect(req1).toEqual({
+      id: req1.id,
+      op: "rank",
+      profileJson: '{"v":1}',
+      postingsJson: '[{"id":1}]',
+    });
+    worker.emitResponse({ id: req1.id, ok: true, json: '[{"index":0}]' });
+    await expect(r1).resolves.toBe('[{"index":0}]');
+
+    // Same dataset reference: postingsJson must be omitted.
+    const r2 = client.rank('{"v":2}', '[{"id":1}]', datasetA);
+    const req2 = worker.posted[1]!.message;
+    expect(req2).toEqual({
+      id: req2.id,
+      op: "rank",
+      profileJson: '{"v":2}',
+    });
+    expect("postingsJson" in req2).toBe(false);
+    worker.emitResponse({ id: req2.id, ok: true, json: '[{"index":0}]' });
+    await expect(r2).resolves.toBe('[{"index":0}]');
+
+    // New dataset reference: postingsJson must be re-sent.
+    const r3 = client.rank('{"v":2}', '[{"id":2}]', datasetB);
+    const req3 = worker.posted[2]!.message;
+    expect(req3).toEqual({
+      id: req3.id,
+      op: "rank",
+      profileJson: '{"v":2}',
+      postingsJson: '[{"id":2}]',
+    });
+    worker.emitResponse({ id: req3.id, ok: true, json: '[{"index":0}]' });
+    await expect(r3).resolves.toBe('[{"index":0}]');
+  });
+
+  it("re-hydrates postingsJson after a rank error response", async () => {
+    const worker = new FakeWorker();
+    const client = createWasmWorkerClient({
+      hasWorker: () => true,
+      createWorker: () => worker,
+    });
+
+    const r1 = client.rank('{"v":1}', '[{"id":1}]');
+    worker.emitResponse({ id: worker.posted[0]!.message.id, ok: false, error: "bad postings" });
+    await expect(r1).rejects.toThrow("bad postings");
+
+    const r2 = client.rank('{"v":1}', '[{"id":1}]');
+    const req2 = worker.posted[1]!.message;
+    expect(req2.op).toBe("rank");
+    if (req2.op === "rank") {
+      expect(req2.postingsJson).toBe('[{"id":1}]');
+    }
+    worker.emitResponse({ id: req2.id, ok: true, json: '[{"index":0}]' });
+    await expect(r2).resolves.toBe('[{"index":0}]');
   });
 
   it("resets the worker on messageerror events", async () => {
@@ -261,7 +334,25 @@ describe("createWasmWorkerClient", () => {
     await expect(client.rank("{}", "[]")).resolves.toBe(
       JSON.stringify([{ index: 0, score: 10, reasons: [] }]),
     );
-    expect(engine.rank).toHaveBeenCalledWith("{}", "[]");
+    expect(engine.set_postings).toHaveBeenCalledTimes(1);
+    expect(engine.set_postings).toHaveBeenCalledWith("[]");
+    expect(engine.rank_cached).toHaveBeenCalledTimes(1);
+    expect(engine.rank_cached).toHaveBeenCalledWith("{}");
+
+    // Second call with the same postings reuses the cached index.
+    await expect(client.rank('{"v":2}', "[]")).resolves.toBe(
+      JSON.stringify([{ index: 0, score: 10, reasons: [] }]),
+    );
+    expect(engine.set_postings).toHaveBeenCalledTimes(1);
+    expect(engine.rank_cached).toHaveBeenCalledTimes(2);
+    expect(engine.rank_cached).toHaveBeenLastCalledWith('{"v":2}');
+
+    // Changing postings refreshes the cached index.
+    await expect(client.rank('{"v":2}', '[{"id":1}]')).resolves.toBe(
+      JSON.stringify([{ index: 0, score: 10, reasons: [] }]),
+    );
+    expect(engine.set_postings).toHaveBeenCalledTimes(2);
+    expect(engine.set_postings).toHaveBeenLastCalledWith('[{"id":1}]');
   });
 
   it("supersedes older rank calls in fallback mode while engine is still loading", async () => {
@@ -270,7 +361,7 @@ describe("createWasmWorkerClient", () => {
       resolveEngine = resolve;
     });
     const engine = makeFakeEngine({
-      rank: vi.fn((profileJson: string) => `ranked:${profileJson}`),
+      rank_cached: vi.fn((profileJson: string) => `ranked:${profileJson}`),
     });
 
     const client = createWasmWorkerClient({
@@ -284,7 +375,9 @@ describe("createWasmWorkerClient", () => {
 
     await expect(r1).rejects.toBeInstanceOf(SupersededRequestError);
     await expect(r2).resolves.toBe('ranked:{"v":2}');
-    expect(engine.rank).toHaveBeenCalledTimes(1);
-    expect(engine.rank).toHaveBeenCalledWith('{"v":2}', "[]");
+    expect(engine.set_postings).toHaveBeenCalledTimes(1);
+    expect(engine.set_postings).toHaveBeenCalledWith("[]");
+    expect(engine.rank_cached).toHaveBeenCalledTimes(1);
+    expect(engine.rank_cached).toHaveBeenCalledWith('{"v":2}');
   });
 });

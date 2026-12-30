@@ -76,6 +76,6 @@ export async function rankPostings(profile: Profile, postings: Posting[]): Promi
   if (postings.length === 0) return [];
   if (!hasActiveCriteria(profile)) return rankNeutral(postings);
   return JSON.parse(
-    await runRank(JSON.stringify(profile), stringifyPostings(postings)),
+    await runRank(JSON.stringify(profile), stringifyPostings(postings), postings),
   ) as Ranked[];
 }

@@ -20,6 +20,18 @@ export function parse_cv(bytes: Uint8Array | number[], kind: string): string;
  */
 export function rank(profile_json: string, postings_json: string): string;
 
+/**
+ * Rank the postings previously loaded via [`set_postings`] for a profile (JSON `Profile`).
+ * Returns a JSON array of `Ranked`, best first, or an error string if no postings are loaded.
+ */
+export function rank_cached(profile_json: string): string;
+
+/**
+ * Parse and pre-normalise postings (JSON array of `Posting`) into module-local WASM state for
+ * subsequent [`rank_cached`] calls. Returns the number of indexed postings.
+ */
+export function set_postings(postings_json: string): number;
+
 export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 
 export interface InitOutput {
@@ -27,6 +39,8 @@ export interface InitOutput {
     readonly cv_sections: (a: number, b: number, c: number, d: number) => [number, number, number, number];
     readonly parse_cv: (a: number, b: number, c: number, d: number) => [number, number, number, number];
     readonly rank: (a: number, b: number, c: number, d: number) => [number, number, number, number];
+    readonly rank_cached: (a: number, b: number) => [number, number, number, number];
+    readonly set_postings: (a: number, b: number) => [number, number, number];
     readonly __wbindgen_exn_store: (a: number) => void;
     readonly __externref_table_alloc: () => number;
     readonly __wbindgen_externrefs: WebAssembly.Table;
