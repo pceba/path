@@ -107,7 +107,7 @@ Use this procedure if the production Supabase project is lost or corrupted.
 
 ## Security Scanner Pinning
 
-`.github/workflows/security.yml` resolves `releases/latest` via the GitHub API by default and verifies downloaded binaries against release checksum files using end-anchored regex matching (`grep -E '[[:space:]]<asset>$' ... | sha256sum -c -`) so signature sidecars (`.asc`, `.sig`) cannot interfere. To pin explicit release tags instead of tracking latest, set the `GITLEAKS_VERSION` and `OSV_SCANNER_VERSION` env vars in `.github/workflows/security.yml` to verified GitHub release tags (for example `v8.x.y` and `v2.x.y` from `gh release list --repo gitleaks/gitleaks` / `google/osv-scanner`).
+`.github/workflows/security.yml` pins `GITLEAKS_VERSION` and `OSV_SCANNER_VERSION` to exact verified GitHub release tags by default (falling back to `releases/latest` only if cleared) and verifies downloaded binaries against release checksum files using end-anchored regex matching (`grep -E '[[:space:]]<asset>$' ... | sha256sum -c -`) so signature sidecars (`.asc`, `.sig`) cannot interfere. During regular maintenance, update those env vars to newer verified tags from `gh release list --repo gitleaks/gitleaks` and `gh release list --repo google/osv-scanner` after confirming the expected asset and checksum filenames exist.
 
 ## Operations Scripts
 
