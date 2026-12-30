@@ -16,7 +16,7 @@ const BUNDLED: &str = include_str!("../../../config/lexicon.yaml");
 #[derive(Debug, thiserror::Error)]
 pub enum LexiconError {
     #[error("invalid lexicon YAML: {0}")]
-    Yaml(#[from] serde_yaml_ng::Error),
+    Yaml(#[from] serde_saphyr::Error),
     #[error("`{0}` has an empty name or alias")]
     Empty(String),
 }
@@ -132,7 +132,7 @@ fn found<'a>(list: &'a [Entry], text: &str) -> Vec<&'a Entry> {
 
 impl Lexicon {
     pub fn from_yaml(yaml: &str) -> Result<Self, LexiconError> {
-        let raw: RawLexicon = serde_yaml_ng::from_str(yaml)?;
+        let raw: RawLexicon = serde_saphyr::from_str(yaml)?;
         let skills = entries(raw.skills, "skills")?;
         let mut skill_index = HashMap::new();
         for (idx, skill) in skills.iter().enumerate() {

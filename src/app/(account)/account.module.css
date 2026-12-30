@@ -58,3 +58,36 @@
   min-block-size: var(--tap);
   font-weight: 600;
 }
+
+.consentRow {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: var(--space-3);
+  min-block-size: var(--tap);
+  padding-block: var(--space-2);
+  font-size: var(--text-sm);
+}
+.consentCheckbox {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  margin: 0.1rem 0 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+.consentLabel {
+  cursor: pointer;
+}
+.consentLink {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.consentLink:hover {
+  color: var(--color-accent-hover);
+}
+.consentLink:focus-visible {
+  outline: var(--focus-ring-w) solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}

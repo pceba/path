@@ -76,6 +76,7 @@
   opacity: 0;
 }
 .preview[data-open="true"] {
+  pointer-events: auto;
   visibility: visible;
   opacity: 1;
 }
