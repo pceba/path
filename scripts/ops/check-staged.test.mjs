@@ -84,6 +84,31 @@ test("fails ESLint when staged blob has lint errors even if working tree is clea
   assert.match(result.eslintOutput, /@typescript-eslint\/no-explicit-any/);
 });
 
+test("fails ESLint when staged blob has lint warnings (zero-warning policy) even if working tree is clean", async (t) => {
+  const repo = createTempRepo(t);
+
+  // Formatted for Prettier, triggers a warning-level rule (`@typescript-eslint/no-unused-vars`).
+  writeFile(repo, "src/lint-warning.ts", "const unused = 1;\nexport const value = 2;\n");
+  git(repo, ["add", "src/lint-warning.ts"]);
+
+  // Fix working tree without re-staging.
+  writeFile(repo, "src/lint-warning.ts", "export const value = 2;\n");
+
+  const result = await checkStaged({ cwd: repo });
+  assert.equal(result.ok, false);
+  assert.equal(result.prettierFailures.length, 0);
+  assert.equal(result.eslintErrorCount, 0);
+  assert.ok(result.eslintWarningCount > 0);
+  assert.match(result.eslintOutput, /@typescript-eslint\/no-unused-vars/);
+
+  const hookRun = spawnSync("sh", [".githooks/pre-commit"], {
+    cwd: repo,
+    encoding: "utf8",
+  });
+  assert.equal(hookRun.status, 1);
+  assert.match(hookRun.stderr, /pre-commit: ESLint check failed\./);
+});
+
 test("passes when staged blob is clean even if working tree has unstaged dirty edits", async (t) => {
   const repo = createTempRepo(t);
 

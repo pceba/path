@@ -177,7 +177,7 @@ export async function checkStaged({ cwd = process.cwd() } = {}) {
   }
 
   return {
-    ok: prettierFailures.length === 0 && eslintErrorCount === 0,
+    ok: prettierFailures.length === 0 && eslintErrorCount === 0 && eslintWarningCount === 0,
     checkedFiles,
     prettierFailures,
     eslintOutput,
@@ -209,7 +209,7 @@ async function runCli() {
     console.error(result.eslintOutput);
   }
 
-  if (result.eslintErrorCount > 0) {
+  if (result.eslintErrorCount > 0 || result.eslintWarningCount > 0) {
     console.error("");
     console.error("pre-commit: ESLint check failed.");
     console.error("Fix the reported issues (or run 'npm run lint') and re-stage your changes.");
