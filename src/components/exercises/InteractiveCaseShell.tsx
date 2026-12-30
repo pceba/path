@@ -163,7 +163,8 @@ export function InteractiveCaseShell({
           className={styles.body}
           ref={bodyRef}
           tabIndex={-1}
-          aria-label={steps[currentStep]?.label}
+          role="region"
+          aria-label={steps[currentStep]?.label || undefined}
         >
           {children}
         </div>
