@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { nextRovingIndex } from "@/lib/a11y/focus";
 import styles from "./tabs.module.css";
 
 type TabItem = { id: string; label: string; content: ReactNode };
@@ -38,21 +39,7 @@ export function Tabs({
   }, [ids]);
 
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
-    const last = items.length - 1;
-    const next =
-      e.key === "ArrowRight"
-        ? active === last
-          ? 0
-          : active + 1
-        : e.key === "ArrowLeft"
-          ? active === 0
-            ? last
-            : active - 1
-          : e.key === "Home"
-            ? 0
-            : e.key === "End"
-              ? last
-              : null;
+    const next = nextRovingIndex(e.key, active, items.length, "horizontal");
     if (next === null) return;
     e.preventDefault();
     setActive(next);

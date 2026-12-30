@@ -15,13 +15,11 @@
  */
 
 import {
-  getIndustryMeta,
   INDUSTRY_META,
   industryHref,
   pageHref,
   SECTION_SLUGS,
   SECTION_TITLES,
-  type IndustryMeta,
   type IndustrySlug,
   type IndustryStatus,
   type RustIndustry,
@@ -29,15 +27,11 @@ import {
 } from "./catalog-meta";
 
 export {
-  getIndustryMeta,
-  INDUSTRY_META,
   industryHref,
   pageHref,
   SECTION_SLUGS,
   SECTION_TITLES,
-  type IndustryMeta,
   type IndustrySlug,
-  type IndustryStatus,
   type RustIndustry,
   type SectionSlug,
 };

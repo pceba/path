@@ -3,6 +3,7 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@/components/icons";
 import { Button, Tag, toast } from "@/components/ui";
+import { nextRovingIndex } from "@/lib/a11y/focus";
 import { downloadBlobFile } from "@/lib/browser/download";
 import { CV_TEMPLATES, type CvTemplate } from "../../../content/preparacion/cv-templates";
 import styles from "./cv-templates.module.css";
@@ -31,12 +32,7 @@ export function CvTemplates({ templates = CV_TEMPLATES }: { templates?: readonly
   if (!active) return null;
 
   function onTabKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    const last = templates.length - 1;
-    let next: number | null = null;
-    if (event.key === "ArrowRight") next = activeIndex === last ? 0 : activeIndex + 1;
-    else if (event.key === "ArrowLeft") next = activeIndex === 0 ? last : activeIndex - 1;
-    else if (event.key === "Home") next = 0;
-    else if (event.key === "End") next = last;
+    const next = nextRovingIndex(event.key, activeIndex, templates.length, "horizontal");
     if (next === null) return;
 
     event.preventDefault();
@@ -59,9 +55,6 @@ export function CvTemplates({ templates = CV_TEMPLATES }: { templates?: readonly
     downloadBlobFile(template.filename, template.content);
     toast(`Descargando ${template.filename}`);
   }
-
-  const activeTabId = `${baseId}-tab-${active.id}`;
-  const activePanelId = `${baseId}-panel-${active.id}`;
 
   return (
     <div className={styles.workshop}>
@@ -97,51 +90,58 @@ export function CvTemplates({ templates = CV_TEMPLATES }: { templates?: readonly
         })}
       </div>
 
-      <div
-        role="tabpanel"
-        id={activePanelId}
-        aria-labelledby={activeTabId}
-        className={styles.panel}
-      >
-        <div className={styles.panelHead}>
-          <div className={styles.meta}>
-            <div className={styles.titleRow}>
-              <h3 className={styles.title}>{active.title}</h3>
-              <Tag tone="accent" variant="outline">
-                {active.badge}
-              </Tag>
-            </div>
-            <p className={styles.note}>{active.whenToUse}</p>
-          </div>
-
-          <div className={styles.actions}>
-            <Button variant="primary" onClick={() => void handleCopy(active)}>
-              <Icon name="copy" size={16} />
-              {copiedId === active.id ? "Plantilla copiada" : "Copiar plantilla"}
-            </Button>
-
-            <Button variant="secondary" onClick={() => handleDownload(active)}>
-              <Icon name="download" size={16} />
-              Descargar .txt
-            </Button>
-          </div>
-        </div>
-
-        <div className={styles.sheet}>
-          <div className={styles.sheetBar}>
-            <span className={styles.filename}>{active.filename}</span>
-            <span className={styles.sheetHint}>Texto plano apto para ATS</span>
-          </div>
-          <pre
-            className={styles.preview}
-            tabIndex={0}
-            lang={active.lang}
-            data-testid="cv-template-preview"
+      {templates.map((template, index) => {
+        const selected = index === activeIndex;
+        return (
+          <div
+            key={template.id}
+            role="tabpanel"
+            id={`${baseId}-panel-${template.id}`}
+            aria-labelledby={`${baseId}-tab-${template.id}`}
+            hidden={!selected}
+            className={styles.panel}
           >
-            <code>{active.content}</code>
-          </pre>
-        </div>
-      </div>
+            <div className={styles.panelHead}>
+              <div className={styles.meta}>
+                <div className={styles.titleRow}>
+                  <h3 className={styles.title}>{template.title}</h3>
+                  <Tag tone="accent" variant="outline">
+                    {template.badge}
+                  </Tag>
+                </div>
+                <p className={styles.note}>{template.whenToUse}</p>
+              </div>
+
+              <div className={styles.actions}>
+                <Button variant="primary" onClick={() => void handleCopy(template)}>
+                  <Icon name="copy" size={16} />
+                  {copiedId === template.id ? "Plantilla copiada" : "Copiar plantilla"}
+                </Button>
+
+                <Button variant="secondary" onClick={() => handleDownload(template)}>
+                  <Icon name="download" size={16} />
+                  Descargar .txt
+                </Button>
+              </div>
+            </div>
+
+            <div className={styles.sheet}>
+              <div className={styles.sheetBar}>
+                <span className={styles.filename}>{template.filename}</span>
+                <span className={styles.sheetHint}>Texto plano apto para ATS</span>
+              </div>
+              <pre
+                className={styles.preview}
+                tabIndex={0}
+                lang={template.lang}
+                data-testid={selected ? "cv-template-preview" : undefined}
+              >
+                <code>{template.content}</code>
+              </pre>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }

@@ -81,7 +81,8 @@ test("phone: sticky guide bar opens the index sheet and jumps to the heading", a
 }) => {
   test.skip(!isMobile, "phone-only");
   await page.goto(LONG);
-  await page.getByRole("button", { name: /Índice/ }).click();
+  const trigger = page.getByRole("button", { name: /Índice/ });
+  await trigger.click();
   const dialog = page.getByRole("dialog", { name: "Big Law" });
   await expect(dialog).toBeVisible();
   const toc = dialog.getByRole("navigation", { name: "En esta página" });
@@ -91,6 +92,32 @@ test("phone: sticky guide bar opens the index sheet and jumps to the heading", a
   await expect(dialog).toBeHidden();
   await expect(page).toHaveURL(/#despachos-espanoles$/);
   await expect(page.getByRole("heading", { name: "Despachos españoles" })).toBeInViewport();
+  // Wait for smooth scrolling to land below the sticky header + guide bar before reopening the sheet.
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const heading = document.getElementById("despachos-espanoles");
+        const header = document.querySelector("header")?.getBoundingClientRect().height ?? 0;
+        const bar =
+          document.querySelector("[data-mobile-guide-bar]")?.getBoundingClientRect().height ?? 0;
+        return heading ? heading.getBoundingClientRect().top - (header + bar + 24) : Infinity;
+      }),
+    )
+    .toBeLessThanOrEqual(0);
+
+  // Reopen via dispatchEvent so Playwright's scrollIntoViewIfNeeded on the sticky bar does not
+  // scroll the page upward against html scroll-padding-top.
+  await trigger.dispatchEvent("click");
+  await expect(dialog).toBeVisible();
+  await expect(link).toHaveAttribute("aria-current", "location");
+  await expect(toc.getByRole("link").first()).not.toHaveAttribute("aria-current", "location");
+  await dialog.getByRole("button", { name: "Cerrar" }).click();
+  await expect(dialog).toBeHidden();
+
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await trigger.click();
+  await expect(dialog).toBeVisible();
+  await expect(link).not.toHaveAttribute("aria-current", "location");
 });
 
 test("reading progress bar fills from 0 to 1 over the article", async ({ page }) => {
@@ -185,6 +212,60 @@ test("sources are a drawer: the button and an in-text citation open it, Escape c
   await expect(drawer.locator("li[data-hit]")).toBeInViewport();
   await drawer.getByRole("button", { name: "Cerrar" }).click();
   await expect(drawer).toBeHidden();
+});
+
+test("citation preview tooltip is hoverable, persistent, and dismissible with Escape", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "pointer hover tooltip is for fine pointers");
+  await page.goto("/industrias/banca-de-inversion/como-funciona");
+  const citations = page.locator('article a[href^="#fuente-"]:visible');
+  const firstCite = citations.first();
+  const tooltip = page.locator('[role="tooltip"]');
+
+  await expect(tooltip).toHaveAttribute("data-open", "false");
+
+  // Hovering a citation opens the tooltip with pointer events enabled.
+  await firstCite.hover();
+  await expect(tooltip).toHaveAttribute("data-open", "true");
+  await expect(tooltip).toBeVisible();
+  await expect(tooltip).toHaveCSS("pointer-events", "auto");
+
+  // Moving the pointer across the 8px gap onto the tooltip card keeps it open.
+  const box = (await tooltip.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForTimeout(300);
+  await expect(tooltip).toHaveAttribute("data-open", "true");
+  await expect(tooltip).toBeVisible();
+
+  // Pressing Escape while hovered over the tooltip dismisses it immediately.
+  await page.keyboard.press("Escape");
+  await expect(tooltip).toHaveAttribute("data-open", "false");
+  await expect(tooltip).toHaveCSS("pointer-events", "none");
+
+  // Leaving both the citation and the tooltip hides it after the grace delay.
+  await firstCite.hover();
+  await expect(tooltip).toHaveAttribute("data-open", "true");
+  const reopenedBox = (await tooltip.boundingBox())!;
+  await page.mouse.move(
+    reopenedBox.x + reopenedBox.width / 2,
+    reopenedBox.y + reopenedBox.height / 2,
+  );
+  await expect(tooltip).toHaveAttribute("data-open", "true");
+  await page.mouse.move(0, 0);
+  await expect(tooltip).toHaveAttribute("data-open", "false");
+
+  // Focus + hover overlap: leaving the card while the anchor keeps focus keeps it open.
+  await firstCite.focus();
+  await expect(tooltip).toHaveAttribute("data-open", "true");
+  const focusedBox = (await tooltip.boundingBox())!;
+  await page.mouse.move(focusedBox.x + focusedBox.width / 2, focusedBox.y + focusedBox.height / 2);
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(300);
+  await expect(tooltip).toHaveAttribute("data-open", "true");
+  await page.keyboard.press("Escape");
+  await expect(tooltip).toHaveAttribute("data-open", "false");
 });
 
 test("the sources drawer is a side panel on desktop and a bottom sheet on phones", async ({

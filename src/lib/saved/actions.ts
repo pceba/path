@@ -1,8 +1,7 @@
 "use server";
 
 import { getServerAuth } from "@/lib/supabase/server";
-import { fetchSavedItems } from "./query";
-import { MAX_SAVED, type SavedItem } from "./types";
+import { MAX_SAVED } from "./types";
 import { isWebLink, validateSaved } from "./validate";
 
 const NOT_SIGNED_IN = "Inicia sesión para guardar en tu cuenta.";
@@ -87,11 +86,4 @@ export async function importSaved(input: unknown): Promise<ImportResult> {
     if (error) return { error: GENERIC };
   }
   return { error: null, refs: [...have, ...fresh.map((d) => d.ref)] };
-}
-
-/** The saved postings of the signed-in user, newest first (RLS-scoped). `null` if unreadable. */
-export async function listSaved(): Promise<SavedItem[] | null> {
-  const auth = await authed();
-  if (!auth) return null;
-  return fetchSavedItems(auth.supabase);
 }

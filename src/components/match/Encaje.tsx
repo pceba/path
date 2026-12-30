@@ -601,12 +601,15 @@ export function Encaje({
         <p className={styles.meta}>
           {signedIn ? (
             <>
-              Tu perfil se guarda en este navegador. Guardarlo también en tu cuenta llegará pronto.
+              Tu perfil se guarda solo en este navegador. Desde tu cuenta puedes{" "}
+              <Link href="/cuenta/alertas">activar alertas</Link> y{" "}
+              <Link href="/candidaturas">sincronizar tus candidaturas</Link>.
             </>
           ) : (
             <>
-              <Link href="/entrar?modo=crear">Crea una cuenta</Link> para guardarlo y recibir
-              alertas.
+              Tu perfil se guarda solo en este navegador.{" "}
+              <Link href="/entrar?modo=crear">Crea una cuenta</Link> gratis para activar alertas de
+              ofertas y sincronizar tus candidaturas.
             </>
           )}
         </p>

@@ -64,7 +64,7 @@ export default function PageExercises() {
         <section aria-labelledby="exhibit-drill-h" className={styles.section}>
           <div className={styles.sectionHead}>
             <h2 id="exhibit-drill-h" className={styles.sectionTitle}>
-              Lectura rápida de gráficos y tablas (Exhibit Drill)
+              Lectura rápida de gráficos y tablas
             </h2>
             <p className={styles.sectionLead}>
               Interpreta tablas financieras y gráficos de negocio como en una entrevista de caso o

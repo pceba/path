@@ -10,3 +10,34 @@
 .block {
   padding-block: clamp(4.5rem, 2.5rem + 6vw, 8.5rem);
 }
+.deletedNoticeWrap {
+  padding-block-start: var(--space-4);
+}
+.deletedNoticeRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.deletedNoticeClose {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  inline-size: var(--tap);
+  block-size: var(--tap);
+  margin: calc(var(--space-2) * -1);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  .deletedNoticeClose:hover {
+    color: var(--color-text);
+  }
+}
+.deletedNoticeClose:focus-visible {
+  outline: var(--focus-ring-w) solid var(--color-focus);
+  outline-offset: 2px;
+}

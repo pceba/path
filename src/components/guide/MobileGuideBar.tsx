@@ -7,12 +7,8 @@ import { Icon } from "../icons";
 import { Sheet } from "../ui/Sheet";
 import type { TocItem } from "./headings";
 import { RailChapterStatus } from "./RailProgress";
+import { useHeadingScrollSpy } from "./useHeadingScrollSpy";
 import styles from "./mobile-guide-bar.module.css";
-
-/**
- * Fallback threshold (px from viewport top) for scroll-spy when header/bar heights are unavailable.
- */
-const MIN_OFFSET = 112;
 
 /**
  * Compact sticky guide bar + unified bottom Sheet for industry chapters below `60rem`.
@@ -45,10 +41,17 @@ export function MobileGuideBar({
   toc?: TocItem[];
 }) {
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState<string | null>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const sheetBodyRef = useRef<HTMLDivElement>(null);
   const currentItemRef = useRef<HTMLLIElement>(null);
+
+  const { active, setActive } = useHeadingScrollSpy(toc, {
+    getMinOffset: () => {
+      const headerHeight = document.querySelector("header")?.getBoundingClientRect().height ?? 0;
+      const barHeight = barRef.current?.getBoundingClientRect().height ?? 0;
+      return headerHeight + barHeight + 24;
+    },
+  });
 
   const all = [...industry.sections, ...industry.segments];
   const here = all.find((p) => p.slug === current);
@@ -67,59 +70,6 @@ export function MobileGuideBar({
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, []);
-
-  // Scroll-spy for the current chapter's `##` headings, compensating for sticky header + guide bar.
-  useEffect(() => {
-    if (toc.length < 2) return;
-    const heads = toc
-      .map((i) => document.getElementById(i.id))
-      .filter((el): el is HTMLElement => el !== null);
-    if (!heads.length) return;
-
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const rootPad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-      const headerHeight = document.querySelector("header")?.getBoundingClientRect().height ?? 0;
-      const barHeight = barRef.current?.getBoundingClientRect().height ?? 0;
-      const stickyOffset = headerHeight + barHeight;
-      let currentId: string | null = null;
-      for (const h of heads) {
-        const margin = parseFloat(getComputedStyle(h).scrollMarginTop) || 0;
-        const threshold = Math.max(MIN_OFFSET, rootPad + margin + 16, stickyOffset + 24);
-        if (h.getBoundingClientRect().top <= threshold) currentId = h.id;
-        else break;
-      }
-      if (
-        window.scrollY > 0 &&
-        window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4
-      ) {
-        const hashId = window.location.hash.slice(1);
-        const hashed = heads.find((h) => h.id === hashId);
-        const last = heads[heads.length - 1];
-        if (hashed && hashed.getBoundingClientRect().top < window.innerHeight) {
-          currentId = hashed.id;
-        } else if (last && last.getBoundingClientRect().top < window.innerHeight) {
-          currentId = last.id;
-        }
-      }
-      setActive(currentId);
-    };
-
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    window.addEventListener("hashchange", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      window.removeEventListener("hashchange", onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, [toc]);
 
   // When opening on a later chapter, bring the current chapter into view inside the sheet only.
   useEffect(() => {

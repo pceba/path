@@ -39,7 +39,11 @@ export function Announcement() {
   }
 
   return (
-    <div className={`inverse ${styles.bar}`} data-landing={landing ? "" : undefined}>
+    <aside
+      className={`inverse ${styles.bar}`}
+      aria-label="Aviso destacado"
+      data-landing={landing ? "" : undefined}
+    >
       <script dangerouslySetInnerHTML={{ __html: EARLY_SCRIPT }} />
       <Link href={ROUTES.tracker} className={styles.link}>
         <span className={styles.tag}>Nuevo</span>
@@ -51,6 +55,6 @@ export function Announcement() {
       <button type="button" className={styles.close} onClick={dismiss} aria-label="Cerrar el aviso">
         <Icon name="close" size={16} />
       </button>
-    </div>
+    </aside>
   );
 }
