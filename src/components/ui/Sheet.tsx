@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import styles from "./sheet.module.css";
 
-export type SheetPlacement = "center" | "top" | "bottom" | "side";
+export type SheetPlacement = "center" | "top" | "bottom" | "side" | "fullscreen";
 
 /**
  * The one overlay surface behind `Dialog` and `Sheet`, built on the native <dialog> element: the
@@ -12,7 +12,8 @@ export type SheetPlacement = "center" | "top" | "bottom" | "side";
  * the backdrop-click close and the enter and exit motion (CSS only, off under reduced motion).
  *
  * From 600 px up it is a centred modal; under 600 px it is a bottom sheet padded for the home
- * indicator, unless `placement="top"` (the command palette, so the keyboard never covers it).
+ * indicator, unless `placement="top"` (the command palette, so the keyboard never covers it) or
+ * `placement="fullscreen"` (the mobile navigation menu, 100% by 100dvh).
  * `placement="side"` is a full-height panel on the right from 600 px up (reference drawers such
  * as the sources list) and the same bottom sheet on phones.
  * The close button is always there: closing never depends on dragging.
@@ -24,6 +25,7 @@ export type SheetPlacement = "center" | "top" | "bottom" | "side";
  * Not for the main task of a page.
  */
 export function Sheet({
+  id,
   open,
   onClose,
   title,
@@ -33,6 +35,7 @@ export function Sheet({
   wide = false,
   children,
 }: {
+  id?: string;
   open: boolean;
   onClose: () => void;
   title: string;
@@ -53,19 +56,28 @@ export function Sheet({
     if (!open && el.open) el.close();
   }, [open]);
 
+  const className = [
+    styles.dialog,
+    placement === "top" ? styles.top : "",
+    placement === "side" ? styles.side : "",
+    placement === "fullscreen" ? styles.fullscreen : "",
+    placement !== "side" && placement !== "fullscreen" && wide ? styles.wide : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
     <dialog
+      id={id}
       ref={ref}
       aria-labelledby={titleId}
       data-placement={placement}
       data-noscript-inline={inlineWithoutScript || undefined}
-      className={`${styles.dialog} ${placement === "top" ? styles.top : ""} ${
-        placement === "side" ? styles.side : wide ? styles.wide : ""
-      }`}
+      className={className}
       onClose={onClose}
       // Clicks on the backdrop land on the <dialog> itself; the panel inside fills it.
       onClick={(e) => {
-        if (e.target === e.currentTarget) e.currentTarget.close();
+        if (placement !== "fullscreen" && e.target === e.currentTarget) e.currentTarget.close();
       }}
     >
       <div className={styles.panel}>

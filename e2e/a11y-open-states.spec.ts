@@ -34,14 +34,38 @@ async function expectNamedModal(page: Page, name: string | RegExp) {
 test.describe(`open states`, () => {
   test.use({ reducedMotion: "reduce" });
 
-  test("mobile menu (popover)", async ({ page, isMobile }) => {
+  test("mobile menu (modal dialog)", async ({ page, isMobile }) => {
     test.skip(!isMobile, "phone only");
     await page.goto("/");
-    await page.getByRole("button", { name: "Menú" }).click();
-    const menu = page.locator("#menu-movil");
-    await expect(menu).toBeVisible();
+    const trigger = page.getByRole("button", { name: "Menú", exact: true });
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(trigger).toHaveAttribute("aria-controls", "menu-movil");
+    await trigger.click();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    const menu = await expectNamedModal(page, "Menú principal");
+    await expect(menu).toHaveId("menu-movil");
     await expect(menu.getByRole("navigation", { name: "Principal (móvil)" })).toBeVisible();
+    await expect(page.locator("#menu-movil :focus")).toHaveCount(1);
+
+    // Tabbing past all controls stays trapped in #menu-movil and never reaches background controls.
+    const tabbableCount = await menu.locator("a[href], button:not([disabled])").count();
+    for (let i = 0; i < tabbableCount + 2; i++) {
+      await page.keyboard.press("Tab");
+      const escapedToBackground = await page.evaluate(() => {
+        const active = document.activeElement;
+        const dialog = document.getElementById("menu-movil");
+        return active !== null && active !== document.body && !dialog?.contains(active);
+      });
+      expect(escapedToBackground, `Tab step ${i + 1} escaped to background`).toBe(false);
+    }
+    await page.keyboard.press("Shift+Tab");
+    await expect(page.locator("#menu-movil :focus")).toHaveCount(1);
+
     await expectClean(page, `mobile menu`);
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(trigger).toBeFocused();
   });
 
   test("desktop dropdown menus, each of the four pillars", async ({ page, isMobile }) => {
