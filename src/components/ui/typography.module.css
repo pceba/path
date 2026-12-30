@@ -39,20 +39,6 @@
   font-style: italic;
 }
 
-/* Small context line above a heading. Use sparingly: most headings need none. */
-.kicker {
-  margin: 0;
-  font: 500 var(--text-sm) / 1.4 var(--font-sans);
-  color: var(--color-text-muted);
-}
-
-.eyebrow {
-  margin: 0;
-  font: 500 var(--text-eyebrow) / 1.4 var(--font-sans);
-  color: var(--color-text-muted);
-  font-variant-numeric: var(--numeric-tabular);
-}
-
 /*
  * The one way to number things (docs/decisions.md 017): a display figure in the accent, no box and
  * no leading zero. Other modules take it with `composes`.

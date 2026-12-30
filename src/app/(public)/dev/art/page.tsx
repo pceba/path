@@ -8,7 +8,7 @@ import {
 } from "@/components/art";
 import { Icon, ICON_LABELS, ICON_NAMES } from "@/components/icons";
 import { CoverArt } from "@/components/marketing/CoverArt";
-import { EmptyState, Heading, Kicker, Page, Text } from "@/components/ui";
+import { EmptyState, Heading, Page, Text } from "@/components/ui";
 import { getIndustry } from "../../../../../content/catalog";
 import styles from "./art-gallery.module.css";
 
@@ -36,7 +36,7 @@ const EMPTY_COPY: Record<EmptyArtKind, { title: string; text: string }> = {
 function Block({ name, children }: { name: string; children: React.ReactNode }) {
   return (
     <section data-art-block={name} aria-label={name} className={styles.block}>
-      <Kicker>{name}</Kicker>
+      <Text variant="muted">{name}</Text>
       {children}
     </section>
   );

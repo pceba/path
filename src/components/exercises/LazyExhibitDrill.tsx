@@ -1,29 +1,53 @@
 "use client";
 
-import { useEffect, useState, type ComponentType } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 
 const loadExhibitDrill = () => import("./ExhibitDrill").then((m) => m.ExhibitDrill);
 
 /**
  * Lazy loader keeping the 10-exhibit interactive deck out of `/preparacion/ejercicios`
- * First Load JS while still rendering smoothly below the fold.
+ * First Load JS and deferring chunk download until the section approaches the viewport.
  */
 export function LazyExhibitDrill() {
+  const containerRef = useRef<HTMLDivElement>(null);
   const [Component, setComponent] = useState<ComponentType | null>(null);
 
   useEffect(() => {
     let active = true;
-    void loadExhibitDrill().then((Loaded) => {
-      if (active) setComponent(() => Loaded);
-    });
+    const load = () => {
+      void loadExhibitDrill().then((Loaded) => {
+        if (active) setComponent(() => Loaded);
+      });
+    };
+
+    const el = containerRef.current;
+    if (!el || !("IntersectionObserver" in window)) {
+      load();
+      return () => {
+        active = false;
+      };
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        observer.disconnect();
+        load();
+      },
+      { rootMargin: "200px 0px" },
+    );
+    observer.observe(el);
+
     return () => {
       active = false;
+      observer.disconnect();
     };
   }, []);
 
   if (!Component) {
     return (
       <div
+        ref={containerRef}
         role="status"
         style={{
           padding: "var(--space-6)",

@@ -20,10 +20,11 @@ const row = (n: number): Posting => ({
   posted_at: "2026-11-01",
 });
 
-const render = (postings: Posting[], filters = {}, initialQuery = "") =>
+const render = (postings: Posting[], filters = {}, initialQuery = "", loadError = false) =>
   renderToStaticMarkup(
     <PostingsBrowser
       postings={postings}
+      loadError={loadError}
       filters={filters}
       initialQuery={initialQuery}
       initialSort="recientes"
@@ -35,8 +36,18 @@ describe("PostingsBrowser", () => {
   it("hides the filter panel when there is nothing to filter", () => {
     const out = render([]);
     expect(out).toContain("Aún no hay ofertas");
+    expect(out).toContain('href="/alertas"');
+    expect(out).toContain('href="/empresas"');
+    expect(out).toContain('href="/calendario"');
     expect(out).not.toContain("Industria");
     expect(out).not.toContain("Densidad");
+  });
+
+  it("shows an inline alert notice with retry instead of empty state when loadError is true", () => {
+    const out = render([], {}, "", true);
+    expect(out).toContain('role="alert"');
+    expect(out).toContain("Reintentar");
+    expect(out).not.toContain("Aún no hay ofertas");
   });
 
   it("keeps the filters when a filter or a search is active, even with zero rows", () => {

@@ -39,17 +39,17 @@ grows into.
 
 ## Pieces
 
-| Component                                                                                              | Use                                                                                                        |
-| ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| `Shell`, `Page` (`narrow`)                                                                             | Skip link, header, main, footer; centred page column                                                       |
-| `Header`, `Footer`, `Wordmark`                                                                         | Navigation (Popover API menu on phones), brand lockup (compass rose + "Path")                              |
-| `Heading`, `Kicker`, `Text`, `Prose`                                                                   | Type scale; `Prose` keeps text at a readable measure, widgets go wide                                      |
-| `Button`, `ButtonLink` (`primary`/`accent`/`secondary`/`ghost`/`danger`, `arrow`)                      | Actions; use `accent` once per view                                                                        |
-| `Card`, `Tag`, `Callout`, `Stat`                                                                       | Content blocks                                                                                             |
-| `Accordion`, `Tabs`, `Timeline`                                                                        | Disclosure, tabbed panels (deep-link a tab with `#<id>`), ordered steps                                    |
-| `Cite`, `SourceList`, `ReviewedBy`, `Colophon`                                                         | Sources and review dates (AGENTS.md rule 8)                                                                |
-| `Dialog`, `Toast` (`toast()` + `Toaster`), `Reveal`/`useReveal`, `Eyebrow`, `ToolIcon`, `Announcement` | P3: native `<dialog>` modal, provider-free toasts, scroll reveal (off under reduced motion), eyebrow label |
-| `Field`, `Input`, `Checkbox`, `Fieldset`, `Notice`, `Panel`                                            | Forms (account pages)                                                                                      |
+| Component                                                                         | Use                                                                                         |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `Shell`, `Page` (`narrow`)                                                        | Skip link, header, main, footer; centred page column                                        |
+| `Header`, `Footer`, `Wordmark`                                                    | Navigation (Popover API menu on phones), brand lockup (compass rose + "Path")               |
+| `Heading`, `Text`, `Prose`                                                        | Type scale; `Prose` keeps text at a readable measure, widgets go wide                       |
+| `Button`, `ButtonLink` (`primary`/`accent`/`secondary`/`ghost`/`danger`, `arrow`) | Actions; use `accent` once per view                                                         |
+| `Card`, `Tag`, `Callout`, `Stat`                                                  | Content blocks                                                                              |
+| `Accordion`, `Tabs`, `Timeline`                                                   | Disclosure, tabbed panels (deep-link a tab with `#<id>`), ordered steps                     |
+| `Cite`, `SourceList`, `ReviewedBy`, `Colophon`                                    | Sources and review dates (AGENTS.md rule 8)                                                 |
+| `Dialog`, `Toast` (`toast()` + `Toaster`), `Reveal`/`useReveal`, `Announcement`   | P3: native `<dialog>` modal, provider-free toasts, scroll reveal (off under reduced motion) |
+| `Field`, `Input`, `Checkbox`, `Fieldset`, `Notice`, `Panel`                       | Forms (account pages)                                                                       |
 
 ## Presentation v9 (blocks)
 
@@ -81,7 +81,6 @@ One line each: purpose, props, when **not** to use it. Every one is on `/dev/ui`
 | `Skeleton`                                              | Loading placeholder: `lines` or `width`/`height`; shimmer off under reduced motion. Announce on the wrapper (`role="status"`)                                                                                                                                                                                                                                |
 | `StatBar`, `Progress`                                   | Row of small figures (`items`); progress `bar`/`ring` with a required `label`. One big sourced figure is `Stat`                                                                                                                                                                                                                                              |
 | `Segmented`                                             | Radio group for 2 to 4 modes: `label`, `options`, `value`, `onChange`, arrow keys. Not for combinable filters (`Chip`)                                                                                                                                                                                                                                       |
-| `Kbd`, `Tooltip`                                        | Keycap; hover/focus hint (`content`, Escape closes, `aria-describedby`). Never put essential info in a tooltip (touch)                                                                                                                                                                                                                                       |
 | `Sheet`                                                 | `Dialog` that is a bottom sheet under 40 rem and a centred dialog above: `open`, `onClose`, `title`. Not for the main task of a page                                                                                                                                                                                                                         |
 | `Input type="file"`                                     | Styled native file chooser (in `form.module.css`); `Input` accepts `ref`                                                                                                                                                                                                                                                                                     |
 

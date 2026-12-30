@@ -126,7 +126,7 @@ const nextConfig = {
         headers: [...commonHeaders(), { key: "Content-Security-Policy", value: csp() }],
       },
       {
-        source: "/alertas/baja",
+        source: "/alertas/baja/:path*",
         headers: [
           ...commonHeaders("no-referrer"),
           { key: "Content-Security-Policy", value: csp() },

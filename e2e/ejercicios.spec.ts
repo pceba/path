@@ -160,11 +160,15 @@ test("Exhibit Drill renders chart, grades answer, filters sectors, toggles 90 s 
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(PATH);
 
+  const heading = page.getByRole("heading", {
+    level: 2,
+    name: /Lectura rápida de gráficos y tablas/,
+  });
+  await heading.scrollIntoViewIfNeeded();
+  await expect(heading).toBeVisible();
+
   const drill = page.getByTestId("exhibit-drill");
   await expect(drill).toBeVisible();
-  await expect(
-    page.getByRole("heading", { level: 2, name: /Lectura rápida de gráficos y tablas/ }),
-  ).toBeVisible();
   await expect(drill.getByTestId("exhibit-chart")).toBeVisible();
   await expect(drill.getByTestId("exhibit-progress")).toHaveText("Gráfico 1 de 10");
 
@@ -200,10 +204,11 @@ test("FlashcardDrill renders 42 cards, flips on click, scopes 1/2/3 shortcuts to
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(PATH);
 
+  const heading = page.getByRole("heading", { level: 2, name: /Flashcards de repaso activo/ });
+  await heading.scrollIntoViewIfNeeded();
+  await expect(heading).toBeVisible();
+
   const drill = page.getByTestId("flashcard-drill");
-  await expect(
-    page.getByRole("heading", { level: 2, name: /Flashcards de repaso activo/ }),
-  ).toBeVisible();
   await expect(page.getByTestId("flashcards-mastered")).toHaveText("0 / 42 dominadas");
 
   const surface = drill.getByTestId("flashcard-surface");

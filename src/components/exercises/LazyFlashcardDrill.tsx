@@ -1,29 +1,53 @@
 "use client";
 
-import { useEffect, useState, type ComponentType } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 
 const loadFlashcardDrill = () => import("./FlashcardDrill").then((m) => m.FlashcardDrill);
 
 /**
  * Lazy loader keeping the 42-card spaced-repetition deck out of `/preparacion/ejercicios`
- * First Load JS while still rendering smoothly right below the fold.
+ * First Load JS and deferring chunk download until the section approaches the viewport.
  */
 export function LazyFlashcardDrill() {
+  const containerRef = useRef<HTMLDivElement>(null);
   const [Component, setComponent] = useState<ComponentType | null>(null);
 
   useEffect(() => {
     let active = true;
-    void loadFlashcardDrill().then((Loaded) => {
-      if (active) setComponent(() => Loaded);
-    });
+    const load = () => {
+      void loadFlashcardDrill().then((Loaded) => {
+        if (active) setComponent(() => Loaded);
+      });
+    };
+
+    const el = containerRef.current;
+    if (!el || !("IntersectionObserver" in window)) {
+      load();
+      return () => {
+        active = false;
+      };
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        observer.disconnect();
+        load();
+      },
+      { rootMargin: "200px 0px" },
+    );
+    observer.observe(el);
+
     return () => {
       active = false;
+      observer.disconnect();
     };
   }, []);
 
   if (!Component) {
     return (
       <div
+        ref={containerRef}
         role="status"
         style={{
           padding: "var(--space-6)",
