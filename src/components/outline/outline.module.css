@@ -1,34 +1,17 @@
 /* Outline of an empty page: what it will cover as cards, then the links that work today. */
-
 .outline {
-  display: grid;
-  gap: var(--space-12);
-  padding-block-end: var(--space-12);
+  composes: sections from "../ui/section.module.css";
 }
 .block {
-  display: grid;
-  gap: var(--space-4);
+  composes: section from "../ui/section.module.css";
 }
 .blockTitle {
-  margin: 0;
-  font: var(--weight-display) var(--text-2xl) / var(--leading-tight) var(--font-display);
-  letter-spacing: var(--tracking-display);
-}
-
-.sections,
-.links {
-  display: grid;
-  gap: var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  composes: title from "../ui/section.module.css";
 }
 .sections {
+  composes: cards from "../ui/section.module.css";
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
   counter-reset: section;
-}
-.links {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
 }
 .section {
   display: grid;
@@ -42,14 +25,10 @@
 }
 .section::before {
   content: counter(section);
-  display: grid;
-  place-items: center;
-  inline-size: 1.75rem;
-  block-size: 1.75rem;
-  border-radius: var(--radius-full);
-  background: var(--color-accent-soft);
+  /* The numeral of every numbered list (.numeral). */
+  font: var(--weight-display) var(--text-xl) / 1.2 var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--color-accent);
-  font: 600 var(--text-xs) / 1 var(--font-sans);
 }
 .sectionTitle {
   margin: 0;
@@ -60,63 +39,4 @@
   font-size: var(--text-sm);
   line-height: 1.5;
   color: var(--color-text-muted);
-}
-
-.link {
-  display: flex;
-  gap: var(--space-3);
-  block-size: 100%;
-  padding: var(--pad-card);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  color: inherit;
-  text-decoration: none;
-}
-.link:focus-visible {
-  outline: var(--focus-ring-w) solid var(--color-focus);
-  outline-offset: var(--focus-ring-offset);
-}
-.link:active {
-  scale: 0.995;
-}
-.linkIcon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  inline-size: 2.5rem;
-  block-size: 2.5rem;
-  border-radius: var(--radius-md);
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-}
-.linkBody {
-  display: grid;
-  align-content: start;
-  gap: var(--space-1);
-}
-.linkLabel {
-  font: 600 var(--text-base) / 1.3 var(--font-sans);
-}
-.linkText {
-  font-size: var(--text-sm);
-  line-height: 1.5;
-  color: var(--color-text-muted);
-}
-@media (hover: hover) and (pointer: fine) {
-  .link:hover {
-    border-color: var(--color-border-control);
-    box-shadow: var(--elevation-1);
-  }
-  .link:hover .linkLabel {
-    color: var(--color-accent);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .link {
-    transition:
-      border-color var(--dur-fast) var(--ease-enter),
-      box-shadow var(--dur-fast) var(--ease-enter),
-      scale var(--dur-fast) var(--ease-enter);
-  }
 }

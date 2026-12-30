@@ -110,11 +110,13 @@
 }
 .option[data-verdict="good"] {
   border-color: var(--color-success);
-  box-shadow: inset 3px 0 0 var(--color-success);
+  background: color-mix(in oklch, var(--color-success) 8%, var(--color-surface));
+  box-shadow: inset 0 0 0 1px var(--color-success);
 }
 .option[data-verdict="bad"] {
   border-color: var(--color-danger);
-  box-shadow: inset 3px 0 0 var(--color-danger);
+  background: color-mix(in oklch, var(--color-danger) 8%, var(--color-surface));
+  box-shadow: inset 0 0 0 1px var(--color-danger);
 }
 .option:active {
   scale: 0.995;
@@ -289,45 +291,13 @@
 .nav > :only-child {
   margin-inline-start: auto;
 }
-.btn,
-.btnGhost {
-  min-block-size: 3rem;
-  padding: 0 var(--space-6);
-  font: 600 var(--text-base) var(--font-sans);
-  border-radius: var(--radius-full);
-  cursor: pointer;
-  border: 1px solid var(--color-text);
-}
 .btn {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-accent-contrast);
+  composes: button primary from "@/components/ui/button.module.css";
 }
 .btnGhost {
-  background: transparent;
-  color: var(--color-text);
-}
-.btn:disabled {
-  background: transparent;
-  border-color: var(--color-border);
-  color: var(--color-text-muted);
-  cursor: not-allowed;
-}
-.btn:not(:disabled):active,
-.btnGhost:active {
-  scale: 0.97;
-}
-@media (hover: hover) and (pointer: fine) {
-  .btn:not(:disabled):hover {
-    background: color-mix(in oklch, var(--color-accent), white 12%);
-  }
-  .btnGhost:hover {
-    background: var(--color-surface);
-  }
+  composes: button secondary from "@/components/ui/button.module.css";
 }
 @media (prefers-reduced-motion: no-preference) {
-  .btn,
-  .btnGhost,
   .option {
     transition:
       background-color var(--dur-fast) var(--ease-enter),

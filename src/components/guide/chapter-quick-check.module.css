@@ -72,32 +72,7 @@
 }
 
 .revealBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-block-size: var(--tap);
-  padding: var(--space-1-5) var(--space-4);
-  border: 1px solid var(--color-border-control);
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: 600 var(--text-xs) / 1.2 var(--font-sans);
-  cursor: pointer;
-  transition:
-    border-color var(--dur-fast) var(--ease-standard),
-    background-color var(--dur-fast) var(--ease-standard);
-}
-
-.revealBtn:focus-visible {
-  outline: var(--focus-ring-w) solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .revealBtn:hover {
-    border-color: var(--color-accent);
-    background: var(--color-accent-soft);
-  }
+  composes: button secondary from "@/components/ui/button.module.css";
 }
 
 .answerBox {
@@ -140,42 +115,5 @@
 }
 
 .rateBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-block-size: var(--tap);
-  padding: var(--space-1-5) var(--space-4);
-  border: 1px solid var(--color-border-control);
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: 600 var(--text-xs) / 1.2 var(--font-sans);
-  cursor: pointer;
-  transition:
-    border-color var(--dur-fast) var(--ease-standard),
-    background-color var(--dur-fast) var(--ease-standard),
-    color var(--dur-fast) var(--ease-standard);
-}
-
-.rateBtn:focus-visible {
-  outline: var(--focus-ring-w) solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-.rateMastered[aria-pressed="true"] {
-  border-color: var(--color-accent);
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-}
-
-.rateReview[aria-pressed="true"] {
-  border-color: var(--color-rule);
-  background: var(--color-support-soft);
-  color: var(--color-text);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .rateBtn:hover {
-    border-color: var(--color-accent);
-  }
+  composes: chip from "@/components/ui/chip.module.css";
 }

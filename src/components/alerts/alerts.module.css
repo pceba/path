@@ -35,6 +35,5 @@
 }
 .stack {
   display: grid;
-  gap: var(--space-5);
-  margin-block-start: var(--space-6);
+  gap: var(--gap-cards);
 }

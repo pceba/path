@@ -6,6 +6,17 @@
   font-size: var(--text-sm);
   line-height: 1.5;
 }
+/* The AI Act notice: one quiet tinted line, the same in every tool. */
+.disclosure {
+  margin: 0;
+  max-width: 72ch;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-body);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
 /* The negative margin leaves room for the focus ring of the first and last option. */
 .segWrap {
   max-inline-size: 100%;

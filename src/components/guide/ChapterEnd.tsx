@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ReviewedBy, SourceList, type Source } from "@/components/ui";
+import { Colophon, ReviewedBy, type Source, SourceList } from "@/components/ui";
 import { industryHref, pageHref, type Link as CatalogLink } from "../../../content/catalog";
 import { ErrorReportLink } from "./ErrorReportLink";
 import styles from "./chapter-end.module.css";
@@ -137,25 +137,13 @@ export function ChapterEnd({
         </aside>
       ) : null}
 
-      <div className={styles.colophon}>
-        {cited.length > 0 ? (
-          <div className={`${styles.colophonSlot} ${styles.colophonSources}`}>
-            <SourceList sources={sources} only={cited} />
-          </div>
-        ) : null}
+      <Colophon flush>
+        {cited.length > 0 ? <SourceList sources={sources} only={cited} /> : null}
         {reviewed ? (
-          <div className={`${styles.colophonSlot} ${styles.colophonReview}`}>
-            <ReviewedBy
-              reviewer={reviewed.by}
-              reviewedAt={reviewed.at}
-              nextReview={reviewed.next}
-            />
-          </div>
+          <ReviewedBy reviewer={reviewed.by} reviewedAt={reviewed.at} nextReview={reviewed.next} />
         ) : null}
-        <div className={`${styles.colophonSlot} ${styles.colophonReport}`}>
-          <ErrorReportLink pagePath={pagePath} pageTitle={pageTitle} />
-        </div>
-      </div>
+        <ErrorReportLink pagePath={pagePath} pageTitle={pageTitle} />
+      </Colophon>
     </div>
   );
 }

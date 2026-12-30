@@ -47,6 +47,7 @@ import {
 import { formatDay } from "./format";
 import { SavedImportBanner } from "./SavedImportBanner";
 import { useSavedPostings } from "./useSavedPostings";
+import button from "@/components/ui/button.module.css";
 import styles from "./postings.module.css";
 
 export const formatPosted = formatDay;
@@ -357,7 +358,12 @@ export function PostingsBrowser({
         </div>
       ) : null}
 
-      <section className={styles.results} aria-label="Resultados" aria-live="polite">
+      <section
+        className={styles.results}
+        data-first={showFilters ? undefined : ""}
+        aria-label="Resultados"
+        aria-live="polite"
+      >
         {effectiveSort === "encaje" && ranking && !rankError ? (
           <p className={styles.note}>
             Orden según tu perfil, solo por los títulos: es un orden, no un veredicto.
@@ -568,7 +574,7 @@ export function PostingsBrowser({
             </p>
             <div className={styles.dialogActions}>
               <a
-                className={styles.primaryLink}
+                className={`${button.button} ${button.primary}`}
                 href={open.source_url}
                 target="_blank"
                 rel="noopener noreferrer nofollow"

@@ -20,15 +20,10 @@
   line-height: 1.5;
 }
 
-/* The promise stays visible and anchored: subtle paper card with teal hairline. */
+/* The promise stays visible but quiet: plain text. */
 .privacy {
   margin: 0;
   max-width: 62ch;
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-inline-start: 3px solid var(--color-accent);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
   color: var(--color-text-body);
   font-size: var(--text-sm);
   line-height: 1.55;
@@ -85,9 +80,9 @@
   position: relative;
   display: grid;
   gap: var(--space-2);
-  padding: var(--space-5);
+  padding: var(--pad-card);
   border: 1px dashed var(--color-border-control);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-surface);
   transition:
     border-color var(--dur-base) var(--ease-standard),
@@ -146,12 +141,10 @@
   color: var(--color-text-muted);
 }
 
-/* ---- Profile versions: a hairline band, not a box ---- */
+/* ---- Profile versions: the first group of the form; the next group draws the line between ---- */
 .versions {
   display: grid;
   gap: var(--space-3);
-  padding-block: var(--space-4);
-  border-block: 1px solid var(--color-border);
 }
 .subTitle {
   margin: 0;
@@ -281,8 +274,8 @@
   border-block-start: 1px solid var(--color-border);
 }
 .rowBest {
-  padding-block: var(--space-6) var(--space-7);
-  border-block-start: 2px solid var(--color-accent);
+  padding-block: var(--space-5);
+  border-block-start: 1px solid var(--color-border);
 }
 .kicker {
   margin: 0;
@@ -334,8 +327,6 @@
   font-size: var(--text-sm);
 }
 .reasons li {
-  padding-inline-start: var(--space-3);
-  border-inline-start: 1px solid var(--color-accent);
   max-inline-size: 62ch;
 }
 .reasonDetail {

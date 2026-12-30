@@ -24,27 +24,9 @@
 }
 
 .filterBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-block-size: var(--tap);
-  padding: var(--space-1-5) var(--space-3);
-  border: 1px solid var(--color-border-control);
-  border-radius: var(--radius-full);
-  background: var(--color-bg);
-  color: var(--color-text-body);
-  font: 500 var(--text-sm) / 1 var(--font-sans);
-  cursor: pointer;
+  composes: chip from "@/components/ui/chip.module.css";
 }
 
-.filterBtn[aria-checked="true"] {
-  background: var(--color-text);
-  border-color: var(--color-text);
-  color: var(--color-surface);
-}
-
-.filterBtn:focus-visible,
-.dueToggle:focus-visible,
 .flashcard:focus-visible,
 .rateBtn:focus-visible {
   outline: var(--focus-ring-w) solid var(--color-focus);
@@ -52,24 +34,7 @@
 }
 
 .dueToggle {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-block-size: var(--tap);
-  padding: var(--space-1-5) var(--space-4);
-  border: 1px solid var(--color-border-control);
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: 500 var(--text-sm) / 1 var(--font-sans);
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.dueToggle[aria-pressed="true"] {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-accent-contrast);
+  composes: chip from "@/components/ui/chip.module.css";
 }
 
 .dueDot {
@@ -82,21 +47,6 @@
 
 .dueToggle[aria-pressed="true"] .dueDot {
   background: var(--color-support);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .filterBtn:not([aria-checked="true"]):hover {
-    border-color: var(--color-text);
-    color: var(--color-text);
-  }
-  .dueToggle:not([aria-pressed="true"]):hover {
-    border-color: var(--color-text);
-    background: var(--color-bg);
-  }
-  .dueToggle[aria-pressed="true"]:hover {
-    background: var(--color-accent-hover);
-    border-color: var(--color-accent-hover);
-  }
 }
 
 /* ---------- Status bar ---------- */
@@ -226,8 +176,7 @@
   display: grid;
   gap: var(--space-1);
   padding: var(--space-3) var(--space-4);
-  border-inline-start: 3px solid var(--color-accent);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-lg);
   background: var(--color-bg);
 }
 
@@ -278,15 +227,15 @@
 }
 
 .rateBtn[data-tone="again"] {
-  border-inline-start: var(--border-accent-w) solid var(--color-danger);
+  border-color: var(--color-danger);
 }
 
 .rateBtn[data-tone="hard"] {
-  border-inline-start: var(--border-accent-w) solid var(--color-warning);
+  border-color: var(--color-warning);
 }
 
 .rateBtn[data-tone="good"] {
-  border-inline-start: var(--border-accent-w) solid var(--color-success);
+  border-color: var(--color-success);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -348,8 +297,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .filterBtn,
-  .dueToggle,
   .flashcard,
   .rateBtn {
     transition:

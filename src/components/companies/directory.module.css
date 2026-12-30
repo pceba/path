@@ -1,6 +1,6 @@
 .directory {
   display: grid;
-  gap: var(--space-6);
+  gap: var(--gap-head);
 }
 .count {
   margin: 0;
@@ -9,57 +9,30 @@
   font-variant-numeric: var(--numeric-tabular);
 }
 .group {
-  display: grid;
-  gap: var(--space-4);
+  composes: section from "../ui/section.module.css";
 }
 .group + .group {
-  margin-block-start: var(--space-8);
+  margin-block-start: calc(var(--space-section) - var(--gap-head));
 }
 .groupHead {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
+  composes: headRow from "../ui/section.module.css";
 }
-.groupIcon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
-  border-radius: var(--radius-lg);
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
+.groupText {
+  composes: head from "../ui/section.module.css";
 }
 .groupTitle {
-  margin: 0;
-  font: var(--weight-display) var(--text-2xl) / 1.15 var(--font-display);
-  letter-spacing: var(--tracking-display);
+  composes: title from "../ui/section.module.css";
 }
 .groupLine {
-  margin: var(--space-0-5) 0 0;
-  max-inline-size: 62ch;
-  font-size: var(--text-sm);
-  line-height: 1.45;
-  color: var(--color-text-muted);
+  composes: note from "../ui/section.module.css";
 }
 .groupLink {
-  flex: none;
-  margin-inline-start: auto;
-  padding-block: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap);
+  margin-block-end: calc(var(--space-2) * -1);
   font: 600 var(--text-sm) / 1.4 var(--font-sans);
   color: var(--color-accent);
-}
-@media (max-width: 40rem) {
-  .groupHead {
-    flex-wrap: wrap;
-  }
-  .groupHead > div {
-    flex: 1 1 12rem;
-  }
-  .groupLink {
-    margin-inline-start: 3.5rem;
-    padding-block: 0;
-  }
 }
 /* Each card spans three shared rows (plate, text, meta), so a row of cards lines up. */
 .grid {

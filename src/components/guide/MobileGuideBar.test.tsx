@@ -33,12 +33,11 @@ describe("MobileGuideBar", () => {
     expect(html).toContain('data-placement="bottom"');
     expect(html).toContain("Consultoría");
     expect(html).toContain('aria-label="En esta guía"');
-    expect(html).toContain("00");
     expect(html).toContain("Resumen");
     expect(html).toContain('href="/industrias/consultoria"');
-    expect(html).toContain("01");
-    expect(html).toContain("07");
-    expect(html).toContain("10");
+    // Plain numerals, no leading zeros (docs/decisions.md 017).
+    for (const n of ["1", "7", "10"]) expect(html).toContain(`>${n}</span>`);
+    expect(html).not.toContain(">07<");
     expect(html).toContain("7/10");
     // Current chapter carries aria-current="page".
     expect(html).toContain('aria-current="page" href="/industrias/consultoria/proceso"');

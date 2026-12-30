@@ -1,23 +1,22 @@
 .view {
-  margin-block-start: var(--space-4);
-  display: grid;
-  gap: var(--space-10);
+  composes: sections from "@/components/ui/section.module.css";
+}
+.group {
+  composes: section from "@/components/ui/section.module.css";
+}
+.groupHead {
+  composes: head from "@/components/ui/section.module.css";
 }
 .h2 {
-  margin: 0 0 var(--space-2);
-  font: var(--weight-display) var(--text-2xl) / 1.15 var(--font-display);
-  letter-spacing: var(--tracking-display);
+  composes: title from "@/components/ui/section.module.css";
 }
 .lede {
-  margin: 0 0 var(--space-4);
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-  max-inline-size: 60ch;
+  composes: note from "@/components/ui/section.module.css";
 }
 .list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
-  gap: var(--space-4);
+  gap: var(--gap-cards);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -57,7 +56,7 @@
   font: 600 var(--text-xs) / 1.2 var(--font-sans);
 }
 .leafDay {
-  font: var(--weight-display) var(--text-3xl) / 1 var(--font-display);
+  font: var(--weight-display) var(--text-2xl) / 1.05 var(--font-display);
   font-variant-numeric: lining-nums tabular-nums;
 }
 .leafYear {

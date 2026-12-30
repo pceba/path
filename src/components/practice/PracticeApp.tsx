@@ -9,7 +9,7 @@ import { getMode, START_MESSAGE, type ModeId } from "@/lib/practice/modes";
 import { recordSession, useHistory } from "@/lib/practice/use-history";
 import { speak, stopSpeaking } from "@/lib/practice/voice";
 import { KeyStep } from "@/components/byok/KeyStep";
-import { Button, Notice, Tag, WindowFrame, toast } from "@/components/ui";
+import { Button, Notice, Tag, toast } from "@/components/ui";
 import { Steps } from "@/components/tool-steps/Steps";
 import { Bubbles, Composer } from "./ChatPanel";
 import { ModePicker } from "./ModePicker";
@@ -250,153 +250,147 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
         </Steps>
 
         <div className={styles.stage}>
-          <WindowFrame address={`path.app/preparacion/practica-ia/${mode}`}>
-            <div className={styles.stageBody}>
-              {phase === "setup" ? (
-                <>
-                  <div className={styles.demoHead}>
-                    <Tag variant="mono">Ejemplo</Tag>
-                    <p className={styles.muted}>
-                      Así suena una sesión de «{modeInfo.title}». Datos inventados.
-                    </p>
+          <div className={styles.stageBody}>
+            {phase === "setup" ? (
+              <>
+                <div className={styles.demoHead}>
+                  <Tag variant="mono">Ejemplo</Tag>
+                  <p className={styles.muted}>
+                    Así suena una sesión de «{modeInfo.title}». Datos inventados.
+                  </p>
+                </div>
+                <Bubbles messages={DEMO[mode]} />
+                <div className={styles.startRow}>
+                  <div className={styles.startActions}>
+                    <Button size="lg" onClick={start} disabled={!stored}>
+                      Empezar la práctica
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      aria-expanded={showSampleFeedback}
+                      data-testid="toggle-sample-feedback"
+                      onClick={() => setShowSampleFeedback((prev) => !prev)}
+                    >
+                      {showSampleFeedback
+                        ? "Ocultar ejemplo de feedback"
+                        : "Ver ejemplo de feedback"}
+                    </Button>
                   </div>
-                  <Bubbles messages={DEMO[mode]} />
-                  <div className={styles.startRow}>
-                    <div className={styles.startActions}>
-                      <Button size="lg" onClick={start} disabled={!stored}>
-                        Empezar la práctica
-                      </Button>
-                      <Button
-                        variant="secondary"
-                        aria-expanded={showSampleFeedback}
-                        data-testid="toggle-sample-feedback"
-                        onClick={() => setShowSampleFeedback((prev) => !prev)}
-                      >
-                        {showSampleFeedback
-                          ? "Ocultar ejemplo de feedback"
-                          : "Ver ejemplo de feedback"}
-                      </Button>
-                    </div>
-                    {!stored ? (
+                  {!stored ? (
+                    <p className={styles.muted}>
+                      Guarda una clave de {PROVIDERS[provider].label} para empezar.
+                    </p>
+                  ) : (
+                    <p className={styles.muted}>
+                      Usaré {PROVIDERS[provider].label} con el modelo <code>{model}</code>.
+                    </p>
+                  )}
+                </div>
+                {showSampleFeedback ? (
+                  <div className={styles.sampleFeedback} data-testid="sample-feedback-preview">
+                    <div className={styles.demoHead}>
+                      <Tag tone="accent" variant="mono">
+                        Ejemplo de feedback
+                      </Tag>
                       <p className={styles.muted}>
-                        Guarda una clave de {PROVIDERS[provider].label} para empezar.
+                        Vista previa con datos ficticios de cómo se evalúa «{modeInfo.title}» al
+                        terminar.
                       </p>
+                    </div>
+                    {sampleFeedbackMap && FeedbackCardsComp ? (
+                      <FeedbackCardsComp feedback={sampleFeedbackMap[mode]} />
                     ) : (
-                      <p className={styles.muted}>
-                        Usaré {PROVIDERS[provider].label} con el modelo <code>{model}</code>.
+                      <p className={styles.muted} role="status">
+                        Cargando ejemplo de feedback...
                       </p>
                     )}
                   </div>
-                  {showSampleFeedback ? (
-                    <div className={styles.sampleFeedback} data-testid="sample-feedback-preview">
-                      <div className={styles.demoHead}>
-                        <Tag tone="accent" variant="mono">
-                          Ejemplo de feedback
-                        </Tag>
-                        <p className={styles.muted}>
-                          Vista previa con datos ficticios de cómo se evalúa «{modeInfo.title}» al
-                          terminar.
-                        </p>
-                      </div>
-                      {sampleFeedbackMap && FeedbackCardsComp ? (
-                        <FeedbackCardsComp feedback={sampleFeedbackMap[mode]} />
-                      ) : (
-                        <p className={styles.muted} role="status">
-                          Cargando ejemplo de feedback...
-                        </p>
-                      )}
-                    </div>
-                  ) : null}
-                </>
-              ) : null}
+                ) : null}
+              </>
+            ) : null}
 
-              {phase === "chat" ? (
-                <>
-                  <SessionClock clock={clock} />
-                  <Bubbles messages={messages} streaming={streaming} />
-                  {busy && !streaming ? (
-                    <p className={styles.muted} role="status">
-                      El entrevistador está pensando…
-                    </p>
-                  ) : null}
-                  {error ? (
-                    <div className={styles.errorBox}>
-                      <Notice tone="alert">{error}</Notice>
-                      {lastIsUser ? (
-                        <Button variant="secondary" onClick={() => void run(messages)}>
-                          Reintentar
-                        </Button>
-                      ) : null}
-                    </div>
-                  ) : null}
-                  <Composer
-                    busy={busy}
-                    onSend={send}
-                    onStop={() => abort.current?.abort()}
-                    readAloud={readAloud}
-                    onReadAloud={changeReadAloud}
-                  />
-                  <div className={styles.toolbar}>
-                    <Button
-                      variant="secondary"
-                      onClick={() => void finish()}
-                      disabled={busy || userTurns < 1}
-                    >
-                      Terminar y pedir feedback
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      onClick={() => void download()}
-                      disabled={userTurns < 1}
-                    >
-                      Descargar transcripción
-                    </Button>
-                    <Button variant="ghost" onClick={reset}>
-                      Empezar de nuevo
-                    </Button>
+            {phase === "chat" ? (
+              <>
+                <SessionClock clock={clock} />
+                <Bubbles messages={messages} streaming={streaming} />
+                {busy && !streaming ? (
+                  <p className={styles.muted} role="status">
+                    El entrevistador está pensando…
+                  </p>
+                ) : null}
+                {error ? (
+                  <div className={styles.errorBox}>
+                    <Notice tone="alert">{error}</Notice>
+                    {lastIsUser ? (
+                      <Button variant="secondary" onClick={() => void run(messages)}>
+                        Reintentar
+                      </Button>
+                    ) : null}
                   </div>
-                </>
-              ) : null}
+                ) : null}
+                <Composer
+                  busy={busy}
+                  onSend={send}
+                  onStop={() => abort.current?.abort()}
+                  readAloud={readAloud}
+                  onReadAloud={changeReadAloud}
+                />
+                <div className={styles.toolbar}>
+                  <Button
+                    variant="secondary"
+                    onClick={() => void finish()}
+                    disabled={busy || userTurns < 1}
+                  >
+                    Terminar y pedir feedback
+                  </Button>
+                  <Button variant="ghost" onClick={() => void download()} disabled={userTurns < 1}>
+                    Descargar transcripción
+                  </Button>
+                  <Button variant="ghost" onClick={reset}>
+                    Empezar de nuevo
+                  </Button>
+                </div>
+              </>
+            ) : null}
 
-              {phase === "feedback" ? (
-                <>
-                  {feedback ? (
-                    FeedbackCardsComp ? (
-                      <FeedbackCardsComp feedback={feedback} />
-                    ) : (
-                      <p className={styles.muted} role="status">
-                        Cargando feedback...
-                      </p>
-                    )
+            {phase === "feedback" ? (
+              <>
+                {feedback ? (
+                  FeedbackCardsComp ? (
+                    <FeedbackCardsComp feedback={feedback} />
                   ) : (
-                    <div className={styles.rawFeedback}>
-                      <Notice tone="alert">
-                        No pude convertir el feedback en tarjetas. Aquí tienes el texto tal cual.
-                      </Notice>
-                      <p className={styles.said}>{rawFeedback}</p>
-                    </div>
-                  )}
-                  {saved === "yes" ? (
                     <p className={styles.muted} role="status">
-                      Puntuaciones guardadas en este navegador (sin la conversación). Las ves y las
-                      borras en «Tu progreso», más abajo.
+                      Cargando feedback...
                     </p>
-                  ) : saved === "no" ? (
-                    <p className={styles.muted} role="status">
-                      Tu navegador no deja guardar el historial; esta sesión no quedará registrada.
-                    </p>
-                  ) : null}
-                  <div className={styles.toolbar}>
-                    <Button onClick={() => void download()}>Descargar transcripción</Button>
-                    <Button variant="secondary" onClick={reset}>
-                      Nueva sesión
-                    </Button>
+                  )
+                ) : (
+                  <div className={styles.rawFeedback}>
+                    <Notice tone="alert">
+                      No pude convertir el feedback en tarjetas. Aquí tienes el texto tal cual.
+                    </Notice>
+                    <p className={styles.said}>{rawFeedback}</p>
                   </div>
-                </>
-              ) : null}
-              {phase !== "chat" && error ? <Notice tone="alert">{error}</Notice> : null}
-            </div>
-          </WindowFrame>
+                )}
+                {saved === "yes" ? (
+                  <p className={styles.muted} role="status">
+                    Puntuaciones guardadas en este navegador (sin la conversación). Las ves y las
+                    borras en «Tu progreso», más abajo.
+                  </p>
+                ) : saved === "no" ? (
+                  <p className={styles.muted} role="status">
+                    Tu navegador no deja guardar el historial; esta sesión no quedará registrada.
+                  </p>
+                ) : null}
+                <div className={styles.toolbar}>
+                  <Button onClick={() => void download()}>Descargar transcripción</Button>
+                  <Button variant="secondary" onClick={reset}>
+                    Nueva sesión
+                  </Button>
+                </div>
+              </>
+            ) : null}
+            {phase !== "chat" && error ? <Notice tone="alert">{error}</Notice> : null}
+          </div>
         </div>
       </div>
       <div className={styles.below}>

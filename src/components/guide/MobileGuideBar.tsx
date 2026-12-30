@@ -226,7 +226,7 @@ export function MobileGuideBar({
                         onClick={() => setOpen(false)}
                       >
                         <span className={styles.chapterNum} aria-hidden="true">
-                          {String(i + 1).padStart(2, "0")}
+                          {i + 1}
                         </span>
                         <span>{s.title}</span>
                         <RailChapterStatus

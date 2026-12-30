@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { AiDisclosure } from "@/components/byok/AiDisclosure";
 import { KeyStep } from "@/components/byok/KeyStep";
 import { EmptyArt } from "@/components/art";
 import { ByokError, PROVIDERS, streamChat, type ProviderId } from "@/lib/byok";
@@ -18,60 +19,14 @@ import {
   type CvSections,
   type SectionId,
 } from "@/lib/cv-review/sections";
-import {
-  Button,
-  Checkbox,
-  Chip,
-  EmptyState,
-  Field,
-  Input,
-  Notice,
-  Tag,
-  toast,
-} from "@/components/ui";
+import { Button, Checkbox, Chip, EmptyState, Field, Notice, Tag, toast } from "@/components/ui";
+import { CvDrop } from "@/components/match/CvDrop";
 import { Step, Steps } from "@/components/tool-steps/Steps";
 import { ReviewResult } from "./ReviewResult";
 import styles from "./cv-review.module.css";
 
 const MAX_CV_BYTES = 5 * 1024 * 1024;
 const MAX_PASTE_CHARS = 60_000;
-
-/** AI Act art. 50 transparency notice kept visible while using the tool and reading results. */
-const AI_DISCLOSURE =
-  "Estás hablando con una IA: responde el modelo de tu proveedor con tu clave. Puede equivocarse; contrasta lo importante.";
-
-const AI_LABEL_STYLE: CSSProperties = {
-  display: "flex",
-  alignItems: "flex-start",
-  gap: "var(--space-2)",
-  margin: 0,
-  padding: "var(--space-2) var(--space-3)",
-  background: "var(--color-surface)",
-  border: "1px solid var(--color-border)",
-  borderRadius: "var(--radius-md)",
-  color: "var(--color-text-muted)",
-  fontSize: "var(--text-xs)",
-  lineHeight: 1.5,
-  maxWidth: "62ch",
-};
-
-const AI_DOT_STYLE: CSSProperties = {
-  flexShrink: 0,
-  width: "var(--space-2)",
-  height: "var(--space-2)",
-  marginTop: "var(--space-1-5)",
-  borderRadius: "var(--radius-full)",
-  background: "var(--color-accent)",
-};
-
-function AiDisclosure() {
-  return (
-    <p style={AI_LABEL_STYLE}>
-      <span aria-hidden="true" style={AI_DOT_STYLE} />
-      <span>{AI_DISCLOSURE}</span>
-    </p>
-  );
-}
 
 type Status = { tone: "status" | "alert"; text: string } | null;
 
@@ -306,17 +261,14 @@ export function CvReview({
             tu dispositivo cuando tú pulsas «Enviar», y va directo al proveedor de IA que elijas:
             antes verás el texto exacto.
           </p>
-          <Field id={fileId} label="Archivo PDF, DOCX o TXT" hint="Máximo 5 MB.">
-            <Input
-              id={fileId}
-              ref={fileInput}
-              type="file"
-              accept=".pdf,.docx,.txt"
-              aria-describedby={`${fileId}-hint`}
-              disabled={busy}
-              onChange={(e) => void onFile(e.target.files?.[0])}
-            />
-          </Field>
+          <CvDrop
+            id={fileId}
+            accept=".pdf,.docx,.txt"
+            fileName={null}
+            inputRef={fileInput}
+            disabled={busy}
+            onFile={(file) => void onFile(file)}
+          />
           <details className={styles.how}>
             <summary>¿Prefieres pegar el texto?</summary>
             <div className={styles.pasteBox}>

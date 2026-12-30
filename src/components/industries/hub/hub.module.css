@@ -1,24 +1,19 @@
 /* An industry hub: header (guide.module.css), progress, then one band per question. */
 .band {
-  display: grid;
-  gap: var(--space-5);
+  composes: section from "@/components/ui/section.module.css";
   padding-block-start: var(--space-section);
 }
+
 .bandFirst {
-  padding-block-start: var(--space-8);
+  padding-block-start: var(--gap-intro);
 }
+
 .bandHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-6);
+  composes: headRow from "@/components/ui/section.module.css";
 }
+
 .bandTitle {
-  margin: 0;
-  font: var(--weight-display) var(--text-3xl) / 1.12 var(--font-display);
-  letter-spacing: var(--tracking-display-lg);
-  text-wrap: balance;
+  composes: title from "@/components/ui/section.module.css";
 }
 
 .bandLink {
@@ -60,7 +55,7 @@
 .firms {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(46%, 12rem), 1fr));
-  gap: var(--space-3);
+  gap: var(--gap-cards);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -71,7 +66,7 @@
   overflow: clip;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   color: var(--color-text);
   text-decoration: none;
 }
@@ -90,59 +85,27 @@
 /* --- Tools ----------------------------------------------------------------------------------- */
 .groups {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--gap-cards);
 }
+
 @media (min-width: 60rem) {
   .groups {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 .group {
-  padding: var(--space-5) var(--space-3) var(--space-3);
+  padding: var(--pad-panel);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
 }
+
 .groupTitle {
-  margin: 0 0 var(--space-2);
-  padding-inline: var(--space-3);
-  font: 600 var(--text-base) / 1.4 var(--font-sans);
+  margin: 0 0 var(--space-3);
+  padding-block-end: var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+  font: 600 var(--text-sm) / 1.4 var(--font-sans);
   letter-spacing: 0;
-}
-.tools {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.tool {
-  display: flex;
-  gap: var(--space-3);
-  min-block-size: var(--tap);
-  padding: var(--space-3);
-  border-radius: var(--radius-lg);
-  color: var(--color-text);
-  text-decoration: none;
-}
-.toolIcon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  inline-size: 2.25rem;
-  block-size: 2.25rem;
-  border-radius: var(--radius-md);
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-}
-.toolBody {
-  display: grid;
-  gap: var(--space-0-5);
-}
-.toolName {
-  font: 600 var(--text-base) / 1.3 var(--font-sans);
-}
-.toolText {
-  font-size: var(--text-sm);
-  line-height: 1.45;
   color: var(--color-text-muted);
 }
 
@@ -166,7 +129,7 @@
   align-content: center;
   justify-items: start;
   gap: var(--space-4);
-  padding: clamp(1.25rem, 0.75rem + 2vw, 2.5rem);
+  padding: var(--pad-sheet);
 }
 @media (min-width: 48rem) {
   .exercise {
@@ -186,19 +149,13 @@
   line-height: 1.5;
 }
 
-.firm:active,
-.tool:active {
+.firm:active {
   background: var(--color-sunken);
 }
 @media (hover: hover) and (pointer: fine) {
   .firm:hover {
     border-color: var(--color-border-control);
     box-shadow: var(--elevation-2);
-    color: var(--color-text);
-    text-decoration: none;
-  }
-  .tool:hover {
-    background: var(--color-bg);
     color: var(--color-text);
     text-decoration: none;
   }
@@ -211,11 +168,10 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3) var(--space-6);
-  padding: var(--space-3) var(--space-4);
-  margin-block-start: var(--space-1);
+  padding: var(--space-3) var(--pad-panel);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
 }
 .progressMain {
   display: grid;

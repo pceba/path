@@ -173,7 +173,7 @@ export function InteractiveCaseShell({
 
         <div className={styles.footerGroup}>
           {isSummaryStep ? (
-            <button type="button" className={styles.btnSecondary} onClick={handleCopySummary}>
+            <button type="button" className={styles.btnPrimary} onClick={handleCopySummary}>
               Copiar resumen
             </button>
           ) : (

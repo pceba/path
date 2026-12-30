@@ -30,28 +30,10 @@
 }
 
 .catBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-block-size: var(--tap);
-  padding: var(--space-1-5) var(--space-4);
-  border: 1px solid var(--color-border-control);
-  border-radius: var(--radius-full);
-  background: var(--color-bg);
-  color: var(--color-text-body);
-  font: 500 var(--text-sm) / 1 var(--font-sans);
-  cursor: pointer;
+  composes: chip from "@/components/ui/chip.module.css";
 }
 
-.catBtn[aria-checked="true"] {
-  background: var(--color-text);
-  border-color: var(--color-text);
-  color: var(--color-surface);
-}
-
-.catBtn:focus-visible,
-.diffBtn:focus-visible,
-.sprintToggle:focus-visible {
+.diffBtn:focus-visible {
   outline: var(--focus-ring-w) solid var(--color-focus);
   outline-offset: 2px;
 }
@@ -97,24 +79,7 @@
 }
 
 .sprintToggle {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-block-size: var(--tap);
-  padding: var(--space-1-5) var(--space-4);
-  border: 1px solid var(--color-border-control);
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: 500 var(--text-sm) / 1 var(--font-sans);
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.sprintToggle[aria-pressed="true"] {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-accent-contrast);
+  composes: chip from "@/components/ui/chip.module.css";
 }
 
 .sprintDot {
@@ -129,25 +94,8 @@
   background: var(--color-support);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .catBtn:not([aria-checked="true"]):hover {
-    border-color: var(--color-text);
-    color: var(--color-text);
-  }
-  .sprintToggle:not([aria-pressed="true"]):hover {
-    border-color: var(--color-text);
-    background: var(--color-bg);
-  }
-  .sprintToggle[aria-pressed="true"]:hover {
-    background: var(--color-accent-hover);
-    border-color: var(--color-accent-hover);
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .catBtn,
-  .diffBtn,
-  .sprintToggle {
+  .diffBtn {
     transition:
       background-color var(--dur-fast) var(--ease-standard),
       border-color var(--dur-fast) var(--ease-standard),
@@ -332,7 +280,6 @@
   gap: var(--space-4);
   padding: var(--space-5);
   border: 1px solid var(--color-border);
-  border-inline-start: var(--border-accent-w) solid var(--color-accent);
   border-radius: var(--radius-lg);
   background: var(--color-bg);
   min-width: 0;
@@ -340,16 +287,18 @@
 
 .feedback[data-verdict="exact"],
 .feedback[data-verdict="tolerance"] {
-  border-inline-start-color: var(--color-success);
+  background: color-mix(in oklch, var(--color-success) 8%, var(--color-surface));
+  border-color: color-mix(in oklch, var(--color-success) 45%, var(--color-surface));
 }
 
 .feedback[data-verdict="close"] {
-  border-inline-start-color: var(--color-warning);
-  background: color-mix(in oklch, var(--color-warning) 12%, var(--color-bg));
+  background: color-mix(in oklch, var(--color-warning) 8%, var(--color-surface));
+  border-color: color-mix(in oklch, var(--color-warning) 45%, var(--color-surface));
 }
 
 .feedback[data-verdict="wrong"] {
-  border-inline-start-color: var(--color-danger);
+  background: color-mix(in oklch, var(--color-danger) 8%, var(--color-surface));
+  border-color: color-mix(in oklch, var(--color-danger) 45%, var(--color-surface));
 }
 
 .feedbackHead {

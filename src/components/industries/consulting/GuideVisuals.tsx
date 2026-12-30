@@ -29,7 +29,7 @@ export function CareerLadder({ steps }: { steps: TimelineStep[] }) {
 const DAYS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"];
 
 /** An example week laid out on a Monday-to-Friday grid ("Martes-miércoles" spans two days). */
-export function WeekPlan({ steps }: { steps: TimelineStep[] }) {
+export function WeekPlan({ steps }: { steps: (TimelineStep & { label: string })[] }) {
   // First grid column of each step: 1 + the days spanned by the steps before it.
   const spans = steps.map((s) => s.label.split("-").length);
   const starts = spans.map((_, i) => 1 + spans.slice(0, i).reduce((a, b) => a + b, 0));
@@ -50,7 +50,7 @@ export function WeekPlan({ steps }: { steps: TimelineStep[] }) {
               <p className={styles.dayLabel}>{s.label}</p>
               <h3 className={styles.dayTitle}>
                 <span className={styles.dayN} aria-hidden="true">
-                  {String(i + 1).padStart(2, "0")}
+                  {i + 1}
                 </span>
                 {s.title}
               </h3>
