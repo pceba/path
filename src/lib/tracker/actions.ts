@@ -44,15 +44,29 @@ export type PostingResult = {
 };
 
 /**
- * «Añadir a candidaturas» from a posting, signed in. Same validation and limits as any entry; the
- * posting's own link is the identity, so adding the same posting twice does nothing the second time.
+ * «Añadir a candidaturas» from a posting, company, or calendar programme, signed in. Same
+ * validation and limits as any entry; postings deduplicate by link, while calendar programmes also
+ * match firm and role so two programmes at the same firm sharing one careers URL do not collide.
  */
 export async function addPostingApplication(input: unknown): Promise<PostingResult> {
   const supabase = await authed();
   if (!supabase) return { error: NOT_SIGNED_IN, signedOut: true };
   const checked = validateDraft(input);
   if (!checked.ok) return { error: GENERIC };
-  if (checked.value.url) {
+  const isCalendarRole = Boolean(checked.value.role?.endsWith(" (calendario)"));
+  if (isCalendarRole && checked.value.role) {
+    let query = supabase
+      .from("applications")
+      .select("id")
+      .eq("firm", checked.value.firm)
+      .eq("role", checked.value.role);
+    if (checked.value.url) {
+      query = query.eq("url", checked.value.url);
+    }
+    const { data: existing, error: lookupError } = await query.limit(1);
+    if (lookupError) return { error: GENERIC };
+    if (existing && existing.length > 0) return { error: null, duplicate: true };
+  } else if (checked.value.url) {
     const { data: existing, error: lookupError } = await supabase
       .from("applications")
       .select("id")

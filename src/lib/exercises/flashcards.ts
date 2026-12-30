@@ -9,7 +9,7 @@ import { recordStudyActivity } from "@/lib/study/activity";
 export const FLASHCARDS_KEY = "path:flashcards.v1";
 export const FLASHCARDS_EVENT = "path:flashcards-change";
 
-export type FlashcardIndustry = IndustrySlug;
+type FlashcardIndustry = IndustrySlug;
 export type FlashcardFilter = "todos" | FlashcardIndustry;
 export type FlashcardRating = "again" | "hard" | "good";
 

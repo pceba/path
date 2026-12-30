@@ -1,9 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  clearWatchlist,
   getWatchlistServerSnapshot,
   getWatchlistSnapshot,
-  isWatched,
   parseWatchlist,
   programmeKey,
   readWatchlist,
@@ -83,7 +81,7 @@ describe("calendar watchlist", () => {
     const res = toggleWatched("BCG::internship");
     expect(res.persisted).toBe(false);
     expect(res.watched).toBe(true);
-    clearWatchlist();
+    saveWatchlist([]);
   });
 
   it("toggles, deduplicates, and persists under path:calendar-watchlist:v1", () => {
@@ -91,14 +89,14 @@ describe("calendar watchlist", () => {
     const key = programmeKey({ firm: "Bain & Company", programme: "internship" });
 
     expect(readWatchlist()).toEqual([]);
-    expect(isWatched(key)).toBe(false);
+    expect(readWatchlist().includes(key)).toBe(false);
 
     const added = toggleWatched(key);
     expect(added.watched).toBe(true);
     expect(added.persisted).toBe(true);
     expect(added.items).toEqual([key]);
     expect(store.get(WATCHLIST_STORAGE_KEY)).toBe(JSON.stringify([key]));
-    expect(isWatched(key)).toBe(true);
+    expect(readWatchlist().includes(key)).toBe(true);
 
     // Snapshot is referentially stable when nothing changes
     expect(getWatchlistSnapshot()).toBe(getWatchlistSnapshot());
@@ -114,7 +112,7 @@ describe("calendar watchlist", () => {
     expect(removed.items).toEqual(["Alantra::graduate"]);
 
     // Clearing removes storage key cleanly
-    expect(clearWatchlist()).toBe(true);
+    expect(saveWatchlist([])).toBe(true);
     expect(readWatchlist()).toEqual([]);
     expect(store.has(WATCHLIST_STORAGE_KEY)).toBe(false);
   });
@@ -156,10 +154,10 @@ describe("calendar watchlist", () => {
     expect(res.watched).toBe(true);
     expect(res.persisted).toBe(false);
     expect(res.items).toEqual([key]);
-    expect(isWatched(key)).toBe(true);
+    expect(readWatchlist().includes(key)).toBe(true);
 
     createMockWindow({ throwOnGet: true, throwOnSet: true });
     expect(readWatchlist()).toEqual([]);
-    expect(clearWatchlist()).toBe(false);
+    expect(saveWatchlist([])).toBe(false);
   });
 });

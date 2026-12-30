@@ -4,7 +4,7 @@
  * Kept free of em dashes and middle dots to match Path's copy conventions.
  */
 
-export type CvTemplateId = "cv-es" | "cv-en" | "carta-es";
+type CvTemplateId = "cv-es" | "cv-en" | "carta-es";
 
 export type CvTemplate = {
   id: CvTemplateId;
