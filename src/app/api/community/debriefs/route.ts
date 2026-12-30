@@ -7,8 +7,12 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   const supabase = await createClient();
-  const enabled = await isCommunityFlagEnabled(supabase, "interview_debriefs");
-  if (!enabled || !supabase) {
+  if (!supabase) {
+    return failure(503, "Los informes agregados de entrevistas todavía no están activados.");
+  }
+
+  const enabled = await isCommunityFlagEnabled("interview_debriefs");
+  if (!enabled) {
     return failure(503, "Los informes agregados de entrevistas todavía no están activados.");
   }
 
@@ -28,12 +32,18 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   const supabase = await createClient();
-  const enabled = await isCommunityFlagEnabled(supabase, "interview_debriefs");
-  if (!enabled || !supabase) {
+  if (!supabase) {
     return failure(503, "Los informes de entrevistas todavía no están activados.");
   }
 
-  const { data: userData } = await supabase.auth.getUser();
+  const [enabled, { data: userData }] = await Promise.all([
+    isCommunityFlagEnabled("interview_debriefs"),
+    supabase.auth.getUser(),
+  ]);
+  if (!enabled) {
+    return failure(503, "Los informes de entrevistas todavía no están activados.");
+  }
+
   if (!userData.user) {
     return failure(401, "Inicia sesión para compartir tu experiencia (solo mayores de 18).");
   }

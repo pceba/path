@@ -109,16 +109,18 @@ function Chips<T extends string>({
   items,
   active,
   hrefFor,
+  allLabel = "Todas",
 }: {
   label: string;
   items: { value: T; label: string }[];
   active?: T;
   hrefFor: (value: T | undefined) => string;
+  allLabel?: string;
 }) {
   return (
     <FilterGroup label={label}>
       <Chip href={hrefFor(undefined)} scroll={false} pressed={!active}>
-        Todas
+        {allLabel}
       </Chip>
       {items.map((i) => (
         <Chip key={i.value} href={hrefFor(i.value)} scroll={false} pressed={active === i.value}>
@@ -365,10 +367,17 @@ export function PostingsBrowser({
       {showFilters ? (
         <FilterBar
           activeCount={
-            [filters.industry, filters.level, filters.city, filters.remote, onlySaved].filter(
-              Boolean,
-            ).length
+            [
+              filters.industry,
+              filters.level,
+              filters.city,
+              filters.remote,
+              onlySaved,
+              searching,
+            ].filter(Boolean).length
           }
+          resetHref="/ofertas"
+          onReset={() => setQuery("")}
           search={
             <SearchField
               label="Buscar"
@@ -402,6 +411,7 @@ export function PostingsBrowser({
           />
           <Chips<Level>
             label="Nivel"
+            allLabel="Todos"
             items={Object.entries(LEVELS).map(([value, label]) => ({
               value: value as Level,
               label,

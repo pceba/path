@@ -50,11 +50,13 @@ function resolveModerationUpdate(
   }
 
   if (targetType === "practice_profile") {
+    const nextStatus =
+      action === "restore" ? "visible" : action === "remove" ? "removed" : "hidden";
     return {
       kind: "update",
       table: "practice_profiles",
       matchColumn: "user_id",
-      payload: { active: action === "restore", updated_at: now },
+      payload: { status: nextStatus, updated_at: now },
     };
   }
 
