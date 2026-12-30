@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { memo, useSyncExternalStore } from "react";
 import { Icon } from "@/components/icons";
 import {
   countReadChapters,
@@ -15,9 +15,14 @@ import {
 } from "@/lib/guide/study-store";
 
 const EMPTY_SERVER_SNAPSHOT = "";
+const NOOP_UNSUBSCRIBE = () => {};
 
 function getServerEmptySnapshot(): string {
   return EMPTY_SERVER_SNAPSHOT;
+}
+
+function subscribeNoop(): () => void {
+  return NOOP_UNSUBSCRIBE;
 }
 
 /**
@@ -67,7 +72,7 @@ export function RailProgressBar({
  * inside `SectionNav` and `MobileGuideBar`. Visual glyphs stay `aria-hidden="true"` while
  * a sibling `.sr-only` span exposes concise Spanish state text to assistive technology.
  */
-export function RailChapterStatus({
+export const RailChapterStatus = memo(function RailChapterStatus({
   industrySlug,
   chapterSlug,
   showBookmark = true,
@@ -88,8 +93,8 @@ export function RailChapterStatus({
     getServerEmptySnapshot,
   );
   const bookmarkSnapshot = useSyncExternalStore(
-    subscribeStudyNotes,
-    () => (showBookmark ? getBookmarkedKeysSnapshot(`${industrySlug}/`) : ""),
+    showBookmark ? subscribeStudyNotes : subscribeNoop,
+    () => (showBookmark ? getBookmarkedKeysSnapshot(`${industrySlug}/`) : EMPTY_SERVER_SNAPSHOT),
     getServerEmptySnapshot,
   );
 
@@ -109,4 +114,4 @@ export function RailChapterStatus({
       <span className="sr-only">{statusText}</span>
     </>
   );
-}
+});
