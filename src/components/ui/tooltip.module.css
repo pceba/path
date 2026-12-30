@@ -21,6 +21,7 @@
   opacity: 0;
 }
 .tip[data-open="true"] {
+  pointer-events: auto;
   visibility: visible;
   opacity: 1;
 }

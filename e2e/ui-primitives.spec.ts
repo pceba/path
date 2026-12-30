@@ -96,6 +96,50 @@ test.describe("gallery", () => {
     await expect(trigger).toBeFocused();
   });
 
+  test("tooltip stays open when moving the pointer onto it and restores pointer-events only while open", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, "pointer hover is desktop only");
+    await page.goto("/dev/ui");
+    const trigger = page
+      .locator('[data-primitive="Tooltip, tecla y hoja"]')
+      .getByRole("button", { name: "Guardar", exact: true });
+    const tip = page
+      .getByRole("tooltip", { includeHidden: true })
+      .filter({ hasText: "Guarda esta guía" });
+
+    // Closed tooltip ignores pointer events so it never intercepts clicks.
+    await expect(tip).toHaveAttribute("data-open", "false");
+    expect(await tip.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe("none");
+
+    // Hover trigger -> tooltip opens with pointer-events: auto.
+    await trigger.hover();
+    await expect(tip).toHaveAttribute("data-open", "true");
+    await expect(tip).toBeVisible();
+    expect(await tip.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe("auto");
+
+    // Move pointer upward across the ::after bridge onto the tooltip box itself.
+    const triggerBox = (await trigger.boundingBox())!;
+    const tipBox = (await tip.boundingBox())!;
+    await page.mouse.move(triggerBox.x + triggerBox.width / 2, tipBox.y + tipBox.height + 2);
+    await page.mouse.move(tipBox.x + tipBox.width / 2, tipBox.y + tipBox.height / 2);
+    await expect(tip).toHaveAttribute("data-open", "true");
+    await expect(tip).toBeVisible();
+
+    // Escape closes while hovered on the tooltip.
+    await page.keyboard.press("Escape");
+    await expect(tip).toHaveAttribute("data-open", "false");
+    expect(await tip.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe("none");
+
+    // Re-hovering trigger opens it again, and moving completely away closes it.
+    await page.mouse.move(0, 0);
+    await trigger.hover();
+    await expect(tip).toHaveAttribute("data-open", "true");
+    await page.mouse.move(0, 0);
+    await expect(tip).toHaveAttribute("data-open", "false");
+  });
+
   test("sheet opens, traps focus in the dialog and closes with Escape", async ({ page }) => {
     await page.goto("/dev/ui");
     const opener = page.getByRole("button", { name: "Abrir hoja" });

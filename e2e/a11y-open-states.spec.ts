@@ -139,6 +139,64 @@ test.describe(`open states`, () => {
     await expectClean(page, `toast`);
   });
 
+  test("stacked toasts stay opaque with AA contrast and pause on hover or focus", async ({
+    page,
+    isMobile,
+  }) => {
+    await page.goto("/calendario");
+    await page.waitForLoadState("networkidle");
+
+    const buttons = page.getByRole("button", { name: /^Añadir a candidaturas/ });
+    for (let i = 0; i < 3; i++) {
+      await buttons.nth(i).click();
+    }
+
+    const region = page.getByRole("region", { name: "Avisos" });
+    const toasts = region.locator("> div");
+    await expect(toasts).toHaveCount(3);
+
+    // Every visible stacked toast (depths 0, 1, 2) stays fully opaque.
+    const opacities = await toasts.evaluateAll((els) =>
+      els.map((el) => getComputedStyle(el).opacity),
+    );
+    expect(opacities).toEqual(["1", "1", "1"]);
+    await expectClean(page, `stacked toasts`);
+
+    // Dismiss existing toasts, then verify pause/resume timing deterministically with a fake clock.
+    for (let i = 0; i < 3; i++) {
+      await region.getByRole("button", { name: "Cerrar aviso" }).first().click();
+    }
+    await expect(toasts).toHaveCount(0);
+
+    await page.clock.install();
+    await buttons.nth(3).click();
+    await expect(toasts).toHaveCount(1);
+
+    // Pause on keyboard focus of the dismiss button beyond the 6000ms auto-dismiss window.
+    await page.clock.runFor(2000);
+    const closeBtn = region.getByRole("button", { name: "Cerrar aviso" }).first();
+    await closeBtn.focus();
+    await page.clock.runFor(10000);
+    await expect(toasts).toHaveCount(1);
+
+    // On desktop, hovering also keeps timers paused even after focus leaves.
+    if (!isMobile) {
+      await toasts.first().hover();
+      await closeBtn.evaluate((el) => (el as HTMLElement).blur());
+      await page.clock.runFor(10000);
+      await expect(toasts).toHaveCount(1);
+      await page.mouse.move(0, 0);
+    } else {
+      await closeBtn.evaluate((el) => (el as HTMLElement).blur());
+    }
+
+    // Remaining time (~4000ms) resumes and dismisses the toast cleanly.
+    await page.clock.runFor(3500);
+    await expect(toasts).toHaveCount(1);
+    await page.clock.runFor(1000);
+    await expect(toasts).toHaveCount(0);
+  });
+
   test("tracker: open form, then the undo bar after a delete", async ({ page }) => {
     await page.goto("/candidaturas");
     await page.waitForLoadState("networkidle");
