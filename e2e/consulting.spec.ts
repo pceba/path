@@ -158,6 +158,15 @@ test("firm filter narrows the list", async ({ page }) => {
 test("case happy path with the keyboard-friendly controls", async ({ page }) => {
   await page.goto("/industrias/consultoria/ejercicio");
   const next = page.getByRole("button", { name: "Siguiente" });
+  const back = page.getByRole("button", { name: "Atrás" });
+  const stepBody = (label: string) => page.locator(`div[tabindex="-1"][aria-label="${label}"]`);
+
+  // Step 0 -> 1, then back 1 -> 0 unmounts "Atrás" and moves focus to .body
+  await next.click(); // prompt -> questions
+  await expect(stepBody("Preguntas")).toBeFocused();
+  await back.click(); // questions -> prompt
+  await expect(stepBody("Enunciado")).toBeFocused();
+
   await next.click(); // prompt -> questions
   await page.getByLabel(/solo café, o cualquier bebida/).check();
   await next.click();
@@ -165,15 +174,53 @@ test("case happy path with the keyboard-friendly controls", async ({ page }) => 
   await next.click();
   await next.click(); // exhibit -> maths
   await expect(next).toBeDisabled();
-  await page.getByLabel(/cafés al día vendería/).fill("1.080");
-  await page.getByRole("button", { name: "Comprobar" }).click();
+
+  const answerInput = page.getByLabel(/cafés al día vendería/);
+  const checkBtn = page.getByRole("button", { name: "Comprobar" });
+
+  // Before checking: aria-invalid and aria-describedby are omitted
+  await expect(answerInput).not.toHaveAttribute("aria-invalid");
+  await expect(answerInput).not.toHaveAttribute("aria-describedby");
+
+  // Invalid (non-numeric) input sets aria-invalid="true" and aria-describedby
+  await answerInput.fill("abc");
+  await checkBtn.click();
+  await expect(answerInput).toHaveAttribute("aria-invalid", "true");
+  const feedbackId = await answerInput.getAttribute("aria-describedby");
+  expect(feedbackId).toBeTruthy();
+  const feedback = page.locator(`[id="${feedbackId}"]`);
+  await expect(feedback).toHaveAttribute("role", "status");
+  await expect(feedback).toContainText("Escribe solo un número");
+
+  // Editing clears both aria-invalid and aria-describedby
+  await answerInput.fill("500");
+  await expect(answerInput).not.toHaveAttribute("aria-invalid");
+  await expect(answerInput).not.toHaveAttribute("aria-describedby");
+
+  // Wrong numeric input sets aria-invalid="true" and aria-describedby
+  await checkBtn.click();
+  await expect(answerInput).toHaveAttribute("aria-invalid", "true");
+  await expect(answerInput).toHaveAttribute("aria-describedby", feedbackId!);
+  await expect(feedback).toContainText("No coincide.");
+
+  // Valid input omits aria-invalid while keeping aria-describedby
+  await answerInput.fill("1.080");
+  await checkBtn.click();
   await expect(page.getByText("Correcto.")).toBeVisible();
+  await expect(answerInput).not.toHaveAttribute("aria-invalid");
+  await expect(answerInput).toHaveAttribute("aria-describedby", feedbackId!);
+
   await next.click();
   await page.getByLabel(/Unos 1.080 cafés al día/).check();
-  await next.click();
+  await next.click(); // step 5 -> 6 unmounts "Siguiente" and moves focus to .body
+  await expect(stepBody("Resultado")).toBeFocused();
   await expect(page.getByText(/1\.080 cafés al día/)).toBeVisible();
   await page.getByLabel(/Dije cada supuesto/).check();
   await expect(page.getByText(/Autoevaluación: 20 %/)).toBeVisible();
+
+  // Resetting unmounts "Empezar de nuevo" and moves focus to .body at step 0
+  await page.getByRole("button", { name: "Empezar de nuevo" }).click();
+  await expect(stepBody("Enunciado")).toBeFocused();
 });
 
 test("proceso lists the 2026 online tests with their sources", async ({ page }) => {

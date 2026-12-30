@@ -61,10 +61,12 @@ test("/recursos?industria=...&tipo=... works as a direct link", async ({ page })
 
 test("/recursos explains an empty result in Spanish and offers a way out", async ({ page }) => {
   await page.goto("/recursos?industria=big-law&tipo=podcast");
+  const main = page.getByRole("main");
   await expect(
-    page.getByText("Todavía no hay recursos revisados con estos filtros."),
+    main.getByText("Todavía no hay recursos revisados con estos filtros."),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Quitar los filtros" }).click();
+  await expect(main.getByRole("link", { name: "Quitar los filtros" })).toHaveCount(0);
+  await main.getByRole("link", { name: "Quitar filtros" }).click();
   await expect(page).toHaveURL(/\/recursos$/);
 });
 

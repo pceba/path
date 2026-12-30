@@ -45,7 +45,7 @@ export function HubProgress({
   const isComplete = total > 0 && readCount === total;
 
   return (
-    <div className={hub.progressStrip} aria-label="Avance de lectura">
+    <section className={hub.progressStrip} aria-label="Avance de lectura">
       <div className={hub.progressMain}>
         <div className={hub.progressHeader}>
           <span className={hub.progressCount}>
@@ -98,6 +98,6 @@ export function HubProgress({
           </>
         )}
       </div>
-    </div>
+    </section>
   );
 }

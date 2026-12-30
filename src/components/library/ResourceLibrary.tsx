@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { EmptyArt } from "@/components/art";
-import { Chip, EmptyState, FilterBar, SearchField } from "@/components/ui";
+import { Button, Chip, EmptyState, FilterBar, SearchField, useFilterParams } from "@/components/ui";
 import type { ResourceType } from "../../../content/catalog";
 import { TypeIcon } from "./TypeIcon";
 import { useSaved } from "./saved";
@@ -34,24 +35,30 @@ function domain(url: string): string {
   }
 }
 
-/**
- * Search, saved-only filter and save buttons over the (server-filtered) resource cards.
- * `filters` are the server-rendered chip groups (links), shown inside the same FilterBar.
- */
-export function ResourceLibrary({
-  cards,
-  emptyText,
-  filters,
-  activeFilters = 0,
-}: {
+type Props = {
   cards: ResourceCard[];
   emptyText: string;
   filters?: ReactNode;
   activeFilters?: number;
-}) {
+  resetHref?: string;
+};
+
+type State = { q: string; onlySaved: boolean };
+type Change = (patch: Partial<State>) => void;
+
+/** Controlled view: the URL connector below (or a no-op before hydration) owns q and onlySaved. */
+function ResourceView({
+  cards,
+  emptyText,
+  filters,
+  activeFilters = 0,
+  resetHref,
+  state,
+  onChange,
+  onClearAll,
+}: Props & { state: State; onChange: Change; onClearAll: () => void }) {
   const { saved, toggle } = useSaved();
-  const [q, setQ] = useState("");
-  const [onlySaved, setOnlySaved] = useState(false);
+  const { q, onlySaved } = state;
   const mine = cards.filter((c) => saved.includes(`r:${c.id}`)).length;
   const term = q.trim().toLowerCase();
   const shown = cards.filter(
@@ -62,22 +69,29 @@ export function ResourceLibrary({
           .toLowerCase()
           .includes(term)),
   );
+  const totalActive = activeFilters + Number(Boolean(term)) + Number(onlySaved);
 
   return (
     <div className={styles.root}>
       <FilterBar
         landmark={filters ? "navigation" : "region"}
-        activeCount={activeFilters}
+        activeCount={totalActive}
+        resetHref={activeFilters > 0 ? resetHref : undefined}
+        onReset={() => onChange({ q: "", onlySaved: false })}
         search={
           <SearchField
             label="Buscar recursos"
             value={q}
             placeholder="Buscar por título, editor o tema"
-            onChange={setQ}
+            onChange={(v) => onChange({ q: v })}
           />
         }
         extras={
-          <Chip pressed={onlySaved} count={mine} onClick={() => setOnlySaved((v) => !v)}>
+          <Chip
+            pressed={onlySaved}
+            count={mine}
+            onClick={() => onChange({ onlySaved: !onlySaved })}
+          >
             Guardados
           </Chip>
         }
@@ -98,6 +112,13 @@ export function ResourceLibrary({
           illustration={onlySaved && !term ? <EmptyArt kind="saved" /> : undefined}
           compact
           live
+          action={
+            totalActive > 0 ? (
+              <Button variant="secondary" onClick={onClearAll}>
+                Quitar filtros
+              </Button>
+            ) : undefined
+          }
         >
           {onlySaved && !term
             ? "Aún no has guardado ningún recurso. Usa «Guardar» en cualquier tarjeta."
@@ -156,5 +177,59 @@ export function ResourceLibrary({
         </ul>
       )}
     </div>
+  );
+}
+
+/** Starts from the URL (`?q=&guardados=1`) and writes every change back to it. */
+function ResourceUrl(props: Props) {
+  const router = useRouter();
+  const { get, set } = useFilterParams();
+  const [state, setState] = useState<State>(() => ({
+    q: get("q") ?? "",
+    onlySaved: get("guardados") === "1",
+  }));
+
+  // Typing waits a moment before it touches the URL.
+  useEffect(() => {
+    const t = setTimeout(() => set({ q: state.q.trim() ? state.q : null }), 250);
+    return () => clearTimeout(t);
+  }, [state.q, set]);
+
+  const onChange: Change = (patch) => {
+    setState((prev) => ({ ...prev, ...patch }));
+    if (patch.q === "") set({ q: null });
+    if (patch.onlySaved !== undefined) set({ guardados: patch.onlySaved ? "1" : null });
+  };
+
+  const onClearAll = () => {
+    onChange({ q: "", onlySaved: false });
+    if ((props.activeFilters ?? 0) > 0 && props.resetHref) {
+      router.push(props.resetHref, { scroll: false });
+    }
+  };
+
+  return <ResourceView {...props} state={state} onChange={onChange} onClearAll={onClearAll} />;
+}
+
+/**
+ * Search, saved-only filter and save buttons over the (server-filtered) resource cards.
+ * `filters` are the server-rendered chip groups (links), shown inside the same FilterBar.
+ * State lives in the URL; the Suspense fallback is the same list unfiltered, so the resources stay
+ * in the static HTML.
+ */
+export function ResourceLibrary(props: Props) {
+  return (
+    <Suspense
+      fallback={
+        <ResourceView
+          {...props}
+          state={{ q: "", onlySaved: false }}
+          onChange={() => {}}
+          onClearAll={() => {}}
+        />
+      }
+    >
+      <ResourceUrl {...props} />
+    </Suspense>
   );
 }
