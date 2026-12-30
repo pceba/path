@@ -35,7 +35,8 @@ Shared files (`package.json`, `tokens.css`, root layout) change only in WS0 or a
   `npx playwright test e2e/<spec>.spec.ts` only when changing routes, build config, or critical
   UI flows. CI runs `e2e:smoke` on PRs and the full E2E suite on `main`.
   When changing Rust crates, engine config, or WASM/generated files (`crates/*`, `config/*`,
-  `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, `src/lib/wasm/*`, `src/lib/generated/*`),
+  `.cargo/*`, `Cargo.toml`, `Cargo.lock`, `deny.toml`, `rust-toolchain.toml`, `src/lib/wasm/*`,
+  `src/lib/generated/*`),
   run `npm run verify:rust` (`cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
   and `cargo test --workspace`). `cargo test --workspace` also regenerates TypeScript bindings
   in `src/lib/generated`; check `git status --porcelain -- src/lib/generated` and commit any
@@ -48,16 +49,17 @@ Shared files (`package.json`, `tokens.css`, root layout) change only in WS0 or a
   (lockfile vulnerabilities), and `cargo deny check` (Rust advisories, licenses, and sources).
   CI also runs `supabase-rls` (needs Docker, not run locally) whenever changes touch
   `supabase/*`, `src/lib/supabase/*`, `src/lib/admin/*`, `src/lib/community/*`,
-  `src/app/(account)/*`, `src/app/api/*`, `src/proxy.ts`, `e2e/a11y-signed-in.spec.ts`, or
-  `.github/workflows/ci.yml`. `ci-gate` is the always-run aggregate CI status check (combining
-  `changes`, `check`, `supabase-rls`, `rust`, `wasm`, and `e2e`): after every push, check
-  `gh run list --limit 3` and do not call a batch done until `ci-gate` is green.
+  `src/app/(account)/*`, `src/app/api/*`, `src/proxy.ts`, `e2e/a11y-signed-in.spec.ts`,
+  `package.json`, `package-lock.json`, or `.github/workflows/ci.yml`. `ci-gate` is the
+  always-run aggregate CI status check (combining `changes`, `check`, `supabase-rls`, `rust`,
+  `wasm`, and `e2e`): after every push, check `gh run list --limit 3` and do not call a batch
+  done until `ci-gate` is green.
 - Git hooks: `npm install` runs `prepare`, which sets `git config core.hooksPath .githooks`
   whenever `.git` is present (and exits cleanly in non-git environments such as Vercel).
-  `.githooks/pre-commit` checks staged files with Prettier and ESLint, runs
-  `cargo fmt --all --check` when `.rs` files under `crates/` are staged (printing a warning if
-  `cargo` is not in `PATH`), and runs `node scripts/check-wasm-stamp.mjs` when Rust or engine
-  config inputs are staged.
+  `.githooks/pre-commit` checks staged files with Prettier and ESLint (failing on warnings, matching
+  `npm run lint`), runs `cargo fmt --all --check` when `.rs` files under `crates/` are staged
+  (printing a warning if `cargo` is not in `PATH`), and runs `node scripts/check-wasm-stamp.mjs`
+  when Rust or engine config inputs are staged.
   `.githooks/pre-push` runs `npm run verify` (matching CI's `check` job static checks, including
   `node scripts/ops/check-sponsorships.mjs` and `node scripts/check-wasm-stamp.mjs`), and when
   commits since upstream (falling back to `origin/main` if no upstream is set) touch Rust paths

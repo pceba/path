@@ -19,12 +19,7 @@ export { Segmented, type SegmentedOption } from "./Segmented";
 export { Sheet } from "./Sheet";
 export { Skeleton } from "./Skeleton";
 export { StatBar, type StatBarItem } from "./StatBar";
-export {
-  useDynamicModule,
-  type DynamicModuleOptions,
-  type DynamicModuleState,
-  type DynamicModuleStatus,
-} from "./useDynamicModule";
+export { useDynamicModule } from "./useDynamicModule";
 export { useFilterParams } from "./useFilterParams";
 export { Checkbox, Field, Fieldset, Input, Notice, Panel } from "./Form";
 export { uiMdxComponents } from "./mdx";

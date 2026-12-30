@@ -28,7 +28,7 @@ if [ -n "$BASE_REF" ]; then
   set -f
   for file in $CHANGED_FILES; do
     case "$file" in
-      crates/*|config/*|Cargo.toml|Cargo.lock|rust-toolchain.toml|src/lib/wasm/*|src/lib/generated/*|.github/workflows/ci.yml)
+      crates/*|config/*|.cargo/*|Cargo.toml|Cargo.lock|deny.toml|rust-toolchain.toml|src/lib/wasm/*|src/lib/generated/*|.github/workflows/ci.yml)
         CHECK_RUST=1
         break
         ;;

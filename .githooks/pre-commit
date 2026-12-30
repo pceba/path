@@ -54,7 +54,7 @@ if [ -n "$STAGED_FILES" ]; then
     set +f
     IFS="$OLD_IFS"
 
-    if ! npx --no-install eslint --no-warn-ignored -- "$@"; then
+    if ! npx --no-install eslint --max-warnings 0 --no-warn-ignored -- "$@"; then
       echo "" >&2
       echo "pre-commit: ESLint check failed." >&2
       echo "Fix the reported issues (or run 'npm run lint') and re-stage your changes." >&2
