@@ -213,6 +213,10 @@
 .textarea:focus-visible {
   border-color: var(--color-text);
 }
+.select[aria-invalid="true"],
+.textarea[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
 .textarea {
   inline-size: 100%;
   padding: var(--space-3) var(--space-4);
@@ -296,10 +300,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
-}
-.fieldError {
-  color: var(--color-danger);
-  font-weight: 600;
 }
 
 /* Import banner (signed in, entries still in this browser). */

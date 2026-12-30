@@ -26,6 +26,28 @@
   color: var(--color-danger);
 }
 
+.privacyRow {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: var(--space-3);
+  min-block-size: var(--tap);
+  padding-block: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.privacyCheckbox {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  margin: 0.1rem 0 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+.privacyLabel {
+  cursor: pointer;
+}
+
 .privacyLink {
   color: var(--color-accent);
   text-decoration: underline;

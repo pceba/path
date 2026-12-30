@@ -1,24 +1,69 @@
-import type { InputHTMLAttributes, ReactNode, Ref } from "react";
+import {
+  Children,
+  cloneElement,
+  isValidElement,
+  type AriaAttributes,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type Ref,
+} from "react";
 import styles from "./form.module.css";
 
-/** Label + control + optional hint, stacked. The control must carry the same `id`. */
+type ControlProps = {
+  id?: string;
+  "aria-describedby"?: string;
+  "aria-invalid"?: AriaAttributes["aria-invalid"];
+};
+
+function mergeDescribedBy(existing: string | undefined, ids: string[]): string | undefined {
+  const tokens = [...(existing?.split(/\s+/).filter(Boolean) ?? []), ...ids];
+  if (tokens.length === 0) return undefined;
+  return Array.from(new Set(tokens)).join(" ");
+}
+
+/** Label + control + optional error and hint, stacked. The control must carry the same `id`. */
 export function Field({
   id,
   label,
   hint,
+  error,
   children,
 }: {
   id: string;
   label: ReactNode;
   hint?: ReactNode;
+  error?: ReactNode;
   children: ReactNode;
 }) {
+  const autoDescribedBy: string[] = [];
+  if (error) autoDescribedBy.push(`${id}-error`);
+  if (hint) autoDescribedBy.push(`${id}-hint`);
+
+  const controls = Children.map(children, (child) => {
+    if (!isValidElement<ControlProps>(child) || child.props.id !== id) return child;
+
+    const patch: Partial<ControlProps> = {};
+    const describedBy = mergeDescribedBy(child.props["aria-describedby"], autoDescribedBy);
+    if (describedBy !== undefined && describedBy !== child.props["aria-describedby"]) {
+      patch["aria-describedby"] = describedBy;
+    }
+    if (child.props["aria-invalid"] === undefined && error) {
+      patch["aria-invalid"] = true;
+    }
+    return Object.keys(patch).length > 0 ? cloneElement(child, patch) : child;
+  });
+
   return (
     <div className={styles.field}>
       <label htmlFor={id} className={styles.label}>
         {label}
       </label>
-      {children}
+      {controls}
+      {error ? (
+        <p className={styles.error} id={`${id}-error`} role="alert">
+          {error}
+        </p>
+      ) : null}
       {hint ? (
         <p className={styles.hint} id={`${id}-hint`}>
           {hint}
