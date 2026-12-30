@@ -3,7 +3,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import {
-  Button,
   Checkbox,
   Field,
   Fieldset,
@@ -13,6 +12,7 @@ import {
   PageHeader,
   Panel,
   ROUTES,
+  SubmitButton,
 } from "@/components/ui";
 import { IndustryCheckboxes } from "@/components/account/IndustryCheckboxes";
 import { completeOnboarding } from "../actions";
@@ -82,7 +82,7 @@ export default async function BienvenidaPage({
               </Checkbox>
             </Fieldset>
             <div className={styles.actions}>
-              <Button type="submit">Guardar y continuar</Button>
+              <SubmitButton pendingLabel="Guardando…">Guardar y continuar</SubmitButton>
             </div>
           </form>
         </Panel>

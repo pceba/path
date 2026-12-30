@@ -1,5 +1,5 @@
-import type { ChatMessage } from "../byok";
-import { START_MESSAGE, type Mode } from "./modes";
+import type { ChatMessage } from "../byok/types";
+import { START_MESSAGE, type Mode } from "./mode-meta";
 import { feedbackPromptV1 } from "./prompts/feedback.v1";
 
 export type Feedback = {

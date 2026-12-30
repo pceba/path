@@ -7,9 +7,9 @@
 //! never logged (`Debug` hides it) and never written to disk.
 
 use anyhow::Context;
-use chrono::{DateTime, Duration, SecondsFormat, Utc};
 use cw_domain::{Industry, Level, Posting, Source};
 use cw_sources::postgrest::PostgrestClient;
+use jiff::{SignedDuration, Timestamp};
 use serde::Serialize;
 
 /// Postings not seen for this many days are deactivated.
@@ -48,12 +48,12 @@ pub struct Row<'a> {
     remote: bool,
     level: Level,
     industry: Industry,
-    posted_at: Option<DateTime<Utc>>,
-    last_seen_at: DateTime<Utc>,
+    posted_at: Option<Timestamp>,
+    last_seen_at: Timestamp,
     active: bool,
 }
 
-pub fn row(posting: &Posting, now: DateTime<Utc>) -> Row<'_> {
+pub fn row(posting: &Posting, now: Timestamp) -> Row<'_> {
     Row {
         source: posting.source,
         external_id: &posting.external_id,
@@ -79,11 +79,7 @@ impl Store {
     }
 
     /// Upsert the postings seen today, then deactivate those not seen for 7 days.
-    pub async fn sync(
-        &self,
-        postings: &[Posting],
-        now: DateTime<Utc>,
-    ) -> anyhow::Result<SyncResult> {
+    pub async fn sync(&self, postings: &[Posting], now: Timestamp) -> anyhow::Result<SyncResult> {
         let rows: Vec<Row> = postings.iter().map(|p| row(p, now)).collect();
         for chunk in rows.chunks(BATCH) {
             self.client
@@ -98,8 +94,10 @@ impl Store {
                 .context("upserting postings")?;
         }
 
-        let cutoff =
-            (now - Duration::days(EXPIRE_AFTER_DAYS)).to_rfc3339_opts(SecondsFormat::Secs, true);
+        let cutoff_ts = now - SignedDuration::from_hours(EXPIRE_AFTER_DAYS * 24);
+        let cutoff = Timestamp::from_second(cutoff_ts.as_second())
+            .expect("cutoff timestamp seconds are in range")
+            .to_string();
         let response = self
             .client
             .send(
@@ -126,7 +124,6 @@ impl Store {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::TimeZone;
     use serde_json::Value;
     use wiremock::matchers::{header, method, path, query_param};
     use wiremock::{Mock, MockServer, ResponseTemplate};
@@ -149,7 +146,7 @@ mod tests {
 
     #[test]
     fn row_has_exactly_the_columns_the_pipeline_writes() {
-        let now = Utc.with_ymd_and_hms(2026, 11, 27, 0, 0, 0).unwrap();
+        let now: Timestamp = "2026-11-27T00:00:00Z".parse().unwrap();
         let value = serde_json::to_value(row(&posting(), now)).unwrap();
         let mut keys: Vec<_> = value.as_object().unwrap().keys().cloned().collect();
         keys.sort();
@@ -203,7 +200,7 @@ mod tests {
             .await;
 
         let store = Store::new(&server.uri(), "service-key").unwrap();
-        let now = Utc.with_ymd_and_hms(2026, 11, 27, 6, 0, 0).unwrap();
+        let now: Timestamp = "2026-11-27T06:00:00Z".parse().unwrap();
         let result = store.sync(&[posting()], now).await.unwrap();
         assert_eq!(
             result,
@@ -231,7 +228,10 @@ mod tests {
             .mount(&server)
             .await;
         let store = Store::new(&server.uri(), "service-key").unwrap();
-        let error = store.sync(&[posting()], Utc::now()).await.unwrap_err();
+        let error = store
+            .sync(&[posting()], Timestamp::now())
+            .await
+            .unwrap_err();
         let text = format!("{error:#}");
         assert!(text.contains("401") && text.contains("Invalid API key"));
         assert!(!text.contains("service-key"));

@@ -29,8 +29,6 @@ export function Shell({ children }: { children: ReactNode }) {
   );
 }
 
-export { StickyActions } from "./StickyActions";
-
 /**
  * Centered max-width column used by pages for consistent gutters. Width by page type, never by
  * taste (table in src/components/ui/README.md): reading pages use the default `--page-max`,

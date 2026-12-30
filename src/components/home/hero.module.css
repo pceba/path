@@ -97,6 +97,14 @@
   align-items: center;
   gap: var(--space-2) var(--space-4);
 }
+.pauseWrap {
+  display: inline-flex;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pauseWrap {
+    display: none;
+  }
+}
 
 /* --- The scene ------------------------------------------------------------------------------- */
 .scene {

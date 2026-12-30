@@ -1,8 +1,8 @@
 //! One digest per person: new postings only, best first, at most ten, never empty.
 
-use chrono::{DateTime, Duration, Utc};
 use cw_domain::Posting;
 use cw_lexicon::Lexicon;
+use jiff::{SignedDuration, Timestamp};
 
 use crate::model::{Candidate, Recipient};
 
@@ -29,10 +29,10 @@ pub struct Digest<'a> {
 }
 
 /// Only postings first seen after this moment are new for the person.
-pub fn since(recipient: &Recipient, now: DateTime<Utc>) -> DateTime<Utc> {
+pub fn since(recipient: &Recipient, now: Timestamp) -> Timestamp {
     recipient
         .last_sent_at
-        .unwrap_or_else(|| now - Duration::days(FIRST_WINDOW_DAYS))
+        .unwrap_or_else(|| now - SignedDuration::from_hours(FIRST_WINDOW_DAYS * 24))
 }
 
 /// Build the digests that have something to say. Recipients with nothing new are skipped, so
@@ -41,7 +41,7 @@ pub fn build<'a>(
     recipients: &'a [Recipient],
     candidates: &'a [Candidate],
     lexicon: &Lexicon,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Vec<Digest<'a>> {
     recipients
         .iter()
@@ -71,12 +71,11 @@ pub fn build<'a>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::TimeZone;
     use cw_domain::{Industry, Level, Source};
     use serde_json::json;
 
-    fn now() -> DateTime<Utc> {
-        Utc.with_ymd_and_hms(2026, 11, 27, 8, 0, 0).unwrap()
+    fn now() -> Timestamp {
+        "2026-11-27T08:00:00Z".parse().unwrap()
     }
 
     fn recipient(industries: &[&str], last_sent_days_ago: Option<i64>) -> Recipient {
@@ -85,7 +84,8 @@ mod tests {
             "email": "persona@example.com",
             "industries": industries,
             "roles": [], "skills": [], "locations": [],
-            "last_sent_at": last_sent_days_ago.map(|d| (now() - Duration::days(d)).to_rfc3339()),
+            "last_sent_at": last_sent_days_ago
+                .map(|d| (now() - SignedDuration::from_hours(d * 24)).to_string()),
             "unsubscribe_token": "tok"
         }))
         .unwrap()
@@ -106,7 +106,7 @@ mod tests {
                 industry,
                 posted_at: None,
             },
-            first_seen_at: Some(now() - Duration::hours(hours_ago)),
+            first_seen_at: Some(now() - SignedDuration::from_hours(hours_ago)),
         }
     }
 

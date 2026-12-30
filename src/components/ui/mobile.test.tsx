@@ -5,7 +5,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/ofertas" }));
 
 import { BottomBar } from "./BottomBar";
 import { Dialog } from "./Dialog";
-import { StickyActions } from "./Shell";
+import { StickyActions } from "./StickyActions";
 
 const html = (el: React.ReactElement) => renderToStaticMarkup(el);
 

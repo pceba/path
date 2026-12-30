@@ -621,18 +621,30 @@ select lives_ok(
 -- ---------------------------------------------------------------------------------------------
 -- 9. Moderator RLS enforcement on interview_debriefs and practice_profiles
 -- ---------------------------------------------------------------------------------------------
--- Non-moderator (even the debrief author) cannot update interview_debriefs or another user's practice profile
+select ok(
+  not has_function_privilege(r, 'public.guard_practice_profile_moderation_fields()', 'execute'),
+  r || ': holds no execute privilege on guard_practice_profile_moderation_fields'
+) from unnest(array['anon', 'authenticated']) as x(r);
+
+-- Declared adult cannot insert a practice_profile with a non-visible moderation status
 set local role authenticated;
 select set_config(
   'request.jwt.claims',
   '{"sub":"00000000-0000-0000-0000-00000000c004","role":"authenticated"}',
   true
 );
+select throws_ok(
+  $$insert into public.practice_profiles (user_id, industry_slug, practice_kind, status)
+    values ('00000000-0000-0000-0000-00000000c004', 'consultoria', 'caso', 'hidden')$$,
+  '42501', null, 'user cannot insert a practice_profile with status hidden'
+);
+
+-- Non-moderator (even the debrief author) cannot update interview_debriefs or another user's practice profile
 update public.interview_debriefs
 set status = 'hidden'
 where author_id = '00000000-0000-0000-0000-00000000c004';
 update public.practice_profiles
-set active = false
+set status = 'hidden'
 where user_id = '00000000-0000-0000-0000-00000000c003';
 reset role;
 
@@ -642,10 +654,44 @@ select is(
   'non-moderator cannot update interview_debriefs status'
 );
 select is(
-  (select active from public.practice_profiles where user_id = '00000000-0000-0000-0000-00000000c003'),
-  true,
-  'non-moderator cannot update another user practice_profile'
+  (select status from public.practice_profiles where user_id = '00000000-0000-0000-0000-00000000c003'),
+  'visible',
+  'non-moderator cannot update another user practice_profile status'
 );
+
+-- Owner CAN toggle active and edit bio on their own visible practice_profile,
+-- but BEFORE UPDATE trigger blocks status or user_id mutations with 42501
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c003","role":"authenticated"}',
+  true
+);
+select lives_ok(
+  $$update public.practice_profiles
+    set active = false, bio = 'Pausado temporalmente.'
+    where user_id = '00000000-0000-0000-0000-00000000c003'$$,
+  'owner can toggle active on their own visible practice_profile'
+);
+select lives_ok(
+  $$update public.practice_profiles
+    set active = true, bio = 'Preparando procesos de otoño.'
+    where user_id = '00000000-0000-0000-0000-00000000c003'$$,
+  'owner can re-activate their own visible practice_profile'
+);
+select throws_ok(
+  $$update public.practice_profiles
+    set status = 'hidden'
+    where user_id = '00000000-0000-0000-0000-00000000c003'$$,
+  '42501', null, 'owner cannot change status of their own visible practice_profile'
+);
+select throws_ok(
+  $$update public.practice_profiles
+    set user_id = '00000000-0000-0000-0000-00000000c004'
+    where user_id = '00000000-0000-0000-0000-00000000c003'$$,
+  '42501', null, 'owner cannot reassign user_id of their own visible practice_profile'
+);
+reset role;
 
 -- Moderator WITHOUT aal2 cannot update interview_debriefs or another user's practice_profile
 set local role authenticated;
@@ -658,7 +704,7 @@ update public.interview_debriefs
 set status = 'hidden'
 where author_id = '00000000-0000-0000-0000-00000000c003';
 update public.practice_profiles
-set active = false
+set status = 'hidden'
 where user_id = '00000000-0000-0000-0000-00000000c003';
 reset role;
 
@@ -668,9 +714,9 @@ select is(
   'moderator at aal1 cannot update interview_debriefs'
 );
 select is(
-  (select active from public.practice_profiles where user_id = '00000000-0000-0000-0000-00000000c003'),
-  true,
-  'moderator at aal1 cannot update practice_profiles'
+  (select status from public.practice_profiles where user_id = '00000000-0000-0000-0000-00000000c003'),
+  'visible',
+  'moderator at aal1 cannot update practice_profiles status'
 );
 
 -- Moderator WITH aal2 CAN hide and restore interview_debriefs, affecting published_interview_debriefs()
@@ -709,23 +755,136 @@ update public.interview_debriefs
 set status = 'visible'
 where author_id = '00000000-0000-0000-0000-00000000c003';
 
--- Moderator WITH aal2 CAN inspect, deactivate, and restore another user's practice_profile
+-- Moderator WITH aal2 CAN inspect, hide, remove, and restore another user's practice_profile via status
 select is(
   (select count(*) from public.practice_profiles where user_id = '00000000-0000-0000-0000-00000000c003'),
   1::bigint,
   'moderator at aal2 can read practice_profiles without adult_declared_at'
 );
-update public.practice_profiles
-set active = false
-where user_id = '00000000-0000-0000-0000-00000000c003';
+select lives_ok(
+  $$update public.practice_profiles
+    set status = 'hidden'
+    where user_id = '00000000-0000-0000-0000-00000000c003'$$,
+  'moderator at aal2 can hide a practice_profile via status'
+);
+select is(
+  (select status from public.practice_profiles where user_id = '00000000-0000-0000-0000-00000000c003'),
+  'hidden',
+  'moderator at aal2 still reads a hidden practice_profile'
+);
 select is(
   (select active from public.practice_profiles where user_id = '00000000-0000-0000-0000-00000000c003'),
-  false,
-  'moderator at aal2 can deactivate and still read a practice_profile'
+  true,
+  'hiding a practice_profile via status preserves user active flag'
+);
+
+-- Another declared adult cannot see a hidden practice_profile even when active = true
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c004","role":"authenticated"}',
+  true
+);
+select is(
+  (select count(*) from public.practice_profiles where user_id = '00000000-0000-0000-0000-00000000c003'),
+  0::bigint,
+  'other declared adults cannot see a hidden practice_profile'
+);
+
+-- Owner can still read their own hidden practice_profile, but cannot update, upsert, or delete it
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c003","role":"authenticated"}',
+  true
+);
+select is(
+  (select count(*) from public.practice_profiles where user_id = '00000000-0000-0000-0000-00000000c003'),
+  1::bigint,
+  'owner can still read their own hidden practice_profile'
 );
 update public.practice_profiles
-set active = true
+set active = true, bio = 'restored-marker'
 where user_id = '00000000-0000-0000-0000-00000000c003';
+select is(
+  (select bio from public.practice_profiles where user_id = '00000000-0000-0000-0000-00000000c003'),
+  'Preparando procesos de otoño.',
+  'owner plain UPDATE cannot edit a hidden practice_profile'
+);
+select throws_ok(
+  $$insert into public.practice_profiles (user_id, industry_slug, practice_kind, availability_slots, bio, active)
+    values ('00000000-0000-0000-0000-00000000c003', 'consultoria', 'caso', array['lunes-tarde'], 'restored-marker', true)
+    on conflict (user_id) do update
+      set industry_slug = excluded.industry_slug,
+          practice_kind = excluded.practice_kind,
+          availability_slots = excluded.availability_slots,
+          bio = excluded.bio,
+          active = excluded.active$$,
+  '42501', null, 'owner upsert (PUT /api/community/practice) raises 42501 on a hidden practice_profile'
+);
+delete from public.practice_profiles
+where user_id = '00000000-0000-0000-0000-00000000c003';
+select is(
+  (select count(*) from public.practice_profiles where user_id = '00000000-0000-0000-0000-00000000c003'),
+  1::bigint,
+  'owner cannot delete a hidden practice_profile to re-insert it'
+);
+
+-- Moderator WITH aal2 can also mark practice_profile as removed, and owner remains blocked
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c006","role":"authenticated","aal":"aal2"}',
+  true
+);
+select lives_ok(
+  $$update public.practice_profiles
+    set status = 'removed'
+    where user_id = '00000000-0000-0000-0000-00000000c003'$$,
+  'moderator at aal2 can remove a practice_profile via status'
+);
+
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c003","role":"authenticated"}',
+  true
+);
+select throws_ok(
+  $$insert into public.practice_profiles (user_id, industry_slug, practice_kind, availability_slots, bio, active)
+    values ('00000000-0000-0000-0000-00000000c003', 'consultoria', 'caso', array['lunes-tarde'], 'restored-marker', true)
+    on conflict (user_id) do update
+      set bio = excluded.bio, active = excluded.active$$,
+  '42501', null, 'owner upsert raises 42501 on a removed practice_profile'
+);
+delete from public.practice_profiles
+where user_id = '00000000-0000-0000-0000-00000000c003';
+select is(
+  (select count(*) from public.practice_profiles where user_id = '00000000-0000-0000-0000-00000000c003'),
+  1::bigint,
+  'owner cannot delete a removed practice_profile to re-insert it'
+);
+
+-- Moderator WITH aal2 CAN restore practice_profile back to visible
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c006","role":"authenticated","aal":"aal2"}',
+  true
+);
+select lives_ok(
+  $$update public.practice_profiles
+    set status = 'visible'
+    where user_id = '00000000-0000-0000-0000-00000000c003'$$,
+  'moderator at aal2 can restore a practice_profile via status'
+);
+
+-- Once restored, another declared adult sees the profile again
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c004","role":"authenticated"}',
+  true
+);
+select is(
+  (select count(*) from public.practice_profiles where user_id = '00000000-0000-0000-0000-00000000c003'),
+  1::bigint,
+  'other declared adults see the practice_profile again after moderator restores it'
+);
 reset role;
 
 select is(
@@ -734,9 +893,14 @@ select is(
   'moderator at aal2 can restore an interview debrief'
 );
 select is(
+  (select status from public.practice_profiles where user_id = '00000000-0000-0000-0000-00000000c003'),
+  'visible',
+  'moderator at aal2 restored practice_profile status to visible'
+);
+select is(
   (select active from public.practice_profiles where user_id = '00000000-0000-0000-0000-00000000c003'),
   true,
-  'moderator at aal2 can restore a practice_profile'
+  'practice_profile active flag stayed true throughout moderation lifecycle'
 );
 select * from finish();
 rollback;

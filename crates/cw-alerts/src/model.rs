@@ -1,7 +1,7 @@
 //! What the digest job reads: who gets an email and which postings are candidates.
 
-use chrono::{DateTime, Utc};
 use cw_domain::{Industry, Posting, Profile, RemotePreference};
+use jiff::Timestamp;
 use serde::Deserialize;
 
 /// One person with an active subscription, as returned by the `alert_recipients()` SQL function.
@@ -20,7 +20,7 @@ pub struct Recipient {
     pub locations: Vec<String>,
     #[serde(default)]
     pub remote: RemotePreference,
-    pub last_sent_at: Option<DateTime<Utc>>,
+    pub last_sent_at: Option<Timestamp>,
     pub unsubscribe_token: String,
 }
 
@@ -59,5 +59,5 @@ pub struct Candidate {
     pub posting: Posting,
     /// `None` (a posting read from the pipeline's dry-run JSON) counts as seen right now.
     #[serde(default)]
-    pub first_seen_at: Option<DateTime<Utc>>,
+    pub first_seen_at: Option<Timestamp>,
 }

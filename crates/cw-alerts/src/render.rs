@@ -106,7 +106,7 @@ fn escape(s: &str) -> String {
 mod tests {
     use super::*;
     use crate::{demo, digest};
-    use chrono::Utc;
+    use jiff::Timestamp;
 
     #[test]
     fn subject_agrees_in_number() {
@@ -116,7 +116,7 @@ mod tests {
 
     #[test]
     fn email_has_every_posting_and_the_unsubscribe_link() {
-        let now = Utc::now();
+        let now = Timestamp::now();
         let recipients = demo::recipients(now);
         let candidates = demo::candidates(now);
         let digests = digest::build(

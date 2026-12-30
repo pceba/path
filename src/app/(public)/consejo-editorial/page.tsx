@@ -220,7 +220,11 @@ export default function ConsejoEditorialPage() {
             </p>
           </div>
 
-          <div className={styles.cadenceWrap} aria-label="Cadencia de actualización editorial">
+          <div
+            className={styles.cadenceWrap}
+            role="group"
+            aria-label="Cadencia de actualización editorial"
+          >
             {CADENCE_ROWS.map((row) => (
               <div key={row.scope} className={styles.cadenceRow}>
                 <span className={styles.cadenceScope}>{row.scope}</span>

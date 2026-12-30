@@ -133,7 +133,22 @@ export default async function IndustrySection({ params }: { params: Params }) {
         ]}
       />
 
-      <MobileGuideBar industry={industry} current={page.slug} toc={toc} />
+      <MobileGuideBar
+        industry={{
+          slug: industry.slug,
+          title: industry.title,
+          sections: industry.sections.map(({ slug: sectionSlug, title }) => ({
+            slug: sectionSlug,
+            title,
+          })),
+          segments: industry.segments.map(({ slug: segmentSlug, title }) => ({
+            slug: segmentSlug,
+            title,
+          })),
+        }}
+        current={page.slug}
+        toc={toc}
+      />
 
       <ChapterShell className={guide.layout} prevHref={prev?.href} nextHref={next?.href}>
         <SectionNav industry={industry} current={page.slug} toc={toc} variant="rail" />

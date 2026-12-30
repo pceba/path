@@ -8,12 +8,12 @@
 use std::process::ExitCode;
 
 use anyhow::bail;
-use chrono::{Duration, Utc};
 use clap::{Parser, Subcommand};
 use cw_alerts::digest::{self, FIRST_WINDOW_DAYS};
 use cw_alerts::run::{DEFAULT_MAX_EMAILS, Delivery, Settings, prepare, run};
 use cw_alerts::store::Store;
 use cw_alerts::{demo, render, resend};
+use jiff::{SignedDuration, Timestamp};
 
 #[derive(Parser)]
 #[command(
@@ -63,7 +63,7 @@ async fn execute(cli: Cli) -> anyhow::Result<ExitCode> {
         preview,
         max_emails,
     } = cli.command;
-    let now = Utc::now();
+    let now = Timestamp::now();
     let site_url = secret("SITE_URL");
 
     let store = match (secret("SUPABASE_URL"), secret("SUPABASE_SERVICE_ROLE_KEY")) {
@@ -83,7 +83,7 @@ async fn execute(cli: Cli) -> anyhow::Result<ExitCode> {
                 .iter()
                 .map(|r| digest::since(r, now))
                 .min()
-                .unwrap_or_else(|| now - Duration::days(FIRST_WINDOW_DAYS));
+                .unwrap_or_else(|| now - SignedDuration::from_hours(FIRST_WINDOW_DAYS * 24));
             (recipients, store.candidates(since).await?)
         }
         None => {
@@ -135,9 +135,40 @@ async fn execute(cli: Cli) -> anyhow::Result<ExitCode> {
     )
     .await;
     println!("{report}");
-    Ok(if report.failed > 0 {
+    Ok(exit_code(&report))
+}
+
+fn exit_code(report: &cw_alerts::run::Report) -> ExitCode {
+    if report.failed > 0 {
         ExitCode::FAILURE
     } else {
         ExitCode::SUCCESS
-    })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use cw_alerts::run::Report;
+
+    #[test]
+    fn exit_code_fails_only_when_sends_fail() {
+        assert_eq!(exit_code(&Report::default()), ExitCode::SUCCESS);
+        assert_eq!(
+            exit_code(&Report {
+                sent: 5,
+                over_cap: 2,
+                ..Report::default()
+            }),
+            ExitCode::SUCCESS
+        );
+        assert_eq!(
+            exit_code(&Report {
+                sent: 4,
+                failed: 1,
+                ..Report::default()
+            }),
+            ExitCode::FAILURE
+        );
+    }
 }

@@ -30,6 +30,9 @@
 .sort {
   flex: none;
 }
+.reset {
+  flex: none;
+}
 
 .toggle {
   display: none;
@@ -101,11 +104,14 @@
  */
 /* With the groups in view, a top row that only holds the hidden button would be an empty gap. */
 @container (min-width: 40rem) {
-  .top:not(:has(> .search, > .sort)) {
+  .top:not(:has(> .search, > .sort, > .reset)) {
     display: none;
   }
 }
 @container (max-width: 39.99rem) {
+  .search {
+    flex: 1 1 100%;
+  }
   .toggle {
     display: inline-flex;
   }
@@ -124,9 +130,14 @@
   overscroll-behavior: contain;
 }
 .sheetFoot {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
   padding: var(--space-3) var(--sheet-pad) var(--space-4);
   border-block-start: 1px solid var(--color-border);
+}
+.sheetFoot > * {
+  flex: 1 1 auto;
 }
 
 .field {
