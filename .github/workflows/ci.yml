@@ -123,6 +123,8 @@ jobs:
         run: node scripts/ops/check-sponsorships.mjs
       - name: GitHub Actions SHA pinning guardrail
         run: node scripts/ops/pin-actions.mjs --check
+      - name: Pre-launch compliance and security guardrails
+        run: node scripts/ops/launch-check.mjs
       - name: Lint shell scripts (ShellCheck)
         run: shellcheck .githooks/pre-commit .githooks/pre-push crates/cw-wasm/build.sh crates/cw-wasm/inputs-hash.sh
       - name: Lint GitHub Actions workflows (actionlint)
