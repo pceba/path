@@ -1,28 +1,32 @@
 # PROGRESS
 
-Last updated: 2026-12-30 (cleanup and database permissions, Claude Code / Opus 5.6)
+Last updated: 2026-12-30 (PR integration batch #54–#98 + mobile E2E fixes)
 
 ## Current step
 
-The site is on the harmony pass (`docs/decisions.md` 017, PR #51) on top of the new home (PR #50) and
-visual identity v9 (PR #49). After it, two small PRs: the previous home and the last unused pieces are
-gone, and the internal Supabase functions are closed to visitors (`supabase/README.md`, "Who can call what").
+Integrated 44 PRs (`#54`–`#98`, excluding `#61` closed as superseded by `#95`) covering a11y live
+regions and focus management, WASM Web Worker offloading, security/CSP/CSRF hardening, Supabase
+RLS/index/RPC migrations, bundle and CI improvements. Local `verify`, `build`, `bundle-budget`,
+`check-sponsorships`, `e2e:smoke`, and affected mobile-375/desktop E2E suites are green.
 
 ## Next task
 
-1. Give the owner role for `/admin` once Pablo has an account with 2FA.
-2. Dependabot PRs `#35` (thiserror) and `#42` (TypeScript 7).
+1. Increase/reset GitHub Actions spending limit and re-run `CI` on `main` (specifically `supabase-rls`
+   for migrations from `#80`, `#84`, `#92`).
+2. Apply the 5 new Supabase migrations (`supabase db push`) in production (21 total; 16 applied).
+3. Give the owner role for `/admin` once Pablo has an account with 2FA.
+4. Dependabot PRs `#35` (thiserror) and `#42` (TypeScript 7).
 
 ## Open threads
 
-- Supabase: all 16 migrations are applied in production.
-- The nightly secret scan is green again: its one finding was an invented key in a unit test, accepted by
-  exact line in `.gitleaksignore`. Add a line there only after checking the value is not real.
+- Supabase: 16 of 21 migrations applied in prod; 5 new (`#58`, `#64`, `#80`, `#84`, `#92`) pending push.
+- GitHub Actions hit its account spending limit around `#76`; Vercel Hobby also hit its daily build
+  rate limit at `#97`. Re-run CI on `main` once quota is available.
+- The nightly secret scan uses exact-line ignores in `.gitleaksignore`; only add after confirming fake.
 - Company profiles still need a human reviewer (`reviewer: pendiente`; next review 2027-06-29). KPMG has
   no head office on its profile because the sources disagree.
 - Port 3000 may belong to another project on this machine: run e2e with `BASE_URL`, `DEV_URL` and
-  `FIXTURE_URL` against servers on other ports, and against `next start`: under `next dev` the first
-  visit to a route can take longer than a test waits.
+  `FIXTURE_URL` against servers on other ports, and against `next start`.
 
 ## Human-only launch queue (Feb 2027)
 

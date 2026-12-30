@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openFilters } from "./helpers";
+import { closeFilters, openFilters } from "./helpers";
 
 test("Shell mounts persistent empty polite and assertive live regions on initial load", async ({
   page,
@@ -62,6 +62,7 @@ test("CalendarView announces industry and watched filter counts politely", async
     .getByRole("button", { name: "Big Law" })
     .click();
   await expect(polite).toContainText(/Mostrando \d+ programas? en Big Law\./);
+  await closeFilters(page);
 
   const watchBtn = page.getByRole("button", { name: /Avísame cuando abra/ }).first();
   await watchBtn.click();

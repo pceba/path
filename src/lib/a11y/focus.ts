@@ -172,10 +172,31 @@ export function useReturnFocus(
 
     if (wasOpen && !isOpen) {
       if (opts?.shouldReturnFocus && !opts.shouldReturnFocus()) return;
-      if (focusElement(triggerBoxRef.current.current, focusOpts)) return;
-      if (focusElement(fallbackBoxRef.current?.current, focusOpts)) return;
-      const lazyFallback = opts?.getFallback?.() ?? null;
-      focusElement(lazyFallback, focusOpts);
+      const restore = () => {
+        if (focusElement(triggerBoxRef.current.current, focusOpts)) return;
+        if (focusElement(fallbackBoxRef.current?.current, focusOpts)) return;
+        const lazyFallback = opts?.getFallback?.() ?? null;
+        focusElement(lazyFallback, focusOpts);
+      };
+      const trigger = triggerBoxRef.current.current as FocusableElement | null;
+      // A sibling slot (e.g. PageActionSlot via useSyncExternalStore) may still be queued to
+      // flip `disabled` back to `false` right after passive effects flush; wait one microtask
+      // before falling back so focus returns to the re-enabled opener.
+      if (
+        trigger &&
+        trigger.isConnected !== false &&
+        trigger.disabled === true &&
+        typeof queueMicrotask === "function"
+      ) {
+        let cancelled = false;
+        queueMicrotask(() => {
+          if (!cancelled) restore();
+        });
+        return () => {
+          cancelled = true;
+        };
+      }
+      restore();
     }
   }, [isOpen]);
 }

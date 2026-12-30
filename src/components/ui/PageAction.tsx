@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { Button } from "./Button";
 import { StickyActions } from "./StickyActions";
+
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 /**
  * The primary action of a page when it lives in a client component that owns the state (the
@@ -30,22 +32,27 @@ const subscribe = (cb: () => void) => {
 /** Registers (or, with `null`, withdraws) the action called `name` for as long as the caller is mounted. */
 export function usePageAction(name: string, action: PageActionSpec | null) {
   const handler = useRef<(() => void) | undefined>(undefined);
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     handler.current = action?.onAction;
   });
   const active = action !== null;
   const label = action?.label;
   const disabled = action?.disabled;
   const variant = action?.variant;
-  useEffect(() => {
+  // Flush prop updates in layout so the slot keeps DOM identity and re-enables before passive
+  // focus-restoration effects run (e.g. closing an inline form on mobile).
+  useIsomorphicLayoutEffect(() => {
     if (!active || label === undefined) return;
     entries.set(name, { label, disabled, variant, run: () => handler.current?.() });
     emit();
+  }, [name, active, label, disabled, variant]);
+  useIsomorphicLayoutEffect(() => {
+    if (!active) return;
     return () => {
       entries.delete(name);
       emit();
     };
-  }, [name, active, label, disabled, variant]);
+  }, [name, active]);
 }
 
 /** Renders the sticky bar (phones only) for the action registered under `name`, if any. */

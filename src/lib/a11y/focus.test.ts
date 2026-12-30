@@ -209,6 +209,36 @@ describe("useReturnFocus", () => {
     expect(fallback.focus).toHaveBeenCalledTimes(1);
   });
 
+  it("waits one microtask for a temporarily disabled connected trigger before falling back", async () => {
+    const trigger = makeFakeElement({ isConnected: true, disabled: true });
+    const fallback = makeFakeElement();
+    const triggerRef: RefObject<HTMLElement | null> = { current: trigger };
+    const fallbackRef: RefObject<HTMLElement | null> = { current: fallback };
+
+    renderHook(() => useReturnFocus(true, triggerRef, fallbackRef));
+    renderHook(() => useReturnFocus(false, triggerRef, fallbackRef));
+    // Simulate a sibling store subscriber re-enabling the button synchronously after passive effects.
+    (trigger as unknown as { disabled: boolean }).disabled = false;
+
+    await Promise.resolve();
+    expect(trigger.focus).toHaveBeenCalledTimes(1);
+    expect(fallback.focus).not.toHaveBeenCalled();
+  });
+
+  it("falls back after the microtask when a connected trigger stays disabled", async () => {
+    const trigger = makeFakeElement({ isConnected: true, disabled: true });
+    const fallback = makeFakeElement();
+    const triggerRef: RefObject<HTMLElement | null> = { current: trigger };
+    const fallbackRef: RefObject<HTMLElement | null> = { current: fallback };
+
+    renderHook(() => useReturnFocus(true, triggerRef, fallbackRef));
+    renderHook(() => useReturnFocus(false, triggerRef, fallbackRef));
+
+    await Promise.resolve();
+    expect(trigger.focus).not.toHaveBeenCalled();
+    expect(fallback.focus).toHaveBeenCalledTimes(1);
+  });
+
   it("uses getFallback when both triggerRef and fallbackRef are empty", () => {
     const lazy = makeFakeElement();
     const emptyRef: RefObject<HTMLElement | null> = { current: null };
