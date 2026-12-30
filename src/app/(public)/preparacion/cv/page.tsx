@@ -58,7 +58,7 @@ const QUICK_RULES = [
   },
   {
     number: "4",
-    title: "Formato limpio para ATS",
+    title: "Formato limpio para filtros automáticos (ATS)",
     text: "Usa una sola columna, tipografía estándar y sin tablas complejas ni barras de porcentaje. Exporta siempre en PDF con texto seleccionable para que el filtro automático lo lea sin errores.",
   },
 ] as const;
@@ -129,7 +129,7 @@ const SECTOR_DIFFERENCES = [
   },
   {
     sector: "Data science e inteligencia artificial",
-    focus: "Proyectos reproducibles y stack real",
+    focus: "Proyectos reproducibles y herramientas reales",
     href: "/industrias/inteligencia-artificial/proceso",
     linkLabel: "Ver proceso de Inteligencia artificial",
     points: [
