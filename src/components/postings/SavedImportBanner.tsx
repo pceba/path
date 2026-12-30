@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState, type RefObject } from "react";
 import { Button } from "@/components/ui";
+import { focusHeadingFallback, useReturnFocus } from "@/lib/a11y/focus";
 import { importSaved } from "@/lib/saved/actions";
 import { useLocalSaved } from "./useLocalSaved";
 import styles from "./postings.module.css";
@@ -14,15 +15,31 @@ import styles from "./postings.module.css";
  */
 export function SavedImportBanner({
   onImported,
+  fallbackRef,
 }: {
   /** Receives the links now in the account. Without it, the page is refreshed. */
   onImported?: (refs: string[]) => void;
+  /** Element to focus after the banner dismisses on import or discard. */
+  fallbackRef?: RefObject<HTMLElement | null>;
 }) {
   const local = useLocalSaved();
   const router = useRouter();
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const emptyRef = useRef<HTMLElement>(null);
+  const dismissedByUserRef = useRef(false);
   const pending = local.items?.length ?? 0;
+
+  useReturnFocus(pending > 0, fallbackRef ?? emptyRef, undefined, {
+    preventScroll: true,
+    shouldReturnFocus: () => {
+      if (!dismissedByUserRef.current) return false;
+      dismissedByUserRef.current = false;
+      return true;
+    },
+    getFallback: focusHeadingFallback,
+  });
+
   if (pending === 0) return null;
 
   async function run() {
@@ -34,6 +51,7 @@ export function SavedImportBanner({
         setError(r.error ?? "No hemos podido importarlas.");
         return;
       }
+      dismissedByUserRef.current = true;
       local.clear();
       if (onImported) onImported(r.refs);
       else router.refresh();
@@ -42,6 +60,11 @@ export function SavedImportBanner({
     } finally {
       setWorking(false);
     }
+  }
+
+  function discard() {
+    dismissedByUserRef.current = true;
+    local.clear();
   }
 
   return (
@@ -55,7 +78,7 @@ export function SavedImportBanner({
         <Button variant="secondary" onClick={run} disabled={working}>
           {working ? "Importando…" : "Pasarlas a mi cuenta"}
         </Button>
-        <Button variant="ghost" onClick={() => local.clear()} disabled={working}>
+        <Button variant="ghost" onClick={discard} disabled={working}>
           Descartarlas
         </Button>
       </div>

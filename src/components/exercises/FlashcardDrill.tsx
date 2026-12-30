@@ -10,6 +10,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import { Button, Tag } from "@/components/ui";
+import { useFocusOnTransition } from "@/lib/a11y/focus";
 import {
   countMastered,
   FLASHCARD_INDUSTRIES,
@@ -43,6 +44,8 @@ export function FlashcardDrill() {
   const answerId = useId();
   const filterRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const cardBtnRef = useRef<HTMLButtonElement>(null);
+  const completeHeadingRef = useRef<HTMLHeadingElement>(null);
+  const interactedRef = useRef(false);
 
   const progress = useSyncExternalStore(
     subscribeFlashcards,
@@ -71,10 +74,16 @@ export function FlashcardDrill() {
   const masteryPct = Math.round((masteredCount / FLASHCARDS.length) * 100);
   const activeIndustryLabel =
     FLASHCARD_INDUSTRIES.find((item) => item.id === industry)?.label ?? "Todos";
+  const isComplete = !activeCard;
+
+  useFocusOnTransition(isComplete, isComplete ? completeHeadingRef : cardBtnRef, {
+    shouldFocus: () => interactedRef.current,
+  });
 
   const handleRate = useCallback(
     (rating: FlashcardRating) => {
       if (!activeCard) return;
+      interactedRef.current = true;
       const ts = Date.now();
       setNowMs(ts);
       rateCard(activeCard.id, rating, ts);
@@ -113,6 +122,7 @@ export function FlashcardDrill() {
   }
 
   function handleIndustryChange(next: FlashcardFilter) {
+    interactedRef.current = true;
     setIndustry(next);
     setFlipped(false);
     setSessionCursor(0);
@@ -141,6 +151,7 @@ export function FlashcardDrill() {
   }
 
   function handleToggleDueOnly() {
+    interactedRef.current = true;
     setDueOnly((prev) => {
       const next = !prev;
       setFlipped(false);
@@ -153,6 +164,7 @@ export function FlashcardDrill() {
   }
 
   function handleResetProgress() {
+    interactedRef.current = true;
     resetFlashcards();
     setFlipped(false);
     setSessionReviewed(0);
@@ -163,6 +175,7 @@ export function FlashcardDrill() {
   }
 
   function handleReviewAll() {
+    interactedRef.current = true;
     setDueOnly(false);
     setFlipped(false);
     setSessionCursor(0);
@@ -235,7 +248,7 @@ export function FlashcardDrill() {
           <Tag tone="success" variant="mono">
             Sesión al día
           </Tag>
-          <h3 className={styles.completeTitle}>
+          <h3 ref={completeHeadingRef} tabIndex={-1} className={styles.completeTitle}>
             No quedan tarjetas pendientes en {activeIndustryLabel}
           </h3>
           <p className={styles.completeText}>
