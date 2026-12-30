@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Page, PageHeader, Reveal } from "@/components/ui";
 import { CompareButton } from "@/components/compare/CompareButton";
-import { CompareView } from "@/components/compare/CompareView";
+import { LazyCompareView } from "@/components/compare/LazyCompareView";
 import { IndustryCard } from "@/components/marketing/IndustryCard";
 import { IndustryProgressBadge } from "@/components/study/IndustryProgressBadge";
 import { ResumeStudyBanner } from "@/components/study/ResumeStudyBanner";
@@ -81,7 +81,7 @@ export default function IndustriesPage() {
             Elige las que te interesen. Cada dato enlaza a la página de la guía que lo cita.
           </p>
         </header>
-        <CompareView />
+        <LazyCompareView />
       </section>
     </Page>
   );

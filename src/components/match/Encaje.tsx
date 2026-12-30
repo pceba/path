@@ -10,7 +10,7 @@ import type { Ranked } from "@/lib/generated/Ranked";
 import { SupersededRequestError } from "@/lib/wasm-worker/protocol";
 import { INDUSTRY_LABELS, LEVELS, type Posting } from "@/lib/postings/types";
 import { explainReasons } from "@/lib/match/reasons";
-import type { ResolvedLink } from "@/lib/match/links";
+import type { ResolvedLink } from "@/lib/match/gap-links";
 import {
   activeSlot,
   addProfile,
