@@ -1,6 +1,7 @@
 export { Accordion } from "./Accordion";
 export { Block, BlockLayout, KeyFacts, type KeyFact } from "./Block";
 export { Button, ButtonLink } from "./Button";
+export { SubmitButton, type SubmitButtonProps } from "./SubmitButton";
 export { Callout } from "./Callout";
 export { Dialog } from "./Dialog";
 export { Reveal } from "./Reveal";
