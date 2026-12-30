@@ -171,6 +171,11 @@ Risk accepted: a visitor who needs the motion stopped but does not use the OS re
 setting has no persistent control, so strict 2.2.2 conformance is not claimed for these two
 elements. Revisit if an accessibility audit or a user report asks for the control back.
 
+Update (2026-12-30): Both moving home elements now provide persistent `aria-pressed` pause/resume
+buttons hidden under `prefers-reduced-motion: reduce` ("Pausar movimiento" / "Reanudar movimiento"
+on `LogoWallMarquee` and "Pausar el titular" / "Reanudar el titular" on `HeroHeadline`), while
+preserving hover, focus, and tab-visibility pause behavior for WCAG 2.2 SC 2.2.2 conformance.
+
 ## 012 — Entrepreneurship is the seventh engine industry (2026-12-02)
 
 ADR-004 fixed six focus industries; Emprendimiento joined the site as a guide and now also the
