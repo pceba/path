@@ -330,18 +330,17 @@ export function ExhibitDrill() {
 
   // Countdown timer when Sprint 90 s mode is active on an unanswered exhibit.
   useEffect(() => {
-    if (!sprintOn || isAnswered || completed) return;
-    if (secondsLeft <= 0) {
-      /* eslint-disable react-hooks/set-state-in-effect */
-      setTimedOut(true);
-      setScore((prev) => ({ ...prev, answered: prev.answered + 1 }));
-      setAnnouncement("Tiempo agotado. Revisa la conclusión ejecutiva y continúa.");
-      /* eslint-enable react-hooks/set-state-in-effect */
-      focusTargetRef.current = "next";
-      return;
-    }
+    if (!sprintOn || isAnswered || completed || secondsLeft <= 0) return;
     const id = window.setTimeout(() => {
-      setSecondsLeft((prev) => Math.max(0, prev - 1));
+      if (secondsLeft <= 1) {
+        setSecondsLeft(0);
+        setTimedOut(true);
+        setScore((prev) => ({ ...prev, answered: prev.answered + 1 }));
+        setAnnouncement("Tiempo agotado. Revisa la conclusión ejecutiva y continúa.");
+        focusTargetRef.current = "next";
+      } else {
+        setSecondsLeft((prev) => Math.max(0, prev - 1));
+      }
     }, 1000);
     return () => window.clearTimeout(id);
   }, [sprintOn, isAnswered, completed, secondsLeft]);
