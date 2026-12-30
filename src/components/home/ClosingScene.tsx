@@ -17,8 +17,8 @@ export function ClosingScene() {
           <ButtonLink href={ROUTES.industries} size="lg" variant="support" arrow>
             Elegir industria
           </ButtonLink>
-          <ButtonLink href={ROUTES.fit} size="lg" variant="ghost">
-            Ver qué va conmigo
+          <ButtonLink href={ROUTES.diagnostic} size="lg" variant="ghost">
+            Hacer el diagnóstico
           </ButtonLink>
         </div>
       </div>
