@@ -3,7 +3,7 @@
  * Pure TypeScript, zero runtime dependencies, zero network calls.
  */
 
-export type ExhibitSector = "consultoria" | "finanzas" | "datos-ia";
+type ExhibitSector = "consultoria" | "finanzas" | "datos-ia";
 export type ExhibitFilter = "todos" | ExhibitSector;
 export type ExhibitOptionId = "a" | "b" | "c" | "d";
 
@@ -41,7 +41,7 @@ type ExhibitBarItem = {
   highlight?: boolean;
 };
 
-export type ExhibitBarsData = {
+type ExhibitBarsData = {
   caption: string;
   primaryMetric: ExhibitBarMetric;
   secondaryMetric: ExhibitBarMetric;
@@ -59,7 +59,7 @@ type ExhibitTableRow = {
   highlight?: boolean;
 };
 
-export type ExhibitTableData = {
+type ExhibitTableData = {
   caption: string;
   regionLabel: string;
   columns: readonly ExhibitTableColumn[];

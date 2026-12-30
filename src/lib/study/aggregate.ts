@@ -46,7 +46,7 @@ export const STUDY_STORAGE_KEY_LIST: readonly string[] = Object.values(ALL_STUDY
 
 type StorageSource = StorageLike | Record<string, string | null | undefined>;
 
-export type IndustryStudyProgress = {
+type IndustryStudyProgress = {
   slug: IndustrySlug;
   title: string;
   short: string;
@@ -59,7 +59,7 @@ export type IndustryStudyProgress = {
   exerciseHref: string;
 };
 
-export type SavedChapterEntry = {
+type SavedChapterEntry = {
   key: string;
   bookmarked: boolean;
   note: string;
@@ -68,7 +68,7 @@ export type SavedChapterEntry = {
   updatedAt: string;
 };
 
-export type GymStats = {
+type GymStats = {
   mathBestStreak: number;
   mathBestSprint: number;
   mathTotalAttempted: number;
@@ -81,7 +81,7 @@ export type GymStats = {
   aiPracticeSessions: number;
 };
 
-export type ResumeTarget = {
+type ResumeTarget = {
   title: string;
   subtitle: string;
   href: string;

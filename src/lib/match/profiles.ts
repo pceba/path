@@ -13,7 +13,7 @@ const PROFILES_KEY = "path.encaje.profiles.v1";
 export const MAX_PROFILES = 3;
 export const MAX_NAME = 30;
 
-export type NamedProfile = { id: string; name: string; profile: Profile };
+type NamedProfile = { id: string; name: string; profile: Profile };
 export type ProfileBook = { activeId: string; profiles: NamedProfile[] };
 
 const IDS = ["p1", "p2", "p3"] as const;

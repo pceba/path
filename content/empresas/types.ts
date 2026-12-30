@@ -26,9 +26,9 @@ export const COMPANY_KINDS = [
   "Investigación pública",
   "Aceleradora",
 ] as const;
-export type CompanyKind = (typeof COMPANY_KINDS)[number];
+type CompanyKind = (typeof COMPANY_KINDS)[number];
 
-export type Cited = { text: string; cite: number[] };
+type Cited = { text: string; cite: number[] };
 
 export type CompanySource = { title: string; publisher: string; url: string; accessed: string };
 

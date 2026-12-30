@@ -1,6 +1,6 @@
 import styles from "./sponsored-card.module.css";
 
-export type SponsoredKind = "programa" | "evento" | "reto";
+type SponsoredKind = "programa" | "evento" | "reto";
 
 export type SponsoredPlacement = {
   id: string;

@@ -6,7 +6,7 @@
 
 /** The small subset of the recognition API we use (TypeScript's DOM lib does not ship it). */
 type RecognitionResultLike = { isFinal: boolean; 0: { transcript: string } };
-export type RecognitionEventLike = {
+type RecognitionEventLike = {
   resultIndex: number;
   results: { length: number; [i: number]: RecognitionResultLike };
 };

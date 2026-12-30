@@ -14,7 +14,7 @@ import { linksOf, resolvePillars } from "./nav-menus";
  * the same navigation data as the header (`site-data.ts`), the industries, their chapters and the
  * guides from the catalog, so a new page shows up with no extra work. Pure functions, unit-tested.
  */
-export type PaletteGroup =
+type PaletteGroup =
   | "Empezar"
   | "Industrias"
   | "Guías de industria"
