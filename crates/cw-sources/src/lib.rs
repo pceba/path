@@ -22,6 +22,6 @@ pub use general::{
     fetch_jobicy, fetch_jobicy_from, fetch_remotive, fetch_remotive_from, parse_adzuna,
     parse_jobicy, parse_remotive,
 };
-pub use http::{HttpClient, USER_AGENT, install_tls_provider};
+pub use http::{HttpClient, USER_AGENT};
 pub use postgrest::{PostgrestClient, PostgrestError};
 pub use util::{html_to_text, parse_datetime};
