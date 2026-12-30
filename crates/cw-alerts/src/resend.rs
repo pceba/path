@@ -9,6 +9,7 @@ use crate::render::Email;
 
 pub const API_URL: &str = "https://api.resend.com/emails";
 
+#[derive(Clone)]
 pub struct Resend {
     client: reqwest::Client,
     url: String,

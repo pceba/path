@@ -502,7 +502,6 @@ dependencies = [
  "cw-domain",
  "cw-sources",
  "futures",
- "reqwest",
  "serde",
  "serde-saphyr",
  "serde_json",

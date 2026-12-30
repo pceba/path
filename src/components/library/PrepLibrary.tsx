@@ -59,7 +59,8 @@ function PrepView({
   return (
     <div className={styles.root}>
       <FilterBar
-        activeCount={Number(Boolean(industry))}
+        activeCount={Number(Boolean(industry)) + Number(Boolean(term)) + Number(onlySaved)}
+        onReset={() => onChange({ industry: null, q: "", onlySaved: false })}
         search={
           <SearchField
             label="Buscar guías"
@@ -167,6 +168,7 @@ function PrepUrl(props: Props) {
   const onChange: Change = (patch) => {
     setState((prev) => ({ ...prev, ...patch }));
     if ("industry" in patch) set({ industria: patch.industry ?? null });
+    if (patch.q === "") set({ q: null });
     if (patch.onlySaved !== undefined) set({ guardados: patch.onlySaved ? "1" : null });
   };
 

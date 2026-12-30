@@ -67,6 +67,7 @@ const ROUTES = [
   "/comunidad/universidades",
   "/contribuir",
   "/comunidad/reto-path",
+  "/consejo-editorial",
   "/para-empresas",
   "/legal/aviso-legal",
   "/legal/privacidad",
@@ -86,17 +87,44 @@ test.describe("axe", () => {
       // Let entrance animations (Reveal) settle so contrast is measured on final colours.
       await page.waitForTimeout(600);
       const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
-      const summary = violations.map((v) => ({
+      const { violations: regionViolations } = await new AxeBuilder({ page })
+        .withRules(["region"])
+        .analyze();
+      const summary = [...violations, ...regionViolations].map((v) => ({
         id: v.id,
         impact: v.impact,
         nodes: v.nodes.slice(0, 4).map((n) => n.target.join(" ")),
       }));
       expect(summary, `axe violations on ${route}`).toEqual([]);
+
+      const unnamedGenericContainers = await page.evaluate(() =>
+        [
+          ...document.querySelectorAll(
+            "div[aria-label], div[aria-labelledby], span[aria-label], span[aria-labelledby]",
+          ),
+        ]
+          .filter((el) => !el.getAttribute("role")?.trim())
+          .map((el) => el.outerHTML.slice(0, 120)),
+      );
+      expect(
+        unnamedGenericContainers,
+        `generic <div>/<span> with aria-label or aria-labelledby without role on ${route}`,
+      ).toEqual([]);
     });
   }
 });
 
 test.describe("keyboard and focus", () => {
+  test("announcement is exposed as a named complementary landmark and disappears on dismiss", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const announcement = page.getByRole("complementary", { name: "Aviso destacado" });
+    await expect(announcement).toBeVisible();
+    await announcement.getByRole("button", { name: "Cerrar el aviso" }).click();
+    await expect(announcement).toHaveCount(0);
+  });
+
   test("skip link is the first tab stop and moves focus to the main landmark", async ({ page }) => {
     await page.goto("/");
     await page.keyboard.press("Tab");

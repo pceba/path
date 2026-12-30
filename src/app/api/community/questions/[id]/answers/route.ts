@@ -13,8 +13,12 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   }
 
   const supabase = await createClient();
-  const enabled = await isCommunityFlagEnabled(supabase, "community_questions");
-  if (!enabled || !supabase) {
+  if (!supabase) {
+    return failure(503, "Las respuestas de comunidad todavía no están activadas.");
+  }
+
+  const enabled = await isCommunityFlagEnabled("community_questions");
+  if (!enabled) {
     return failure(503, "Las respuestas de comunidad todavía no están activadas.");
   }
 
@@ -40,12 +44,18 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   }
 
   const supabase = await createClient();
-  const enabled = await isCommunityFlagEnabled(supabase, "community_questions");
-  if (!enabled || !supabase) {
+  if (!supabase) {
     return failure(503, "Las respuestas de comunidad todavía no están activadas.");
   }
 
-  const { data: userData } = await supabase.auth.getUser();
+  const [enabled, { data: userData }] = await Promise.all([
+    isCommunityFlagEnabled("community_questions"),
+    supabase.auth.getUser(),
+  ]);
+  if (!enabled) {
+    return failure(503, "Las respuestas de comunidad todavía no están activadas.");
+  }
+
   if (!userData.user) {
     return failure(401, "Inicia sesión para responder (solo mayores de 18).");
   }
