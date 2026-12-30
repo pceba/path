@@ -8,12 +8,12 @@
 use std::process::ExitCode;
 
 use anyhow::bail;
-use chrono::{Duration, Utc};
 use clap::{Parser, Subcommand};
 use cw_alerts::digest::{self, FIRST_WINDOW_DAYS};
 use cw_alerts::run::{DEFAULT_MAX_EMAILS, Delivery, Settings, prepare, run};
 use cw_alerts::store::Store;
 use cw_alerts::{demo, render, resend};
+use jiff::{SignedDuration, Timestamp};
 
 #[derive(Parser)]
 #[command(
@@ -63,7 +63,7 @@ async fn execute(cli: Cli) -> anyhow::Result<ExitCode> {
         preview,
         max_emails,
     } = cli.command;
-    let now = Utc::now();
+    let now = Timestamp::now();
     let site_url = secret("SITE_URL");
 
     let store = match (secret("SUPABASE_URL"), secret("SUPABASE_SERVICE_ROLE_KEY")) {
@@ -83,7 +83,7 @@ async fn execute(cli: Cli) -> anyhow::Result<ExitCode> {
                 .iter()
                 .map(|r| digest::since(r, now))
                 .min()
-                .unwrap_or_else(|| now - Duration::days(FIRST_WINDOW_DAYS));
+                .unwrap_or_else(|| now - SignedDuration::from_hours(FIRST_WINDOW_DAYS * 24));
             (recipients, store.candidates(since).await?)
         }
         None => {

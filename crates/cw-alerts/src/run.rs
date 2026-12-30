@@ -3,8 +3,8 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use chrono::{DateTime, Utc};
 use cw_lexicon::Lexicon;
+use jiff::Timestamp;
 use tokio::sync::Semaphore;
 use tokio::task::JoinSet;
 use tokio::time::MissedTickBehavior;
@@ -73,7 +73,7 @@ pub struct Settings<'a> {
 pub fn prepare<'a>(
     recipients: &'a [Recipient],
     candidates: &'a [Candidate],
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Vec<Digest<'a>> {
     digest::build(recipients, candidates, &Lexicon::bundled(), now)
 }
@@ -90,7 +90,7 @@ pub async fn run(
     candidates: &[Candidate],
     delivery: &Delivery<'_>,
     settings: &Settings<'_>,
-    now: DateTime<Utc>,
+    now: Timestamp,
 ) -> Report {
     run_with_pacing(
         recipients,
@@ -109,7 +109,7 @@ async fn run_with_pacing(
     candidates: &[Candidate],
     delivery: &Delivery<'_>,
     settings: &Settings<'_>,
-    now: DateTime<Utc>,
+    now: Timestamp,
     max_in_flight: usize,
     min_send_interval: Duration,
 ) -> Report {
@@ -223,7 +223,7 @@ mod tests {
         max_emails: DEFAULT_MAX_EMAILS,
     };
 
-    fn eligible_recipients(count: usize, now: DateTime<Utc>) -> Vec<Recipient> {
+    fn eligible_recipients(count: usize, now: Timestamp) -> Vec<Recipient> {
         let base = demo::recipients(now).remove(0);
         (1..=count)
             .map(|i| {
@@ -238,7 +238,7 @@ mod tests {
 
     #[tokio::test]
     async fn dry_run_counts_and_sends_nothing() {
-        let now = Utc::now();
+        let now = Timestamp::now();
         let report = run(
             &demo::recipients(now),
             &demo::candidates(now),
@@ -280,7 +280,7 @@ mod tests {
             "Alertas <a@site.example>",
         )
         .unwrap();
-        let now = Utc::now();
+        let now = Timestamp::now();
         let report = run(
             &demo::recipients(now),
             &demo::candidates(now),
@@ -342,7 +342,7 @@ mod tests {
     #[tokio::test]
     async fn the_daily_cap_defers_the_rest() {
         assert_eq!(DEFAULT_MAX_EMAILS, 80);
-        let now = Utc::now();
+        let now = Timestamp::now();
         let mut recipients = demo::recipients(now);
         recipients.truncate(1);
         recipients.push(recipients[0].clone());
@@ -370,8 +370,10 @@ mod tests {
     async fn live_run_batches_status_updates_into_one_patch() {
         let resend_server = MockServer::start().await;
         let supabase_server = MockServer::start().await;
-        let now = Utc::now();
-        let expected_sent_at = now.to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
+        let now = Timestamp::now();
+        let expected_sent_at = Timestamp::from_second(now.as_second())
+            .expect("timestamp seconds are in range")
+            .to_string();
         let recipients = eligible_recipients(5, now);
 
         Mock::given(method("POST"))
@@ -436,8 +438,10 @@ mod tests {
 
         let resend_server = MockServer::start().await;
         let supabase_server = MockServer::start().await;
-        let now = Utc::now();
-        let expected_sent_at = now.to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
+        let now = Timestamp::now();
+        let expected_sent_at = Timestamp::from_second(now.as_second())
+            .expect("timestamp seconds are in range")
+            .to_string();
         let recipients = eligible_recipients(3, now);
 
         Mock::given(method("POST"))
@@ -486,7 +490,7 @@ mod tests {
     async fn live_run_respects_max_emails_cap_and_only_marks_sent_subset() {
         let resend_server = MockServer::start().await;
         let supabase_server = MockServer::start().await;
-        let now = Utc::now();
+        let now = Timestamp::now();
         let recipients = eligible_recipients(4, now);
 
         Mock::given(method("POST"))
@@ -576,7 +580,7 @@ mod tests {
             "Alertas <a@site.example>",
         )
         .unwrap();
-        let now = Utc::now();
+        let now = Timestamp::now();
         let recipients = eligible_recipients(6, now);
 
         let started = Instant::now();

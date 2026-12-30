@@ -1,6 +1,2 @@
 # OSV-Scanner configuration: ignore only non-CVE unmaintained Rust advisories tracked for migration.
-
-[[IgnoredVulns]]
-id = "RUSTSEC-2026-0543"
-effectiveUntil = 2027-06-01
-reason = "Informational unmaintained notice for chrono (not a security CVE); migration to jiff tracked separately."
+# No active ignores.

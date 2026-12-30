@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -18,7 +18,7 @@ pub struct RawPosting {
     pub employment_type: Option<String>,
     /// `remote`, `hybrid` or `onsite`, exactly as the source reports it.
     pub workplace_type: Option<String>,
-    pub posted_at: Option<DateTime<Utc>>,
+    pub posted_at: Option<Timestamp>,
 }
 
 /// A kept posting, ready for the `postings` table. The database adds `id` and `first_seen_at`;
@@ -36,7 +36,7 @@ pub struct Posting {
     pub remote: bool,
     pub level: Level,
     pub industry: Industry,
-    pub posted_at: Option<DateTime<Utc>>,
+    pub posted_at: Option<Timestamp>,
 }
 
 #[cfg(test)]
