@@ -1,7 +1,8 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { Card, Heading } from "@/components/ui";
+import { Card } from "@/components/ui/Card";
+import { Heading } from "@/components/ui/Typography";
 import { resolveNextSteps } from "@/lib/next-step/resolve";
 import styles from "./next-step.module.css";
 
