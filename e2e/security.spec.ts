@@ -56,6 +56,20 @@ test("/alertas/baja keeps no-referrer (its URL carries the unsubscribe token) an
   expect(h["content-security-policy"]).toBeTruthy();
   expect(h["content-security-policy"]).not.toContain(",");
   expect(h["x-frame-options"]).toBe("DENY");
+
+  const unsub = await request.post("/alertas/baja/unsubscribe?token=audit-invalid-token");
+  expect(unsub.status()).toBe(400);
+  const uh = unsub.headers();
+  expect(uh["referrer-policy"]).toBe("no-referrer");
+  expect(uh["strict-transport-security"]).toMatch(/max-age=\d{7,}/);
+  expect(uh["x-content-type-options"]).toBe("nosniff");
+  expect(uh["x-frame-options"]).toBe("DENY");
+  expect(uh["cross-origin-opener-policy"]).toBe("same-origin");
+  for (const feature of ["camera", "microphone", "geolocation"]) {
+    expect(uh["permissions-policy"]).toContain(`${feature}=()`);
+  }
+  expect(uh["content-security-policy"]).toBeTruthy();
+  expect(uh["content-security-policy"]).not.toContain(",");
 });
 
 test("CSP: closed by default, connect-src is exactly us plus the three BYOK providers", async ({

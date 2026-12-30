@@ -68,15 +68,19 @@ const LIST_FIELDS: { key: ListKey; label: string; hint: string }[] = [
  */
 export function Encaje({
   postings,
+  loadError = false,
   signedIn = false,
   gapLinks = {},
 }: {
   postings: Posting[];
+  /** True when the backend postings query failed (Steps 1-3 stay usable; Step 4 shows retry). */
+  loadError?: boolean;
   /** Only changes the closing note; everything works without an account. */
   signedIn?: boolean;
   /** Resolved "where to start" links of the skill gaps (built on the server from the catalogue). */
   gapLinks?: Record<string, ResolvedLink>;
 }) {
+  const [retrying, setRetrying] = useState(false);
   const [profile, setProfile] = useState<Profile>(EMPTY_PROFILE);
   const [savedBook, setBook] = useState<ProfileBook>(() => newBook());
   const [bookMessage, setBookMessage] = useState("");
@@ -118,7 +122,7 @@ export function Encaje({
 
   // Re-rank whenever the profile changes. The `cancelled` flag drops results of a stale run.
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || loadError) return;
     let cancelled = false;
     rankPostings(profile, postings)
       .then((result) => {
@@ -133,7 +137,7 @@ export function Encaje({
     return () => {
       cancelled = true;
     };
-  }, [profile, postings, hydrated]);
+  }, [profile, postings, hydrated, loadError]);
 
   const update = useCallback((patch: Partial<Profile>) => {
     setProfile((p) => ({ ...p, ...patch }));
@@ -357,12 +361,31 @@ export function Encaje({
           el lugar, así que no podemos saber si encajas de verdad. Úsalo para decidir por dónde
           empezar a mirar.
         </p>
-        {engineError ? (
+        {loadError ? (
+          <Notice tone="alert">
+            <span className={styles.alertInner}>
+              <span>
+                No hemos podido cargar las ofertas ahora mismo. Tu perfil y los pasos anteriores
+                siguen funcionando; inténtalo de nuevo en unos segundos.
+              </span>
+              <Button
+                variant="secondary"
+                disabled={retrying}
+                onClick={() => {
+                  setRetrying(true);
+                  window.location.reload();
+                }}
+              >
+                {retrying ? "Reintentando…" : "Reintentar"}
+              </Button>
+            </span>
+          </Notice>
+        ) : engineError ? (
           <Notice tone="alert">
             No hemos podido cargar el motor de ordenación. Recarga la página.
           </Notice>
         ) : null}
-        {!engineError && postings.length === 0 ? (
+        {!loadError && !engineError && postings.length === 0 ? (
           <p className={styles.help}>Ahora mismo no hay ofertas publicadas.</p>
         ) : null}
         {ranked.length > 0 ? (

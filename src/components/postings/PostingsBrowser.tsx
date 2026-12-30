@@ -6,11 +6,13 @@ import { Icon } from "@/components/icons";
 import {
   announce,
   Button,
+  ButtonLink,
   Chip,
   Dialog,
   EmptyState,
   FilterBar,
   FilterGroup,
+  Notice,
   SearchField,
   Segmented,
   SortSelect,
@@ -129,6 +131,7 @@ function Chips<T extends string>({
 
 export function PostingsBrowser({
   postings,
+  loadError = false,
   filters,
   initialQuery,
   initialSort,
@@ -139,6 +142,8 @@ export function PostingsBrowser({
   companies = [],
 }: {
   postings: Posting[];
+  /** True when the backend postings query failed (distinct from an empty or unconfigured table). */
+  loadError?: boolean;
   filters: Filters;
   initialQuery: string;
   initialSort: SortMode;
@@ -152,6 +157,7 @@ export function PostingsBrowser({
   /** Firms with a profile: their postings carry the logo and link to it. */
   companies?: readonly CompanyRef[];
 }) {
+  const [retrying, setRetrying] = useState(false);
   const [query, setQuery] = useState(initialQuery);
   const [sort, setSort] = useState<SortMode>(initialSort);
   const [hasProfile, setHasProfile] = useState(false);
@@ -443,7 +449,26 @@ export function PostingsBrowser({
           </p>
         ) : null}
 
-        {onlySaved && !saves.ready ? (
+        {loadError ? (
+          <Notice tone="alert">
+            <span className={styles.alertInner}>
+              <span>
+                No hemos podido cargar las ofertas ahora mismo. Puede ser un fallo temporal;
+                inténtalo de nuevo en unos segundos.
+              </span>
+              <Button
+                variant="secondary"
+                disabled={retrying}
+                onClick={() => {
+                  setRetrying(true);
+                  window.location.reload();
+                }}
+              >
+                {retrying ? "Reintentando…" : "Reintentar"}
+              </Button>
+            </span>
+          </Notice>
+        ) : onlySaved && !saves.ready ? (
           <p className={styles.note}>Buscando tus ofertas guardadas…</p>
         ) : shown.length === 0 ? (
           <EmptyState
@@ -463,7 +488,22 @@ export function PostingsBrowser({
                 <Link href="/ofertas" className={styles.reset} onClick={() => setQuery("")}>
                   Quitar filtros
                 </Link>
-              ) : undefined
+              ) : (
+                <div className={styles.emptyActions}>
+                  <ButtonLink href="/alertas" variant="primary">
+                    Activar alertas
+                  </ButtonLink>
+                  <p className={styles.emptyLinks}>
+                    <Link href="/empresas" className={styles.emptyLink}>
+                      Explorar empresas
+                    </Link>
+                    <span aria-hidden="true" className={styles.emptyDot} />
+                    <Link href="/calendario" className={styles.emptyLink}>
+                      Ver calendario
+                    </Link>
+                  </p>
+                </div>
+              )
             }
           >
             {onlySaved && saves.refs.size === 0 && !searching
@@ -476,7 +516,7 @@ export function PostingsBrowser({
                     : "Aquí solo salen las guardadas que siguen entre las ofertas recientes o que encajan con los filtros."
                   : filtered
                     ? "Prueba con menos filtros o quita la ciudad. Algunas industrias tienen pocas ofertas públicas."
-                    : "Estamos conectando las fuentes. La lista se rellena sola una vez al día: vuelve en unos días."}
+                    : "La lista se actualiza una vez al día con fuentes oficiales. Activa las alertas para enterarte en cuanto entren nuevas vacantes."}
           </EmptyState>
         ) : (
           <>

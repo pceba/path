@@ -10,7 +10,6 @@ import {
   Segmented,
   Sheet,
   Text,
-  Tooltip,
 } from "@/components/ui";
 
 /** Interactive demos for `/dev/ui`: the primitives that hold state need a client wrapper. */
@@ -90,19 +89,6 @@ export function SegmentedDemo() {
         { value: "mapa", label: "Mapa" },
       ]}
     />
-  );
-}
-
-export function TooltipDemo() {
-  return (
-    <div style={{ display: "flex", gap: "var(--space-4)", paddingBlockStart: "var(--space-8)" }}>
-      <Tooltip content="Guarda esta guía en tu navegador">
-        <Button variant="secondary">Guardar</Button>
-      </Tooltip>
-      <Tooltip content="Esc cierra">
-        <Button variant="ghost">Pasa el ratón o enfoca</Button>
-      </Tooltip>
-    </div>
   );
 }
 
