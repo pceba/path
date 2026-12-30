@@ -1,0 +1,63 @@
+.scene {
+  --shade: var(--color-panel);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+.photo {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-below);
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-below);
+  background: radial-gradient(
+    ellipse 75% 85% at 50% 55%,
+    color-mix(in srgb, var(--shade) 87%, transparent),
+    color-mix(in srgb, var(--shade) 66%, transparent) 65%,
+    color-mix(in srgb, var(--shade) 52%, transparent)
+  );
+}
+/* The last stretch of the route, from the edge of the page down to the star. */
+.scene::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  block-size: clamp(5.25rem, 9.6vw, 9.25rem);
+  border-inline-start: 3px dotted var(--color-support);
+  translate: -50% 0;
+}
+.text {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-6);
+  max-width: var(--page-wide);
+  margin-inline: auto;
+  padding: clamp(6.875rem, 12vw, 11.25rem) var(--gutter-fluid);
+  text-align: center;
+}
+.text .star {
+  inline-size: clamp(3.5rem, 6vw, 5.25rem);
+  block-size: auto;
+}
+.title {
+  margin: 0;
+  max-width: 11.5em;
+  font-size: clamp(2.5rem, 1.4rem + 4.4vw, 5.25rem);
+  line-height: 1.04;
+  letter-spacing: var(--tracking-hero);
+  text-wrap: balance;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2) var(--space-4);
+}

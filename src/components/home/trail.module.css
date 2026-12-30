@@ -1,0 +1,57 @@
+.root {
+  position: relative;
+  isolation: isolate;
+  view-timeline: --trail block;
+}
+.svg {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-below);
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+.svg path {
+  fill: none;
+}
+.ahead,
+.walked {
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1 9;
+}
+.ahead {
+  stroke: var(--color-rule);
+}
+.walked {
+  stroke: var(--color-accent);
+}
+.reveal {
+  stroke: #fff;
+  stroke-width: 12;
+  stroke-dasharray: 1;
+}
+
+/*
+ * The green line reaches about the middle of the screen as the page scrolls. Without support, or
+ * with reduced motion, the whole route is simply drawn.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: walk linear both;
+      animation-timeline: --trail;
+      animation-range: cover 38vh cover calc(100% - 45vh);
+    }
+  }
+}
+@keyframes walk {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@media (forced-colors: active) {
+  .svg {
+    display: none;
+  }
+}

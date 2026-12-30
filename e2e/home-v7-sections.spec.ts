@@ -4,14 +4,13 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { INDUSTRIES } from "../content/catalog";
 
-// H2 sections of the v7 home (logo wall, industries, tools) on the dev preview page, which only
-// exists under `next dev` (port 3100 in playwright.config.ts; DEV_URL points elsewhere).
+// Sections of the previous home (route, tools) and the logo wall, on the dev preview page, which
+// only exists under `next dev` (port 3100 in playwright.config.ts; DEV_URL points elsewhere). The
+// home itself is covered by home-landing.spec.ts.
 const DEV_URL = process.env.DEV_URL ?? "http://localhost:3100";
 test.use({ baseURL: DEV_URL });
-// Tests titled "home:" run on the real home (BASE_URL); the rest need the dev-only preview page.
-test.beforeEach(({}, info) => {
-  const onlyBuilt = !!process.env.BASE_URL && !process.env.DEV_URL;
-  test.skip(onlyBuilt && !info.title.startsWith("home:"), "dev-only route");
+test.beforeEach(() => {
+  test.skip(!!process.env.BASE_URL && !process.env.DEV_URL, "dev-only route");
 });
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
@@ -137,166 +136,6 @@ test.describe("route", () => {
     // Equal columns, and each marker at the start of its column (where the wave puts its stop).
     expect(new Set(box.map((b) => b.width)).size).toBeLessThanOrEqual(2);
     for (const b of box) expect(Math.abs(b.marker - b.left)).toBeLessThanOrEqual(2);
-  });
-});
-
-test.describe("home on the built site", () => {
-  test.use({ baseURL: process.env.BASE_URL ?? "http://localhost:3000" });
-
-  // The folded-map industries block (docs/briefs/home_industries.md), on the real home.
-  const industries = (page: Page) =>
-    page.getByRole("region", { name: "Una guía detallada por cada industria" });
-  const statusName = (status: string) =>
-    status === "live" ? "guía completa" : "capítulos en esquema";
-
-  test("home: industries, one link per industry named with its status, no Pronto", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    const section = industries(page);
-    const links = section.locator("ul a");
-    await expect(links).toHaveCount(INDUSTRIES.length);
-    for (const [k, i] of INDUSTRIES.entries()) {
-      const link = links.nth(k);
-      await expect(link).toHaveAttribute("href", `/industrias/${i.slug}`);
-      const name = new RegExp(`^${i.title}\\s*, ${statusName(i.status)}$`);
-      await expect(link).toHaveAccessibleName(name);
-      await expect(link).toHaveAccessibleDescription(i.line);
-      // The chapter route has one stop per chapter of that industry, never a fixed number.
-      await expect(link.locator("svg circle")).toHaveCount(i.sections.length);
-    }
-    await expect(section.getByText(/Pronto|En preparación/)).toHaveCount(0);
-    await expect(section.getByRole("link", { name: "Ver el mapa de industrias" })).toBeVisible();
-    await expect(section.getByText("Leyenda", { exact: true })).toBeVisible();
-  });
-
-  test("home: industries, hover and keyboard focus open one fold at a time", async ({
-    page,
-  }, info) => {
-    test.skip(info.project.name !== "desktop", "folded row is for wide screens with hover");
-    await page.goto("/");
-    const section = industries(page);
-    const folds = section.locator("ul > li");
-    const grow = (k: number) =>
-      folds.nth(k).evaluate((el) => parseFloat(getComputedStyle(el).flexGrow));
-    const openOnly = async (k: number) => {
-      for (let j = 0; j < INDUSTRIES.length; j++) {
-        await expect.poll(() => grow(j)).toBeCloseTo(j === k ? 3.6 : 1, 1);
-      }
-    };
-    await section.scrollIntoViewIfNeeded();
-    // First industry is open by default.
-    await openOnly(0);
-    await section.locator("ul a").nth(3).hover();
-    await openOnly(3);
-    await expect(
-      folds.nth(3).locator("span[aria-hidden='true']", { hasText: "Abrir la guía" }),
-    ).toBeVisible();
-    // Keyboard: Tab onto a fold opens it and closes the previous one; focus is visible.
-    await section.locator("ul a").nth(1).focus();
-    await page.mouse.move(0, 0);
-    await openOnly(1);
-    await page.keyboard.press("Tab");
-    await openOnly(2);
-    const outline = await section
-      .locator("ul a")
-      .nth(2)
-      .evaluate((el) => getComputedStyle(el).outlineStyle);
-    expect(outline).not.toBe("none");
-    // Enter follows the link.
-    await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(new RegExp(`/industrias/${INDUSTRIES[2]!.slug}$`));
-  });
-
-  test("home: industries, narrow screens stack the bands with names and lines visible", async ({
-    page,
-  }, info) => {
-    test.skip(info.project.name === "desktop", "narrow only");
-    await page.goto("/");
-    const section = industries(page);
-    await section.scrollIntoViewIfNeeded();
-    const tops: number[] = [];
-    for (const i of INDUSTRIES) {
-      const link = section.locator(`a[href="/industrias/${i.slug}"]`);
-      await expect(link.getByText(i.title, { exact: true }).first()).toBeVisible();
-      await expect(link.getByText(i.line, { exact: true }).first()).toBeVisible();
-      tops.push((await link.boundingBox())!.y);
-    }
-    expect([...tops].sort((a, b) => a - b)).toEqual(tops);
-    expect(new Set(tops).size).toBe(tops.length);
-    const over = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(over).toBeLessThanOrEqual(0);
-  });
-
-  test("home: industries, no transitions under reduced motion and no layout shift", async ({
-    page,
-  }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/");
-    const section = industries(page);
-    const durations = await section.locator("ul, ul > li, ul a span").evaluateAll((els) =>
-      els.map((el) =>
-        getComputedStyle(el)
-          .transitionDuration.split(",")
-          .map((d) => d.trim()),
-      ),
-    );
-    for (const d of durations) expect(d.every((x) => x === "0s")).toBe(true);
-    // The row keeps its height whichever fold is open.
-    const before = (await section.locator("ul").boundingBox())!.height;
-    await section.locator("ul a").nth(2).focus();
-    expect((await section.locator("ul").boundingBox())!.height).toBe(before);
-  });
-
-  test("home: industries, axe clean with and without motion", async ({ page }) => {
-    await page.goto("/");
-    for (const reducedMotion of ["no-preference", "reduce"] as const) {
-      await page.emulateMedia({ reducedMotion });
-      for (const k of [0, 3]) {
-        await industries(page).locator("ul a").nth(k).focus();
-        const results = await new AxeBuilder({ page })
-          .include("#industrias-titulo")
-          .include("section[aria-labelledby='industrias-titulo']")
-          .withTags(TAGS)
-          .analyze();
-        expect(results.violations, `${reducedMotion} ${k}`).toEqual([]);
-      }
-    }
-  });
-
-  test("home: the route heading sits about one section below the logo wall", async ({
-    page,
-  }, info) => {
-    await page.goto("/");
-    const m = await page.evaluate(() => {
-      const wallEl = document.querySelector("#empresas-titulo")!.closest("section")!;
-      const h = document.querySelector("#ruta-titulo")!;
-      const section = parseFloat(getComputedStyle(h.closest("section")!).marginTop);
-      return {
-        gap: h.getBoundingClientRect().top - wallEl.getBoundingClientRect().bottom,
-        section,
-      };
-    });
-    // Was about 200 px at 1280 (a section of margin plus a section of band padding); the route
-    // section now pulls up by most of the band padding. The limits follow --space-section (56 to 112 px).
-    expect(m.section).toBeLessThan(0);
-    const limit = info.project.name === "desktop" ? 150 : 120;
-    expect(m.gap).toBeGreaterThan(40);
-    expect(m.gap).toBeLessThan(limit);
-  });
-
-  test("home: wall and route are on the page, five steps", async ({ page }) => {
-    await page.goto("/");
-    await expect(route(page).getByRole("listitem")).toHaveCount(5);
-    await expect(wall(page).getByRole("listitem")).toHaveCount(FIRMS);
-    // The wall has no repeats in a row on the real page either.
-    const rows = page.locator("[data-copy]");
-    for (let i = 0; i < 4; i++) {
-      const names = await rows.nth(i).locator("li").allTextContents();
-      expect(new Set(names).size).toBe(names.length);
-    }
   });
 });
 

@@ -14,10 +14,14 @@ const bar = (page: Page) => page.getByRole("navigation", { name: "Barra inferior
 const toastRegion = (page: Page) => page.getByRole("region", { name: "Avisos" });
 const box = async (loc: Locator) => (await loc.boundingBox())!;
 
-/** True when the topmost thing at the centre of `loc` is inside an open modal <dialog>. */
+/**
+ * True when `loc` cannot be reached under an open modal: the topmost thing at its centre is inside
+ * the <dialog>, or it has left the screen (the bottom bar hides while a field has the focus).
+ */
 const coveredByModal = (loc: Locator) =>
   loc.evaluate((el) => {
     const r = el.getBoundingClientRect();
+    if (r.top >= window.innerHeight) return !!document.querySelector("dialog[open]");
     const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
     return !!top?.closest("dialog[open]");
   });

@@ -4,8 +4,8 @@ import { INDUSTRIES } from "../content/catalog";
 const noOverflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
-test.describe("home (v7)", () => {
-  test("renders every section: announcement, hero, tiles, logos, route, cards, tools, CTA", async ({
+test.describe("home", () => {
+  test("renders every section: announcement, hero, logos, sectors, stages, promises, closing", async ({
     page,
   }) => {
     await page.goto("/");
@@ -15,7 +15,7 @@ test.describe("home (v7)", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Path te ayuda a construir tu carrera en consultoría",
+        name: "Tu carrera en consultoría empieza aquí",
       }),
     ).toBeVisible();
     const main = page.getByRole("main");
@@ -25,31 +25,23 @@ test.describe("home (v7)", () => {
     await expect(wall.getByRole("listitem").first()).toBeAttached();
     await expect(wall.getByText(/Path no está afiliado/)).toBeAttached();
 
-    const route = main.getByRole("region", { name: "Desde el primer paso hasta la oferta" });
-    await expect(route.getByRole("listitem")).toHaveCount(5);
-    await expect(main.getByRole("heading", { name: /Todo lo que necesitas/ })).toBeAttached();
-    await expect(main.getByRole("heading", { name: /Tu primer paso/ })).toBeAttached();
+    await expect(main.getByRole("heading", { level: 2 })).toHaveText([
+      "Empresas que analizan las guías",
+      "¿En qué quieres trabajar?",
+      "Un camino, tres etapas",
+      "Lo que puedes esperar de Path",
+      "Tu primer paso, sabiendo a dónde llevas el segundo",
+    ]);
     for (const i of INDUSTRIES) {
       await expect(main.locator(`a[href="/industrias/${i.slug}"]`).first()).toBeAttached();
     }
     // The home is a wide page: the header lines up with the hero.
     await expect(page.locator('[data-page-width="wide"]')).toHaveCount(1);
-    // Decorative art is hidden from assistive tech; the hero relief is a labelled image.
+    // Decorative art is hidden from assistive tech.
     expect(await page.locator("main svg:not([aria-hidden='true']):not([role='img'])").count()).toBe(
       0,
     );
     expect(await noOverflow(page)).toBe(true);
-  });
-
-  test("scroll reveals show their content", async ({ page }) => {
-    await page.goto("/");
-    const heading = page.getByRole("heading", { name: /Todo lo que necesitas/ });
-    await heading.scrollIntoViewIfNeeded();
-    await expect
-      .poll(() =>
-        heading.evaluate((el) => getComputedStyle(el.closest("[data-reveal]") ?? el).opacity),
-      )
-      .toBe("1");
   });
 
   test("no WebAssembly is requested on the home", async ({ page }) => {
