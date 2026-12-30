@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Scene } from "@/components/art/Scene";
 import { PracticeApp } from "@/components/practice/PracticeApp";
-import { MODES, type ModeId } from "@/lib/practice/modes";
+import { MODE_META, type ModeId } from "@/lib/practice/mode-meta";
 import { Page, PageActionSlot, PageHeader, ROUTES } from "@/components/ui";
 import styles from "./practica.module.css";
 
@@ -32,12 +32,12 @@ function modeFrom(
   industria: string | string[] | undefined,
 ): ModeId | undefined {
   const modeValue = Array.isArray(modo) ? modo[0] : modo;
-  const direct = MODES.find((m) => m.id === modeValue)?.id;
+  const direct = MODE_META.find((m) => m.id === modeValue)?.id;
   if (direct) return direct;
   const industryValue = Array.isArray(industria) ? industria[0] : industria;
   if (!industryValue) return undefined;
   const mapped = INDUSTRY_MODE[industryValue];
-  return mapped ? MODES.find((m) => m.id === mapped)?.id : undefined;
+  return mapped ? MODE_META.find((m) => m.id === mapped)?.id : undefined;
 }
 
 export default async function PracticePage({ searchParams }: { searchParams: Search }) {

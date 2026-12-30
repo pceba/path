@@ -73,7 +73,7 @@ pub fn rank(profile: &Profile, postings: &[Posting], lexicon: &Lexicon) -> Vec<R
         })
         .collect();
     // `sort_by` is stable, but we compare `index` explicitly anyway so the contract does not
-    // silently depend on that. `Option<DateTime>` orders `None` below any date, which is what
+    // silently depend on that. `Option<Timestamp>` orders `None` below any date, which is what
     // puts undated postings last when we compare newest-first.
     ranked.sort_by(|a, b| {
         b.score
@@ -383,8 +383,8 @@ fn push_unique(list: &mut Vec<String>, item: String) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::{TimeZone, Utc};
     use cw_domain::{Level, Source};
+    use jiff::Timestamp;
 
     fn posting(title: &str, industry: Industry) -> Posting {
         Posting {
@@ -592,9 +592,9 @@ mod tests {
             ..Profile::default()
         };
         let mut old = posting("Analyst A", Industry::Consulting);
-        old.posted_at = Some(Utc.with_ymd_and_hms(2026, 1, 1, 0, 0, 0).unwrap());
+        old.posted_at = Some("2026-01-01T00:00:00Z".parse::<Timestamp>().unwrap());
         let mut new = posting("Analyst B", Industry::Consulting);
-        new.posted_at = Some(Utc.with_ymd_and_hms(2026, 6, 1, 0, 0, 0).unwrap());
+        new.posted_at = Some("2026-06-01T00:00:00Z".parse::<Timestamp>().unwrap());
         let undated = posting("Analyst C", Industry::Consulting);
         let wrong_industry = posting("Analyst D", Industry::BigLaw);
         let postings = [old, wrong_industry, undated, new];
@@ -673,7 +673,7 @@ mod tests {
         remote_posting.remote = true;
         remote_posting.city = None;
         remote_posting.location = Some("Remote - Europe".into());
-        remote_posting.posted_at = Some(Utc.with_ymd_and_hms(2026, 7, 1, 0, 0, 0).unwrap());
+        remote_posting.posted_at = Some("2026-07-01T00:00:00Z".parse::<Timestamp>().unwrap());
 
         let mut partial_role_posting = posting(
             "Analista Financiero (DCF, r, sap)",
@@ -681,7 +681,7 @@ mod tests {
         );
         partial_role_posting.city = Some("Barcelona".into());
         partial_role_posting.location = Some("Barcelona, Spain".into());
-        partial_role_posting.posted_at = Some(Utc.with_ymd_and_hms(2026, 5, 1, 0, 0, 0).unwrap());
+        partial_role_posting.posted_at = Some("2026-05-01T00:00:00Z".parse::<Timestamp>().unwrap());
 
         let mut exact_skill_posting =
             posting("Junior Consultant - SAP, SQL, SAS", Industry::Consulting);

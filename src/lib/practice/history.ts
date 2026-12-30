@@ -1,5 +1,5 @@
 import type { Feedback } from "./feedback";
-import { getMode, MODES, type ModeId } from "./modes";
+import { getModeMeta, MODE_META, type ModeId } from "./mode-meta";
 
 /**
  * Practice history: one small record per finished session, kept in this browser only. It holds
@@ -23,7 +23,7 @@ export type HistoryEntry = {
   turns: number;
 };
 
-const MODE_IDS = new Set<string>(MODES.map((m) => m.id));
+const MODE_IDS = new Set<string>(MODE_META.map((m) => m.id));
 
 function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
@@ -36,7 +36,7 @@ function parseEntry(raw: unknown): HistoryEntry | null {
   if (typeof mode !== "string" || !MODE_IDS.has(mode)) return null;
   if (typeof date !== "string" || Number.isNaN(Date.parse(date))) return null;
   if (!isObject(scores)) return null;
-  const known = new Set(getMode(mode as ModeId).rubric.map((c) => c.id));
+  const known = new Set(getModeMeta(mode as ModeId).rubric.map((c) => c.id));
   const clean: Record<string, number> = {};
   for (const [k, v] of Object.entries(scores)) {
     if (!known.has(k)) continue;
@@ -133,7 +133,7 @@ export type CriterionTrend = {
 export function trendFor(list: HistoryEntry[], mode: ModeId): CriterionTrend[] {
   const entries = list.filter((e) => e.mode === mode);
   if (entries.length === 0) return [];
-  return getMode(mode).rubric.flatMap((c) => {
+  return getModeMeta(mode).rubric.flatMap((c) => {
     const scores = entries.flatMap((e) => (e.scores[c.id] ? [e.scores[c.id] as number] : []));
     if (scores.length === 0) return [];
     const latest = scores[scores.length - 1] as number;

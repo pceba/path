@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type RefObject } from "react";
+import { useHydrated } from "@/lib/browser/use-hydrated";
 import { mapWasmError } from "@/lib/cv-wasm-errors";
 import type { Industry } from "@/lib/generated/Industry";
 import type { Profile } from "@/lib/generated/Profile";
@@ -9,7 +10,7 @@ import type { Ranked } from "@/lib/generated/Ranked";
 import { SupersededRequestError } from "@/lib/wasm-worker/protocol";
 import { INDUSTRY_LABELS, LEVELS, type Posting } from "@/lib/postings/types";
 import { explainReasons } from "@/lib/match/reasons";
-import type { ResolvedLink } from "@/lib/match/links";
+import type { ResolvedLink } from "@/lib/match/gap-links";
 import {
   activeSlot,
   addProfile,
@@ -109,10 +110,26 @@ export function Encaje({
   gapLinks?: Record<string, ResolvedLink>;
 }) {
   const [retrying, setRetrying] = useState(false);
-  const [profile, setProfile] = useState<Profile>(EMPTY_PROFILE);
-  const [savedBook, setBook] = useState<ProfileBook>(() => newBook());
+  const hydrated = useHydrated();
+  // Read the saved profile only after hydration (localStorage does not exist on the server).
+  // The working profile (`carrera-web.profile.v1`) is the truth; the book of named profiles only
+  // remembers the slots. With no working profile saved, a leftover book is stale (the person
+  // cleared their data) and is dropped, so nothing deleted comes back.
+  const initialStored = useMemo(() => {
+    if (!hydrated) return { profile: EMPTY_PROFILE, book: newBook() };
+    const saved = loadProfile();
+    if (!saved) return { profile: EMPTY_PROFILE, book: newBook() };
+    const stored = loadBook();
+    return {
+      profile: saved,
+      book: stored ? updateActive(stored, saved) : newBook(saved),
+    };
+  }, [hydrated]);
+  const [profileOverride, setProfileOverride] = useState<Profile | null>(null);
+  const [bookOverride, setBookOverride] = useState<ProfileBook | null>(null);
+  const profile = profileOverride ?? initialStored.profile;
+  const savedBook = bookOverride ?? initialStored.book;
   const [bookMessage, setBookMessage] = useState("");
-  const [hydrated, setHydrated] = useState(false);
   const [status, setStatus] = useState<{ tone: "status" | "alert"; text: string } | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
   const [readingCv, setReadingCv] = useState(false);
@@ -132,23 +149,6 @@ export function Encaje({
     profile: EMPTY_PROFILE,
     book: savedBook,
   });
-
-  // Read the saved profile after mount (localStorage does not exist on the server). The working
-  // profile (`carrera-web.profile.v1`) is the truth; the book of named profiles only remembers
-  // the slots. With no working profile saved, a leftover book is stale (the person cleared their
-  // data) and is dropped, so nothing deleted comes back.
-  useEffect(() => {
-    const saved = loadProfile();
-    const stored = saved ? loadBook() : null;
-    // Syncing from an external store (the browser's storage) once on mount is what effects are for.
-    /* eslint-disable react-hooks/set-state-in-effect */
-    if (saved) {
-      setProfile(saved);
-      setBook(stored ? updateActive(stored, saved) : newBook(saved));
-    }
-    /* eslint-enable react-hooks/set-state-in-effect */
-    setHydrated(true);
-  }, []);
 
   // The active slot always mirrors the working profile; it is derived, not synced by an effect.
   const book = useMemo(() => updateActive(savedBook, profile), [savedBook, profile]);
@@ -252,7 +252,7 @@ export function Encaje({
     const nextProfile = { ...latestRef.current.profile, ...patch };
     const nextBook = updateActive(latestRef.current.book, nextProfile);
     latestRef.current = { profile: nextProfile, book: nextBook };
-    setProfile((p) => ({ ...p, ...patch }));
+    setProfileOverride(nextProfile);
   }, []);
 
   async function onFile(file: File | undefined) {
@@ -274,14 +274,17 @@ export function Encaje({
       // Detected lists replace the old ones only when something was found; roles and the remote
       // preference are never detected, so they are kept.
       persistRef.current = true;
-      setProfile((p) => ({
-        ...p,
-        industries: detected.industries.length ? detected.industries : p.industries,
-        skills: detected.skills.length ? detected.skills : p.skills,
-        languages: detected.languages.length ? detected.languages : p.languages,
-        locations: detected.locations.length ? detected.locations : p.locations,
-        education: detected.education.length ? detected.education : p.education,
-      }));
+      setProfileOverride((prev) => {
+        const p = prev ?? initialStored.profile;
+        return {
+          ...p,
+          industries: detected.industries.length ? detected.industries : p.industries,
+          skills: detected.skills.length ? detected.skills : p.skills,
+          languages: detected.languages.length ? detected.languages : p.languages,
+          locations: detected.locations.length ? detected.locations : p.locations,
+          education: detected.education.length ? detected.education : p.education,
+        };
+      });
       const found = detected.skills.length + detected.languages.length + detected.locations.length;
       setStatus({
         tone: "status",
@@ -316,8 +319,8 @@ export function Encaje({
     pendingRawDraftsRef.current = {};
     clearProfile();
     clearBook();
-    setProfile(EMPTY_PROFILE);
-    setBook(newBook());
+    setProfileOverride(EMPTY_PROFILE);
+    setBookOverride(newBook());
     setFileName(null);
     setStatus({
       tone: "status",
@@ -335,8 +338,8 @@ export function Encaje({
     const next = switchTo(currentBook, id);
     const nextProfile = activeSlot(next).profile;
     persistRef.current = true;
-    setBook(next);
-    setProfile(nextProfile);
+    setBookOverride(next);
+    setProfileOverride(nextProfile);
     persistNow(nextProfile, next);
     setBookMessage(`Perfil activo: ${activeSlot(next).name}.`);
   }
@@ -354,8 +357,8 @@ export function Encaje({
       return;
     }
     persistRef.current = true;
-    setProfile(mergedProfile);
-    setBook(next);
+    setProfileOverride(mergedProfile);
+    setBookOverride(next);
     persistNow(mergedProfile, next);
     setBookMessage(`Perfil nuevo creado y activo: ${activeSlot(next).name}. Ponle nombre.`);
   }
@@ -365,8 +368,8 @@ export function Encaje({
     const currentBook = updateActive(book, mergedProfile);
     const next = renameProfile(currentBook, id, name);
     persistRef.current = true;
-    setProfile(mergedProfile);
-    setBook(next);
+    setProfileOverride(mergedProfile);
+    setBookOverride(next);
     persistNow(mergedProfile, next);
     setBookMessage(`Perfil renombrado: ${activeSlot(next).name}.`);
   }
@@ -376,8 +379,8 @@ export function Encaje({
     const next = removeProfile(book, id);
     const nextProfile = activeSlot(next).profile;
     persistRef.current = true;
-    setBook(next);
-    setProfile(nextProfile);
+    setBookOverride(next);
+    setProfileOverride(nextProfile);
     persistNow(nextProfile, next);
     setBookMessage(`Perfil «${gone}» eliminado. Perfil activo: ${activeSlot(next).name}.`);
   }

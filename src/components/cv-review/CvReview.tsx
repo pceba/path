@@ -5,6 +5,7 @@ import { AiDisclosure } from "@/components/byok/AiDisclosure";
 import { KeyStep } from "@/components/byok/KeyStep";
 import { EmptyArt } from "@/components/art";
 import { useFocusOnTransition, useReturnFocus } from "@/lib/a11y/focus";
+import { useHydrated } from "@/lib/browser/use-hydrated";
 import { ByokError, PROVIDERS, streamChat, type ProviderId } from "@/lib/byok";
 import { useStoredKey } from "@/lib/byok/use-key";
 import { mapWasmError } from "@/lib/cv-wasm-errors";
@@ -89,13 +90,11 @@ export function CvReview({
   const [review, setReview] = useState<Review | null>(null);
   const [rawReply, setRawReply] = useState<string | null>(null);
   const [reviewedFor, setReviewedFor] = useState<IndustryOption | null>(null);
-  const [saved, setSaved] = useState<SavedReview | null>(null);
+  const hydrated = useHydrated();
+  const [savedOverride, setSavedOverride] = useState<SavedReview | null | undefined>(undefined);
+  const initialSaved = useMemo(() => (hydrated ? loadSaved() : null), [hydrated]);
+  const saved = savedOverride === undefined ? initialSaved : savedOverride;
 
-  // The saved result lives in localStorage, which does not exist on the server.
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- read the browser store once after mount
-    setSaved(loadSaved());
-  }, []);
   // Leaving the page cancels a request in flight.
   useEffect(() => () => abort.current?.abort(), []);
 
@@ -255,7 +254,7 @@ export function CvReview({
       review,
     };
     if (writeSaved(next)) {
-      setSaved(next);
+      setSavedOverride(next);
       toast("Revisión guardada en este navegador");
     } else {
       toast("Tu navegador no deja guardar. La revisión sigue aquí hasta que cierres la página.");
@@ -264,7 +263,7 @@ export function CvReview({
 
   function forgetSaved() {
     clearSaved();
-    setSaved(null);
+    setSavedOverride(null);
     toast("Revisión borrada de este navegador");
   }
 

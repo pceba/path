@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Dialog } from "@/components/ui";
+import { Button, Dialog, SubmitButton } from "@/components/ui";
 import styles from "./alerts.module.css";
 
 /** Delete asks first: a native modal dialog, then a plain form post to the server action. */
@@ -18,9 +18,9 @@ export function DeleteSubscription({ action }: { action: () => void | Promise<vo
           cuando quieras.
         </p>
         <form action={action} className={styles.actions}>
-          <Button type="submit" variant="danger">
+          <SubmitButton variant="danger" pendingLabel="Eliminando…">
             Sí, eliminar
-          </Button>
+          </SubmitButton>
           <Button variant="secondary" onClick={() => setOpen(false)}>
             Cancelar
           </Button>

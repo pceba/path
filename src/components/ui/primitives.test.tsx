@@ -239,8 +239,27 @@ describe("Segmented", () => {
       />,
     );
     expect(out).toContain('role="radiogroup"');
+    expect(out).not.toContain('aria-disabled="true"');
     expect(out.match(/role="radio"/g)).toHaveLength(2);
     expect(out.match(/tabindex="0"/g)).toHaveLength(1);
     expect(out).toContain('aria-checked="true"');
+  });
+
+  it("marks the radiogroup aria-disabled and disables every radio button when disabled", () => {
+    const out = html(
+      <Segmented
+        label="Proveedor"
+        value="a"
+        disabled
+        onChange={() => {}}
+        options={[
+          { value: "a", label: "Gemini" },
+          { value: "b", label: "Claude" },
+        ]}
+      />,
+    );
+    expect(out).toContain('role="radiogroup"');
+    expect(out).toContain('aria-disabled="true"');
+    expect(out.match(/disabled=""/g)).toHaveLength(2);
   });
 });

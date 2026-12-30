@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { Button, Tag } from "@/components/ui";
 import { useFocusOnTransition } from "@/lib/a11y/focus";
-import { INDUSTRIES } from "../../../content/catalog";
+import { getIndustryMeta } from "../../../content/catalog-meta";
 import { QUESTIONS, QUIZ_INDUSTRIES, type QuizIndustry } from "@/lib/quiz/questions";
 import { decodeAnswers, encodeAnswers, rank, reasons } from "@/lib/quiz/score";
 import { formatDiagnosticShareText } from "@/lib/share/format";
@@ -26,7 +26,7 @@ function setHash(value: string) {
 }
 
 const labelOf = (slug: QuizIndustry) => QUIZ_INDUSTRIES.find((i) => i.slug === slug)!;
-const isLive = (slug: string) => INDUSTRIES.find((i) => i.slug === slug)?.status === "live";
+const isLive = (slug: string) => getIndustryMeta(slug)?.status === "live";
 
 export function Quiz() {
   const hash = useSyncExternalStore(subscribe, readHash, () => "");

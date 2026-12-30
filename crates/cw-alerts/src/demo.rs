@@ -1,12 +1,12 @@
 //! Fictional data for the dry run when Supabase is not connected. Nothing here is real: the
 //! addresses use the reserved `example.com` domain and the companies do not exist.
 
-use chrono::{DateTime, Duration, Utc};
+use jiff::{SignedDuration, Timestamp};
 use serde_json::json;
 
 use crate::model::{Candidate, Recipient};
 
-pub fn recipients(now: DateTime<Utc>) -> Vec<Recipient> {
+pub fn recipients(now: Timestamp) -> Vec<Recipient> {
     let rows = json!([
         {
             "subscription_id": "demo-1",
@@ -16,7 +16,7 @@ pub fn recipients(now: DateTime<Utc>) -> Vec<Recipient> {
             "skills": ["SQL", "Python"],
             "locations": ["Madrid"],
             "remote": "any",
-            "last_sent_at": (now - Duration::days(1)).to_rfc3339(),
+            "last_sent_at": (now - SignedDuration::from_hours(24)).to_string(),
             "unsubscribe_token": "demo-token-1"
         },
         {
@@ -27,16 +27,16 @@ pub fn recipients(now: DateTime<Utc>) -> Vec<Recipient> {
             "skills": [],
             "locations": ["Barcelona"],
             "remote": "onsite",
-            "last_sent_at": (now - Duration::days(1)).to_rfc3339(),
+            "last_sent_at": (now - SignedDuration::from_hours(24)).to_string(),
             "unsubscribe_token": "demo-token-2"
         }
     ]);
     serde_json::from_value(rows).expect("demo recipients are valid")
 }
 
-pub fn candidates(now: DateTime<Utc>) -> Vec<Candidate> {
-    let fresh = (now - Duration::hours(6)).to_rfc3339();
-    let old = (now - Duration::days(3)).to_rfc3339();
+pub fn candidates(now: Timestamp) -> Vec<Candidate> {
+    let fresh = (now - SignedDuration::from_hours(6)).to_string();
+    let old = (now - SignedDuration::from_hours(3 * 24)).to_string();
     let rows = json!([
         {
             "source": "greenhouse", "external_id": "d1", "source_url": "https://example.com/d1",

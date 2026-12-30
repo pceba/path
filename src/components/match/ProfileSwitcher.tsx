@@ -1,10 +1,55 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState, type RefObject } from "react";
 import { Button, Chip, Input } from "@/components/ui";
 import { useReturnFocus } from "@/lib/a11y/focus";
 import { MAX_NAME, MAX_PROFILES, activeSlot, type ProfileBook } from "@/lib/match/profiles";
 import styles from "./encaje.module.css";
+
+function RenameProfileForm({
+  inputId,
+  initialName,
+  nameInputRef,
+  onSave,
+  onCancel,
+}: {
+  inputId: string;
+  initialName: string;
+  nameInputRef: RefObject<HTMLInputElement | null>;
+  onSave: (name: string) => void;
+  onCancel: () => void;
+}) {
+  const [draft, setDraft] = useState(initialName);
+
+  return (
+    <form
+      className={styles.inlineForm}
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSave(draft);
+      }}
+    >
+      <label htmlFor={inputId} className={styles.inlineLabel}>
+        Nombre del perfil
+      </label>
+      <Input
+        id={inputId}
+        ref={nameInputRef}
+        value={draft}
+        maxLength={MAX_NAME}
+        onChange={(e) => setDraft(e.target.value)}
+      />
+      <div className={styles.actions}>
+        <Button type="submit" variant="primary">
+          Guardar nombre
+        </Button>
+        <Button type="button" variant="ghost" onClick={onCancel}>
+          Cancelar
+        </Button>
+      </div>
+    </form>
+  );
+}
 
 /**
  * Up to three named profiles, one active. Switching is a chip group (a "choose one" with names
@@ -29,7 +74,6 @@ export function ProfileSwitcher({
   const active = activeSlot(book);
   const [mode, setMode] = useState<"idle" | "rename" | "remove">("idle");
   const [renameOpener, setRenameOpener] = useState<"rename" | "duplicate">("rename");
-  const [draft, setDraft] = useState(active.name);
   const nameInput = useRef<HTMLInputElement>(null);
   const removeConfirmRef = useRef<HTMLDivElement>(null);
   const renameTriggerRef = useRef<HTMLButtonElement>(null);
@@ -38,13 +82,6 @@ export function ProfileSwitcher({
   const activeChipRef = useRef<HTMLButtonElement>(null);
   const inputId = useId();
   const full = book.profiles.length >= MAX_PROFILES;
-
-  // Entering rename mode (also right after "Duplicar") starts from the active profile's name.
-  useEffect(() => {
-    // Syncing a draft with the selected slot when the editor opens is an effect's job here.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (mode === "rename") setDraft(active.name);
-  }, [mode, active.id, active.name]);
 
   useReturnFocus(
     mode === "rename",
@@ -88,33 +125,17 @@ export function ProfileSwitcher({
       </div>
 
       {mode === "rename" ? (
-        <form
-          className={styles.inlineForm}
-          onSubmit={(e) => {
-            e.preventDefault();
-            onRename(active.id, draft);
+        <RenameProfileForm
+          key={`${active.id}:${active.name}`}
+          inputId={inputId}
+          initialName={active.name}
+          nameInputRef={nameInput}
+          onSave={(name) => {
+            onRename(active.id, name);
             setMode("idle");
           }}
-        >
-          <label htmlFor={inputId} className={styles.inlineLabel}>
-            Nombre del perfil
-          </label>
-          <Input
-            id={inputId}
-            ref={nameInput}
-            value={draft}
-            maxLength={MAX_NAME}
-            onChange={(e) => setDraft(e.target.value)}
-          />
-          <div className={styles.actions}>
-            <Button type="submit" variant="primary">
-              Guardar nombre
-            </Button>
-            <Button type="button" variant="ghost" onClick={() => setMode("idle")}>
-              Cancelar
-            </Button>
-          </div>
-        </form>
+          onCancel={() => setMode("idle")}
+        />
       ) : mode === "remove" ? (
         <div
           ref={removeConfirmRef}

@@ -3,7 +3,7 @@ import { EmptyArt } from "@/components/art";
 import { EmptyState, formatDate, Tag } from "@/components/ui";
 import type { Industry } from "@/lib/generated/Industry";
 import { skillGaps, type GapItem } from "@/lib/match/gaps";
-import { gapKey, type ResolvedLink } from "@/lib/match/links";
+import { gapKey, type ResolvedLink } from "@/lib/match/gap-links";
 import { SKILLS } from "@/lib/match/skills";
 import { INDUSTRY_LABELS } from "@/lib/postings/types";
 import styles from "./encaje.module.css";
