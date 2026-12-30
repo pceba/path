@@ -135,12 +135,10 @@ test.describe("reduced motion", () => {
     await scrollThrough(page);
     await page.waitForTimeout(3000);
     await expect(word).toHaveText("consultoría");
-    // The route line is static and fully drawn (no scroll-driven clip).
-    const route = page.getByRole("region", { name: "Desde el primer paso hasta la oferta" });
-    const drawn = await route.evaluate((el) =>
-      [...el.querySelectorAll("li")].map((li) => getComputedStyle(li, "::after").animationName),
-    );
-    expect(drawn.every((n) => n === "none")).toBe(true);
+    // The route line is static and fully drawn (no scroll-driven reveal).
+    const reveal = page.getByTestId("route-trail").locator("mask path");
+    await expect(reveal).toHaveCSS("animation-name", "none");
+    await expect(reveal).toHaveCSS("stroke-dashoffset", "0px");
     expect(await longAnimations(page), "animations seen running").toEqual([]);
   });
 

@@ -1,48 +1,38 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-// The home hero (v9, interactive product showcase): headline with the letter-cascade word,
-// verifiable lead, dual CTA, trust micro-bar, and interactive cited-data industry showcase.
+// The home hero (docs/decisions.md 016): "Tu carrera en ... empieza aquí" with the letter-cascade
+// word, one line, two actions and the Madrid towers. No figures.
 const PATH = "/";
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 const rotator = (page: Page) => page.getByTestId("hero-rotator");
 const activeWord = (page: Page) => rotator(page).locator("[data-active]").textContent();
-const showcase = (page: Page) =>
-  page.getByRole("region", { name: "Vista rápida de guías en España" });
+const NAME = "Tu carrera en consultoría empieza aquí";
+const hero = (page: Page) => page.getByRole("region", { name: NAME });
 
 test.describe("hero headline and conversion", () => {
-  test("accessible name, verifiable lead, dual CTAs and trust micro-bar render above the fold", async ({
-    page,
-  }) => {
+  test("accessible name, one line and two actions, with no figures", async ({ page }) => {
     await page.goto(PATH);
-    await expect(
-      page.getByRole("heading", {
-        level: 1,
-        name: "Path te ayuda a construir tu carrera en consultoría",
-      }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: NAME })).toBeVisible();
     await expect(rotator(page)).toHaveAttribute("aria-hidden", "true");
     await expect(
-      page.getByText(/^Guías con fuentes verificadas en España, rangos salariales citados/),
+      hero(page).getByText(/^Entiende el sector, prepara las entrevistas/),
     ).toBeVisible();
-
-    const hero = page.getByRole("region", { name: /Path te ayuda a construir/ });
-    await expect(
-      hero.getByRole("link", { name: /Analizar mi CV en el navegador/ }),
-    ).toHaveAttribute("href", "/encaje");
-    await expect(hero.getByRole("link", { name: "Explorar guías" })).toHaveAttribute(
+    await expect(hero(page).getByRole("link")).toHaveCount(2);
+    await expect(hero(page).getByRole("link", { name: "Elegir industria" })).toHaveAttribute(
       "href",
       "/industrias",
     );
-
-    const trust = hero.getByRole("list", { name: "Garantías de Path" });
-    await expect(trust.getByRole("listitem")).toHaveCount(4);
-    await expect(trust).toContainText("Tu CV nunca sale del navegador");
-    await expect(trust).toContainText("Fuentes citadas con fecha");
+    await expect(hero(page).getByRole("link", { name: "Revisar mi CV" })).toHaveAttribute(
+      "href",
+      "/preparacion/cv/revisar",
+    );
+    // Pablo, 2026-12-29: too much data in the old hero, and no salaries.
+    expect(await hero(page).innerText()).not.toMatch(/[\d€%]/);
   });
 
-  test("the word is upright, larger than the h1 line, in the accent colour", async ({ page }) => {
+  test("the word is upright, the size of the h1, in the accent colour", async ({ page }) => {
     await page.goto(PATH);
     const h1 = page.getByRole("heading", { level: 1 });
     const h1Size = await h1.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
@@ -51,7 +41,7 @@ test.describe("hero headline and conversion", () => {
       return { size: parseFloat(s.fontSize), style: s.fontStyle, color: s.color };
     });
     expect(word.style).toBe("normal");
-    expect(word.size).toBeGreaterThan(h1Size);
+    expect(word.size).toBe(h1Size);
     const accent = await page.evaluate(() => {
       const probe = document.createElement("i");
       probe.style.color = "var(--color-accent)";
@@ -129,109 +119,25 @@ test.describe("hero headline and conversion", () => {
   });
 });
 
-test.describe("interactive product showcase", () => {
-  test("tabs switch cited Spanish dossiers via click and keyboard", async ({ page }) => {
-    await page.goto(PATH);
-    const card = showcase(page);
-    await expect(card).toBeVisible();
-
-    const tabs = card.getByRole("tablist", { name: "Elige una industria" }).getByRole("tab");
-    await expect(tabs).toHaveCount(4);
-    await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
-
-    const panel = card.getByRole("tabpanel");
-    await expect(panel).toContainText("18.210–31.021 €");
-    await expect(panel.getByRole("link", { name: /BOE-A-2026-9024/ })).toHaveAttribute(
-      "href",
-      "/industrias/consultoria/sueldos",
-    );
-    await expect(panel.getByRole("link", { name: /Leer guía de Consultoría/ })).toHaveAttribute(
-      "href",
-      "/industrias/consultoria",
-    );
-
-    // Keyboard navigation across tabs.
-    await tabs.nth(0).focus();
-    await page.keyboard.press("ArrowRight");
-    await expect(tabs.nth(1)).toBeFocused();
-    await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
-    await expect(panel).toContainText("45–65K € + 10–40 %");
-    await expect(panel.getByRole("link", { name: /Michael Page 2026/ })).toHaveAttribute(
-      "href",
-      "/industrias/banca-de-inversion/sueldos",
-    );
-
-    // Click third tab.
-    await tabs.nth(2).click();
-    await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true");
-    await expect(panel).toContainText("46.026 € júnior");
-    await expect(panel.getByRole("link", { name: /Leer guía de Big Law/ })).toHaveAttribute(
-      "href",
-      "/industrias/big-law",
-    );
-
-    // Click fourth tab (E31 IA & Data Science).
-    await tabs.nth(3).click();
-    await expect(tabs.nth(3)).toHaveAttribute("aria-selected", "true");
-    await expect(panel).toContainText("17.819–30.904 €");
-    await expect(panel.getByRole("link", { name: /Leer guía de IA/ })).toHaveAttribute(
-      "href",
-      "/industrias/inteligencia-artificial",
-    );
-
-    // Diagnostic shortcut at the bottom of the card.
-    await expect(card.getByRole("link", { name: /Hacer diagnóstico/ })).toHaveAttribute(
-      "href",
-      "/diagnostico",
-    );
-  });
-
-  test("complete hero including trust bar and showcase footer fits above the fold at 1280x720", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1280, height: 720 });
-    await page.goto(PATH);
-    const hero = page.getByRole("region", { name: /Path te ayuda a construir/ });
-    const lastTrustItem = hero
-      .getByRole("list", { name: "Garantías de Path" })
-      .getByRole("listitem")
-      .last();
-    const footLink = showcase(page).getByRole("link", { name: /Hacer diagnóstico/ });
-    const [trustBox, footBox] = await Promise.all([
-      lastTrustItem.boundingBox(),
-      footLink.boundingBox(),
-    ]);
-    expect(trustBox).not.toBeNull();
-    expect(footBox).not.toBeNull();
-    expect(trustBox!.y + trustBox!.height).toBeLessThanOrEqual(720);
-    expect(footBox!.y + footBox!.height).toBeLessThanOrEqual(720);
-  });
-
-  test("on desktop the showcase sits beside the lead; on mobile it sits below the trust bar", async ({
-    page,
-    isMobile,
-  }) => {
-    await page.goto(PATH);
-    const trust = page.getByRole("list", { name: "Garantías de Path" });
-    const [trustBox, cardBox] = await Promise.all([
-      trust.boundingBox(),
-      showcase(page).boundingBox(),
-    ]);
-    if (isMobile) {
-      expect(cardBox!.y).toBeGreaterThanOrEqual(trustBox!.y + trustBox!.height - 1);
-    } else {
-      expect(cardBox!.x).toBeGreaterThan(trustBox!.x + trustBox!.width - 1);
-    }
-  });
+test("text and actions fit above the fold at 1280x720, and the picture is decoration", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto(PATH);
+  const cta = (await hero(page).getByRole("link", { name: "Elegir industria" }).boundingBox())!;
+  expect(cta.y + cta.height).toBeLessThanOrEqual(720);
+  const scene = page.getByTestId("hero-scene");
+  await expect(scene).toHaveAttribute("aria-hidden", "true");
+  await expect(scene.locator("img")).toHaveJSProperty("complete", true);
 });
 
-// The headline must never collide with the showcase card, whichever industry the rotator shows.
+// The headline must never collide with the towers, whichever industry the rotator shows.
 for (const width of [1024, 1280]) {
-  test.describe(`headline and showcase at ${width}px`, () => {
+  test.describe(`headline and towers at ${width}px`, () => {
     test.use({ viewport: { width, height: 860 } });
 
-    test("every rotating word ends clear of the showcase card", async ({ page, isMobile }) => {
-      test.skip(isMobile, "stacked layout: showcase sits under the CTAs on mobile");
+    test("every rotating word ends clear of the towers", async ({ page, isMobile }) => {
+      test.skip(isMobile, "stacked layout: the towers sit under the actions");
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto(PATH);
       const edges = await page.evaluate(() => {
@@ -242,9 +148,11 @@ for (const width of [1024, 1280]) {
         const words = [...rot.querySelectorAll<HTMLElement>("[data-word]")].map(
           (s) => s.dataset.word!,
         );
-        const card = document
-          .querySelector<HTMLElement>("[aria-label='Vista rápida de guías en España']")!
-          .getBoundingClientRect().left;
+        const scene = document
+          .querySelector<HTMLElement>("[data-testid=hero-scene] img")!
+          .getBoundingClientRect();
+        // The first tower starts 9% into the picture; left of it there are only low roofs.
+        const towers = scene.left + scene.width * 0.09;
         const copy = rot.cloneNode(false) as HTMLElement;
         copy.removeAttribute("data-testid");
         copy.style.cssText = `position:absolute;visibility:hidden;left:${box.left + scrollX}px;top:${
@@ -254,6 +162,7 @@ for (const width of [1024, 1280]) {
         const right = words.map((w) => {
           const line = document.createElement("span");
           line.className = live.className;
+          line.toggleAttribute("data-long", w.length > 16);
           line.innerHTML = w
             .split(" ")
             .map((p) => `<span class="${part.className}">${p}</span>`)
@@ -267,63 +176,17 @@ for (const width of [1024, 1280]) {
           };
         });
         copy.remove();
-        return { card, right };
+        return { towers, right };
       });
       expect(edges.right.map((e) => e.word)).toContain("emprendimiento");
       for (const { word, right } of edges.right) {
-        expect(right, `"${word}" must end left of the showcase card`).toBeLessThanOrEqual(
-          edges.card - 24,
+        expect(right, `"${word}" must end left of the towers`).toBeLessThanOrEqual(
+          edges.towers - 24,
         );
       }
     });
   });
 }
-
-test.describe("dashed backdrop", () => {
-  test("one set of dashed lines runs the whole length of the home, behind the content", async ({
-    page,
-    isMobile,
-  }) => {
-    await page.goto(PATH);
-    const lines = page.getByTestId("home-lines");
-    await expect(lines).toHaveCount(1);
-    const box = await lines.evaluate((el) => {
-      const r = el.getBoundingClientRect();
-      const page = el.closest("[data-page-width]")!.getBoundingClientRect();
-      const s = getComputedStyle(el);
-      return {
-        top: Math.round(r.top - page.top),
-        bottom: Math.round(page.bottom - r.bottom),
-        repeat: s.maskRepeat,
-        events: s.pointerEvents,
-        z: s.zIndex,
-      };
-    });
-    expect(box.top).toBe(0);
-    expect(box.bottom).toBe(0);
-    expect(box.repeat).toContain("repeat-y");
-    expect(box.events).toBe("none");
-    expect(Number(box.z)).toBeLessThan(0);
-    const tile = await lines.evaluate((el) => getComputedStyle(el).maskSize);
-    expect(tile).toBe(isMobile ? "480px 1400px" : "1440px 2000px");
-  });
-
-  test("the lines are quiet: a tint of the route ink, aria-hidden, no layout shift", async ({
-    page,
-  }) => {
-    await page.goto(PATH);
-    const lines = page.getByTestId("home-lines");
-    await expect(lines).toHaveAttribute("aria-hidden", "true");
-    const before = await page.evaluate(() => document.documentElement.scrollHeight);
-    await page.waitForTimeout(500);
-    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(before);
-    const alpha = await lines.evaluate((el) => {
-      const m = getComputedStyle(el).backgroundColor.match(/\/\s*([\d.]+)\)/);
-      return m ? Number(m[1]) : 1;
-    });
-    expect(alpha).toBeLessThan(0.4);
-  });
-});
 
 test("no horizontal scroll", async ({ page }) => {
   await page.goto(PATH);

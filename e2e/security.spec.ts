@@ -114,7 +114,7 @@ const CV_FIXTURE = path.join(__dirname, "fixtures", "cv_lucia_ficticia.txt");
 
 test("home -> «Encaje» by link: the engine loads and a CV is read", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Probar Encaje" }).first().click();
+  await page.getByRole("link", { name: "Ver qué va conmigo" }).click();
   await expect(page).toHaveURL(/\/encaje$/);
   await page.getByLabel("Archivo PDF, DOCX o TXT").setInputFiles(CV_FIXTURE);
   await expect(page.getByText("Hemos leído tu CV en este navegador")).toBeVisible({
