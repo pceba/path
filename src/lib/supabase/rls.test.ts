@@ -154,7 +154,7 @@ suite("accounts schema (RLS, age gate, deletion)", () => {
     expect(rows).toHaveLength(0);
   });
 
-  it("a user can update their own profile but cannot lower their birth year below 16", async () => {
+  it("a user can update their own profile but cannot change their birth year", async () => {
     await asUser(A, () =>
       db.query("update public.profiles set display_name = 'Ana', degree = 'ADE' where id = $1", [
         A,
@@ -163,13 +163,16 @@ suite("accounts schema (RLS, age gate, deletion)", () => {
     const { rows } = await db.query("select display_name from public.profiles where id = $1", [A]);
     expect(rows[0].display_name).toBe("Ana");
     await expect(
-      asUser(A, () =>
-        db.query("update public.profiles set birth_year = $2 where id = $1", [
-          A,
-          new Date().getFullYear() - 10,
-        ]),
-      ),
+      asUser(A, () => db.query("update public.profiles set birth_year = 2000 where id = $1", [A])),
+    ).rejects.toThrow(/permission denied/);
+    await db.query("savepoint s");
+    await expect(
+      db.query("update public.profiles set birth_year = $2 where id = $1", [
+        A,
+        new Date().getFullYear() - 10,
+      ]),
     ).rejects.toThrow(/check constraint/);
+    await db.query("rollback to savepoint s");
   });
 
   describe("age gate", () => {
