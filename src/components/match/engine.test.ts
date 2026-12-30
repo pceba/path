@@ -5,11 +5,12 @@ import { EMPTY_PROFILE } from "./profile-store";
 
 const mockInit = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
 const mockRank = vi.fn<(profileJson: string, postingsJson: string) => string>();
+const mockParseCv = vi.fn<(bytes: Uint8Array, kind: string) => string>();
 
 vi.mock("@/lib/wasm/cw_wasm", () => ({
   default: mockInit,
   rank: mockRank,
-  parse_cv: vi.fn(),
+  parse_cv: mockParseCv,
 }));
 
 function makePosting(overrides: Partial<Posting> = {}): Posting {
@@ -124,5 +125,36 @@ describe("rankPostings", () => {
 
     const postingsStringifyCalls = stringifySpy.mock.calls.filter(([arg]) => arg === postings);
     expect(postingsStringifyCalls).toHaveLength(1);
+  });
+
+  it("maps parseCv Rust errors and WASM load errors to Spanish WasmUserError", async () => {
+    const { WasmUserError } = await import("@/lib/cv-wasm-errors");
+    const { parseCv } = await import("./engine");
+
+    mockParseCv.mockImplementationOnce(() => {
+      throw "could not read the Pdf file: invalid file header";
+    });
+    const pdfErr = await parseCv(new Uint8Array([0, 1]), "pdf").catch((e: unknown) => e);
+    expect(pdfErr).toBeInstanceOf(WasmUserError);
+    expect((pdfErr as Error).message).toContain("PDF");
+    expect((pdfErr as Error).message).not.toContain("invalid file header");
+  });
+
+  it("maps rankPostings WASM load errors to Spanish with retry guidance and recovers on retry", async () => {
+    const { WasmUserError } = await import("@/lib/cv-wasm-errors");
+    const { rankPostings } = await import("./engine");
+    const postings: Posting[] = [makePosting({ external_id: "1" })];
+    const active: Profile = { ...EMPTY_PROFILE, skills: ["SQL"] };
+
+    mockInit.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    const rankErr = await rankPostings(active, postings).catch((e: unknown) => e);
+    expect(rankErr).toBeInstanceOf(WasmUserError);
+    expect((rankErr as Error).message).toContain("Reintentar");
+    expect((rankErr as Error).message).not.toMatch(/failed to fetch/i);
+
+    mockRank.mockReturnValueOnce(JSON.stringify([{ index: 0, score: 80, reasons: [] }]));
+    await expect(rankPostings(active, postings)).resolves.toEqual([
+      { index: 0, score: 80, reasons: [] },
+    ]);
   });
 });

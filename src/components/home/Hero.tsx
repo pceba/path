@@ -20,18 +20,19 @@ export function Hero({ titleId = "titular" }: { titleId?: string }) {
   return (
     <section className={styles.hero} aria-labelledby={titleId}>
       <div className={styles.text}>
-        <HeroHeadline words={HERO_WORDS} titleId={titleId} />
-        <p className={styles.lead}>
-          Entiende el sector, prepara las entrevistas y encuentra por dónde empezar.
-        </p>
-        <div className={styles.actions}>
-          <ButtonLink href={ROUTES.industries} size="lg" arrow>
-            Elegir industria
-          </ButtonLink>
-          <ButtonLink href={ROUTES.cvReview} size="lg" variant="ghost">
-            Revisar mi CV
-          </ButtonLink>
-        </div>
+        <HeroHeadline words={HERO_WORDS} titleId={titleId}>
+          <p className={styles.lead}>
+            Entiende el sector, prepara las entrevistas y encuentra por dónde empezar.
+          </p>
+          <div className={styles.actions}>
+            <ButtonLink href={ROUTES.industries} size="lg" arrow>
+              Elegir industria
+            </ButtonLink>
+            <ButtonLink href={ROUTES.cvReview} size="lg" variant="ghost">
+              Revisar mi CV
+            </ButtonLink>
+          </div>
+        </HeroHeadline>
       </div>
 
       <div className={styles.scene} aria-hidden="true" data-testid="hero-scene">

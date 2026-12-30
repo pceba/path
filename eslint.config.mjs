@@ -31,6 +31,19 @@ export default defineConfig([
       ],
     },
   },
+  {
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            'JSXOpeningElement[name.type="JSXIdentifier"][name.name=/^(div|span)$/]:has(JSXAttribute[name.name=/^aria-label(ledby)?$/]):not(:has(JSXAttribute[name.name="role"]))',
+          message:
+            'Generic <div> and <span> elements prohibit aria-label/aria-labelledby without a naming-capable role (WCAG 2.2 SC 4.1.2). Use a semantic element (e.g. <section>, <nav>) or add an explicit role (e.g. role="region", role="group", role="status").',
+        },
+      ],
+    },
+  },
   globalIgnores([
     ".claude/**",
     ".next/**",

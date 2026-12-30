@@ -65,6 +65,7 @@ import {
   focusElement,
   focusHeadingFallback,
   isFocusableElement,
+  nextRovingIndex,
   pickRemovalTargetId,
   useFocusOnTransition,
   useListRemovalFocus,
@@ -125,6 +126,54 @@ describe("focus helpers", () => {
     expect(pickRemovalTargetId(["a", "c"], 1)).toBe("c");
     expect(pickRemovalTargetId(["a", "b"], 2)).toBe("b");
     expect(pickRemovalTargetId([], 0)).toBeNull();
+  });
+
+  it("nextRovingIndex wraps forward, backward, Home, and End in default 'both' mode", () => {
+    expect(nextRovingIndex("ArrowRight", 0, 3)).toBe(1);
+    expect(nextRovingIndex("ArrowRight", 2, 3)).toBe(0);
+    expect(nextRovingIndex("ArrowDown", 1, 3)).toBe(2);
+    expect(nextRovingIndex("ArrowDown", 2, 3, "both")).toBe(0);
+    expect(nextRovingIndex("ArrowLeft", 2, 3)).toBe(1);
+    expect(nextRovingIndex("ArrowLeft", 0, 3)).toBe(2);
+    expect(nextRovingIndex("ArrowUp", 1, 3)).toBe(0);
+    expect(nextRovingIndex("ArrowUp", 0, 3, "both")).toBe(2);
+    expect(nextRovingIndex("Home", 2, 3)).toBe(0);
+    expect(nextRovingIndex("End", 0, 3)).toBe(2);
+  });
+
+  it("nextRovingIndex supports 'horizontal' mode without intercepting vertical arrows", () => {
+    expect(nextRovingIndex("ArrowRight", 0, 3, "horizontal")).toBe(1);
+    expect(nextRovingIndex("ArrowRight", 2, 3, "horizontal")).toBe(0);
+    expect(nextRovingIndex("ArrowLeft", 0, 3, "horizontal")).toBe(2);
+    expect(nextRovingIndex("ArrowLeft", 1, 3, "horizontal")).toBe(0);
+    expect(nextRovingIndex("Home", 2, 3, "horizontal")).toBe(0);
+    expect(nextRovingIndex("End", 0, 3, "horizontal")).toBe(2);
+    expect(nextRovingIndex("ArrowUp", 1, 3, "horizontal")).toBeNull();
+    expect(nextRovingIndex("ArrowDown", 1, 3, "horizontal")).toBeNull();
+  });
+
+  it("nextRovingIndex returns null for unhandled keys, wraps single-item lists to 0, and returns null for empty lists", () => {
+    expect(nextRovingIndex("Enter", 0, 3)).toBeNull();
+    expect(nextRovingIndex(" ", 1, 3)).toBeNull();
+    expect(nextRovingIndex("Tab", 0, 3, "horizontal")).toBeNull();
+    expect(nextRovingIndex("Escape", 0, 3)).toBeNull();
+
+    // Single-item list wraps to 0
+    expect(nextRovingIndex("ArrowRight", 0, 1)).toBe(0);
+    expect(nextRovingIndex("ArrowLeft", 0, 1)).toBe(0);
+    expect(nextRovingIndex("ArrowDown", 0, 1)).toBe(0);
+    expect(nextRovingIndex("ArrowUp", 0, 1)).toBe(0);
+    expect(nextRovingIndex("Home", 0, 1)).toBe(0);
+    expect(nextRovingIndex("End", 0, 1)).toBe(0);
+    expect(nextRovingIndex("ArrowRight", 0, 1, "horizontal")).toBe(0);
+    expect(nextRovingIndex("ArrowDown", 0, 1, "horizontal")).toBeNull();
+
+    // Empty or invalid counts return null
+    expect(nextRovingIndex("ArrowRight", 0, 0)).toBeNull();
+    expect(nextRovingIndex("ArrowLeft", 0, 0)).toBeNull();
+    expect(nextRovingIndex("Home", 0, 0)).toBeNull();
+    expect(nextRovingIndex("End", 0, 0)).toBeNull();
+    expect(nextRovingIndex("ArrowRight", 0, -1, "horizontal")).toBeNull();
   });
 });
 

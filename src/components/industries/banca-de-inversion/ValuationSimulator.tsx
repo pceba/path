@@ -227,9 +227,9 @@ function ValuationBridgeSvg({
 }
 
 /** 4-step interactive EV/EBITDA valuation & equity bridge simulator for Ibérica de Componentes S.A. */
-export function ValuationSimulator() {
+export function ValuationSimulator({ initialStep = 0 }: { initialStep?: number } = {}) {
   const uid = useId();
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(initialStep);
   const [announcement, setAnnouncement] = useState("");
 
   // Step 1: EBITDA
@@ -487,8 +487,14 @@ export function ValuationSimulator() {
             </p>
           </div>
 
-          <div className={styles.tableWrap}>
+          <div
+            className={styles.tableWrap}
+            tabIndex={0}
+            role="region"
+            aria-label="Tabla de comparables cotizadas"
+          >
             <table className={styles.table}>
+              <caption className="sr-only">Comparables cotizadas: EV y EBITDA</caption>
               <thead>
                 <tr>
                   <th scope="col">Comparable</th>
@@ -498,17 +504,17 @@ export function ValuationSimulator() {
               </thead>
               <tbody>
                 <tr>
-                  <td>Comparable A</td>
+                  <th scope="row">Comparable A</th>
                   <td>160 M€</td>
                   <td>20 M€</td>
                 </tr>
                 <tr>
-                  <td>Comparable B</td>
+                  <th scope="row">Comparable B</th>
                   <td>225 M€</td>
                   <td>25 M€</td>
                 </tr>
                 <tr>
-                  <td>Comparable C</td>
+                  <th scope="row">Comparable C</th>
                   <td>150 M€</td>
                   <td>15 M€</td>
                 </tr>

@@ -1,5 +1,7 @@
+import { Children, isValidElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { Button } from "@/components/ui";
 import type { DynamicModuleState } from "@/components/ui/useDynamicModule";
 
 const mockUseDynamicModule = vi.fn();
@@ -14,6 +16,7 @@ vi.mock("@/components/ui", async (importOriginal) => {
 
 import { LazyExhibitDrill } from "./LazyExhibitDrill";
 import { LazyFlashcardDrill } from "./LazyFlashcardDrill";
+import { LazyMathDrill } from "./LazyMathDrill";
 import { SimulatorMount, type SimulatorKind } from "./SimulatorMount";
 
 function makeState<T>(overrides: Partial<DynamicModuleState<T>> = {}): DynamicModuleState<T> {
@@ -138,5 +141,78 @@ describe("LazyFlashcardDrill", () => {
     const FakeDrill = () => <div>Tarjetas listas</div>;
     mockUseDynamicModule.mockReturnValue(makeState({ status: "ready", value: FakeDrill }));
     expect(renderToStaticMarkup(<LazyFlashcardDrill />)).toContain("Tarjetas listas");
+  });
+});
+
+describe("LazyMathDrill", () => {
+  beforeEach(() => {
+    mockUseDynamicModule.mockReset();
+  });
+
+  it("renders the existing Spanish loading status with 30rem placeholder while loading", () => {
+    mockUseDynamicModule.mockReturnValue(makeState({ status: "loading" }));
+    const out = renderToStaticMarkup(<LazyMathDrill />);
+    expect(out).toContain('role="status"');
+    expect(out).toContain("min-block-size:30rem");
+    expect(out).toContain("Cargando gimnasio de cálculo mental...");
+    // Loads immediately without deferring via options.
+    expect(mockUseDynamicModule).toHaveBeenCalledTimes(1);
+    expect(mockUseDynamicModule.mock.lastCall?.[1]).toBeUndefined();
+  });
+
+  it("renders a Spanish alert Notice and Reintentar button on load error", () => {
+    const retry = vi.fn();
+    mockUseDynamicModule.mockReturnValue(
+      makeState({ status: "error", error: new Error("chunk failed"), retry }),
+    );
+    const out = renderToStaticMarkup(<LazyMathDrill />);
+    expect(out).toMatch(/class="[^"]*alert[^"]*"/);
+    expect(out).toContain(
+      "No se ha podido cargar el gimnasio de cálculo mental. Revisa tu conexión e inténtalo de nuevo.",
+    );
+    expect(out).toContain("Reintentar");
+    expect(out).not.toContain("Cargando gimnasio de cálculo mental...");
+  });
+
+  it("wires Reintentar to retry and recovers to the ready state", () => {
+    const FakeDrill = ({ initialSeed }: { initialSeed?: number }) => (
+      <div data-seed={initialSeed}>Gimnasio listo ({initialSeed ?? "default"})</div>
+    );
+
+    let state: DynamicModuleState<typeof FakeDrill> = makeState({
+      status: "error",
+      error: new Error("chunk failed"),
+    });
+    const retry = vi.fn(() => {
+      state = makeState({ status: "ready", value: FakeDrill, retry });
+    });
+    state = { ...state, retry };
+    mockUseDynamicModule.mockImplementation(() => state);
+
+    const errorTree = LazyMathDrill({ initialSeed: 42 }) as ReactElement<{
+      children: ReactElement[];
+    }>;
+    const retryButton = Children.toArray(errorTree.props.children).find(
+      (child): child is ReactElement<{ onClick?: () => void }> =>
+        isValidElement(child) && child.type === Button,
+    );
+
+    expect(retryButton).toBeDefined();
+    retryButton?.props.onClick?.();
+    expect(retry).toHaveBeenCalledTimes(1);
+
+    const recovered = renderToStaticMarkup(<LazyMathDrill initialSeed={42} />);
+    expect(recovered).toContain('data-seed="42"');
+    expect(recovered).toContain("Gimnasio listo (42)");
+  });
+
+  it("renders the loaded MathDrill component and forwards initialSeed when ready", () => {
+    const FakeDrill = ({ initialSeed }: { initialSeed?: number }) => (
+      <section data-seed={initialSeed}>Gimnasio cargado: {initialSeed}</section>
+    );
+    mockUseDynamicModule.mockReturnValue(makeState({ status: "ready", value: FakeDrill }));
+    const out = renderToStaticMarkup(<LazyMathDrill initialSeed={777} />);
+    expect(out).toContain('data-seed="777"');
+    expect(out).toContain("Gimnasio cargado: 777");
   });
 });

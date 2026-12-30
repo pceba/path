@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Callout } from "@/components/ui";
+import { useFocusOnTransition } from "@/lib/a11y/focus";
 import { markExerciseDone } from "@/lib/exercises/done-store";
 import {
   CHECKLIST,
@@ -125,6 +126,10 @@ export function CaseSimulator() {
   const [checked, setChecked] = useState(false);
   const [synthesis, setSynthesis] = useState<string | null>(null);
   const [ticks, setTicks] = useState<boolean[]>(CHECKLIST.map(() => false));
+  const [resetCount, setResetCount] = useState(0);
+  const bodyRef = useRef<HTMLDivElement>(null);
+
+  useFocusOnTransition(`${step}-${resetCount}`, bodyRef, { preventScroll: true });
 
   useEffect(() => {
     if (step === 6) {
@@ -133,6 +138,8 @@ export function CaseSimulator() {
   }, [step]);
 
   const result = checked ? checkAnswer(answer, EXPECTED_COFFEES) : null;
+  const answerFeedbackId = `${uid}-answer-feedback`;
+  const answerInvalid = result?.status === "invalid" || result?.status === "wrong";
   const passed = result?.status === "correct" || result?.status === "close";
   const canNext =
     step === 1
@@ -153,6 +160,7 @@ export function CaseSimulator() {
     setChecked(false);
     setSynthesis(null);
     setTicks(CHECKLIST.map(() => false));
+    setResetCount((n) => n + 1);
   }
 
   const qScore = choiceScore(questions, CLARIFYING);
@@ -177,7 +185,13 @@ export function CaseSimulator() {
         </ol>
       </div>
 
-      <div className={styles.body}>
+      <div
+        role="region"
+        className={styles.body}
+        ref={bodyRef}
+        tabIndex={-1}
+        aria-label={STEPS[step]}
+      >
         {step === 0 && (
           <>
             <p className={styles.prompt}>{PROMPT}</p>
@@ -271,6 +285,8 @@ export function CaseSimulator() {
                 inputMode="decimal"
                 autoComplete="off"
                 value={answer}
+                aria-invalid={answerInvalid ? true : undefined}
+                aria-describedby={result ? answerFeedbackId : undefined}
                 onChange={(e) => {
                   setAnswer(e.target.value);
                   setChecked(false);
@@ -281,6 +297,7 @@ export function CaseSimulator() {
               </button>
             </div>
             <p
+              id={answerFeedbackId}
               role="status"
               className={styles.feedback}
               data-verdict={

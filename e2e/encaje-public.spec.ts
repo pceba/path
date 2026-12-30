@@ -9,6 +9,7 @@ test("/encaje is public and /cuenta/encaje redirects there", async ({ page, requ
   await expect(page).toHaveURL(/\/encaje$/);
   await expect(page.getByRole("heading", { level: 1, name: "Tu encaje" })).toBeVisible();
   await expect(page.getByText("Tu CV no sale de tu navegador.")).toBeVisible();
+  await expect(page.getByText("Tu perfil se guarda solo en este navegador.")).toBeVisible();
   await expect(page.getByRole("link", { name: "Crea una cuenta" })).toHaveAttribute(
     "href",
     "/entrar?modo=crear",

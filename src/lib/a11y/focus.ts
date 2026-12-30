@@ -65,6 +65,33 @@ export function pickRemovalTargetId(
   return remainingIds[clamped] ?? null;
 }
 
+export type RovingOrientation = "both" | "horizontal";
+
+/**
+ * Pure, SSR-safe helper for roving-tabindex keyboard navigation (radiogroups and tablists).
+ * Returns the next wrapped index for arrow keys, `Home`, and `End`, or `null` when the key
+ * is unhandled or `count <= 0`. Defaults to `"both"` (two-axis arrows for `role="radiogroup"`);
+ * pass `"horizontal"` for `role="tablist"` so vertical arrows do not block page scroll.
+ */
+export function nextRovingIndex(
+  key: string,
+  currentIndex: number,
+  count: number,
+  orientation: RovingOrientation = "both",
+): number | null {
+  if (count <= 0) return null;
+  const last = count - 1;
+  if (key === "ArrowRight" || (orientation === "both" && key === "ArrowDown")) {
+    return currentIndex >= last ? 0 : currentIndex + 1;
+  }
+  if (key === "ArrowLeft" || (orientation === "both" && key === "ArrowUp")) {
+    return currentIndex <= 0 ? last : currentIndex - 1;
+  }
+  if (key === "Home") return 0;
+  if (key === "End") return last;
+  return null;
+}
+
 export interface FocusOnTransitionOptions {
   /** When false, skip focusing on this transition. Defaults to true. */
   enabled?: boolean;
