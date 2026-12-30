@@ -3,26 +3,10 @@
  * ~835 KB bundle out of every page except the ones that call this: the bundler splits it into
  * its own chunk. The promise is cached so the module is fetched and compiled only once.
  */
+import { loadEngine, toEngineError } from "@/lib/cw-wasm";
 import type { Posting } from "@/lib/generated/Posting";
 import type { Profile } from "@/lib/generated/Profile";
 import type { Ranked } from "@/lib/generated/Ranked";
-
-type Engine = typeof import("@/lib/wasm/cw_wasm");
-
-let loading: Promise<Engine> | null = null;
-
-function loadEngine(): Promise<Engine> {
-  loading ??= import("@/lib/wasm/cw_wasm")
-    .then(async (engine) => {
-      await engine.default();
-      return engine;
-    })
-    .catch((error: unknown) => {
-      loading = null; // let the next call retry (e.g. after a network blip)
-      throw error;
-    });
-  return loading;
-}
 
 type CvKind = "txt" | "docx" | "pdf";
 
@@ -38,8 +22,7 @@ export async function parseCv(bytes: Uint8Array, kind: CvKind): Promise<Profile>
   try {
     return JSON.parse(engine.parse_cv(bytes, kind)) as Profile;
   } catch (error) {
-    // wasm-bindgen throws the Rust `String` itself, not an Error.
-    throw new Error(typeof error === "string" ? error : "No se ha podido leer el archivo.");
+    throw toEngineError(error);
   }
 }
 
