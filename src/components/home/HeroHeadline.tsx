@@ -1,6 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
+import { Button } from "@/components/ui/Button";
 import styles from "./hero.module.css";
 
 /** One rotation step. The brief fixes it at 2.5 s. */
@@ -48,11 +56,19 @@ const long = (word: string) => word.length > 16 || undefined;
  * after a change, the outgoing one; the height of the tallest word is reserved by invisible
  * sizers (text from `data-word`, so they are not in the DOM text), so nothing below moves. On a
  * change the old word fades up, then the new letters rise one by one. Rotation pauses while the
- * pointer or the focus is inside the hero and while the tab is hidden; it never starts under
- * reduced motion (the server render and no-JS show the first word). There is no pause button:
- * see "WCAG 2.2.2 and moving content" in docs/decisions.md.
+ * pointer or the focus is inside the hero, while the tab is hidden, or when toggled via the
+ * persistent pause button; it never starts under reduced motion (the server render and no-JS show
+ * the first word). See "WCAG 2.2.2 and moving content" in docs/decisions.md.
  */
-export function HeroHeadline({ words, titleId }: { words: readonly string[]; titleId: string }) {
+export function HeroHeadline({
+  words,
+  titleId,
+  children,
+}: {
+  words: readonly string[];
+  titleId: string;
+  children?: ReactNode;
+}) {
   const ref = useRef<HTMLHeadingElement>(null);
   // `prev` is the word that is leaving, set only for the length of its fade.
   const [{ index, prev }, setStep] = useState<{ index: number; prev: number | null }>({
@@ -60,6 +76,7 @@ export function HeroHeadline({ words, titleId }: { words: readonly string[]; tit
     prev: null,
   });
   const [moved, setMoved] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -95,7 +112,7 @@ export function HeroHeadline({ words, titleId }: { words: readonly string[]; tit
     };
   }, []);
 
-  const running = !reduced && !hovered && !focused && !hidden && words.length > 1;
+  const running = !userPaused && !reduced && !hovered && !focused && !hidden && words.length > 1;
 
   useEffect(() => {
     if (!running) return;
@@ -114,27 +131,41 @@ export function HeroHeadline({ words, titleId }: { words: readonly string[]; tit
   }, [prev]);
 
   return (
-    <h1 ref={ref} id={titleId} className={styles.title}>
-      Tu carrera en <span className="sr-only">{words[0]}</span>
-      <span
-        className={styles.rotator}
-        aria-hidden="true"
-        data-moved={moved || undefined}
-        data-testid="hero-rotator"
-      >
-        {words.map((w) => (
-          <span key={w} className={styles.sizer} data-word={w} data-long={long(w)} />
-        ))}
-        {prev !== null ? (
-          <span key={`out-${prev}`} className={styles.out} data-long={long(words[prev]!)}>
-            {words[prev]}
+    <>
+      <h1 ref={ref} id={titleId} className={styles.title}>
+        Tu carrera en <span className="sr-only">{words[0]}</span>
+        <span
+          className={styles.rotator}
+          aria-hidden="true"
+          data-moved={moved || undefined}
+          data-testid="hero-rotator"
+        >
+          {words.map((w) => (
+            <span key={w} className={styles.sizer} data-word={w} data-long={long(w)} />
+          ))}
+          {prev !== null ? (
+            <span key={`out-${prev}`} className={styles.out} data-long={long(words[prev]!)}>
+              {words[prev]}
+            </span>
+          ) : null}
+          <span key={index} className={styles.word} data-long={long(words[index]!)} data-active>
+            <Letters word={words[index]!} />
           </span>
-        ) : null}
-        <span key={index} className={styles.word} data-long={long(words[index]!)} data-active>
-          <Letters word={words[index]!} />
+        </span>{" "}
+        empieza aquí
+      </h1>
+      {children}
+      {words.length > 1 ? (
+        <span className={styles.pauseWrap}>
+          <Button
+            variant="secondary"
+            aria-pressed={userPaused}
+            onClick={() => setUserPaused((value) => !value)}
+          >
+            {userPaused ? "Reanudar el titular" : "Pausar el titular"}
+          </Button>
         </span>
-      </span>{" "}
-      empieza aquí
-    </h1>
+      ) : null}
+    </>
   );
 }

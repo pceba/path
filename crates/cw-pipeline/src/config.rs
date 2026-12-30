@@ -18,7 +18,7 @@ struct CompaniesFile {
 }
 
 pub fn parse_companies(yaml: &str) -> anyhow::Result<Vec<Company>> {
-    let file: CompaniesFile = serde_yaml_ng::from_str(yaml)?;
+    let file: CompaniesFile = serde_saphyr::from_str(yaml)?;
     for company in &file.companies {
         anyhow::ensure!(
             company.ats.is_company_board(),

@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type RefObject } from "react";
+import { mapWasmError } from "@/lib/cv-wasm-errors";
 import type { Industry } from "@/lib/generated/Industry";
 import type { Profile } from "@/lib/generated/Profile";
 import type { Ranked } from "@/lib/generated/Ranked";
+import { SupersededRequestError } from "@/lib/wasm-worker/protocol";
 import { INDUSTRY_LABELS, LEVELS, type Posting } from "@/lib/postings/types";
 import { explainReasons } from "@/lib/match/reasons";
 import type { ResolvedLink } from "@/lib/match/links";
@@ -25,7 +27,7 @@ import {
 import { Button, Checkbox, Field, Fieldset, Input, Notice, Tag, toast } from "@/components/ui";
 import { Step, Steps } from "@/components/tool-steps/Steps";
 import { CvDrop } from "./CvDrop";
-import { cvKind, parseCv, rankPostings } from "./engine";
+import { cvKind, hasActiveCriteria, parseCv, rankPostings } from "./engine";
 import { ProfileSwitcher } from "./ProfileSwitcher";
 import { SkillGaps } from "./SkillGaps";
 import { addPostingToTracker } from "./tracker";
@@ -113,8 +115,11 @@ export function Encaje({
   const [hydrated, setHydrated] = useState(false);
   const [status, setStatus] = useState<{ tone: "status" | "alert"; text: string } | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
+  const [readingCv, setReadingCv] = useState(false);
   const [ranked, setRanked] = useState<Ranked[]>([]);
-  const [engineError, setEngineError] = useState(false);
+  const [ranking, setRanking] = useState(false);
+  const [rankAttempt, setRankAttempt] = useState(0);
+  const [engineError, setEngineError] = useState<string | null>(null);
   const [addingIds, setAddingIds] = useState<ReadonlySet<string>>(() => new Set());
   const fileInput = useRef<HTMLInputElement>(null);
   const fileId = useId();
@@ -213,24 +218,33 @@ export function Encaje({
     };
   }, [flushPendingStorage]);
 
-  // Re-rank whenever the profile changes. The `cancelled` flag drops results of a stale run.
+  // Re-rank whenever the profile changes or the user retries. The `cancelled` flag drops stale runs.
   useEffect(() => {
     if (!hydrated || loadError) return;
     let cancelled = false;
-    rankPostings(profile, postings)
-      .then((result) => {
+    const needsEngine = postings.length > 0 && hasActiveCriteria(profile);
+    void (async () => {
+      if (needsEngine) {
+        setRanking(true);
+        setEngineError(null);
+      }
+      try {
+        const result = await rankPostings(profile, postings);
         if (!cancelled) {
           setRanked(result);
-          setEngineError(false);
+          setEngineError(null);
+          setRanking(false);
         }
-      })
-      .catch(() => {
-        if (!cancelled) setEngineError(true);
-      });
+      } catch (error) {
+        if (cancelled || error instanceof SupersededRequestError) return;
+        setEngineError(mapWasmError(error, "rank"));
+        setRanking(false);
+      }
+    })();
     return () => {
       cancelled = true;
     };
-  }, [profile, postings, hydrated, loadError]);
+  }, [profile, postings, hydrated, loadError, rankAttempt]);
 
   const update = useCallback((patch: Partial<Profile>) => {
     persistRef.current = true;
@@ -242,7 +256,7 @@ export function Encaje({
   }, []);
 
   async function onFile(file: File | undefined) {
-    if (!file) return;
+    if (!file || readingCv) return;
     const kind = cvKind(file.name);
     if (!kind) {
       setStatus({ tone: "alert", text: "Solo leemos archivos PDF, DOCX o TXT." });
@@ -253,6 +267,8 @@ export function Encaje({
       return;
     }
     setFileName(file.name);
+    setReadingCv(true);
+    setStatus(null);
     try {
       const detected = await parseCv(new Uint8Array(await file.arrayBuffer()), kind);
       // Detected lists replace the old ones only when something was found; roles and the remote
@@ -276,10 +292,12 @@ export function Encaje({
     } catch (error) {
       setStatus({
         tone: "alert",
-        text: error instanceof Error ? error.message : "No se ha podido leer el archivo.",
+        text: mapWasmError(error, "cv"),
       });
+    } finally {
+      setReadingCv(false);
+      if (fileInput.current) fileInput.current.value = "";
     }
-    if (fileInput.current) fileInput.current.value = "";
   }
 
   function toggleIndustry(industry: Industry, on: boolean) {
@@ -413,9 +431,16 @@ export function Encaje({
           accept=".pdf,.docx,.txt"
           fileName={fileName}
           inputRef={fileInput}
+          disabled={readingCv}
           onFile={(file) => void onFile(file)}
         />
-        {status ? <Notice tone={status.tone}>{status.text}</Notice> : null}
+        {readingCv ? (
+          <p className={styles.help} role="status">
+            Leyendo tu CV en este navegador…
+          </p>
+        ) : status ? (
+          <Notice tone={status.tone}>{status.text}</Notice>
+        ) : null}
       </Step>
 
       <Step
@@ -534,8 +559,23 @@ export function Encaje({
           </Notice>
         ) : engineError ? (
           <Notice tone="alert">
-            No hemos podido cargar el motor de ordenación. Recarga la página.
+            <span className={styles.alertInner}>
+              <span>{engineError}</span>
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={ranking}
+                onClick={() => setRankAttempt((n) => n + 1)}
+              >
+                {ranking ? "Reintentando…" : "Reintentar"}
+              </Button>
+            </span>
           </Notice>
+        ) : null}
+        {!loadError && !engineError && ranking ? (
+          <p className={styles.help} role="status">
+            Ordenando las ofertas en tu navegador…
+          </p>
         ) : null}
         {!loadError && !engineError && postings.length === 0 ? (
           <p className={styles.help}>Ahora mismo no hay ofertas publicadas.</p>
@@ -601,12 +641,15 @@ export function Encaje({
         <p className={styles.meta}>
           {signedIn ? (
             <>
-              Tu perfil se guarda en este navegador. Guardarlo también en tu cuenta llegará pronto.
+              Tu perfil se guarda solo en este navegador. Desde tu cuenta puedes{" "}
+              <Link href="/cuenta/alertas">activar alertas</Link> y{" "}
+              <Link href="/candidaturas">sincronizar tus candidaturas</Link>.
             </>
           ) : (
             <>
-              <Link href="/entrar?modo=crear">Crea una cuenta</Link> para guardarlo y recibir
-              alertas.
+              Tu perfil se guarda solo en este navegador.{" "}
+              <Link href="/entrar?modo=crear">Crea una cuenta</Link> gratis para activar alertas de
+              ofertas y sincronizar tus candidaturas.
             </>
           )}
         </p>

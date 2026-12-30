@@ -12,7 +12,7 @@ const BUNDLED: &str = include_str!("../../../config/rules.yaml");
 #[derive(Debug, thiserror::Error)]
 pub enum RulesError {
     #[error("invalid rules YAML: {0}")]
-    Yaml(#[from] serde_yaml_ng::Error),
+    Yaml(#[from] serde_saphyr::Error),
     #[error("rules contain an empty keyword in `{0}`")]
     EmptyKeyword(&'static str),
 }
@@ -80,7 +80,7 @@ fn normalised_map<K: std::hash::Hash + Eq + Copy>(
 
 impl Rules {
     pub fn from_yaml(yaml: &str) -> Result<Self, RulesError> {
-        let raw: RawRules = serde_yaml_ng::from_str(yaml)?;
+        let raw: RawRules = serde_saphyr::from_str(yaml)?;
         let city_words = normalised(&raw.spain.cities, "spain.cities")?;
         Ok(Self {
             levels: normalised_map(raw.levels, "levels")?,
