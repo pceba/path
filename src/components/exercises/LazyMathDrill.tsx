@@ -1,6 +1,7 @@
 "use client";
 
 import { Button, Notice, useDynamicModule } from "@/components/ui";
+import { ExerciseLoadingShell } from "./LazyExerciseLoader";
 
 type MathDrillProps = { initialSeed?: number };
 
@@ -30,20 +31,9 @@ export function LazyMathDrill({ initialSeed }: MathDrillProps) {
 
   if (!Component) {
     return (
-      <div
-        role="status"
-        style={{
-          minBlockSize: "30rem",
-          padding: "var(--space-6)",
-          border: "1px solid var(--color-border)",
-          borderRadius: "var(--radius-xl)",
-          background: "var(--color-surface)",
-          color: "var(--color-text-muted)",
-          font: "400 var(--text-sm) / 1.5 var(--font-sans)",
-        }}
-      >
+      <ExerciseLoadingShell style={{ minBlockSize: "30rem", borderRadius: "var(--radius-xl)" }}>
         Cargando gimnasio de cálculo mental...
-      </div>
+      </ExerciseLoadingShell>
     );
   }
 

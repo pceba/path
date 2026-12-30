@@ -20,7 +20,12 @@ import {
   toLocalIsoDate,
   type StorageLike,
 } from "./activity";
-import { getIndustry, INDUSTRIES, pageHref, type IndustrySlug } from "../../../content/catalog";
+import {
+  getIndustryMeta,
+  INDUSTRY_META,
+  pageHref,
+  type IndustrySlug,
+} from "../../../content/catalog-meta";
 
 export {
   activeDaysLast7,
@@ -106,7 +111,7 @@ export type StudyPlanState = {
   completedTaskIds: string[];
 };
 
-const INDUSTRY_SLUGS = new Set<string>(INDUSTRIES.map((industry) => industry.slug));
+const INDUSTRY_SLUGS = new Set<string>(INDUSTRY_META.map((industry) => industry.slug));
 const HORIZON_IDS = new Set<string>(HORIZONS.map((horizon) => horizon.id));
 const MS_PER_DAY = 86_400_000;
 
@@ -228,7 +233,7 @@ function makeTask(
  * Every task `href` resolves to a real Path route.
  */
 export function generateStudyPlan(industry: IndustrySlug, horizon: StudyHorizon): StudyPlanPhase[] {
-  const info = getIndustry(industry);
+  const info = getIndustryMeta(industry);
   const industryName = info?.title ?? industry;
   const nuance = INDUSTRY_NUANCES[industry];
 

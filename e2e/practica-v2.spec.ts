@@ -494,3 +494,160 @@ test.describe("accessibility and layout", () => {
     ).toBe(true);
   });
 });
+
+test.describe("session state hardening", () => {
+  test("locks KeyStep controls during chat and feedback phases and confirms reset inline", async ({
+    page,
+  }) => {
+    await mockGemini(page);
+    await page.goto("/preparacion/practica-ia");
+    await saveKey(page);
+    await page.getByRole("button", { name: "Empezar la práctica" }).click();
+    await expect(page.getByRole("log", { name: "Conversación" })).toContainText("gimnasio");
+
+    const providerGroup = page.getByRole("radiogroup", { name: "Proveedor" });
+    await expect(providerGroup).toHaveAttribute("aria-disabled", "true");
+    for (const radio of await providerGroup.getByRole("radio").all()) {
+      await expect(radio).toBeDisabled();
+    }
+    await expect(page.getByRole("button", { name: "Borrar clave" })).toBeDisabled();
+    await expect(page.getByLabel("Modelo")).toBeDisabled();
+
+    // Clicking "Empezar de nuevo" asks for inline confirmation and restores focus on cancel.
+    const resetTrigger = page.getByRole("button", { name: "Empezar de nuevo" });
+    await resetTrigger.click();
+    const confirmGroup = page.getByRole("group", { name: "Confirmar reinicio" });
+    await expect(confirmGroup).toBeVisible();
+    await expect(confirmGroup).toBeFocused();
+    await expect(confirmGroup).toContainText("Se perderá la conversación actual");
+
+    const axeResult = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+    expect(axeResult.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+
+    await confirmGroup.getByRole("button", { name: "Cancelar" }).click();
+    await expect(confirmGroup).toHaveCount(0);
+    await expect(resetTrigger).toBeFocused();
+    await expect(page.getByRole("log", { name: "Conversación" })).toContainText("gimnasio");
+
+    // Complete one turn and move to feedback phase: KeyStep stays locked there too.
+    await page.getByLabel("Tu respuesta").fill("Separaría ingresos y costes.");
+    await page.getByLabel("Tu respuesta").press("Enter");
+    await expect(page.getByRole("log", { name: "Conversación" })).toContainText("Separaría");
+    await page.getByRole("button", { name: "Terminar y pedir feedback" }).click();
+    await expect(page.getByRole("heading", { name: "Feedback de la sesión" })).toBeVisible();
+    await expect(providerGroup).toHaveAttribute("aria-disabled", "true");
+    await expect(page.getByRole("button", { name: "Borrar clave" })).toBeDisabled();
+    await expect(page.getByLabel("Modelo")).toBeDisabled();
+
+    // "Nueva sesión" in feedback phase remains a single-click action and unlocks KeyStep.
+    await page.getByRole("button", { name: "Nueva sesión" }).click();
+    await expect(page.getByRole("button", { name: "Empezar la práctica" })).toBeVisible();
+    await expect(providerGroup).not.toHaveAttribute("aria-disabled", "true");
+    await expect(page.getByRole("button", { name: "Borrar clave" })).toBeEnabled();
+    await expect(page.getByLabel("Modelo")).toBeEnabled();
+  });
+
+  test("shows feedback status copy and retries failed feedback requests even after assistant turn", async ({
+    page,
+  }) => {
+    let feedbackAttempts = 0;
+    let releaseFeedback!: () => void;
+    const holdFeedback = new Promise<void>((resolve) => (releaseFeedback = resolve));
+
+    await page.route("https://generativelanguage.googleapis.com/**", async (route) => {
+      const req = route.request();
+      if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
+      const body = req.postData() ?? "";
+      if (body.includes("Transcripción de la sesión")) {
+        feedbackAttempts += 1;
+        if (feedbackAttempts === 1) {
+          await holdFeedback;
+          return route.fulfill({ status: 500, headers: CORS, body: "{}" });
+        }
+        return route.fulfill({
+          status: 200,
+          headers: { ...CORS, "content-type": "text/event-stream" },
+          body: sse(FEEDBACK),
+        });
+      }
+      return route.fulfill({
+        status: 200,
+        headers: { ...CORS, "content-type": "text/event-stream" },
+        body: sse("Caso ficticio: un gimnasio. ¿Cómo ordenarías el problema?"),
+      });
+    });
+
+    await page.goto("/preparacion/practica-ia");
+    await saveKey(page);
+    await page.getByRole("button", { name: "Empezar la práctica" }).click();
+    await expect(page.getByRole("log", { name: "Conversación" })).toContainText("gimnasio");
+
+    // Send a reply and wait for the assistant turn so lastIsUser is false.
+    await page.getByLabel("Tu respuesta").fill("Analizaría ingresos y costes.");
+    await page.getByLabel("Tu respuesta").press("Enter");
+    await expect(page.getByRole("log", { name: "Conversación" })).toContainText("Analizaría");
+    await expect(page.getByRole("button", { name: "Terminar y pedir feedback" })).toBeEnabled();
+
+    await page.getByRole("button", { name: "Terminar y pedir feedback" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Generando feedback…" })).toBeVisible();
+
+    releaseFeedback();
+    await expect(page.getByRole("main").getByText(/500/)).toBeVisible();
+    await expect(page.getByRole("alert").filter({ hasText: /500/ })).toBeAttached();
+    const retryBtn = page.getByRole("button", { name: "Reintentar" });
+    await expect(retryBtn).toBeVisible();
+
+    await retryBtn.click();
+    await expect(page.getByRole("heading", { name: "Feedback de la sesión" })).toBeVisible();
+    expect(feedbackAttempts).toBe(2);
+  });
+
+  test("guards missing API key on send and finish without appending an orphaned user bubble", async ({
+    page,
+  }) => {
+    await mockGemini(page);
+    await page.goto("/preparacion/practica-ia");
+    await saveKey(page);
+    await page.getByRole("button", { name: "Empezar la práctica" }).click();
+    await expect(page.getByRole("log", { name: "Conversación" })).toContainText("gimnasio");
+
+    // Complete one turn so "Terminar y pedir feedback" is enabled.
+    await page.getByLabel("Tu respuesta").fill("Primera respuesta válida.");
+    await page.getByLabel("Tu respuesta").press("Enter");
+    await expect(page.getByRole("log", { name: "Conversación" })).toContainText(
+      "Primera respuesta válida.",
+    );
+    await expect(page.getByRole("button", { name: "Terminar y pedir feedback" })).toBeEnabled();
+
+    // Simulate another tab clearing browser storage.
+    await page.evaluate(() => {
+      sessionStorage.removeItem("path.byok.key.gemini");
+      localStorage.removeItem("path.byok.key.gemini");
+      window.dispatchEvent(new StorageEvent("storage", { key: "path.byok.key.gemini" }));
+    });
+
+    await page.getByLabel("Tu respuesta").fill("Mensaje que no debe quedar huérfano.");
+    await page.getByLabel("Tu respuesta").press("Enter");
+    await expect(page.getByRole("main").getByText(/No hay ninguna clave/)).toBeVisible();
+    await expect(
+      page.getByRole("alert").filter({ hasText: "No hay ninguna clave" }),
+    ).toBeAttached();
+    await expect(page.getByRole("log", { name: "Conversación" })).not.toContainText(
+      "Mensaje que no debe quedar huérfano.",
+    );
+
+    // KeyStep key input, remember checkbox, and save button remain disabled during chat.
+    await expect(page.getByLabel("Clave de Google Gemini")).toBeDisabled();
+    await expect(page.getByLabel("Recordar en este navegador")).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Guardar clave" })).toBeDisabled();
+
+    // Clicking "Terminar y pedir feedback" without a key also shows the Spanish alert notice.
+    await page.getByRole("button", { name: "Terminar y pedir feedback" }).click();
+    await expect(page.getByRole("main").getByText(/No hay ninguna clave/)).toBeVisible();
+
+    // Confirming reset works from the inline group.
+    await page.getByRole("button", { name: "Empezar de nuevo" }).click();
+    await page.getByRole("button", { name: "Sí, empezar de nuevo" }).click();
+    await expect(page.getByRole("button", { name: "Empezar la práctica" })).toBeDisabled();
+  });
+});

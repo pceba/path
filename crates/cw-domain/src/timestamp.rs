@@ -1,4 +1,4 @@
-//! Lightweight zero-dependency RFC 3339 UTC timestamp used when the `chrono` feature is disabled
+//! Lightweight zero-dependency RFC 3339 UTC timestamp used when the `jiff` feature is disabled
 //! (WASM builds), keeping exact chronological ordering and JSON serialization parity.
 
 use serde::{Deserialize, Deserializer, Serialize, Serializer, de};

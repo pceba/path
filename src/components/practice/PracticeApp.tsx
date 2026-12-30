@@ -1,19 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useFocusOnTransition } from "@/lib/a11y/focus";
+import { useFocusOnTransition, useReturnFocus } from "@/lib/a11y/focus";
 import { downloadBlobFile } from "@/lib/browser/download";
-import { ByokError, PROVIDERS, streamChat, type ChatMessage, type ProviderId } from "@/lib/byok";
+import { PROVIDERS } from "@/lib/byok/providers";
+import { ByokError, type ChatMessage, type ProviderId } from "@/lib/byok/types";
 import { useStoredKey } from "@/lib/byok/use-key";
-import { DEMO } from "@/lib/practice/demo";
-import { feedbackRequest, parseFeedback, type Feedback } from "@/lib/practice/feedback";
-import { getMode, START_MESSAGE, type ModeId } from "@/lib/practice/modes";
+import { DEFAULT_DEMO, DEMO_LOADERS } from "@/lib/practice/demo-loader";
+import type { Feedback } from "@/lib/practice/feedback";
+import { getModeMeta, START_MESSAGE, type ModeId, type ModeMeta } from "@/lib/practice/mode-meta";
+import { loadModeRuntime } from "@/lib/practice/mode-runtime";
 import { recordSession, useHistory } from "@/lib/practice/use-history";
-import { speak, stopSpeaking } from "@/lib/practice/voice";
 import { KeyStep } from "@/components/byok/KeyStep";
 import { Button, Notice, Tag, toast, useDynamicModule } from "@/components/ui";
 import { Steps } from "@/components/tool-steps/Steps";
-import { Bubbles, Composer } from "./ChatPanel";
+import { Bubbles } from "./ChatPanel";
 import { ModePicker } from "./ModePicker";
 import { SessionClock, useStopwatch } from "./SessionClock";
 import styles from "./practice.module.css";
@@ -21,6 +22,10 @@ import styles from "./practice.module.css";
 const loadHistoryPanel = () => import("./HistoryPanel").then((m) => m.HistoryPanel);
 const loadFeedbackCards = () => import("./FeedbackCards").then((m) => m.FeedbackCards);
 const loadDemoFeedback = () => import("@/lib/practice/demo-feedback").then((m) => m.DEMO_FEEDBACK);
+const loadComposer = () => import("./ChatComposer").then((m) => m.Composer);
+const loadChat = () => import("@/lib/byok/chat");
+const loadFeedback = () => import("@/lib/practice/feedback");
+const loadVoice = () => import("@/lib/practice/voice");
 
 /**
  * Dynamically imports the transcript formatter and triggers a `.txt` download.
@@ -28,7 +33,7 @@ const loadDemoFeedback = () => import("@/lib/practice/demo-feedback").then((m) =
  */
 export async function downloadPracticeTranscript(
   mode: ModeId,
-  modeInfo: ReturnType<typeof getMode>,
+  modeInfo: Pick<ModeMeta, "title" | "promptVersion">,
   messages: ChatMessage[],
   feedback: Feedback | null,
   loadTranscript = () => import("@/lib/practice/transcript"),
@@ -45,6 +50,7 @@ export async function downloadPracticeTranscript(
 }
 
 type Phase = "setup" | "chat" | "feedback";
+type PracticeAction = "chat" | "feedback";
 
 /**
  * The practice workspace. The conversation lives in this component's memory and is never stored;
@@ -64,6 +70,9 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [streaming, setStreaming] = useState("");
   const [busy, setBusy] = useState(false);
+  const [pendingAction, setPendingAction] = useState<PracticeAction | null>(null);
+  const [failedAction, setFailedAction] = useState<PracticeAction | null>(null);
+  const [confirmingReset, setConfirmingReset] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [rawFeedback, setRawFeedback] = useState<string | null>(null);
@@ -72,15 +81,24 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
   const [saved, setSaved] = useState<"yes" | "no" | null>(null);
   const abort = useRef<AbortController | null>(null);
   const readAloudRef = useRef(false);
+  const voiceModuleRef = useRef<typeof import("@/lib/practice/voice") | null>(null);
+  const mountedRef = useRef(true);
+  const sessionRef = useRef(0);
   const stageBodyRef = useRef<HTMLDivElement>(null);
+  const resetTriggerRef = useRef<HTMLButtonElement>(null);
+  const resetConfirmGroupRef = useRef<HTMLDivElement>(null);
   const clock = useStopwatch();
   const history = useHistory();
 
   useFocusOnTransition(phase, stageBodyRef, { preventScroll: true });
+  useReturnFocus(confirmingReset, resetTriggerRef, stageBodyRef, {
+    initialFocusRef: resetConfirmGroupRef,
+    preventScroll: true,
+  });
 
   const stored = useStoredKey(provider);
   const model = models[provider].trim() || PROVIDERS[provider].defaultModel;
-  const modeInfo = getMode(mode);
+  const modeInfo = getModeMeta(mode);
 
   // Lazy-load the browser history panel right after mount so First Load JS stays lean.
   const historyPanel = useDynamicModule(loadHistoryPanel);
@@ -92,20 +110,33 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
   const sampleFeedback = useDynamicModule(loadDemoFeedback, {
     enabled: showSampleFeedback,
   });
+  // Lazy-load non-default demo transcripts only when that mode is selected in setup.
+  const demoTranscript = useDynamicModule(DEMO_LOADERS[mode], {
+    enabled: phase === "setup" && mode !== "consultoria",
+  });
+  // Lazy-load Composer (and its Voice controls) only when a practice session starts.
+  const composer = useDynamicModule(loadComposer, {
+    enabled: phase === "chat",
+  });
 
-  // Leaving the page cancels any reply in flight and any speech.
-  useEffect(
-    () => () => {
+  function stopSpeech() {
+    voiceModuleRef.current?.stopSpeaking();
+  }
+
+  // Leaving the page cancels any reply in flight and any speech that was started.
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
       abort.current?.abort();
-      stopSpeaking();
-    },
-    [],
-  );
+      voiceModuleRef.current?.stopSpeaking();
+    };
+  }, []);
 
   function changeReadAloud(on: boolean) {
     readAloudRef.current = on;
     setReadAloud(on);
-    if (!on) stopSpeaking();
+    if (!on) stopSpeech();
   }
 
   function describe(e: unknown): string {
@@ -113,18 +144,46 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
     return "No nos ha llegado respuesta del proveedor. Revisa tu conexión y vuelve a enviar.";
   }
 
+  function missingKeyMessage(): string {
+    return `No hay ninguna clave de ${PROVIDERS[provider].label} guardada en este navegador. Guarda tu clave para continuar.`;
+  }
+
   /** Asks the model for the next reply to `history` and appends it. */
   async function run(thread: ChatMessage[]) {
-    if (!stored) return;
+    if (!stored) {
+      setError(missingKeyMessage());
+      setFailedAction("chat");
+      return;
+    }
+    const sessionId = sessionRef.current;
     setError(null);
+    setFailedAction(null);
+    setPendingAction("chat");
     setBusy(true);
     setStreaming("");
     const controller = new AbortController();
     abort.current = controller;
     let partial = "";
     try {
+      let modeRuntime: Awaited<ReturnType<typeof loadModeRuntime>>;
+      let streamChat: Awaited<ReturnType<typeof loadChat>>["streamChat"];
+      try {
+        const [runtime, chat] = await Promise.all([loadModeRuntime(mode), loadChat()]);
+        modeRuntime = runtime;
+        streamChat = chat.streamChat;
+      } catch {
+        if (!controller.signal.aborted) {
+          setError(
+            "No se ha podido cargar el guion de esta sesión. Revisa tu conexión e inténtalo de nuevo.",
+          );
+          setFailedAction("chat");
+        }
+        return;
+      }
+      if (controller.signal.aborted) return;
+
       const reply = await streamChat(
-        { provider, key: stored.key, model, system: modeInfo.system, messages: thread },
+        { provider, key: stored.key, model, system: modeRuntime.system, messages: thread },
         {
           signal: controller.signal,
           onText: (t) => {
@@ -134,72 +193,128 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
         },
       );
       setMessages([...thread, { role: "assistant", content: reply }]);
-      if (readAloudRef.current) speak(reply);
+      if (readAloudRef.current) {
+        void (voiceModuleRef.current ? Promise.resolve(voiceModuleRef.current) : loadVoice())
+          .then((voice) => {
+            voiceModuleRef.current = voice;
+            if (mountedRef.current && readAloudRef.current && sessionRef.current === sessionId) {
+              voice.speak(reply);
+            }
+          })
+          .catch(() => {
+            /* Read-aloud is optional; keep the reply visible if the voice chunk fails. */
+          });
+      }
     } catch (e) {
       if (controller.signal.aborted) {
         // The user pressed "Detener": keep what had arrived so far.
         if (partial.trim()) setMessages([...thread, { role: "assistant", content: partial }]);
       } else {
         setError(describe(e));
+        setFailedAction("chat");
       }
     } finally {
       setStreaming("");
+      setPendingAction(null);
       setBusy(false);
       abort.current = null;
     }
   }
 
   function start() {
+    sessionRef.current += 1;
     const first: ChatMessage[] = [{ role: "user", content: START_MESSAGE }];
     setMessages(first);
     setFeedback(null);
     setRawFeedback(null);
     setSaved(null);
-    stopSpeaking();
+    setConfirmingReset(false);
+    stopSpeech();
     clock.start();
     setPhase("chat");
     void run(first);
   }
 
-  function send(text: string) {
+  function send(text: string): boolean {
+    if (!stored) {
+      setError(missingKeyMessage());
+      setFailedAction(null);
+      return false;
+    }
     const next: ChatMessage[] = [...messages, { role: "user", content: text }];
-    stopSpeaking();
+    stopSpeech();
     setMessages(next);
     void run(next);
+    return true;
   }
 
   async function finish() {
-    if (!stored) return;
+    if (!stored) {
+      setError(missingKeyMessage());
+      setFailedAction("feedback");
+      return;
+    }
     setError(null);
+    setFailedAction(null);
+    setConfirmingReset(false);
+    setPendingAction("feedback");
     setBusy(true);
     const controller = new AbortController();
     abort.current = controller;
     try {
-      const req = feedbackRequest(modeInfo, messages);
+      let modeRuntime: Awaited<ReturnType<typeof loadModeRuntime>>;
+      let feedbackMod: Awaited<ReturnType<typeof loadFeedback>>;
+      let streamChat: Awaited<ReturnType<typeof loadChat>>["streamChat"];
+      try {
+        const [runtime, fb, chat] = await Promise.all([
+          loadModeRuntime(mode),
+          loadFeedback(),
+          loadChat(),
+        ]);
+        modeRuntime = runtime;
+        feedbackMod = fb;
+        streamChat = chat.streamChat;
+      } catch {
+        if (!controller.signal.aborted) {
+          setError(
+            "No se ha podido cargar el módulo de feedback. Revisa tu conexión e inténtalo de nuevo.",
+          );
+          setFailedAction("feedback");
+        }
+        return;
+      }
+      if (controller.signal.aborted) return;
+
+      const req = feedbackMod.feedbackRequest(modeRuntime, messages);
       const text = await streamChat(
         { provider, key: stored.key, model, maxTokens: 1500, ...req },
         { signal: controller.signal },
       );
-      const parsed = parseFeedback(text, modeInfo);
+      const parsed = feedbackMod.parseFeedback(text, modeRuntime);
       setFeedback(parsed);
       setRawFeedback(parsed ? null : text);
-      stopSpeaking();
+      stopSpeech();
       clock.stop();
       // Only the scores are kept (never the conversation), and only if the model rated something.
       const recorded = parsed ? recordSession(mode, parsed, clock.read(), userTurns) : null;
       setSaved(recorded === null ? null : recorded ? "yes" : "no");
       setPhase("feedback");
     } catch (e) {
-      if (!controller.signal.aborted) setError(describe(e));
+      if (!controller.signal.aborted) {
+        setError(describe(e));
+        setFailedAction("feedback");
+      }
     } finally {
+      setPendingAction(null);
       setBusy(false);
       abort.current = null;
     }
   }
 
   function reset() {
+    sessionRef.current += 1;
     abort.current?.abort();
-    stopSpeaking();
+    stopSpeech();
     clock.reset();
     setSaved(null);
     setPhase("setup");
@@ -207,10 +322,14 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
     setFeedback(null);
     setRawFeedback(null);
     setError(null);
+    setPendingAction(null);
+    setFailedAction(null);
+    setConfirmingReset(false);
   }
 
   async function download() {
     setError(null);
+    setFailedAction(null);
     const ok = await downloadPracticeTranscript(mode, modeInfo, messages, feedback);
     if (!ok) {
       setError(
@@ -234,6 +353,7 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
             model={models[provider]}
             onModel={(m) => setModels((s) => ({ ...s, [provider]: m }))}
             stored={stored}
+            disabled={busy || phase !== "setup"}
             cost={
               <>
                 las llamadas las factura tu proveedor a ti, según el modelo y el uso. Una sesión son
@@ -267,7 +387,25 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
                     Así suena una sesión de «{modeInfo.title}». Datos inventados.
                   </p>
                 </div>
-                <Bubbles messages={DEMO[mode]} />
+                {mode === "consultoria" ? (
+                  <Bubbles messages={DEFAULT_DEMO} />
+                ) : demoTranscript.value ? (
+                  <Bubbles messages={demoTranscript.value} />
+                ) : demoTranscript.status === "error" ? (
+                  <div className={styles.errorBox}>
+                    <Notice tone="alert">
+                      No se ha podido cargar el ejemplo de este modo. Revisa tu conexión e inténtalo
+                      de nuevo.
+                    </Notice>
+                    <Button variant="secondary" onClick={demoTranscript.retry}>
+                      Reintentar
+                    </Button>
+                  </div>
+                ) : (
+                  <p className={styles.muted} role="status">
+                    Cargando ejemplo...
+                  </p>
+                )}
                 <div className={styles.startRow}>
                   <div className={styles.startActions}>
                     <Button size="lg" onClick={start} disabled={!stored}>
@@ -337,42 +475,98 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
               <>
                 <SessionClock clock={clock} />
                 <Bubbles messages={messages} streaming={streaming} />
-                {busy && !streaming ? (
+                {pendingAction && !streaming ? (
                   <p className={styles.muted} role="status">
-                    El entrevistador está pensando…
+                    {pendingAction === "feedback"
+                      ? "Generando feedback…"
+                      : "El entrevistador está pensando…"}
                   </p>
                 ) : null}
                 {error ? (
                   <div className={styles.errorBox}>
                     <Notice tone="alert">{error}</Notice>
-                    {lastIsUser ? (
-                      <Button variant="secondary" onClick={() => void run(messages)}>
+                    {failedAction === "feedback" ? (
+                      <Button variant="secondary" onClick={() => void finish()} disabled={busy}>
+                        Reintentar
+                      </Button>
+                    ) : failedAction === "chat" && lastIsUser ? (
+                      <Button
+                        variant="secondary"
+                        onClick={() => void run(messages)}
+                        disabled={busy}
+                      >
                         Reintentar
                       </Button>
                     ) : null}
                   </div>
                 ) : null}
-                <Composer
-                  busy={busy}
-                  onSend={send}
-                  onStop={() => abort.current?.abort()}
-                  readAloud={readAloud}
-                  onReadAloud={changeReadAloud}
-                />
+                {composer.value ? (
+                  <composer.value
+                    busy={busy}
+                    onSend={send}
+                    onStop={() => abort.current?.abort()}
+                    readAloud={readAloud}
+                    onReadAloud={changeReadAloud}
+                  />
+                ) : composer.status === "error" ? (
+                  <div className={styles.errorBox}>
+                    <Notice tone="alert">
+                      No se ha podido cargar el editor de respuesta. Revisa tu conexión e inténtalo
+                      de nuevo.
+                    </Notice>
+                    <Button variant="secondary" onClick={composer.retry}>
+                      Reintentar
+                    </Button>
+                  </div>
+                ) : (
+                  <p className={styles.muted} role="status">
+                    Cargando editor de respuesta...
+                  </p>
+                )}
                 <div className={styles.toolbar}>
-                  <Button
-                    variant="secondary"
-                    onClick={() => void finish()}
-                    disabled={busy || userTurns < 1}
-                  >
-                    Terminar y pedir feedback
-                  </Button>
-                  <Button variant="ghost" onClick={() => void download()} disabled={userTurns < 1}>
-                    Descargar transcripción
-                  </Button>
-                  <Button variant="ghost" onClick={reset}>
-                    Empezar de nuevo
-                  </Button>
+                  {confirmingReset ? (
+                    <div
+                      ref={resetConfirmGroupRef}
+                      tabIndex={-1}
+                      role="group"
+                      aria-label="Confirmar reinicio"
+                      className={styles.confirm}
+                    >
+                      <p className={styles.muted}>
+                        ¿Empezar de nuevo? Se perderá la conversación actual.
+                      </p>
+                      <Button variant="danger" onClick={reset}>
+                        Sí, empezar de nuevo
+                      </Button>
+                      <Button variant="ghost" onClick={() => setConfirmingReset(false)}>
+                        Cancelar
+                      </Button>
+                    </div>
+                  ) : (
+                    <>
+                      <Button
+                        variant="secondary"
+                        onClick={() => void finish()}
+                        disabled={busy || userTurns < 1}
+                      >
+                        Terminar y pedir feedback
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() => void download()}
+                        disabled={userTurns < 1}
+                      >
+                        Descargar transcripción
+                      </Button>
+                      <Button
+                        ref={resetTriggerRef}
+                        variant="ghost"
+                        onClick={() => setConfirmingReset(true)}
+                      >
+                        Empezar de nuevo
+                      </Button>
+                    </>
+                  )}
                 </div>
               </>
             ) : null}

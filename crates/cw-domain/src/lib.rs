@@ -10,7 +10,7 @@ mod level;
 mod posting;
 mod profile;
 mod source;
-#[cfg(not(feature = "chrono"))]
+#[cfg(not(feature = "jiff"))]
 mod timestamp;
 
 pub use industry::Industry;
@@ -18,5 +18,5 @@ pub use level::Level;
 pub use posting::{Posting, RawPosting};
 pub use profile::{Profile, RemotePreference};
 pub use source::Source;
-#[cfg(not(feature = "chrono"))]
+#[cfg(not(feature = "jiff"))]
 pub use timestamp::Timestamp;

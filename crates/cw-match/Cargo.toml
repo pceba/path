@@ -9,8 +9,8 @@ publish.workspace = true
 workspace = true
 
 [features]
-default = ["chrono", "ts-export"]
-chrono = ["cw-domain/chrono"]
+default = ["jiff", "ts-export"]
+jiff = ["cw-domain/jiff"]
 ts-export = ["dep:ts-rs", "cw-domain/ts-export"]
 
 [dependencies]
@@ -21,4 +21,4 @@ serde = { version = "1.0.229", features = ["derive"] }
 ts-rs = { version = "12.0.1", features = ["serde-compat"], optional = true }
 
 [dev-dependencies]
-chrono = { version = "0.4.45", default-features = false }
+jiff = { version = "0.2", default-features = false }

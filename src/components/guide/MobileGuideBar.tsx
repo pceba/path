@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { industryHref, pageHref, type Industry } from "../../../content/catalog";
+import { industryHref, pageHref } from "../../../content/catalog-meta";
 import { Icon } from "../icons";
 import { Sheet } from "../ui/Sheet";
 import type { TocItem } from "./headings";
@@ -19,12 +19,24 @@ import styles from "./mobile-guide-bar.module.css";
  * Inside `<Sheet>`, the `<dialog>` keeps its `<nav aria-label="En esta página">` links in the DOM
  * even while closed so anchor-integrity checks see every heading target.
  */
+export type MobileGuideBarPage = {
+  slug: string;
+  title: string;
+};
+
+export type MobileGuideBarIndustry = {
+  slug: string;
+  title: string;
+  sections: readonly MobileGuideBarPage[];
+  segments: readonly MobileGuideBarPage[];
+};
+
 export function MobileGuideBar({
   industry,
   current,
   toc = [],
 }: {
-  industry: Industry;
+  industry: MobileGuideBarIndustry;
   current: string;
   toc?: TocItem[];
 }) {

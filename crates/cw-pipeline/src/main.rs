@@ -131,7 +131,7 @@ async fn run(cli: Cli) -> anyhow::Result<ExitCode> {
     );
     let (url, key) = credentials.expect("checked above");
     let result = Store::new(&url, &key)?
-        .sync(&postings, chrono::Utc::now())
+        .sync(&postings, jiff::Timestamp::now())
         .await?;
     println!("synced: {result}");
     Ok(ExitCode::SUCCESS)
