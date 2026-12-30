@@ -46,6 +46,17 @@ re-encoded as WebP under 120 kB. The people in them have no link to Path and do 
 | `preparacion/networking.webp`              | Two people sitting with a laptop                                                           | Kristin Hardwick                               | [stocksnap.io/photo/working-together-DKO3B7QNG7](https://stocksnap.io/photo/working-together-DKO3B7QNG7)                                                      | CC0           |
 | `emprendimiento.webp`                      | A small team with laptops at a wooden table                                                | Startup Stock Photos                           | [stocksnap.io/photo/team-meeting-VQXYE2ZEHC](https://stocksnap.io/photo/team-meeting-VQXYE2ZEHC)                                                              | CC0           |
 
+### Menu photos (`public/photos/menu/`)
+
+Square crops of photos listed above, toned to the two greens of the home. No new source.
+
+| File                 | Made from                              |
+| -------------------- | -------------------------------------- |
+| `industrias.webp`    | `capitulos/empresas.webp`              |
+| `preparacion.webp`   | `preparacion/entrevistas-de-caso.webp` |
+| `oportunidades.webp` | `capitulos/personas.webp`              |
+| `comunidad.webp`     | `capitulos/perfiles.webp`              |
+
 ## Firm logos (`public/logos/`)
 
 Each firm's own logo, downloaded from its own site (press, media or newsroom page, or the page

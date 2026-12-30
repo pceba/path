@@ -5,8 +5,6 @@ import { NAV_PILLARS, pillarItems, type NavItem, type NavPillar } from "../ui/si
  * The four pillars with their concrete links: `NAV_PILLARS` (site-data.ts) holds the fixed frame,
  * every industry comes from the catalog. Header, phone bottom bar and palette all read this.
  */
-type Pillar = Omit<NavPillar, "items"> & { items: readonly NavItem[] };
-
 /**
  * One short line per industry for the menu, where the catalogue's full sentence wraps to three
  * lines. A new industry without an entry falls back to that sentence.
@@ -21,29 +19,32 @@ const MENU_LINES: Partial<Record<IndustrySlug, string>> = {
   emprendimiento: "Crear una empresa o crecer en una.",
 };
 
-export function resolvePillars(): Pillar[] {
+export function resolvePillars(): NavPillar[] {
   return NAV_PILLARS.map((p) =>
     p.industries
       ? {
           ...p,
-          items: INDUSTRIES.map((i) => ({
-            href: industryHref(i.slug),
-            label: i.title,
-            text: MENU_LINES[i.slug] ?? i.line,
-          })),
+          items: [
+            ...INDUSTRIES.map((i) => ({
+              href: industryHref(i.slug),
+              label: i.title,
+              text: MENU_LINES[i.slug] ?? i.line,
+            })),
+            ...p.items,
+          ],
         }
       : p,
   );
 }
 
 /** Every link of a pillar in reading order. */
-export const linksOf = (p: Pillar): NavItem[] => pillarItems(p);
+export const linksOf = (p: NavPillar): NavItem[] => pillarItems(p);
 
 /**
  * The link of a pillar that marks the current page: the most specific href that contains the
  * path (the map `/industrias` only matches itself). On a tie the first one wins.
  */
-export function currentLink(p: Pillar, path: string): NavItem | null {
+export function currentLink(p: NavPillar, path: string): NavItem | null {
   const hits = linksOf(p).filter((l) =>
     l.href === "/industrias" ? path === l.href : path === l.href || path.startsWith(`${l.href}/`),
   );
@@ -52,5 +53,5 @@ export function currentLink(p: Pillar, path: string): NavItem | null {
 }
 
 /** True when the path is inside the pillar (any of its sections, even without a menu link). */
-export const inPillar = (p: Pillar, path: string): boolean =>
+export const inPillar = (p: NavPillar, path: string): boolean =>
   p.match.some((m) => path === m || path.startsWith(`${m}/`));

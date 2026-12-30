@@ -92,7 +92,7 @@ test("header reaches the four pillars' main pages", async ({ page, isMobile }) =
   // Each destination lives in a header menu: a dropdown on desktop, the sheet on phones.
   const targets = [
     ["Industrias", "Mapa de las industrias", /\/industrias$/],
-    ["Preparación", "Portada de Preparación", /\/preparacion$/],
+    ["Preparación", "Guías de selección", /\/preparacion$/],
     ["Preparación", "Recursos", /\/recursos$/],
     ["Oportunidades", "Ofertas", /\/ofertas$/],
     ["Comunidad", "Contribuir", /\/contribuir$/],

@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { iconGlyph, type IconName } from "../icons";
 import { currentLink, inPillar, linksOf, resolvePillars } from "../nav/nav-menus";
 import { requestPalette } from "../nav/palette-events";
+import { LinkList } from "./LinkList";
 import { Sheet } from "./Sheet";
 import styles from "./bottom-bar.module.css";
 
@@ -201,23 +201,9 @@ export function BottomBar() {
       </nav>
 
       <Sheet open={active !== null} onClose={() => setActive(null)} title={pillar.label}>
-        <ul className={styles.tools}>
-          {linksOf(pillar).map((l) => (
-            <li key={`${l.href}|${l.label}`}>
-              <Link
-                href={l.href}
-                className={styles.tool}
-                aria-current={current === l ? "page" : undefined}
-                onClick={() => setActive(null)}
-              >
-                <span className={styles.toolText}>
-                  <span className={styles.toolTitle}>{l.label}</span>
-                  <span className={styles.toolLine}>{l.text}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div className={styles.tools}>
+          <LinkList items={linksOf(pillar)} current={current} onNavigate={() => setActive(null)} />
+        </div>
       </Sheet>
     </>
   );

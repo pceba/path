@@ -14,7 +14,8 @@ describe("BottomBar", () => {
 
   it("is a labelled nav with the four pillars and Buscar, in order", () => {
     expect(out).toContain('aria-label="Barra inferior"');
-    const labels = [...out.matchAll(/class="[^"]*label[^"]*">([^<]+)</g)].map((m) => m[1]);
+    const bar = out.slice(out.indexOf("<nav"), out.indexOf("</nav>"));
+    const labels = [...bar.matchAll(/class="[^"]*label[^"]*">([^<]+)</g)].map((m) => m[1]);
     expect(labels).toEqual(["Industrias", "Preparación", "Oportunidades", "Comunidad", "Buscar"]);
   });
 

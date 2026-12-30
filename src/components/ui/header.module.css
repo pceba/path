@@ -108,17 +108,22 @@
 }
 
 /*
- * Dropdown panel. It opens on click or keyboard only, so there is no hover bridge. Every pillar
- * uses the same two-column sheet, anchored to the start of the nav (not to its own trigger), so it
- * always fits the window: the panel never grows past the space under the header, and it scrolls
- * inside itself on a very short screen.
+ * Dropdown panel. It opens on click or keyboard only, so there is no hover bridge. The four menus
+ * are one sheet: a photo tile with the pillar's starting page and, next to it, two columns of
+ * links set as type (name in the display face, one line under it, no icons). It is anchored to
+ * the start of the nav, not to its own trigger, and its size does not depend on the menu, so going
+ * from one to another moves nothing but the words. On a very short screen it scrolls inside.
  */
 .panel {
   position: absolute;
   inset-block-start: calc(100% + 0.5rem);
   inset-inline-start: 0;
   z-index: var(--z-dropdown);
-  inline-size: min(41rem, calc(100vw - 2 * var(--gutter)));
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: var(--space-2);
+  inline-size: min(50rem, calc(100vw - 12rem));
+  min-block-size: 18.5rem;
   max-block-size: calc(100dvh - var(--header-h) - 4.5rem);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -131,17 +136,7 @@
 .panelGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--space-0-5) var(--space-1);
-}
-.panelLead {
-  margin-block-end: var(--space-1-5);
-  padding-block-end: var(--space-1-5);
-  border-block-end: 1px solid var(--color-border);
-}
-.panelFoot {
-  margin-block-start: var(--space-1-5);
-  padding-block-start: var(--space-1-5);
-  border-block-start: 1px solid var(--color-border);
+  grid-auto-rows: 1fr;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -158,69 +153,102 @@
   }
 }
 
-.item {
+.item,
+.feature {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-3);
-  min-block-size: 3.25rem;
-  padding: var(--space-1-5) var(--space-3) var(--space-1-5) var(--space-1-5);
-  border-radius: var(--radius-lg);
+  align-content: center;
+  gap: var(--space-0-5);
+  min-inline-size: 0;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
   color: var(--color-text);
   text-decoration: none;
 }
-.itemIcon {
-  display: grid;
-  place-items: center;
-  inline-size: 2.25rem;
-  block-size: 2.25rem;
-  border-radius: var(--radius-md);
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-}
-.itemIcon svg {
-  inline-size: 1.125rem;
-  block-size: 1.125rem;
-}
-.item[aria-current="page"] {
-  background: var(--color-accent-soft);
-}
-.item[aria-current="page"] .itemTitle {
-  color: var(--color-accent);
-}
-.itemText {
-  display: grid;
-  min-width: 0;
-}
 .itemTitle {
-  font: 600 var(--text-sm) / 1.35 var(--font-sans);
+  font: var(--weight-display) var(--text-lg) / 1.25 var(--font-display);
 }
 .itemLine {
   color: var(--color-text-muted);
   font-size: var(--text-xs);
-  line-height: 1.35;
+  line-height: 1.4;
 }
-/* The landing page and the closing link read as one line, so they do not compete with the grid. */
-:is(.panelLead, .panelFoot) .item {
-  min-block-size: 2.75rem;
-}
-:is(.panelLead, .panelFoot) .itemText {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: var(--space-2);
+.item[aria-current="page"] .itemTitle {
+  color: var(--color-accent);
 }
 @media (hover: hover) and (pointer: fine) {
-  .item:hover,
-  .item:focus-visible {
-    background: var(--color-sunken);
+  .item:hover {
+    background: var(--color-bg);
     color: var(--color-text);
     text-decoration: none;
   }
 }
 .item:focus-visible {
   outline-offset: -2px;
-  background: var(--color-sunken);
+  background: var(--color-bg);
+}
+
+/*
+ * The tile: a photo already in the two greens of the home (`public/photos/menu/`), so it needs
+ * no script and no blend. The four photos (55 kB) load when the pointer or the keyboard reaches the
+ * menus, never with the page, so a tile does not open blank.
+ */
+.feature {
+  --duo: color-mix(in srgb, var(--color-accent-hover) 72%, var(--color-text));
+  align-content: end;
+  padding: var(--space-4);
+  background-color: var(--duo);
+  background-image:
+    linear-gradient(transparent 25%, color-mix(in srgb, var(--duo) 92%, transparent) 72%),
+    var(--photo);
+  background-position: center;
+  background-size: cover;
+  color: var(--color-accent-contrast);
+}
+.feature .itemTitle {
+  font-size: var(--text-xl);
+  line-height: 1.15;
+}
+.feature .itemLine {
+  color: inherit;
+}
+.feature:focus-visible {
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .feature:hover {
+    color: var(--color-accent-contrast);
+    text-decoration: none;
+  }
+  .feature:hover .itemTitle {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+}
+.desktopNav:is(:hover, :focus-within)::before {
+  content: "";
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  background-image:
+    url("../../../public/photos/menu/industrias.webp"),
+    url("../../../public/photos/menu/preparacion.webp"),
+    url("../../../public/photos/menu/oportunidades.webp"),
+    url("../../../public/photos/menu/comunidad.webp");
+  opacity: 0;
+  pointer-events: none;
+}
+.industrias {
+  --photo: url("../../../public/photos/menu/industrias.webp");
+}
+.preparacion {
+  --photo: url("../../../public/photos/menu/preparacion.webp");
+}
+.oportunidades {
+  --photo: url("../../../public/photos/menu/oportunidades.webp");
+}
+.comunidad {
+  --photo: url("../../../public/photos/menu/comunidad.webp");
 }
 
 .tools {
@@ -448,22 +476,25 @@
   cursor: pointer;
 }
 
+/* The whole tree as type: one group per pillar, two columns of names, a hairline between groups. */
 .sheetNav {
   display: grid;
-  gap: var(--space-5);
-  padding-block: var(--space-2) var(--space-6);
+  padding-block-end: var(--space-6);
 }
-
+.sheetGroup {
+  padding-block: var(--space-5) var(--space-4);
+}
+.sheetGroup + .sheetGroup {
+  border-block-start: 1px solid var(--color-border);
+}
 .sheetLabel {
-  margin: 0 0 var(--space-2);
-  font: var(--weight-display) var(--text-lg) / 1.2 var(--font-display);
+  margin: 0 0 var(--space-1);
+  font: var(--weight-display) var(--text-xl) / 1.2 var(--font-display);
 }
-
-/* Two columns of compact rows: the whole tree fits in about two phone screens. */
 .sheetList {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
-  gap: var(--space-1-5);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+  column-gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -471,31 +502,18 @@
 .sheetLink {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
   min-block-size: var(--tap);
-  block-size: 100%;
-  padding: var(--space-1-5) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-size: var(--text-sm);
-  font-weight: 500;
+  color: var(--color-text-body);
+  font-size: var(--text-base);
   line-height: 1.25;
   text-decoration: none;
 }
-.sheetIcon {
-  flex: none;
-  inline-size: 1.125rem;
-  block-size: 1.125rem;
-  color: var(--color-accent);
-}
 .sheetLink:active {
-  background: var(--color-sunken);
+  color: var(--color-accent);
 }
 .sheetLink[aria-current="page"] {
-  border-color: var(--color-accent);
   color: var(--color-accent);
+  font-weight: 600;
 }
 
 .sheetFoot {
