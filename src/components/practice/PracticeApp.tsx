@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useFocusOnTransition } from "@/lib/a11y/focus";
+import { useFocusOnTransition, useReturnFocus } from "@/lib/a11y/focus";
 import { downloadBlobFile } from "@/lib/browser/download";
 import { PROVIDERS } from "@/lib/byok/providers";
 import { ByokError, type ChatMessage, type ProviderId } from "@/lib/byok/types";
@@ -50,6 +50,7 @@ export async function downloadPracticeTranscript(
 }
 
 type Phase = "setup" | "chat" | "feedback";
+type PracticeAction = "chat" | "feedback";
 
 /**
  * The practice workspace. The conversation lives in this component's memory and is never stored;
@@ -69,8 +70,10 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [streaming, setStreaming] = useState("");
   const [busy, setBusy] = useState(false);
+  const [pendingAction, setPendingAction] = useState<PracticeAction | null>(null);
+  const [failedAction, setFailedAction] = useState<PracticeAction | null>(null);
+  const [confirmingReset, setConfirmingReset] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [retryAction, setRetryAction] = useState<"run" | "finish" | null>(null);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [rawFeedback, setRawFeedback] = useState<string | null>(null);
   const [readAloud, setReadAloud] = useState(false);
@@ -82,10 +85,16 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
   const mountedRef = useRef(true);
   const sessionRef = useRef(0);
   const stageBodyRef = useRef<HTMLDivElement>(null);
+  const resetTriggerRef = useRef<HTMLButtonElement>(null);
+  const resetConfirmGroupRef = useRef<HTMLDivElement>(null);
   const clock = useStopwatch();
   const history = useHistory();
 
   useFocusOnTransition(phase, stageBodyRef, { preventScroll: true });
+  useReturnFocus(confirmingReset, resetTriggerRef, stageBodyRef, {
+    initialFocusRef: resetConfirmGroupRef,
+    preventScroll: true,
+  });
 
   const stored = useStoredKey(provider);
   const model = models[provider].trim() || PROVIDERS[provider].defaultModel;
@@ -135,12 +144,21 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
     return "No nos ha llegado respuesta del proveedor. Revisa tu conexión y vuelve a enviar.";
   }
 
+  function missingKeyMessage(): string {
+    return `No hay ninguna clave de ${PROVIDERS[provider].label} guardada en este navegador. Guarda tu clave para continuar.`;
+  }
+
   /** Asks the model for the next reply to `history` and appends it. */
   async function run(thread: ChatMessage[]) {
-    if (!stored) return;
+    if (!stored) {
+      setError(missingKeyMessage());
+      setFailedAction("chat");
+      return;
+    }
     const sessionId = sessionRef.current;
     setError(null);
-    setRetryAction(null);
+    setFailedAction(null);
+    setPendingAction("chat");
     setBusy(true);
     setStreaming("");
     const controller = new AbortController();
@@ -158,7 +176,7 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
           setError(
             "No se ha podido cargar el guion de esta sesión. Revisa tu conexión e inténtalo de nuevo.",
           );
-          setRetryAction("run");
+          setFailedAction("chat");
         }
         return;
       }
@@ -193,10 +211,11 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
         if (partial.trim()) setMessages([...thread, { role: "assistant", content: partial }]);
       } else {
         setError(describe(e));
-        setRetryAction("run");
+        setFailedAction("chat");
       }
     } finally {
       setStreaming("");
+      setPendingAction(null);
       setBusy(false);
       abort.current = null;
     }
@@ -209,23 +228,36 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
     setFeedback(null);
     setRawFeedback(null);
     setSaved(null);
+    setConfirmingReset(false);
     stopSpeech();
     clock.start();
     setPhase("chat");
     void run(first);
   }
 
-  function send(text: string) {
+  function send(text: string): boolean {
+    if (!stored) {
+      setError(missingKeyMessage());
+      setFailedAction(null);
+      return false;
+    }
     const next: ChatMessage[] = [...messages, { role: "user", content: text }];
     stopSpeech();
     setMessages(next);
     void run(next);
+    return true;
   }
 
   async function finish() {
-    if (!stored) return;
+    if (!stored) {
+      setError(missingKeyMessage());
+      setFailedAction("feedback");
+      return;
+    }
     setError(null);
-    setRetryAction(null);
+    setFailedAction(null);
+    setConfirmingReset(false);
+    setPendingAction("feedback");
     setBusy(true);
     const controller = new AbortController();
     abort.current = controller;
@@ -247,7 +279,7 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
           setError(
             "No se ha podido cargar el módulo de feedback. Revisa tu conexión e inténtalo de nuevo.",
           );
-          setRetryAction("finish");
+          setFailedAction("feedback");
         }
         return;
       }
@@ -270,9 +302,10 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
     } catch (e) {
       if (!controller.signal.aborted) {
         setError(describe(e));
-        setRetryAction("finish");
+        setFailedAction("feedback");
       }
     } finally {
+      setPendingAction(null);
       setBusy(false);
       abort.current = null;
     }
@@ -289,11 +322,14 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
     setFeedback(null);
     setRawFeedback(null);
     setError(null);
-    setRetryAction(null);
+    setPendingAction(null);
+    setFailedAction(null);
+    setConfirmingReset(false);
   }
 
   async function download() {
     setError(null);
+    setFailedAction(null);
     const ok = await downloadPracticeTranscript(mode, modeInfo, messages, feedback);
     if (!ok) {
       setError(
@@ -317,6 +353,7 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
             model={models[provider]}
             onModel={(m) => setModels((s) => ({ ...s, [provider]: m }))}
             stored={stored}
+            disabled={busy || phase !== "setup"}
             cost={
               <>
                 las llamadas las factura tu proveedor a ti, según el modelo y el uso. Una sesión son
@@ -438,20 +475,26 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
               <>
                 <SessionClock clock={clock} />
                 <Bubbles messages={messages} streaming={streaming} />
-                {busy && !streaming ? (
+                {pendingAction && !streaming ? (
                   <p className={styles.muted} role="status">
-                    El entrevistador está pensando…
+                    {pendingAction === "feedback"
+                      ? "Generando feedback…"
+                      : "El entrevistador está pensando…"}
                   </p>
                 ) : null}
                 {error ? (
                   <div className={styles.errorBox}>
                     <Notice tone="alert">{error}</Notice>
-                    {retryAction === "finish" ? (
-                      <Button variant="secondary" onClick={() => void finish()}>
+                    {failedAction === "feedback" ? (
+                      <Button variant="secondary" onClick={() => void finish()} disabled={busy}>
                         Reintentar
                       </Button>
-                    ) : lastIsUser ? (
-                      <Button variant="secondary" onClick={() => void run(messages)}>
+                    ) : failedAction === "chat" && lastIsUser ? (
+                      <Button
+                        variant="secondary"
+                        onClick={() => void run(messages)}
+                        disabled={busy}
+                      >
                         Reintentar
                       </Button>
                     ) : null}
@@ -481,19 +524,49 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
                   </p>
                 )}
                 <div className={styles.toolbar}>
-                  <Button
-                    variant="secondary"
-                    onClick={() => void finish()}
-                    disabled={busy || userTurns < 1}
-                  >
-                    Terminar y pedir feedback
-                  </Button>
-                  <Button variant="ghost" onClick={() => void download()} disabled={userTurns < 1}>
-                    Descargar transcripción
-                  </Button>
-                  <Button variant="ghost" onClick={reset}>
-                    Empezar de nuevo
-                  </Button>
+                  {confirmingReset ? (
+                    <div
+                      ref={resetConfirmGroupRef}
+                      tabIndex={-1}
+                      role="group"
+                      aria-label="Confirmar reinicio"
+                      className={styles.confirm}
+                    >
+                      <p className={styles.muted}>
+                        ¿Empezar de nuevo? Se perderá la conversación actual.
+                      </p>
+                      <Button variant="danger" onClick={reset}>
+                        Sí, empezar de nuevo
+                      </Button>
+                      <Button variant="ghost" onClick={() => setConfirmingReset(false)}>
+                        Cancelar
+                      </Button>
+                    </div>
+                  ) : (
+                    <>
+                      <Button
+                        variant="secondary"
+                        onClick={() => void finish()}
+                        disabled={busy || userTurns < 1}
+                      >
+                        Terminar y pedir feedback
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() => void download()}
+                        disabled={userTurns < 1}
+                      >
+                        Descargar transcripción
+                      </Button>
+                      <Button
+                        ref={resetTriggerRef}
+                        variant="ghost"
+                        onClick={() => setConfirmingReset(true)}
+                      >
+                        Empezar de nuevo
+                      </Button>
+                    </>
+                  )}
                 </div>
               </>
             ) : null}

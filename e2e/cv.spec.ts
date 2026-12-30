@@ -418,3 +418,38 @@ test.describe("axe", () => {
     await axe(page, `reviewed`);
   });
 });
+
+test("KeyStep Segmented locks provider clicks and arrow keys while CV review is busy", async ({
+  page,
+}) => {
+  let release!: () => void;
+  const hold = new Promise<void>((resolve) => (release = resolve));
+  const calls = await mockGemini(page, { hold });
+  await page.goto("/preparacion/cv/revisar");
+  await page.getByText("¿Prefieres pegar el texto?").click();
+  await page
+    .getByLabel("Texto de tu CV")
+    .fill("FORMACION\nGrado en Economia\nEXPERIENCIA\nBecaria de datos");
+  await page.getByRole("button", { name: "Usar este texto" }).click();
+  await expect(page.getByText(/^Formación: 1 línea$/)).toBeVisible({ timeout: 20_000 });
+  await pickConsulting(page);
+  await saveKey(page);
+  await sendButton(page).click();
+
+  await expect(page.getByRole("button", { name: "Revisando…" })).toBeDisabled();
+  await expect.poll(() => calls.length).toBe(1);
+
+  const providerGroup = page.getByRole("radiogroup", { name: "Proveedor" });
+  await expect(providerGroup).toHaveAttribute("aria-disabled", "true");
+  const geminiRadio = providerGroup.getByRole("radio", { name: "Google Gemini" });
+  const claudeRadio = providerGroup.getByRole("radio", { name: "Anthropic (Claude)" });
+  await expect(geminiRadio).toBeDisabled();
+  await expect(claudeRadio).toBeDisabled();
+  await claudeRadio.click({ force: true });
+  await geminiRadio.dispatchEvent("keydown", { key: "ArrowRight", bubbles: true });
+  await expect(geminiRadio).toHaveAttribute("aria-checked", "true");
+  await expect(claudeRadio).toHaveAttribute("aria-checked", "false");
+
+  await page.getByRole("button", { name: "Cancelar" }).click();
+  release();
+});

@@ -15,7 +15,7 @@ export function Composer({
   onReadAloud,
 }: {
   busy: boolean;
-  onSend: (text: string) => void;
+  onSend: (text: string) => boolean | void;
   onStop: () => void;
   readAloud: boolean;
   onReadAloud: (on: boolean) => void;
@@ -32,8 +32,7 @@ export function Composer({
     if (!value || busy) return;
     // The mic closes with the send: dictation never keeps listening into the next turn.
     dictation.stop();
-    setText("");
-    onSend(value);
+    if (onSend(value) !== false) setText("");
   }
   // On phones send/stop is the page's sticky action (PageActionSlot in the page).
   usePageAction(
