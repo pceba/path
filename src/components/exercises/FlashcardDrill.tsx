@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useRef,
   useState,
   useSyncExternalStore,
@@ -39,6 +40,7 @@ function isInteractiveTarget(target: EventTarget | null): boolean {
  * Zero AI, zero network calls, 100% browser-local persistence with safe SSR snapshots.
  */
 export function FlashcardDrill() {
+  const answerId = useId();
   const filterRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const cardBtnRef = useRef<HTMLButtonElement>(null);
 
@@ -88,26 +90,27 @@ export function FlashcardDrill() {
     [activeCard, dueOnly],
   );
 
-  // Keyboard shortcuts: 1/2/3 when flipped and focus is not inside a text input.
-  useEffect(() => {
+  // Keyboard shortcuts: 1/2/3 when flipped and focus is inside the drill (not in a text input).
+  function handleDrillKeyDown(e: ReactKeyboardEvent<HTMLDivElement>) {
     if (!flipped || !activeCard) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (isInteractiveTarget(e.target)) return;
-      if (e.key === "1") {
-        e.preventDefault();
-        handleRate("again");
-      } else if (e.key === "2") {
-        e.preventDefault();
-        handleRate("hard");
-      } else if (e.key === "3") {
-        e.preventDefault();
-        handleRate("good");
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [flipped, activeCard, handleRate]);
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (isInteractiveTarget(e.target)) return;
+    if (e.key === "1") {
+      e.preventDefault();
+      handleRate("again");
+    } else if (e.key === "2") {
+      e.preventDefault();
+      handleRate("hard");
+    } else if (e.key === "3") {
+      e.preventDefault();
+      handleRate("good");
+    }
+  }
+
+  function handleRevealAnswer() {
+    setFlipped(true);
+    cardBtnRef.current?.focus();
+  }
 
   function handleIndustryChange(next: FlashcardFilter) {
     setIndustry(next);
@@ -169,7 +172,7 @@ export function FlashcardDrill() {
   const cardProgress = activeCard ? progress[activeCard.id] : undefined;
 
   return (
-    <div className={drill.card} data-testid="flashcard-drill">
+    <div className={drill.card} data-testid="flashcard-drill" onKeyDown={handleDrillKeyDown}>
       <div className={styles.progressTrack} aria-hidden="true">
         <span className={styles.progressFill} style={{ width: `${masteryPct}%` }} />
       </div>
@@ -274,36 +277,44 @@ export function FlashcardDrill() {
             </span>
           </div>
 
-          <button
-            ref={cardBtnRef}
-            type="button"
-            className={styles.flashcard}
-            aria-expanded={flipped}
-            data-flipped={flipped ? "true" : undefined}
-            data-testid="flashcard-surface"
-            onClick={() => setFlipped((prev) => !prev)}
-          >
-            <span className={styles.faceEyebrow}>Pregunta de entrevista</span>
-            <span className={styles.questionText} data-testid="flashcard-question">
-              {activeCard.question}
-            </span>
-
-            {flipped ? (
-              <span className={styles.answerBlock} data-testid="flashcard-answer">
-                <span className={styles.answerLabel}>Idea clave</span>
-                <span className={styles.answerText}>{activeCard.answer}</span>
-                <span className={styles.tipBox}>
-                  <span className={styles.tipLabel}>Consejo en entrevista</span>
-                  <span className={styles.tipText}>{activeCard.tip}</span>
+          <div className={styles.flashcard} data-flipped={flipped ? "true" : undefined}>
+            <button
+              ref={cardBtnRef}
+              type="button"
+              className={styles.flashcardToggle}
+              aria-expanded={flipped}
+              aria-controls={answerId}
+              data-testid="flashcard-surface"
+              onClick={() => setFlipped((prev) => !prev)}
+            >
+              <span className={styles.faceEyebrow}>Pregunta de entrevista</span>
+              <span className={styles.questionText} data-testid="flashcard-question">
+                {activeCard.question}
+              </span>
+              {flipped ? (
+                <span className={styles.revealPrompt}>Pulsa para ocultar la respuesta</span>
+              ) : (
+                <span className={styles.revealPrompt}>
+                  Pulsa la tarjeta, <kbd className={styles.kbd}>Espacio</kbd> o{" "}
+                  <kbd className={styles.kbd}>Intro</kbd> para ver la respuesta
                 </span>
-              </span>
-            ) : (
-              <span className={styles.revealPrompt}>
-                Pulsa la tarjeta, <kbd className={styles.kbd}>Espacio</kbd> o{" "}
-                <kbd className={styles.kbd}>Intro</kbd> para ver la respuesta
-              </span>
-            )}
-          </button>
+              )}
+            </button>
+
+            <div
+              id={answerId}
+              className={styles.answerBlock}
+              hidden={!flipped}
+              data-testid="flashcard-answer"
+            >
+              <p className={styles.answerLabel}>Idea clave</p>
+              <p className={styles.answerText}>{activeCard.answer}</p>
+              <div className={styles.tipBox}>
+                <p className={styles.tipLabel}>Consejo en entrevista</p>
+                <p className={styles.tipText}>{activeCard.tip}</p>
+              </div>
+            </div>
+          </div>
 
           {flipped ? (
             <div className={styles.rateSection}>
@@ -349,7 +360,7 @@ export function FlashcardDrill() {
             </div>
           ) : (
             <div className={drill.actions}>
-              <Button type="button" variant="primary" onClick={() => setFlipped(true)}>
+              <Button type="button" variant="primary" onClick={handleRevealAnswer}>
                 Ver respuesta
               </Button>
               {masteredCount > 0 ? (
