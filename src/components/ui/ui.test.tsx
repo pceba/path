@@ -57,6 +57,22 @@ describe("primitives", () => {
     expect(out).toContain('aria-selected="true"');
     expect(out).toContain('tabindex="-1"');
     expect(out.match(/hidden/g)).toHaveLength(1);
+    expect(out).not.toMatch(/class="[^"]*wide[^"]*"/);
+  });
+
+  it("Tabs wide prop removes the reading-measure constraint", () => {
+    const out = html(
+      <Tabs
+        wide
+        label="Ancho completo"
+        items={[
+          { id: "a", label: "A", content: "pa" },
+          { id: "b", label: "B", content: "pb" },
+        ]}
+      />,
+    );
+    expect(out).toMatch(/class="[^"]*wide[^"]*"/);
+    expect(out).toContain('role="tablist"');
   });
 
   it("Accordion uses native details and honours open", () => {
