@@ -180,6 +180,28 @@ describe("Sheet", () => {
     expect(out).toContain("Filtros");
     expect(out).toContain('aria-label="Cerrar"');
   });
+
+  it("supports fullscreen placement, custom id, and visually hidden title", () => {
+    const out = html(
+      <Sheet
+        id="menu-movil"
+        open={false}
+        onClose={() => {}}
+        title="Menú principal"
+        hideTitle
+        placement="fullscreen"
+      >
+        <p>enlaces</p>
+      </Sheet>,
+    );
+    expect(out).toMatch(/^<dialog /);
+    expect(out).toContain('id="menu-movil"');
+    expect(out).toContain('data-placement="fullscreen"');
+    expect(out).toContain("aria-labelledby=");
+    expect(out).toContain("Menú principal");
+    expect(out).toContain('class="sr-only"');
+    expect(out).not.toContain('aria-label="Cerrar"');
+  });
 });
 
 describe("Segmented, Kbd and Tooltip", () => {
