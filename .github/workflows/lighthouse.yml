@@ -31,7 +31,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - name: Lighthouse CI
-        run: npx --yes @lhci/cli@0.15.x autorun --config=lighthouserc.json
+        run: npx --yes @lhci/cli@0.15.1 autorun --config=lighthouserc.json
       - name: Keep the reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

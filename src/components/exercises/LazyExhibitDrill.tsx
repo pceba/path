@@ -1,15 +1,54 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { Button, Notice, useDynamicModule } from "@/components/ui";
 
 const loadExhibitDrill = () => import("./ExhibitDrill").then((m) => m.ExhibitDrill);
 
 /**
  * Lazy loader keeping the 10-exhibit interactive deck out of `/preparacion/ejercicios`
- * First Load JS while still rendering smoothly below the fold.
+ * First Load JS and deferring chunk download until the section approaches the viewport.
  */
 export function LazyExhibitDrill() {
-  const { value: Component, status, retry } = useDynamicModule(loadExhibitDrill);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [shouldLoad, setShouldLoad] = useState(false);
+
+  useEffect(() => {
+    if (shouldLoad) return;
+    let active = true;
+    const el = containerRef.current;
+    if (!el || !("IntersectionObserver" in window)) {
+      Promise.resolve().then(() => {
+        if (active) setShouldLoad(true);
+      });
+      return () => {
+        active = false;
+      };
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        observer.disconnect();
+        setShouldLoad(true);
+      },
+      { rootMargin: "200px 0px" },
+    );
+    observer.observe(el);
+
+    return () => {
+      active = false;
+      observer.disconnect();
+    };
+  }, [shouldLoad]);
+
+  const {
+    value: Component,
+    status,
+    retry,
+  } = useDynamicModule(loadExhibitDrill, {
+    enabled: shouldLoad,
+  });
 
   if (status === "error") {
     return (
@@ -28,6 +67,7 @@ export function LazyExhibitDrill() {
   if (!Component) {
     return (
       <div
+        ref={containerRef}
         role="status"
         style={{
           padding: "var(--space-6)",

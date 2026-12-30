@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { downloadBlobFile } from "@/lib/browser/download";
 import { ByokError, PROVIDERS, streamChat, type ChatMessage, type ProviderId } from "@/lib/byok";
 import { useStoredKey } from "@/lib/byok/use-key";
 import { DEMO } from "@/lib/practice/demo";
@@ -34,12 +35,7 @@ export async function downloadPracticeTranscript(
   try {
     const { transcriptText } = await loadTranscript();
     const text = transcriptText(modeInfo, messages, feedback);
-    const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `practica-${mode}.txt`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadBlobFile(`practica-${mode}.txt`, text);
     toast("Transcripción descargada");
     return true;
   } catch {

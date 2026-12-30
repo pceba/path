@@ -97,4 +97,22 @@ describe("nextStepsIcs", () => {
   it("returns null with nothing dated", () => {
     expect(nextStepsIcs([app({})])).toBeNull();
   });
+  it("strips bare CR and escapes CRLF to prevent line injection", () => {
+    const ics = nextStepsIcs(
+      [
+        app({
+          id: "x",
+          firm: "Acme\rCorp",
+          next_step: "Caso\r\nBEGIN:VALARM\rTRIGGER:PT0S",
+          next_step_on: "2026-12-31",
+        }),
+      ],
+      new Date("2026-12-01T10:00:00Z"),
+    )!;
+    const lines = ics.split("\r\n");
+    expect(lines.every((line) => !line.includes("\r") && !line.includes("\n"))).toBe(true);
+    expect(lines).toContain("SUMMARY:AcmeCorp: Caso\\nBEGIN:VALARMTRIGGER:PT0S");
+    expect(lines).not.toContain("BEGIN:VALARM");
+    expect(lines).toContain("DTEND;VALUE=DATE:20270101");
+  });
 });
