@@ -16,6 +16,7 @@ import {
   Tag,
   type SegmentedOption,
 } from "@/components/ui";
+import { downloadBlobFile } from "@/lib/browser/download";
 import {
   aggregateStudyState,
   exportAllStudyData,
@@ -58,24 +59,6 @@ const HORIZON_OPTIONS: SegmentedOption<StudyHorizon>[] = HORIZONS.map((horizon) 
   value: horizon.id,
   label: horizon.shortLabel,
 }));
-
-function triggerBrowserDownload(filename: string, content: string, mimeType: string): void {
-  if (typeof window === "undefined" || typeof document === "undefined") return;
-  try {
-    const blob = new Blob([content], { type: mimeType });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = filename;
-    link.style.display = "none";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  } catch {
-    // Ignore environments where Blob/URL download is restricted.
-  }
-}
 
 function formatCountdown(days: number): { text: string; tone: "accent" | "success" | "muted" } {
   if (days === 0) return { text: "Hoy es el día", tone: "success" };
@@ -213,14 +196,14 @@ export function StudyCockpit() {
   function handleDownloadNotes() {
     const md = exportStudyNotesMarkdown();
     const today = toLocalIsoDate();
-    triggerBrowserDownload(`path-apuntes-${today}.md`, md, "text/markdown;charset=utf-8");
+    downloadBlobFile(`path-apuntes-${today}.md`, md, "text/markdown;charset=utf-8");
     setStatusMessage("Apuntes descargados en formato Markdown.");
   }
 
   function handleDownloadBackup() {
     const data = exportAllStudyData();
     const today = toLocalIsoDate();
-    triggerBrowserDownload(
+    downloadBlobFile(
       `path-estudio-${today}.json`,
       `${JSON.stringify(data, null, 2)}\n`,
       "application/json;charset=utf-8",

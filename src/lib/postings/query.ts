@@ -38,11 +38,19 @@ function postingsSource(): { url: string; headers: Record<string, string> } | nu
   return env ? { url: env.url, headers: publicRestHeaders(env.anonKey) } : null;
 }
 
+export type PostingsResult =
+  | { status: "ok"; postings: Posting[] }
+  | { status: "unconfigured"; postings: [] }
+  | { status: "error"; postings: [] };
+
 /**
- * Live postings, newest first. Reads with the anon key (RLS only exposes active rows). Returns an
- * empty list when Supabase is not configured or unreachable, so the page always renders.
+ * Live postings, newest first. Reads with the anon key (RLS only exposes active rows).
+ * Distinguishes configured reads, unconfigured local/CI builds, and backend/network failures.
  */
-export function fetchPostings(filters: Filters, fetcher: typeof fetch = fetch): Promise<Posting[]> {
+export function fetchPostings(
+  filters: Filters,
+  fetcher: typeof fetch = fetch,
+): Promise<PostingsResult> {
   return readPostings(buildQuery(filters), fetcher);
 }
 
@@ -64,17 +72,18 @@ function buildCompaniesQuery(names: readonly string[]): string {
 }
 
 /** Every profile asks for the same list, so 53 pages share one cached request. */
-export function fetchCompaniesPostings(
+export async function fetchCompaniesPostings(
   names: readonly string[],
   fetcher: typeof fetch = fetch,
 ): Promise<Posting[]> {
-  if (names.length === 0) return Promise.resolve([]);
-  return readPostings(buildCompaniesQuery(names), fetcher);
+  if (names.length === 0) return [];
+  const result = await readPostings(buildCompaniesQuery(names), fetcher);
+  return result.postings;
 }
 
-async function readPostings(query: string, fetcher: typeof fetch): Promise<Posting[]> {
+async function readPostings(query: string, fetcher: typeof fetch): Promise<PostingsResult> {
   const source = postingsSource();
-  if (!source) return [];
+  if (!source) return { status: "unconfigured", postings: [] };
   try {
     const res = await fetcher(`${source.url}/rest/v1/postings?${query}`, {
       headers: source.headers,
@@ -83,12 +92,16 @@ async function readPostings(query: string, fetcher: typeof fetch): Promise<Posti
     if (!res.ok) {
       // Status only (no URL, no key), so an empty /ofertas is diagnosable in the host's logs.
       console.error("postings fetch failed", { status: res.status });
-      return [];
+      return { status: "error", postings: [] };
     }
     const rows: unknown = await res.json();
-    return Array.isArray(rows) ? (rows as Posting[]) : [];
+    if (!Array.isArray(rows)) {
+      console.error("postings fetch returned invalid payload");
+      return { status: "error", postings: [] };
+    }
+    return { status: "ok", postings: rows as Posting[] };
   } catch (err) {
     console.error("postings fetch errored", { name: err instanceof Error ? err.name : "unknown" });
-    return [];
+    return { status: "error", postings: [] };
   }
 }

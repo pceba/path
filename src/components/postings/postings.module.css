@@ -29,6 +29,48 @@
   color: var(--color-text);
   font-weight: 600;
 }
+.alertInner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.emptyActions {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+}
+.emptyLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.emptyDot {
+  inline-size: 0.25rem;
+  block-size: 0.25rem;
+  border-radius: var(--radius-full);
+  background: var(--color-border-control);
+}
+.emptyLink {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  text-decoration-color: color-mix(in oklch, var(--color-accent) 60%, transparent);
+}
+.emptyLink:active {
+  color: var(--color-accent-hover);
+}
+@media (hover: hover) and (pointer: fine) {
+  .emptyLink:hover {
+    color: var(--color-accent-hover);
+    text-decoration-color: currentColor;
+  }
+}
 /* Comfortable density: one card per posting. Logo, what and where, then what to do. */
 .list {
   display: grid;

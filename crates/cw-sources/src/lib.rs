@@ -8,6 +8,7 @@ mod boards;
 mod error;
 mod general;
 mod http;
+pub mod postgrest;
 pub mod terms;
 mod util;
 
@@ -21,4 +22,5 @@ pub use general::{
     fetch_jobicy, fetch_remotive, parse_adzuna, parse_jobicy, parse_remotive,
 };
 pub use http::{HttpClient, USER_AGENT, install_tls_provider};
+pub use postgrest::{PostgrestClient, PostgrestError};
 pub use util::{html_to_text, parse_datetime};

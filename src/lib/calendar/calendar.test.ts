@@ -94,4 +94,22 @@ describe("status and ics", () => {
     expect(ics).toContain("X-WR-CALNAME:Path: plazos de Consultoría");
     expect(ics.split("BEGIN:VEVENT").length - 1).toBe(1);
   });
+  it("strips bare CR in text fields and CR/LF in source_url to prevent line injection", () => {
+    const poisoned: Programme = {
+      ...row("2026-12-31", null),
+      firm: "Acme\rInjected",
+      source_url: "https://acme.test/apply\r\nBEGIN:VALARM\nTRIGGER:PT0S",
+    };
+    const ics = buildProgrammesIcs([poisoned], {
+      label: "Consultoría\rTest",
+      stamp: new Date("2026-11-28T10:00:00Z"),
+    })!;
+    const lines = ics.split("\r\n");
+    expect(lines.every((line) => !line.includes("\r") && !line.includes("\n"))).toBe(true);
+    expect(lines).toContain("X-WR-CALNAME:Path: plazos de ConsultoríaTest");
+    expect(lines).toContain("SUMMARY:Abre: AcmeInjected (Prácticas)");
+    expect(lines).toContain("URL:https://acme.test/applyBEGIN:VALARMTRIGGER:PT0S");
+    expect(lines).not.toContain("BEGIN:VALARM");
+    expect(lines).not.toContain("TRIGGER:PT0S");
+  });
 });
