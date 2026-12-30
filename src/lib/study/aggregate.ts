@@ -7,12 +7,13 @@
  */
 
 import {
-  getIndustry,
-  INDUSTRIES,
+  getIndustryMeta,
+  INDUSTRY_META,
   pageHref,
   SECTION_SLUGS,
+  SECTION_TITLES,
   type IndustrySlug,
-} from "../../../content/catalog";
+} from "../../../content/catalog-meta";
 import {
   activeDaysLast7,
   computeStudyStreak,
@@ -415,7 +416,7 @@ function computeResumeTarget(params: {
     for (const phase of phases) {
       const nextTask = phase.tasks.find((task) => !doneSet.has(task.id));
       if (nextTask) {
-        const industryTitle = getIndustry(plan.industry)?.title ?? plan.industry;
+        const industryTitle = getIndustryMeta(plan.industry)?.title ?? plan.industry;
         return {
           eyebrow: "Siguiente paso de tu plan",
           title: nextTask.title,
@@ -529,13 +530,13 @@ export function aggregateStudyState(
   let totalChaptersRead = 0;
   let totalChapters = 0;
 
-  const byIndustry: IndustryStudyProgress[] = INDUSTRIES.map((industry) => {
+  const byIndustry: IndustryStudyProgress[] = INDUSTRY_META.map((industry) => {
     const readSlugs = guideRead[industry.slug] ?? [];
     const readSet = new Set(readSlugs);
-    const totalCount = industry.sections.length;
-    const readCount = industry.sections.filter((section) => readSet.has(section.slug)).length;
+    const totalCount = SECTION_SLUGS.length;
+    const readCount = SECTION_SLUGS.filter((slug) => readSet.has(slug)).length;
     const simulatorDone = doneSet.has(industry.slug);
-    const nextSection = industry.sections.find((section) => !readSet.has(section.slug));
+    const nextSectionSlug = SECTION_SLUGS.find((slug) => !readSet.has(slug));
 
     totalChaptersRead += readCount;
     totalChapters += totalCount;
@@ -548,8 +549,8 @@ export function aggregateStudyState(
       totalCount,
       simulatorDone,
       readinessPct: computeReadinessPct(readCount, totalCount, simulatorDone),
-      nextChapterHref: nextSection ? pageHref(industry.slug, nextSection.slug) : null,
-      nextChapterTitle: nextSection ? nextSection.title : null,
+      nextChapterHref: nextSectionSlug ? pageHref(industry.slug, nextSectionSlug) : null,
+      nextChapterTitle: nextSectionSlug ? SECTION_TITLES[nextSectionSlug] : null,
       exerciseHref: pageHref(industry.slug, "ejercicio"),
     };
   });
@@ -606,7 +607,7 @@ export function aggregateStudyState(
     totalChaptersRead,
     totalChapters,
     simulatorsDone: exerciseDone.length,
-    totalSimulators: INDUSTRIES.length,
+    totalSimulators: INDUSTRY_META.length,
     streakDays,
     activeLast7,
     reviewQueueCount,

@@ -36,7 +36,7 @@ export function IndustryProgressBadge({
   }
 
   return (
-    <span className={styles.wrap} aria-label="Avance local en esta industria">
+    <span className={styles.wrap} role="group" aria-label="Avance local en esta industria">
       {readCount > 0 ? (
         <span className={styles.pill}>
           {readCount}/{totalCount} leídos

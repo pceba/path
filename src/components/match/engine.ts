@@ -3,11 +3,12 @@
  * lazy Web Worker (`@/lib/wasm-worker/client`), falling back to a dynamic main-thread import only
  * when `Worker` is unavailable.
  */
+import { mapWasmError, WasmUserError } from "@/lib/cv-wasm-errors";
 import type { Posting } from "@/lib/generated/Posting";
 import type { Profile } from "@/lib/generated/Profile";
 import type { Ranked } from "@/lib/generated/Ranked";
 import { runParseCv, runRank } from "@/lib/wasm-worker/client";
-import type { CvKind } from "@/lib/wasm-worker/protocol";
+import { SupersededRequestError, type CvKind } from "@/lib/wasm-worker/protocol";
 
 /** File kind from the name, or null when it is not one we read. */
 export function cvKind(fileName: string): CvKind | null {
@@ -15,9 +16,13 @@ export function cvKind(fileName: string): CvKind | null {
   return ext === "txt" || ext === "docx" || ext === "pdf" ? ext : null;
 }
 
-/** Draft profile from a CV. Throws an Error with the engine's message if the file is unreadable. */
+/** Draft profile from a CV. Throws a Spanish WasmUserError if loading or parsing fails. */
 export async function parseCv(bytes: Uint8Array, kind: CvKind): Promise<Profile> {
-  return JSON.parse(await runParseCv(bytes, kind)) as Profile;
+  try {
+    return JSON.parse(await runParseCv(bytes, kind)) as Profile;
+  } catch (error) {
+    throw new WasmUserError(mapWasmError(error, "cv"));
+  }
 }
 
 const NEUTRAL_SCORE = 51;
@@ -75,7 +80,12 @@ function stringifyPostings(postings: Posting[]): string {
 export async function rankPostings(profile: Profile, postings: Posting[]): Promise<Ranked[]> {
   if (postings.length === 0) return [];
   if (!hasActiveCriteria(profile)) return rankNeutral(postings);
-  return JSON.parse(
-    await runRank(JSON.stringify(profile), stringifyPostings(postings), postings),
-  ) as Ranked[];
+  try {
+    return JSON.parse(
+      await runRank(JSON.stringify(profile), stringifyPostings(postings), postings),
+    ) as Ranked[];
+  } catch (error) {
+    if (error instanceof SupersededRequestError) throw error;
+    throw new WasmUserError(mapWasmError(error, "rank"));
+  }
 }

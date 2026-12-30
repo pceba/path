@@ -1,7 +1,9 @@
 //! Small helpers shared by the parsers. They mirror the dynamic-typing conveniences of the
 //! Python original (`a or b`, "string or number", lenient dates) in an explicit, typed way.
 
-use chrono::{DateTime, NaiveDate, NaiveDateTime, Utc};
+use jiff::Timestamp;
+use jiff::civil::DateTime as CivilDateTime;
+use jiff::tz::Offset;
 use serde::Deserialize;
 use serde_json::Value;
 
@@ -67,13 +69,13 @@ fn is_truthy(value: &Value) -> bool {
 
 /// `first or second` for date fields: the second field is used only when the first is missing
 /// or empty (an unparseable first value is *not* replaced, as in the Python original).
-pub fn parse_first_date(first: &Value, second: &Value) -> Option<DateTime<Utc>> {
+pub fn parse_first_date(first: &Value, second: &Value) -> Option<Timestamp> {
     parse_datetime(if is_truthy(first) { first } else { second })
 }
 
 /// ISO-8601 string or epoch milliseconds to UTC; `None` if missing or unparseable. Strings
 /// without an offset are taken as UTC, and a bare date means midnight UTC.
-pub fn parse_datetime(value: &Value) -> Option<DateTime<Utc>> {
+pub fn parse_datetime(value: &Value) -> Option<Timestamp> {
     match value {
         Value::Number(n) => {
             let micros = n.as_f64()? * 1000.0;
@@ -81,47 +83,21 @@ pub fn parse_datetime(value: &Value) -> Option<DateTime<Utc>> {
                 return None;
             }
             #[allow(clippy::cast_possible_truncation)]
-            DateTime::from_timestamp_micros(micros as i64)
+            Timestamp::from_microsecond(micros as i64).ok()
         }
         Value::String(text) if !text.is_empty() => parse_iso(text),
         _ => None,
     }
 }
 
-fn parse_iso(text: &str) -> Option<DateTime<Utc>> {
-    const WITH_OFFSET: [&str; 6] = [
-        "%Y-%m-%dT%H:%M:%S%.f%:z",
-        "%Y-%m-%d %H:%M:%S%.f%:z",
-        "%Y-%m-%dT%H:%M:%S%.f%z",
-        "%Y-%m-%d %H:%M:%S%.f%z",
-        "%Y-%m-%dT%H:%M%:z",
-        "%Y-%m-%d %H:%M%:z",
-    ];
-    const NAIVE: [&str; 4] = [
-        "%Y-%m-%dT%H:%M:%S%.f",
-        "%Y-%m-%d %H:%M:%S%.f",
-        "%Y-%m-%dT%H:%M",
-        "%Y-%m-%d %H:%M",
-    ];
-    // "Z" is how most APIs write UTC; the parsers below expect "+00:00".
-    let text = text
-        .strip_suffix('Z')
-        .map_or_else(|| text.to_owned(), |without_z| format!("{without_z}+00:00"));
-    for format in WITH_OFFSET {
-        if let Ok(parsed) = DateTime::parse_from_str(&text, format) {
-            return Some(parsed.with_timezone(&Utc));
-        }
+fn parse_iso(text: &str) -> Option<Timestamp> {
+    if let Ok(parsed) = text.parse::<Timestamp>() {
+        return Some(parsed);
     }
-    let naive_text = text.strip_suffix("+00:00").unwrap_or(&text);
-    for format in NAIVE {
-        if let Ok(parsed) = NaiveDateTime::parse_from_str(naive_text, format) {
-            return Some(parsed.and_utc());
-        }
+    if let Ok(naive) = text.parse::<CivilDateTime>() {
+        return Offset::UTC.to_timestamp(naive).ok();
     }
-    NaiveDate::parse_from_str(&text, "%Y-%m-%d")
-        .ok()
-        .and_then(|date| date.and_hms_opt(0, 0, 0))
-        .map(|naive| naive.and_utc())
+    None
 }
 
 const SKIPPED_TAGS: [&str; 6] = ["script", "style", "noscript", "svg", "head", "template"];
@@ -258,7 +234,7 @@ fn collapse_lines(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::TimeZone;
+    use jiff::civil::date;
     use serde_json::json;
 
     #[test]
@@ -278,7 +254,11 @@ mod tests {
 
     #[test]
     fn dates_parse_like_the_python_version() {
-        let utc = |y, m, d, h, mi, s| Utc.with_ymd_and_hms(y, m, d, h, mi, s).unwrap();
+        let utc = |y, m, d, h, mi, s| {
+            Offset::UTC
+                .to_timestamp(date(y, m, d).at(h, mi, s, 0))
+                .unwrap()
+        };
         assert_eq!(
             parse_datetime(&json!("2026-11-20T10:00:00Z")),
             Some(utc(2026, 11, 20, 10, 0, 0))
@@ -292,7 +272,19 @@ mod tests {
             Some(utc(2026, 11, 20, 8, 0, 0))
         );
         assert_eq!(
+            parse_datetime(&json!("2026-11-20 10:00:00+0200")),
+            Some(utc(2026, 11, 20, 8, 0, 0))
+        );
+        assert_eq!(
+            parse_datetime(&json!("2026-11-20T10:00+02:00")),
+            Some(utc(2026, 11, 20, 8, 0, 0))
+        );
+        assert_eq!(
             parse_datetime(&json!("2026-11-20T10:00:00")),
+            Some(utc(2026, 11, 20, 10, 0, 0))
+        );
+        assert_eq!(
+            parse_datetime(&json!("2026-11-20 10:00")),
             Some(utc(2026, 11, 20, 10, 0, 0))
         );
         assert_eq!(
@@ -306,7 +298,7 @@ mod tests {
     #[test]
     fn milliseconds_in_a_string_are_kept() {
         let parsed = parse_datetime(&json!("2026-11-24T11:56:07.009Z")).unwrap();
-        assert_eq!(parsed.timestamp_subsec_millis(), 9);
+        assert_eq!(parsed.subsec_nanosecond() / 1_000_000, 9);
     }
 
     #[test]

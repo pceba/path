@@ -17,10 +17,10 @@ test("compare two live guides side by side, with sources", async ({ page }) => {
   await expect(table.getByText(/Sin encuesta pública de horas en España/).first()).toBeVisible();
   // Three is the maximum: the remaining chips are disabled.
   await expect(section.getByRole("button", { name: "Big law" })).toBeDisabled();
-  await expect(page.getByRole("link", { name: "Haz el test" })).toHaveAttribute(
-    "href",
-    "/diagnostico",
-  );
+  await expect(page.getByRole("link", { name: "Haz el test" })).toHaveCount(0);
+  await expect(
+    page.getByTestId("next-step").getByRole("link", { name: /Hacer el diagnóstico/ }),
+  ).toHaveAttribute("href", "/diagnostico");
 });
 
 test("a card's Comparar button opens the comparison in a dialog", async ({ page }) => {

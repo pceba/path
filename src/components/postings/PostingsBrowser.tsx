@@ -109,16 +109,18 @@ function Chips<T extends string>({
   items,
   active,
   hrefFor,
+  allLabel = "Todas",
 }: {
   label: string;
   items: { value: T; label: string }[];
   active?: T;
   hrefFor: (value: T | undefined) => string;
+  allLabel?: string;
 }) {
   return (
     <FilterGroup label={label}>
       <Chip href={hrefFor(undefined)} scroll={false} pressed={!active}>
-        Todas
+        {allLabel}
       </Chip>
       {items.map((i) => (
         <Chip key={i.value} href={hrefFor(i.value)} scroll={false} pressed={active === i.value}>
@@ -166,6 +168,7 @@ export function PostingsBrowser({
   const [open, setOpen] = useState<Posting | null>(null);
   const [now, setNow] = useState<number | null>(null);
   const [density, setDensity] = useState<Density>("comfortable");
+  const [addingRef, setAddingRef] = useState<string | null>(null);
   const opener = useRef<HTMLElement | null>(null);
   const saves = useSavedPostings({ signedIn, initialRefs: savedRefs });
 
@@ -329,12 +332,16 @@ export function PostingsBrowser({
       addToLocalBoard(p);
       return;
     }
+    if (addingRef !== null) return;
+    setAddingRef(p.source_url);
     let result: PostingResult;
     try {
       result = await addPostingApplication(postingToApplication(p));
     } catch {
       toast("No hemos podido guardarla en tu cuenta. Inténtalo de nuevo.");
       return;
+    } finally {
+      setAddingRef((cur) => (cur === p.source_url ? null : cur));
     }
     if (result.signedOut) {
       // The session ended while the page was open: do not lose the click.
@@ -360,10 +367,17 @@ export function PostingsBrowser({
       {showFilters ? (
         <FilterBar
           activeCount={
-            [filters.industry, filters.level, filters.city, filters.remote, onlySaved].filter(
-              Boolean,
-            ).length
+            [
+              filters.industry,
+              filters.level,
+              filters.city,
+              filters.remote,
+              onlySaved,
+              searching,
+            ].filter(Boolean).length
           }
+          resetHref="/ofertas"
+          onReset={() => setQuery("")}
           search={
             <SearchField
               label="Buscar"
@@ -397,6 +411,7 @@ export function PostingsBrowser({
           />
           <Chips<Level>
             label="Nivel"
+            allLabel="Todos"
             items={Object.entries(LEVELS).map(([value, label]) => ({
               value: value as Level,
               label,
@@ -548,6 +563,7 @@ export function PostingsBrowser({
                   .filter(Boolean)
                   .join(", ");
                 const fresh = now !== null && isNew(p, now);
+                const adding = addingRef === p.source_url;
                 const openIt = (e: MouseEvent<HTMLButtonElement>) => {
                   opener.current = e.currentTarget;
                   setOpen(p);
@@ -577,8 +593,13 @@ export function PostingsBrowser({
                             onToggle={saves.toggle}
                             short
                           />
-                          <Button variant="secondary" onClick={() => addToTracker(p)}>
-                            Añadir
+                          <Button
+                            variant="secondary"
+                            disabled={adding}
+                            aria-busy={adding}
+                            onClick={() => addToTracker(p)}
+                          >
+                            {adding ? "Añadiendo…" : "Añadir"}
                             <span className="sr-only">
                               {" "}
                               a candidaturas ({p.title}, {p.company})
@@ -616,8 +637,13 @@ export function PostingsBrowser({
                           busy={saves.busy === p.source_url}
                           onToggle={saves.toggle}
                         />
-                        <Button variant="secondary" onClick={() => addToTracker(p)}>
-                          Añadir a candidaturas
+                        <Button
+                          variant="secondary"
+                          disabled={adding}
+                          aria-busy={adding}
+                          onClick={() => addToTracker(p)}
+                        >
+                          {adding ? "Añadiendo…" : "Añadir a candidaturas"}
                           <span className="sr-only">
                             {" "}
                             ({p.title}, {p.company})
@@ -698,8 +724,13 @@ export function PostingsBrowser({
                 busy={saves.busy === open.source_url}
                 onToggle={saves.toggle}
               />
-              <Button variant="secondary" onClick={() => addToTracker(open)}>
-                Añadir a candidaturas
+              <Button
+                variant="secondary"
+                disabled={addingRef === open.source_url}
+                aria-busy={addingRef === open.source_url}
+                onClick={() => addToTracker(open)}
+              >
+                {addingRef === open.source_url ? "Añadiendo…" : "Añadir a candidaturas"}
               </Button>
             </div>
           </div>

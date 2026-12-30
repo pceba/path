@@ -9,6 +9,7 @@ use crate::render::Email;
 
 pub const API_URL: &str = "https://api.resend.com/emails";
 
+#[derive(Clone)]
 pub struct Resend {
     client: reqwest::Client,
     url: String,
@@ -32,7 +33,6 @@ impl std::fmt::Debug for Resend {
 
 impl Resend {
     pub fn new(url: &str, key: &str, from: &str) -> anyhow::Result<Self> {
-        cw_sources::install_tls_provider();
         Ok(Self {
             client: reqwest::Client::builder()
                 .timeout(std::time::Duration::from_secs(30))

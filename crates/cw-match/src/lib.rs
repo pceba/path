@@ -23,10 +23,10 @@
 //! its points and no reason, so an empty profile does not zero every posting and an unfilled
 //! field never punishes anyone.
 
-use chrono::{DateTime, Utc};
 use cw_classify::{contains_word, norm};
 use cw_domain::{Industry, Posting, Profile, RemotePreference};
 use cw_lexicon::{Entry, Lexicon};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use std::ops::Range;
 use ts_rs::TS;
@@ -81,7 +81,7 @@ pub fn rank(profile: &Profile, postings: &[Posting], lexicon: &Lexicon) -> Vec<R
         })
         .collect();
     // `sort_by` is stable, but we compare `index` explicitly anyway so the contract does not
-    // silently depend on that. `Option<DateTime>` orders `None` below any date, which is what
+    // silently depend on that. `Option<Timestamp>` orders `None` below any date, which is what
     // puts undated postings last when we compare newest-first.
     ranked.sort_by(|a, b| {
         b.score
@@ -100,7 +100,7 @@ pub fn rank(profile: &Profile, postings: &[Posting], lexicon: &Lexicon) -> Vec<R
 struct IndexedPosting {
     industry: Industry,
     remote: bool,
-    posted_at: Option<DateTime<Utc>>,
+    posted_at: Option<Timestamp>,
     title: String,
     title_norm: String,
     place_norm: Option<String>,
@@ -665,7 +665,6 @@ fn remote_signal(profile: &Profile, posting: &Posting, reasons: &mut Vec<String>
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::{TimeZone, Utc};
     use cw_domain::{Level, Source};
 
     fn posting(title: &str, industry: Industry) -> Posting {
@@ -848,9 +847,9 @@ mod tests {
             ..Profile::default()
         };
         let mut old = posting("Analyst A", Industry::Consulting);
-        old.posted_at = Some(Utc.with_ymd_and_hms(2026, 1, 1, 0, 0, 0).unwrap());
+        old.posted_at = Some("2026-01-01T00:00:00Z".parse::<Timestamp>().unwrap());
         let mut new = posting("Analyst B", Industry::Consulting);
-        new.posted_at = Some(Utc.with_ymd_and_hms(2026, 6, 1, 0, 0, 0).unwrap());
+        new.posted_at = Some("2026-06-01T00:00:00Z".parse::<Timestamp>().unwrap());
         let undated = posting("Analyst C", Industry::Consulting);
         let wrong_industry = posting("Analyst D", Industry::BigLaw);
         let postings = [old, wrong_industry, undated, new];
@@ -929,7 +928,7 @@ mod tests {
         remote_posting.remote = true;
         remote_posting.city = None;
         remote_posting.location = Some("Remote - Europe".into());
-        remote_posting.posted_at = Some(Utc.with_ymd_and_hms(2026, 7, 1, 0, 0, 0).unwrap());
+        remote_posting.posted_at = Some("2026-07-01T00:00:00Z".parse::<Timestamp>().unwrap());
 
         let mut partial_role_posting = posting(
             "Analista Financiero (DCF, r, sap)",
@@ -937,7 +936,7 @@ mod tests {
         );
         partial_role_posting.city = Some("Barcelona".into());
         partial_role_posting.location = Some("Barcelona, Spain".into());
-        partial_role_posting.posted_at = Some(Utc.with_ymd_and_hms(2026, 5, 1, 0, 0, 0).unwrap());
+        partial_role_posting.posted_at = Some("2026-05-01T00:00:00Z".parse::<Timestamp>().unwrap());
 
         let mut exact_skill_posting =
             posting("Junior Consultant - SAP, SQL, SAS", Industry::Consulting);
@@ -1021,7 +1020,7 @@ mod tests {
         remote_posting.remote = true;
         remote_posting.city = None;
         remote_posting.location = Some("Remote - Europe".into());
-        remote_posting.posted_at = Some(Utc.with_ymd_and_hms(2026, 7, 1, 0, 0, 0).unwrap());
+        remote_posting.posted_at = Some("2026-07-01T00:00:00Z".parse::<Timestamp>().unwrap());
 
         let mut partial_role_posting = posting(
             "Analista Financiero (DCF, r, sap)",
@@ -1029,12 +1028,12 @@ mod tests {
         );
         partial_role_posting.city = Some("Barcelona".into());
         partial_role_posting.location = Some("Barcelona, Spain".into());
-        partial_role_posting.posted_at = Some(Utc.with_ymd_and_hms(2026, 5, 1, 0, 0, 0).unwrap());
+        partial_role_posting.posted_at = Some("2026-05-01T00:00:00Z".parse::<Timestamp>().unwrap());
 
         let mut city_only_posting = posting("Consultor Estratégico", Industry::Consulting);
         city_only_posting.city = Some("Sevilla".into());
         city_only_posting.location = None;
-        city_only_posting.posted_at = Some(Utc.with_ymd_and_hms(2026, 5, 1, 0, 0, 0).unwrap());
+        city_only_posting.posted_at = Some("2026-05-01T00:00:00Z".parse::<Timestamp>().unwrap());
 
         let mut loc_only_posting =
             posting("Junior Consultant - SAP, SQL, SAS", Industry::Consulting);

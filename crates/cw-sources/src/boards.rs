@@ -445,10 +445,7 @@ mod tests {
     fn workable_location_and_date() {
         let p = &parse_workable(fixture("workable"), "Example").unwrap()[0];
         assert_eq!(p.location.as_deref(), Some("Madrid, Spain"));
-        assert_eq!(
-            p.posted_at.unwrap().to_rfc3339(),
-            "2026-11-20T00:00:00+00:00"
-        );
+        assert_eq!(p.posted_at.unwrap().to_string(), "2026-11-20T00:00:00Z");
     }
 
     #[test]
