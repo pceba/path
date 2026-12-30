@@ -31,7 +31,11 @@ Shared files (`package.json`, `tokens.css`, root layout) change only in WS0 or a
   `node scripts/ops/pin-actions.mjs --check` directly.
   Run `npm run verify:full` (adds `next build`, bundle budget, sponsorship guardrails, and
   `e2e:smoke`) or a targeted `npx playwright test e2e/<spec>.spec.ts` only when changing routes,
-  build config, or critical UI flows. CI runs `e2e:smoke` on PRs and the full E2E suite on `main`.
+  build config, or critical UI flows. CI runs `e2e:smoke` on PRs, skips the 2-shard `e2e` suite
+  on `push` to `main`, and runs the full `e2e` suite nightly (`37 2 * * *` UTC) or via
+  `workflow_dispatch` (`full_e2e: true`). Lighthouse runs weekly (Mondays `23 3 * * 1` UTC, with
+  `.next/cache`), and `security.yml` runs `gitleaks`, `osv-scanner`, and `cargo-deny` sequentially
+  in a single `security` job.
   CI also runs `supabase-rls` (needs Docker, not run locally) whenever changes touch
   `supabase/*`, `src/lib/supabase/*`, `src/lib/admin/*`, `src/lib/community/*`,
   `src/app/(account)/*`, `src/app/api/*`, `src/proxy.ts`, `e2e/a11y-signed-in.spec.ts`, or
