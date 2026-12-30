@@ -1,0 +1,274 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { RefObject } from "react";
+
+// Minimal hook harness so we can exercise the real React hooks in Vitest's node environment
+// without adding jsdom or @testing-library/react as dependencies.
+interface HookHarness {
+  refs: Array<{ current: unknown }>;
+  effects: Array<{ deps: unknown[] | undefined; ran: boolean; fn: () => void | (() => void) }>;
+  callbacks: Array<{ deps: unknown[]; fn: unknown }>;
+  refIndex: number;
+  effectIndex: number;
+  cbIndex: number;
+  pendingEffects: Array<() => void>;
+}
+
+let harness: HookHarness;
+
+function resetHarness() {
+  harness = {
+    refs: [],
+    effects: [],
+    callbacks: [],
+    refIndex: 0,
+    effectIndex: 0,
+    cbIndex: 0,
+    pendingEffects: [],
+  };
+}
+
+function depsChanged(prev: unknown[] | undefined, next: unknown[] | undefined): boolean {
+  if (prev === undefined || next === undefined) return true;
+  if (prev.length !== next.length) return true;
+  return next.some((v, i) => !Object.is(v, prev[i]));
+}
+
+vi.mock("react", () => ({
+  useRef: <T>(initial: T) => {
+    const idx = harness.refIndex++;
+    if (!(idx in harness.refs)) {
+      harness.refs[idx] = { current: initial };
+    }
+    return harness.refs[idx] as { current: T };
+  },
+  useCallback: <T>(fn: T, deps: unknown[]) => {
+    const idx = harness.cbIndex++;
+    const prev = harness.callbacks[idx];
+    if (!prev || depsChanged(prev.deps, deps)) {
+      harness.callbacks[idx] = { deps, fn };
+    }
+    return harness.callbacks[idx]!.fn as T;
+  },
+  useEffect: (fn: () => void | (() => void), deps?: unknown[]) => {
+    const idx = harness.effectIndex++;
+    const prev = harness.effects[idx];
+    if (!prev || depsChanged(prev.deps, deps)) {
+      harness.effects[idx] = { deps, ran: false, fn };
+      harness.pendingEffects.push(() => {
+        fn();
+      });
+    }
+  },
+}));
+
+import {
+  focusElement,
+  focusHeadingFallback,
+  isFocusableElement,
+  pickRemovalTargetId,
+  useFocusOnTransition,
+  useListRemovalFocus,
+  useReturnFocus,
+} from "./focus";
+
+function renderHook<T>(fn: () => T): T {
+  harness.refIndex = 0;
+  harness.effectIndex = 0;
+  harness.cbIndex = 0;
+  harness.pendingEffects = [];
+  const result = fn();
+  const queued = harness.pendingEffects.splice(0);
+  for (const effect of queued) effect();
+  return result;
+}
+
+function makeFakeElement(opts: { isConnected?: boolean; disabled?: boolean } = {}) {
+  const focus = vi.fn();
+  const select = vi.fn();
+  return {
+    focus,
+    select,
+    isConnected: opts.isConnected ?? true,
+    disabled: opts.disabled ?? false,
+  } as unknown as HTMLElement & {
+    focus: ReturnType<typeof vi.fn>;
+    select: ReturnType<typeof vi.fn>;
+  };
+}
+
+describe("focus helpers", () => {
+  it("checks focusability safely for null, disconnected, and disabled elements", () => {
+    expect(isFocusableElement(null)).toBe(false);
+    expect(isFocusableElement(undefined)).toBe(false);
+    expect(isFocusableElement({})).toBe(false);
+    expect(isFocusableElement(makeFakeElement({ isConnected: false }))).toBe(false);
+    expect(isFocusableElement(makeFakeElement({ disabled: true }))).toBe(false);
+    expect(isFocusableElement(makeFakeElement())).toBe(true);
+  });
+
+  it("focusElement calls focus with options only when focusable", () => {
+    const el = makeFakeElement();
+    expect(focusElement(el, { preventScroll: true })).toBe(true);
+    expect(el.focus).toHaveBeenCalledWith({ preventScroll: true });
+
+    const disabled = makeFakeElement({ disabled: true });
+    expect(focusElement(disabled)).toBe(false);
+    expect(disabled.focus).not.toHaveBeenCalled();
+  });
+
+  it("focusHeadingFallback is SSR-safe in Node", () => {
+    expect(focusHeadingFallback()).toBeNull();
+  });
+
+  it("pickRemovalTargetId selects next sibling, previous sibling at tail, or null when empty", () => {
+    expect(pickRemovalTargetId(["b", "c"], 0)).toBe("b");
+    expect(pickRemovalTargetId(["a", "c"], 1)).toBe("c");
+    expect(pickRemovalTargetId(["a", "b"], 2)).toBe("b");
+    expect(pickRemovalTargetId([], 0)).toBeNull();
+  });
+});
+
+describe("useFocusOnTransition", () => {
+  beforeEach(resetHarness);
+
+  it("skips initial mount and focuses target when transitionKey changes", () => {
+    const heading = makeFakeElement();
+    const ref: RefObject<HTMLElement | null> = { current: heading };
+
+    renderHook(() => useFocusOnTransition("step-0", ref));
+    expect(heading.focus).not.toHaveBeenCalled();
+
+    renderHook(() => useFocusOnTransition("step-1", ref));
+    expect(heading.focus).toHaveBeenCalledTimes(1);
+
+    // Same key does not re-focus
+    renderHook(() => useFocusOnTransition("step-1", ref));
+    expect(heading.focus).toHaveBeenCalledTimes(1);
+
+    // Returning to step-0 focuses again
+    renderHook(() => useFocusOnTransition("step-0", ref));
+    expect(heading.focus).toHaveBeenCalledTimes(2);
+  });
+
+  it("respects enabled: false and shouldFocus predicates", () => {
+    const el = makeFakeElement();
+    const ref: RefObject<HTMLElement | null> = { current: el };
+
+    renderHook(() => useFocusOnTransition(false, ref, { enabled: false }));
+    renderHook(() => useFocusOnTransition(true, ref, { enabled: false }));
+    expect(el.focus).not.toHaveBeenCalled();
+
+    let allow = false;
+    renderHook(() => useFocusOnTransition(false, ref, { shouldFocus: () => allow }));
+    expect(el.focus).not.toHaveBeenCalled();
+
+    allow = true;
+    renderHook(() => useFocusOnTransition(true, ref, { shouldFocus: () => allow }));
+    expect(el.focus).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("useReturnFocus", () => {
+  beforeEach(resetHarness);
+
+  it("focuses initialFocusRef on open and returns focus to triggerRef on close", () => {
+    const trigger = makeFakeElement();
+    const panel = makeFakeElement();
+    const fallback = makeFakeElement();
+    const triggerRef: RefObject<HTMLElement | null> = { current: trigger };
+    const panelRef: RefObject<HTMLElement | null> = { current: panel };
+    const fallbackRef: RefObject<HTMLElement | null> = { current: fallback };
+
+    // Initial mount closed: no focus
+    renderHook(() => useReturnFocus(false, triggerRef, fallbackRef, { initialFocusRef: panelRef }));
+    expect(trigger.focus).not.toHaveBeenCalled();
+    expect(panel.focus).not.toHaveBeenCalled();
+
+    // Open: focuses panel
+    renderHook(() => useReturnFocus(true, triggerRef, fallbackRef, { initialFocusRef: panelRef }));
+    expect(panel.focus).toHaveBeenCalledTimes(1);
+    expect(trigger.focus).not.toHaveBeenCalled();
+
+    // Close: returns focus to trigger
+    renderHook(() => useReturnFocus(false, triggerRef, fallbackRef, { initialFocusRef: panelRef }));
+    expect(trigger.focus).toHaveBeenCalledTimes(1);
+    expect(fallback.focus).not.toHaveBeenCalled();
+  });
+
+  it("falls back to fallbackRef when trigger is disconnected or disabled on close", () => {
+    const trigger = makeFakeElement({ isConnected: true });
+    const fallback = makeFakeElement();
+    const triggerRef: RefObject<HTMLElement | null> = { current: trigger };
+    const fallbackRef: RefObject<HTMLElement | null> = { current: fallback };
+
+    renderHook(() => useReturnFocus(true, triggerRef, fallbackRef));
+    // Simulate trigger unmounting before close
+    triggerRef.current = makeFakeElement({ isConnected: false });
+    renderHook(() => useReturnFocus(false, triggerRef, fallbackRef));
+
+    expect(fallback.focus).toHaveBeenCalledTimes(1);
+  });
+
+  it("uses getFallback when both triggerRef and fallbackRef are empty", () => {
+    const lazy = makeFakeElement();
+    const emptyRef: RefObject<HTMLElement | null> = { current: null };
+
+    renderHook(() => useReturnFocus(true, emptyRef, undefined, { getFallback: () => lazy }));
+    renderHook(() => useReturnFocus(false, emptyRef, undefined, { getFallback: () => lazy }));
+
+    expect(lazy.focus).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("useListRemovalFocus", () => {
+  beforeEach(resetHarness);
+
+  it("focuses next sibling, previous sibling for last row, and fallback when empty", () => {
+    const map = new Map<string, ReturnType<typeof makeFakeElement>>([
+      ["a", makeFakeElement()],
+      ["b", makeFakeElement()],
+      ["c", makeFakeElement()],
+    ]);
+    const fallback = makeFakeElement();
+    const fallbackRef: RefObject<HTMLElement | null> = { current: fallback };
+
+    let ids = ["a", "b", "c"];
+    const api = renderHook(() => useListRemovalFocus(ids, (id) => map.get(id), fallbackRef));
+
+    // Delete middle item "b" -> focuses next sibling "c"
+    api.recordRemoval("b");
+    ids = ["a", "c"];
+    renderHook(() => useListRemovalFocus(ids, (id) => map.get(id), fallbackRef));
+    expect(map.get("c")!.focus).toHaveBeenCalledTimes(1);
+
+    // Delete last item "c" -> focuses previous sibling "a"
+    api.recordRemoval("c");
+    ids = ["a"];
+    renderHook(() => useListRemovalFocus(ids, (id) => map.get(id), fallbackRef));
+    expect(map.get("a")!.focus).toHaveBeenCalledTimes(1);
+
+    // Delete final item "a" -> focuses fallback heading
+    api.recordRemoval("a");
+    ids = [];
+    renderHook(() => useListRemovalFocus(ids, (id) => map.get(id), fallbackRef));
+    expect(fallback.focus).toHaveBeenCalledTimes(1);
+  });
+
+  it("cancels pending focus transfer when cancelRemoval is called", () => {
+    const map = new Map<string, ReturnType<typeof makeFakeElement>>([
+      ["a", makeFakeElement()],
+      ["b", makeFakeElement()],
+    ]);
+    const fallback = makeFakeElement();
+    const fallbackRef: RefObject<HTMLElement | null> = { current: fallback };
+
+    let ids = ["a", "b"];
+    const api = renderHook(() => useListRemovalFocus(ids, (id) => map.get(id), fallbackRef));
+
+    api.recordRemoval("a");
+    api.cancelRemoval();
+    ids = ["b"];
+    renderHook(() => useListRemovalFocus(ids, (id) => map.get(id), fallbackRef));
+    expect(map.get("b")!.focus).not.toHaveBeenCalled();
+  });
+});

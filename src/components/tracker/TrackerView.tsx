@@ -1,7 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type DragEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { RouteArt } from "@/components/data-views/RouteArt";
+import { useReturnFocus } from "@/lib/a11y/focus";
 import {
   announce,
   Button,
@@ -69,6 +78,7 @@ export function TrackerView({
   persisted = true,
   banner,
   companies = [],
+  containerRef,
 }: {
   /** `null` while the browser has not loaded yet. */
   items: Application[] | null;
@@ -79,6 +89,8 @@ export function TrackerView({
   banner?: ReactNode;
   /** Firms with a profile: logo, link and suggestions in the form. */
   companies?: readonly CompanyRef[];
+  /** Optional ref to the tracker root container for parent banners to restore focus. */
+  containerRef?: RefObject<HTMLDivElement | null>;
 }) {
   const [panel, setPanel] = useState<Panel>(null);
   const [error, setError] = useState<string | null>(null);
@@ -88,9 +100,21 @@ export function TrackerView({
   const [dragOver, setDragOver] = useState<Stage | null>(null);
   const [deleted, setDeleted] = useState<Application | null>(null);
   const dismissUndo = useCallback(() => setDeleted(null), []);
-  // After a delete the form (and the focused button) unmounts and the page gets shorter: put focus
-  // on the tracker itself so keyboard users keep their place and nothing ends up under the header.
-  const rootRef = useRef<HTMLDivElement>(null);
+  // After a form closes or deletes, return focus to its opener or the tracker root container.
+  const internalRootRef = useRef<HTMLDivElement>(null);
+  const rootRef = containerRef ?? internalRootRef;
+  const openerRef = useRef<HTMLElement | null>(null);
+
+  const openPanel = useCallback((next: Panel, opener?: HTMLElement | null) => {
+    openerRef.current =
+      opener ??
+      (typeof document !== "undefined" ? (document.activeElement as HTMLElement | null) : null);
+    setPanel(next);
+  }, []);
+
+  const editing = panel && panel !== "new" && items ? items.find((a) => a.id === panel) : undefined;
+  const isFormOpen = Boolean(items && (panel === "new" || editing));
+  useReturnFocus(isFormOpen, openerRef, rootRef, { preventScroll: true });
 
   useEffect(() => {
     if (!focusId.current) return;
@@ -105,7 +129,11 @@ export function TrackerView({
   usePageAction(
     "primary",
     items && items.length > 0
-      ? { label: "Añadir candidatura", onAction: () => setPanel("new"), disabled: panel === "new" }
+      ? {
+          label: "Añadir candidatura",
+          onAction: () => openPanel("new"),
+          disabled: panel === "new",
+        }
       : null,
   );
 
@@ -127,7 +155,6 @@ export function TrackerView({
   }
 
   const today = localDate();
-  const editing = panel && panel !== "new" ? items.find((a) => a.id === panel) : undefined;
   const visible = filterBySector(items, sector);
   const grouped = groupByStage(visible);
   const upcoming = upcomingSteps(items, today);
@@ -185,7 +212,6 @@ export function TrackerView({
                   setPanel(null);
                   setDeleted(gone);
                   requestAnimationFrame(() => {
-                    rootRef.current?.focus({ preventScroll: true });
                     rootRef.current?.scrollIntoView({ block: "start" });
                   });
                 }
@@ -212,7 +238,9 @@ export function TrackerView({
           headingLevel="h2"
           illustration={<RouteArt kind="tracker" />}
           title="Aún no has añadido ninguna candidatura"
-          action={<Button onClick={() => setPanel("new")}>Añadir la primera</Button>}
+          action={
+            <Button onClick={(e) => openPanel("new", e.currentTarget)}>Añadir la primera</Button>
+          }
         >
           Apunta a qué empresas te presentas y en qué fase está cada una. Así ves de un vistazo qué
           toca hacer esta semana.
@@ -298,7 +326,10 @@ export function TrackerView({
             </div>
             <div className={styles.barActions}>
               <span className={styles.addInline}>
-                <Button onClick={() => setPanel("new")} disabled={panel === "new"}>
+                <Button
+                  onClick={(e) => openPanel("new", e.currentTarget)}
+                  disabled={panel === "new"}
+                >
                   Añadir candidatura
                 </Button>
               </span>
@@ -366,7 +397,7 @@ export function TrackerView({
                                 <button
                                   type="button"
                                   className={styles.edit}
-                                  onClick={() => setPanel(a.id)}
+                                  onClick={(e) => openPanel(a.id, e.currentTarget)}
                                   aria-label={`Editar ${a.firm}`}
                                 >
                                   <Icon name="pen" size={18} />

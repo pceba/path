@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { announce, Button } from "@/components/ui";
+import { useReturnFocus } from "@/lib/a11y/focus";
 import {
   formatRehearsalScore,
   getQuestionPracticeServerSnapshot,
@@ -48,12 +49,15 @@ export function QuestionRehearsal({
   const saved = practiceMap[questionId];
 
   const [open, setOpen] = useState(false);
+  const toggleBtnRef = useRef<HTMLButtonElement>(null);
   const [secondsLeft, setSecondsLeft] = useState(REHEARSAL_SECONDS);
   const [running, setRunning] = useState(false);
   const [notes, setNotes] = useState("");
   const [scores, setScores] = useState<Record<string, number>>({});
   const [justSaved, setJustSaved] = useState(false);
   const expiredAnnounced = useRef(false);
+
+  useReturnFocus(open, toggleBtnRef);
 
   useEffect(() => {
     if (!open || !running) return;
@@ -116,6 +120,7 @@ export function QuestionRehearsal({
     <div className={styles.root}>
       <div className={styles.triggerRow}>
         <button
+          ref={toggleBtnRef}
           type="button"
           className={styles.toggleBtn}
           aria-expanded={open}

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type RefObject } from "react";
 import type { Industry } from "@/lib/generated/Industry";
 import type { Profile } from "@/lib/generated/Profile";
 import type { Ranked } from "@/lib/generated/Ranked";
@@ -41,6 +41,8 @@ import styles from "./encaje.module.css";
 
 const MAX_CV_BYTES = 5 * 1024 * 1024;
 const SHOWN = 20;
+const LIST_DEBOUNCE_MS = 200;
+const STORAGE_DEBOUNCE_MS = 200;
 
 const REMOTE_OPTIONS: { value: Profile["remote"]; label: string }[] = [
   { value: "any", label: "Me da igual" },
@@ -49,6 +51,30 @@ const REMOTE_OPTIONS: { value: Profile["remote"]; label: string }[] = [
 ];
 
 type ListKey = "roles" | "skills" | "languages" | "locations";
+
+const LIST_KEYS: readonly ListKey[] = ["roles", "skills", "languages", "locations"];
+
+function sameList(a: string[], b: string[]): boolean {
+  return a.length === b.length && a.every((v, i) => v === b[i]);
+}
+
+function mergePendingDrafts(
+  base: Profile,
+  pending: Partial<Record<ListKey, string>>,
+): { profile: Profile; changed: boolean } {
+  let next = base;
+  let changed = false;
+  for (const key of LIST_KEYS) {
+    const raw = pending[key];
+    if (raw === undefined) continue;
+    const parsed = parseList(raw);
+    if (!sameList(parsed, next[key])) {
+      next = { ...next, [key]: parsed };
+      changed = true;
+    }
+  }
+  return { profile: next, changed };
+}
 
 const LIST_FIELDS: { key: ListKey; label: string; hint: string }[] = [
   {
@@ -92,6 +118,15 @@ export function Encaje({
   const [addingIds, setAddingIds] = useState<ReadonlySet<string>>(() => new Set());
   const fileInput = useRef<HTMLInputElement>(null);
   const fileId = useId();
+  const persistRef = useRef(false);
+  const skipNextSaveRef = useRef(false);
+  const dirtyStorageRef = useRef(false);
+  const storageTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingRawDraftsRef = useRef<Partial<Record<ListKey, string>>>({});
+  const latestRef = useRef<{ profile: Profile; book: ProfileBook }>({
+    profile: EMPTY_PROFILE,
+    book: savedBook,
+  });
 
   // Read the saved profile after mount (localStorage does not exist on the server). The working
   // profile (`carrera-web.profile.v1`) is the truth; the book of named profiles only remembers
@@ -110,16 +145,73 @@ export function Encaje({
     setHydrated(true);
   }, []);
 
-  useEffect(() => {
-    if (hydrated) saveProfile(profile);
-  }, [profile, hydrated]);
-
   // The active slot always mirrors the working profile; it is derived, not synced by an effect.
   const book = useMemo(() => updateActive(savedBook, profile), [savedBook, profile]);
 
   useEffect(() => {
-    if (hydrated) saveBook(book);
-  }, [book, hydrated]);
+    latestRef.current = { profile, book };
+  }, [profile, book]);
+
+  const cancelStorageTimer = useCallback(() => {
+    if (storageTimerRef.current !== null) {
+      clearTimeout(storageTimerRef.current);
+      storageTimerRef.current = null;
+    }
+  }, []);
+
+  const persistNow = useCallback(
+    (nextProfile: Profile, nextBook: ProfileBook) => {
+      cancelStorageTimer();
+      dirtyStorageRef.current = false;
+      skipNextSaveRef.current = true;
+      pendingRawDraftsRef.current = {};
+      latestRef.current = { profile: nextProfile, book: nextBook };
+      saveProfile(nextProfile);
+      saveBook(nextBook);
+    },
+    [cancelStorageTimer],
+  );
+
+  const flushPendingStorage = useCallback(() => {
+    cancelStorageTimer();
+    const { profile: mergedProfile, changed } = mergePendingDrafts(
+      latestRef.current.profile,
+      pendingRawDraftsRef.current,
+    );
+    pendingRawDraftsRef.current = {};
+    if (!dirtyStorageRef.current && !changed) return;
+    dirtyStorageRef.current = false;
+    const mergedBook = changed
+      ? updateActive(latestRef.current.book, mergedProfile)
+      : latestRef.current.book;
+    saveProfile(mergedProfile);
+    saveBook(mergedBook);
+  }, [cancelStorageTimer]);
+
+  useEffect(() => {
+    if (!hydrated || !persistRef.current) return;
+    if (skipNextSaveRef.current) {
+      skipNextSaveRef.current = false;
+      return;
+    }
+    dirtyStorageRef.current = true;
+    cancelStorageTimer();
+    storageTimerRef.current = setTimeout(() => {
+      storageTimerRef.current = null;
+      if (!dirtyStorageRef.current) return;
+      dirtyStorageRef.current = false;
+      saveProfile(latestRef.current.profile);
+      saveBook(latestRef.current.book);
+    }, STORAGE_DEBOUNCE_MS);
+  }, [profile, book, hydrated, cancelStorageTimer]);
+
+  useEffect(() => {
+    window.addEventListener("pagehide", flushPendingStorage);
+    return () => {
+      window.removeEventListener("pagehide", flushPendingStorage);
+      flushPendingStorage();
+    };
+  }, [flushPendingStorage]);
 
   // Re-rank whenever the profile changes. The `cancelled` flag drops results of a stale run.
   useEffect(() => {
@@ -141,6 +233,11 @@ export function Encaje({
   }, [profile, postings, hydrated, loadError]);
 
   const update = useCallback((patch: Partial<Profile>) => {
+    persistRef.current = true;
+    dirtyStorageRef.current = true;
+    const nextProfile = { ...latestRef.current.profile, ...patch };
+    const nextBook = updateActive(latestRef.current.book, nextProfile);
+    latestRef.current = { profile: nextProfile, book: nextBook };
     setProfile((p) => ({ ...p, ...patch }));
   }, []);
 
@@ -160,6 +257,7 @@ export function Encaje({
       const detected = await parseCv(new Uint8Array(await file.arrayBuffer()), kind);
       // Detected lists replace the old ones only when something was found; roles and the remote
       // preference are never detected, so they are kept.
+      persistRef.current = true;
       setProfile((p) => ({
         ...p,
         industries: detected.industries.length ? detected.industries : p.industries,
@@ -195,6 +293,9 @@ export function Encaje({
 
   function forget() {
     const many = book.profiles.length > 1;
+    cancelStorageTimer();
+    dirtyStorageRef.current = false;
+    pendingRawDraftsRef.current = {};
     clearProfile();
     clearBook();
     setProfile(EMPTY_PROFILE);
@@ -211,33 +312,55 @@ export function Encaje({
   // Profile versions. The book keeps the latest edits of the active slot, so a switch only has
   // to move the pointer and load that slot's profile into the working one.
   function switchProfile(id: string) {
-    const next = switchTo(book, id);
+    const { profile: mergedProfile } = mergePendingDrafts(profile, pendingRawDraftsRef.current);
+    const currentBook = updateActive(book, mergedProfile);
+    const next = switchTo(currentBook, id);
+    const nextProfile = activeSlot(next).profile;
+    persistRef.current = true;
     setBook(next);
-    setProfile(activeSlot(next).profile);
+    setProfile(nextProfile);
+    persistNow(nextProfile, next);
     setBookMessage(`Perfil activo: ${activeSlot(next).name}.`);
   }
 
   function addVersion() {
-    const next = addProfile(book, `Perfil ${book.profiles.length + 1}`, profile);
+    const { profile: mergedProfile } = mergePendingDrafts(profile, pendingRawDraftsRef.current);
+    const currentBook = updateActive(book, mergedProfile);
+    const next = addProfile(
+      currentBook,
+      `Perfil ${currentBook.profiles.length + 1}`,
+      mergedProfile,
+    );
     if (!next) {
       setBookMessage(`Ya tienes ${MAX_PROFILES} perfiles, el máximo.`);
       return;
     }
+    persistRef.current = true;
+    setProfile(mergedProfile);
     setBook(next);
+    persistNow(mergedProfile, next);
     setBookMessage(`Perfil nuevo creado y activo: ${activeSlot(next).name}. Ponle nombre.`);
   }
 
   function renameVersion(id: string, name: string) {
-    const next = renameProfile(book, id, name);
+    const { profile: mergedProfile } = mergePendingDrafts(profile, pendingRawDraftsRef.current);
+    const currentBook = updateActive(book, mergedProfile);
+    const next = renameProfile(currentBook, id, name);
+    persistRef.current = true;
+    setProfile(mergedProfile);
     setBook(next);
+    persistNow(mergedProfile, next);
     setBookMessage(`Perfil renombrado: ${activeSlot(next).name}.`);
   }
 
   function removeVersion(id: string) {
     const gone = book.profiles.find((p) => p.id === id)?.name ?? "";
     const next = removeProfile(book, id);
+    const nextProfile = activeSlot(next).profile;
+    persistRef.current = true;
     setBook(next);
-    setProfile(activeSlot(next).profile);
+    setProfile(nextProfile);
+    persistNow(nextProfile, next);
     setBookMessage(`Perfil «${gone}» eliminado. Perfil activo: ${activeSlot(next).name}.`);
   }
 
@@ -327,10 +450,12 @@ export function Encaje({
           {LIST_FIELDS.map(({ key, label, hint }) => (
             <ListField
               key={key}
+              fieldKey={key}
               id={`encaje-${key}`}
               label={label}
               hint={hint}
               values={profile[key]}
+              pendingDraftsRef={pendingRawDraftsRef}
               onChange={(values) => update({ [key]: values })}
             />
           ))}
@@ -492,31 +617,67 @@ export function Encaje({
 
 /**
  * A comma-separated text field backed by a string list. The draft text is local state so that
- * typing "SQL, " keeps the trailing comma and space; the list is parsed when the field changes.
+ * typing "SQL, " keeps the trailing comma and space; parsed emissions are debounced and skipped
+ * when the list did not change, and flushed immediately on blur.
  */
 function ListField({
+  fieldKey,
   id,
   label,
   hint,
   values,
+  pendingDraftsRef,
   onChange,
 }: {
+  fieldKey: ListKey;
   id: string;
   label: string;
   hint: string;
   values: string[];
+  pendingDraftsRef: RefObject<Partial<Record<ListKey, string>>>;
   onChange: (values: string[]) => void;
 }) {
   const [draft, setDraft] = useState(values.join(", "));
   const lastEmitted = useRef(values);
+  const draftRef = useRef(draft);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const onChangeRef = useRef(onChange);
+
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
+
+  const cancelTimer = useCallback(() => {
+    if (timerRef.current !== null) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
+
+  const emitDraft = useCallback(
+    (text: string) => {
+      delete pendingDraftsRef.current[fieldKey];
+      const next = parseList(text);
+      if (sameList(next, lastEmitted.current)) return;
+      lastEmitted.current = next;
+      onChangeRef.current(next);
+    },
+    [fieldKey, pendingDraftsRef],
+  );
 
   // Follow outside changes (CV detected, profile loaded or cleared) but not our own edits.
   useEffect(() => {
     if (values !== lastEmitted.current) {
+      cancelTimer();
+      delete pendingDraftsRef.current[fieldKey];
       lastEmitted.current = values;
-      setDraft(values.join(", "));
+      const joined = values.join(", ");
+      draftRef.current = joined;
+      setDraft(joined);
     }
-  }, [values]);
+  }, [values, cancelTimer, fieldKey, pendingDraftsRef]);
+
+  useEffect(() => cancelTimer, [cancelTimer]);
 
   return (
     <Field id={id} label={label} hint={hint}>
@@ -525,10 +686,21 @@ function ListField({
         value={draft}
         aria-describedby={`${id}-hint`}
         onChange={(e) => {
-          setDraft(e.target.value);
-          const next = parseList(e.target.value);
-          lastEmitted.current = next;
-          onChange(next);
+          const text = e.target.value;
+          setDraft(text);
+          draftRef.current = text;
+          pendingDraftsRef.current[fieldKey] = text;
+          cancelTimer();
+          timerRef.current = setTimeout(() => {
+            timerRef.current = null;
+            emitDraft(draftRef.current);
+          }, LIST_DEBOUNCE_MS);
+        }}
+        onBlur={() => {
+          if (timerRef.current !== null || pendingDraftsRef.current[fieldKey] !== undefined) {
+            cancelTimer();
+            emitDraft(draftRef.current);
+          }
         }}
       />
     </Field>

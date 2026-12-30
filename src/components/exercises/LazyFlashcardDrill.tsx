@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type ComponentType } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Button, Notice, useDynamicModule } from "@/components/ui";
 
 const loadFlashcardDrill = () => import("./FlashcardDrill").then((m) => m.FlashcardDrill);
 
@@ -10,19 +11,16 @@ const loadFlashcardDrill = () => import("./FlashcardDrill").then((m) => m.Flashc
  */
 export function LazyFlashcardDrill() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [Component, setComponent] = useState<ComponentType | null>(null);
+  const [shouldLoad, setShouldLoad] = useState(false);
 
   useEffect(() => {
+    if (shouldLoad) return;
     let active = true;
-    const load = () => {
-      void loadFlashcardDrill().then((Loaded) => {
-        if (active) setComponent(() => Loaded);
-      });
-    };
-
     const el = containerRef.current;
     if (!el || !("IntersectionObserver" in window)) {
-      load();
+      Promise.resolve().then(() => {
+        if (active) setShouldLoad(true);
+      });
       return () => {
         active = false;
       };
@@ -32,7 +30,7 @@ export function LazyFlashcardDrill() {
       ([entry]) => {
         if (!entry?.isIntersecting) return;
         observer.disconnect();
-        load();
+        setShouldLoad(true);
       },
       { rootMargin: "200px 0px" },
     );
@@ -42,7 +40,29 @@ export function LazyFlashcardDrill() {
       active = false;
       observer.disconnect();
     };
-  }, []);
+  }, [shouldLoad]);
+
+  const {
+    value: Component,
+    status,
+    retry,
+  } = useDynamicModule(loadFlashcardDrill, {
+    enabled: shouldLoad,
+  });
+
+  if (status === "error") {
+    return (
+      <div style={{ display: "grid", gap: "var(--space-3)", justifyItems: "start" }}>
+        <Notice tone="alert">
+          No se han podido cargar las tarjetas de repaso activo. Revisa tu conexión e inténtalo de
+          nuevo.
+        </Notice>
+        <Button variant="secondary" onClick={retry}>
+          Reintentar
+        </Button>
+      </div>
+    );
+  }
 
   if (!Component) {
     return (

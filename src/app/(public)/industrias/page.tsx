@@ -46,7 +46,7 @@ export default function IndustriesPage() {
           note={near.length ? `Comparte preparación con ${near.join(", ")}.` : extra}
           actions={
             <>
-              <IndustryProgressBadge slug={i.slug} />
+              <IndustryProgressBadge slug={i.slug} totalCount={i.sections.length} />
               <CompareButton slug={i.slug} title={i.title} />
             </>
           }

@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 
@@ -49,11 +50,7 @@ async function rest(path: string, init: RequestInit & { headers?: Record<string,
   return res;
 }
 
-async function sessionFor(id: string, email: string) {
-  await rest(`/auth/v1/admin/users/${id}`, {
-    method: "PUT",
-    body: JSON.stringify({ password: PASSWORD, email_confirm: true }),
-  });
+async function passwordSessionFor(email: string) {
   const res = await fetch(`${API}/auth/v1/token?grant_type=password`, {
     method: "POST",
     headers: { apikey: ANON, "Content-Type": "application/json" },
@@ -61,6 +58,95 @@ async function sessionFor(id: string, email: string) {
   });
   if (!res.ok) throw new Error(`password sign-in failed: ${res.status} ${await res.text()}`);
   return res.json();
+}
+
+async function sessionFor(id: string, email: string) {
+  await rest(`/auth/v1/admin/users/${id}`, {
+    method: "PUT",
+    body: JSON.stringify({ password: PASSWORD, email_confirm: true }),
+  });
+  return passwordSessionFor(email);
+}
+
+function base32Decode(input: string): Buffer {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  const clean = input.toUpperCase().replace(/[^A-Z2-7]/g, "");
+  let bits = 0;
+  let value = 0;
+  const out: number[] = [];
+  for (const ch of clean) {
+    value = (value << 5) | alphabet.indexOf(ch);
+    bits += 5;
+    if (bits >= 8) {
+      out.push((value >>> (bits - 8)) & 0xff);
+      bits -= 8;
+    }
+  }
+  return Buffer.from(out);
+}
+
+function totpCode(secret: string, nowMs = Date.now()): string {
+  const counter = Math.floor(nowMs / 1000 / 30);
+  const buf = Buffer.alloc(8);
+  buf.writeBigUInt64BE(BigInt(counter));
+  const digest = createHmac("sha1", base32Decode(secret)).update(buf).digest();
+  const offset = digest[digest.length - 1]! & 0x0f;
+  const code =
+    (((digest[offset]! & 0x7f) << 24) |
+      ((digest[offset + 1]! & 0xff) << 16) |
+      ((digest[offset + 2]! & 0xff) << 8) |
+      (digest[offset + 3]! & 0xff)) %
+    1_000_000;
+  return String(code).padStart(6, "0");
+}
+
+async function aal2SessionFor(id: string, email: string) {
+  const existingFactors = (await (await rest(`/auth/v1/admin/users/${id}/factors`)).json()) as {
+    id: string;
+  }[];
+  for (const factor of existingFactors) {
+    await rest(`/auth/v1/admin/users/${id}/factors/${factor.id}`, { method: "DELETE" });
+  }
+
+  const aal1 = (await sessionFor(id, email)) as { access_token: string };
+  const userHeaders = {
+    apikey: ANON,
+    Authorization: `Bearer ${aal1.access_token}`,
+    "Content-Type": "application/json",
+  };
+
+  const enrollRes = await fetch(`${API}/auth/v1/factors`, {
+    method: "POST",
+    headers: userHeaders,
+    body: JSON.stringify({ factor_type: "totp", friendly_name: "e2e-admin" }),
+  });
+  if (!enrollRes.ok) {
+    throw new Error(`MFA enroll failed: ${enrollRes.status} ${await enrollRes.text()}`);
+  }
+  const enrolled = (await enrollRes.json()) as { id: string; totp: { secret: string } };
+
+  const challengeRes = await fetch(`${API}/auth/v1/factors/${enrolled.id}/challenge`, {
+    method: "POST",
+    headers: userHeaders,
+    body: JSON.stringify({}),
+  });
+  if (!challengeRes.ok) {
+    throw new Error(`MFA challenge failed: ${challengeRes.status} ${await challengeRes.text()}`);
+  }
+  const challenge = (await challengeRes.json()) as { id: string };
+
+  const verifyRes = await fetch(`${API}/auth/v1/factors/${enrolled.id}/verify`, {
+    method: "POST",
+    headers: userHeaders,
+    body: JSON.stringify({
+      challenge_id: challenge.id,
+      code: totpCode(enrolled.totp.secret),
+    }),
+  });
+  if (!verifyRes.ok) {
+    throw new Error(`MFA verify failed: ${verifyRes.status} ${await verifyRes.text()}`);
+  }
+  return verifyRes.json();
 }
 
 /** The cookie(s) @supabase/ssr writes: "base64-" + base64url(session), split in 3180-char chunks. */
@@ -78,10 +164,20 @@ function authCookies(session: unknown, baseURL: string) {
 
 let anaSession: unknown;
 let betoSession: unknown;
+let adminSession: unknown;
+
+const ADMIN_SUBMISSION_ID = "00000000-0000-0000-0000-000000000101";
+const ADMIN_SUBMISSION_TITLE = "Club de Consultoría Ficticio";
+const ADMIN_REPORT_ID = "00000000-0000-0000-0000-000000000201";
+const ADMIN_REPORT_TARGET_ID = "00000000-0000-0000-0000-000000000299";
+const ADMIN_SPONSORSHIP_ID = "e2e-patrocinio-demo";
 
 test.beforeAll(async () => {
   expect(ANON && SERVICE, "set SUPABASE_E2E_ANON_KEY and SUPABASE_E2E_SERVICE_KEY").toBeTruthy();
-  anaSession = await sessionFor(ANA, "ana.ficticia@example.test");
+  // Enroll & verify TOTP for Ana first (GoTrue revokes prior sessions on MFA verify), then mint a
+  // fresh aal1 session for Ana so both anaSession (aal1) and adminSession (aal2) remain valid.
+  adminSession = await aal2SessionFor(ANA, "ana.ficticia@example.test");
+  anaSession = await passwordSessionFor("ana.ficticia@example.test");
   betoSession = await sessionFor(BETO, "beto.ficticio@example.test");
 
   await rest(`/rest/v1/profiles?id=eq.${ANA}`, {
@@ -140,6 +236,103 @@ test.beforeAll(async () => {
     method: "POST",
     body: JSON.stringify({ user_id: ANA, consent_id: consentId, industries: ["consulting"] }),
   });
+
+  // Admin role + representative rows for all six /admin tabs.
+  await rest(`/rest/v1/admin_roles`, {
+    method: "POST",
+    headers: { Prefer: "resolution=merge-duplicates" },
+    body: JSON.stringify({ user_id: ANA, role: "owner", granted_by: ANA }),
+  });
+
+  await rest("/rest/v1/submissions", {
+    method: "POST",
+    headers: { Prefer: "resolution=merge-duplicates" },
+    body: JSON.stringify({
+      id: ADMIN_SUBMISSION_ID,
+      kind: "asociacion",
+      title: ADMIN_SUBMISSION_TITLE,
+      organization: "Universidad Ficticia",
+      industry_slug: "consultoria",
+      url: "https://example.test/club-ficticio",
+      details: "Envío de prueba local para auditar accesibilidad del panel de administración.",
+      contact_email: "club.ficticio@example.test",
+      status: "pending",
+    }),
+  });
+
+  await rest("/rest/v1/community_reports", {
+    method: "POST",
+    headers: { Prefer: "resolution=merge-duplicates" },
+    body: JSON.stringify({
+      id: ADMIN_REPORT_ID,
+      reporter_id: ANA,
+      target_type: "question",
+      target_id: ADMIN_REPORT_TARGET_ID,
+      category: "spam",
+      details: "Aviso de prueba local para auditar moderación DSA en el panel.",
+      status: "open",
+    }),
+  });
+
+  const existingActions = (await (
+    await rest(`/rest/v1/moderation_actions?target_id=eq.${ADMIN_REPORT_TARGET_ID}&select=id`)
+  ).json()) as { id: number }[];
+  if (existingActions.length === 0) {
+    await rest("/rest/v1/moderation_actions", {
+      method: "POST",
+      body: JSON.stringify({
+        report_id: ADMIN_REPORT_ID,
+        actor_id: ANA,
+        target_type: "question",
+        target_id: ADMIN_REPORT_TARGET_ID,
+        action: "dismiss",
+        reason_code: "spam",
+        statement_of_reasons: "Registro de prueba local para auditar la tabla de moderación DSA.",
+      }),
+    });
+  }
+
+  const now = Date.now();
+  await rest("/rest/v1/sponsorships", {
+    method: "POST",
+    headers: { Prefer: "resolution=merge-duplicates" },
+    body: JSON.stringify({
+      id: ADMIN_SPONSORSHIP_ID,
+      sponsor: "Firma Ficticia",
+      title: "Programa de prácticas de verano",
+      summary: "Bloque patrocinado de prueba local para el panel interno.",
+      href: "https://example.test/patrocinio-demo",
+      cta_label: "Ver programa",
+      kind: "programa",
+      industry_slugs: ["consultoria"],
+      disclosure_label: "Patrocinado",
+      active: true,
+      starts_at: new Date(now - 86_400_000).toISOString(),
+      expires_at: new Date(now + 7 * 86_400_000).toISOString(),
+    }),
+  });
+
+  await rest("/rest/v1/rpc/bump_metric", {
+    method: "POST",
+    body: JSON.stringify({ p_key: "page:/industrias/consultoria" }),
+  });
+
+  const existingAudit = (await (
+    await rest(`/rest/v1/audit_log?target_id=eq.${ADMIN_SUBMISSION_ID}&select=id`)
+  ).json()) as { id: number }[];
+  if (existingAudit.length === 0) {
+    await rest("/rest/v1/audit_log", {
+      method: "POST",
+      body: JSON.stringify({
+        actor_id: ANA,
+        role: "owner",
+        action: "submission.pending",
+        target_table: "submissions",
+        target_id: ADMIN_SUBMISSION_ID,
+        reason: "Entrada de prueba local para auditar la tabla de auditoría.",
+      }),
+    });
+  }
 });
 
 const SAVED_A = "https://example.test/ofertas/guardada-a";
@@ -405,5 +598,167 @@ test.describe("first sign-in", () => {
     await page.goto("/cuenta");
     await expect(page).toHaveURL(/\/cuenta\/bienvenida/);
     await expectClean(page, "/cuenta/bienvenida");
+  });
+});
+
+test.describe("admin accessibility", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("/admin unauthenticated request redirects to /entrar?next=/admin", async ({ page }) => {
+    await page.goto("/admin");
+    await expect(page).toHaveURL(/\/entrar\?next=%2Fadmin$/);
+    await expectClean(page, "/admin unauthenticated redirect");
+  });
+
+  test("/admin signed-in aal1 gate has skip link, prompts for MFA, and passes WCAG 2.2 AA", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await signIn(context, anaSession, baseURL!);
+    await page.goto("/admin");
+    await expect(page.getByRole("heading", { level: 1, name: "Acceso restringido" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Revisar mi cuenta" })).toBeVisible();
+
+    const skip = page.getByRole("link", { name: "Saltar al contenido" });
+    await skip.focus();
+    await expect(skip).toBeVisible();
+    await skip.press("Enter");
+    await expect(page.locator("main#contenido")).toBeFocused();
+
+    await expectClean(page, "/admin aal1 mfa gate");
+  });
+
+  test("/admin authenticated aal2 dashboard: skip link, WAI-ARIA tabs, controls, tables, and axe across all 6 tabs", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await signIn(context, adminSession, baseURL!);
+    await page.goto("/admin");
+    await expect(page.getByRole("heading", { level: 1, name: "Panel interno" })).toBeVisible();
+
+    // 1. Skip link moves focus to <main id="contenido"> without conflicting with Tabs hash listener.
+    const skip = page.getByRole("link", { name: "Saltar al contenido" });
+    await skip.focus();
+    await skip.press("Enter");
+    await expect(page.locator("main#contenido")).toBeFocused();
+
+    // 2. Shared WAI-ARIA Tabs: roles, aria-controls, roving tabindex, and keyboard navigation.
+    const tablist = page.getByRole("tablist", { name: "Secciones de administración" });
+    await expect(tablist).toBeVisible();
+    const tabs = tablist.getByRole("tab");
+    await expect(tabs).toHaveCount(6);
+
+    const firstTab = tabs.nth(0);
+    await expect(firstTab).toHaveAttribute("aria-selected", "true");
+    await expect(firstTab).toHaveAttribute("tabindex", "0");
+    await expect(tabs.nth(1)).toHaveAttribute("tabindex", "-1");
+
+    const firstPanelId = await firstTab.getAttribute("aria-controls");
+    expect(firstPanelId).toBeTruthy();
+    await expect(page.locator(`#${firstPanelId}`)).toHaveAttribute("role", "tabpanel");
+
+    // 3. Submission status filter group exposes aria-pressed states.
+    const filterGroup = page.getByRole("group", { name: "Filtrar envíos por estado" });
+    await expect(filterGroup).toBeVisible();
+    const pendingFilter = filterGroup.getByRole("button", { name: "Pendiente" });
+    const allFilter = filterGroup.getByRole("button", { name: "Todos" });
+    await expect(pendingFilter).toHaveAttribute("aria-pressed", "true");
+    await expect(allFilter).toHaveAttribute("aria-pressed", "false");
+    await allFilter.click();
+    await expect(allFilter).toHaveAttribute("aria-pressed", "true");
+    await expect(pendingFilter).toHaveAttribute("aria-pressed", "false");
+    await pendingFilter.click();
+
+    // 4. Item-specific submission action labels lead with visible button text.
+    await expect(
+      page.getByRole("button", { name: `Aprobar ${ADMIN_SUBMISSION_TITLE}` }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: `Rechazar ${ADMIN_SUBMISSION_TITLE}` }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: `Archivar ${ADMIN_SUBMISSION_TITLE}` }),
+    ).toBeVisible();
+
+    // Audit Tab 1: Bandeja
+    await expectClean(page, "/admin tab 1: submissions");
+
+    // Keyboard navigation: ArrowRight -> Tab 2 (Moderación DSA)
+    await firstTab.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(tabs.nth(1)).toBeFocused();
+    await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+
+    await expect(
+      page.getByRole("button", { name: `Ocultar contenido ${ADMIN_REPORT_TARGET_ID}` }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: `Descartar aviso ${ADMIN_REPORT_TARGET_ID}` }),
+    ).toBeVisible();
+
+    const modRegion = page.getByRole("region", {
+      name: "Historial de decisiones de moderación DSA",
+    });
+    await expect(modRegion).toHaveAttribute("tabindex", "0");
+    await expect(modRegion.locator("table caption")).toHaveText(
+      "Historial de decisiones de moderación DSA",
+    );
+    expect(await modRegion.locator("table th:not([scope='col'])").count()).toBe(0);
+    await expectClean(page, "/admin tab 2: moderation");
+
+    // ArrowRight -> Tab 3 (Patrocinios)
+    await tabs.nth(1).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(tabs.nth(2)).toBeFocused();
+    const sponsorRegion = page.getByRole("region", { name: "Bloques patrocinados" });
+    await expect(sponsorRegion).toHaveAttribute("tabindex", "0");
+    await expect(sponsorRegion.locator("table caption")).toHaveText("Bloques patrocinados");
+    expect(await sponsorRegion.locator("table th:not([scope='col'])").count()).toBe(0);
+    await expectClean(page, "/admin tab 3: sponsorships");
+
+    // ArrowRight -> Tab 4 (Flags — localized Spanish label, no English "Feature flags")
+    await tabs.nth(2).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(tabs.nth(3)).toBeFocused();
+    await expect(page.getByRole("region", { name: "Feature flags" })).toHaveCount(0);
+    const flagsRegion = page.getByRole("region", { name: "Indicadores de funcionalidad" });
+    await expect(flagsRegion).toBeVisible();
+    await expect(flagsRegion).toHaveAttribute("tabindex", "0");
+    await expect(flagsRegion.locator("table caption")).toHaveText("Indicadores de funcionalidad");
+    expect(await flagsRegion.locator("table th:not([scope='col'])").count()).toBe(0);
+    await expect(
+      flagsRegion.getByRole("button", { name: /^(Activar|Desactivar) community_questions$/ }),
+    ).toBeVisible();
+    await expectClean(page, "/admin tab 4: flags");
+
+    // ArrowRight -> Tab 5 (Métricas)
+    await tabs.nth(3).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(tabs.nth(4)).toBeFocused();
+    const metricsRegion = page.getByRole("region", { name: "Métricas agregadas" });
+    await expect(metricsRegion).toHaveAttribute("tabindex", "0");
+    await expect(metricsRegion.locator("table caption")).toHaveText(
+      "Métricas agregadas de los últimos 14 días",
+    );
+    expect(await metricsRegion.locator("table th:not([scope='col'])").count()).toBe(0);
+    await expectClean(page, "/admin tab 5: metrics");
+
+    // End -> Tab 6 (Auditoría), then Home -> Tab 1, ArrowLeft -> Tab 6
+    await tabs.nth(4).focus();
+    await page.keyboard.press("End");
+    await expect(tabs.nth(5)).toBeFocused();
+    const auditRegion = page.getByRole("region", { name: "Registro de auditoría" });
+    await expect(auditRegion).toHaveAttribute("tabindex", "0");
+    await expect(auditRegion.locator("table caption")).toHaveText("Registro de auditoría");
+    expect(await auditRegion.locator("table th:not([scope='col'])").count()).toBe(0);
+    await expectClean(page, "/admin tab 6: audit");
+
+    await tabs.nth(5).focus();
+    await page.keyboard.press("Home");
+    await expect(tabs.nth(0)).toBeFocused();
+    await page.keyboard.press("ArrowLeft");
+    await expect(tabs.nth(5)).toBeFocused();
   });
 });

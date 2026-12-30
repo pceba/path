@@ -164,15 +164,11 @@ Both pass 4.5:1 in light and inverse (rows below).
 ## Texture (v7)
 
 Two inline-SVG textures, used as masks so their ink is a themed token (no image files, no JS).
-Utility classes live in [`src/styles/textures.css`](../../src/styles/textures.css); a demo is on
-`/dev/ui`.
 
-| Token / class                                           | Use                                                                                   |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `--texture-grain`, `-size`, `-ink`                      | paper grain. On by default behind the page (`body::before`, fixed, 3.5 % / 4.5 % ink) |
-| `.texture-grain`                                        | the grain over an element's own background (a card, a band)                           |
-| `--texture-route`, `-ink`                               | a dotted route with waypoints, in the accent at 22 %                                  |
-| `.texture-route` (+ `--route-size`, `--route-position`) | the route anchored to a corner of a block (default 40 rem, right top)                 |
+| Token                              | Use                                                                                   |
+| ---------------------------------- | ------------------------------------------------------------------------------------- |
+| `--texture-grain`, `-size`, `-ink` | paper grain. On by default behind the page (`body::before`, fixed, 3.5 % / 4.5 % ink) |
+| `--texture-route`, `-ink`          | a dotted route with waypoints, in the accent at 22 %                                  |
 
 Both inks become `transparent` under `prefers-reduced-transparency: reduce`, and the textures are
 hidden in forced colours. They sit behind content (`z-index: var(--z-below)` inside an isolated

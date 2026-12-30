@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, ReactNode, Ref } from "react";
 import styles from "./button.module.css";
 
 type Variant = "primary" | "accent" | "secondary" | "ghost" | "danger" | "support";
@@ -14,7 +14,11 @@ export function Button({
   size = "md",
   type = "button",
   ...rest
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: Size }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: Variant;
+  size?: Size;
+  ref?: Ref<HTMLButtonElement>;
+}) {
   return <button type={type} className={cls(variant, size)} {...rest} />;
 }
 

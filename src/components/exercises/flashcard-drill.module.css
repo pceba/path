@@ -27,7 +27,7 @@
   composes: chip from "@/components/ui/chip.module.css";
 }
 
-.flashcard:focus-visible,
+.flashcardToggle:focus-visible,
 .rateBtn:focus-visible {
   outline: var(--focus-ring-w) solid var(--color-focus);
   outline-offset: 2px;
@@ -116,9 +116,6 @@
   border-radius: var(--radius-lg);
   background: var(--color-bg);
   color: var(--color-text);
-  text-align: start;
-  font: inherit;
-  cursor: pointer;
   min-width: 0;
 }
 
@@ -128,9 +125,25 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .flashcard:hover {
+  .flashcard:has(.flashcardToggle:hover) {
     border-color: var(--color-accent);
   }
+}
+
+.flashcardToggle {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+  min-width: 0;
 }
 
 .faceEyebrow {
@@ -161,12 +174,18 @@
   border-block-start: 1px solid var(--color-border);
 }
 
+.answerBlock[hidden] {
+  display: none;
+}
+
 .answerLabel {
+  margin: 0;
   font: 600 var(--text-xs) / 1.2 var(--font-sans);
   color: var(--color-accent);
 }
 
 .answerText {
+  margin: 0;
   max-width: 62ch;
   font: 400 var(--text-base) / var(--leading-normal) var(--font-sans);
   color: var(--color-text);
@@ -181,11 +200,13 @@
 }
 
 .tipLabel {
+  margin: 0;
   font: 600 var(--text-xs) / 1.2 var(--font-sans);
   color: var(--color-accent);
 }
 
 .tipText {
+  margin: 0;
   font: 400 var(--text-sm) / 1.5 var(--font-sans);
   color: var(--color-text-body);
 }

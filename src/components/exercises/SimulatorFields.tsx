@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Icon } from "@/components/icons";
 import type { NumericGradeResult } from "@/lib/exercises/simulators";
 import styles from "./simulator.module.css";
 
@@ -7,9 +8,24 @@ import styles from "./simulator.module.css";
  * and clears its "checked" flag in `onChange`, so the marks go away as soon as an answer changes.
  */
 
+type FieldState = "good" | "bad";
+
 /** Undefined until the step is checked, so no field is marked before the user asks. */
-function mark(checked: boolean, good: boolean): "good" | "bad" | undefined {
+function mark(checked: boolean, good: boolean): FieldState | undefined {
   return checked ? (good ? "good" : "bad") : undefined;
+}
+
+function FieldStatus({ id, state, text }: { id: string; state: FieldState; text: string }) {
+  return (
+    <p id={id} className={styles.fieldStatus} data-state={state}>
+      <Icon
+        name={state === "good" ? "success" : "danger"}
+        size={14}
+        className={styles.fieldStatusIcon}
+      />
+      <span>{text}</span>
+    </p>
+  );
 }
 
 /** A figure with its unit, plus an optional explanation once it is graded. */
@@ -33,6 +49,11 @@ export function NumberField({
   onChange: (value: string) => void;
 }) {
   const state = mark(grade !== null, Boolean(grade?.correct));
+  const statusId = `${id}-status`;
+  const statusText = state
+    ? (hint?.[state] ?? (state === "good" ? "Correcto" : "Revisa este campo"))
+    : null;
+
   return (
     <div className={styles.field}>
       <label htmlFor={id} className={styles.label}>
@@ -46,15 +67,13 @@ export function NumberField({
           autoComplete="off"
           placeholder={placeholder}
           value={value}
+          aria-invalid={state === "bad" ? true : undefined}
+          aria-describedby={state ? statusId : undefined}
           onChange={(e) => onChange(e.target.value)}
         />
         <span className={styles.unit}>{unit}</span>
       </div>
-      {hint && state ? (
-        <p className={styles.fieldHint} data-state={state}>
-          {hint[state]}
-        </p>
-      ) : null}
+      {state && statusText ? <FieldStatus id={statusId} state={state} text={statusText} /> : null}
     </div>
   );
 }
@@ -75,8 +94,16 @@ export function RadioQuestion<Id extends string>({
   value: string | null;
   onChange: (id: Id) => void;
 }) {
+  const selectedChoice = choices.find((choice) => choice.id === value);
+  const state = mark(checked, Boolean(selectedChoice?.good));
+  const statusId = `${name}-status`;
+
   return (
-    <fieldset className={styles.fieldset}>
+    <fieldset
+      className={styles.fieldset}
+      aria-invalid={state === "bad" ? true : undefined}
+      aria-describedby={state ? statusId : undefined}
+    >
       <legend>{legend}</legend>
       {choices.map((choice) => {
         const selected = value === choice.id;
@@ -96,6 +123,19 @@ export function RadioQuestion<Id extends string>({
           </label>
         );
       })}
+      {state ? (
+        <FieldStatus
+          id={statusId}
+          state={state}
+          text={
+            state === "good"
+              ? "Correcto"
+              : value === null
+                ? "Selecciona una opción"
+                : "Revisa este campo"
+          }
+        />
+      ) : null}
     </fieldset>
   );
 }
@@ -118,6 +158,9 @@ export function SelectField({
   onChange: (value: string) => void;
   children: ReactNode;
 }) {
+  const state = mark(checked, value === answer);
+  const statusId = `${id}-status`;
+
   return (
     <div className={styles.selectField}>
       <label htmlFor={id} className={styles.label}>
@@ -127,11 +170,20 @@ export function SelectField({
         id={id}
         className={styles.select}
         value={value}
-        data-state={mark(checked, value === answer)}
+        data-state={state}
+        aria-invalid={state === "bad" ? true : undefined}
+        aria-describedby={state ? statusId : undefined}
         onChange={(e) => onChange(e.target.value)}
       >
         {children}
       </select>
+      {state ? (
+        <FieldStatus
+          id={statusId}
+          state={state}
+          text={state === "good" ? "Correcto" : "Revisa este campo"}
+        />
+      ) : null}
     </div>
   );
 }

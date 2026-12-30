@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -14,7 +15,10 @@ import { Icon } from "../icons";
 import { currentLink, inPillar, linksOf, resolvePillars } from "../nav/nav-menus";
 import { OPEN_PALETTE_EVENT } from "../nav/palette-events";
 import { SESSION_SCRIPT, syncSessionAttribute } from "./session-state";
+import { Sheet } from "./Sheet";
 import { ROUTES, type NavItem } from "./site-data";
+import { toast } from "./Toast";
+import { useDynamicModule } from "./useDynamicModule";
 import { Wordmark } from "./Wordmark";
 import styles from "./header.module.css";
 
@@ -33,6 +37,13 @@ function useIsMac() {
 // search buttons warm it on hover/focus so the first tap or Ctrl/⌘K does not wait for the network.
 const loadPalette = () => import("../nav/CommandPalette").then((m) => m.CommandPalette);
 
+/** Warms the palette chunk in the background, silently ignoring network failures. */
+export function warmPalette(loader: () => Promise<unknown> = loadPalette) {
+  void Promise.resolve()
+    .then(() => loader())
+    .catch(() => {});
+}
+
 type PaletteProps = { open: boolean; onClose: () => void };
 
 /**
@@ -40,20 +51,42 @@ type PaletteProps = { open: boolean; onClose: () => void };
  * through the same closed -> open transition as before it was lazy (its entrance motion, and
  * focus landing after the bar's own button click rather than during mount).
  */
-function PaletteHost({ open, onClose }: PaletteProps) {
-  const [Palette, setPalette] = useState<ComponentType<PaletteProps> | null>(null);
+export function PaletteHost({
+  open,
+  onClose,
+  loader = loadPalette,
+}: PaletteProps & { loader?: () => Promise<ComponentType<PaletteProps>> }) {
+  const { value: Palette, status, retry } = useDynamicModule(loader);
   const [armed, setArmed] = useState(false);
+  const prevStatusRef = useRef(status);
+  const prevOpenRef = useRef(open);
+
   useEffect(() => {
+    if (!Palette) return;
     let live = true;
-    void loadPalette().then((C) => {
-      if (!live) return;
-      setPalette(() => C);
-      requestAnimationFrame(() => live && setArmed(true));
+    const frame = requestAnimationFrame(() => {
+      if (live) setArmed(true);
     });
     return () => {
       live = false;
+      cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [Palette]);
+
+  useEffect(() => {
+    const prevStatus = prevStatusRef.current;
+    const prevOpen = prevOpenRef.current;
+    prevStatusRef.current = status;
+    prevOpenRef.current = open;
+
+    if (status === "error" && prevStatus !== "error" && open) {
+      toast("No se pudo cargar la búsqueda. Inténtalo de nuevo.");
+      onClose();
+    } else if (open && !prevOpen && status === "error") {
+      retry();
+    }
+  }, [status, open, onClose, retry]);
+
   return Palette ? <Palette open={open && armed} onClose={onClose} /> : null;
 }
 
@@ -67,20 +100,26 @@ const SearchIcon = () => <Icon name="search" className={styles.searchIcon} />;
  * Mi cuenta depending on the session. Menus open on click or keyboard only (Enter, Space or
  * ArrowDown) and close on Escape, on a click outside or when focus leaves: hovering must never
  * open them, or a click meant to open one would close it again (audit F9).
- * Phone: search icon plus a menu button that opens a full-screen native popover.
+ * Phone: search icon plus a menu button that opens a full-screen modal sheet.
  */
 export function Header() {
   const path = usePathname() ?? "/";
   const mac = useIsMac();
   const [open, setOpen] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [prevPath, setPrevPath] = useState(path);
+  if (path !== prevPath) {
+    setPrevPath(path);
+    if (menuOpen) setMenuOpen(false);
+  }
   const [palette, setPalette] = useState(false);
   const [paletteUsed, setPaletteUsed] = useState(false);
   if (palette && !paletteUsed) setPaletteUsed(true);
-  const sheet = useRef<HTMLDivElement>(null);
   const nav = useRef<HTMLElement>(null);
 
-  const closeSheet = () => sheet.current?.hidePopover?.();
+  const closeSheet = () => setMenuOpen(false);
   const closeMenus = () => setOpen(null);
+  const closePalette = useCallback(() => setPalette(false), []);
 
   // The session hint (Entrar or Mi cuenta) is set before paint by an inline script; this keeps it
   // right after soft navigations such as signing out.
@@ -93,12 +132,14 @@ export function Header() {
         e.preventDefault();
         setPalette((p) => !p);
         setOpen(null);
+        setMenuOpen(false);
       }
     }
     // The phone bottom bar opens the same palette through a window event.
     function onRequest() {
       setPalette(true);
       setOpen(null);
+      setMenuOpen(false);
     }
     window.addEventListener("keydown", onKey);
     window.addEventListener(OPEN_PALETTE_EVENT, onRequest);
@@ -223,8 +264,8 @@ export function Header() {
             type="button"
             className={styles.searchPill}
             onClick={openPalette}
-            onPointerEnter={() => void loadPalette()}
-            onFocus={() => void loadPalette()}
+            onPointerEnter={() => warmPalette()}
+            onFocus={() => warmPalette()}
             aria-keyshortcuts="Control+K Meta+K"
           >
             <SearchIcon />
@@ -237,8 +278,8 @@ export function Header() {
             type="button"
             className={styles.searchIconButton}
             onClick={openPalette}
-            onPointerEnter={() => void loadPalette()}
-            onFocus={() => void loadPalette()}
+            onPointerEnter={() => warmPalette()}
+            onFocus={() => warmPalette()}
             aria-label="Buscar"
           >
             <SearchIcon />
@@ -252,14 +293,27 @@ export function Header() {
           <Link href={ROUTES.account} className={`${styles.quiet} ${styles.authIn}`}>
             Mi cuenta
           </Link>
-          <button type="button" className={styles.menuButton} popoverTarget="menu-movil">
+          <button
+            type="button"
+            className={styles.menuButton}
+            aria-expanded={menuOpen}
+            aria-controls="menu-movil"
+            onClick={() => setMenuOpen((o) => !o)}
+          >
             <Icon name="menu" />
             <span>Menú</span>
           </button>
         </div>
       </div>
 
-      <div id="menu-movil" popover="auto" ref={sheet} className={styles.sheet}>
+      <Sheet
+        id="menu-movil"
+        open={menuOpen}
+        onClose={closeSheet}
+        title="Menú principal"
+        hideTitle
+        placement="fullscreen"
+      >
         <div className={styles.sheetHead}>
           <Link
             href={ROUTES.home}
@@ -272,9 +326,8 @@ export function Header() {
           <button
             type="button"
             className={styles.closeButton}
-            popoverTarget="menu-movil"
-            popoverTargetAction="hide"
             aria-label="Cerrar menú"
+            onClick={closeSheet}
           >
             <Icon name="close" />
           </button>
@@ -328,9 +381,9 @@ export function Header() {
             Mi cuenta
           </Link>
         </div>
-      </div>
+      </Sheet>
 
-      {paletteUsed ? <PaletteHost open={palette} onClose={() => setPalette(false)} /> : null}
+      {paletteUsed ? <PaletteHost open={palette} onClose={closePalette} /> : null}
     </header>
   );
 }

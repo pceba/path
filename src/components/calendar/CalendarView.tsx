@@ -124,6 +124,12 @@ function Firm({ p, heading: Heading }: { p: Programme; heading: "h3" | "h4" }) {
   );
 }
 
+function formatDateRange(p: Pick<Programme, "opens" | "closes">): string {
+  const opens = p.opens ? `Abre el ${formatDate(p.opens)}` : "Apertura sin fecha";
+  const closes = p.closes ? `cierra el ${formatDate(p.closes)}` : "cierre sin fecha";
+  return `${opens}, ${closes}`;
+}
+
 function Row({
   p,
   status,
@@ -131,6 +137,7 @@ function Row({
   adding,
   onToggleWatch,
   onAddToTracker,
+  heading = "h3",
 }: {
   p: Programme;
   status: Status;
@@ -138,25 +145,18 @@ function Row({
   adding: boolean;
   onToggleWatch: () => void;
   onAddToTracker: () => void;
+  heading?: "h3" | "h4";
 }) {
   const dated = p.opens !== null || p.closes !== null;
   return (
     <li className={styles.card}>
       <div className={styles.cardHead}>
-        <Firm p={p} heading="h3" />
+        <Firm p={p} heading={heading} />
         <Tag tone={TONE[status]}>{statusLabel(status)}</Tag>
       </div>
       <div className={styles.cardBody}>
         <p className={styles.dates}>
-          {dated ? (
-            <>
-              {p.opens ? `Abre el ${formatDate(p.opens)}` : "Apertura sin fecha"}
-              {", "}
-              {p.closes ? `cierra el ${formatDate(p.closes)}` : "cierre sin fecha"}
-            </>
-          ) : (
-            "Fechas aún no publicadas: mira la web oficial"
-          )}
+          {dated ? formatDateRange(p) : "Fechas aún no publicadas: mira la web oficial"}
         </p>
         <p className={styles.note}>{p.status_note}</p>
       </div>
@@ -234,7 +234,12 @@ function Timeline({ rows, today }: { rows: Programme[]; today: string }) {
     return { label: MONTHS_ES[idx % 12]!.slice(0, 3), year: start.y + Math.floor(idx / 12) };
   });
   return (
-    <div className={styles.timeline} role="table" aria-label="Calendario de 12 meses">
+    <div
+      className={styles.timeline}
+      role="table"
+      aria-label="Calendario de 12 meses"
+      aria-colcount={13}
+    >
       <div className={styles.tlHead} role="row">
         <span role="columnheader">Programa</span>
         {months.map((m) => (
@@ -247,18 +252,21 @@ function Timeline({ rows, today }: { rows: Programme[]; today: string }) {
         const a = Math.max(1, column((p.opens ?? p.closes)!, start));
         const b = Math.min(12, column((p.closes ?? p.opens)!, start));
         const visible = b >= 1 && a <= 12 && a <= b;
+        const dateRange = formatDateRange(p);
         return (
           <div key={`${p.firm}-${p.programme}`} className={styles.tlRow} role="row">
             <span role="rowheader" className={styles.tlLabel}>
               {p.firm} ({PROGRAMME_LABELS[p.programme]})
             </span>
-            <span role="cell" className={styles.tlTrack}>
+            <span role="cell" aria-colspan={12} className={styles.tlTrack}>
               {visible ? (
                 <span
                   className={styles.bar}
                   style={{ gridColumn: `${a} / ${b + 1}` }}
-                  title={`${p.opens ?? "?"} → ${p.closes ?? "?"}`}
-                />
+                  title={dateRange}
+                >
+                  <span className="sr-only">{dateRange}</span>
+                </span>
               ) : (
                 <span className={styles.outside}>Fuera de los próximos 12 meses</span>
               )}
@@ -275,16 +283,19 @@ function CalendarBody({
   programmes,
   industry,
   onIndustry,
+  todayOverride,
 }: {
   programmes: Programme[];
   industry: IndustrySlug | null;
   onIndustry: (slug: IndustrySlug | null) => void;
+  todayOverride?: string;
 }) {
-  const today = useSyncExternalStore(
+  const clientToday = useSyncExternalStore(
     noop,
     () => todayIso(),
     () => null,
   );
+  const today = todayOverride ?? clientToday;
   const watchedKeys = useSyncExternalStore(
     subscribeWatchlist,
     getWatchlistSnapshot,
@@ -524,6 +535,7 @@ function CalendarBody({
                           adding={addingKeys.has(programmeKey(p))}
                           onToggleWatch={() => handleToggleWatch(p)}
                           onAddToTracker={() => void handleAddToTracker(p)}
+                          heading="h4"
                         />
                       ))}
                     </ul>
@@ -547,6 +559,7 @@ function CalendarBody({
           ) : !effectiveOnlyWatched ? (
             <EmptyState
               title="Aún no hay fechas publicadas"
+              headingLevel="h2"
               illustration={<RouteArt kind="dates" />}
               compact
               action={
@@ -616,7 +629,7 @@ function latestCheck(rows: Programme[]): string {
 const INDUSTRY_SLUGS = new Set<string>(INDUSTRIES.map((i) => i.slug));
 
 /** Keeps the industry filter in the URL (`?industria=big-law`). */
-function CalendarUrl({ programmes }: { programmes: Programme[] }) {
+function CalendarUrl({ programmes, today }: { programmes: Programme[]; today?: string }) {
   const { get, set } = useFilterParams();
   const [industry, setIndustry] = useState<IndustrySlug | null>(() => {
     const raw = get("industria");
@@ -626,6 +639,7 @@ function CalendarUrl({ programmes }: { programmes: Programme[] }) {
     <CalendarBody
       programmes={programmes}
       industry={industry}
+      todayOverride={today}
       onIndustry={(slug) => {
         setIndustry(slug);
         set({ industria: slug });
@@ -637,16 +651,25 @@ function CalendarUrl({ programmes }: { programmes: Programme[] }) {
 export function CalendarView({
   programmes,
   companies = [],
+  today,
 }: {
   programmes: Programme[];
   companies?: readonly CompanyRef[];
+  today?: string;
 }) {
   return (
     <Companies value={companies}>
       <Suspense
-        fallback={<CalendarBody programmes={programmes} industry={null} onIndustry={() => {}} />}
+        fallback={
+          <CalendarBody
+            programmes={programmes}
+            industry={null}
+            todayOverride={today}
+            onIndustry={() => {}}
+          />
+        }
       >
-        <CalendarUrl programmes={programmes} />
+        <CalendarUrl programmes={programmes} today={today} />
       </Suspense>
     </Companies>
   );

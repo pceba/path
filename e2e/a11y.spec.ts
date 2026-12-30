@@ -191,4 +191,83 @@ test.describe("keyboard and focus", () => {
     );
     expect(unnamed).toEqual([]);
   });
+
+  test("logo wall primary links accept keyboard focus, copies stay unfocusable, and pause control stops motion", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+
+    const wall = page.locator('section[aria-labelledby="empresas-titulo"]');
+    const primaryLinks = wall.locator("ul:not([data-copy]) a");
+    const duplicateLinks = wall.locator('ul[data-copy][aria-hidden="true"] a');
+    const rows = wall.locator("[data-paused]");
+    const firstTrack = wall.locator("ul:not([data-copy])").first().locator("..");
+
+    expect(await primaryLinks.count()).toBeGreaterThan(0);
+    expect(await duplicateLinks.count()).toBeGreaterThan(0);
+
+    // Primary links are in the tab order; duplicate aria-hidden links stay unfocusable.
+    const primaryTabIndexes = await primaryLinks.evaluateAll((els) =>
+      els.map((el) => el.getAttribute("tabindex")),
+    );
+    expect(primaryTabIndexes.every((v) => v === null)).toBe(true);
+
+    const duplicateTabIndexes = await duplicateLinks.evaluateAll((els) =>
+      els.map((el) => el.getAttribute("tabindex")),
+    );
+    expect(duplicateTabIndexes.every((v) => v === "-1")).toBe(true);
+
+    // Initially running when not hovered, focused, or paused.
+    const pauseButton = wall.getByRole("button", { name: "Pausar movimiento" });
+    await expect(pauseButton).toBeVisible();
+    await expect(pauseButton).toHaveAttribute("aria-pressed", "false");
+    await expect(rows).toHaveAttribute("data-paused", "false");
+    await expect
+      .poll(() => firstTrack.evaluate((el) => getComputedStyle(el).animationPlayState))
+      .toBe("running");
+
+    // Focusing a primary link pauses the marquee.
+    const firstPrimary = primaryLinks.first();
+    await firstPrimary.focus();
+    await expect(firstPrimary).toBeFocused();
+    await expect
+      .poll(() => firstTrack.evaluate((el) => getComputedStyle(el).animationPlayState))
+      .toBe("paused");
+
+    // Moving focus to the pause button resumes motion until toggled.
+    await pauseButton.focus();
+    await expect(pauseButton).toBeFocused();
+    await expect
+      .poll(() => firstTrack.evaluate((el) => getComputedStyle(el).animationPlayState))
+      .toBe("running");
+
+    // Clicking the pause toggle sets aria-pressed, updates the label, sets data-paused, and pauses .track.
+    await pauseButton.click();
+    const resumeButton = wall.getByRole("button", { name: "Reanudar movimiento" });
+    await expect(resumeButton).toBeVisible();
+    await expect(resumeButton).toHaveAttribute("aria-pressed", "true");
+    await expect(rows).toHaveAttribute("data-paused", "true");
+    await expect
+      .poll(() => firstTrack.evaluate((el) => getComputedStyle(el).animationPlayState))
+      .toBe("paused");
+
+    // Clicking again resumes motion.
+    await resumeButton.click();
+    await expect(pauseButton).toBeVisible();
+    await expect(pauseButton).toHaveAttribute("aria-pressed", "false");
+    await expect(rows).toHaveAttribute("data-paused", "false");
+    await expect
+      .poll(() => firstTrack.evaluate((el) => getComputedStyle(el).animationPlayState))
+      .toBe("running");
+  });
+
+  test("logo wall hides pause button when prefers-reduced-motion is reduce", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const wall = page.locator('section[aria-labelledby="empresas-titulo"]');
+    await expect(
+      wall.getByRole("button", { name: /Pausar movimiento|Reanudar movimiento/ }),
+    ).toBeHidden();
+  });
 });
