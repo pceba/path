@@ -28,7 +28,9 @@ Shared files (`package.json`, `tokens.css`, root layout) change only in WS0 or a
 - One branch + one PR per session (`ws-a/design-system`), squash-merged, small PRs.
 - Before pushing: `npm run verify` (fast: typecheck, lint, format, unit tests, script tests,
   action-pinning check, WASM stamp). You can also run `npm run test:scripts` or
-  `node scripts/ops/pin-actions.mjs --check` directly.
+  `node scripts/ops/pin-actions.mjs --check` directly. When editing shell scripts or workflows,
+  also run `shellcheck .githooks/pre-commit .githooks/pre-push crates/cw-wasm/build.sh crates/cw-wasm/inputs-hash.sh`
+  and `actionlint .github/workflows/*.yml` (both run in CI's `check` job).
   Run `npm run verify:full` (adds `next build`, bundle budget, sponsorship guardrails, and
   `e2e:smoke`) or a targeted `npx playwright test e2e/<spec>.spec.ts` only when changing routes,
   build config, or critical UI flows. CI runs `e2e:smoke` on PRs and the full E2E suite on `main`.

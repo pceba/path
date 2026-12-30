@@ -70,7 +70,7 @@ test("summarizeRunMinutes groups by workflow and sorts descending", () => {
   assert.match(formatted, /TOTAL\s+3\s+3\s+13/);
 });
 
-test("parseUsesLine distinguishes pinned, unpinned, local, and docker actions", () => {
+test("parseUsesLine distinguishes pinned, unpinned, local, docker, and malformed actions", () => {
   assert.deepEqual(parseUsesLine("      - uses: actions/checkout@v4"), {
     prefix: "      - uses: ",
     quote: "",
@@ -90,8 +90,45 @@ test("parseUsesLine distinguishes pinned, unpinned, local, and docker actions", 
     isPinned: true,
   });
 
+  const digest = `sha256:${"b".repeat(64)}`;
+  assert.deepEqual(parseUsesLine(`      - uses: docker://alpine:3.20@${digest}`), {
+    prefix: "      - uses: ",
+    quote: "",
+    actionPath: "docker://alpine:3.20",
+    ownerRepo: null,
+    ref: digest,
+    isPinned: true,
+    kind: "docker",
+  });
+
+  const unpinnedDocker = parseUsesLine("      - uses: docker://alpine:3.20");
+  assert.equal(unpinnedDocker?.isPinned, false);
+  assert.equal(unpinnedDocker?.kind, "docker");
+  assert.equal(unpinnedDocker?.ownerRepo, null);
+  assert.match(unpinnedDocker?.error ?? "", /unpinned docker image/);
+
+  const badDigestDocker = parseUsesLine("      - uses: docker://alpine:3.20@sha256:1234");
+  assert.equal(badDigestDocker?.isPinned, false);
+  assert.equal(badDigestDocker?.kind, "docker");
+
+  const missingAt = parseUsesLine("      - uses: actions/checkout");
+  assert.equal(missingAt?.isPinned, false);
+  assert.equal(missingAt?.kind, "malformed");
+  assert.equal(missingAt?.ownerRepo, null);
+  assert.match(missingAt?.error ?? "", /malformed uses target/);
+
+  const trailingAt = parseUsesLine("      - uses: actions/checkout@");
+  assert.equal(trailingAt?.isPinned, false);
+  assert.equal(trailingAt?.kind, "malformed");
+  assert.equal(trailingAt?.ownerRepo, null);
+  assert.match(trailingAt?.error ?? "", /malformed uses target/);
+
+  const singleSegment = parseUsesLine("      - uses: checkout@v4");
+  assert.equal(singleSegment?.isPinned, false);
+  assert.equal(singleSegment?.kind, "malformed");
+  assert.equal(singleSegment?.ownerRepo, null);
+
   assert.equal(parseUsesLine("      - uses: ./local/action"), null);
-  assert.equal(parseUsesLine("      - uses: docker://alpine:3.20"), null);
   assert.equal(parseUsesLine("      # - uses: actions/checkout@v4"), null);
 });
 
@@ -99,12 +136,14 @@ test("pinWorkflowContent pins unpinned actions and preserves already-pinned ones
   const existingSha = "0123456789abcdef0123456789abcdef01234567";
   const checkoutSha = "1111111111111111111111111111111111111111";
   const nodeSha = "2222222222222222222222222222222222222222";
+  const dockerDigest = `sha256:${"c".repeat(64)}`;
 
   const yaml = [
     "steps:",
     "  - uses: actions/checkout@v4",
     `  - uses: actions/upload-artifact@${existingSha} # v4`,
     "  - uses: 'actions/setup-node@v4'",
+    `  - uses: docker://alpine:3.20@${dockerDigest}`,
     "  - uses: ./scripts/local-action",
   ].join("\n");
 
@@ -118,7 +157,7 @@ test("pinWorkflowContent pins unpinned actions and preserves already-pinned ones
   );
 
   assert.equal(result.changes.length, 2);
-  assert.equal(result.alreadyPinned.length, 1);
+  assert.equal(result.alreadyPinned.length, 2);
   assert.equal(
     result.updatedText,
     [
@@ -126,6 +165,7 @@ test("pinWorkflowContent pins unpinned actions and preserves already-pinned ones
       `  - uses: actions/checkout@${checkoutSha} # v4`,
       `  - uses: actions/upload-artifact@${existingSha} # v4`,
       `  - uses: 'actions/setup-node@${nodeSha}' # v4`,
+      `  - uses: docker://alpine:3.20@${dockerDigest}`,
       "  - uses: ./scripts/local-action",
     ].join("\n"),
   );
@@ -136,4 +176,26 @@ test("pinWorkflowContent rejects non-40-char SHAs", async () => {
     () => pinWorkflowContent("  - uses: actions/checkout@v4", () => "not-a-valid-sha"),
     /Invalid commit SHA/,
   );
+});
+
+test("pinWorkflowContent rejects unpinned docker:// and malformed uses: lines without calling resolver", async () => {
+  let called = 0;
+  const resolver = () => {
+    called += 1;
+    return "0".repeat(40);
+  };
+
+  await assert.rejects(
+    () => pinWorkflowContent("  - uses: docker://alpine:3.20", resolver),
+    /Cannot auto-pin line 1: unpinned docker image/,
+  );
+  await assert.rejects(
+    () => pinWorkflowContent("  - uses: actions/checkout", resolver),
+    /Cannot auto-pin line 1: malformed uses target/,
+  );
+  await assert.rejects(
+    () => pinWorkflowContent("  - uses: actions/checkout@", resolver),
+    /Cannot auto-pin line 1: malformed uses target/,
+  );
+  assert.equal(called, 0);
 });
