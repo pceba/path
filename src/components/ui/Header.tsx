@@ -100,7 +100,8 @@ const SearchIcon = () => <Icon name="search" className={styles.searchIcon} />;
  * Mi cuenta depending on the session. Menus open on click or keyboard only (Enter, Space or
  * ArrowDown) and close on Escape, on a click outside or when focus leaves: hovering must never
  * open them, or a click meant to open one would close it again (audit F9).
- * Phone: search icon plus a menu button that opens a full-screen modal sheet.
+ * Phone (< 48rem): menu button that opens a full-screen modal sheet (search lives in BottomBar).
+ * Tablet (48rem–61.99rem): search icon plus the menu button.
  */
 export function Header() {
   const path = usePathname() ?? "/";

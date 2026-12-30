@@ -9,6 +9,8 @@ import {
   ANNOUNCEMENT_ID,
   ANNOUNCEMENT_KEY,
   EARLY_SCRIPT,
+  isAnnouncementSelfRoute,
+  normalizePathname,
   withDismissed,
 } from "./announcement-state";
 import styles from "./announcement.module.css";
@@ -17,14 +19,16 @@ import styles from "./announcement.module.css";
  * Thin mono bar above the header: one announcement, one link, dismissible (`path.announcement.v1`).
  * Not sticky. It is a lighter panel than the page in both themes. Landing pages (`/`,
  * `/industrias`) show it at every width; everywhere else it is hidden under 40 rem so it never
- * pushes a tool's h1 down on a phone. An inline script marks `<html data-announcement="off">`
+ * pushes a tool's h1 down on a phone. Suppressed on its own destination route so it never links
+ * to the page the visitor is already on. An inline script marks `<html data-announcement="off">`
  * before paint for people who dismissed it, so there is no flash and no layout shift.
  */
 export function Announcement() {
   const path = usePathname();
   const [gone, setGone] = useState(false);
-  if (gone) return null;
-  const landing = path === "/" || path === "/industrias";
+  const normalized = normalizePathname(path);
+  if (gone || isAnnouncementSelfRoute(normalized, ROUTES.tracker)) return null;
+  const landing = normalized === "/" || normalized === ROUTES.industries;
 
   function dismiss() {
     setGone(true);

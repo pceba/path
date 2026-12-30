@@ -11,7 +11,6 @@ import {
   Callout,
   Colophon,
   formatDate,
-  LinkList,
   Page,
   PageHeader,
   ReviewedBy,
@@ -39,7 +38,6 @@ const TOC = [
   { id: "que-cambia-segun-el-sector", title: "Qué cambia según el sector" },
   { id: "espana-frente-a-londres", title: "España frente a Londres" },
   { id: "plantillas", title: "Plantillas listas para usar" },
-  { id: "ultimo-paso", title: "Último paso antes de enviar" },
 ] as const;
 
 const QUICK_RULES = [
@@ -391,53 +389,6 @@ export default function CvGuidePage() {
               <CvTemplates />
             </section>
 
-            <section aria-labelledby="ultimo-paso" className={styles.section}>
-              <div className={styles.sectionHead}>
-                <h2 id="ultimo-paso" className={styles.sectionTitle}>
-                  Último paso antes de enviar
-                </h2>
-                <p className={styles.sectionLead}>
-                  Cuando tengas tu borrador cerrado, pásalo por estas dos herramientas de Path. Tu
-                  CV no se guarda en nuestros servidores: tú controlas qué ocurre en tu navegador.
-                </p>
-              </div>
-
-              <div className={styles.ctaGrid}>
-                <div className={styles.ctaCard}>
-                  <Tag tone="accent" variant="outline">
-                    Tu propia clave de IA
-                  </Tag>
-                  <h3 className={styles.cardTitle}>Revisión sección a sección</h3>
-                  <p className={styles.cardText}>
-                    Pega o carga tu CV para recibir sugerencias concretas según el sector al que
-                    aplicas. Antes de enviar nada a tu proveedor de IA ves el texto exacto y puedes
-                    quitar tus datos personales.
-                  </p>
-                  <div className={styles.ctaAction}>
-                    <ButtonLink href={ROUTES.cvReview} variant="primary" arrow>
-                      Revisar CV
-                    </ButtonLink>
-                  </div>
-                </div>
-
-                <div className={styles.ctaCard}>
-                  <Tag tone="success" variant="outline">
-                    100 % en tu navegador
-                  </Tag>
-                  <h3 className={styles.cardTitle}>Compara tu encaje por sector</h3>
-                  <p className={styles.cardText}>
-                    Analiza qué industrias y ofertas encajan mejor con tu perfil actual. El cálculo
-                    corre en local dentro de tu navegador y tu CV nunca sale de tu dispositivo.
-                  </p>
-                  <div className={styles.ctaAction}>
-                    <ButtonLink href={ROUTES.fit} variant="secondary" arrow>
-                      Encaje
-                    </ButtonLink>
-                  </div>
-                </div>
-              </div>
-            </section>
-
             <Colophon flush>
               <ReviewedBy reviewer="founder" reviewedAt={REVIEWED_AT} nextReview={NEXT_REVIEW} />
               <ErrorReportLink pagePath={ROUTES.cvBlock} pageTitle="Preparación: CV y carta" />
@@ -445,27 +396,8 @@ export default function CvGuidePage() {
           </article>
         </div>
 
-        <aside className={styles.aside} aria-label="Índice y herramientas">
+        <aside className={styles.aside} aria-label="Índice">
           <GuideToc items={[...TOC]} variant="rail" />
-          <section aria-labelledby="atajos-cv" className={styles.asideBlock}>
-            <h2 id="atajos-cv" className={styles.asideTitle}>
-              Herramientas para tu CV
-            </h2>
-            <LinkList
-              items={[
-                {
-                  href: ROUTES.cvReview,
-                  label: "Revisar CV con IA",
-                  text: "Feedback sección a sección con tu clave.",
-                },
-                {
-                  href: ROUTES.fit,
-                  label: "Comprobar encaje",
-                  text: "Análisis local en tu navegador.",
-                },
-              ]}
-            />
-          </section>
         </aside>
       </div>
     </Page>
