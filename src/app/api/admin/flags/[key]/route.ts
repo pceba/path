@@ -1,5 +1,7 @@
+import { revalidateTag } from "next/cache";
 import { getAdminSession } from "@/lib/admin/session";
 import { isValidFlagKey, validateFlagUpdate } from "@/lib/admin/validation";
+import { COMMUNITY_FLAGS_CACHE_TAG } from "@/lib/community/flags";
 import { failure, readJsonObject, success } from "@/lib/http/json";
 
 export const dynamic = "force-dynamic";
@@ -48,5 +50,6 @@ export async function PATCH(request: Request, context: { params: Promise<{ key: 
     return failure(404, "Flag no encontrado.");
   }
 
+  revalidateTag(COMMUNITY_FLAGS_CACHE_TAG, { expire: 0 });
   return success({ flag: data });
 }

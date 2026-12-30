@@ -96,26 +96,51 @@ test.describe("hero headline and conversion", () => {
     }
   });
 
-  test("rotates and pauses on hover, with no pause button", async ({ page }) => {
+  test("rotates, pauses on hover, and toggles persistently with the pause button", async ({
+    page,
+  }) => {
     await page.goto(PATH);
     await page.mouse.move(1, 1);
-    await expect(page.getByRole("button", { name: /el titular/ })).toHaveCount(0);
+    const pauseButton = hero(page).getByRole("button", { name: "Pausar el titular" });
+    await expect(pauseButton).toBeVisible();
+    await expect(pauseButton).toHaveAttribute("aria-pressed", "false");
     const first = await activeWord(page);
     await expect.poll(() => activeWord(page), { timeout: 5000 }).not.toBe(first);
 
     await page.getByRole("heading", { level: 1 }).hover();
-    const held = await activeWord(page);
+    const hoveredWord = await activeWord(page);
     await page.waitForTimeout(3000);
-    expect(await activeWord(page)).toBe(held);
+    expect(await activeWord(page)).toBe(hoveredWord);
+
+    await pauseButton.click();
+    const resumeButton = hero(page).getByRole("button", { name: "Reanudar el titular" });
+    await expect(resumeButton).toBeVisible();
+    await expect(resumeButton).toHaveAttribute("aria-pressed", "true");
+    const pausedWord = await activeWord(page);
+
+    // Move pointer out and blur focus: rotation must stay paused.
+    await resumeButton.evaluate((el) => (el as HTMLElement).blur());
+    await page.mouse.move(1, 1);
+    await page.waitForTimeout(3000);
+    expect(await activeWord(page)).toBe(pausedWord);
+
+    // Resume from the same paused word, then allow rotation to continue.
+    await resumeButton.click();
+    await expect(pauseButton).toBeVisible();
+    await expect(pauseButton).toHaveAttribute("aria-pressed", "false");
+    expect(await activeWord(page)).toBe(pausedWord);
+    await pauseButton.evaluate((el) => (el as HTMLElement).blur());
+    await page.mouse.move(1, 1);
+    await expect.poll(() => activeWord(page), { timeout: 5000 }).not.toBe(pausedWord);
   });
 
-  test("does not rotate under reduced motion", async ({ page }) => {
+  test("does not rotate and hides the pause button under reduced motion", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(PATH);
     await page.mouse.move(1, 1);
     await page.waitForTimeout(3000);
     expect(await activeWord(page)).toBe("consultoría");
-    await expect(page.getByRole("button", { name: /el titular/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /el titular/ })).toBeHidden();
   });
 });
 

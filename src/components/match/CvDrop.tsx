@@ -37,7 +37,7 @@ export function CvDrop({
       className={`${styles.drop} ${dragging ? styles.dragging : ""}`}
       onDragEnter={(e) => {
         e.preventDefault();
-        setDragging(true);
+        if (!disabled) setDragging(true);
       }}
       onDragOver={(e) => e.preventDefault()}
       onDragLeave={(e) => {

@@ -295,6 +295,7 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
             className={styles.stageBody}
             ref={stageBodyRef}
             tabIndex={-1}
+            role="region"
             aria-label={
               phase === "setup"
                 ? "Preparación de la práctica"

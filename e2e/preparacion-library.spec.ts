@@ -25,6 +25,8 @@ test("/preparacion: search and industry chips filter the guides", async ({ page 
     .getByRole("button", { name: "Consultoría" })
     .click();
   expect(await guides(page).count()).toBeLessThan(all);
+  await main.getByRole("button", { name: "Quitar filtros" }).last().click();
+  await expect(guides(page)).toHaveCount(all);
 });
 
 test("/preparacion: saving a guide shows it under Guardados and survives a reload", async ({

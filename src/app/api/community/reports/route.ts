@@ -7,12 +7,18 @@ export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   const supabase = await createClient();
-  const enabled = await isCommunityFlagEnabled(supabase, "community_questions");
-  if (!enabled || !supabase) {
+  if (!supabase) {
     return failure(503, "Los avisos de comunidad todavía no están activados.");
   }
 
-  const { data: userData } = await supabase.auth.getUser();
+  const [enabled, { data: userData }] = await Promise.all([
+    isCommunityFlagEnabled("community_questions"),
+    supabase.auth.getUser(),
+  ]);
+  if (!enabled) {
+    return failure(503, "Los avisos de comunidad todavía no están activados.");
+  }
+
   if (!userData.user) {
     return failure(401, "Inicia sesión para enviar un aviso de moderación.");
   }
