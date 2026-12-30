@@ -67,6 +67,7 @@ const ROUTES = [
   "/comunidad/universidades",
   "/contribuir",
   "/comunidad/reto-path",
+  "/consejo-editorial",
   "/para-empresas",
   "/legal/aviso-legal",
   "/legal/privacidad",
@@ -92,6 +93,20 @@ test.describe("axe", () => {
         nodes: v.nodes.slice(0, 4).map((n) => n.target.join(" ")),
       }));
       expect(summary, `axe violations on ${route}`).toEqual([]);
+
+      const unnamedGenericContainers = await page.evaluate(() =>
+        [
+          ...document.querySelectorAll(
+            "div[aria-label], div[aria-labelledby], span[aria-label], span[aria-labelledby]",
+          ),
+        ]
+          .filter((el) => !el.getAttribute("role")?.trim())
+          .map((el) => el.outerHTML.slice(0, 120)),
+      );
+      expect(
+        unnamedGenericContainers,
+        `generic <div>/<span> with aria-label or aria-labelledby without role on ${route}`,
+      ).toEqual([]);
     });
   }
 });
