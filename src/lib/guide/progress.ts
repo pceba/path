@@ -44,6 +44,14 @@ export function parseProgress(raw: string | null | undefined): GuideProgressMap 
   }
 }
 
+type ProgressCache = {
+  raw: string | null;
+  map: GuideProgressMap;
+  snapshots: Map<string, string>;
+};
+
+let progressCache: ProgressCache | null = null;
+
 function getStorage(): Storage | null {
   if (typeof window === "undefined") return null;
   try {
@@ -53,14 +61,37 @@ function getStorage(): Storage | null {
   }
 }
 
+function getCachedProgress(): ProgressCache | null {
+  const storage = getStorage();
+  if (!storage) return null;
+  let raw: string | null;
+  try {
+    raw = storage.getItem(GUIDE_PROGRESS_KEY);
+  } catch {
+    return null;
+  }
+  if (progressCache && progressCache.raw === raw) {
+    return progressCache;
+  }
+  progressCache = {
+    raw,
+    map: parseProgress(raw),
+    snapshots: new Map<string, string>(),
+  };
+  return progressCache;
+}
+
 function writeAllProgress(map: GuideProgressMap): void {
   const storage = getStorage();
   if (!storage) return;
   try {
     if (Object.keys(map).length === 0) {
       storage.removeItem(GUIDE_PROGRESS_KEY);
+      progressCache = { raw: null, map: {}, snapshots: new Map() };
     } else {
-      storage.setItem(GUIDE_PROGRESS_KEY, JSON.stringify(map));
+      const raw = JSON.stringify(map);
+      storage.setItem(GUIDE_PROGRESS_KEY, raw);
+      progressCache = { raw, map: { ...map }, snapshots: new Map() };
     }
   } catch {
     // Private browsing or quota exceeded: degrade silently.
@@ -78,19 +109,15 @@ function notifyProgressChange(industrySlug: string): void {
 
 /** Reads the full stored progress map. Returns `{}` on SSR, errors or corrupted data. */
 export function readAllProgress(): GuideProgressMap {
-  const storage = getStorage();
-  if (!storage) return {};
-  try {
-    return parseProgress(storage.getItem(GUIDE_PROGRESS_KEY));
-  } catch {
-    return {};
-  }
+  const cached = getCachedProgress();
+  return cached ? { ...cached.map } : {};
 }
 
 /** Returns the read chapter slugs for a given industry. */
 export function getReadChapters(industrySlug: string): string[] {
   if (!isSafeKey(industrySlug)) return [];
-  return readAllProgress()[industrySlug] ?? [];
+  const chapters = getCachedProgress()?.map[industrySlug];
+  return chapters ? [...chapters] : [];
 }
 
 /**
@@ -98,7 +125,14 @@ export function getReadChapters(industrySlug: string): string[] {
  * without allocating unstable array references between renders.
  */
 export function getReadSnapshot(industrySlug: string): string {
-  return getReadChapters(industrySlug).join("\u001f");
+  if (!isSafeKey(industrySlug)) return "";
+  const cached = getCachedProgress();
+  if (!cached) return "";
+  const existing = cached.snapshots.get(industrySlug);
+  if (existing !== undefined) return existing;
+  const snapshot = (cached.map[industrySlug] ?? []).join("\u001f");
+  cached.snapshots.set(industrySlug, snapshot);
+  return snapshot;
 }
 
 /** Parses a snapshot produced by `getReadSnapshot` back into chapter slugs. */
@@ -114,13 +148,13 @@ export function markChapterRead(industrySlug: string, chapterSlug: string): stri
   if (!isSafeKey(industrySlug) || !chapterSlug) return [];
   const map = readAllProgress();
   const current = map[industrySlug] ?? [];
-  if (current.includes(chapterSlug)) return current;
+  if (current.includes(chapterSlug)) return [...current];
   const updated = [...current, chapterSlug];
   map[industrySlug] = updated;
   writeAllProgress(map);
   recordStudyActivity();
   notifyProgressChange(industrySlug);
-  return updated;
+  return [...updated];
 }
 
 /** Clears local reading progress for a single industry. */

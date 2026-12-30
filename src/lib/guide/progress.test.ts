@@ -180,6 +180,88 @@ describe("localStorage guide progress", () => {
     const unsubscribe = subscribeGuideProgress(() => {});
     expect(() => unsubscribe()).not.toThrow();
   });
+
+  it("caches parsed progress and snapshots until storage changes or a cross-tab storage event arrives", () => {
+    storage.setItem(
+      GUIDE_PROGRESS_KEY,
+      JSON.stringify({ consultoria: ["como-funciona", "subsectores"] }),
+    );
+    const parseSpy = vi.spyOn(JSON, "parse");
+    try {
+      for (let i = 0; i < 21; i++) {
+        expect(splitReadSnapshot(getReadSnapshot("consultoria"))).toEqual([
+          "como-funciona",
+          "subsectores",
+        ]);
+      }
+      expect(getReadSnapshot("big-law")).toBe("");
+      expect(parseSpy).toHaveBeenCalledTimes(1);
+
+      // Same-tab mutation populates the cache directly without re-parsing.
+      markChapterRead("consultoria", "sueldos");
+      for (let i = 0; i < 21; i++) {
+        expect(splitReadSnapshot(getReadSnapshot("consultoria"))).toEqual([
+          "como-funciona",
+          "subsectores",
+          "sueldos",
+        ]);
+      }
+      expect(parseSpy).toHaveBeenCalledTimes(1);
+
+      // Cross-tab storage update invalidates the cache on next read and parses once.
+      const listener = vi.fn(() => {
+        expect(splitReadSnapshot(getReadSnapshot("consultoria"))).toEqual([
+          "como-funciona",
+          "proceso",
+        ]);
+      });
+      const unsub = subscribeGuideProgress(listener);
+      storage.setItem(
+        GUIDE_PROGRESS_KEY,
+        JSON.stringify({ consultoria: ["como-funciona", "proceso"] }),
+      );
+      win.dispatchEvent(Object.assign(new Event("storage"), { key: GUIDE_PROGRESS_KEY }));
+      expect(listener).toHaveBeenCalledTimes(1);
+      expect(splitReadSnapshot(getReadSnapshot("consultoria"))).toEqual([
+        "como-funciona",
+        "proceso",
+      ]);
+      expect(parseSpy).toHaveBeenCalledTimes(2);
+      unsub();
+    } finally {
+      parseSpy.mockRestore();
+    }
+  });
+
+  it("returns shallow copies from readAllProgress and does not corrupt cache when setItem throws", () => {
+    markChapterRead("consultoria", "como-funciona");
+
+    const copy = readAllProgress();
+    copy.consultoria = ["mutated"];
+    copy.extra = ["injected"];
+    expect(readAllProgress()).toEqual({ consultoria: ["como-funciona"] });
+
+    // Simulate quota error during setItem; cached state must remain intact.
+    const quotaStorage: Storage = {
+      get length() {
+        return storage.length;
+      },
+      clear: () => storage.clear(),
+      getItem: (key) => storage.getItem(key),
+      key: (index) => storage.key(index),
+      removeItem: () => {
+        throw new Error("quota");
+      },
+      setItem: () => {
+        throw new Error("quota");
+      },
+    };
+    vi.stubGlobal("window", new FakeWindow(quotaStorage));
+
+    markChapterRead("consultoria", "sueldos");
+    expect(readAllProgress()).toEqual({ consultoria: ["como-funciona"] });
+    expect(splitReadSnapshot(getReadSnapshot("consultoria"))).toEqual(["como-funciona"]);
+  });
 });
 
 describe("countReadChapters and nextUnreadChapter", () => {
