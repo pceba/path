@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { getServerAuth } from "@/lib/supabase/server";
 import {
   Button,
   ButtonLink,
@@ -36,40 +36,40 @@ export default async function CuentaPage({
   searchParams: Promise<{ error?: string; guardado?: string }>;
 }) {
   const { error, guardado } = await searchParams;
-  const supabase = await createClient();
+  const { supabase, user } = await getServerAuth();
   if (!supabase) redirect("/entrar?error=config");
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) redirect("/entrar");
+  if (!user) redirect("/entrar");
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("display_name, degree, target_industries, onboarded_at")
-    .eq("id", auth.user.id)
-    .maybeSingle();
+  // All four reads are RLS-scoped to this user. A failure on a secondary table (e.g. a table not
+  // migrated yet) shows the empty state instead of breaking the hub.
+  const [profileRes, appsRes, savedRes, alertsRes] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("display_name, degree, target_industries, onboarded_at")
+      .eq("id", user.id)
+      .maybeSingle(),
+    supabase.from("applications").select("id, firm, stage, next_step, next_step_on"),
+    supabase
+      .from("saved_items")
+      .select("ref, data", { count: "exact" })
+      .eq("kind", "posting")
+      .order("created_at", { ascending: false })
+      .limit(3),
+    supabase.from("alert_subscriptions").select("active").maybeSingle(),
+  ]);
+
+  const profile = profileRes.data;
   if (!profile?.onboarded_at) redirect("/cuenta/bienvenida");
 
-  // Both reads are RLS-scoped to this user. A failure (e.g. a table not migrated yet) shows the
-  // empty state instead of breaking the hub.
-  const { data: appRows } = await supabase
-    .from("applications")
-    .select("id, firm, stage, next_step, next_step_on");
-  const apps = (appRows ?? []) as unknown as Application[];
+  const apps = (appsRes.data ?? []) as unknown as Application[];
   const byStage = groupByStage(apps);
   const upcoming = upcomingSteps(apps, localDate());
-  const { data: savedRows, count: savedCount } = await supabase
-    .from("saved_items")
-    .select("ref, data", { count: "exact" })
-    .eq("kind", "posting")
-    .order("created_at", { ascending: false })
-    .limit(3);
-  const saved = (savedRows ?? []).flatMap((row) => {
+  const savedCount = savedRes.count;
+  const saved = (savedRes.data ?? []).flatMap((row) => {
     const checked = validateSaved(row);
     return checked.ok ? [checked.value] : [];
   });
-  const { data: alerts } = await supabase
-    .from("alert_subscriptions")
-    .select("active")
-    .maybeSingle();
+  const alerts = alertsRes.data;
   const greeting = profile.display_name ? `Hola, ${profile.display_name}` : "Hola";
 
   return (
@@ -77,7 +77,7 @@ export default async function CuentaPage({
       <PageHeader
         eyebrow="Mi cuenta"
         title={greeting}
-        lead={`Sesión iniciada como ${auth.user.email}.`}
+        lead={`Sesión iniciada como ${user.email}.`}
       />
 
       {guardado ? <Notice>Cambios guardados.</Notice> : null}
