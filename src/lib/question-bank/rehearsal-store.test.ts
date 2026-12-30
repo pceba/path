@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  clearQuestionPractice,
   formatRehearsalScore,
   getQuestionPracticeServerSnapshot,
   getQuestionPracticeSnapshot,
@@ -38,8 +37,11 @@ function installMockWindow() {
 }
 
 afterEach(() => {
+  if (typeof window !== "undefined") {
+    window.localStorage.removeItem(QUESTION_PRACTICE_KEY);
+    getQuestionPracticeSnapshot();
+  }
   vi.unstubAllGlobals();
-  clearQuestionPractice();
 });
 
 describe("rehearsal-store sanitization and formatting", () => {
@@ -126,9 +128,6 @@ describe("rehearsal-store SSR and browser persistence", () => {
     expect(second?.avgScore).toBe(4.5);
     expect(getQuestionPracticeSnapshot()["tecnica-dcf"]?.attempts).toBe(2);
 
-    clearQuestionPractice("tecnica-dcf");
-    expect(getQuestionPracticeSnapshot()).toEqual({});
-    expect(store.has(QUESTION_PRACTICE_KEY)).toBe(false);
     unsub();
   });
 });

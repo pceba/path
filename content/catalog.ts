@@ -29,7 +29,7 @@ export { INDUSTRY_META, industryHref, type IndustryMeta, type IndustrySlug, type
  * (what each will cover, no facts). The hub and every chapter render in both cases; the status
  * is never shown to readers as a badge.
  */
-export type Status = "live" | "preparing";
+type Status = "live" | "preparing";
 
 export type Page = {
   slug: string;

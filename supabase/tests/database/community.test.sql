@@ -429,7 +429,197 @@ select throws_ok(
 reset role;
 
 -- ---------------------------------------------------------------------------------------------
--- 8. Moderator RLS enforcement on interview_debriefs and practice_profiles
+-- 8. practice_requests: column-level UPDATE (status), immutable fields, and valid transitions
+-- ---------------------------------------------------------------------------------------------
+select ok(
+  has_column_privilege('authenticated', 'public.practice_requests', 'status', 'UPDATE'),
+  'authenticated holds column-level UPDATE privilege on practice_requests.status'
+);
+
+select ok(
+  not has_column_privilege('authenticated', 'public.practice_requests', col, 'UPDATE'),
+  'authenticated holds no UPDATE privilege on practice_requests.' || col
+) from unnest(array['id', 'from_user_id', 'to_user_id', 'message', 'created_at', 'updated_at']) as x(col);
+
+select ok(
+  not has_function_privilege(r, 'public.guard_practice_requests_update()', 'execute'),
+  r || ': holds no execute privilege on guard_practice_requests_update'
+) from unnest(array['anon', 'authenticated']) as x(r);
+
+-- Seed three pending practice requests from adult1 (c003) to adult2 (c004) with backdated updated_at
+insert into public.practice_requests (id, from_user_id, to_user_id, message, status, updated_at)
+values
+  ('00000000-0000-0000-0000-00000000a001', '00000000-0000-0000-0000-00000000c003',
+   '00000000-0000-0000-0000-00000000c004', '¿Practicamos un caso de consultoría el martes?',
+   'pending', now() - interval '1 day'),
+  ('00000000-0000-0000-0000-00000000a002', '00000000-0000-0000-0000-00000000c003',
+   '00000000-0000-0000-0000-00000000c004', '¿Hacemos un caso de market sizing el miércoles?',
+   'pending', now() - interval '1 day'),
+  ('00000000-0000-0000-0000-00000000a003', '00000000-0000-0000-0000-00000000c003',
+   '00000000-0000-0000-0000-00000000c004', '¿Practicamos entrevista de fit el jueves?',
+   'pending', now() - interval '1 day');
+
+-- Recipient (adult2) cannot alter immutable columns or select invalid target status
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c004","role":"authenticated"}',
+  true
+);
+
+select throws_ok(
+  $$update public.practice_requests
+    set from_user_id = '00000000-0000-0000-0000-00000000c005'
+    where id = '00000000-0000-0000-0000-00000000a001'$$,
+  '42501', null, 'recipient cannot overwrite from_user_id on practice_requests'
+);
+
+select throws_ok(
+  $$update public.practice_requests
+    set message = 'Mensaje falsificado por el receptor'
+    where id = '00000000-0000-0000-0000-00000000a001'$$,
+  '42501', null, 'recipient cannot overwrite message on practice_requests'
+);
+
+select throws_ok(
+  $$update public.practice_requests
+    set updated_at = '2020-01-01T00:00:00Z'::timestamptz
+    where id = '00000000-0000-0000-0000-00000000a001'$$,
+  '42501', null, 'recipient cannot forge updated_at on practice_requests'
+);
+
+select throws_ok(
+  $$update public.practice_requests
+    set status = 'cancelled'
+    where id = '00000000-0000-0000-0000-00000000a001'$$,
+  '42501', null, 'recipient cannot cancel a practice request'
+);
+
+select throws_ok(
+  $$update public.practice_requests
+    set status = 'pending'
+    where id = '00000000-0000-0000-0000-00000000a001'$$,
+  '42501', null, 'recipient cannot keep status as pending'
+);
+
+-- Sender (adult1) cannot swap roles to self-accept or choose recipient-only statuses
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c003","role":"authenticated"}',
+  true
+);
+
+select throws_ok(
+  $$update public.practice_requests
+    set from_user_id = '00000000-0000-0000-0000-00000000c004',
+        to_user_id = '00000000-0000-0000-0000-00000000c003',
+        status = 'accepted'
+    where id = '00000000-0000-0000-0000-00000000a001'$$,
+  '42501', null, 'sender cannot swap roles to self-accept a practice request'
+);
+
+select throws_ok(
+  $$update public.practice_requests
+    set status = 'accepted'
+    where id = '00000000-0000-0000-0000-00000000a001'$$,
+  '42501', null, 'sender cannot accept their own practice request'
+);
+
+select throws_ok(
+  $$update public.practice_requests
+    set status = 'pending'
+    where id = '00000000-0000-0000-0000-00000000a001'$$,
+  '42501', null, 'sender cannot reset status to pending'
+);
+
+-- Valid transition 1: sender cancels pending request a001
+select lives_ok(
+  $$update public.practice_requests
+    set status = 'cancelled'
+    where id = '00000000-0000-0000-0000-00000000a001'$$,
+  'sender can cancel a pending practice request'
+);
+
+-- Valid transitions 2 & 3: recipient accepts a002 and declines a003
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c004","role":"authenticated"}',
+  true
+);
+
+select lives_ok(
+  $$update public.practice_requests
+    set status = 'accepted'
+    where id = '00000000-0000-0000-0000-00000000a002'$$,
+  'recipient can accept a pending practice request'
+);
+
+select lives_ok(
+  $$update public.practice_requests
+    set status = 'declined'
+    where id = '00000000-0000-0000-0000-00000000a003'$$,
+  'recipient can decline a pending practice request'
+);
+
+-- Sender cannot reopen a declined request (RLS USING filters non-pending rows out)
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c003","role":"authenticated"}',
+  true
+);
+
+update public.practice_requests
+set status = 'cancelled'
+where id = '00000000-0000-0000-0000-00000000a003';
+
+update public.practice_requests
+set status = 'pending'
+where id = '00000000-0000-0000-0000-00000000a003';
+
+-- Recipient cannot alter an already accepted request
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c004","role":"authenticated"}',
+  true
+);
+
+update public.practice_requests
+set status = 'declined'
+where id = '00000000-0000-0000-0000-00000000a002';
+
+reset role;
+
+-- Verify final statuses and that updated_at was refreshed by the trigger
+select is(
+  (select status from public.practice_requests where id = '00000000-0000-0000-0000-00000000a001'),
+  'cancelled',
+  'a001 persisted status cancelled'
+);
+select is(
+  (select status from public.practice_requests where id = '00000000-0000-0000-0000-00000000a002'),
+  'accepted',
+  'a002 remained accepted after rejected post-acceptance update'
+);
+select is(
+  (select status from public.practice_requests where id = '00000000-0000-0000-0000-00000000a003'),
+  'declined',
+  'a003 remained declined after sender attempted to reopen or cancel it'
+);
+select ok(
+  (select updated_at = now() from public.practice_requests where id = '00000000-0000-0000-0000-00000000a002'),
+  'valid status transition refreshed updated_at automatically'
+);
+
+-- Administrative (postgres) updates bypass the end-user trigger guard
+select lives_ok(
+  $$update public.practice_requests
+    set message = 'Mensaje corregido por administración'
+    where id = '00000000-0000-0000-0000-00000000a003'$$,
+  'administrative postgres updates bypass the end-user practice_requests guard'
+);
+
+-- ---------------------------------------------------------------------------------------------
+-- 9. Moderator RLS enforcement on interview_debriefs and practice_profiles
 -- ---------------------------------------------------------------------------------------------
 -- Non-moderator (even the debrief author) cannot update interview_debriefs or another user's practice profile
 set local role authenticated;
