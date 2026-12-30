@@ -12,9 +12,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
+    "test:scripts": "node --test \"scripts/**/*.test.mjs\"",
     "e2e:smoke": "node scripts/e2e-smoke.mjs",
     "e2e": "playwright test",
-    "verify": "npm run typecheck && npm run lint && npm run format:check && npm test && node scripts/check-wasm-stamp.mjs",
+    "verify": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run test:scripts && node scripts/ops/pin-actions.mjs --check && node scripts/check-wasm-stamp.mjs",
     "verify:full": "npm run verify && npm run build && node scripts/bundle-budget.mjs && node scripts/ops/check-sponsorships.mjs && npm run e2e:smoke"
   },
   "dependencies": {
