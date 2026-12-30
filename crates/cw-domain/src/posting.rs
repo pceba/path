@@ -1,7 +1,9 @@
+#[cfg(feature = "jiff")]
 use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
-use ts_rs::TS;
 
+#[cfg(not(feature = "jiff"))]
+use crate::Timestamp;
 use crate::{Industry, Level, Source};
 
 /// What a source parser returns, before filtering and tagging. Internal to the engine, so it is
@@ -23,8 +25,8 @@ pub struct RawPosting {
 
 /// A kept posting, ready for the `postings` table. The database adds `id` and `first_seen_at`;
 /// the website's own row type extends this one with them.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts-export", derive(ts_rs::TS), ts(export))]
 pub struct Posting {
     pub source: Source,
     pub external_id: String,

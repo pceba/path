@@ -1,5 +1,4 @@
 use serde::{Deserialize, Serialize};
-use ts_rs::TS;
 
 /// The industries the engine covers (`docs/roadmap.md`; Entrepreneurship joined the original six
 /// later, `docs/briefs/engine_emprendimiento.md`). A posting outside all of them is dropped by the
@@ -9,9 +8,9 @@ use ts_rs::TS;
 /// The serialised names are kebab-case (`data-science`, `private-equity`...) and are also what
 /// the `postings.industry` column stores. The site's slug for `Entrepreneurship` is
 /// `emprendimiento` (see `content/catalog.ts`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts-export", derive(ts_rs::TS), ts(export))]
 #[serde(rename_all = "kebab-case")]
-#[ts(export)]
 pub enum Industry {
     Consulting,
     Ai,

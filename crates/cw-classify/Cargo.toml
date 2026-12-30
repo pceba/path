@@ -8,10 +8,14 @@ publish.workspace = true
 [lints]
 workspace = true
 
+[features]
+default = ["yaml"]
+yaml = ["dep:cw-domain", "dep:indexmap", "dep:serde", "dep:serde-saphyr", "dep:thiserror"]
+
 [dependencies]
-cw-domain = { version = "0.1.0", path = "../cw-domain" }
-indexmap = { version = "2.14.2", features = ["serde"] }
-serde = { version = "1.0.229", features = ["derive"] }
-serde-saphyr = { version = "3.2.0", default-features = false, features = ["deserialize"] }
-thiserror = "2.0.21"
+cw-domain = { version = "0.1.0", path = "../cw-domain", optional = true }
+indexmap = { version = "2.14.2", features = ["serde"], optional = true }
+serde = { version = "1.0.229", features = ["derive"], optional = true }
+serde-saphyr = { version = "3.2.0", default-features = false, features = ["deserialize"], optional = true }
+thiserror = { version = "2.0.21", optional = true }
 unicode-normalization = "0.1.26"

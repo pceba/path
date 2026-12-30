@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/cw-domain", "crates/cw-sources", "crates/cw-classify", "crates/cw-lexicon", "crates/cw-wasm", "crates/cw-cv", "crates/cw-match", "crates/cw-pipeline", "crates/cw-alerts"]
+members = ["crates/cw-domain", "crates/cw-sources", "crates/cw-classify", "crates/cw-lexicon", "crates/cw-match-wasm", "crates/cw-cv-wasm", "crates/cw-cv", "crates/cw-match", "crates/cw-pipeline", "crates/cw-alerts"]
 
 [workspace.package]
 version = "0.1.0"
@@ -20,3 +20,5 @@ all = { level = "warn", priority = -1 }
 opt-level = "s"
 lto = true
 codegen-units = 1
+panic = "abort"
+strip = true

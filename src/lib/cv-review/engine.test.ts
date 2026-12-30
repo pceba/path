@@ -3,11 +3,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mockInit = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
 const mockCvSections = vi.fn<(bytes: Uint8Array, kind: string) => string>();
 
-vi.mock("@/lib/wasm/cw_wasm", () => ({
+vi.mock("@/lib/wasm/cw_cv_wasm", () => ({
   default: mockInit,
   cv_sections: mockCvSections,
   parse_cv: vi.fn(),
-  rank: vi.fn(),
 }));
 
 describe("cv-review engine error mapping", () => {

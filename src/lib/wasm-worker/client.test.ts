@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { createWasmWorkerClient, type WasmEngine, type WorkerLike } from "./client";
+import {
+  createWasmWorkerClient,
+  type CvWasmEngine,
+  type MatchWasmEngine,
+  type WorkerLike,
+} from "./client";
 import {
   formatCvError,
   SupersededRequestError,
@@ -42,13 +47,19 @@ class FakeWorker implements WorkerLike {
   }
 }
 
-function makeFakeEngine(overrides: Partial<WasmEngine> = {}): WasmEngine {
+function makeFakeMatchEngine(overrides: Partial<MatchWasmEngine> = {}): MatchWasmEngine {
+  return {
+    rank: vi.fn(() => JSON.stringify([{ index: 0, score: 10, reasons: [] }])),
+    ...overrides,
+  } as unknown as MatchWasmEngine;
+}
+
+function makeFakeCvEngine(overrides: Partial<CvWasmEngine> = {}): CvWasmEngine {
   return {
     parse_cv: vi.fn(() => JSON.stringify({ skills: ["SQL"] })),
     cv_sections: vi.fn(() => JSON.stringify({ education: "UCM", experience: "" })),
-    rank: vi.fn(() => JSON.stringify([{ index: 0, score: 10, reasons: [] }])),
     ...overrides,
-  } as unknown as WasmEngine;
+  } as unknown as CvWasmEngine;
 }
 
 describe("wasm-worker protocol helpers", () => {
@@ -220,17 +231,19 @@ describe("createWasmWorkerClient", () => {
   });
 
   it("falls back to main-thread WASM when Worker is undefined", async () => {
-    const engine = makeFakeEngine({
+    const cvEngine = makeFakeCvEngine({
       parse_cv: vi.fn((bytes: Uint8Array | number[], kind: string) => {
         if (kind === "pdf") throw "PDF corrupto";
         if (kind === "docx") throw new Error("unexpected object");
         return JSON.stringify({ bytes: Array.from(bytes), kind });
       }),
     });
+    const matchEngine = makeFakeMatchEngine();
 
     const client = createWasmWorkerClient({
       hasWorker: () => false,
-      loadFallbackEngine: async () => engine,
+      loadFallbackCvEngine: async () => cvEngine,
+      loadFallbackMatchEngine: async () => matchEngine,
     });
 
     await expect(client.parseCv(new Uint8Array([65, 66]), "txt")).resolves.toBe(
@@ -248,43 +261,75 @@ describe("createWasmWorkerClient", () => {
     );
   });
 
+  it("lazily isolates match and CV WASM modules per operation in fallback mode", async () => {
+    const loadMatch = vi.fn(async () => makeFakeMatchEngine());
+    const loadCv = vi.fn(async () => makeFakeCvEngine());
+
+    const rankOnlyClient = createWasmWorkerClient({
+      hasWorker: () => false,
+      loadFallbackMatchEngine: loadMatch,
+      loadFallbackCvEngine: loadCv,
+    });
+
+    await rankOnlyClient.rank("{}", "[]");
+    expect(loadMatch).toHaveBeenCalledTimes(1);
+    expect(loadCv).not.toHaveBeenCalled();
+
+    loadMatch.mockClear();
+    loadCv.mockClear();
+
+    const cvOnlyClient = createWasmWorkerClient({
+      hasWorker: () => false,
+      loadFallbackMatchEngine: loadMatch,
+      loadFallbackCvEngine: loadCv,
+    });
+
+    await cvOnlyClient.cvSections(new Uint8Array([1, 2]), "txt");
+    await cvOnlyClient.parseCv(new Uint8Array([3, 4]), "txt");
+    expect(loadCv).toHaveBeenCalledTimes(2);
+    expect(loadMatch).not.toHaveBeenCalled();
+  });
+
   it("falls back to main-thread WASM when Worker constructor throws", async () => {
-    const engine = makeFakeEngine();
+    const matchEngine = makeFakeMatchEngine();
+    const loadCv = vi.fn(async () => makeFakeCvEngine());
     const client = createWasmWorkerClient({
       hasWorker: () => true,
       createWorker: () => {
         throw new Error("CSP blocked worker");
       },
-      loadFallbackEngine: async () => engine,
+      loadFallbackMatchEngine: async () => matchEngine,
+      loadFallbackCvEngine: loadCv,
     });
 
     await expect(client.rank("{}", "[]")).resolves.toBe(
       JSON.stringify([{ index: 0, score: 10, reasons: [] }]),
     );
-    expect(engine.rank).toHaveBeenCalledWith("{}", "[]");
+    expect(matchEngine.rank).toHaveBeenCalledWith("{}", "[]");
+    expect(loadCv).not.toHaveBeenCalled();
   });
 
   it("supersedes older rank calls in fallback mode while engine is still loading", async () => {
-    let resolveEngine!: (engine: WasmEngine) => void;
-    const enginePromise = new Promise<WasmEngine>((resolve) => {
+    let resolveEngine!: (engine: MatchWasmEngine) => void;
+    const enginePromise = new Promise<MatchWasmEngine>((resolve) => {
       resolveEngine = resolve;
     });
-    const engine = makeFakeEngine({
+    const matchEngine = makeFakeMatchEngine({
       rank: vi.fn((profileJson: string) => `ranked:${profileJson}`),
     });
 
     const client = createWasmWorkerClient({
       hasWorker: () => false,
-      loadFallbackEngine: () => enginePromise,
+      loadFallbackMatchEngine: () => enginePromise,
     });
 
     const r1 = client.rank('{"v":1}', "[]");
     const r2 = client.rank('{"v":2}', "[]");
-    resolveEngine(engine);
+    resolveEngine(matchEngine);
 
     await expect(r1).rejects.toBeInstanceOf(SupersededRequestError);
     await expect(r2).resolves.toBe('ranked:{"v":2}');
-    expect(engine.rank).toHaveBeenCalledTimes(1);
-    expect(engine.rank).toHaveBeenCalledWith('{"v":2}', "[]");
+    expect(matchEngine.rank).toHaveBeenCalledTimes(1);
+    expect(matchEngine.rank).toHaveBeenCalledWith('{"v":2}', "[]");
   });
 });

@@ -3,7 +3,25 @@
 // if it differs from `src/lib/wasm/INPUTS.sha256`. Node instead of sh so it runs on Windows too.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+
+const REQUIRED_ARTIFACTS = [
+  "src/lib/wasm/cw_match_wasm.js",
+  "src/lib/wasm/cw_match_wasm.d.ts",
+  "src/lib/wasm/cw_match_wasm_bg.wasm",
+  "src/lib/wasm/cw_cv_wasm.js",
+  "src/lib/wasm/cw_cv_wasm.d.ts",
+  "src/lib/wasm/cw_cv_wasm_bg.wasm",
+];
+
+for (const artifact of REQUIRED_ARTIFACTS) {
+  if (!existsSync(artifact)) {
+    console.error(
+      `Missing WASM artifact ${artifact}. Run 'sh crates/cw-wasm/build.sh' and commit the result.`,
+    );
+    process.exit(1);
+  }
+}
 
 const script = readFileSync("crates/cw-wasm/inputs-hash.sh", "utf8");
 // The path list is the `git ls-files -s -- ...` command, continued over backslash-newlines.

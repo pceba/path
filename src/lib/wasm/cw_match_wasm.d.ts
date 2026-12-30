@@ -2,19 +2,6 @@
 /* eslint-disable */
 
 /**
- * Split a CV into plain-text sections. `kind` is as in `parse_cv`. Returns JSON
- * `{"education","experience","skills","languages","other"}` (each a string, empty when the CV
- * has no such section); throws a `string` error if the file cannot be read.
- */
-export function cv_sections(bytes: Uint8Array | number[], kind: string): string;
-
-/**
- * Draft a profile from a CV. `kind` is `"txt"`, `"docx"` or `"pdf"`. Returns the `Profile` as
- * JSON; throws a `string` error if the file cannot be read.
- */
-export function parse_cv(bytes: Uint8Array | number[], kind: string): string;
-
-/**
  * Rank postings (JSON array of `Posting`) for a profile (JSON `Profile`). Returns a JSON array
  * of `Ranked`, best first, each pointing at its posting by `index`.
  */
@@ -24,16 +11,13 @@ export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembl
 
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
-    readonly cv_sections: (a: number, b: number, c: number, d: number) => [number, number, number, number];
-    readonly parse_cv: (a: number, b: number, c: number, d: number) => [number, number, number, number];
-    readonly rank: (a: number, b: number, c: number, d: number) => [number, number, number, number];
-    readonly __wbindgen_exn_store: (a: number) => void;
-    readonly __externref_table_alloc: () => number;
+    readonly rank: (a: number, b: number, c: number, d: number, e: number) => void;
     readonly __wbindgen_externrefs: WebAssembly.Table;
-    readonly __wbindgen_malloc: (a: number, b: number) => number;
-    readonly __wbindgen_free: (a: number, b: number, c: number) => void;
-    readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
-    readonly __externref_table_dealloc: (a: number) => void;
+    readonly __wbindgen_add_to_stack_pointer: (a: number) => number;
+    readonly __wbindgen_export: (a: number, b: number) => number;
+    readonly __wbindgen_export2: (a: number, b: number, c: number, d: number) => number;
+    readonly __wbindgen_export3: (a: number, b: number, c: number) => void;
+    readonly __wbindgen_export4: (a: number) => void;
     readonly __wbindgen_start: () => void;
 }
 

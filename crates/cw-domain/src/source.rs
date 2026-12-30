@@ -1,11 +1,10 @@
 use serde::{Deserialize, Serialize};
-use ts_rs::TS;
 
 /// Where a posting came from. Company boards (the first five) are one GET per employer; the
 /// last three are general job sources. The serialized names are stored in `postings.source`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts-export", derive(ts_rs::TS), ts(export))]
 #[serde(rename_all = "lowercase")]
-#[ts(export)]
 pub enum Source {
     Greenhouse,
     Lever,

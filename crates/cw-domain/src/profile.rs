@@ -1,13 +1,12 @@
 use serde::{Deserialize, Serialize};
-use ts_rs::TS;
 
 use crate::Industry;
 
 /// Whether the person wants to work remotely. Postings only carry a yes/no `remote` flag, so
 /// three values are all the matcher can use.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts-export", derive(ts_rs::TS), ts(export))]
 #[serde(rename_all = "kebab-case")]
-#[ts(export)]
 pub enum RemotePreference {
     /// No preference: remote and on-site postings rank the same.
     #[default]
@@ -22,9 +21,9 @@ pub enum RemotePreference {
 /// edited by the person) and never contains the CV text itself. Every field is optional on the
 /// wire (`#[serde(default)]`) so an old profile saved in `localStorage` still loads after a new
 /// field is added.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts-export", derive(ts_rs::TS), ts(export))]
 #[serde(default)]
-#[ts(export)]
 pub struct Profile {
     /// Industries the person is interested in, **most wanted first**: the order is a preference.
     pub industries: Vec<Industry>,

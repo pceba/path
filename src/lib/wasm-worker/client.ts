@@ -12,7 +12,8 @@ import {
   type WasmWorkerResponse,
 } from "./protocol";
 
-export type WasmEngine = typeof import("@/lib/wasm/cw_wasm");
+export type MatchWasmEngine = typeof import("@/lib/wasm/cw_match_wasm");
+export type CvWasmEngine = typeof import("@/lib/wasm/cw_cv_wasm");
 
 export interface WorkerLike {
   onmessage: ((event: MessageEvent<WasmWorkerResponse>) => void) | null;
@@ -27,8 +28,10 @@ export interface WasmWorkerClientOptions {
   createWorker?: () => WorkerLike;
   /** Checks whether Workers are available in this environment; defaults to `typeof Worker !== "undefined"`. */
   hasWorker?: () => boolean;
-  /** Fallback main-thread WASM loader; defaults to dynamic `import("@/lib/wasm/cw_wasm")`. */
-  loadFallbackEngine?: () => Promise<WasmEngine>;
+  /** Fallback main-thread match WASM loader; defaults to dynamic `import("@/lib/wasm/cw_match_wasm")`. */
+  loadFallbackMatchEngine?: () => Promise<MatchWasmEngine>;
+  /** Fallback main-thread CV WASM loader; defaults to dynamic `import("@/lib/wasm/cw_cv_wasm")`. */
+  loadFallbackCvEngine?: () => Promise<CvWasmEngine>;
 }
 
 interface PendingRequest {
@@ -51,10 +54,26 @@ function defaultHasWorker(): boolean {
   return typeof Worker !== "undefined";
 }
 
-function createFallbackLoader(): () => Promise<WasmEngine> {
-  let loading: Promise<WasmEngine> | null = null;
+function createFallbackMatchLoader(): () => Promise<MatchWasmEngine> {
+  let loading: Promise<MatchWasmEngine> | null = null;
   return () => {
-    loading ??= import("@/lib/wasm/cw_wasm")
+    loading ??= import("@/lib/wasm/cw_match_wasm")
+      .then(async (engine) => {
+        await engine.default();
+        return engine;
+      })
+      .catch((error: unknown) => {
+        loading = null; // let the next call retry (e.g. after a network blip)
+        throw error;
+      });
+    return loading;
+  };
+}
+
+function createFallbackCvLoader(): () => Promise<CvWasmEngine> {
+  let loading: Promise<CvWasmEngine> | null = null;
+  return () => {
+    loading ??= import("@/lib/wasm/cw_cv_wasm")
       .then(async (engine) => {
         await engine.default();
         return engine;
@@ -70,7 +89,8 @@ function createFallbackLoader(): () => Promise<WasmEngine> {
 export function createWasmWorkerClient(options: WasmWorkerClientOptions = {}): WasmWorkerClient {
   const createWorker = options.createWorker ?? defaultCreateWorker;
   const hasWorker = options.hasWorker ?? defaultHasWorker;
-  const loadFallbackEngine = options.loadFallbackEngine ?? createFallbackLoader();
+  const loadFallbackMatchEngine = options.loadFallbackMatchEngine ?? createFallbackMatchLoader();
+  const loadFallbackCvEngine = options.loadFallbackCvEngine ?? createFallbackCvLoader();
 
   let worker: WorkerLike | null = null;
   let nextId = 1;
@@ -181,7 +201,7 @@ export function createWasmWorkerClient(options: WasmWorkerClientOptions = {}): W
       const buffer = toTransferableBuffer(bytes);
       return callWorker(instance, { id: nextId++, op: "parse_cv", buffer, kind }, [buffer]);
     }
-    const engine = await loadFallbackEngine();
+    const engine = await loadFallbackCvEngine();
     try {
       return engine.parse_cv(bytes, kind);
     } catch (error) {
@@ -195,7 +215,7 @@ export function createWasmWorkerClient(options: WasmWorkerClientOptions = {}): W
       const buffer = toTransferableBuffer(bytes);
       return callWorker(instance, { id: nextId++, op: "cv_sections", buffer, kind }, [buffer]);
     }
-    const engine = await loadFallbackEngine();
+    const engine = await loadFallbackCvEngine();
     try {
       return engine.cv_sections(bytes, kind);
     } catch (error) {
@@ -209,7 +229,7 @@ export function createWasmWorkerClient(options: WasmWorkerClientOptions = {}): W
       return callWorker(instance, { id: nextId++, op: "rank", profileJson, postingsJson });
     }
     const seq = ++fallbackRankSeq;
-    const engine = await loadFallbackEngine();
+    const engine = await loadFallbackMatchEngine();
     if (seq !== fallbackRankSeq) {
       throw new SupersededRequestError();
     }

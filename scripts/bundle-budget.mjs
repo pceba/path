@@ -5,9 +5,10 @@
 //   page_client-reference-manifest `entryJSFiles` (layouts + page + error boundaries), gzipped.
 // Rules:
 //   1. No route may exceed BUDGET_KB (gzip) of First Load JS.
-//   2. The WASM engine (`cw_wasm`) must not be part of any route's First Load JS, except the
-//      routes in WASM_ALLOWED. Dynamic imports (the /encaje loader, the click-only import on the
-//      home) are not in `entryJSFiles`, so they pass by construction; a static import fails.
+//   2. Neither WASM engine (`cw_match_wasm` or `cw_cv_wasm`) may be part of any route's First Load
+//      JS, except the routes in WASM_ALLOWED. Dynamic imports are not in `entryJSFiles`, so they
+//      pass by construction; a static import fails.
+//   3. Each committed `.wasm` binary stays within its gzipped size budget.
 // Usage: node scripts/bundle-budget.mjs [--json]   (BUDGET_KB overrides the default 200)
 
 import fs from "node:fs";
@@ -17,6 +18,10 @@ import zlib from "node:zlib";
 const NEXT = ".next";
 const BUDGET_KB = Number(process.env.BUDGET_KB ?? 200);
 const WASM_ALLOWED = new Set(["/encaje", "/dev/encaje"]); // /dev/* only exists outside production
+const WASM_BUDGETS = [
+  { file: "src/lib/wasm/cw_match_wasm_bg.wasm", maxKb: 160 },
+  { file: "src/lib/wasm/cw_cv_wasm_bg.wasm", maxKb: 800 },
+];
 
 const gz = new Map();
 function gzSize(rel) {
@@ -35,7 +40,7 @@ const chunkNames = fs.readdirSync(chunkDir).filter((f) => f.endsWith(".js"));
 const text = Object.fromEntries(
   chunkNames.map((f) => [f, fs.readFileSync(path.join(chunkDir, f), "utf8")]),
 );
-const wasmChunks = new Set(chunkNames.filter((f) => /cw_wasm/.test(text[f])));
+const wasmChunks = new Set(chunkNames.filter((f) => /cw_(?:match_|cv_)?wasm/.test(text[f])));
 // Iterate over a snapshot: growing the set while scanning made the result depend on hash order.
 const glue = [...wasmChunks];
 for (const f of chunkNames) {
@@ -89,6 +94,20 @@ for (const r of rows) {
   if (r.kb > BUDGET_KB) errors.push(`${r.route}: First Load JS ${r.kb} kB > ${BUDGET_KB} kB`);
   if (r.wasm && !WASM_ALLOWED.has(r.route))
     errors.push(`${r.route}: WASM engine in First Load JS (use a click-only dynamic import)`);
+}
+for (const { file, maxKb } of WASM_BUDGETS) {
+  if (!fs.existsSync(file)) {
+    errors.push(`missing WASM artifact: ${file}`);
+    continue;
+  }
+  const gzBytes = zlib.gzipSync(fs.readFileSync(file), { level: 9 }).length;
+  const gzKb = +(gzBytes / 1024).toFixed(1);
+  if (!process.argv.includes("--json")) {
+    console.log(`${String(gzKb).padStart(7)} kB  ${file} (budget ${maxKb} kB gzip)`);
+  }
+  if (gzKb > maxKb) {
+    errors.push(`${file}: gzipped WASM ${gzKb} kB > ${maxKb} kB`);
+  }
 }
 if (rows.length === 0) errors.push("no route manifests found: did `next build` run?");
 if (errors.length) {

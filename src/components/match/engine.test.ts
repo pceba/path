@@ -5,12 +5,18 @@ import { EMPTY_PROFILE } from "./profile-store";
 
 const mockInit = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
 const mockRank = vi.fn<(profileJson: string, postingsJson: string) => string>();
+const mockCvInit = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
 const mockParseCv = vi.fn<(bytes: Uint8Array, kind: string) => string>();
 
-vi.mock("@/lib/wasm/cw_wasm", () => ({
+vi.mock("@/lib/wasm/cw_match_wasm", () => ({
   default: mockInit,
   rank: mockRank,
+}));
+
+vi.mock("@/lib/wasm/cw_cv_wasm", () => ({
+  default: mockCvInit,
   parse_cv: mockParseCv,
+  cv_sections: vi.fn(),
 }));
 
 function makePosting(overrides: Partial<Posting> = {}): Posting {
@@ -58,7 +64,9 @@ describe("rankPostings", () => {
   beforeEach(() => {
     vi.resetModules();
     mockInit.mockClear();
+    mockCvInit.mockClear();
     mockRank.mockReset();
+    mockParseCv.mockReset();
   });
 
   afterEach(() => {
@@ -119,6 +127,7 @@ describe("rankPostings", () => {
     const second = await rankPostings(profileB, postings);
 
     expect(mockInit).toHaveBeenCalledTimes(1);
+    expect(mockCvInit).not.toHaveBeenCalled();
     expect(mockRank).toHaveBeenCalledTimes(2);
     expect(first[0]?.score).toBe(85);
     expect(second[0]?.score).toBe(85);

@@ -1,14 +1,13 @@
 use serde::{Deserialize, Serialize};
-use ts_rs::TS;
 
 /// How junior a posting is. The values are the ones allowed by the `postings.level` check
 /// constraint in `supabase/migrations/`.
 ///
 /// The declaration order is only documentation: the *priority* between levels (which one wins
 /// when a title matches several) is the order of the `levels` map in `config/rules.yaml`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts-export", derive(ts_rs::TS), ts(export))]
 #[serde(rename_all = "lowercase")]
-#[ts(export)]
 pub enum Level {
     Intern,
     Trainee,
