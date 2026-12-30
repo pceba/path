@@ -160,17 +160,23 @@ a {
 /*
  * Phone bottom bar (src/components/ui/BottomBar.tsx). `--bottom-inset` is the space the fixed bar
  * (plus the home indicator) takes at the bottom edge: sticky actions and toasts sit above it.
- * BottomBar sets data-bottom-bar="hidden" on <html> while it is scrolled away or a field is
- * focused, and the inset shrinks to the safe area alone.
+ * BottomBar publishes its live rendered height (which includes safe-area-inset-bottom) as
+ * `--bottom-bar-actual-h` so wrapped labels never overlap sticky bars, and sets
+ * data-bottom-bar="hidden" on <html> while scrolled away or typing so the inset shrinks to the
+ * safe area alone. Root `scroll-padding-block-end` reserves both `--bottom-inset` and `--sticky-h`
+ * across mobile and desktop so keyboard-focused controls stay visible above sticky bars.
  */
 :root {
   --bottom-bar-h: 3.5rem;
   --bottom-inset: 0px;
+  scroll-padding-block-end: calc(var(--bottom-inset, 0px) + var(--sticky-h, 0px) + var(--space-4));
 }
 @media (max-width: 47.99rem) {
   :root {
-    --bottom-inset: calc(var(--bottom-bar-h) + env(safe-area-inset-bottom));
-    scroll-padding-block-end: calc(var(--bottom-inset) + var(--space-4));
+    --bottom-inset: var(
+      --bottom-bar-actual-h,
+      calc(var(--bottom-bar-h) + env(safe-area-inset-bottom))
+    );
   }
   :root[data-bottom-bar="hidden"] {
     --bottom-inset: env(safe-area-inset-bottom);

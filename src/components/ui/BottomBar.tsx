@@ -158,6 +158,31 @@ export function BottomBar() {
     };
   }, [hidden]);
 
+  useEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const publish = () => {
+      if (el.offsetHeight > 0) {
+        root.style.setProperty("--bottom-bar-actual-h", `${el.offsetHeight}px`);
+      } else {
+        root.style.removeProperty("--bottom-bar-actual-h");
+      }
+    };
+    publish();
+    if (typeof ResizeObserver === "undefined") {
+      return () => {
+        root.style.removeProperty("--bottom-bar-actual-h");
+      };
+    }
+    const ro = new ResizeObserver(publish);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty("--bottom-bar-actual-h");
+    };
+  }, []);
+
   const pillar = PILLARS.find((p) => p.id === (active ?? shown)) ?? PILLARS[0]!;
   const current = currentLink(pillar, path);
 
