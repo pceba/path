@@ -37,9 +37,15 @@ Shared files (`package.json`, `tokens.css`, root layout) change only in WS0 or a
   `npx playwright test e2e/<spec>.spec.ts` only when changing routes, build config, or critical
   UI flows. CI runs `e2e:smoke` on PRs, skips the 2-shard `e2e` suite on `push` to `main`, and
   runs the full `e2e` suite nightly (`37 2 * * *` UTC) or via `workflow_dispatch`
-  (`full_e2e: true`). Lighthouse runs weekly (Mondays `23 3 * * 1` UTC, with `.next/cache`), and
-  `security.yml` runs `gitleaks`, `osv-scanner`, and `cargo-deny` sequentially in a single
-  `security` job.
+  (`full_e2e: true`). `ci.yml` cancels superseded `pull_request` runs
+  (`cancel-in-progress: ${{ github.event_name == 'pull_request' }}`) while queuing `push` runs on
+  `main` (and `schedule`/`workflow_dispatch`) so in-flight `main` runs finish to completion; on
+  `push` to `main`, the `changes` job (with read-only `actions: read`) resolves its diff base from
+  the latest completed non-cancelled `ci.yml` push run SHA on `main` (falling back to
+  `github.event.before`, then running all jobs if unavailable) so coalesced merges still trigger
+  `rust`, `wasm`, and `supabase-rls`. Lighthouse runs weekly (Mondays `23 3 * * 1` UTC, with
+  `.next/cache`), and `security.yml` runs `gitleaks`, `osv-scanner`, and `cargo-deny` sequentially
+  in a single `security` job.
   When changing Rust crates, engine config, or WASM/generated files (`crates/*`, `config/*`,
   `.cargo/*`, `Cargo.toml`, `Cargo.lock`, `deny.toml`, `rust-toolchain.toml`, `src/lib/wasm/*`,
   `src/lib/generated/*`), run `npm run verify:rust` (`cargo fmt --all --check`,
