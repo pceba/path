@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -10,12 +11,20 @@ import {
   Page,
   PageHeader,
   Panel,
+  ROUTES,
   SubmitButton,
 } from "@/components/ui";
+import { IndustryCheckboxes } from "@/components/account/IndustryCheckboxes";
 import { completeOnboarding } from "../actions";
 import styles from "../../account.module.css";
 
 export const metadata: Metadata = { title: "Bienvenida", robots: { index: false } };
+
+const MESSAGES: Record<string, string> = {
+  terminos: "Para continuar, acepta la política de privacidad y las condiciones.",
+  sectores: "Algún sector seleccionado no es válido. Elige solo opciones de la lista.",
+  guardar: "No hemos podido guardar tus datos. Inténtalo de nuevo.",
+};
 
 export default async function BienvenidaPage({
   searchParams,
@@ -36,35 +45,38 @@ export default async function BienvenidaPage({
       <div className={styles.stack}>
         <Panel>
           <form action={completeOnboarding} className={styles.form}>
-            {error ? (
-              <Notice tone="alert">
-                {error === "terminos"
-                  ? "Para continuar, acepta la política de privacidad y las condiciones."
-                  : "No hemos podido guardar tus datos. Inténtalo de nuevo."}
-              </Notice>
-            ) : null}
+            {error ? <Notice tone="alert">{MESSAGES[error] ?? MESSAGES.guardar}</Notice> : null}
             <Field id="display_name" label="Cómo quieres que te llamemos">
               <Input id="display_name" name="display_name" autoComplete="name" maxLength={80} />
             </Field>
             <Field id="degree" label="Estudios">
               <Input id="degree" name="degree" maxLength={120} />
             </Field>
-            <Field
-              id="target_industries"
-              label="Sectores que te interesan"
-              hint="Separados por comas."
-            >
-              <Input
-                id="target_industries"
-                name="target_industries"
-                placeholder="consultoria, banca"
-                aria-describedby="target_industries-hint"
-              />
-            </Field>
+            <IndustryCheckboxes />
             <Fieldset legend="Condiciones">
-              <Checkbox name="accept_terms" required>
-                He leído y acepto la política de privacidad y las condiciones de uso
-              </Checkbox>
+              <div className={styles.consentRow}>
+                <input
+                  id="accept_terms"
+                  name="accept_terms"
+                  type="checkbox"
+                  className={styles.consentCheckbox}
+                  required
+                  aria-labelledby="accept_terms_label"
+                />
+                <span id="accept_terms_label">
+                  <label htmlFor="accept_terms" className={styles.consentLabel}>
+                    He leído y acepto la
+                  </label>{" "}
+                  <Link href={ROUTES.privacy} className={styles.consentLink}>
+                    política de privacidad
+                  </Link>{" "}
+                  y las{" "}
+                  <Link href={ROUTES.terms} className={styles.consentLink}>
+                    condiciones de uso
+                  </Link>
+                  .
+                </span>
+              </div>
               <Checkbox name="marketing_opt_in">
                 Quiero recibir avisos por correo (opcional; puedes retirarlo cuando quieras)
               </Checkbox>

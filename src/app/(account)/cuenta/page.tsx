@@ -14,6 +14,7 @@ import {
   Tag,
 } from "@/components/ui";
 import { EncajeCard } from "@/components/account/EncajeCard";
+import { IndustryCheckboxes } from "@/components/account/IndustryCheckboxes";
 import { OnboardingCard } from "@/components/account/OnboardingCard";
 import { validateSaved } from "@/lib/saved/validate";
 import { groupByStage, localDate, upcomingSteps } from "@/lib/tracker/derive";
@@ -26,6 +27,7 @@ export const metadata: Metadata = { title: "Mi cuenta", robots: { index: false }
 
 const MESSAGES: Record<string, string> = {
   guardar: "No hemos podido guardar los cambios.",
+  sectores: "Algún sector seleccionado no es válido. Elige solo opciones de la lista.",
   confirmar: "Escribe ELIMINAR para confirmar el borrado.",
   eliminar: "No hemos podido eliminar la cuenta. Inténtalo de nuevo.",
 };
@@ -265,14 +267,7 @@ export default async function CuentaPage({
                 defaultValue={profile.degree ?? ""}
               />
             </Field>
-            <Field id="target_industries" label="Sectores" hint="Separados por comas.">
-              <Input
-                id="target_industries"
-                name="target_industries"
-                aria-describedby="target_industries-hint"
-                defaultValue={(profile.target_industries ?? []).join(", ")}
-              />
-            </Field>
+            <IndustryCheckboxes selected={profile.target_industries} />
             <div className={styles.actions}>
               <SubmitButton pendingLabel="Guardando…">Guardar cambios</SubmitButton>
             </div>
