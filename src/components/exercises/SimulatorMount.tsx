@@ -1,7 +1,7 @@
 "use client";
 
 import type { ComponentType } from "react";
-import { Button, Notice, useDynamicModule } from "@/components/ui";
+import { LazyExerciseLoader } from "./LazyExerciseLoader";
 
 export type SimulatorKind =
   "consultoria" | "banca" | "pe" | "emprendimiento" | "big-law" | "ia" | "data-science";
@@ -38,38 +38,11 @@ const LOADERS: Record<SimulatorKind, () => Promise<ComponentType>> = {
  * shared MDX entry chunk so non-exercise chapters and industry hubs stay fast and lean.
  */
 export function SimulatorMount({ kind }: { kind: SimulatorKind }) {
-  const { value: Component, status, retry } = useDynamicModule(LOADERS[kind]);
-
-  if (status === "error") {
-    return (
-      <div style={{ display: "grid", gap: "var(--space-3)", justifyItems: "start" }}>
-        <Notice tone="alert">
-          No se ha podido cargar el simulador interactivo. Revisa tu conexión e inténtalo de nuevo.
-        </Notice>
-        <Button variant="secondary" onClick={retry}>
-          Reintentar
-        </Button>
-      </div>
-    );
-  }
-
-  if (!Component) {
-    return (
-      <div
-        role="status"
-        style={{
-          padding: "var(--space-6)",
-          border: "1px solid var(--color-border)",
-          borderRadius: "var(--radius-lg)",
-          background: "var(--color-surface)",
-          color: "var(--color-text-muted)",
-          font: "400 var(--text-sm) / 1.5 var(--font-sans)",
-        }}
-      >
-        Cargando simulador interactivo...
-      </div>
-    );
-  }
-
-  return <Component />;
+  return (
+    <LazyExerciseLoader
+      loader={LOADERS[kind]}
+      loadingMessage="Cargando simulador interactivo..."
+      errorMessage="No se ha podido cargar el simulador interactivo. Revisa tu conexión e inténtalo de nuevo."
+    />
+  );
 }
