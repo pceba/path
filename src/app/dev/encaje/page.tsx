@@ -19,7 +19,7 @@ export default async function DevEncajePage() {
           title="Tu encaje"
           lead="Sube tu CV, revisa lo que detectamos y mira qué ofertas te convienen mirar primero."
         />
-        <Encaje postings={live.length ? live : SAMPLE_POSTINGS} />
+        <Encaje postings={live.postings.length ? live.postings : SAMPLE_POSTINGS} />
       </Page>
     </Shell>
   );

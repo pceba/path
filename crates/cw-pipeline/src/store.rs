@@ -6,9 +6,10 @@
 //! See ADR-002 in `docs/decisions.md`. The key bypasses RLS: it is read from the environment,
 //! never logged (`Debug` hides it) and never written to disk.
 
-use anyhow::{Context, bail};
+use anyhow::Context;
 use chrono::{DateTime, Duration, SecondsFormat, Utc};
 use cw_domain::{Industry, Level, Posting, Source};
+use cw_sources::postgrest::PostgrestClient;
 use serde::Serialize;
 
 /// Postings not seen for this many days are deactivated.
@@ -16,18 +17,9 @@ pub const EXPIRE_AFTER_DAYS: i64 = 7;
 /// Rows per request; keeps each body well under PostgREST's limits.
 const BATCH: usize = 500;
 
+#[derive(Debug)]
 pub struct Store {
-    client: reqwest::Client,
-    table_url: String,
-    key: String,
-}
-
-impl std::fmt::Debug for Store {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("Store")
-            .field("table_url", &self.table_url)
-            .finish_non_exhaustive()
-    }
+    client: PostgrestClient,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -81,18 +73,9 @@ pub fn row(posting: &Posting, now: DateTime<Utc>) -> Row<'_> {
 
 impl Store {
     pub fn new(supabase_url: &str, service_role_key: &str) -> anyhow::Result<Self> {
-        cw_sources::install_tls_provider();
         Ok(Self {
-            client: reqwest::Client::builder()
-                .timeout(std::time::Duration::from_secs(60))
-                .build()?,
-            table_url: format!("{}/rest/v1/postings", project_root(supabase_url)),
-            key: service_role_key.to_owned(),
+            client: PostgrestClient::new(supabase_url, service_role_key)?,
         })
-    }
-
-    fn request(&self, builder: reqwest::RequestBuilder) -> reqwest::RequestBuilder {
-        builder.header("apikey", &self.key).bearer_auth(&self.key)
     }
 
     /// Upsert the postings seen today, then deactivate those not seen for 7 days.
@@ -103,39 +86,36 @@ impl Store {
     ) -> anyhow::Result<SyncResult> {
         let rows: Vec<Row> = postings.iter().map(|p| row(p, now)).collect();
         for chunk in rows.chunks(BATCH) {
-            let response = self
-                .request(self.client.post(&self.table_url))
-                .query(&[("on_conflict", "source,external_id")])
-                .header("Prefer", "resolution=merge-duplicates,return=minimal")
-                .json(chunk)
-                .send()
+            self.client
+                .send(
+                    self.client
+                        .post("postings")
+                        .query(&[("on_conflict", "source,external_id")])
+                        .header("Prefer", "resolution=merge-duplicates,return=minimal")
+                        .json(chunk),
+                )
                 .await
-                .map_err(|e| e.without_url())
                 .context("upserting postings")?;
-            check(response).await.context("upserting postings")?;
         }
 
         let cutoff =
             (now - Duration::days(EXPIRE_AFTER_DAYS)).to_rfc3339_opts(SecondsFormat::Secs, true);
         let response = self
-            .request(self.client.patch(&self.table_url))
-            .query(&[
-                ("active", "eq.true".to_owned()),
-                ("last_seen_at", format!("lt.{cutoff}")),
-                ("select", "id".to_owned()),
-            ])
-            .header("Prefer", "return=representation")
-            .json(&serde_json::json!({ "active": false }))
-            .send()
+            .client
+            .send(
+                self.client
+                    .patch("postings")
+                    .query(&[
+                        ("active", "eq.true".to_owned()),
+                        ("last_seen_at", format!("lt.{cutoff}")),
+                        ("select", "id".to_owned()),
+                    ])
+                    .header("Prefer", "return=representation")
+                    .json(&serde_json::json!({ "active": false })),
+            )
             .await
-            .map_err(|e| e.without_url())
             .context("expiring old postings")?;
-        let expired: Vec<serde_json::Value> = check(response)
-            .await
-            .context("expiring old postings")?
-            .json()
-            .await
-            .map_err(|e| e.without_url())?;
+        let expired: Vec<serde_json::Value> = PostgrestClient::json(response).await?;
         Ok(SyncResult {
             upserted: rows.len(),
             expired: expired.len(),
@@ -143,40 +123,8 @@ impl Store {
     }
 }
 
-/// Turn a non-2xx answer into an error that includes PostgREST's own explanation (it never
-/// echoes our key).
-async fn check(response: reqwest::Response) -> anyhow::Result<reqwest::Response> {
-    let status = response.status();
-    if status.is_success() {
-        return Ok(response);
-    }
-    let body = response.text().await.unwrap_or_default();
-    let body: String = body.chars().take(300).collect();
-    bail!("HTTP {status}: {body}")
-}
-
-/// Accepts the project URL with or without a trailing `/` or `/rest/v1` (the dashboard shows both
-/// forms), so a secret pasted either way reaches the same PostgREST base.
-fn project_root(url: &str) -> &str {
-    let url = url.trim().trim_end_matches('/');
-    url.strip_suffix("/rest/v1")
-        .unwrap_or(url)
-        .trim_end_matches('/')
-}
-
 #[cfg(test)]
 mod tests {
-
-    #[test]
-    fn project_root_accepts_rest_suffix() {
-        for url in [
-            "https://x.supabase.co",
-            "https://x.supabase.co/",
-            "https://x.supabase.co/rest/v1/",
-        ] {
-            assert_eq!(super::project_root(url), "https://x.supabase.co");
-        }
-    }
     use super::*;
     use chrono::TimeZone;
     use serde_json::Value;
@@ -228,12 +176,6 @@ mod tests {
             "never overwritten on conflict"
         );
         assert_eq!(value["source"], "greenhouse");
-    }
-
-    #[test]
-    fn debug_output_hides_the_key() {
-        let store = Store::new("https://p.supabase.co", "super-secret").unwrap();
-        assert!(!format!("{store:?}").contains("super-secret"));
     }
 
     #[tokio::test]

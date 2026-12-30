@@ -264,5 +264,169 @@ select is(
 );
 reset role;
 
+-- Authors cannot restore or edit their own hidden posts
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c003","role":"authenticated"}',
+  true
+);
+update public.community_questions
+set status = 'visible', body = 'Intento de restaurar una pregunta oculta por moderación.'
+where author_id = '00000000-0000-0000-0000-00000000c003';
+select is(
+  (select status from public.community_questions where author_id = '00000000-0000-0000-0000-00000000c003'),
+  'hidden',
+  'author cannot restore a hidden question back to visible'
+);
+
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c004","role":"authenticated"}',
+  true
+);
+update public.community_answers
+set status = 'visible'
+where author_id = '00000000-0000-0000-0000-00000000c004';
+select is(
+  (select status from public.community_answers where author_id = '00000000-0000-0000-0000-00000000c004'),
+  'hidden',
+  'author cannot restore a hidden answer back to visible'
+);
+
+-- Moderator at aal2 can mark both question and answer as removed
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c006","role":"authenticated","aal":"aal2"}',
+  true
+);
+select lives_ok(
+  $$update public.community_questions set status = 'removed'$$,
+  'moderator at aal2 can remove a question'
+);
+select lives_ok(
+  $$update public.community_answers set status = 'removed'$$,
+  'moderator at aal2 can remove an answer'
+);
+
+-- Authors cannot restore removed posts either
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c003","role":"authenticated"}',
+  true
+);
+update public.community_questions
+set status = 'visible'
+where author_id = '00000000-0000-0000-0000-00000000c003';
+select is(
+  (select status from public.community_questions where author_id = '00000000-0000-0000-0000-00000000c003'),
+  'removed',
+  'author cannot restore a removed question back to visible'
+);
+
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c004","role":"authenticated"}',
+  true
+);
+update public.community_answers
+set status = 'visible'
+where author_id = '00000000-0000-0000-0000-00000000c004';
+select is(
+  (select status from public.community_answers where author_id = '00000000-0000-0000-0000-00000000c004'),
+  'removed',
+  'author cannot restore a removed answer back to visible'
+);
+
+-- Moderator without aal2 cannot restore a removed post
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c006","role":"authenticated","aal":"aal1"}',
+  true
+);
+update public.community_questions set status = 'visible';
+reset role;
+select is(
+  (select status from public.community_questions where author_id = '00000000-0000-0000-0000-00000000c003'),
+  'removed',
+  'moderator without aal2 cannot restore a removed question'
+);
+
+-- Moderator at aal2 CAN restore both question and answer to visible
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c006","role":"authenticated","aal":"aal2"}',
+  true
+);
+select lives_ok(
+  $$update public.community_questions set status = 'visible'$$,
+  'moderator at aal2 can restore a question to visible'
+);
+select lives_ok(
+  $$update public.community_answers set status = 'visible'$$,
+  'moderator at aal2 can restore an answer to visible'
+);
+select is(
+  (select status from public.community_questions where author_id = '00000000-0000-0000-0000-00000000c003'),
+  'visible',
+  'restored question has status visible'
+);
+select is(
+  (select status from public.community_answers where author_id = '00000000-0000-0000-0000-00000000c004'),
+  'visible',
+  'restored answer has status visible'
+);
+
+-- Authors CAN edit their own visible posts, but BEFORE UPDATE trigger blocks status or author_id changes
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c003","role":"authenticated"}',
+  true
+);
+select lives_ok(
+  $$update public.community_questions
+    set title = '¿Cómo preparar el caso escrito en consultoría?'
+    where author_id = '00000000-0000-0000-0000-00000000c003'$$,
+  'author can edit title of their own visible question'
+);
+select throws_ok(
+  $$update public.community_questions
+    set status = 'hidden'
+    where author_id = '00000000-0000-0000-0000-00000000c003'$$,
+  '42501', null, 'author cannot change status of their own visible question'
+);
+select throws_ok(
+  $$update public.community_questions
+    set author_id = '00000000-0000-0000-0000-00000000c004'
+    where author_id = '00000000-0000-0000-0000-00000000c003'$$,
+  '42501', null, 'author cannot reassign author_id of their own visible question'
+);
+
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c004","role":"authenticated"}',
+  true
+);
+select lives_ok(
+  $$update public.community_answers
+    set body = 'Practica con límite de tiempo y estructura tu respuesta desde el inicio.'
+    where author_id = '00000000-0000-0000-0000-00000000c004'$$,
+  'author can edit body of their own visible answer'
+);
+select throws_ok(
+  $$update public.community_answers
+    set status = 'hidden'
+    where author_id = '00000000-0000-0000-0000-00000000c004'$$,
+  '42501', null, 'author cannot change status of their own visible answer'
+);
+select throws_ok(
+  $$update public.community_answers
+    set author_id = '00000000-0000-0000-0000-00000000c003'
+    where author_id = '00000000-0000-0000-0000-00000000c004'$$,
+  '42501', null, 'author cannot reassign author_id of their own visible answer'
+);
+reset role;
+
 select * from finish();
 rollback;

@@ -1,13 +1,14 @@
-import { INDUSTRIES, industryHref, type IndustrySlug } from "../../../content/catalog";
+import { INDUSTRY_META, industryHref, type IndustrySlug } from "../../../content/catalog-meta";
 import { NAV_PILLARS, pillarItems, type NavItem, type NavPillar } from "../ui/site-data";
 
 /**
  * The four pillars with their concrete links: `NAV_PILLARS` (site-data.ts) holds the fixed frame,
- * every industry comes from the catalog. Header, phone bottom bar and palette all read this.
+ * every industry comes from the lightweight catalog index (`catalog-meta.ts`). Header, phone
+ * bottom bar and palette all read this.
  */
 /**
  * One short line per industry for the menu, where the catalogue's full sentence wraps to three
- * lines. A new industry without an entry falls back to that sentence.
+ * lines. A new industry without an entry falls back to its optional metadata line.
  */
 const MENU_LINES: Partial<Record<IndustrySlug, string>> = {
   consultoria: "Estrategia, gestión y tecnología.",
@@ -25,10 +26,10 @@ export function resolvePillars(): NavPillar[] {
       ? {
           ...p,
           items: [
-            ...INDUSTRIES.map((i) => ({
+            ...INDUSTRY_META.map((i) => ({
               href: industryHref(i.slug),
               label: i.title,
-              text: MENU_LINES[i.slug] ?? i.line,
+              text: MENU_LINES[i.slug] ?? i.line ?? "",
             })),
             ...p.items,
           ],
