@@ -76,8 +76,8 @@ function downloadIndustryIcs(
   );
   toast(
     industryTitle
-      ? `Calendario .ics de ${industryTitle} descargado.`
-      : "Calendario .ics con todos los plazos publicados descargado.",
+      ? `Calendario de ${industryTitle} descargado.`
+      : "Calendario con todos los plazos publicados descargado.",
   );
 }
 
@@ -445,14 +445,14 @@ function CalendarBody({
               onClick={() => downloadIndustryIcs(dated, industry, activeIndustryTitle)}
             >
               {activeIndustryTitle
-                ? `Descargar plazos de ${activeIndustryTitle} (.ics)`
-                : "Descargar plazos publicados (.ics)"}
+                ? `Descargar plazos de ${activeIndustryTitle}`
+                : "Descargar plazos publicados"}
             </Button>
           ) : null}
           <Link href={eventsHref} className={styles.alertLink}>
             {activeIndustryTitle
-              ? `Ver eventos de ${activeIndustryTitle} (.ics por industria)`
-              : "Ver radar de eventos y ferias (.ics por industria)"}
+              ? `Ver eventos de ${activeIndustryTitle}`
+              : "Ver radar de eventos y ferias"}
           </Link>
         </div>
 
