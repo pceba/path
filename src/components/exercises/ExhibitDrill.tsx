@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Button, Tag } from "@/components/ui";
+import { nextRovingIndex } from "@/lib/a11y/focus";
 import {
   checkExhibitAnswer,
   EXHIBIT_SECTORS,
@@ -393,18 +394,8 @@ export function ExhibitDrill() {
   }
 
   function handleSectorKeyDown(e: KeyboardEvent<HTMLButtonElement>, currentIdx: number) {
-    const last = EXHIBIT_SECTORS.length - 1;
-    let nextIdx = -1;
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-      nextIdx = currentIdx === last ? 0 : currentIdx + 1;
-    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-      nextIdx = currentIdx === 0 ? last : currentIdx - 1;
-    } else if (e.key === "Home") {
-      nextIdx = 0;
-    } else if (e.key === "End") {
-      nextIdx = last;
-    }
-    if (nextIdx < 0) return;
+    const nextIdx = nextRovingIndex(e.key, currentIdx, EXHIBIT_SECTORS.length);
+    if (nextIdx === null) return;
     e.preventDefault();
     const nextSector = EXHIBIT_SECTORS[nextIdx];
     if (!nextSector) return;

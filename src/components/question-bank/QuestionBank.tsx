@@ -83,7 +83,7 @@ export function QuestionBank({
           <p className={styles.printTitle}>Banco de preguntas y rúbricas</p>
           <p className={styles.printSub}>
             {printed}. Puntúa cada criterio del 1 al 5 (1 muy flojo, 3 aceptable para prácticas, 5
-            sobresaliente), la escala del feedback de la Práctica con IA. pathcareers.app
+            sobresaliente), la escala de la valoración de la Práctica con IA. pathcareers.app
           </p>
         </div>
 
@@ -224,7 +224,7 @@ export function QuestionBank({
           <p>
             Son las mismas que hace el entrevistador de la Práctica con IA: el arranque de cada caso
             de ejemplo y los temas de sus guiones de técnicas y de comportamiento, puestos como
-            pregunta. No hay respuestas modelo: los criterios son los que usa el feedback de esa
+            pregunta. No hay respuestas modelo: los criterios son los que usa la valoración de esa
             herramienta. Los casos y sus cifras son inventados. Para ensayar con un entrevistador
             que responde, usa la <Link href={ROUTES.practiceAi}>Práctica con IA</Link> con tu propia
             clave.

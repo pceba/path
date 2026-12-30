@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { AccountDeletedNotice } from "@/components/home/AccountDeletedNotice";
 import { ClosingScene } from "@/components/home/ClosingScene";
 import { Hero } from "@/components/home/Hero";
 import { PromisesSection } from "@/components/home/PromisesSection";
@@ -19,6 +21,9 @@ export default function Home() {
     <div data-page-width="wide" className={styles.home}>
       <JsonLd data={organizationJsonLd()} />
       <JsonLd data={websiteJsonLd()} />
+      <Suspense fallback={null}>
+        <AccountDeletedNotice />
+      </Suspense>
       <Hero />
       <div className={styles.wrap}>
         <LogoWall />

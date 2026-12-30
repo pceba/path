@@ -76,10 +76,10 @@ jobs:
               *) web=true ;;
             esac
             case "$file" in
-              crates/*|config/*|Cargo.toml|Cargo.lock|rust-toolchain.toml|src/lib/wasm/*|src/lib/generated/*|.github/workflows/ci.yml) rust=true ;;
+              crates/*|config/*|.cargo/*|Cargo.toml|Cargo.lock|deny.toml|rust-toolchain.toml|src/lib/wasm/*|src/lib/generated/*|.github/workflows/ci.yml) rust=true ;;
             esac
             case "$file" in
-              supabase/*|src/lib/supabase/*|src/lib/admin/*|src/lib/community/*|src/app/\(account\)/*|src/proxy.ts|src/app/api/*|e2e/a11y-signed-in.spec.ts|.github/workflows/ci.yml) supabase=true ;;
+              supabase/*|src/lib/supabase/*|src/lib/admin/*|src/lib/community/*|src/app/\(account\)/*|src/proxy.ts|src/app/api/*|e2e/a11y-signed-in.spec.ts|package.json|package-lock.json|.github/workflows/ci.yml) supabase=true ;;
             esac
           done < <(git -c core.quotePath=false diff --name-only "$BASE" "$HEAD")
 
@@ -333,7 +333,7 @@ jobs:
   # stalling pull requests that legitimately skip conditional jobs.
   ci-gate:
     needs: [changes, check, supabase-rls, rust, wasm, e2e]
-    if: always()
+    if: ${{ always() && !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

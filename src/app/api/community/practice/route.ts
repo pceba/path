@@ -24,6 +24,7 @@ export async function GET(request: Request) {
     .from("practice_profiles")
     .select("user_id, industry_slug, practice_kind, availability_slots, bio, updated_at")
     .eq("active", true)
+    .eq("status", "visible")
     .order("updated_at", { ascending: false })
     .limit(50);
 
@@ -80,7 +81,7 @@ export async function PUT(request: Request) {
     if (error.code === "42501") {
       return failure(
         403,
-        "La práctica en pareja requiere tener 18 años y haberlo declarado en tu cuenta.",
+        "No puedes guardar tu perfil de práctica: necesitas tener 18+ años declarados en tu cuenta y que el perfil no esté restringido por moderación.",
       );
     }
     return failure(500, "No pudimos guardar tu perfil de práctica.");

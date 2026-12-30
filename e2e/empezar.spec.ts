@@ -4,9 +4,9 @@ import { expect, test } from "@playwright/test";
 const EXITS = [
   { answer: "No sé qué industria encaja conmigo", href: "/diagnostico" },
   { answer: "Ya tengo CV y busco ofertas", href: "/encaje" },
-  { answer: "Tengo una entrevista pronto", href: "/preparacion" },
+  { answer: "Quiero repasar pruebas y ejercicios", href: "/preparacion" },
   { answer: "Quiero conocer gente o clubes", href: "/comunidad" },
-  { answer: "Ya sé mi industria y tengo entrevista pronto", href: "/estudio" },
+  { answer: "Quiero un plan de estudio por fechas", href: "/estudio" },
 ] as const;
 
 test("empezar: one question, five exits, each answer links to the right page", async ({ page }) => {
