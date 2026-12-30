@@ -1,7 +1,7 @@
-import { INDUSTRIES, type IndustrySlug } from "../../../content/catalog";
+import { INDUSTRY_META, type IndustrySlug } from "../../../content/catalog-meta";
 import { LEGAL_VERSIONS } from "@/app/(public)/legal/versions";
 
-const ALLOWED_INDUSTRIES = new Set<IndustrySlug>(INDUSTRIES.map((i) => i.slug));
+const ALLOWED_INDUSTRIES = new Set<IndustrySlug>(INDUSTRY_META.map((i) => i.slug));
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

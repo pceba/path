@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useReturnFocus } from "@/lib/a11y/focus";
-import { INDUSTRIES, industryHref, type IndustrySlug } from "../../../content/catalog";
+import { INDUSTRY_META, industryHref, type IndustrySlug } from "../../../content/catalog-meta";
 import { INDUSTRY_NOTES } from "@/components/home/industries/notes";
 import {
   Button,
@@ -344,7 +344,7 @@ export function StudyCockpit() {
             <div className={styles.controlBlock}>
               <span className={styles.controlLabel}>Industria objetivo</span>
               <div className={styles.chipRow} role="group" aria-label="Industria objetivo">
-                {INDUSTRIES.map((industry) => (
+                {INDUSTRY_META.map((industry) => (
                   <Chip
                     key={industry.slug}
                     pressed={activeIndustry === industry.slug}

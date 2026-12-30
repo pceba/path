@@ -15,21 +15,39 @@
  */
 
 import {
+  getIndustryMeta,
   INDUSTRY_META,
   industryHref,
+  pageHref,
+  SECTION_SLUGS,
+  SECTION_TITLES,
   type IndustryMeta,
   type IndustrySlug,
+  type IndustryStatus,
   type RustIndustry,
+  type SectionSlug,
 } from "./catalog-meta";
 
-export { INDUSTRY_META, industryHref, type IndustryMeta, type IndustrySlug, type RustIndustry };
+export {
+  getIndustryMeta,
+  INDUSTRY_META,
+  industryHref,
+  pageHref,
+  SECTION_SLUGS,
+  SECTION_TITLES,
+  type IndustryMeta,
+  type IndustrySlug,
+  type IndustryStatus,
+  type RustIndustry,
+  type SectionSlug,
+};
 
 /**
  * `live`: the chapters carry cited content. `preparing`: the ten chapters exist as MDX outlines
  * (what each will cover, no facts). The hub and every chapter render in both cases; the status
  * is never shown to readers as a badge.
  */
-type Status = "live" | "preparing";
+type Status = IndustryStatus;
 
 export type Page = {
   slug: string;
@@ -60,40 +78,6 @@ export type Industry = {
   segments: Page[];
   /** Section slug to suggest as the first read on the hub. */
   startHere?: string;
-};
-
-/**
- * The ten chapters of every industry hub, in reading order. The same slugs, titles and order in
- * all industries (docs/design/product-map-neon.md §3). A chapter with nothing citable yet is
- * an MDX outline: what it will cover, no facts.
- */
-export const SECTION_SLUGS = [
-  "como-funciona",
-  "subsectores",
-  "el-trabajo",
-  "perfiles",
-  "empresas",
-  "sueldos",
-  "proceso",
-  "ejercicio",
-  "recursos",
-  "personas",
-] as const;
-
-export type SectionSlug = (typeof SECTION_SLUGS)[number];
-
-/** One title per chapter, shared by all industries. */
-const SECTION_TITLES: Record<SectionSlug, string> = {
-  "como-funciona": "Cómo funciona",
-  subsectores: "Subsectores y roles",
-  "el-trabajo": "El trabajo",
-  perfiles: "Perfiles y grados",
-  empresas: "Empresas en España",
-  sueldos: "Sueldos",
-  proceso: "Proceso de selección",
-  ejercicio: "Ejercicio",
-  recursos: "Recursos",
-  personas: "Personas",
 };
 
 /**
@@ -939,7 +923,6 @@ export function engineIndustry(slug: string): RustIndustry | undefined {
   return getIndustry(slug)?.rust;
 }
 
-export const pageHref = (industry: string, page: string) => `/industrias/${industry}/${page}`;
 /**
  * Guides live under `/preparacion/guias/<slug>`. `cv-y-carta` is the exception: it became the CV
  * block (`/preparacion/cv`), which keeps the slug so existing `prep` references still resolve.

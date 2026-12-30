@@ -7,7 +7,7 @@ import type { Profile } from "@/lib/generated/Profile";
 import type { Ranked } from "@/lib/generated/Ranked";
 import { INDUSTRY_LABELS, LEVELS, type Posting } from "@/lib/postings/types";
 import { explainReasons } from "@/lib/match/reasons";
-import type { ResolvedLink } from "@/lib/match/links";
+import type { ResolvedLink } from "@/lib/match/gap-links";
 import {
   activeSlot,
   addProfile,

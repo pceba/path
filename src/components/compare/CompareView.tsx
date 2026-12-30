@@ -4,13 +4,14 @@ import Link from "next/link";
 import { useState } from "react";
 import { Card, Chip } from "@/components/ui";
 import {
-  getIndustry,
-  industryHref,
-  INDUSTRIES,
+  INDUSTRY_META,
   pageHref,
-  type Industry,
+  SECTION_SLUGS,
+  SECTION_TITLES,
+  type IndustryMeta,
   type IndustrySlug,
-} from "../../../content/catalog";
+  type SectionSlug,
+} from "../../../content/catalog-meta";
 import { COMPARE, DIMENSIONS, type Cell } from "@/lib/compare/data";
 import styles from "./compare.module.css";
 
@@ -18,20 +19,19 @@ const MAX = 3;
 const MIN = 2;
 
 /** Live guides first, so the default pair is always two real guides. */
-const ORDER = [...INDUSTRIES].sort(
+const ORDER = [...INDUSTRY_META].sort(
   (a, b) => Number(b.status === "live") - Number(a.status === "live"),
 );
 
 /** Link text for the page that backs a value, e.g. "Sueldos". */
 function sourceLabel(source: string): string {
-  const [slug = "", page = ""] = source.split("/");
-  return getIndustry(slug)?.sections.find((s) => s.slug === page)?.title ?? page;
+  const [, page = ""] = source.split("/");
+  return SECTION_TITLES[page as SectionSlug] ?? page;
 }
 
 /** "Ver la guía" lands on the first read, so the map's own hub links stay unique on the page. */
-function guideHref(i: Industry): string {
-  const first = i.startHere ?? i.sections[0]?.slug;
-  return first ? pageHref(i.slug, first) : industryHref(i.slug);
+function guideHref(i: IndustryMeta): string {
+  return pageHref(i.slug, SECTION_SLUGS[0]);
 }
 
 function Value({ cell }: { cell: Cell }) {
