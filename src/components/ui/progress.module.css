@@ -7,6 +7,7 @@
   flex: 1;
   display: block;
   block-size: 0.5rem;
+  border: 1px solid var(--color-border-control);
   border-radius: var(--radius-full);
   background: var(--color-sunken);
   overflow: hidden;
@@ -43,7 +44,7 @@
   stroke-width: 4;
 }
 .ringTrack {
-  stroke: var(--color-sunken);
+  stroke: var(--color-border-control);
 }
 .ringFill {
   stroke: var(--color-accent);
