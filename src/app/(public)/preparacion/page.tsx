@@ -32,7 +32,7 @@ const AREAS: readonly SceneCard[] = [
     href: ROUTES.exercises,
     scene: "exercises",
     title: "Ejercicios sin IA",
-    text: "Gimnasio de cálculo mental, lectura de gráficos (Exhibit Drill) y un ejercicio guiado por industria.",
+    text: "Gimnasio de cálculo mental, lectura de gráficos y un ejercicio guiado por industria.",
   },
   {
     href: ROUTES.questionBank,

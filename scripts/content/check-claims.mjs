@@ -208,7 +208,7 @@ export function countWords(text) {
  * @param {unknown} dateStr
  * @returns {boolean}
  */
-export function isValidIsoDate(dateStr) {
+function isValidIsoDate(dateStr) {
   if (typeof dateStr !== "string") return false;
   const match = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!match) return false;
@@ -226,7 +226,7 @@ export function isValidIsoDate(dateStr) {
  * @param {string} claimText
  * @returns {string | null}
  */
-export function detectBannedClaimPattern(claimText) {
+function detectBannedClaimPattern(claimText) {
   const text = String(claimText ?? "");
   if (UNIVERSIDADES_TARGET_PATTERN.test(text)) {
     return 'Banned phrase "universidades target" found in claim.';

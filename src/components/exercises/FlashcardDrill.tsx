@@ -9,7 +9,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import { Button, Tag } from "@/components/ui";
-import { useFocusOnTransition } from "@/lib/a11y/focus";
+import { nextRovingIndex, useFocusOnTransition } from "@/lib/a11y/focus";
 import {
   countMastered,
   FLASHCARD_INDUSTRIES,
@@ -151,18 +151,8 @@ export function FlashcardDrill() {
   }
 
   function handleFilterKeyDown(e: ReactKeyboardEvent<HTMLButtonElement>, idx: number) {
-    const last = FLASHCARD_INDUSTRIES.length - 1;
-    let nextIdx = -1;
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-      nextIdx = idx === last ? 0 : idx + 1;
-    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-      nextIdx = idx === 0 ? last : idx - 1;
-    } else if (e.key === "Home") {
-      nextIdx = 0;
-    } else if (e.key === "End") {
-      nextIdx = last;
-    }
-    if (nextIdx < 0) return;
+    const nextIdx = nextRovingIndex(e.key, idx, FLASHCARD_INDUSTRIES.length);
+    if (nextIdx === null) return;
     e.preventDefault();
     const target = FLASHCARD_INDUSTRIES[nextIdx];
     if (!target) return;
