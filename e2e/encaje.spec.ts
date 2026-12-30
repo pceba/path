@@ -17,7 +17,9 @@ test("CV is read in the browser, profile is editable and reasons are shown", asy
   await expect(page.getByText("Tu CV no sale de tu navegador.")).toBeVisible();
 
   await page.getByLabel("Archivo PDF, DOCX o TXT").setInputFiles(CV);
-  await expect(page.getByText("Hemos leído tu CV en este navegador")).toBeVisible();
+  await expect(
+    page.getByRole("main").getByText("Hemos leído tu CV en este navegador"),
+  ).toBeVisible();
 
   // Detected from the fictional CV.
   const skills = page.getByLabel("Habilidades");
@@ -59,7 +61,9 @@ test("a founder CV is read as entrepreneurship and ranks the venture-building po
   await page
     .getByLabel("Archivo PDF, DOCX o TXT")
     .setInputFiles(path.join(__dirname, "fixtures", "cv_fundador_ficticio.txt"));
-  await expect(page.getByText("Hemos leído tu CV en este navegador")).toBeVisible();
+  await expect(
+    page.getByRole("main").getByText("Hemos leído tu CV en este navegador"),
+  ).toBeVisible();
 
   const skills = page.getByLabel("Habilidades");
   await expect(skills).toHaveValue(/Validación de clientes/);

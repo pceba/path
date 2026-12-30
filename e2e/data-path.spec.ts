@@ -28,7 +28,9 @@ test("/encaje ranks real-shaped rows and explains each one", async ({ page }) =>
   await page.goto("/encaje");
   const cv = path.join(__dirname, "fixtures", "cv_lucia_ficticia.txt");
   await page.getByLabel("Archivo PDF, DOCX o TXT").setInputFiles(cv);
-  await expect(page.getByText("Hemos leído tu CV en este navegador")).toBeVisible();
+  await expect(
+    page.getByRole("main").getByText("Hemos leído tu CV en este navegador"),
+  ).toBeVisible();
   await page.getByLabel("Puestos que buscas").fill("analyst");
 
   const reasons = page.getByRole("list", { name: "Por qué aparece aquí" }).first();

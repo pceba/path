@@ -186,7 +186,7 @@ test("a rejected key explains itself and offers a retry", async ({ page }) => {
   await page.goto("/preparacion/practica-ia");
   await saveKey(page);
   await page.getByRole("button", { name: "Empezar la práctica" }).click();
-  await expect(page.locator("main [role=alert]")).toContainText("no acepta la clave");
+  await expect(page.locator('[data-live-region="assertive"]')).toContainText("no acepta la clave");
   await expect(page.getByRole("button", { name: "Reintentar" })).toBeVisible();
 });
 
@@ -195,12 +195,12 @@ test("rate limit and blocked network give their own messages", async ({ page }) 
   await page.goto("/preparacion/practica-ia");
   await saveKey(page);
   await page.getByRole("button", { name: "Empezar la práctica" }).click();
-  await expect(page.locator("main [role=alert]")).toContainText("límite");
+  await expect(page.locator('[data-live-region="assertive"]')).toContainText("límite");
 
   await page.unroute("https://generativelanguage.googleapis.com/**");
   await page.route("https://generativelanguage.googleapis.com/**", (r) => r.abort("failed"));
   await page.getByRole("button", { name: "Reintentar" }).click();
-  await expect(page.locator("main [role=alert]")).toContainText(
+  await expect(page.locator('[data-live-region="assertive"]')).toContainText(
     "No se pudo conectar con Google Gemini",
   );
 });
