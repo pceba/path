@@ -11,7 +11,7 @@ import {
   type CriterionTrend,
   type HistoryEntry,
 } from "@/lib/practice/history";
-import { getMode } from "@/lib/practice/modes";
+import { getModeMeta } from "@/lib/practice/mode-meta";
 import { formatClock } from "@/lib/practice/timer";
 import { clearHistory, deleteSession } from "@/lib/practice/use-history";
 import styles from "./practice.module.css";
@@ -62,7 +62,7 @@ function toItems(trend: CriterionTrend[]): StatBarItem[] {
 }
 
 function sessionLabel(e: HistoryEntry): string {
-  return `${dateFmt.format(new Date(e.date))}, ${getMode(e.mode).title}`;
+  return `${dateFmt.format(new Date(e.date))}, ${getModeMeta(e.mode).title}`;
 }
 
 /**
@@ -129,14 +129,14 @@ export function HistoryPanel({ history }: { history: HistoryEntry[] }) {
           {modes.map((id) => (
             <div key={id} className={styles.trendBlock}>
               <h3 className={styles.trendTitle}>
-                {getMode(id).title}{" "}
+                {getModeMeta(id).title}{" "}
                 <Tag variant="mono">
                   {history.filter((e) => e.mode === id).length}{" "}
                   {history.filter((e) => e.mode === id).length === 1 ? "sesión" : "sesiones"}
                 </Tag>
               </h3>
               <StatBar
-                label={`Última puntuación por criterio: ${getMode(id).title}`}
+                label={`Última puntuación por criterio: ${getModeMeta(id).title}`}
                 items={toItems(trendFor(history, id))}
               />
             </div>
