@@ -14,15 +14,9 @@
  * Plain data and pure helpers only: safe to import from server and client components.
  */
 
-import {
-  INDUSTRY_META,
-  industryHref,
-  type IndustryMeta,
-  type IndustrySlug,
-  type RustIndustry,
-} from "./catalog-meta";
+import { INDUSTRY_META, industryHref, type IndustrySlug, type RustIndustry } from "./catalog-meta";
 
-export { INDUSTRY_META, industryHref, type IndustryMeta, type IndustrySlug, type RustIndustry };
+export { industryHref, type IndustrySlug, type RustIndustry };
 
 /**
  * `live`: the chapters carry cited content. `preparing`: the ten chapters exist as MDX outlines
