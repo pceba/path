@@ -1,16 +1,14 @@
 import type { ReactNode } from "react";
-import { Icon, type IconName } from "@/components/icons";
 import styles from "./block.module.css";
 
 /**
  * A titled section on its own surface: the unit every page is built from (docs/decisions.md, v9).
- * One idea per block, the title always in the same place, an optional icon that names the kind of
- * content and an optional `action` on the right. Blocks sit side by side in a `BlockGrid` or one
+ * One idea per block, the title always in the same place and an optional `action` on the right. The
+ * title is type only: no icon in a tinted square (docs/decisions.md 017). Blocks sit side by side in a `BlockGrid` or one
  * under another; never put a block inside a block.
  */
 export function Block({
   title,
-  icon,
   action,
   note,
   tone = "surface",
@@ -19,7 +17,6 @@ export function Block({
   children,
 }: {
   title: ReactNode;
-  icon?: IconName;
   action?: ReactNode;
   /** One quiet line under the title. */
   note?: ReactNode;
@@ -34,11 +31,6 @@ export function Block({
   return (
     <section id={id} aria-labelledby={headingId} className={styles.block} data-tone={tone}>
       <header className={styles.head}>
-        {icon ? (
-          <span className={styles.icon}>
-            <Icon name={icon} size={20} />
-          </span>
-        ) : null}
         <div className={styles.titles}>
           <Heading id={headingId} className={styles.title}>
             {title}
@@ -62,7 +54,7 @@ export function BlockLayout({ children, aside }: { children: ReactNode; aside?: 
   );
 }
 
-export type KeyFact = { label: string; value: ReactNode; icon?: IconName; note?: ReactNode };
+export type KeyFact = { label: string; value: ReactNode; note?: ReactNode };
 
 /**
  * The three or four figures to know first, each in its own cell. Renders nothing when empty.
@@ -82,10 +74,7 @@ export function KeyFacts({
     <dl className={styles.facts} aria-label={label} data-count={items.length} data-size={size}>
       {items.map((f) => (
         <div key={f.label} className={styles.fact}>
-          <dt className={styles.factLabel}>
-            {f.icon ? <Icon name={f.icon} size={16} /> : null}
-            {f.label}
-          </dt>
+          <dt className={styles.factLabel}>{f.label}</dt>
           <dd className={styles.factValue}>{f.value}</dd>
           {f.note ? <dd className={styles.factNote}>{f.note}</dd> : null}
         </div>

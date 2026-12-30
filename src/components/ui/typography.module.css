@@ -53,6 +53,17 @@
   font-variant-numeric: var(--numeric-tabular);
 }
 
+/*
+ * The one way to number things (docs/decisions.md 017): a display figure in the accent, no box and
+ * no leading zero. Other modules take it with `composes`.
+ */
+.numeral {
+  font: var(--weight-display) var(--text-xl) / 1.2 var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: var(--tracking-display);
+  color: var(--color-accent);
+}
+
 .lead {
   margin: 0;
   max-width: 56ch;

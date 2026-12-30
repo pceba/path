@@ -56,7 +56,7 @@ export function SourcesDisclosure({
   }, []);
 
   return (
-    <section className={styles.sources} aria-label={title}>
+    <section aria-label={title}>
       <div className={styles.bar}>
         <h2 className={styles.heading}>
           {title} ({count})

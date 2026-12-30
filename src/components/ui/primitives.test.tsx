@@ -20,7 +20,6 @@ describe("PageHeader", () => {
   it("renders one h1 with eyebrow, lead and actions", () => {
     const out = html(
       <PageHeader
-        size="tool"
         eyebrow="Herramienta"
         title="Mis candidaturas"
         lead="Un tablero."
@@ -32,11 +31,17 @@ describe("PageHeader", () => {
     expect(out).toContain("Un tablero.");
     expect(out).toContain('href="/x"');
   });
-  it("uses a size class per step and omits empty slots", () => {
-    const hero = html(<PageHeader size="hero" title="A" />);
-    const tool = html(<PageHeader size="tool" title="A" />);
-    expect(hero).not.toBe(tool);
-    expect(hero).not.toContain("<p");
+  it("omits empty slots", () => {
+    const out = html(<PageHeader title="A" />);
+    expect(out).not.toContain("<p");
+    expect(out).not.toContain("<nav");
+  });
+  it("shows the parent pages instead of the section, never both", () => {
+    const out = html(
+      <PageHeader title="A" trail={[{ href: "/b", label: "B" }]} eyebrow="Sección" />,
+    );
+    expect(out).toContain('href="/b"');
+    expect(out).not.toContain("Sección");
   });
   it("passes the title id for aria-labelledby", () => {
     expect(html(<PageHeader title="A" titleId="t" />)).toContain('id="t"');
@@ -116,7 +121,6 @@ describe("Card variants", () => {
     expect(out).toContain("Guardar");
     expect(out).toContain("Revisado");
     expect(html(<Card variant="stat" title="Guías" value="12" />)).toContain(">12<");
-    expect(html(<Card variant="tool" title="T" icon={<svg />} />)).toContain("<svg");
   });
   it("stays one link for the whole card", () => {
     expect(html(<Card variant="link" title="A" href="/a" />).match(/<a /g)).toHaveLength(1);

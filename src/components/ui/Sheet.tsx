@@ -30,6 +30,7 @@ export function Sheet({
   hideTitle = false,
   placement = "bottom",
   inlineWithoutScript = false,
+  wide = false,
   children,
 }: {
   open: boolean;
@@ -38,6 +39,8 @@ export function Sheet({
   hideTitle?: boolean;
   placement?: SheetPlacement;
   inlineWithoutScript?: boolean;
+  /** 60 rem instead of 32: for tables and comparisons. */
+  wide?: boolean;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -57,7 +60,7 @@ export function Sheet({
       data-placement={placement}
       data-noscript-inline={inlineWithoutScript || undefined}
       className={`${styles.dialog} ${placement === "top" ? styles.top : ""} ${
-        placement === "side" ? styles.side : ""
+        placement === "side" ? styles.side : wide ? styles.wide : ""
       }`}
       onClose={onClose}
       // Clicks on the backdrop land on the <dialog> itself; the panel inside fills it.

@@ -4,13 +4,12 @@
   gap: var(--space-3);
   padding: var(--space-10) var(--space-6);
   border: 1px dashed var(--color-border-dashed);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: transparent;
   text-align: center;
 }
 .compact {
   padding: var(--space-6) var(--space-5);
-  border-radius: var(--radius-lg);
 }
 .icon {
   display: inline-grid;

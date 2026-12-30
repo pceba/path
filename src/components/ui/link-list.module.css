@@ -1,0 +1,67 @@
+/* A list of destinations set as type: a name in the display face and one line, hairlines between. */
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list > li + li {
+  border-block-start: 1px solid var(--color-border);
+}
+.list > li:first-child .link {
+  padding-block-start: 0;
+}
+.list > li:last-child .link {
+  padding-block-end: 0;
+}
+.link {
+  display: grid;
+  gap: var(--space-0-5);
+  align-content: center;
+  min-block-size: var(--tap);
+  padding-block: var(--space-3);
+  color: var(--color-text);
+  text-decoration: none;
+  border-radius: var(--radius-xs);
+}
+.label {
+  font: var(--weight-display) var(--text-lg) / 1.25 var(--font-display);
+  letter-spacing: var(--tracking-display);
+}
+.text {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.link:active .label,
+.link[aria-current="page"] .label {
+  color: var(--color-accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+  .link:hover .label {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+}
+
+/* `columns`: side by side while they fit, each with its own hairline above. */
+.columns {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 0 var(--space-8);
+}
+.columns > li,
+.columns > li + li {
+  border-block-start: 1px solid var(--color-border);
+}
+.columns > li .link,
+.columns > li:first-child .link,
+.columns > li:last-child .link {
+  padding-block: var(--space-4);
+}

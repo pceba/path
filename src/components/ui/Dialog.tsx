@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Sheet, type SheetPlacement } from "./Sheet";
+import styles from "./sheet.module.css";
 
 /**
  * Modal dialog. Same surface as `Sheet` (native <dialog>, focus trap, Esc, backdrop click, focus
@@ -9,7 +10,9 @@ import { Sheet, type SheetPlacement } from "./Sheet";
  * motion. `placement="top"` keeps it at the top edge on phones too (the command palette).
  *
  * `title` is always the accessible name; `hideTitle` keeps it for screen readers only
- * (the command palette has its own search field as the visible header).
+ * (the command palette has its own search field as the visible header) and leaves the padding to
+ * the content. With a visible title the body gets the same side margin as the title. `wide` is for
+ * tables and comparisons.
  */
 export function Dialog({
   open,
@@ -17,6 +20,7 @@ export function Dialog({
   title,
   hideTitle = false,
   placement = "center",
+  wide = false,
   children,
 }: {
   open: boolean;
@@ -28,11 +32,19 @@ export function Dialog({
    * `center` and kept for existing callers.
    */
   placement?: SheetPlacement;
+  wide?: boolean;
   children: ReactNode;
 }) {
   return (
-    <Sheet open={open} onClose={onClose} title={title} hideTitle={hideTitle} placement={placement}>
-      {children}
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={title}
+      hideTitle={hideTitle}
+      placement={placement}
+      wide={wide}
+    >
+      {hideTitle ? children : <div className={styles.content}>{children}</div>}
     </Sheet>
   );
 }

@@ -1,12 +1,14 @@
+/*
+ * An aside: one tint of its tone and the hairline every card has, never a coloured stripe at the side
+ * (docs/decisions.md 017). Only a warning or a danger carries an icon: there it says something.
+ */
 .callout {
   --tone: var(--color-accent);
   margin: 0;
   padding: var(--pad-card-compact) var(--pad-card);
-  max-width: var(--measure);
-  background: var(--color-surface);
+  background: color-mix(in oklch, var(--tone) 5%, var(--color-surface));
   border: 1px solid var(--color-border);
-  border-inline-start: var(--border-accent-w) solid var(--tone);
-  border-radius: var(--radius-xs) var(--radius-lg) var(--radius-lg) var(--radius-xs);
+  border-radius: var(--radius-xl);
   font-size: var(--text-sm);
 }
 .info {
@@ -25,7 +27,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--space-1);
   font: var(--weight-display) var(--text-lg) / 1.25 var(--font-display);
   color: var(--color-text);
 }
@@ -35,13 +37,16 @@
   block-size: var(--icon-md);
   color: var(--tone);
 }
-/* Inline: no box, just the rule and the icon. */
+/* Inline: no box, only the text. */
 .inline {
-  padding: var(--space-1) 0 var(--space-1) var(--space-4);
+  padding: 0;
   background: transparent;
-  border-width: 0;
-  border-inline-start: var(--border-accent-w) solid var(--tone);
+  border: 0;
   border-radius: 0;
+}
+/* The box fills its column like any card; the text keeps its measure. */
+.body {
+  max-width: var(--measure);
 }
 .body > :first-child {
   margin-block-start: 0;

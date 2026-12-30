@@ -24,7 +24,9 @@ export function Callout({
       className={`${styles.callout} ${styles[tone]} ${variant === "inline" ? styles.inline : ""}`}
     >
       <p className={styles.title}>
-        <Icon name={tone} size={20} className={styles.icon} />
+        {tone === "warning" || tone === "danger" ? (
+          <Icon name={tone} size={20} className={styles.icon} />
+        ) : null}
         {title ?? LABELS[tone]}
       </p>
       <div className={styles.body}>{children}</div>

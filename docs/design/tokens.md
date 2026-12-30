@@ -46,9 +46,7 @@ Small steps are fixed (body copy must not drift with the viewport). From `xl` up
 | `--text-xl`                      | 21     | 22     | 24      | h3                            |
 | `--text-2xl`                     | 26     | 29     | 33      | h2                            |
 | `--text-3xl`                     | 32     | 39     | 46      | section title of a band       |
-| `--text-h1-tool`                 | 30     | 35     | 42      | h1 of a tool page (v9)        |
-| `--text-h1-page`                 | 34     | 41     | 50      | h1 of a content page (v9)     |
-| `--text-h1-hero`                 | 36     | 45     | 56      | h1 of `/industrias` (v9)      |
+| `--text-h1` (= `--text-3xl`)     | 32     | 39     | 46      | h1 of every inner page        |
 | `--text-stat`                    | 41     | 51     | 60      | big numbers in bands          |
 | `--text-display`                 | 42     | 53     | 68      | display lines in bands        |
 | `--text-band`                    | 36     | 49     | 64      | marketing band headlines      |
@@ -66,6 +64,20 @@ Radii: `--radius-xs 2 · sm 6 · md 8 · lg 10 · xl 16 · 2xl 24 · full 9999`.
 `--radius-full` for clickable pills and actions (`Button`, `Chip`, `Segmented`), `--radius-sm` for
 non-clickable labels (`Tag`), `--radius-md` for inputs and controls, `--radius-lg` for cards and
 callouts, `--radius-xl` for workbenches and simulators.
+
+The rhythm of a page is five steps and nothing else (decision 017). `section.module.css` gives them as
+classes to `composes`:
+
+| Token             | 1280 px | Between                                           |
+| ----------------- | ------- | ------------------------------------------------- |
+| `--space-section` | 64      | two sections                                      |
+| `--gap-intro`     | 32      | the page header, or the filters, and what follows |
+| `--gap-head`      | 20      | a section title and its content                   |
+| `--gap-cards`     | 16      | sibling cards                                     |
+| `--gap-note`      | 8       | a title and the line under it                     |
+
+`--page-top` is the space above the location line, `--pad-sheet` the padding of a reading surface and
+`--pad-band` the padding of a large dark band.
 
 Semantic container, stroke and icon tokens (append-only): `--pad-card` (`--space-5`),
 `--pad-card-compact` (`--space-4`), `--pad-panel` (`clamp(--space-5, 3vw, --space-6)`),

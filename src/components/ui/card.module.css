@@ -7,7 +7,7 @@
   padding: var(--pad-card);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
 }
 .muted {
   background: transparent;
@@ -29,16 +29,6 @@
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
-}
-.icon {
-  flex: none;
-  display: inline-grid;
-  place-items: center;
-  inline-size: 2.25rem;
-  block-size: 2.25rem;
-  border-radius: var(--radius-md);
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
 }
 .value {
   margin: 0;

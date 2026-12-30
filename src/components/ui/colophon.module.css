@@ -1,0 +1,32 @@
+/* The closing card of a page: one row for each note. Tokens only. */
+.flush {
+  display: grid;
+  min-inline-size: 0;
+  padding: var(--space-1) var(--pad-panel);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.colophon {
+  composes: flush;
+  margin-block-start: var(--space-section);
+}
+/* Every row is as tall as a tap target, with or without a button in it. */
+.flush > * {
+  min-block-size: calc(var(--tap) + 2 * var(--space-2));
+  margin: 0;
+  padding-block: var(--space-2);
+  align-content: center;
+}
+.flush > * + * {
+  border-block-start: 1px solid var(--color-border);
+}
+@media print {
+  .flush {
+    padding-inline: 0;
+    border: 0;
+  }
+}
