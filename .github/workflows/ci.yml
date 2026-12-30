@@ -104,11 +104,30 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           npm run e2e:smoke
-      - name: Playwright full suite (main / manual)
-        if: ${{ github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && inputs.full_e2e) }}
+
+  # Full browser suite, in two halves at the same time (one per Playwright project: desktop, phone).
+  # In one job it had grown to the 30-minute limit. Same tests, about half the wait.
+  e2e:
+    needs: changes
+    if: ${{ needs.changes.outputs.web == 'true' && (github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && inputs.full_e2e)) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [desktop, mobile-375]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Playwright full suite (${{ matrix.project }})
         run: |
           npx playwright install --with-deps chromium
-          npm run e2e
+          npm run e2e -- --project=${{ matrix.project }}
 
   # Row-level security against a real local Postgres (Docker, started by the Supabase CLI that is
   # already a devDependency). No project secrets: the local stack uses the CLI's fixed dev keys.
