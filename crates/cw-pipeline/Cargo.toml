@@ -18,7 +18,7 @@ cw-sources = { version = "0.1.0", path = "../cw-sources" }
 futures = "0.3.34"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
-serde_yaml_ng = "0.10.0"
+serde-saphyr = { version = "3.2.0", default-features = false, features = ["deserialize"] }
 tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread"] }
 
 [dev-dependencies]
