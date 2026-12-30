@@ -123,7 +123,7 @@ test.describe("layout rules", () => {
 
 const H1_SIZES = {
   hero: ["/industrias"],
-  // The home v7 headline is a long sentence with its own step (docs/handover/h1-hero.md).
+  // The home headline scales with the height of the hero (docs/decisions.md 016), hence the rounding.
   home: ["/"],
   // P1: `page` is for reading pages; listings, tools and account pages are `tool`.
   page: ["/legal/privacidad"],
@@ -161,13 +161,15 @@ test.describe("page header sizes (1280 px)", () => {
         await page.goto(path);
         const h1 = page.getByRole("heading", { level: 1 }).first();
         await expect(h1, path).toBeVisible();
-        const fontSize = await h1.evaluate((el) => getComputedStyle(el).fontSize);
+        const fontSize = await h1.evaluate((el) =>
+          Math.round(parseFloat(getComputedStyle(el).fontSize)),
+        );
         const expected = {
-          hero: "56px",
-          home: "68px",
-          page: "50px",
-          chapter: "46px",
-          tool: "42px",
+          hero: 56,
+          home: 68,
+          page: 50,
+          chapter: 46,
+          tool: 42,
         }[size];
         expect(fontSize, path).toBe(expected);
         // Pages with breadcrumbs (also /practica, which redirects to one, and /contribuir) sit one line lower by design; the rest share one offset.
