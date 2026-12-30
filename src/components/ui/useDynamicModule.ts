@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-export type DynamicModuleStatus = "idle" | "loading" | "ready" | "error";
+type DynamicModuleStatus = "idle" | "loading" | "ready" | "error";
 
 export interface DynamicModuleOptions {
   /** When false, defers calling `loader` until `enabled` becomes true. Defaults to true. */
