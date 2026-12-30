@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, type KeyboardEvent } from "react";
+import { nextRovingIndex } from "@/lib/a11y/focus";
 import styles from "./segmented.module.css";
 
 export type SegmentedOption<T extends string> = { value: T; label: string };
@@ -28,13 +29,8 @@ export function Segmented<T extends string>({
 
   function onKeyDown(e: KeyboardEvent, index: number) {
     if (disabled) return;
-    const last = options.length - 1;
-    let next = -1;
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") next = index === last ? 0 : index + 1;
-    else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = index === 0 ? last : index - 1;
-    else if (e.key === "Home") next = 0;
-    else if (e.key === "End") next = last;
-    if (next < 0) return;
+    const next = nextRovingIndex(e.key, index, options.length);
+    if (next === null) return;
     e.preventDefault();
     const target = options[next];
     if (!target) return;

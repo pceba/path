@@ -12,5 +12,5 @@ workspace = true
 cw-classify = { version = "0.1.0", path = "../cw-classify" }
 cw-domain = { version = "0.1.0", path = "../cw-domain" }
 serde = { version = "1.0.229", features = ["derive"] }
-serde_yaml_ng = "0.10.0"
+serde-saphyr = { version = "3.2.0", default-features = false, features = ["deserialize"] }
 thiserror = "2.0.21"

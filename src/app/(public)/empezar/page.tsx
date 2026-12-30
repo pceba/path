@@ -32,9 +32,9 @@ const EXITS: readonly SceneCard[] = [
     scene: "fit",
   },
   {
-    title: "Tengo una entrevista pronto",
+    title: "Quiero repasar pruebas y ejercicios",
     eyebrow: "Preparación",
-    text: "Guías, ejercicios y práctica para llegar con el proceso claro.",
+    text: "Guías de las seis pruebas, ejercicios sin IA y práctica para preparar cada fase.",
     href: ROUTES.prep,
     scene: "prep",
   },
@@ -46,9 +46,9 @@ const EXITS: readonly SceneCard[] = [
     scene: "community",
   },
   {
-    title: "Ya sé mi industria y tengo entrevista pronto",
+    title: "Quiero un plan de estudio por fechas",
     eyebrow: "Mi estudio",
-    text: "Crea un plan por fechas, sigue tu avance y guarda apuntes en este navegador.",
+    text: "Elige tu industria, fija la fecha objetivo y guarda tu avance en este navegador.",
     href: ROUTES.study,
     scene: "study",
   },
