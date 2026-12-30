@@ -117,6 +117,44 @@ test.describe(`open states`, () => {
     await expectClean(page, `sources drawer`);
   });
 
+  test("calendario: heading order and timeline semantics", async ({ page, isMobile }) => {
+    await page.goto("/calendario");
+    await page.waitForLoadState("networkidle");
+    await expectClean(page, `calendario (${isMobile ? "mobile" : "desktop"})`);
+
+    // axe's heading-order rule is tagged best-practice rather than wcag2*, so check it explicitly.
+    const { violations: headingViolations } = await new AxeBuilder({ page })
+      .withRules(["heading-order"])
+      .analyze();
+    expect(headingViolations, "heading-order violations on /calendario").toEqual([]);
+
+    const emptyHeading = page.getByRole("heading", {
+      level: 2,
+      name: "Aún no hay fechas publicadas",
+    });
+    const timeline = page.getByRole("table", { name: "Calendario de 12 meses" });
+
+    if ((await timeline.count()) > 0 && !isMobile) {
+      await expect(timeline).toHaveAttribute("aria-colcount", "13");
+      const cells = timeline.locator('[role="cell"]');
+      const cellCount = await cells.count();
+      expect(cellCount).toBeGreaterThan(0);
+      for (let i = 0; i < cellCount; i++) {
+        await expect(cells.nth(i)).toHaveAttribute("aria-colspan", "12");
+      }
+      const bars = timeline.locator('[role="cell"] > span[title]');
+      const barCount = await bars.count();
+      for (let i = 0; i < barCount; i++) {
+        const bar = bars.nth(i);
+        await expect(bar.locator(".sr-only")).not.toBeEmpty();
+        const box = await bar.boundingBox();
+        expect(box?.height).toBeCloseTo(12, 0);
+      }
+    } else if ((await emptyHeading.count()) > 0) {
+      await expect(emptyHeading).toBeVisible();
+    }
+  });
+
   test("filter sheet (phone) on /calendario", async ({ page, isMobile }) => {
     test.skip(!isMobile, "the filters are a sheet below 40 rem only");
     await page.goto("/calendario");
