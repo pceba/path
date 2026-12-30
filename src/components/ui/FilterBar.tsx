@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Icon } from "@/components/icons";
 import { Button } from "./Button";
 import { Sheet } from "./Sheet";
+import buttonStyles from "./button.module.css";
 import styles from "./filter-bar.module.css";
 
 /** Container width (rem) under which the chip groups move into a sheet. Matches the CSS. */
@@ -55,6 +57,9 @@ export function FilterBar({
   activeCount = 0,
   label = "Filtros",
   landmark = "region",
+  onReset,
+  resetHref,
+  resetLabel = "Quitar filtros",
   children,
 }: {
   search?: ReactNode;
@@ -67,16 +72,43 @@ export function FilterBar({
   label?: string;
   /** navigation when the chips are links that change the URL (server-side filters). */
   landmark?: "region" | "navigation";
+  /** Clears client-side filters. Shown inline and in the mobile sheet footer when activeCount > 0. */
+  onReset?: () => void;
+  /** Clears server-side URL filters via navigation. Can be combined with `onReset`. */
+  resetHref?: string;
+  /** Label for the reset control. */
+  resetLabel?: string;
   children?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const barRef = useRef<HTMLDivElement>(null);
   const narrow = useNarrow(barRef);
   const Landmark = landmark === "navigation" ? "nav" : "section";
+  const showReset = activeCount > 0 && Boolean(onReset || resetHref);
+  const handleReset = () => {
+    onReset?.();
+    setOpen(false);
+  };
+  const renderReset = (variant: "ghost" | "secondary") =>
+    resetHref ? (
+      <Link
+        href={resetHref}
+        scroll={false}
+        className={`${buttonStyles.button} ${buttonStyles[variant]}`}
+        onClick={handleReset}
+      >
+        {resetLabel}
+      </Link>
+    ) : (
+      <Button variant={variant} onClick={handleReset}>
+        {resetLabel}
+      </Button>
+    );
+
   return (
     <Landmark aria-label={label} className={styles.panel}>
       <div className={styles.bar} ref={barRef}>
-        {search || sort || extras || children ? (
+        {search || sort || extras || children || showReset ? (
           <div className={styles.top}>
             {search ? <div className={styles.search}>{search}</div> : null}
             {sort ? <div className={styles.sort}>{sort}</div> : null}
@@ -94,6 +126,7 @@ export function FilterBar({
                 {activeCount > 0 ? <span className={styles.badge}>{activeCount}</span> : null}
               </button>
             ) : null}
+            {showReset ? <div className={styles.reset}>{renderReset("ghost")}</div> : null}
           </div>
         ) : null}
         {children && !narrow ? <div className={styles.body}>{children}</div> : null}
@@ -101,6 +134,7 @@ export function FilterBar({
           <Sheet open={open} onClose={() => setOpen(false)} title={label}>
             <div className={styles.sheetBody}>{children}</div>
             <div className={styles.sheetFoot}>
+              {showReset ? renderReset("secondary") : null}
               <Button onClick={() => setOpen(false)}>Ver resultados</Button>
             </div>
           </Sheet>

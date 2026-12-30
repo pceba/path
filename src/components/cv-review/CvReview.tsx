@@ -8,6 +8,7 @@ import { useFocusOnTransition, useReturnFocus } from "@/lib/a11y/focus";
 import { useHydrated } from "@/lib/browser/use-hydrated";
 import { ByokError, PROVIDERS, streamChat, type ProviderId } from "@/lib/byok";
 import { useStoredKey } from "@/lib/byok/use-key";
+import { mapWasmError } from "@/lib/cv-wasm-errors";
 import type { IndustryOption } from "@/lib/cv-review/industries";
 import { buildPayload, sectionsToSend } from "@/lib/cv-review/payload";
 import { describeRemovals } from "@/lib/cv-review/redact";
@@ -67,6 +68,7 @@ export function CvReview({
   const [fileLabel, setFileLabel] = useState("");
   const [paste, setPaste] = useState("");
   const [status, setStatus] = useState<Status>(null);
+  const [readingCv, setReadingCv] = useState(false);
 
   const validInitialIndustry =
     initialIndustry && industries.some((i) => i.slug === initialIndustry) ? initialIndustry : null;
@@ -137,7 +139,7 @@ export function CvReview({
   }
 
   async function onFile(file: File | undefined) {
-    if (!file) return;
+    if (!file || readingCv || busy) return;
     const kind = cvFileKind(file.name);
     if (!kind) {
       setStatus({ tone: "alert", text: "Solo leemos archivos PDF, DOCX o TXT." });
@@ -147,28 +149,37 @@ export function CvReview({
       setStatus({ tone: "alert", text: "El archivo pesa más de 5 MB." });
       return;
     }
+    setReadingCv(true);
+    setStatus(null);
     try {
       const { readCvSections } = await import("@/lib/cv-review/engine");
       load(await readCvSections(new Uint8Array(await file.arrayBuffer()), kind), file.name);
     } catch (e) {
       setStatus({
         tone: "alert",
-        text: e instanceof Error ? e.message : "No se ha podido leer el archivo.",
+        text: mapWasmError(e, "cv"),
       });
+    } finally {
+      setReadingCv(false);
+      if (fileInput.current) fileInput.current.value = "";
     }
   }
 
   async function loadPasted() {
     const text = paste.trim();
-    if (!text) return;
+    if (!text || readingCv || busy) return;
+    setReadingCv(true);
+    setStatus(null);
     try {
       const { sectionsFromText } = await import("@/lib/cv-review/engine");
       load(await sectionsFromText(text), "Texto pegado");
     } catch (e) {
       setStatus({
         tone: "alert",
-        text: e instanceof Error ? e.message : "No se ha podido leer el texto.",
+        text: mapWasmError(e, "cv"),
       });
+    } finally {
+      setReadingCv(false);
     }
   }
 
@@ -275,7 +286,7 @@ export function CvReview({
             accept=".pdf,.docx,.txt"
             fileName={null}
             inputRef={fileInput}
-            disabled={busy}
+            disabled={busy || readingCv}
             onFile={(file) => void onFile(file)}
           />
           <details className={styles.how}>
@@ -292,7 +303,7 @@ export function CvReview({
                   rows={8}
                   maxLength={MAX_PASTE_CHARS}
                   value={paste}
-                  disabled={busy}
+                  disabled={busy || readingCv}
                   aria-describedby={`${pasteId}-hint`}
                   onChange={(e) => setPaste(e.target.value)}
                 />
@@ -300,13 +311,19 @@ export function CvReview({
               <Button
                 variant="secondary"
                 onClick={() => void loadPasted()}
-                disabled={!paste.trim() || busy}
+                disabled={!paste.trim() || busy || readingCv}
               >
-                Usar este texto
+                {readingCv ? "Leyendo…" : "Usar este texto"}
               </Button>
             </div>
           </details>
-          {status ? <Notice tone={status.tone}>{status.text}</Notice> : null}
+          {readingCv ? (
+            <p className={styles.muted} role="status">
+              Leyendo tu CV en este navegador…
+            </p>
+          ) : status ? (
+            <Notice tone={status.tone}>{status.text}</Notice>
+          ) : null}
           {sections && hasText(sections) ? (
             <div className={styles.found}>
               <p className={styles.foundTitle}>{fileLabel}: secciones que hemos encontrado</p>
@@ -326,7 +343,7 @@ export function CvReview({
                   CV usa títulos como «Formación» o «Experiencia», la revisión será más precisa.
                 </p>
               ) : null}
-              <Button variant="ghost" onClick={reset} disabled={busy}>
+              <Button variant="ghost" onClick={reset} disabled={busy || readingCv}>
                 Quitar este CV
               </Button>
             </div>

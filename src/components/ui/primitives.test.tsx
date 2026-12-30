@@ -86,6 +86,29 @@ describe("FilterBar", () => {
       "aria-expanded",
     );
   });
+  it("shows the reset control only when filters are active and supports button or link", () => {
+    const inactive = html(
+      <FilterBar search={<input aria-label="Buscar" />} activeCount={0} onReset={() => {}} />,
+    );
+    expect(inactive).not.toContain("Quitar filtros");
+
+    const asButton = html(
+      <FilterBar search={<input aria-label="Buscar" />} activeCount={1} onReset={() => {}} />,
+    );
+    expect(asButton).toContain("<button");
+    expect(asButton).toContain("Quitar filtros");
+
+    const asLink = html(
+      <FilterBar
+        search={<input aria-label="Buscar" />}
+        activeCount={2}
+        resetHref="/recursos"
+        resetLabel="Limpiar"
+      />,
+    );
+    expect(asLink).toContain('href="/recursos"');
+    expect(asLink).toContain("Limpiar");
+  });
 });
 
 describe("Tag", () => {

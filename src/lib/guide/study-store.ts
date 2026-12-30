@@ -215,14 +215,57 @@ export function parseStudyNotes(raw: string | null | undefined): StudyNotesMap {
   }
 }
 
+type StudyNotesCache = {
+  raw: string | null;
+  map: StudyNotesMap;
+  bookmarkedSnapshots: Map<string, string>;
+  noteSnapshots: Map<string, string>;
+};
+
+let studyNotesCache: StudyNotesCache | null = null;
+
+function getCachedStudyNotes(): StudyNotesCache | null {
+  const storage = getStorage();
+  if (!storage) return null;
+  let raw: string | null;
+  try {
+    raw = storage.getItem(STUDY_NOTES_KEY);
+  } catch {
+    return null;
+  }
+  if (studyNotesCache && studyNotesCache.raw === raw) {
+    return studyNotesCache;
+  }
+  studyNotesCache = {
+    raw,
+    map: parseStudyNotes(raw),
+    bookmarkedSnapshots: new Map<string, string>(),
+    noteSnapshots: new Map<string, string>(),
+  };
+  return studyNotesCache;
+}
+
 function writeAllStudyNotes(map: StudyNotesMap, changedKey?: string): void {
   const storage = getStorage();
   if (storage) {
     try {
       if (Object.keys(map).length === 0) {
         storage.removeItem(STUDY_NOTES_KEY);
+        studyNotesCache = {
+          raw: null,
+          map: {},
+          bookmarkedSnapshots: new Map(),
+          noteSnapshots: new Map(),
+        };
       } else {
-        storage.setItem(STUDY_NOTES_KEY, JSON.stringify(map));
+        const raw = JSON.stringify(map);
+        storage.setItem(STUDY_NOTES_KEY, raw);
+        studyNotesCache = {
+          raw,
+          map: { ...map },
+          bookmarkedSnapshots: new Map(),
+          noteSnapshots: new Map(),
+        };
       }
     } catch {
       // Private browsing or quota exceeded: degrade silently.
@@ -233,19 +276,15 @@ function writeAllStudyNotes(map: StudyNotesMap, changedKey?: string): void {
 
 /** Reads the full map of bookmarks and notes. Returns `{}` on SSR or storage errors. */
 export function readAllStudyNotes(): StudyNotesMap {
-  const storage = getStorage();
-  if (!storage) return {};
-  try {
-    return parseStudyNotes(storage.getItem(STUDY_NOTES_KEY));
-  } catch {
-    return {};
-  }
+  const cached = getCachedStudyNotes();
+  return cached ? { ...cached.map } : {};
 }
 
 /** Returns the stored note/bookmark entry for `noteKey`, or `null` when absent. */
 export function getStudyNote(noteKey: string): StudyNoteEntry | null {
   if (!isSafeKey(noteKey)) return null;
-  return readAllStudyNotes()[noteKey] ?? null;
+  const entry = getCachedStudyNotes()?.map[noteKey];
+  return entry ? { ...entry } : null;
 }
 
 /** Toggles the bookmark flag for `noteKey`. Removes the entry if unbookmarked and note is empty. */
@@ -271,7 +310,7 @@ export function toggleBookmark(noteKey: string, meta: StudyNoteMeta): StudyNoteE
   };
   map[noteKey] = entry;
   writeAllStudyNotes(map, noteKey);
-  return entry;
+  return { ...entry };
 }
 
 /** Saves personal note text for `noteKey`, preserving any existing bookmark state. */
@@ -303,7 +342,7 @@ export function saveStudyNote(
   };
   map[noteKey] = entry;
   writeAllStudyNotes(map, noteKey);
-  return entry;
+  return { ...entry };
 }
 
 /** Clears the personal note text for `noteKey` while keeping any active bookmark. */
@@ -326,13 +365,20 @@ export function clearStudyNote(noteKey: string): StudyNoteEntry | null {
   };
   map[noteKey] = entry;
   writeAllStudyNotes(map, noteKey);
-  return entry;
+  return { ...entry };
 }
 
 /** Primitive snapshot for a single chapter's note/bookmark entry for `useSyncExternalStore`. */
 export function getStudyNoteSnapshot(noteKey: string): string {
-  const entry = getStudyNote(noteKey);
-  return entry ? JSON.stringify(entry) : "";
+  if (!isSafeKey(noteKey)) return "";
+  const cached = getCachedStudyNotes();
+  if (!cached) return "";
+  const existing = cached.noteSnapshots.get(noteKey);
+  if (existing !== undefined) return existing;
+  const entry = cached.map[noteKey];
+  const snapshot = entry ? JSON.stringify(entry) : "";
+  cached.noteSnapshots.set(noteKey, snapshot);
+  return snapshot;
 }
 
 /** SSR snapshot for `getStudyNoteSnapshot`. */
@@ -364,15 +410,21 @@ export function parseStudyNoteSnapshot(snapshot: string): StudyNoteEntry | null 
  * Suitable for `useSyncExternalStore` without allocating unstable arrays between renders.
  */
 export function getBookmarkedKeysSnapshot(prefix?: string): string {
-  const map = readAllStudyNotes();
+  const cached = getCachedStudyNotes();
+  if (!cached) return "";
+  const cacheKey = prefix ?? "";
+  const existing = cached.bookmarkedSnapshots.get(cacheKey);
+  if (existing !== undefined) return existing;
   const keys: string[] = [];
-  for (const [key, entry] of Object.entries(map)) {
+  for (const [key, entry] of Object.entries(cached.map)) {
     if (!entry.bookmarked) continue;
     if (prefix && !key.startsWith(prefix)) continue;
     keys.push(prefix ? key.slice(prefix.length) : key);
   }
   keys.sort();
-  return keys.join(SNAPSHOT_SEP);
+  const snapshot = keys.join(SNAPSHOT_SEP);
+  cached.bookmarkedSnapshots.set(cacheKey, snapshot);
+  return snapshot;
 }
 
 /** Splits a key snapshot produced by `getBookmarkedKeysSnapshot`. */
