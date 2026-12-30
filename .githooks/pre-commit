@@ -12,6 +12,36 @@ fi
 
 node scripts/ops/check-staged.mjs
 
+CHECK_RUST_FMT=0
+OLD_IFS="$IFS"
+IFS='
+'
+set -f
+for file in $ALL_STAGED; do
+  case "$file" in
+    crates/*.rs)
+      CHECK_RUST_FMT=1
+      break
+      ;;
+  esac
+done
+set +f
+IFS="$OLD_IFS"
+
+if [ "$CHECK_RUST_FMT" -eq 1 ]; then
+  if command -v cargo >/dev/null 2>&1; then
+    if ! cargo fmt --all --check; then
+      echo "" >&2
+      echo "pre-commit: Rust formatting check failed." >&2
+      echo "Run 'cargo fmt --all' and re-stage your changes." >&2
+      exit 1
+    fi
+  else
+    echo "pre-commit: warning: 'cargo' not found in PATH; skipping 'cargo fmt --all --check'." >&2
+    echo "Install Rust (https://rustup.rs) or run 'cargo fmt --all --check' where cargo is available before pushing." >&2
+  fi
+fi
+
 CHECK_WASM=0
 OLD_IFS="$IFS"
 IFS='
