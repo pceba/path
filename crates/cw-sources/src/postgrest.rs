@@ -9,8 +9,6 @@ use std::time::Duration;
 
 use serde::de::DeserializeOwned;
 
-use crate::install_tls_provider;
-
 const TIMEOUT: Duration = Duration::from_secs(60);
 const MAX_ERROR_BODY_CHARS: usize = 300;
 
@@ -55,7 +53,6 @@ impl std::fmt::Debug for PostgrestClient {
 impl PostgrestClient {
     /// Builds a PostgREST client with a 60-second timeout and normalized `/rest/v1` base URL.
     pub fn new(supabase_url: &str, service_role_key: &str) -> Result<Self, PostgrestError> {
-        install_tls_provider();
         let client = reqwest::Client::builder()
             .timeout(TIMEOUT)
             .build()
