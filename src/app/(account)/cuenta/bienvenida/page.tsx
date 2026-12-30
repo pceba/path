@@ -44,7 +44,7 @@ export default async function BienvenidaPage({
               </Notice>
             ) : null}
             <Field id="display_name" label="Cómo quieres que te llamemos">
-              <Input id="display_name" name="display_name" maxLength={80} />
+              <Input id="display_name" name="display_name" autoComplete="name" maxLength={80} />
             </Field>
             <Field id="degree" label="Estudios">
               <Input id="degree" name="degree" maxLength={120} />

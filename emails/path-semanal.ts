@@ -5,7 +5,7 @@
  */
 import { type FlagEnv, isSponsorshipsEnabled } from "../src/lib/flags";
 
-export type NewsletterSponsor = {
+type NewsletterSponsor = {
   sponsor: string;
   title: string;
   summary: string;
@@ -15,7 +15,7 @@ export type NewsletterSponsor = {
   expiresAt: string;
 };
 
-export type WeeklyIssueBlock = {
+type WeeklyIssueBlock = {
   heading: string;
   body: string;
   href?: string;

@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState, type RefObject } from "react";
 import { Button, toast } from "@/components/ui";
+import { focusHeadingFallback, useListRemovalFocus } from "@/lib/a11y/focus";
 import { unsavePosting } from "@/lib/saved/actions";
 import { savedToApplicationDraft } from "@/lib/saved/derive";
 import type { SavedItem } from "@/lib/saved/types";
@@ -14,17 +15,33 @@ import styles from "./postings.module.css";
  * The saved postings of the signed-in visitor, as «Mi cuenta» shows them. The link goes to the
  * original posting (that is where one applies); removing and moving to the tracker are actions.
  */
-export function SavedList({ items }: { items: SavedItem[] }) {
+export function SavedList({
+  items,
+  fallbackRef,
+}: {
+  items: SavedItem[];
+  fallbackRef?: RefObject<HTMLElement | null>;
+}) {
   const router = useRouter();
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
   const [busy, setBusy] = useState<string | null>(null);
+  const linkRefs = useRef<Map<string, HTMLAnchorElement>>(new Map());
   const shown = items.filter((i) => !gone.has(i.ref));
+  const shownIds = shown.map((i) => i.ref);
+
+  const { recordRemoval } = useListRemovalFocus(
+    shownIds,
+    (id) => linkRefs.current.get(id),
+    fallbackRef,
+    { getFallback: focusHeadingFallback },
+  );
 
   async function remove(item: SavedItem) {
     setBusy(item.ref);
     try {
       const r = await unsavePosting(item.ref);
       if (r.error) return toast(r.error);
+      recordRemoval(item.ref);
       setGone((cur) => new Set(cur).add(item.ref));
       toast("Quitada de tus guardadas.");
       router.refresh();
@@ -62,7 +79,15 @@ export function SavedList({ items }: { items: SavedItem[] }) {
           <li key={item.ref} className={styles.savedItem} data-testid="saved-item">
             <div className={styles.savedMain}>
               <p className={styles.savedTitle}>
-                <a href={item.ref} target="_blank" rel="noopener noreferrer nofollow">
+                <a
+                  ref={(el) => {
+                    if (el) linkRefs.current.set(item.ref, el);
+                    else linkRefs.current.delete(item.ref);
+                  }}
+                  href={item.ref}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                >
                   {item.data.title}
                   <span className="sr-only"> (se abre en otra pestaña)</span>
                 </a>

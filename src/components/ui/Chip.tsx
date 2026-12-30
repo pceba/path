@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import styles from "./chip.module.css";
 
 /**
@@ -16,6 +16,7 @@ export function Chip({
   disabled,
   scroll,
   ariaLabel,
+  ref,
 }: {
   children: ReactNode;
   pressed?: boolean;
@@ -28,6 +29,7 @@ export function Chip({
   scroll?: boolean;
   /** Accessible name when the visible text is not enough ("Guardar: título"). */
   ariaLabel?: string;
+  ref?: Ref<HTMLButtonElement>;
 }) {
   const cls = `${styles.chip} ${pressed ? styles.on : ""}`;
   const content = (
@@ -51,6 +53,7 @@ export function Chip({
   }
   return (
     <button
+      ref={ref}
       type="button"
       className={cls}
       aria-pressed={pressed}

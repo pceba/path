@@ -7,7 +7,7 @@ import styles from "./scene.module.css";
  * paper pieces that look like the real screen, and one lit stop. Flat shapes, tokens only, no
  * people or logos. Decorative (`aria-hidden`): the page title carries the meaning.
  */
-export const SCENE_KINDS = [
+const SCENE_KINDS = [
   "offers",
   "companies",
   "calendar",

@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { Button, Tag } from "@/components/ui";
+import { useFocusOnTransition } from "@/lib/a11y/focus";
 import { INDUSTRIES } from "../../../content/catalog";
 import { QUESTIONS, QUIZ_INDUSTRIES, type QuizIndustry } from "@/lib/quiz/questions";
 import { decodeAnswers, encodeAnswers, rank, reasons } from "@/lib/quiz/score";
@@ -33,6 +34,11 @@ export function Quiz() {
 
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<(number | null)[]>(() => QUESTIONS.map(() => null));
+  const questionTitleRef = useRef<HTMLHeadingElement>(null);
+  const resultTitleRef = useRef<HTMLHeadingElement>(null);
+
+  const transitionKey = shared ? "result" : `step-${step}`;
+  useFocusOnTransition(transitionKey, shared ? resultTitleRef : questionTitleRef);
 
   function finish(final: (number | null)[]) {
     setHash(HASH_KEY + encodeAnswers(final));
@@ -43,7 +49,7 @@ export function Quiz() {
     setHash("");
   }
 
-  if (shared) return <Result answers={shared} onRepeat={restart} />;
+  if (shared) return <Result answers={shared} onRepeat={restart} titleRef={resultTitleRef} />;
 
   const question = QUESTIONS[step]!;
   const last = step === QUESTIONS.length - 1;
@@ -53,7 +59,7 @@ export function Quiz() {
     <QuestionScreen
       key={step}
       step={step}
-      focusOnMount={step > 0}
+      titleRef={questionTitleRef}
       question={question}
       chosen={chosen ?? null}
       onChoose={(i) => setAnswers((cur) => cur.map((a, q) => (q === step ? i : a)))}
@@ -66,7 +72,7 @@ export function Quiz() {
 
 function QuestionScreen({
   step,
-  focusOnMount,
+  titleRef,
   question,
   chosen,
   onChoose,
@@ -75,7 +81,7 @@ function QuestionScreen({
   last,
 }: {
   step: number;
-  focusOnMount: boolean;
+  titleRef: RefObject<HTMLHeadingElement | null>;
   question: (typeof QUESTIONS)[number];
   chosen: number | null;
   onChoose: (i: number) => void;
@@ -83,11 +89,6 @@ function QuestionScreen({
   onNext: () => void;
   last: boolean;
 }) {
-  const titleRef = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    if (focusOnMount) titleRef.current?.focus();
-  }, [focusOnMount]);
-
   const total = QUESTIONS.length;
   return (
     <section className={styles.screen} aria-labelledby="q-title">
@@ -144,11 +145,17 @@ function QuestionScreen({
   );
 }
 
-function Result({ answers, onRepeat }: { answers: number[]; onRepeat: () => void }) {
+function Result({
+  answers,
+  onRepeat,
+  titleRef,
+}: {
+  answers: number[];
+  onRepeat: () => void;
+  titleRef: RefObject<HTMLHeadingElement | null>;
+}) {
   const ranked = rank(answers);
   const [copied, setCopied] = useState<"link" | "summary" | "fail" | null>(null);
-  const titleRef = useRef<HTMLHeadingElement>(null);
-  useEffect(() => titleRef.current?.focus(), []);
 
   const topLabel = labelOf(ranked[0]!.slug).label;
   const secondLabel = labelOf(ranked[1]!.slug).label;

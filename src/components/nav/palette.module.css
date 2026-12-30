@@ -17,17 +17,15 @@
   flex: 1;
   min-width: 0;
   min-height: 3.5rem;
-  padding: 0;
+  padding: 0 var(--space-1);
   border: 0;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-text);
   font-size: max(16px, var(--text-base));
 }
 .input::placeholder {
   color: var(--color-text-muted);
-}
-.input:focus-visible {
-  outline: none;
 }
 .search:has(.input:focus-visible) .searchIcon {
   color: var(--color-accent);

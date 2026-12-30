@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { INDUSTRIES } from "../../../content/catalog";
 import { ROUTES } from "../ui/site-data";
+import { groupSlug } from "./CommandPalette";
 import { buildPaletteItems, normalize, searchPalette } from "./palette-data";
 
 const items = buildPaletteItems();
@@ -75,5 +76,22 @@ describe("searchPalette", () => {
     expect(searchPalette(items, "curriculum")[0]?.href).toBeTruthy();
     expect(searchPalette(items, "kanban").some((h) => h.href === ROUTES.tracker)).toBe(true);
     expect(searchPalette(items, "login").some((h) => h.href === ROUTES.signIn)).toBe(true);
+  });
+});
+
+describe("groupSlug", () => {
+  it("slugifies accented and multi-word group names without spaces", () => {
+    expect(groupSlug("Guías de industria")).toBe("guias-de-industria");
+    expect(groupSlug("Preparación")).toBe("preparacion");
+    expect(groupSlug("  Guías / Industria! ")).toBe("guias-industria");
+  });
+
+  it("produces unique, whitespace-free IDs for every palette group", () => {
+    const groups = [...new Set(items.map((i) => i.group))];
+    const slugs = groups.map((g) => groupSlug(g));
+    for (const slug of slugs) {
+      expect(slug).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+    }
+    expect(new Set(slugs).size).toBe(groups.length);
   });
 });

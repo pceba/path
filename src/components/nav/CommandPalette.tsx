@@ -5,8 +5,15 @@ import { useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@/components/icons";
 import { Dialog } from "../ui/Dialog";
 import { toast } from "../ui/Toast";
-import { buildPaletteItems, searchPalette, type PaletteItem } from "./palette-data";
+import { buildPaletteItems, normalize, searchPalette, type PaletteItem } from "./palette-data";
 import styles from "./palette.module.css";
+
+/** Deterministic, whitespace-free ID slug for a palette result group. */
+export function groupSlug(group: string): string {
+  return normalize(group)
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
 
 /**
  * Command palette (Ctrl/⌘K or the header search button): one search field over the whole site
@@ -138,44 +145,42 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                 herramienta.
               </p>
             ) : (
-              groups.map(([group, items]) => (
-                <div
-                  key={group}
-                  role="group"
-                  aria-labelledby={`${uid}-g-${group}`}
-                  className={styles.group}
-                >
-                  <p id={`${uid}-g-${group}`} className={styles.groupLabel}>
-                    {group}
-                  </p>
-                  {items.map((item) => {
-                    const selected = item === current;
-                    return (
-                      <div
-                        key={item.id}
-                        id={optionId(item)}
-                        role="option"
-                        aria-selected={selected}
-                        className={styles.option}
-                        data-selected={selected || undefined}
-                        onMouseMove={() => {
-                          const i = results.indexOf(item);
-                          if (i !== active) setActive(i);
-                        }}
-                        onClick={() => run(item)}
-                      >
-                        <span className={styles.optionText}>
-                          <span className={styles.optionTitle}>{item.title}</span>
-                          <span className={styles.optionHint}>{item.hint}</span>
-                        </span>
-                        <span className={styles.enter} aria-hidden="true">
-                          ↵
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              ))
+              groups.map(([group, items]) => {
+                const groupId = `${uid}-g-${groupSlug(group)}`;
+                return (
+                  <div key={group} role="group" aria-labelledby={groupId} className={styles.group}>
+                    <p id={groupId} className={styles.groupLabel}>
+                      {group}
+                    </p>
+                    {items.map((item) => {
+                      const selected = item === current;
+                      return (
+                        <div
+                          key={item.id}
+                          id={optionId(item)}
+                          role="option"
+                          aria-selected={selected}
+                          className={styles.option}
+                          data-selected={selected || undefined}
+                          onMouseMove={() => {
+                            const i = results.indexOf(item);
+                            if (i !== active) setActive(i);
+                          }}
+                          onClick={() => run(item)}
+                        >
+                          <span className={styles.optionText}>
+                            <span className={styles.optionTitle}>{item.title}</span>
+                            <span className={styles.optionHint}>{item.hint}</span>
+                          </span>
+                          <span className={styles.enter} aria-hidden="true">
+                            ↵
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })
             )}
           </div>
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useFocusOnTransition } from "@/lib/a11y/focus";
 import { downloadBlobFile } from "@/lib/browser/download";
 import { ByokError, PROVIDERS, streamChat, type ChatMessage, type ProviderId } from "@/lib/byok";
 import { useStoredKey } from "@/lib/byok/use-key";
@@ -71,8 +72,11 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
   const [saved, setSaved] = useState<"yes" | "no" | null>(null);
   const abort = useRef<AbortController | null>(null);
   const readAloudRef = useRef(false);
+  const stageBodyRef = useRef<HTMLDivElement>(null);
   const clock = useStopwatch();
   const history = useHistory();
+
+  useFocusOnTransition(phase, stageBodyRef, { preventScroll: true });
 
   const stored = useStoredKey(provider);
   const model = models[provider].trim() || PROVIDERS[provider].defaultModel;
@@ -242,7 +246,18 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
         </Steps>
 
         <div className={styles.stage}>
-          <div className={styles.stageBody}>
+          <div
+            className={styles.stageBody}
+            ref={stageBodyRef}
+            tabIndex={-1}
+            aria-label={
+              phase === "setup"
+                ? "Preparación de la práctica"
+                : phase === "chat"
+                  ? "Sesión de práctica"
+                  : "Feedback de la sesión"
+            }
+          >
             {phase === "setup" ? (
               <>
                 <div className={styles.demoHead}>

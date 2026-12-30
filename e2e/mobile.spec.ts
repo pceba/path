@@ -126,6 +126,169 @@ test.describe("bottom bar", () => {
     });
     expect(covered).toBe(false);
   });
+
+  const seedApplications = (page: Page, count = 4) =>
+    page.addInitScript((n: number) => {
+      const items = Array.from({ length: n }, (_, i) => ({
+        id: `a${i + 1}`,
+        firm: `Empresa ${i + 1}`,
+        stage: "enviada",
+      }));
+      localStorage.setItem("path.applications.v1", JSON.stringify({ version: 1, items }));
+    }, count);
+
+  test("320 px and 200% text resize: labels wrap without clipping and StickyActions never overlaps", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(!isMobile, "phone only");
+    await seedApplications(page, 2);
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto("/candidaturas");
+    await expect(bar(page)).toBeVisible();
+    const sticky = page.locator("[data-sticky-actions]");
+    await expect(sticky).toBeVisible();
+
+    const measure = () =>
+      page.evaluate(() => {
+        const nav = document.querySelector("nav[aria-label='Barra inferior']") as HTMLElement;
+        const stickyEl = document.querySelector("[data-sticky-actions]") as HTMLElement;
+        const buttons = [...nav.querySelectorAll("button")];
+        const labels = [...nav.querySelectorAll("button > span:last-child")] as HTMLElement[];
+        const navRect = nav.getBoundingClientRect();
+        const stickyRect = stickyEl.getBoundingClientRect();
+        const actualH = getComputedStyle(document.documentElement)
+          .getPropertyValue("--bottom-bar-actual-h")
+          .trim();
+        return {
+          pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          navHeight: nav.offsetHeight,
+          actualH,
+          navTop: navRect.top,
+          stickyBottom: stickyRect.bottom,
+          minButtonHeight: Math.min(...buttons.map((b) => b.getBoundingClientRect().height)),
+          clippedLabels: labels
+            .filter((el) => el.scrollWidth > el.clientWidth + 1)
+            .map((el) => el.textContent?.trim()),
+        };
+      });
+
+    await expect.poll(async () => (await measure()).actualH).toMatch(/^\d+px$/);
+    const at320 = await measure();
+    expect(at320.clippedLabels).toEqual([]);
+    expect(at320.pageOverflow).toBeLessThanOrEqual(1);
+    expect(at320.minButtonHeight).toBeGreaterThanOrEqual(43.5);
+    expect(at320.actualH).toBe(`${at320.navHeight}px`);
+    expect(at320.stickyBottom).toBeLessThanOrEqual(at320.navTop + 1);
+
+    // Simulate 200% text resize (WCAG 2.2 SC 1.4.4).
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "200%";
+    });
+    await expect
+      .poll(async () => {
+        const m = await measure();
+        return m.actualH === `${m.navHeight}px` && m.navHeight > at320.navHeight;
+      })
+      .toBe(true);
+
+    const at200 = await measure();
+    expect(at200.clippedLabels).toEqual([]);
+    expect(at200.minButtonHeight).toBeGreaterThanOrEqual(43.5);
+    expect(at200.stickyBottom).toBeLessThanOrEqual(at200.navTop + 1);
+  });
+
+  test("phone: root scroll-padding-block-end reserves BottomBar and StickyActions height", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(!isMobile, "phone only");
+    await seedApplications(page, 6);
+    await page.goto("/candidaturas");
+    const sticky = page.locator("[data-sticky-actions]");
+    await expect(sticky).toBeVisible();
+
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sticky-h")),
+        ),
+      )
+      .toBeGreaterThan(0);
+
+    const metrics = await page.evaluate(() => {
+      const root = document.documentElement;
+      const cs = getComputedStyle(root);
+      const nav = document.querySelector("nav[aria-label='Barra inferior']") as HTMLElement;
+      const stickyEl = document.querySelector("[data-sticky-actions]") as HTMLElement;
+      return {
+        scrollPadEnd: parseFloat(cs.scrollPaddingBlockEnd),
+        navHeight: nav.offsetHeight,
+        stickyHeight: stickyEl.offsetHeight,
+      };
+    });
+    expect(metrics.scrollPadEnd).toBeGreaterThanOrEqual(
+      metrics.navHeight + metrics.stickyHeight + 15,
+    );
+
+    // Focus the last application's edit button and confirm it scrolls clear of StickyActions.
+    const lastEdit = page.getByRole("button", { name: "Editar Empresa 6" });
+    await lastEdit.focus();
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const active = document.activeElement as HTMLElement;
+          const stickyEl = document.querySelector("[data-sticky-actions]") as HTMLElement;
+          return active.getBoundingClientRect().bottom <= stickyEl.getBoundingClientRect().top + 1;
+        }),
+      )
+      .toBe(true);
+
+    // Even when BottomBar hides, scroll-padding-block-end still reserves --sticky-h + --space-4.
+    const hiddenPadEnd = await page.evaluate(() => {
+      const root = document.documentElement;
+      root.dataset.bottomBar = "hidden";
+      return parseFloat(getComputedStyle(root).scrollPaddingBlockEnd);
+    });
+    expect(hiddenPadEnd).toBeGreaterThanOrEqual(metrics.stickyHeight + 15);
+  });
+
+  test("desktop: phoneOnly StickyActions sets --sticky-h to 0px and root scroll-padding reacts to --sticky-h", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, "desktop only");
+    await seedApplications(page, 2);
+    await page.goto("/candidaturas");
+    await expect(page.getByTestId("application")).toHaveCount(2);
+    await expect(page.locator("[data-sticky-actions]")).toBeHidden();
+
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          getComputedStyle(document.documentElement).getPropertyValue("--sticky-h").trim(),
+        ),
+      )
+      .toBe("0px");
+
+    const initial = await page.evaluate(() => {
+      const cs = getComputedStyle(document.documentElement);
+      return {
+        stickyH: cs.getPropertyValue("--sticky-h").trim(),
+        scrollPadEnd: parseFloat(cs.scrollPaddingBlockEnd),
+      };
+    });
+    expect(initial.stickyH).toBe("0px");
+    expect(initial.scrollPadEnd).toBeCloseTo(16, 0);
+
+    // When a non-phoneOnly StickyActions bar is active on desktop, scroll-padding-block-end grows.
+    const withSticky = await page.evaluate(() => {
+      const root = document.documentElement;
+      root.style.setProperty("--sticky-h", "72px");
+      return parseFloat(getComputedStyle(root).scrollPaddingBlockEnd);
+    });
+    expect(withSticky).toBeCloseTo(88, 0);
+  });
 });
 
 // `/dev/*` is not served in production (notFound), so these run against `next dev` (playwright.config.ts).

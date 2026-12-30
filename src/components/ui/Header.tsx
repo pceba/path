@@ -15,6 +15,7 @@ import { Icon } from "../icons";
 import { currentLink, inPillar, linksOf, resolvePillars } from "../nav/nav-menus";
 import { OPEN_PALETTE_EVENT } from "../nav/palette-events";
 import { SESSION_SCRIPT, syncSessionAttribute } from "./session-state";
+import { Sheet } from "./Sheet";
 import { ROUTES, type NavItem } from "./site-data";
 import { toast } from "./Toast";
 import { useDynamicModule } from "./useDynamicModule";
@@ -99,19 +100,24 @@ const SearchIcon = () => <Icon name="search" className={styles.searchIcon} />;
  * Mi cuenta depending on the session. Menus open on click or keyboard only (Enter, Space or
  * ArrowDown) and close on Escape, on a click outside or when focus leaves: hovering must never
  * open them, or a click meant to open one would close it again (audit F9).
- * Phone: search icon plus a menu button that opens a full-screen native popover.
+ * Phone: search icon plus a menu button that opens a full-screen modal sheet.
  */
 export function Header() {
   const path = usePathname() ?? "/";
   const mac = useIsMac();
   const [open, setOpen] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [prevPath, setPrevPath] = useState(path);
+  if (path !== prevPath) {
+    setPrevPath(path);
+    if (menuOpen) setMenuOpen(false);
+  }
   const [palette, setPalette] = useState(false);
   const [paletteUsed, setPaletteUsed] = useState(false);
   if (palette && !paletteUsed) setPaletteUsed(true);
-  const sheet = useRef<HTMLDivElement>(null);
   const nav = useRef<HTMLElement>(null);
 
-  const closeSheet = () => sheet.current?.hidePopover?.();
+  const closeSheet = () => setMenuOpen(false);
   const closeMenus = () => setOpen(null);
   const closePalette = useCallback(() => setPalette(false), []);
 
@@ -126,12 +132,14 @@ export function Header() {
         e.preventDefault();
         setPalette((p) => !p);
         setOpen(null);
+        setMenuOpen(false);
       }
     }
     // The phone bottom bar opens the same palette through a window event.
     function onRequest() {
       setPalette(true);
       setOpen(null);
+      setMenuOpen(false);
     }
     window.addEventListener("keydown", onKey);
     window.addEventListener(OPEN_PALETTE_EVENT, onRequest);
@@ -285,14 +293,27 @@ export function Header() {
           <Link href={ROUTES.account} className={`${styles.quiet} ${styles.authIn}`}>
             Mi cuenta
           </Link>
-          <button type="button" className={styles.menuButton} popoverTarget="menu-movil">
+          <button
+            type="button"
+            className={styles.menuButton}
+            aria-expanded={menuOpen}
+            aria-controls="menu-movil"
+            onClick={() => setMenuOpen((o) => !o)}
+          >
             <Icon name="menu" />
             <span>Menú</span>
           </button>
         </div>
       </div>
 
-      <div id="menu-movil" popover="auto" ref={sheet} className={styles.sheet}>
+      <Sheet
+        id="menu-movil"
+        open={menuOpen}
+        onClose={closeSheet}
+        title="Menú principal"
+        hideTitle
+        placement="fullscreen"
+      >
         <div className={styles.sheetHead}>
           <Link
             href={ROUTES.home}
@@ -305,9 +326,8 @@ export function Header() {
           <button
             type="button"
             className={styles.closeButton}
-            popoverTarget="menu-movil"
-            popoverTargetAction="hide"
             aria-label="Cerrar menú"
+            onClick={closeSheet}
           >
             <Icon name="close" />
           </button>
@@ -361,7 +381,7 @@ export function Header() {
             Mi cuenta
           </Link>
         </div>
-      </div>
+      </Sheet>
 
       {paletteUsed ? <PaletteHost open={palette} onClose={closePalette} /> : null}
     </header>

@@ -1,6 +1,9 @@
 .tabs {
   max-width: var(--measure);
 }
+.wide {
+  max-width: none;
+}
 /* v8: quiet underline tabs on a hairline, the selected one marked by a teal rule. */
 .list {
   display: flex;
