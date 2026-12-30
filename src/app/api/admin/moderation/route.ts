@@ -4,6 +4,63 @@ import { failure, readJsonObject, success } from "@/lib/http/json";
 
 export const dynamic = "force-dynamic";
 
+type ModerationUpdatePlan =
+  | { kind: "none" }
+  | { kind: "unsupported" }
+  | {
+      kind: "update";
+      table:
+        "community_questions" | "community_answers" | "interview_debriefs" | "practice_profiles";
+      matchColumn: "id" | "user_id";
+      payload: Record<string, unknown>;
+    };
+
+function resolveModerationUpdate(
+  targetType: "question" | "answer" | "debrief" | "practice_profile" | "user",
+  action: "hide" | "remove" | "restore" | "dismiss" | "restrict_user",
+  now: string,
+): ModerationUpdatePlan {
+  if (action === "dismiss") {
+    return { kind: "none" };
+  }
+
+  if (action !== "hide" && action !== "remove" && action !== "restore") {
+    return { kind: "unsupported" };
+  }
+
+  if (targetType === "question" || targetType === "answer") {
+    const nextStatus =
+      action === "restore" ? "visible" : action === "remove" ? "removed" : "hidden";
+    return {
+      kind: "update",
+      table: targetType === "question" ? "community_questions" : "community_answers",
+      matchColumn: "id",
+      payload: { status: nextStatus, updated_at: now },
+    };
+  }
+
+  if (targetType === "debrief") {
+    const nextStatus = action === "restore" ? "visible" : "hidden";
+    return {
+      kind: "update",
+      table: "interview_debriefs",
+      matchColumn: "id",
+      payload: { status: nextStatus },
+    };
+  }
+
+  if (targetType === "practice_profile") {
+    return {
+      kind: "update",
+      table: "practice_profiles",
+      matchColumn: "user_id",
+      payload: { active: action === "restore", updated_at: now },
+    };
+  }
+
+  return { kind: "unsupported" };
+}
+
 /**
  * Resolves or dismisses a DSA community report and records an append-only
  * `moderation_actions` entry with a mandatory statement of reasons (DSA Art. 17).
@@ -26,6 +83,27 @@ export async function POST(request: Request) {
   }
 
   const decision = validation.value;
+  const updatePlan = resolveModerationUpdate(
+    decision.targetType,
+    decision.action,
+    new Date().toISOString(),
+  );
+
+  if (updatePlan.kind === "unsupported") {
+    return failure(400, "La combinación de objetivo y acción de moderación no está soportada.");
+  }
+
+  // Enforce the content update before recording the append-only audit entry or closing the report.
+  if (updatePlan.kind === "update") {
+    const { error: contentError } = await session.supabase
+      .from(updatePlan.table)
+      .update(updatePlan.payload)
+      .eq(updatePlan.matchColumn, decision.targetId);
+
+    if (contentError) {
+      return failure(500, "No se pudo aplicar el cambio sobre el contenido moderado.");
+    }
+  }
 
   const { data: actionRow, error: actionError } = await session.supabase
     .from("moderation_actions")
@@ -45,24 +123,6 @@ export async function POST(request: Request) {
 
   if (actionError) {
     return failure(500, "No se pudo registrar la acción de moderación.");
-  }
-
-  // Apply content visibility change when targeting a question or answer.
-  if (
-    (decision.targetType === "question" || decision.targetType === "answer") &&
-    (decision.action === "hide" || decision.action === "remove" || decision.action === "restore")
-  ) {
-    const nextStatus =
-      decision.action === "restore"
-        ? "visible"
-        : decision.action === "remove"
-          ? "removed"
-          : "hidden";
-    const table = decision.targetType === "question" ? "community_questions" : "community_answers";
-    await session.supabase
-      .from(table)
-      .update({ status: nextStatus, updated_at: new Date().toISOString() })
-      .eq("id", decision.targetId);
   }
 
   const { error: reportError } = await session.supabase

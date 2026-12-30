@@ -428,7 +428,6 @@ select throws_ok(
 );
 reset role;
 
-
 -- ---------------------------------------------------------------------------------------------
 -- 8. practice_requests: column-level UPDATE (status), immutable fields, and valid transitions
 -- ---------------------------------------------------------------------------------------------
@@ -619,5 +618,125 @@ select lives_ok(
   'administrative postgres updates bypass the end-user practice_requests guard'
 );
 
+-- ---------------------------------------------------------------------------------------------
+-- 9. Moderator RLS enforcement on interview_debriefs and practice_profiles
+-- ---------------------------------------------------------------------------------------------
+-- Non-moderator (even the debrief author) cannot update interview_debriefs or another user's practice profile
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c004","role":"authenticated"}',
+  true
+);
+update public.interview_debriefs
+set status = 'hidden'
+where author_id = '00000000-0000-0000-0000-00000000c004';
+update public.practice_profiles
+set active = false
+where user_id = '00000000-0000-0000-0000-00000000c003';
+reset role;
+
+select is(
+  (select status from public.interview_debriefs where author_id = '00000000-0000-0000-0000-00000000c004'),
+  'visible',
+  'non-moderator cannot update interview_debriefs status'
+);
+select is(
+  (select active from public.practice_profiles where user_id = '00000000-0000-0000-0000-00000000c003'),
+  true,
+  'non-moderator cannot update another user practice_profile'
+);
+
+-- Moderator WITHOUT aal2 cannot update interview_debriefs or another user's practice_profile
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c006","role":"authenticated","aal":"aal1"}',
+  true
+);
+update public.interview_debriefs
+set status = 'hidden'
+where author_id = '00000000-0000-0000-0000-00000000c003';
+update public.practice_profiles
+set active = false
+where user_id = '00000000-0000-0000-0000-00000000c003';
+reset role;
+
+select is(
+  (select status from public.interview_debriefs where author_id = '00000000-0000-0000-0000-00000000c003'),
+  'visible',
+  'moderator at aal1 cannot update interview_debriefs'
+);
+select is(
+  (select active from public.practice_profiles where user_id = '00000000-0000-0000-0000-00000000c003'),
+  true,
+  'moderator at aal1 cannot update practice_profiles'
+);
+
+-- Moderator WITH aal2 CAN hide and restore interview_debriefs, affecting published_interview_debriefs()
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c006","role":"authenticated","aal":"aal2"}',
+  true
+);
+update public.interview_debriefs
+set status = 'hidden'
+where author_id = '00000000-0000-0000-0000-00000000c003';
+reset role;
+
+select is(
+  (select status from public.interview_debriefs where author_id = '00000000-0000-0000-0000-00000000c003'),
+  'hidden',
+  'moderator at aal2 can hide an interview debrief'
+);
+
+set local role anon;
+select is(
+  (select count(*) from public.published_interview_debriefs('consultoria') where firm_slug = 'acme-advisory'),
+  0::bigint,
+  'hiding 1 of 3 debriefs removes the firm from published_interview_debriefs()'
+);
+reset role;
+
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c006","role":"authenticated","aal":"aal2"}',
+  true
+);
+update public.interview_debriefs
+set status = 'visible'
+where author_id = '00000000-0000-0000-0000-00000000c003';
+
+-- Moderator WITH aal2 CAN inspect, deactivate, and restore another user's practice_profile
+select is(
+  (select count(*) from public.practice_profiles where user_id = '00000000-0000-0000-0000-00000000c003'),
+  1::bigint,
+  'moderator at aal2 can read practice_profiles without adult_declared_at'
+);
+update public.practice_profiles
+set active = false
+where user_id = '00000000-0000-0000-0000-00000000c003';
+select is(
+  (select active from public.practice_profiles where user_id = '00000000-0000-0000-0000-00000000c003'),
+  false,
+  'moderator at aal2 can deactivate and still read a practice_profile'
+);
+update public.practice_profiles
+set active = true
+where user_id = '00000000-0000-0000-0000-00000000c003';
+reset role;
+
+select is(
+  (select status from public.interview_debriefs where author_id = '00000000-0000-0000-0000-00000000c003'),
+  'visible',
+  'moderator at aal2 can restore an interview debrief'
+);
+select is(
+  (select active from public.practice_profiles where user_id = '00000000-0000-0000-0000-00000000c003'),
+  true,
+  'moderator at aal2 can restore a practice_profile'
+);
 select * from finish();
 rollback;
