@@ -28,7 +28,6 @@ use cw_domain::{Industry, Posting, Profile, RemotePreference};
 use cw_lexicon::{Entry, Lexicon};
 use serde::{Deserialize, Serialize};
 use std::ops::Range;
-use ts_rs::TS;
 
 const INDUSTRY_MAX: u8 = 35;
 const ROLE_MAX: u8 = 30;
@@ -38,8 +37,8 @@ const REMOTE_MAX: u8 = 5;
 
 /// One ranked posting. It points back into the slice given to [`rank`] by position instead of
 /// copying the posting, so the browser can keep its own list and just look entries up.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts-export", derive(ts_rs::TS), ts(export))]
 pub struct Ranked {
     /// Position of the posting in the input slice.
     pub index: usize,
@@ -527,7 +526,7 @@ fn remote_signal(profile: &Profile, posting: &Posting, reasons: &mut Vec<String>
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "chrono"))]
 mod tests {
     use super::*;
     use chrono::{TimeZone, Utc};

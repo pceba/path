@@ -1,6 +1,6 @@
 /**
- * Dedicated module Web Worker that lazily loads `@/lib/wasm/cw_wasm` and executes
- * `parse_cv`, `cv_sections`, and `rank` off the main thread.
+ * Dedicated module Web Worker that lazily loads `@/lib/wasm/cw_match_wasm` for `rank` and
+ * `@/lib/wasm/cw_cv_wasm` for `parse_cv` / `cv_sections` off the main thread.
  */
 import {
   formatCvError,
@@ -9,7 +9,8 @@ import {
   type WasmWorkerResponse,
 } from "./protocol";
 
-type Engine = typeof import("@/lib/wasm/cw_wasm");
+type MatchEngine = typeof import("@/lib/wasm/cw_match_wasm");
+type CvEngine = typeof import("@/lib/wasm/cw_cv_wasm");
 
 interface WorkerScope {
   onmessage: ((event: MessageEvent<WasmWorkerRequest>) => void) | null;
@@ -18,20 +19,34 @@ interface WorkerScope {
 
 const workerScope = self as unknown as WorkerScope;
 
-let loading: Promise<Engine> | null = null;
+let matchLoading: Promise<MatchEngine> | null = null;
+let cvLoading: Promise<CvEngine> | null = null;
 let latestRankId = 0;
 
-function loadEngine(): Promise<Engine> {
-  loading ??= import("@/lib/wasm/cw_wasm")
+function loadMatchEngine(): Promise<MatchEngine> {
+  matchLoading ??= import("@/lib/wasm/cw_match_wasm")
     .then(async (engine) => {
       await engine.default();
       return engine;
     })
     .catch((error: unknown) => {
-      loading = null; // allow the next request to retry (e.g. after a transient network error)
+      matchLoading = null; // allow the next request to retry (e.g. after a transient network error)
       throw error;
     });
-  return loading;
+  return matchLoading;
+}
+
+function loadCvEngine(): Promise<CvEngine> {
+  cvLoading ??= import("@/lib/wasm/cw_cv_wasm")
+    .then(async (engine) => {
+      await engine.default();
+      return engine;
+    })
+    .catch((error: unknown) => {
+      cvLoading = null; // allow the next request to retry (e.g. after a transient network error)
+      throw error;
+    });
+  return cvLoading;
 }
 
 workerScope.onmessage = (event: MessageEvent<WasmWorkerRequest>) => {
@@ -44,9 +59,41 @@ workerScope.onmessage = (event: MessageEvent<WasmWorkerRequest>) => {
 };
 
 async function handleRequest(req: WasmWorkerRequest): Promise<void> {
-  let engine: Engine;
+  if (req.op === "rank") {
+    let engine: MatchEngine;
+    try {
+      engine = await loadMatchEngine();
+    } catch (error) {
+      workerScope.postMessage({
+        id: req.id,
+        ok: false,
+        error: formatEngineError(error),
+      });
+      return;
+    }
+
+    if (req.id !== latestRankId) {
+      workerScope.postMessage({
+        id: req.id,
+        ok: false,
+        error: "Ranking request superseded by a newer request.",
+        superseded: true,
+      });
+      return;
+    }
+
+    try {
+      const json = engine.rank(req.profileJson, req.postingsJson);
+      workerScope.postMessage({ id: req.id, ok: true, json });
+    } catch (error) {
+      workerScope.postMessage({ id: req.id, ok: false, error: formatEngineError(error) });
+    }
+    return;
+  }
+
+  let engine: CvEngine;
   try {
-    engine = await loadEngine();
+    engine = await loadCvEngine();
   } catch (error) {
     workerScope.postMessage({
       id: req.id,
@@ -56,28 +103,13 @@ async function handleRequest(req: WasmWorkerRequest): Promise<void> {
     return;
   }
 
-  if (req.op === "rank" && req.id !== latestRankId) {
-    workerScope.postMessage({
-      id: req.id,
-      ok: false,
-      error: "Ranking request superseded by a newer request.",
-      superseded: true,
-    });
-    return;
-  }
-
   try {
-    let json: string;
-    if (req.op === "parse_cv") {
-      json = engine.parse_cv(new Uint8Array(req.buffer), req.kind);
-    } else if (req.op === "cv_sections") {
-      json = engine.cv_sections(new Uint8Array(req.buffer), req.kind);
-    } else {
-      json = engine.rank(req.profileJson, req.postingsJson);
-    }
+    const json =
+      req.op === "parse_cv"
+        ? engine.parse_cv(new Uint8Array(req.buffer), req.kind)
+        : engine.cv_sections(new Uint8Array(req.buffer), req.kind);
     workerScope.postMessage({ id: req.id, ok: true, json });
   } catch (error) {
-    const message = req.op === "rank" ? formatEngineError(error) : formatCvError(error);
-    workerScope.postMessage({ id: req.id, ok: false, error: message });
+    workerScope.postMessage({ id: req.id, ok: false, error: formatCvError(error) });
   }
 }

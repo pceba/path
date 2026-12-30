@@ -8,12 +8,17 @@ publish.workspace = true
 [lints]
 workspace = true
 
+[features]
+default = ["chrono", "ts-export"]
+chrono = ["cw-domain/chrono"]
+ts-export = ["dep:ts-rs", "cw-domain/ts-export"]
+
 [dependencies]
-cw-classify = { version = "0.1.0", path = "../cw-classify" }
-cw-domain = { version = "0.1.0", path = "../cw-domain" }
-cw-lexicon = { version = "0.1.0", path = "../cw-lexicon" }
+cw-classify = { version = "0.1.0", path = "../cw-classify", default-features = false }
+cw-domain = { version = "0.1.0", path = "../cw-domain", default-features = false }
+cw-lexicon = { version = "0.1.0", path = "../cw-lexicon", default-features = false }
 serde = { version = "1.0.229", features = ["derive"] }
-ts-rs = { version = "12.0.1", features = ["serde-compat"] }
+ts-rs = { version = "12.0.1", features = ["serde-compat"], optional = true }
 
 [dev-dependencies]
 chrono = { version = "0.4.45", default-features = false }

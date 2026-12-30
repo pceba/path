@@ -9,15 +9,19 @@
 //! later, and every posting outside them is dropped, so parity with Python is no longer a goal
 //! for industry tags.
 
+#[cfg(feature = "yaml")]
 mod rules;
 mod text;
 
+#[cfg(feature = "yaml")]
 pub use rules::{Rules, RulesError};
 pub use text::{contains_word, norm, title_case};
 
+#[cfg(feature = "yaml")]
 use cw_domain::{Industry, Level, Posting, RawPosting};
 
 /// Where a posting is, as far as the rules can tell.
+#[cfg(feature = "yaml")]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Place {
     /// Capitalised city name when one of the rule cities appears in the location.
@@ -25,6 +29,7 @@ pub struct Place {
     pub remote: bool,
 }
 
+#[cfg(feature = "yaml")]
 impl Rules {
     /// The tagged posting, or `None` when it is not a junior role in/for Spain.
     pub fn classify(&self, raw: &RawPosting) -> Option<Posting> {
@@ -123,7 +128,7 @@ impl Rules {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "yaml"))]
 mod tests {
     use super::*;
     use cw_domain::Source;

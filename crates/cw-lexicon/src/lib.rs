@@ -10,13 +10,17 @@ use cw_domain::Industry;
 use serde::Deserialize;
 use std::collections::HashMap;
 
-/// Embedded at compile time so the WASM bundle needs no extra request.
-const BUNDLED: &str = include_str!("../../../config/lexicon.yaml");
+/// Pre-compiled from `config/lexicon.yaml` by `build.rs` so the WASM bundle needs no YAML parser
+/// and no extra network request.
+const BUNDLED_JSON: &str = include_str!(concat!(env!("OUT_DIR"), "/lexicon.json"));
 
 #[derive(Debug, thiserror::Error)]
 pub enum LexiconError {
+    #[cfg(feature = "yaml")]
     #[error("invalid lexicon YAML: {0}")]
     Yaml(#[from] serde_yaml_ng::Error),
+    #[error("invalid lexicon JSON: {0}")]
+    Json(#[from] serde_json::Error),
     #[error("`{0}` has an empty name or alias")]
     Empty(String),
 }
@@ -131,8 +135,7 @@ fn found<'a>(list: &'a [Entry], text: &str) -> Vec<&'a Entry> {
 }
 
 impl Lexicon {
-    pub fn from_yaml(yaml: &str) -> Result<Self, LexiconError> {
-        let raw: RawLexicon = serde_yaml_ng::from_str(yaml)?;
+    fn from_raw(raw: RawLexicon) -> Result<Self, LexiconError> {
         let skills = entries(raw.skills, "skills")?;
         let mut skill_index = HashMap::new();
         for (idx, skill) in skills.iter().enumerate() {
@@ -152,10 +155,21 @@ impl Lexicon {
         })
     }
 
-    /// The dictionaries shipped in `config/lexicon.yaml`. Panics only if that file is broken,
-    /// which the unit tests would catch before it ships.
+    pub fn from_json(json: &str) -> Result<Self, LexiconError> {
+        let raw: RawLexicon = serde_json::from_str(json)?;
+        Self::from_raw(raw)
+    }
+
+    #[cfg(feature = "yaml")]
+    pub fn from_yaml(yaml: &str) -> Result<Self, LexiconError> {
+        let raw: RawLexicon = serde_yaml_ng::from_str(yaml)?;
+        Self::from_raw(raw)
+    }
+
+    /// The dictionaries shipped in `config/lexicon.yaml` (pre-compiled to JSON at build time).
+    /// Panics only if that file is broken, which the unit tests would catch before it ships.
     pub fn bundled() -> Self {
-        Self::from_yaml(BUNDLED).expect("config/lexicon.yaml must be valid")
+        Self::from_json(BUNDLED_JSON).expect("config/lexicon.yaml must be valid")
     }
 
     pub fn find_skills(&self, text: &str) -> Vec<&Entry> {
@@ -266,11 +280,44 @@ mod tests {
         assert!(lexicon.find_languages("Bilbao, País Vasco").is_empty());
     }
 
+    #[cfg(feature = "yaml")]
     #[test]
     fn empty_names_are_rejected() {
         let yaml =
             "skills: [{ name: X, aliases: [''] }]\nlanguages: []\nlocations: []\ndegrees: []\n";
         assert!(Lexicon::from_yaml(yaml).is_err());
+    }
+
+    #[test]
+    fn empty_names_are_rejected_in_json() {
+        let json = r#"{"skills":[{"name":"X","aliases":[""]}],"languages":[],"locations":[],"degrees":[]}"#;
+        assert!(Lexicon::from_json(json).is_err());
+    }
+
+    #[cfg(feature = "yaml")]
+    #[test]
+    fn bundled_json_matches_source_yaml() {
+        let from_bundled = Lexicon::bundled();
+        let from_yaml = Lexicon::from_yaml(include_str!("../../../config/lexicon.yaml")).unwrap();
+        fn entry_names(list: &[Entry]) -> Vec<&str> {
+            list.iter().map(|e| e.name.as_str()).collect()
+        }
+        assert_eq!(
+            entry_names(&from_bundled.skills),
+            entry_names(&from_yaml.skills)
+        );
+        assert_eq!(
+            entry_names(&from_bundled.languages),
+            entry_names(&from_yaml.languages)
+        );
+        assert_eq!(
+            entry_names(&from_bundled.locations),
+            entry_names(&from_yaml.locations)
+        );
+        assert_eq!(
+            entry_names(&from_bundled.degrees),
+            entry_names(&from_yaml.degrees)
+        );
     }
 
     #[test]
@@ -328,6 +375,7 @@ mod tests {
         }
     }
 
+    #[cfg(feature = "yaml")]
     #[test]
     fn skill_index_preserves_first_match_order_on_duplicate_alias() {
         let yaml = r#"

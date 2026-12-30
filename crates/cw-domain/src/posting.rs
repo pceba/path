@@ -1,8 +1,15 @@
+#[cfg(feature = "chrono")]
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use ts_rs::TS;
 
+#[cfg(not(feature = "chrono"))]
+use crate::Timestamp;
 use crate::{Industry, Level, Source};
+
+#[cfg(feature = "chrono")]
+type PostedAt = DateTime<Utc>;
+#[cfg(not(feature = "chrono"))]
+type PostedAt = Timestamp;
 
 /// What a source parser returns, before filtering and tagging. Internal to the engine, so it is
 /// not exported to TypeScript.
@@ -18,13 +25,13 @@ pub struct RawPosting {
     pub employment_type: Option<String>,
     /// `remote`, `hybrid` or `onsite`, exactly as the source reports it.
     pub workplace_type: Option<String>,
-    pub posted_at: Option<DateTime<Utc>>,
+    pub posted_at: Option<PostedAt>,
 }
 
 /// A kept posting, ready for the `postings` table. The database adds `id` and `first_seen_at`;
 /// the website's own row type extends this one with them.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts-export", derive(ts_rs::TS), ts(export))]
 pub struct Posting {
     pub source: Source,
     pub external_id: String,
@@ -36,7 +43,7 @@ pub struct Posting {
     pub remote: bool,
     pub level: Level,
     pub industry: Industry,
-    pub posted_at: Option<DateTime<Utc>>,
+    pub posted_at: Option<PostedAt>,
 }
 
 #[cfg(test)]

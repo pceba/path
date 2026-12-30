@@ -309,13 +309,18 @@ jobs:
             echo "::error::src/lib/wasm is stale. Run 'sh crates/cw-wasm/build.sh' and commit the result."
             exit 1
           fi
-      - name: Bundle builds, exposes the committed API and stays under 1 MB gzipped
+      - name: Both WASM bundles build, expose the committed APIs and stay within gzip budgets
         run: |
-          wasm-pack build crates/cw-wasm --release --target web --out-dir "$RUNNER_TEMP/wasm" --out-name cw_wasm
-          diff "$RUNNER_TEMP/wasm/cw_wasm.d.ts" src/lib/wasm/cw_wasm.d.ts
-          size="$(gzip -9 -c "$RUNNER_TEMP/wasm/cw_wasm_bg.wasm" | wc -c)"
-          echo "gzipped wasm: $size bytes"
-          [ "$size" -lt 1048576 ]
+          wasm-pack build crates/cw-match-wasm --release --target web --out-dir "$RUNNER_TEMP/wasm-match" --out-name cw_match_wasm
+          wasm-pack build crates/cw-cv-wasm --release --target web --out-dir "$RUNNER_TEMP/wasm-cv" --out-name cw_cv_wasm
+          diff "$RUNNER_TEMP/wasm-match/cw_match_wasm.d.ts" src/lib/wasm/cw_match_wasm.d.ts
+          diff "$RUNNER_TEMP/wasm-cv/cw_cv_wasm.d.ts" src/lib/wasm/cw_cv_wasm.d.ts
+          match_size="$(gzip -9 -c "$RUNNER_TEMP/wasm-match/cw_match_wasm_bg.wasm" | wc -c)"
+          cv_size="$(gzip -9 -c "$RUNNER_TEMP/wasm-cv/cw_cv_wasm_bg.wasm" | wc -c)"
+          echo "gzipped cw_match_wasm: $match_size bytes (cap 163840)"
+          echo "gzipped cw_cv_wasm:    $cv_size bytes (cap 819200)"
+          [ "$match_size" -lt 163840 ]
+          [ "$cv_size" -lt 819200 ]
 
   # Always-run aggregator gate so branch protection can require a single status check without
   # stalling pull requests that legitimately skip conditional jobs.
