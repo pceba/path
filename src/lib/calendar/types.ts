@@ -1,7 +1,7 @@
 import type { IndustrySlug } from "../../../content/catalog";
 
 export const PROGRAMMES = ["internship", "graduate", "off-cycle"] as const;
-export type ProgrammeKind = (typeof PROGRAMMES)[number];
+type ProgrammeKind = (typeof PROGRAMMES)[number];
 
 export const PROGRAMME_LABELS: Record<ProgrammeKind, string> = {
   internship: "Prácticas",

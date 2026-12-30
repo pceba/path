@@ -26,7 +26,7 @@ function roundTo(value: number, decimals = 2): number {
 
 /* ----------------------------------------------------------- numeric grading */
 
-export type NumericGradeStatus = "invalid" | "exact" | "close" | "wrong";
+type NumericGradeStatus = "invalid" | "exact" | "close" | "wrong";
 
 export type NumericGradeResult = {
   status: NumericGradeStatus;
