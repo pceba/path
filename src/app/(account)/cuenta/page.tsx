@@ -252,6 +252,7 @@ export default async function CuentaPage({
               <Input
                 id="display_name"
                 name="display_name"
+                autoComplete="name"
                 maxLength={80}
                 defaultValue={profile.display_name ?? ""}
               />
