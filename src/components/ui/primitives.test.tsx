@@ -4,7 +4,6 @@ import { Card } from "./Card";
 import { Chip } from "./Chip";
 import { EmptyState } from "./EmptyState";
 import { FilterBar, FilterGroup } from "./FilterBar";
-import { Kbd } from "./Kbd";
 import { PageHeader } from "./PageHeader";
 import { Progress } from "./Progress";
 import { Segmented } from "./Segmented";
@@ -12,7 +11,6 @@ import { Sheet } from "./Sheet";
 import { Skeleton } from "./Skeleton";
 import { StatBar } from "./StatBar";
 import { Tag } from "./Tag";
-import { Tooltip } from "./Tooltip";
 
 const html = (el: React.ReactElement) => renderToStaticMarkup(el);
 
@@ -182,7 +180,7 @@ describe("Sheet", () => {
   });
 });
 
-describe("Segmented, Kbd and Tooltip", () => {
+describe("Segmented", () => {
   it("Segmented is a radiogroup with a roving tabindex", () => {
     const out = html(
       <Segmented
@@ -199,19 +197,5 @@ describe("Segmented, Kbd and Tooltip", () => {
     expect(out.match(/role="radio"/g)).toHaveLength(2);
     expect(out.match(/tabindex="0"/g)).toHaveLength(1);
     expect(out).toContain('aria-checked="true"');
-  });
-  it("Kbd renders a kbd element", () => {
-    expect(html(<Kbd>Esc</Kbd>)).toMatch(/^<kbd /);
-  });
-  it("Tooltip links the trigger with aria-describedby", () => {
-    const out = html(
-      <Tooltip content="Ayuda">
-        <button type="button">?</button>
-      </Tooltip>,
-    );
-    const id = /aria-describedby="([^"]+)"/.exec(out)?.[1];
-    expect(id).toBeTruthy();
-    expect(out).toContain(`id="${id}"`);
-    expect(out).toContain('role="tooltip"');
   });
 });

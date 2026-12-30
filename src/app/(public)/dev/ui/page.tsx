@@ -13,8 +13,6 @@ import {
   Fieldset,
   Heading,
   Input,
-  Kbd,
-  Kicker,
   PageHeader,
   Notice,
   Page,
@@ -34,7 +32,7 @@ import {
   PathSymbol,
   Wordmark,
 } from "@/components/ui";
-import { ChipDemo, FilterBarDemo, SegmentedDemo, SheetDemo, TooltipDemo } from "./Demos";
+import { ChipDemo, FilterBarDemo, SegmentedDemo, SheetDemo } from "./Demos";
 
 export const metadata: Metadata = {
   title: "Showcase de UI",
@@ -62,7 +60,7 @@ function Block({ name, children }: { name: string; children: React.ReactNode }) 
         borderBottom: "1px solid var(--color-border)",
       }}
     >
-      <Kicker>{name}</Kicker>
+      <Text variant="muted">{name}</Text>
       {children}
     </section>
   );
@@ -373,11 +371,7 @@ export default function UiShowcase() {
         </Both>
       </Block>
 
-      <Block name="Tooltip, tecla y hoja">
-        <TooltipDemo />
-        <Text>
-          Atajos: <Kbd>⌘</Kbd> <Kbd>K</Kbd> abre la paleta, <Kbd>Esc</Kbd> la cierra.
-        </Text>
+      <Block name="Hoja">
         <div>
           <SheetDemo />
         </div>
