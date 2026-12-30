@@ -4,7 +4,7 @@
  */
 
 export const STUDY_ACTIVITY_KEY = "path:study-activity.v1";
-export const STUDY_SYNC_EVENT = "path:study-change";
+const STUDY_SYNC_EVENT = "path:study-change";
 
 export const STUDY_WATCHED_EVENTS = [
   STUDY_SYNC_EVENT,
