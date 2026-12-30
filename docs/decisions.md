@@ -247,3 +247,18 @@ Neither tool is a dependency: run them with `npx` when an audit is due.
   (`src/lib/http/json.ts`), so no route forgets the `no-store` header.
 - **Exports**: export only what another file imports.
 - **CSS variables**: `src/lib/design/tokens-usage.test.ts` fails on a `var()` nobody declares.
+
+## 016 — The home is one route, from Madrid to the library (2026-12-30)
+
+Pablo found the previous hero too full of data and did not want salaries in it. He chose the new home
+from mock-ups: it opens with the Madrid towers and closes with a library.
+
+- **No figures in the hero.** One sentence, one line, two actions and a picture. Data lives in the
+  guides, next to its source.
+- **One route.** A single dotted line joins the stages and the promises and ends at the star. It
+  replaces the dashed lines that crossed the whole page.
+- **Green photos.** Closed sector strips and the sample guide are tinted in CSS with blend modes, so a
+  new photo needs no extra file. The open strip shows its real colours.
+- **Touch does not open strips.** A tap goes straight to the guide; the page never moves under a finger.
+- **The logo wall stays as it was**: four moving rows. 011 (moving content) still applies to it and to
+  the rotating word.
