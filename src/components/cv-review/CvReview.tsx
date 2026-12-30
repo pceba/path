@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { AiDisclosure } from "@/components/byok/AiDisclosure";
 import { KeyStep } from "@/components/byok/KeyStep";
 import { EmptyArt } from "@/components/art";
+import { useFocusOnTransition, useReturnFocus } from "@/lib/a11y/focus";
 import { ByokError, PROVIDERS, streamChat, type ProviderId } from "@/lib/byok";
 import { useStoredKey } from "@/lib/byok/use-key";
 import type { IndustryOption } from "@/lib/cv-review/industries";
@@ -55,7 +56,11 @@ export function CvReview({
   const pasteId = useId();
   const fileInput = useRef<HTMLInputElement>(null);
   const abort = useRef<AbortController | null>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
   const resultHeading = useRef<HTMLHeadingElement>(null);
+  const emptyHeadingRef = useRef<HTMLHeadingElement>(null);
+  const saveBtnRef = useRef<HTMLButtonElement>(null);
+  const forgetBtnRef = useRef<HTMLButtonElement>(null);
 
   const [sections, setSections] = useState<CvSections | null>(null);
   const [fileLabel, setFileLabel] = useState("");
@@ -215,9 +220,21 @@ export function CvReview({
 
   // Move focus to the result heading once it exists, so screen-reader users land on it.
   const hasResult = Boolean(review || rawReply);
-  useEffect(() => {
-    if (hasResult) resultHeading.current?.focus();
-  }, [hasResult]);
+  useFocusOnTransition(hasResult, resultHeading, { enabled: hasResult });
+
+  const isSaved = Boolean(
+    saved &&
+    review &&
+    reviewedFor &&
+    saved.industry === reviewedFor.slug &&
+    saved.review === review,
+  );
+  useFocusOnTransition(isSaved, isSaved ? forgetBtnRef : saveBtnRef, { enabled: hasResult });
+
+  const hasSavedBlock = Boolean(saved && savedIndustry && !hasResult);
+  useReturnFocus(hasSavedBlock, emptyHeadingRef, resultHeading, {
+    getFallback: () => pageRef.current,
+  });
 
   function save() {
     if (!review || !reviewedFor) return;
@@ -243,16 +260,9 @@ export function CvReview({
   const sectionList = sections ? SECTION_IDS.filter((id) => sections[id].length > 0) : [];
   const onlyOther = sections && sectionList.length === 1 && sectionList[0] === "other";
   const providerLabel = PROVIDERS[provider].label;
-  const isSaved = Boolean(
-    saved &&
-    review &&
-    reviewedFor &&
-    saved.industry === reviewedFor.slug &&
-    saved.review === review,
-  );
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} ref={pageRef} tabIndex={-1}>
       {!hasResult ? <AiDisclosure /> : null}
       <Steps label="Pasos de la revisión del CV">
         <Step n={1} title="Tu CV" note="Súbelo o pega el texto. Se lee en esta pestaña.">
@@ -484,6 +494,8 @@ export function CvReview({
             title="Aquí aparecerá tu revisión"
             illustration={<EmptyArt kind="saved" />}
             headingLevel="h2"
+            headingRef={emptyHeadingRef}
+            headingTabIndex={-1}
           >
             <p>
               Sube tu CV y elige un sector: recibirás feedback por secciones (formación,
@@ -508,12 +520,12 @@ export function CvReview({
                     <p className={styles.muted} role="status">
                       Guardada en este navegador (solo el feedback, no tu CV).
                     </p>
-                    <Button variant="secondary" onClick={forgetSaved}>
+                    <Button ref={forgetBtnRef} variant="secondary" onClick={forgetSaved}>
                       Borrar copia guardada
                     </Button>
                   </>
                 ) : (
-                  <Button variant="secondary" onClick={save}>
+                  <Button ref={saveBtnRef} variant="secondary" onClick={save}>
                     Guardar esta revisión en este navegador
                   </Button>
                 )}

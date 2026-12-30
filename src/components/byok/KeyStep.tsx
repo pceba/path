@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
+import { useFocusOnTransition } from "@/lib/a11y/focus";
 import { maskKey, PROVIDER_IDS, PROVIDERS, type ProviderId } from "@/lib/byok";
 import { removeKey, storeKey, type StoredKey } from "@/lib/byok/use-key";
 import { Button, Checkbox, Field, Input, Segmented, toast } from "@/components/ui";
@@ -50,14 +51,27 @@ export function KeyStep({
   const modelId = `${idPrefix}api-model`;
   const [draft, setDraft] = useState("");
   const [remember, setRemember] = useState(false);
+  const deleteBtnRef = useRef<HTMLButtonElement>(null);
+  const keyInputRef = useRef<HTMLInputElement>(null);
+  const pendingFocusRef = useRef(false);
+
+  useFocusOnTransition(Boolean(stored), stored ? deleteBtnRef : keyInputRef, {
+    shouldFocus: () => {
+      if (!pendingFocusRef.current) return false;
+      pendingFocusRef.current = false;
+      return true;
+    },
+  });
 
   function save() {
     const key = draft.trim();
     if (!key) return;
+    pendingFocusRef.current = true;
     if (storeKey(provider, key, remember)) {
       setDraft("");
       toast(remember ? "Clave guardada en este navegador" : "Clave guardada para esta pestaña");
     } else {
+      pendingFocusRef.current = false;
       toast("Tu navegador no deja guardar la clave. Funcionará hasta que recargues.");
     }
   }
@@ -92,9 +106,11 @@ export function KeyStep({
             </span>
           </p>
           <Button
+            ref={deleteBtnRef}
             variant="secondary"
             disabled={disabled}
             onClick={() => {
+              pendingFocusRef.current = true;
               removeKey(provider);
               toast("Clave borrada de este navegador");
             }}
@@ -110,6 +126,7 @@ export function KeyStep({
             hint="Se queda en tu navegador. Path no la ve ni la guarda."
           >
             <Input
+              ref={keyInputRef}
               id={keyId}
               type="password"
               autoComplete="off"

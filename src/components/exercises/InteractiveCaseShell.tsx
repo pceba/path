@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useFocusOnTransition } from "@/lib/a11y/focus";
 import {
   getDoneExercisesSnapshot,
   markExerciseDone,
@@ -64,6 +65,10 @@ export function InteractiveCaseShell({
   const isDoneLocally = splitDoneExercisesSnapshot(doneSnapshot).includes(industrySlug);
 
   const [copyStatus, setCopyStatus] = useState<string>("");
+  const [resetCount, setResetCount] = useState(0);
+  const bodyRef = useRef<HTMLDivElement>(null);
+
+  useFocusOnTransition(`${currentStep}-${resetCount}`, bodyRef, { preventScroll: true });
 
   useEffect(() => {
     if (isSummaryStep) {
@@ -93,6 +98,7 @@ export function InteractiveCaseShell({
 
   function handleReset() {
     setCopyStatus("");
+    setResetCount((n) => n + 1);
     onReset();
   }
 
@@ -152,7 +158,14 @@ export function InteractiveCaseShell({
 
       <div className={styles.workspace}>
         {visual ? <div className={styles.visualPanel}>{visual}</div> : null}
-        <div className={styles.body}>{children}</div>
+        <div
+          className={styles.body}
+          ref={bodyRef}
+          tabIndex={-1}
+          aria-label={steps[currentStep]?.label}
+        >
+          {children}
+        </div>
       </div>
 
       <div className={styles.footer}>

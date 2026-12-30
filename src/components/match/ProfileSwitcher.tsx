@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Button, Chip, Input } from "@/components/ui";
+import { useReturnFocus } from "@/lib/a11y/focus";
 import { MAX_NAME, MAX_PROFILES, activeSlot, type ProfileBook } from "@/lib/match/profiles";
 import styles from "./encaje.module.css";
 
@@ -27,8 +28,14 @@ export function ProfileSwitcher({
 }) {
   const active = activeSlot(book);
   const [mode, setMode] = useState<"idle" | "rename" | "remove">("idle");
+  const [renameOpener, setRenameOpener] = useState<"rename" | "duplicate">("rename");
   const [draft, setDraft] = useState(active.name);
   const nameInput = useRef<HTMLInputElement>(null);
+  const removeConfirmRef = useRef<HTMLDivElement>(null);
+  const renameTriggerRef = useRef<HTMLButtonElement>(null);
+  const duplicateTriggerRef = useRef<HTMLButtonElement>(null);
+  const removeTriggerRef = useRef<HTMLButtonElement>(null);
+  const activeChipRef = useRef<HTMLButtonElement>(null);
   const inputId = useId();
   const full = book.profiles.length >= MAX_PROFILES;
 
@@ -39,9 +46,21 @@ export function ProfileSwitcher({
     if (mode === "rename") setDraft(active.name);
   }, [mode, active.id, active.name]);
 
-  useEffect(() => {
-    if (mode === "rename") nameInput.current?.select();
-  }, [mode]);
+  useReturnFocus(
+    mode === "rename",
+    renameOpener === "duplicate" ? duplicateTriggerRef : renameTriggerRef,
+    activeChipRef,
+    {
+      initialFocusRef: nameInput,
+      onOpenFocus: (el) => {
+        el.focus();
+        (el as HTMLInputElement).select();
+      },
+    },
+  );
+  useReturnFocus(mode === "remove", removeTriggerRef, activeChipRef, {
+    initialFocusRef: removeConfirmRef,
+  });
 
   return (
     <section className={styles.versions} aria-labelledby={`${inputId}-title`}>
@@ -56,6 +75,7 @@ export function ProfileSwitcher({
         {book.profiles.map((p) => (
           <Chip
             key={p.id}
+            ref={p.id === book.activeId ? activeChipRef : undefined}
             pressed={p.id === book.activeId}
             onClick={() => {
               setMode("idle");
@@ -96,7 +116,13 @@ export function ProfileSwitcher({
           </div>
         </form>
       ) : mode === "remove" ? (
-        <div className={styles.inlineForm} role="group" aria-label="Confirmar eliminación">
+        <div
+          ref={removeConfirmRef}
+          tabIndex={-1}
+          className={styles.inlineForm}
+          role="group"
+          aria-label="Confirmar eliminación"
+        >
           <p className={styles.help}>
             ¿Eliminar «{active.name}»? Se borra de este navegador y no se puede deshacer.
           </p>
@@ -118,22 +144,37 @@ export function ProfileSwitcher({
         </div>
       ) : (
         <div className={styles.actions}>
-          <Button type="button" variant="secondary" onClick={() => setMode("rename")}>
+          <Button
+            ref={renameTriggerRef}
+            type="button"
+            variant="secondary"
+            onClick={() => {
+              setRenameOpener("rename");
+              setMode("rename");
+            }}
+          >
             Renombrar
           </Button>
           <Button
+            ref={duplicateTriggerRef}
             type="button"
             variant="secondary"
             disabled={full}
             onClick={() => {
               onAdd();
+              setRenameOpener("duplicate");
               setMode("rename");
             }}
           >
             Duplicar como perfil nuevo
           </Button>
           {book.profiles.length > 1 ? (
-            <Button type="button" variant="ghost" onClick={() => setMode("remove")}>
+            <Button
+              ref={removeTriggerRef}
+              type="button"
+              variant="ghost"
+              onClick={() => setMode("remove")}
+            >
               Eliminar este perfil
             </Button>
           ) : null}

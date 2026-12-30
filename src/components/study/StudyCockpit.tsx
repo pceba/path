@@ -1,9 +1,10 @@
 "use client";
 
-import { useId, useMemo, useState, useSyncExternalStore } from "react";
+import { useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useReturnFocus } from "@/lib/a11y/focus";
 import { INDUSTRIES, industryHref, type IndustrySlug } from "../../../content/catalog";
 import { INDUSTRY_NOTES } from "@/components/home/industries/notes";
 import {
@@ -143,6 +144,12 @@ export function StudyCockpit() {
   const [industryOverride, setIndustryOverride] = useState<IndustrySlug | null>(null);
   const [confirmingReset, setConfirmingReset] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const resetTriggerRef = useRef<HTMLButtonElement>(null);
+  const confirmBoxRef = useRef<HTMLDivElement>(null);
+
+  useReturnFocus(confirmingReset, resetTriggerRef, undefined, {
+    initialFocusRef: confirmBoxRef,
+  });
 
   const activeIndustry: IndustrySlug =
     industryOverride ?? queryIndustry ?? snapshot.plan?.industry ?? "consultoria";
@@ -712,14 +719,24 @@ export function StudyCockpit() {
               Descargar copia local (JSON)
             </Button>
             {!confirmingReset ? (
-              <Button variant="ghost" onClick={() => setConfirmingReset(true)}>
+              <Button
+                ref={resetTriggerRef}
+                variant="ghost"
+                onClick={() => setConfirmingReset(true)}
+              >
                 Reiniciar estudio local
               </Button>
             ) : null}
           </div>
 
           {confirmingReset ? (
-            <div className={styles.confirmBox} role="region" aria-label="Confirmar borrado local">
+            <div
+              ref={confirmBoxRef}
+              tabIndex={-1}
+              className={styles.confirmBox}
+              role="region"
+              aria-label="Confirmar borrado local"
+            >
               <p className={styles.confirmText}>
                 Esto borrará tu plan, capítulos leídos, apuntes, tarjetas y resultados del gimnasio
                 en este navegador. Esta acción no se puede deshacer.

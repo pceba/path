@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useId, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Button } from "@/components/ui";
+import { useReturnFocus } from "@/lib/a11y/focus";
 import { rubricOf, type BankQuestion } from "@/lib/question-bank/questions";
 import {
   formatRehearsalScore,
@@ -40,11 +41,14 @@ export function QuestionRehearsal({ q, children }: { q: BankQuestion; children?:
   const saved = practiceMap[q.id];
 
   const [open, setOpen] = useState(false);
+  const toggleBtnRef = useRef<HTMLButtonElement>(null);
   const [secondsLeft, setSecondsLeft] = useState(REHEARSAL_SECONDS);
   const [running, setRunning] = useState(false);
   const [notes, setNotes] = useState("");
   const [scores, setScores] = useState<Record<string, number>>({});
   const [justSaved, setJustSaved] = useState(false);
+
+  useReturnFocus(open, toggleBtnRef);
 
   useEffect(() => {
     if (!open || !running) return;
@@ -101,6 +105,7 @@ export function QuestionRehearsal({ q, children }: { q: BankQuestion; children?:
     <div className={styles.root}>
       <div className={styles.triggerRow}>
         <button
+          ref={toggleBtnRef}
           type="button"
           className={styles.toggleBtn}
           aria-expanded={open}
