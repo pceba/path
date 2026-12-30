@@ -30,10 +30,10 @@ test.describe("E29 Reto Path and E25 calendar/events distribution", () => {
 
   test("Comunidad and Asociaciones link cleanly to Reto Path", async ({ page }) => {
     await page.goto("/comunidad");
-    await expect(page.locator('a[href="/comunidad/reto-path"]').first()).toBeVisible();
+    await expect(page.locator('main a[href="/comunidad/reto-path"]').first()).toBeVisible();
 
     await page.goto("/comunidad/asociaciones");
-    await expect(page.locator('a[href="/comunidad/reto-path"]').first()).toBeVisible();
+    await expect(page.locator('main a[href="/comunidad/reto-path"]').first()).toBeVisible();
   });
 
   test("Calendar cross-links to industry-filtered events .ics radar", async ({ page }) => {

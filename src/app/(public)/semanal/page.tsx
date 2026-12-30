@@ -4,7 +4,6 @@ import { ISSUES, WEEKLY_SECTIONS } from "../../../../content/semanal/issues";
 import { Scene } from "@/components/art/Scene";
 import { NewsletterForm } from "@/components/newsletter/NewsletterForm";
 import { Card, EmptyState, Heading, Notice, Page, PageHeader, Tag } from "@/components/ui";
-import { ROUTES } from "@/components/ui/site-data";
 import { isNewsletterEnabled } from "@/lib/newsletter/validation";
 import styles from "./semanal.module.css";
 
