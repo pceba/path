@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useId, useState, type FormEvent } from "react";
 import type { IndustrySlug } from "../../../content/catalog";
-import { Button, Checkbox, Chip, Field, Fieldset, Input, Notice, Panel } from "@/components/ui";
+import { Button, Chip, Field, Fieldset, Input, Notice, Panel } from "@/components/ui";
 import { ROUTES } from "@/components/ui/site-data";
 import { validateNewsletterInput, type NewsletterFieldErrors } from "@/lib/newsletter/validation";
 import styles from "./newsletter.module.css";
@@ -22,6 +22,8 @@ export function NewsletterForm({
 }) {
   const emailId = useId();
   const industriesErrorId = useId();
+  const privacyId = useId();
+  const privacyLabelId = useId();
   const privacyErrorId = useId();
 
   const [email, setEmail] = useState("");
@@ -107,7 +109,7 @@ export function NewsletterForm({
       </p>
 
       {!enabled ? (
-        <Notice tone="status">
+        <Notice tone="status" live={false}>
           Path Semanal abrirá con el lanzamiento de 2027. Mientras tanto, puedes activar las alertas
           semanales de ofertas con tu cuenta.
           <Link href={ROUTES.alerts} className={styles.inlineLink}>
@@ -150,6 +152,7 @@ export function NewsletterForm({
             id={emailId}
             label="Correo electrónico"
             hint="Te enviaremos un enlace de confirmación antes de mandarte el primer número."
+            error={fieldErrors.email}
           >
             <Input
               id={emailId}
@@ -163,33 +166,37 @@ export function NewsletterForm({
                 setEmail(event.target.value);
                 if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }));
               }}
-              aria-invalid={fieldErrors.email ? "true" : undefined}
               required
             />
-            {fieldErrors.email ? (
-              <p className={styles.fieldError} role="alert">
-                {fieldErrors.email}
-              </p>
-            ) : null}
           </Field>
 
           <div>
-            <Checkbox
-              checked={acceptedPrivacy}
-              onChange={(event) => {
-                setAcceptedPrivacy(event.target.checked);
-                if (fieldErrors.acceptedPrivacy) {
-                  setFieldErrors((prev) => ({ ...prev, acceptedPrivacy: undefined }));
-                }
-              }}
-              aria-describedby={fieldErrors.acceptedPrivacy ? privacyErrorId : undefined}
-            >
-              He leído y acepto la{" "}
-              <Link href={ROUTES.privacy} className={styles.privacyLink}>
-                política de privacidad
-              </Link>{" "}
-              para recibir Path Semanal cada domingo.
-            </Checkbox>
+            <div className={styles.privacyRow}>
+              <input
+                id={privacyId}
+                type="checkbox"
+                className={styles.privacyCheckbox}
+                checked={acceptedPrivacy}
+                onChange={(event) => {
+                  setAcceptedPrivacy(event.target.checked);
+                  if (fieldErrors.acceptedPrivacy) {
+                    setFieldErrors((prev) => ({ ...prev, acceptedPrivacy: undefined }));
+                  }
+                }}
+                aria-labelledby={privacyLabelId}
+                aria-invalid={fieldErrors.acceptedPrivacy ? "true" : undefined}
+                aria-describedby={fieldErrors.acceptedPrivacy ? privacyErrorId : undefined}
+              />
+              <span id={privacyLabelId}>
+                <label htmlFor={privacyId} className={styles.privacyLabel}>
+                  He leído y acepto la
+                </label>{" "}
+                <Link href={ROUTES.privacy} className={styles.privacyLink}>
+                  política de privacidad
+                </Link>{" "}
+                para recibir Path Semanal cada domingo.
+              </span>
+            </div>
             {fieldErrors.acceptedPrivacy ? (
               <p id={privacyErrorId} className={styles.fieldError} role="alert">
                 {fieldErrors.acceptedPrivacy}

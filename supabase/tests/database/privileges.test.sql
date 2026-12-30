@@ -116,6 +116,11 @@ select is(
   'sign-up still creates the profile'
 );
 
+select ok(
+  not has_column_privilege('authenticated', 'public.profiles', 'birth_year', 'UPDATE'),
+  'authenticated holds no UPDATE privilege on profiles.birth_year'
+);
+
 set local role authenticated;
 select set_config(
   'request.jwt.claims',
@@ -123,12 +128,46 @@ select set_config(
   true
 );
 select lives_ok(
-  $$update public.profiles set birth_year = 2003$$,
-  'a signed-in user can still change their birth year'
+  $$update public.profiles set display_name = 'Updated User'$$,
+  'a signed-in user can still update editable profile fields'
 );
 select throws_ok(
-  $$update public.profiles set birth_year = extract(year from now())::integer - 10$$,
+  $$update public.profiles set birth_year = 2003$$,
+  '42501', null, 'a signed-in user cannot change their birth year'
+);
+reset role;
+
+select lives_ok(
+  $$update public.profiles set birth_year = 2003
+    where id = '00000000-0000-0000-0000-00000000f001'$$,
+  'superuser can still correct birth_year when needed'
+);
+select throws_ok(
+  $$update public.profiles set birth_year = extract(year from now())::integer - 10
+    where id = '00000000-0000-0000-0000-00000000f001'$$,
   '23514', null, 'the age check still stops anyone under 16'
+);
+
+set local role service_role;
+select lives_ok(
+  $$update public.profiles set birth_year = 2002
+    where id = '00000000-0000-0000-0000-00000000f001'$$,
+  'service_role can still correct birth_year when needed'
+);
+reset role;
+
+-- Defense-in-depth: even if UPDATE(birth_year) were re-granted, the BEFORE UPDATE trigger blocks it.
+grant update (birth_year) on public.profiles to authenticated;
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000f001","role":"authenticated"}',
+  true
+);
+select throws_ok(
+  $$update public.profiles set birth_year = 2001$$,
+  '42501', 'birth_year cannot be modified by end users',
+  'trigger blocks birth_year mutation by authenticated even if column grant is restored'
 );
 reset role;
 

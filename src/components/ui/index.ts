@@ -4,6 +4,7 @@ export { Button, ButtonLink } from "./Button";
 export { Callout } from "./Callout";
 export { Dialog } from "./Dialog";
 export { Reveal } from "./Reveal";
+export { announce, LiveRegionHost, useAnnounce, type AnnouncementTone } from "./LiveRegion";
 export { toast } from "./Toast";
 export { Card } from "./Card";
 export { Chip } from "./Chip";
@@ -18,6 +19,12 @@ export { Segmented, type SegmentedOption } from "./Segmented";
 export { Sheet } from "./Sheet";
 export { Skeleton } from "./Skeleton";
 export { StatBar, type StatBarItem } from "./StatBar";
+export {
+  useDynamicModule,
+  type DynamicModuleOptions,
+  type DynamicModuleState,
+  type DynamicModuleStatus,
+} from "./useDynamicModule";
 export { useFilterParams } from "./useFilterParams";
 export { Checkbox, Field, Fieldset, Input, Notice, Panel } from "./Form";
 export { uiMdxComponents } from "./mdx";

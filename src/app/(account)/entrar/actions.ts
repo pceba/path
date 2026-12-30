@@ -37,7 +37,8 @@ export async function requestMagicLink(formData: FormData) {
   if (!supabase) redirect(back("config"));
 
   const h = await headers();
-  const origin = authOrigin(h.get("origin") ?? `https://${h.get("host")}`);
+  const host = h.get("host");
+  const origin = authOrigin(h.get("origin") ?? (host ? `https://${host}` : ""));
   const { error } = await supabase.auth.signInWithOtp({
     email,
     options: {

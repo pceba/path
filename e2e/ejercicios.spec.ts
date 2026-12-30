@@ -198,7 +198,7 @@ test("Exhibit Drill renders chart, grades answer, filters sectors, toggles 90 s 
   await expect(drill.getByTestId("exhibit-progress")).toHaveText("Gráfico 1 de 3");
 });
 
-test("FlashcardDrill renders 42 cards, flips on click, and rates progress locally", async ({
+test("FlashcardDrill renders 42 cards, flips on click, scopes 1/2/3 shortcuts to focus, and separates answer from flip button", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -207,13 +207,48 @@ test("FlashcardDrill renders 42 cards, flips on click, and rates progress locall
   const heading = page.getByRole("heading", { level: 2, name: /Flashcards de repaso activo/ });
   await heading.scrollIntoViewIfNeeded();
   await expect(heading).toBeVisible();
+
+  const drill = page.getByTestId("flashcard-drill");
   await expect(page.getByTestId("flashcards-mastered")).toHaveText("0 / 42 dominadas");
 
-  const surface = page.getByTestId("flashcard-surface");
+  const surface = drill.getByTestId("flashcard-surface");
+  const answer = drill.getByTestId("flashcard-answer");
   await expect(surface).toBeVisible();
-  await surface.click();
-  await expect(page.getByTestId("flashcard-answer")).toBeVisible();
+  await expect(surface).toHaveAttribute("aria-expanded", "false");
+  await expect(answer).toBeHidden();
 
-  await page.getByRole("button", { name: /Lo domino/ }).click();
+  // Answer region must be outside the flip <button> and linked via aria-controls.
+  await expect(surface.locator('[data-testid="flashcard-answer"]')).toHaveCount(0);
+  const answerId = await answer.getAttribute("id");
+  expect(answerId).toBeTruthy();
+  await expect(surface).toHaveAttribute("aria-controls", answerId!);
+
+  // Clicking "Ver respuesta" reveals the answer and moves focus to the flip toggle inside the drill.
+  await drill.getByRole("button", { name: "Ver respuesta" }).click();
+  await expect(surface).toHaveAttribute("aria-expanded", "true");
+  await expect(answer).toBeVisible();
+  await expect(surface).toBeFocused();
+
+  // Keys 1/2/3 must be ignored when focus is outside FlashcardDrill (WCAG 2.2 SC 2.1.4).
+  const outsideControl = page.getByRole("link", { name: /Banco de preguntas/ }).first();
+  await outsideControl.focus();
+  await expect(outsideControl).toBeFocused();
+  await page.keyboard.press("3");
+  await page.keyboard.press("2");
+  await page.keyboard.press("1");
+  await expect(page.getByTestId("flashcards-mastered")).toHaveText("0 / 42 dominadas");
+  await expect(answer).toBeVisible();
+
+  // Focusing inside FlashcardDrill enables scoped 1/2/3 shortcuts to rate the card.
+  await surface.focus();
+  await page.keyboard.press("3");
   await expect(page.getByTestId("flashcards-mastered")).toHaveText("1 / 42 dominadas");
+  await expect(answer).toBeHidden();
+  await expect(surface).toBeFocused();
+
+  // Flipping via the card toggle button and clicking a rating button still works cleanly.
+  await surface.click();
+  await expect(answer).toBeVisible();
+  await drill.getByRole("button", { name: /Lo domino/ }).click();
+  await expect(page.getByTestId("flashcards-mastered")).toHaveText("2 / 42 dominadas");
 });

@@ -45,7 +45,7 @@ describe("PostingsBrowser", () => {
 
   it("shows an inline alert notice with retry instead of empty state when loadError is true", () => {
     const out = render([], {}, "", true);
-    expect(out).toContain('role="alert"');
+    expect(out).toContain("No hemos podido cargar las ofertas ahora mismo");
     expect(out).toContain("Reintentar");
     expect(out).not.toContain("Aún no hay ofertas");
   });
@@ -62,6 +62,7 @@ describe("PostingsBrowser", () => {
     expect(out).toContain("Cómodo");
     expect(out).toContain("Compacto");
     expect(out.match(/data-testid="posting"/g)).toHaveLength(2);
+    expect(out).not.toContain('aria-live="polite"');
   });
 });
 

@@ -1,4 +1,4 @@
-import type { ElementType, ReactNode } from "react";
+import type { ElementType, ReactNode, Ref } from "react";
 import styles from "./empty-state.module.css";
 
 /**
@@ -12,6 +12,8 @@ export function EmptyState({
   illustration,
   action,
   headingLevel = "h3",
+  headingRef,
+  headingTabIndex,
   compact = false,
   live = false,
 }: {
@@ -24,6 +26,10 @@ export function EmptyState({
   illustration?: ReactNode;
   action?: ReactNode;
   headingLevel?: "h2" | "h3" | "h4" | "p";
+  /** Optional ref for programmatic focus when content clears into this empty state. */
+  headingRef?: Ref<HTMLHeadingElement>;
+  /** Optional tabIndex (use -1 for programmatic focus targets). */
+  headingTabIndex?: number;
   /** Tighter padding, for empty results inside a list. */
   compact?: boolean;
   /** Announce when the results go empty after a filter change. */
@@ -41,7 +47,9 @@ export function EmptyState({
           {icon}
         </span>
       ) : null}
-      <Heading className={styles.title}>{title}</Heading>
+      <Heading ref={headingRef} tabIndex={headingTabIndex} className={styles.title}>
+        {title}
+      </Heading>
       {children ? <div className={styles.text}>{children}</div> : null}
       {action ? <div className={styles.action}>{action}</div> : null}
     </div>

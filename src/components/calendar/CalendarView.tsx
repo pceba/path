@@ -5,6 +5,7 @@ import { createContext, Suspense, use, useMemo, useState, useSyncExternalStore }
 import { CompanyLogo } from "@/components/companies/CompanyLogo";
 import { Icon } from "@/components/icons";
 import {
+  announce,
   Button,
   ButtonLink,
   Chip,
@@ -26,7 +27,7 @@ import {
   statusOf,
   todayIso,
 } from "@/lib/calendar/status";
-import { addToLocalTracker } from "@/lib/calendar/tracker";
+import { addProgrammeToTracker } from "@/lib/calendar/tracker";
 import { PROGRAMME_LABELS, type Programme, type Status } from "@/lib/calendar/types";
 import {
   getWatchlistServerSnapshot,
@@ -80,16 +81,6 @@ function downloadIndustryIcs(
   );
 }
 
-function addToTracker(p: Programme) {
-  const result = addToLocalTracker(p);
-  if (result === "added") toast(`${p.firm} añadida a tus candidaturas.`);
-  else if (result === "exists") toast(`${p.firm} ya estaba en tus candidaturas.`);
-  else
-    toast(
-      "No la hemos añadido: tu navegador no deja guardar datos. Prueba en una ventana normal, no privada.",
-    );
-}
-
 function WatchButton({
   p,
   watched,
@@ -133,41 +124,45 @@ function Firm({ p, heading: Heading }: { p: Programme; heading: "h3" | "h4" }) {
   );
 }
 
+function formatDateRange(p: Pick<Programme, "opens" | "closes">): string {
+  const opens = p.opens ? `Abre el ${formatDate(p.opens)}` : "Apertura sin fecha";
+  const closes = p.closes ? `cierra el ${formatDate(p.closes)}` : "cierre sin fecha";
+  return `${opens}, ${closes}`;
+}
+
 function Row({
   p,
   status,
   watched,
+  adding,
   onToggleWatch,
+  onAddToTracker,
+  heading = "h3",
 }: {
   p: Programme;
   status: Status;
   watched: boolean;
+  adding: boolean;
   onToggleWatch: () => void;
+  onAddToTracker: () => void;
+  heading?: "h3" | "h4";
 }) {
   const dated = p.opens !== null || p.closes !== null;
   return (
     <li className={styles.card}>
       <div className={styles.cardHead}>
-        <Firm p={p} heading="h3" />
+        <Firm p={p} heading={heading} />
         <Tag tone={TONE[status]}>{statusLabel(status)}</Tag>
       </div>
       <div className={styles.cardBody}>
         <p className={styles.dates}>
-          {dated ? (
-            <>
-              {p.opens ? `Abre el ${formatDate(p.opens)}` : "Apertura sin fecha"}
-              {", "}
-              {p.closes ? `cierra el ${formatDate(p.closes)}` : "cierre sin fecha"}
-            </>
-          ) : (
-            "Fechas aún no publicadas: mira la web oficial"
-          )}
+          {dated ? formatDateRange(p) : "Fechas aún no publicadas: mira la web oficial"}
         </p>
         <p className={styles.note}>{p.status_note}</p>
       </div>
       <div className={styles.actions}>
         <WatchButton p={p} watched={watched} onToggle={onToggleWatch} />
-        <Button variant="secondary" onClick={() => addToTracker(p)}>
+        <Button variant="secondary" disabled={adding} onClick={onAddToTracker}>
           Añadir a candidaturas
         </Button>
         {dated ? (
@@ -192,11 +187,15 @@ function Row({
 function CompactRow({
   p,
   watched,
+  adding,
   onToggleWatch,
+  onAddToTracker,
 }: {
   p: Programme;
   watched: boolean;
+  adding: boolean;
   onToggleWatch: () => void;
+  onAddToTracker: () => void;
 }) {
   return (
     <li className={styles.card}>
@@ -208,7 +207,7 @@ function CompactRow({
       </div>
       <div className={styles.actions}>
         <WatchButton p={p} watched={watched} onToggle={onToggleWatch} />
-        <Button variant="ghost" onClick={() => addToTracker(p)}>
+        <Button variant="ghost" disabled={adding} onClick={onAddToTracker}>
           Añadir a candidaturas
           <span className="sr-only"> ({p.firm})</span>
         </Button>
@@ -235,7 +234,12 @@ function Timeline({ rows, today }: { rows: Programme[]; today: string }) {
     return { label: MONTHS_ES[idx % 12]!.slice(0, 3), year: start.y + Math.floor(idx / 12) };
   });
   return (
-    <div className={styles.timeline} role="table" aria-label="Calendario de 12 meses">
+    <div
+      className={styles.timeline}
+      role="table"
+      aria-label="Calendario de 12 meses"
+      aria-colcount={13}
+    >
       <div className={styles.tlHead} role="row">
         <span role="columnheader">Programa</span>
         {months.map((m) => (
@@ -248,18 +252,21 @@ function Timeline({ rows, today }: { rows: Programme[]; today: string }) {
         const a = Math.max(1, column((p.opens ?? p.closes)!, start));
         const b = Math.min(12, column((p.closes ?? p.opens)!, start));
         const visible = b >= 1 && a <= 12 && a <= b;
+        const dateRange = formatDateRange(p);
         return (
           <div key={`${p.firm}-${p.programme}`} className={styles.tlRow} role="row">
             <span role="rowheader" className={styles.tlLabel}>
               {p.firm} ({PROGRAMME_LABELS[p.programme]})
             </span>
-            <span role="cell" className={styles.tlTrack}>
+            <span role="cell" aria-colspan={12} className={styles.tlTrack}>
               {visible ? (
                 <span
                   className={styles.bar}
                   style={{ gridColumn: `${a} / ${b + 1}` }}
-                  title={`${p.opens ?? "?"} → ${p.closes ?? "?"}`}
-                />
+                  title={dateRange}
+                >
+                  <span className="sr-only">{dateRange}</span>
+                </span>
               ) : (
                 <span className={styles.outside}>Fuera de los próximos 12 meses</span>
               )}
@@ -276,22 +283,26 @@ function CalendarBody({
   programmes,
   industry,
   onIndustry,
+  todayOverride,
 }: {
   programmes: Programme[];
   industry: IndustrySlug | null;
   onIndustry: (slug: IndustrySlug | null) => void;
+  todayOverride?: string;
 }) {
-  const today = useSyncExternalStore(
+  const clientToday = useSyncExternalStore(
     noop,
     () => todayIso(),
     () => null,
   );
+  const today = todayOverride ?? clientToday;
   const watchedKeys = useSyncExternalStore(
     subscribeWatchlist,
     getWatchlistSnapshot,
     getWatchlistServerSnapshot,
   );
   const [onlyWatched, setOnlyWatched] = useState(false);
+  const [addingKeys, setAddingKeys] = useState<ReadonlySet<string>>(() => new Set());
 
   const watchedSet = useMemo(() => new Set(watchedKeys), [watchedKeys]);
   const watchedCount = useMemo(
@@ -300,9 +311,72 @@ function CalendarBody({
   );
   const effectiveOnlyWatched = onlyWatched && watchedCount > 0;
 
+  const announceSelection = (nextIndustry: IndustrySlug | null, nextOnlyWatched: boolean) => {
+    const nextRows = programmes.filter(
+      (p) =>
+        (nextIndustry === null || p.industry === nextIndustry) &&
+        (!nextOnlyWatched || watchedSet.has(programmeKey(p))),
+    );
+    const label = nextIndustry
+      ? (INDUSTRIES.find((i) => i.slug === nextIndustry)?.title ?? null)
+      : null;
+    if (nextRows.length === 0) {
+      announce(
+        nextOnlyWatched
+          ? label
+            ? `Ningún programa seguido en ${label}.`
+            : "Ningún programa seguido."
+          : label
+            ? `Ningún programa en ${label}.`
+            : "Ningún programa encontrado.",
+        "polite",
+      );
+      return;
+    }
+    const countText =
+      nextRows.length === 1
+        ? nextOnlyWatched
+          ? "1 programa seguido"
+          : "1 programa"
+        : nextOnlyWatched
+          ? `${nextRows.length} programas seguidos`
+          : `${nextRows.length} programas`;
+    announce(`Mostrando ${countText}${label ? ` en ${label}` : ""}.`, "polite");
+  };
+
+  const handleIndustryChange = (slug: IndustrySlug | null) => {
+    onIndustry(slug);
+    announceSelection(slug, effectiveOnlyWatched);
+  };
+
+  async function handleAddToTracker(p: Programme) {
+    const key = programmeKey(p);
+    if (addingKeys.has(key)) return;
+    setAddingKeys((prev) => {
+      const next = new Set(prev);
+      next.add(key);
+      return next;
+    });
+    try {
+      const result = await addProgrammeToTracker(p);
+      if (result.status === "added") toast(`${p.firm} añadida a tus candidaturas.`);
+      else if (result.status === "exists") toast(`${p.firm} ya estaba en tus candidaturas.`);
+      else toast(result.message);
+    } finally {
+      setAddingKeys((prev) => {
+        if (!prev.has(key)) return prev;
+        const next = new Set(prev);
+        next.delete(key);
+        return next;
+      });
+    }
+  }
+
   const handleToggleWatch = (p: Programme) => {
     const key = programmeKey(p);
     const result = toggleWatched(key);
+    const nextSet = new Set(result.items);
+    const nextCount = programmes.filter((item) => nextSet.has(programmeKey(item))).length;
     if (result.watched) {
       if (result.persisted) {
         toast(
@@ -315,10 +389,16 @@ function CalendarBody({
       }
     } else {
       toast(`${p.firm} quitado de tus programas seguidos.`);
-      const nextSet = new Set(result.items);
-      const remaining = programmes.filter((item) => nextSet.has(programmeKey(item))).length;
-      if (remaining === 0) setOnlyWatched(false);
+      if (nextCount === 0) setOnlyWatched(false);
     }
+    announce(
+      nextCount === 0
+        ? "No sigues ningún programa en este navegador."
+        : nextCount === 1
+          ? "Sigues 1 programa en este navegador."
+          : `Sigues ${nextCount} programas en este navegador.`,
+      "polite",
+    );
   };
 
   const rows = useMemo(
@@ -343,11 +423,15 @@ function CalendarBody({
       <div className={styles.controls}>
         <FilterBar activeCount={Number(industry !== null)}>
           <FilterGroup label="Industria">
-            <Chip pressed={industry === null} onClick={() => onIndustry(null)}>
+            <Chip pressed={industry === null} onClick={() => handleIndustryChange(null)}>
               Todas
             </Chip>
             {INDUSTRIES.map((i) => (
-              <Chip key={i.slug} pressed={industry === i.slug} onClick={() => onIndustry(i.slug)}>
+              <Chip
+                key={i.slug}
+                pressed={industry === i.slug}
+                onClick={() => handleIndustryChange(i.slug)}
+              >
                 {i.title}
               </Chip>
             ))}
@@ -383,7 +467,11 @@ function CalendarBody({
               <Chip
                 pressed={effectiveOnlyWatched}
                 count={watchedCount}
-                onClick={() => setOnlyWatched((prev) => !prev)}
+                onClick={() => {
+                  const next = !effectiveOnlyWatched;
+                  setOnlyWatched(next);
+                  announceSelection(industry, next);
+                }}
               >
                 Ver solo seguidos
               </Chip>
@@ -407,13 +495,13 @@ function CalendarBody({
           title="Ningún programa seguido en esta industria"
           headingLevel="h2"
           compact
-          live
           action={
             <Button
               variant="secondary"
               onClick={() => {
                 onIndustry(null);
                 setOnlyWatched(false);
+                announceSelection(null, false);
               }}
             >
               Ver todos los programas
@@ -444,7 +532,10 @@ function CalendarBody({
                           p={p}
                           status={statusFor(p)}
                           watched={watchedSet.has(programmeKey(p))}
+                          adding={addingKeys.has(programmeKey(p))}
                           onToggleWatch={() => handleToggleWatch(p)}
+                          onAddToTracker={() => void handleAddToTracker(p)}
+                          heading="h4"
                         />
                       ))}
                     </ul>
@@ -458,7 +549,9 @@ function CalendarBody({
                     p={p}
                     status={statusFor(p)}
                     watched={watchedSet.has(programmeKey(p))}
+                    adding={addingKeys.has(programmeKey(p))}
                     onToggleWatch={() => handleToggleWatch(p)}
+                    onAddToTracker={() => void handleAddToTracker(p)}
                   />
                 ))}
               </ul>
@@ -466,6 +559,7 @@ function CalendarBody({
           ) : !effectiveOnlyWatched ? (
             <EmptyState
               title="Aún no hay fechas publicadas"
+              headingLevel="h2"
               illustration={<RouteArt kind="dates" />}
               compact
               action={
@@ -499,7 +593,9 @@ function CalendarBody({
                         key={`${p.firm}-${p.programme}`}
                         p={p}
                         watched={watchedSet.has(programmeKey(p))}
+                        adding={addingKeys.has(programmeKey(p))}
                         onToggleWatch={() => handleToggleWatch(p)}
+                        onAddToTracker={() => void handleAddToTracker(p)}
                       />
                     ))}
                   </ul>
@@ -533,7 +629,7 @@ function latestCheck(rows: Programme[]): string {
 const INDUSTRY_SLUGS = new Set<string>(INDUSTRIES.map((i) => i.slug));
 
 /** Keeps the industry filter in the URL (`?industria=big-law`). */
-function CalendarUrl({ programmes }: { programmes: Programme[] }) {
+function CalendarUrl({ programmes, today }: { programmes: Programme[]; today?: string }) {
   const { get, set } = useFilterParams();
   const [industry, setIndustry] = useState<IndustrySlug | null>(() => {
     const raw = get("industria");
@@ -543,6 +639,7 @@ function CalendarUrl({ programmes }: { programmes: Programme[] }) {
     <CalendarBody
       programmes={programmes}
       industry={industry}
+      todayOverride={today}
       onIndustry={(slug) => {
         setIndustry(slug);
         set({ industria: slug });
@@ -554,16 +651,25 @@ function CalendarUrl({ programmes }: { programmes: Programme[] }) {
 export function CalendarView({
   programmes,
   companies = [],
+  today,
 }: {
   programmes: Programme[];
   companies?: readonly CompanyRef[];
+  today?: string;
 }) {
   return (
     <Companies value={companies}>
       <Suspense
-        fallback={<CalendarBody programmes={programmes} industry={null} onIndustry={() => {}} />}
+        fallback={
+          <CalendarBody
+            programmes={programmes}
+            industry={null}
+            todayOverride={today}
+            onIndustry={() => {}}
+          />
+        }
       >
-        <CalendarUrl programmes={programmes} />
+        <CalendarUrl programmes={programmes} today={today} />
       </Suspense>
     </Companies>
   );

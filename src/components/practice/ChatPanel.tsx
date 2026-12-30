@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { AiDisclosure } from "@/components/byok/AiDisclosure";
+import { useFocusOnTransition } from "@/lib/a11y/focus";
 import type { ChatMessage } from "@/lib/byok";
 import { START_MESSAGE } from "@/lib/practice/modes";
 import { appendDictation } from "@/lib/practice/voice";
@@ -26,6 +27,7 @@ export function Bubbles({ messages, streaming }: { messages: ChatMessage[]; stre
         ref={log}
         role="log"
         aria-live="polite"
+        aria-busy={Boolean(streaming)}
         aria-label="Conversación"
         className={styles.log}
         tabIndex={0}
@@ -64,7 +66,11 @@ export function Composer({
   onReadAloud: (on: boolean) => void;
 }) {
   const [text, setText] = useState("");
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const stopBtnRef = useRef<HTMLButtonElement>(null);
   const dictation = useDictation((t) => setText((cur) => appendDictation(cur, t)));
+
+  useFocusOnTransition(busy, busy ? stopBtnRef : textareaRef);
 
   function send() {
     const value = text.trim();
@@ -95,6 +101,7 @@ export function Composer({
         Tu respuesta
       </label>
       <textarea
+        ref={textareaRef}
         id="respuesta"
         className={styles.textarea}
         rows={3}
@@ -107,7 +114,7 @@ export function Composer({
       <VoiceBar d={dictation} readAloud={readAloud} onReadAloud={onReadAloud} />
       <div className={styles.composerActions}>
         {busy ? (
-          <Button variant="secondary" onClick={onStop}>
+          <Button ref={stopBtnRef} variant="secondary" onClick={onStop}>
             Detener
           </Button>
         ) : (

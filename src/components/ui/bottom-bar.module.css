@@ -36,9 +36,9 @@
 .list {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  height: var(--bottom-bar-h);
+  min-block-size: var(--bottom-bar-h);
   margin: 0;
-  padding: 0;
+  padding: var(--space-1) 0;
   list-style: none;
 }
 .list > li {
@@ -54,11 +54,11 @@
   inline-size: 100%;
   block-size: 100%;
   min-block-size: var(--tap);
-  padding: 0;
+  padding: 0 var(--space-0-5);
   border: 0;
   background: transparent;
   color: var(--color-text-muted);
-  /* 11 px: "Herramientas" must fit a fifth of 375 px without touching its neighbour. */
+  /* 11 px: long Spanish labels wrap cleanly at narrow viewports and up to 200% text resize. */
   font: 500 0.6875rem / 1.2 var(--font-sans);
   text-decoration: none;
   cursor: pointer;
@@ -74,6 +74,7 @@
   display: grid;
   place-items: center;
   inline-size: 3.25rem;
+  max-inline-size: 100%;
   block-size: 1.75rem;
   border-radius: var(--radius-full);
 }
@@ -87,9 +88,10 @@
 }
 .label {
   max-inline-size: 100%;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: clip;
+  text-align: center;
+  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
+  hyphens: auto;
   letter-spacing: 0;
 }
 .item:active .icon {

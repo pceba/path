@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Button } from "@/components/ui";
+import { useMemo, useRef, useState, type RefObject } from "react";
+import { announce, Button } from "@/components/ui";
+import { useReturnFocus } from "@/lib/a11y/focus";
 import {
   addApplication,
   deleteApplication,
@@ -21,14 +22,18 @@ const byCreated = (a: Application, b: Application) => (a.created_at < b.created_
 export function RemoteTracker({
   initial,
   companies,
+  fallbackRef,
 }: {
   initial: Application[];
   companies: readonly CompanyRef[];
+  fallbackRef?: RefObject<HTMLElement | null>;
 }) {
   const [items, setItems] = useState(initial);
   const local = useLocalApplications();
   const [importing, setImporting] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
+  const trackerRootRef = useRef<HTMLDivElement>(null);
+  const dismissedByUserRef = useRef(false);
 
   const actions = useMemo<TrackerActions>(
     () => ({
@@ -58,17 +63,44 @@ export function RemoteTracker({
 
   const pending = local.items?.length ?? 0;
 
+  useReturnFocus(pending > 0, fallbackRef ?? trackerRootRef, trackerRootRef, {
+    preventScroll: true,
+    shouldReturnFocus: () => {
+      if (!dismissedByUserRef.current) return false;
+      dismissedByUserRef.current = false;
+      return true;
+    },
+  });
+
   async function importLocal() {
     setImporting(true);
     setImportError(null);
-    const r = await importApplications(local.items ?? []);
-    setImporting(false);
-    if (r.error || !r.items) {
-      setImportError(r.error ?? "No hemos podido importarlas.");
-      return;
+    const count = pending;
+    try {
+      const r = await importApplications(local.items ?? []);
+      if (r.error || !r.items) {
+        const msg = r.error ?? "No hemos podido importarlas.";
+        setImportError(msg);
+        announce(msg, "assertive");
+        return;
+      }
+      const importedCount = r.items.length || count;
+      setItems((cur) => [...cur, ...r.items!].sort(byCreated));
+      dismissedByUserRef.current = true;
+      local.clear();
+      announce(
+        importedCount === 1
+          ? "1 candidatura importada a tu cuenta."
+          : `${importedCount} candidaturas importadas a tu cuenta.`,
+        "polite",
+      );
+    } catch {
+      const msg = "No hemos podido importarlas.";
+      setImportError(msg);
+      announce(msg, "assertive");
+    } finally {
+      setImporting(false);
     }
-    setItems((cur) => [...cur, ...r.items!].sort(byCreated));
-    local.clear();
   }
 
   const banner =
@@ -91,6 +123,7 @@ export function RemoteTracker({
       companies={companies}
       actions={actions}
       banner={banner}
+      containerRef={trackerRootRef}
       storageNote="Con tu cuenta, se guardan en ella y las ves desde cualquier dispositivo."
     />
   );
