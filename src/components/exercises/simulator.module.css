@@ -186,6 +186,51 @@
   color: var(--color-danger);
 }
 
+.fieldStatus {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--space-1-5);
+  margin: 0;
+  font: 500 var(--text-xs) / 1.35 var(--font-sans);
+  color: var(--color-text-muted);
+}
+
+.fieldStatus[data-state="good"] {
+  color: var(--color-success);
+}
+
+.fieldStatus[data-state="bad"] {
+  color: var(--color-danger);
+}
+
+.fieldStatusIcon {
+  flex: none;
+  inline-size: var(--icon-xs);
+  block-size: var(--icon-xs);
+  margin-block-start: var(--space-0-5);
+}
+
+.optionContent {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.optionCue {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font: 600 var(--text-xs) / 1.25 var(--font-sans);
+}
+
+.optionCue[data-state="good"] {
+  color: var(--color-success);
+}
+
+.optionCue[data-state="bad"] {
+  color: var(--color-danger);
+}
+
 /* --- Drop-downs --- */
 .selectGrid {
   display: grid;
