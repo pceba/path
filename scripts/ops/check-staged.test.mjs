@@ -9,6 +9,23 @@ import { checkStaged } from "./check-staged.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
+function resolveSh() {
+  if (process.platform !== "win32") return "sh";
+  if (!spawnSync("sh", ["-c", "exit 0"]).error) return "sh";
+  try {
+    const execPath = execFileSync("git", ["--exec-path"], { encoding: "utf8" }).trim();
+    for (const rel of ["../../../bin/sh.exe", "../../bin/sh.exe", "../../../usr/bin/sh.exe"]) {
+      const candidate = path.resolve(execPath, rel);
+      if (fs.existsSync(candidate)) return candidate;
+    }
+  } catch {
+    // Fall back to PATH lookup.
+  }
+  return "sh";
+}
+
+const SH_BIN = resolveSh();
+
 function git(cwd, args) {
   return execFileSync("git", args, { cwd, encoding: "utf8" });
 }
@@ -27,7 +44,11 @@ function createTempRepo(t) {
   for (const configFile of [".prettierrc.json", ".prettierignore", "eslint.config.mjs"]) {
     fs.copyFileSync(path.join(REPO_ROOT, configFile), path.join(dir, configFile));
   }
-  fs.symlinkSync(path.join(REPO_ROOT, "node_modules"), path.join(dir, "node_modules"), "dir");
+  fs.symlinkSync(
+    path.join(REPO_ROOT, "node_modules"),
+    path.join(dir, "node_modules"),
+    process.platform === "win32" ? "junction" : "dir",
+  );
 
   fs.mkdirSync(path.join(dir, ".githooks"), { recursive: true });
   fs.copyFileSync(
@@ -101,7 +122,7 @@ test("fails ESLint when staged blob has lint warnings (zero-warning policy) even
   assert.ok(result.eslintWarningCount > 0);
   assert.match(result.eslintOutput, /@typescript-eslint\/no-unused-vars/);
 
-  const hookRun = spawnSync("sh", [".githooks/pre-commit"], {
+  const hookRun = spawnSync(SH_BIN, [".githooks/pre-commit"], {
     cwd: repo,
     encoding: "utf8",
   });
@@ -167,7 +188,7 @@ test(".githooks/pre-commit rejects staged-dirty/working-tree-clean and accepts s
   git(repo, ["add", "src/hook-check.mjs"]);
   writeFile(repo, "src/hook-check.mjs", "export const x = 1;\n");
 
-  const failedRun = spawnSync("sh", [".githooks/pre-commit"], {
+  const failedRun = spawnSync(SH_BIN, [".githooks/pre-commit"], {
     cwd: repo,
     encoding: "utf8",
   });
@@ -178,7 +199,7 @@ test(".githooks/pre-commit rejects staged-dirty/working-tree-clean and accepts s
   git(repo, ["add", "src/hook-check.mjs"]);
   writeFile(repo, "src/hook-check.mjs", "const x=1;x=2\n");
 
-  const passedRun = spawnSync("sh", [".githooks/pre-commit"], {
+  const passedRun = spawnSync(SH_BIN, [".githooks/pre-commit"], {
     cwd: repo,
     encoding: "utf8",
   });

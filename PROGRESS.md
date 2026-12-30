@@ -1,32 +1,32 @@
 # PROGRESS
 
-Last updated: 2026-12-30 (PR integration batch #54–#98 + mobile E2E fixes)
+Last updated: 2026-12-30 (public repo CI restored, PR batch #100–#150 + E2E fixes)
 
 ## Current step
 
-Integrated 44 PRs (`#54`–`#98`, excluding `#61` closed as superseded by `#95`) covering a11y live
-regions and focus management, WASM Web Worker offloading, security/CSP/CSRF hardening, Supabase
-RLS/index/RPC migrations, bundle and CI improvements. Local `verify`, `build`, `bundle-budget`,
-`check-sponsorships`, `e2e:smoke`, and affected mobile-375/desktop E2E suites are green.
+`pceba/path` is now public with GitHub Actions green (`check`, `security`, `rust`, `wasm`,
+`supabase-rls`). Integrated 46+ PRs in the second batch (`#100`–`#149`, closing `#111` as
+superseded by `#143`): Rust/security (`#113` `serde-saphyr`, `#114` `jiff`, `#110` `aws-lc-rs`,
+`#132` parallel sources), Supabase RLS/indexes (`#130`, `#139`), CI/hooks (`#102`–`#107`, `#116`),
+bundle splits (`#147`, `#148`), a11y/UX improvements, and full-E2E selector fixes.
 
 ## Next task
 
-1. Increase/reset GitHub Actions spending limit and re-run `CI` on `main` (specifically `supabase-rls`
-   for migrations from `#80`, `#84`, `#92`).
-2. Apply the 5 new Supabase migrations (`supabase db push`) in production (21 total; 16 applied).
+1. Merge `#117`, `#145`, and `#150` once Stitch Loop rebases their WASM binaries onto `#114` (`jiff`).
+2. Apply the 7 new Supabase migrations (`supabase db push`) in production (23 total; 16 applied).
 3. Give the owner role for `/admin` once Pablo has an account with 2FA.
-4. Dependabot PRs `#35` (thiserror) and `#42` (TypeScript 7).
+4. Dependabot PRs (`#42` TypeScript 7, `#146` Cargo minor-and-patch).
 
 ## Open threads
 
-- Supabase: 16 of 21 migrations applied in prod; 5 new (`#58`, `#64`, `#80`, `#84`, `#92`) pending push.
-- GitHub Actions hit its account spending limit around `#76`; Vercel Hobby also hit its daily build
-  rate limit at `#97`. Re-run CI on `main` once quota is available.
-- The nightly secret scan uses exact-line ignores in `.gitleaksignore`; only add after confirming fake.
+- Supabase: 16 of 23 migrations applied in prod; 7 new (`#58`, `#64`, `#80`, `#84`, `#92`, `#130`,
+  `#139`) passed CI `supabase-rls` pgTAP and are pending `supabase db push`.
+- Full 2-shard Playwright `e2e` runs nightly (`37 2 * * *` UTC) or via `workflow_dispatch`
+  (`full_e2e: true`); `e2e:smoke` runs on every PR (`#107`).
 - Company profiles still need a human reviewer (`reviewer: pendiente`; next review 2027-06-29). KPMG has
   no head office on its profile because the sources disagree.
 - Port 3000 may belong to another project on this machine: run e2e with `BASE_URL`, `DEV_URL` and
-  `FIXTURE_URL` against servers on other ports, and against `next start`.
+  `FIXTURE_URL` against `next start` on other ports.
 
 ## Human-only launch queue (Feb 2027)
 
