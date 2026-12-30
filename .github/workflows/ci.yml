@@ -95,6 +95,7 @@ jobs:
       - run: npm run format:check
       - run: npm test
       - run: npm run test:scripts
+      - run: node scripts/check-wasm-stamp.mjs
       - run: npm run build
       - name: Bundle budget (First Load JS ≤ 200 kB gzip per route, WASM only on /encaje)
         run: node scripts/bundle-budget.mjs
