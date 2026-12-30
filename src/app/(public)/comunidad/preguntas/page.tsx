@@ -8,12 +8,6 @@ export const metadata: Metadata = {
     "Dudas de estudiantes sobre industrias, procesos y preparación, sin mensajes privados.",
 };
 
-const CRUMBS = [
-  { href: ROUTES.home, label: "Inicio" },
-  { href: ROUTES.community, label: "Comunidad" },
-  { href: ROUTES.communityQuestions, label: "Preguntas y respuestas" },
-];
-
 const SECTIONS = [
   {
     title: "Preguntas recientes",
@@ -29,29 +23,14 @@ const SECTIONS = [
   },
 ];
 
-const LINKS = [
-  {
-    href: ROUTES.community,
-    label: "Comunidad",
-    text: "Todo lo que hay en Comunidad.",
-  },
-  {
-    href: ROUTES.prep,
-    label: "Preparación",
-    text: "Las guías, ejercicios y práctica de Path.",
-  },
-];
-
 export default function Page() {
   return (
     <OutlinePage
-      crumbs={CRUMBS}
-      eyebrow="Comunidad"
+      trail={[{ href: ROUTES.community, label: "Comunidad" }]}
       scene="questions"
       title="Preguntas y respuestas"
       lead="Dudas de estudiantes sobre industrias, procesos y preparación, con respuestas públicas y sin mensajes privados."
       sections={SECTIONS}
-      links={LINKS}
     />
   );
 }

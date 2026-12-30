@@ -9,14 +9,13 @@
   color: var(--color-text-body);
   font-size: var(--text-base);
   line-height: 1.65;
-  counter-reset: guide-section;
 }
 
 /* --- One surface per section ----------------------------------------------------------------- */
 .body > section {
   container-type: inline-size;
   min-inline-size: 0;
-  padding: clamp(1.25rem, 0.75rem + 2vw, 2.25rem);
+  padding: var(--pad-sheet);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
@@ -52,9 +51,9 @@
 /* --- Headings -------------------------------------------------------------------------------- */
 .h2 {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: var(--space-3);
-  font: var(--weight-display) var(--text-2xl) / 1.15 var(--font-display);
+  font: var(--weight-display) var(--text-2xl) / 1.12 var(--font-display);
   letter-spacing: var(--tracking-display);
   color: var(--color-text);
   text-wrap: balance;
@@ -63,35 +62,6 @@
 }
 .body > section > .h2 + * {
   margin-block-start: var(--space-5);
-}
-/* The number and the icon share one plate, the same as `Block`. */
-.h2Icon,
-.body:has(section[data-kind="topic"] ~ section[data-kind="topic"])
-  > section[data-kind="topic"]
-  > .h2::before {
-  flex: none;
-  display: grid;
-  place-items: center;
-  align-self: start;
-  inline-size: 2.25rem;
-  block-size: 2.25rem;
-  border-radius: var(--radius-md);
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-}
-.h2Icon {
-  background: var(--color-surface);
-}
-.body > section[data-kind="topic"] {
-  counter-increment: guide-section;
-}
-/* Empty alt text: heading names stay exact for assistive tech and tests. */
-.body:has(section[data-kind="topic"] ~ section[data-kind="topic"])
-  > section[data-kind="topic"]
-  > .h2::before {
-  content: counter(guide-section) / "";
-  font: 600 var(--text-base) / 1 var(--font-sans);
-  font-variant-numeric: var(--numeric-tabular);
 }
 .experience {
   display: inline-block;
@@ -285,7 +255,7 @@
   }
 }
 
-/* Steps hang from one line, like the route on the home. */
+/* Steps hang from one line, like the route on the home: the same as `Timeline`. */
 .body [data-list="steps"] {
   counter-reset: guide-step;
 }
@@ -293,7 +263,7 @@
   position: relative;
   display: grid;
   gap: var(--space-1);
-  padding: 0 0 var(--space-6) var(--space-12);
+  padding: 0 0 var(--space-6) var(--space-8);
   counter-increment: guide-step;
 }
 .body [data-list="steps"] > li:last-child {
@@ -302,25 +272,21 @@
 .body [data-list="steps"] > li::before {
   content: counter(guide-step) / "";
   position: absolute;
-  inset-block-start: -0.2rem;
+  inset-block-start: 0;
   inset-inline-start: 0;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  inline-size: 2rem;
-  block-size: 2rem;
-  background: var(--color-accent);
-  border-radius: 50%;
-  color: var(--color-accent-contrast);
-  font: 600 var(--text-sm) / 1 var(--font-sans);
-  font-variant-numeric: var(--numeric-tabular);
+  /* The numeral of every numbered list (.numeral). */
+  font: var(--weight-display) var(--text-xl) / 1.1 var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--color-accent);
 }
 .body [data-list="steps"] > li:not(:last-child)::after {
   content: "";
   position: absolute;
-  inset-block: 1.8rem 0.2rem;
-  inset-inline-start: calc(1rem - 1px);
-  border-inline-start: 2px solid var(--color-accent-soft);
+  inset-block: 1.75rem 0.25rem;
+  inset-inline-start: 0.375rem;
+  inline-size: 2px;
+  background-image: linear-gradient(to bottom, var(--color-rule) 40%, transparent 0);
+  background-size: 2px var(--space-3);
 }
 .body [data-list="steps"] [data-desc] {
   max-inline-size: var(--measure);
@@ -361,15 +327,10 @@
   position: absolute;
   inset-inline-start: 0;
   inset-block-start: 0.1em;
-  display: inline-grid;
-  place-items: center;
-  inline-size: 1.5rem;
-  block-size: 1.5rem;
-  border-radius: var(--radius-full);
-  background: var(--color-accent-soft);
+  /* The numeral of every numbered list (.numeral). */
+  font: var(--weight-display) var(--text-xl) / 1.2 var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
   color: var(--color-accent);
-  font: 600 var(--text-xs) / 1 var(--font-sans);
-  font-variant-numeric: var(--numeric-tabular);
 }
 .body > section > ol:not([class], [data-list]) > li + li {
   margin-block-start: var(--space-4);
@@ -380,7 +341,7 @@
   list-style: none;
   margin-block: var(--space-3) var(--space-1);
   padding-inline-start: var(--space-4);
-  border-inline-start: 2px solid var(--color-border);
+  border-inline-start: 1px solid var(--color-border);
 }
 .body > section > :is(ul, ol):not([class]) li :is(ul, ol) > li {
   font-size: var(--text-sm);

@@ -1,7 +1,15 @@
 .root {
   display: grid;
-  gap: var(--space-6);
-  padding-block-end: var(--space-12);
+  gap: var(--gap-intro);
+  min-width: 0;
+}
+/* The page header already brings the gap under it. */
+.pageHead {
+  margin-block-end: calc(-1 * var(--gap-intro));
+}
+.controls {
+  display: grid;
+  gap: var(--gap-cards);
   min-width: 0;
 }
 
@@ -36,7 +44,6 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  margin-block-start: var(--space-4);
 }
 .count {
   margin: 0;
@@ -58,20 +65,20 @@
 }
 
 .group {
-  display: grid;
-  gap: var(--space-4);
+  composes: section from "@/components/ui/section.module.css";
+}
+.group + .group {
+  margin-block-start: calc(var(--space-section) - var(--gap-intro));
 }
 .groupTitle {
-  margin: var(--space-4) 0 0;
-  font: var(--weight-display) var(--text-2xl) / var(--leading-tight) var(--font-display);
-  letter-spacing: var(--tracking-display);
+  composes: title from "@/components/ui/section.module.css";
 }
 .list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--space-4);
+  gap: var(--gap-cards);
   /* Two columns on a wide screen: a question is a short block, not a long article. */
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
 }
@@ -84,7 +91,7 @@
   grid-template-rows: subgrid;
   row-gap: 0;
   min-width: 0;
-  padding: var(--space-5);
+  padding: var(--pad-card);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
@@ -98,7 +105,7 @@
 .actions {
   margin-block-start: var(--space-5);
   padding-block-start: var(--space-4);
-  border-block-start: 1px solid var(--color-rule);
+  border-block-start: 1px solid var(--color-border);
 }
 .block:target {
   border-color: var(--color-accent);
@@ -182,7 +189,7 @@
   display: grid;
   gap: var(--space-2);
   max-width: var(--measure);
-  padding-block-start: var(--space-6);
+  padding-block-start: var(--space-5);
   border-block-start: 1px solid var(--color-border);
   font: 400 var(--text-sm) / var(--leading-normal) var(--font-sans);
   color: var(--color-text-body);

@@ -7,12 +7,6 @@ export const metadata: Metadata = {
   description: "Encuentra a otra persona para simular entrevistas. Solo para mayores de 18 años.",
 };
 
-const CRUMBS = [
-  { href: ROUTES.home, label: "Inicio" },
-  { href: ROUTES.community, label: "Comunidad" },
-  { href: ROUTES.peerPractice, label: "Práctica en pareja" },
-];
-
 const SECTIONS = [
   {
     title: "Solo mayores de 18",
@@ -32,29 +26,14 @@ const SECTIONS = [
   },
 ];
 
-const LINKS = [
-  {
-    href: ROUTES.questionBank,
-    label: "Banco de preguntas",
-    text: "Preguntas tipo y una rúbrica imprimible.",
-  },
-  {
-    href: ROUTES.practiceAi,
-    label: "Práctica con IA",
-    text: "Ensaya ya, sin esperar a una pareja.",
-  },
-];
-
 export default function Page() {
   return (
     <OutlinePage
-      crumbs={CRUMBS}
-      eyebrow="Comunidad"
+      trail={[{ href: ROUTES.community, label: "Comunidad" }]}
       scene="practice"
       title="Práctica en pareja (18+)"
       lead="Simula entrevistas con otra persona que también se prepara. Solo para mayores de 18 años."
       sections={SECTIONS}
-      links={LINKS}
     />
   );
 }

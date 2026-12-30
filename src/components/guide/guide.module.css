@@ -104,57 +104,38 @@
 }
 
 /* --- Hero: text beside the industry photo, faded into the paper ------------------------------ */
+/* The title starts where it does on every other page, so the photo aligns to the top, not the middle. */
 .hero {
   display: grid;
-  gap: var(--space-2) var(--space-10);
-  align-items: center;
-}
-.hero[data-variant="hub"] {
   gap: var(--space-2) var(--space-8);
+  align-items: start;
+  padding-block-end: var(--gap-intro);
 }
-.hero[data-variant="hub"] > header {
-  padding-block: var(--space-2) var(--space-3);
+.hero > header {
+  padding-block-end: 0;
 }
 @media (min-width: 56rem) {
   .hero {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
-  }
-  .hero[data-variant="hub"] {
     grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
-  }
-  .hero[data-variant="hub"] > header {
-    padding-block: var(--space-3) var(--space-3);
-  }
-  .hero[data-variant="section"] {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
   }
 }
 @media (min-width: 80rem) {
-  .hero[data-variant="hub"] {
+  .hero {
     grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
   }
 }
 .heroPhoto {
-  order: -1;
   position: relative;
+  margin-block-start: var(--space-4);
   aspect-ratio: 5 / 2;
   overflow: hidden;
   border-radius: var(--radius-xl);
   background: var(--color-sunken);
 }
-.hero[data-variant="hub"] .heroPhoto {
-  aspect-ratio: 3 / 1;
-}
 @media (min-width: 56rem) {
   .heroPhoto {
-    order: 0;
-    aspect-ratio: 4 / 3;
-  }
-  .hero[data-variant="hub"] .heroPhoto {
+    margin-block-start: 0;
     aspect-ratio: 16 / 9;
-  }
-  .hero[data-variant="section"] .heroPhoto {
-    aspect-ratio: 16 / 11;
   }
 }
 .photo {
@@ -239,7 +220,7 @@
   justify-items: start;
   gap: var(--space-2);
   min-inline-size: 0;
-  padding: clamp(1.25rem, 0.75rem + 2vw, 2.25rem);
+  padding: var(--pad-sheet);
 }
 @media (min-width: 48rem) {
   .sectionHero {
@@ -263,22 +244,11 @@
   color: var(--color-accent);
   font-variant-numeric: var(--numeric-tabular);
 }
-.sectionEyebrow::before {
-  content: "";
-  flex: none;
-  inline-size: 1.5rem;
-  block-size: 0.45rem;
-  background:
-    radial-gradient(circle at 1px 50%, currentColor 1px, transparent 1.2px) 0 0 / 5px 100% repeat-x,
-    radial-gradient(circle at 50% 50%, currentColor 2.75px, transparent 3.25px) 100% 0 / 0.45rem
-      100% no-repeat;
-  opacity: 0.85;
-}
 .sectionTitle {
   margin: 0;
   font-family: var(--font-display);
   font-weight: var(--weight-display);
-  font-size: var(--text-3xl);
+  font-size: var(--text-h1);
   line-height: var(--leading-display);
   letter-spacing: var(--tracking-display-lg);
   color: var(--color-text);
@@ -338,45 +308,12 @@
   gap: var(--space-1);
 }
 
-/* --- Blocks on the industry page: a title column beside the content -------------------------- */
-.block {
-  display: grid;
-  gap: var(--space-5);
-  padding-block-start: var(--space-8);
-}
-.block + .block {
-  margin-block-start: var(--space-8);
-  padding-block-start: var(--space-10);
-  border-block-start: 1px solid var(--color-border);
-}
-@media (min-width: 64rem) {
-  .block {
-    grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
-    gap: var(--space-10);
-  }
-  .blockTitle {
-    position: sticky;
-    inset-block-start: calc(var(--header-h) + var(--space-6));
-    align-self: start;
-  }
-}
-.blockTitle {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-weight: var(--weight-display);
-  line-height: var(--leading-tight);
-  letter-spacing: var(--tracking-display-lg);
-  color: var(--color-text);
-  text-wrap: balance;
-}
 .hubMeta {
   margin: 0 0 var(--space-2);
   max-inline-size: fit-content;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-border);
-  border-inline-start: 3px solid var(--color-rule);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
   font-size: var(--text-xs);
   line-height: 1.45;

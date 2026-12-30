@@ -1,12 +1,12 @@
 .view {
-  margin-block-start: var(--space-4);
-  display: grid;
-  gap: var(--space-10);
+  composes: sections from "@/components/ui/section.module.css";
 }
 
 .controls {
   display: grid;
   gap: var(--space-3);
+  /* The filters belong to the first list: nearer to it than one section is to the next. */
+  margin-block-end: calc(var(--gap-intro) - var(--space-section));
 }
 
 .exportRow {
@@ -29,10 +29,10 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3) var(--space-4);
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-3) var(--pad-card);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
 }
 .watchSummary {
   margin: 0;
@@ -68,30 +68,7 @@
 
 /* Per-programme watch toggle button. */
 .watchBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1-5);
-  min-block-size: var(--tap);
-  padding: var(--space-1-5) var(--space-3);
-  border: 1px solid var(--color-border-control);
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: 500 var(--text-sm) / 1.2 var(--font-sans);
-  cursor: pointer;
-  user-select: none;
-}
-.watchBtnOn {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-accent-contrast);
-}
-.watchBtn:focus-visible {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 2px;
-}
-.watchBtn:active {
-  scale: 0.98;
+  composes: chip from "@/components/ui/chip.module.css";
 }
 .watchIcon {
   flex: none;
@@ -99,35 +76,22 @@
   block-size: 1rem;
 }
 @media (hover: hover) and (pointer: fine) {
-  .watchBtn:not(.watchBtnOn):hover {
-    background: var(--color-bg);
-    border-color: var(--color-text);
-  }
-  .watchBtnOn:hover {
-    background: var(--color-accent-hover);
-    border-color: var(--color-accent-hover);
-  }
   .alertLink:hover {
     color: var(--color-accent-hover);
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .watchBtn {
-    transition:
-      background-color var(--dur-fast) var(--ease-enter),
-      border-color var(--dur-fast) var(--ease-enter),
-      color var(--dur-fast) var(--ease-enter),
-      scale var(--dur-fast) var(--ease-enter);
-  }
-}
 
+.section {
+  composes: section from "@/components/ui/section.module.css";
+}
 .h2 {
-  margin: 0 0 var(--space-5);
-  font: var(--weight-display) var(--text-2xl) / 1.15 var(--font-display);
-  letter-spacing: var(--tracking-display);
+  composes: title from "@/components/ui/section.module.css";
+}
+.monthGroup + .monthGroup {
+  margin-block-start: var(--space-8);
 }
 .month {
-  margin: var(--space-4) 0 var(--space-2);
+  margin: 0 0 var(--space-3);
   font: var(--weight-display) var(--text-lg) / 1.2 var(--font-display);
   text-transform: capitalize;
 }
@@ -154,7 +118,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-4) var(--space-5) 0;
+  padding: var(--pad-card) var(--pad-card) 0;
 }
 .firmHead {
   display: flex;
@@ -193,7 +157,7 @@
   display: grid;
   align-content: start;
   gap: var(--space-1);
-  padding: var(--space-3) var(--space-5) var(--space-4);
+  padding: var(--space-3) var(--pad-card) var(--space-4);
 }
 .dates {
   margin: 0;
@@ -218,7 +182,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-3);
-  padding: var(--space-3) var(--space-5);
+  padding: var(--space-3) var(--pad-card);
   background: var(--color-bg);
   border-block-start: 1px solid var(--color-border);
 }
@@ -234,7 +198,7 @@
 
 /* Programmes without dates, one group per industry. */
 .group + .group {
-  margin-block-start: var(--space-8);
+  margin-block-start: calc(var(--space-8) - var(--gap-head));
 }
 .groupTitle {
   margin: 0 0 var(--space-3);
@@ -246,10 +210,6 @@
   color: var(--color-text-muted);
   font-variant-numeric: var(--numeric-tabular);
 }
-.checked {
-  margin-block-start: var(--space-4);
-}
-
 /* 12-month timeline: desktop only; phones get the list grouped by month. */
 .desktopOnly {
   display: none;
@@ -263,7 +223,6 @@
   }
   ul.desktopOnly {
     display: grid;
-    margin-block-start: var(--space-5);
   }
   .mobileOnly {
     display: none;

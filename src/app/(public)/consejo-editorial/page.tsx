@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Scene } from "@/components/art/Scene";
 import { ErrorReportLink } from "@/components/guide/ErrorReportLink";
-import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { ButtonLink, Callout, Page, PageHeader, ROUTES } from "@/components/ui";
+import { ButtonLink, Callout, Colophon, Page, PageHeader, ROUTES } from "@/components/ui";
+import button from "@/components/ui/button.module.css";
 import { articleJsonLd, breadcrumbJsonLd, canonicalUrl } from "@/lib/seo/structured-data";
 import styles from "./consejo-editorial.module.css";
 
@@ -118,13 +118,6 @@ export default function ConsejoEditorialPage() {
     <Page wide>
       <JsonLd data={breadcrumbs} />
       <JsonLd data={articleSchema} />
-      <Breadcrumbs
-        items={[
-          { href: ROUTES.home, label: "Inicio" },
-          { href: ROUTES.editorialBoard, label: "Consejo editorial" },
-        ]}
-      />
-
       <PageHeader
         aside={<Scene kind="editorial" />}
         eyebrow="Transparencia editorial"
@@ -270,20 +263,22 @@ export default function ConsejoEditorialPage() {
             </p>
             <div className={styles.ctaActions}>
               {mailtoHref ? (
-                <a href={mailtoHref} className={styles.primaryAction}>
+                <a href={mailtoHref} className={`${button.button} ${button.primary}`}>
                   Proponerme como revisor
                 </a>
               ) : (
                 <ButtonLink href={ROUTES.contribute}>Proponerme como revisor</ButtonLink>
               )}
-              <Link href="/industrias" className={styles.secondaryLink}>
+              <ButtonLink href={ROUTES.industries} variant="secondary">
                 Ver las guías actuales
-              </Link>
+              </ButtonLink>
             </div>
           </div>
         </section>
 
-        <ErrorReportLink pagePath={PAGE_PATH} pageTitle={PAGE_TITLE} />
+        <Colophon flush>
+          <ErrorReportLink pagePath={PAGE_PATH} pageTitle={PAGE_TITLE} />
+        </Colophon>
       </div>
     </Page>
   );

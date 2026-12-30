@@ -15,7 +15,6 @@ export default async function DevEncajePage() {
     <Shell>
       <Page narrow>
         <PageHeader
-          size="tool"
           eyebrow="Desarrollo"
           title="Tu encaje"
           lead="Sube tu CV, revisa lo que detectamos y mira qué ofertas te convienen mirar primero."

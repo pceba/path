@@ -59,8 +59,7 @@ export default function EmpezarPage() {
     <Page wide>
       <PageHeader
         aside={<Scene kind="start" />}
-        size="tool"
-        eyebrow="Empezar"
+        eyebrow="Tu punto de partida"
         title="¿En qué punto estás?"
         lead="Elige lo que más se parece a tu situación hoy y te llevamos a la página que te sirve. No hace falta cuenta y no guardamos tu respuesta."
       />

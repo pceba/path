@@ -43,7 +43,7 @@ const KEYWORDS: Record<string, string> = {
   [ROUTES.start]: "triaje comenzar empezar",
   [ROUTES.industries]: "mapa sectores comparar",
   [ROUTES.diagnostic]: "test quiz",
-  [ROUTES.prep]: "preparar procesos",
+  [ROUTES.prep]: "preparacion preparar procesos",
   [ROUTES.cvBlock]: "curriculum carta plantillas ats",
   [ROUTES.cvReview]: "curriculum cv ia clave byok",
   [ROUTES.exercises]: "casos modelizacion flashcards calculo",
@@ -153,14 +153,6 @@ export function buildPaletteItems(): PaletteItem[] {
       }
     }
     if (pillar.id === "comunidad") {
-      add({
-        id: "reto-path",
-        group,
-        title: "Reto Path",
-        hint: "Competiciones universitarias de casos co-organizadas con clubes.",
-        href: ROUTES.retoPath,
-        keywords: KEYWORDS[ROUTES.retoPath],
-      });
       add({
         id: "consejo-editorial",
         group,

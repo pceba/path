@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ButtonLink, formatDate, Page, ROUTES } from "@/components/ui";
+import { ButtonLink, Colophon, formatDate, Page, ROUTES } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { CHAPTER_PHOTOS } from "@/components/guide/chapter-photos";
 import { CopyLink } from "@/components/guide/CopyLink";
@@ -16,7 +16,6 @@ import { HubCompanies } from "@/components/industries/hub/HubCompanies";
 import { HubTools } from "@/components/industries/hub/HubTools";
 import hub from "@/components/industries/hub/hub.module.css";
 import { HubExerciseStatus } from "@/components/study/HubExerciseStatus";
-import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
   CHAPTER_GROUPS,
@@ -114,18 +113,10 @@ export default async function IndustryHub({ params }: { params: Promise<{ slug: 
           { name: industry.title, path: hubPath },
         ])}
       />
-      <Breadcrumbs
-        items={[
-          { href: ROUTES.home, label: "Inicio" },
-          { href: ROUTES.industries, label: "Industrias" },
-          { href: hubPath, label: industry.title },
-        ]}
-      />
-
       {/* Band 1: header */}
       <GuideHero
         slug={industry.slug}
-        eyebrow="Industria"
+        trail={[{ href: ROUTES.industries, label: "Industrias" }]}
         title={industry.title}
         lead={industry.line}
         facts={[
@@ -238,7 +229,9 @@ export default async function IndustryHub({ params }: { params: Promise<{ slug: 
         </section>
       ) : null}
 
-      <ErrorReportLink pagePath={hubPath} pageTitle={industry.title} />
+      <Colophon>
+        <ErrorReportLink pagePath={hubPath} pageTitle={industry.title} />
+      </Colophon>
     </Page>
   );
 }

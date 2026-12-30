@@ -7,13 +7,8 @@ export default function Loading() {
     <Page wide>
       <PageHeader
         aside={<Scene kind="offers" />}
-        size="tool"
-        eyebrow="Ofertas"
-        title={
-          <>
-            Ofertas junior <em>en España</em>
-          </>
-        }
+        eyebrow="Oportunidades"
+        title="Ofertas junior en España"
       />
       <PostingsSkeleton />
     </Page>

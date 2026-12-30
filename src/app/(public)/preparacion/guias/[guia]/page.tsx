@@ -19,7 +19,7 @@ import { Related } from "@/components/nav/Related";
 import { ResourceList } from "@/components/nav/ResourceList";
 import { Outline } from "@/components/outline/Outline";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { formatDate, Page, ReviewedBy, ROUTES, SourceList } from "@/components/ui";
+import { Colophon, formatDate, Page, ReviewedBy, ROUTES, SourceList } from "@/components/ui";
 import { articleJsonLd, breadcrumbJsonLd, canonicalUrl } from "@/lib/seo/structured-data";
 import {
   getIndustry,
@@ -118,13 +118,7 @@ export default async function PreparationGuide({ params }: { params: Params }) {
       ) : null}
       {loaded ? <ReadingProgress /> : null}
       {loaded && loaded.cited.length > 0 ? <CitationEnhancer /> : null}
-      <Breadcrumbs
-        items={[
-          { href: ROUTES.home, label: "Inicio" },
-          { href: ROUTES.prep, label: "Preparación" },
-          { href: path, label: prep.title },
-        ]}
-      />
+      <Breadcrumbs items={[{ href: ROUTES.prep, label: "Preparación" }]} />
       <ChapterShell className={guide.layout} dataArticle={Boolean(loaded)}>
         <PrepNav current={prep.slug} toc={loaded?.toc} />
 
@@ -171,7 +165,7 @@ export default async function PreparationGuide({ params }: { params: Params }) {
                 <GuideArticleBody>
                   <Content components={components} />
                 </GuideArticleBody>
-                <footer className={styles.foot}>
+                <Colophon flush>
                   {loaded.cited.length ? (
                     <SourceList sources={loaded.sources} only={loaded.cited} />
                   ) : null}
@@ -183,7 +177,7 @@ export default async function PreparationGuide({ params }: { params: Params }) {
                     />
                   ) : null}
                   <ErrorReportLink pagePath={path} pageTitle={`Preparación: ${prep.title}`} />
-                </footer>
+                </Colophon>
               </article>
             </>
           ) : (

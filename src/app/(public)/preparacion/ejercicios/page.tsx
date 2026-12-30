@@ -9,7 +9,6 @@ import { LazyFlashcardDrill } from "@/components/exercises/LazyFlashcardDrill";
 import { MathDrill } from "@/components/exercises/MathDrill";
 import { INDUSTRY_NOTES } from "@/components/home/industries/notes";
 import { HubExerciseStatus } from "@/components/study/HubExerciseStatus";
-import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Page, PageHeader, ROUTES, Tag } from "@/components/ui";
 import styles from "./ejercicios.module.css";
 
@@ -18,12 +17,6 @@ export const metadata: Metadata = {
   description:
     "Gimnasio interactivo de cálculo mental para casos y finanzas, y los ejercicios guiados de cada industria. Sin cuenta y sin clave.",
 };
-
-const CRUMBS = [
-  { href: ROUTES.home, label: "Inicio" },
-  { href: ROUTES.prep, label: "Preparación" },
-  { href: ROUTES.exercises, label: "Ejercicios" },
-];
 
 const CROSS_LINKS: readonly SceneCard[] = [
   {
@@ -47,11 +40,9 @@ const ORDERED_INDUSTRIES = [...INDUSTRIES].sort((a, b) =>
 export default function PageExercises() {
   return (
     <Page wide>
-      <Breadcrumbs items={CRUMBS} />
       <PageHeader
         aside={<Scene kind="exercises" />}
-        size="tool"
-        eyebrow="Preparación"
+        trail={[{ href: ROUTES.prep, label: "Preparación" }]}
         title="Ejercicios prácticos sin IA"
         lead="Practica cálculo mental de entrevistas al instante y accede al ejercicio de cada industria. Todo corre en tu navegador: sin cuenta, sin clave de IA y con corrección inmediata."
       />
@@ -160,7 +151,7 @@ export default function PageExercises() {
           </ul>
         </section>
 
-        <section aria-labelledby="otras-practicas-h" className={styles.crossSection}>
+        <section aria-labelledby="otras-practicas-h" className={styles.section}>
           <h2 id="otras-practicas-h" className={styles.sectionTitle}>
             Otras formas de practicar
           </h2>

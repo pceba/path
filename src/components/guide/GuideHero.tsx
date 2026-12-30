@@ -3,18 +3,20 @@ import Image, { type StaticImageData } from "next/image";
 import type { IndustrySlug } from "../../../content/catalog";
 import { INDUSTRY_NOTES } from "../home/industries/notes";
 import { CoverArt } from "../marketing/CoverArt";
+import type { Crumb } from "../nav/Breadcrumbs";
 import { PageHeader } from "../ui/PageHeader";
 import { ChapterHeader } from "./ChapterHeader";
 import styles from "./guide.module.css";
 
 /**
  * Header of a guide page.
- * - `hub` (default): `page`-size PageHeader beside the industry's photo (or cover art), cropped
+ * - `hub` (default): the PageHeader beside the industry's photo (or cover art), cropped
  *   and faded into the paper. Decorative (`alt=""`): the title already names the industry.
  * - `section`: `ChapterHeader` with the photo of its kind of chapter, or the industry's.
  */
 export function GuideHero({
   slug,
+  trail,
   eyebrow,
   title,
   titleId,
@@ -25,7 +27,10 @@ export function GuideHero({
   photo: chapterPhoto,
 }: {
   slug: IndustrySlug;
-  eyebrow: ReactNode;
+  /** `hub`: the pages above it. */
+  trail?: readonly Crumb[];
+  /** `section`: which chapter this is ("Consultoría, sección 7 de 10"). */
+  eyebrow?: ReactNode;
   title: string;
   titleId?: string;
   lead: string;
@@ -53,15 +58,8 @@ export function GuideHero({
   }
 
   return (
-    <div className={styles.hero} data-variant={variant}>
-      <PageHeader
-        size="page"
-        eyebrow={eyebrow}
-        title={title}
-        titleId={titleId}
-        lead={lead}
-        actions={actions}
-      >
+    <div className={styles.hero}>
+      <PageHeader trail={trail} title={title} titleId={titleId} lead={lead} actions={actions}>
         {facts?.length ? (
           <ul className={styles.facts}>
             {facts.map((f, i) => (

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ButtonLink, Eyebrow, Page, PageHeader, Reveal, RouteDivider } from "@/components/ui";
+import { ButtonLink, Page, PageHeader, Reveal } from "@/components/ui";
 import { CompareButton } from "@/components/compare/CompareButton";
 import { CompareView } from "@/components/compare/CompareView";
 import { IndustryCard } from "@/components/marketing/IndustryCard";
@@ -58,7 +58,6 @@ export default function IndustriesPage() {
   return (
     <Page wide>
       <PageHeader
-        size="hero"
         eyebrow="El mapa"
         title="Las industrias, paso a paso"
         lead="Cada industria tiene su propia página con los mismos diez capítulos, en el mismo orden, para que puedas compararlas."
@@ -73,12 +72,10 @@ export default function IndustriesPage() {
           </ul>
         </section>
       </Reveal>
-      <RouteDivider tone="accent" dot="end" />
       <section aria-labelledby="comparar-titulo" className={styles.compare}>
         <header className={styles.compareHead}>
-          <Eyebrow>Comparar</Eyebrow>
           <h2 id="comparar-titulo" className={styles.compareTitle}>
-            Dos o tres industrias, lado a lado.
+            Compara dos o tres industrias
           </h2>
           <p className={styles.lead}>
             Elige las que te interesen. Cada dato enlaza a la página de la guía que lo cita.

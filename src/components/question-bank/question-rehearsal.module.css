@@ -14,37 +14,13 @@
 }
 
 .toggleBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-block-size: var(--tap);
-  padding: var(--space-1-5) var(--space-4);
-  border: 1px solid var(--color-border-control);
-  border-radius: var(--radius-full);
-  background: var(--color-bg);
-  color: var(--color-text);
-  font: 600 var(--text-xs) / 1 var(--font-sans);
-  cursor: pointer;
+  composes: button secondary from "@/components/ui/button.module.css";
 }
 
-.toggleBtn[aria-expanded="true"] {
-  background: var(--color-text);
-  border-color: var(--color-text);
-  color: var(--color-surface);
-}
-
-.toggleBtn:focus-visible,
 .scoreBtn:focus-visible,
 .textarea:focus-visible {
   outline: var(--focus-ring-w) solid var(--color-focus);
   outline-offset: 2px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .toggleBtn:not([aria-expanded="true"]):hover {
-    border-color: var(--color-text);
-    background: var(--color-surface);
-  }
 }
 
 .pill {
@@ -192,7 +168,7 @@
   min-block-size: var(--tap);
   padding: 0;
   border: 1px solid var(--color-border-control);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-text);
   font: 600 var(--text-sm) / 1 var(--font-sans);
@@ -201,9 +177,9 @@
 }
 
 .scoreBtn[aria-pressed="true"] {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-accent-contrast);
+  background: var(--color-text);
+  border-color: var(--color-text);
+  color: var(--color-bg);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -227,7 +203,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .toggleBtn,
   .scoreBtn {
     transition:
       background-color var(--dur-fast) var(--ease-standard),

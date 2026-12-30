@@ -122,7 +122,7 @@ function GapRow({ item, link }: { item: GapItem; link: ResolvedLink | undefined 
   const source = SKILLS.sources.find((s) => s.id === item.source);
   return (
     <>
-      <p className={styles.gapSkill}>
+      <p>
         <strong>{item.name}</strong> <span className={styles.gapKind}>suele pedirse</span>
       </p>
       <p className={styles.gapWhy}>{item.why}</p>

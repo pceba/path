@@ -7,12 +7,6 @@ export const metadata: Metadata = {
   description: "Clubes, comunidades y eventos de tu universidad, en una sola vista.",
 };
 
-const CRUMBS = [
-  { href: ROUTES.home, label: "Inicio" },
-  { href: ROUTES.community, label: "Comunidad" },
-  { href: ROUTES.universities, label: "Universidades" },
-];
-
 const SECTIONS = [
   {
     title: "Todas las universidades",
@@ -28,29 +22,14 @@ const SECTIONS = [
   },
 ];
 
-const LINKS = [
-  {
-    href: ROUTES.associations,
-    label: "Asociaciones y comunidades",
-    text: "El directorio completo de clubes y comunidades.",
-  },
-  {
-    href: ROUTES.events,
-    label: "Eventos",
-    text: "Ferias, open days y hackathons.",
-  },
-];
-
 export default function Page() {
   return (
     <OutlinePage
-      crumbs={CRUMBS}
-      eyebrow="Comunidad"
+      trail={[{ href: ROUTES.community, label: "Comunidad" }]}
       scene="university"
       title="Tu universidad y entorno"
       lead="Busca tu universidad y mira en una sola página los clubes, las comunidades abiertas y los eventos de tu entorno."
       sections={SECTIONS}
-      links={LINKS}
     />
   );
 }

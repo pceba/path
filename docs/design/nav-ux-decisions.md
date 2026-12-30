@@ -10,7 +10,8 @@ change, and what Pablo decided. It is the source for the Phase 1 implementation 
   Comunidad) plus a cross-cutting layer (home, Empezar, account, legal). No flat "Herramientas"
   drawer: each tool lives in the pillar where it solves a problem.
 - **Header:** logo, the four pillars, `Buscar` (Ctrl+K), `Empezar`, `Entrar` or `Mi cuenta`.
-  Submenus open on click or keyboard only (fixes audit F9), each item with a one-line description.
+  Submenus open on click or keyboard only (fixes audit F9), each item with a one-line description
+  and no icon (decision 017).
 - **Sitemap:** the tree in `product-map-neon.md` §2, every page created even if empty.
   `/semana` is removed; `/dev/ui` and `/dev/art` return 404 in production; `/cuenta/encaje` keeps
   its redirect and its dead folder is deleted.

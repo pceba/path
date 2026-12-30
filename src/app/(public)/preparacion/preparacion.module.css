@@ -1,16 +1,16 @@
 /* Pillar landing: the areas of Preparación as cards, then the guides library. */
-.areas {
-  display: grid;
-  gap: var(--space-5);
-  padding-block-end: var(--space-16);
+.page {
+  composes: sections from "@/components/ui/section.module.css";
 }
-.areasTitle {
-  margin: 0;
-  font: var(--weight-display) var(--text-2xl) / var(--leading-tight) var(--font-display);
-  letter-spacing: var(--tracking-display-lg);
+.section {
+  composes: section from "@/components/ui/section.module.css";
 }
-.areaLead {
-  margin: 0;
-  max-inline-size: var(--measure);
-  color: var(--color-text-body);
+.head {
+  composes: head from "@/components/ui/section.module.css";
+}
+.title {
+  composes: title from "@/components/ui/section.module.css";
+}
+.note {
+  composes: note from "@/components/ui/section.module.css";
 }

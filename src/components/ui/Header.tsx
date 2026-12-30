@@ -11,7 +11,6 @@ import {
   type KeyboardEvent,
 } from "react";
 import { Icon } from "../icons";
-import { navIcon } from "../nav/nav-icons";
 import { currentLink, inPillar, linksOf, resolvePillars } from "../nav/nav-menus";
 import { OPEN_PALETTE_EVENT } from "../nav/palette-events";
 import { SESSION_SCRIPT, syncSessionAttribute } from "./session-state";
@@ -19,7 +18,7 @@ import { ROUTES, type NavItem } from "./site-data";
 import { Wordmark } from "./Wordmark";
 import styles from "./header.module.css";
 
-/** The four pillars with their links; the six industries come from the catalog. */
+/** The four pillars with their links; the seven industries come from the catalog. */
 const PILLARS = resolvePillars();
 
 function useIsMac() {
@@ -62,7 +61,8 @@ const SearchIcon = () => <Icon name="search" className={styles.searchIcon} />;
 
 /**
  * Sticky site header. Desktop: the four pillars as menus (disclosure pattern: a button with
- * aria-expanded that reveals a panel of links, each with a line saying what it is), a search
+ * aria-expanded that reveals a panel: a photo tile with the pillar's starting page and the list of
+ * links, each with a line saying what it is and no icon), a search
  * button that opens the command palette (Ctrl/⌘K), Empezar (the primary ink button) and Entrar or
  * Mi cuenta depending on the session. Menus open on click or keyboard only (Enter, Space or
  * ArrowDown) and close on Escape, on a click outside or when focus leaves: hovering must never
@@ -161,22 +161,17 @@ export function Header() {
   const desktopMenus = PILLARS.map((pillar) => {
     const isOpen = open === pillar.id;
     const current = currentLink(pillar, path);
-    const renderLink = (l: NavItem) => (
+    const renderLink = (l: NavItem, className: string | undefined = styles.item) => (
       <Link
         key={`${l.href}|${l.label}`}
         href={l.href}
         data-menu-item
-        className={styles.item}
+        className={className}
         aria-current={current === l ? "page" : undefined}
         onClick={closeMenus}
       >
-        <span className={styles.itemIcon} aria-hidden="true">
-          <Icon name={navIcon(l.href)} />
-        </span>
-        <span className={styles.itemText}>
-          <span className={styles.itemTitle}>{l.label}</span>
-          <span className={styles.itemLine}>{l.text}</span>
-        </span>
+        <span className={styles.itemTitle}>{l.label}</span>
+        <span className={styles.itemLine}>{l.text}</span>
       </Link>
     );
     return (
@@ -203,11 +198,8 @@ export function Header() {
         </button>
         {isOpen ? (
           <div id={`panel-${pillar.id}`} className={styles.panel}>
-            {pillar.lead ? <div className={styles.panelLead}>{renderLink(pillar.lead)}</div> : null}
-            <div className={styles.panelGrid}>{pillar.items.map(renderLink)}</div>
-            {pillar.foot?.length ? (
-              <div className={styles.panelFoot}>{pillar.foot.map(renderLink)}</div>
-            ) : null}
+            {renderLink(pillar.lead, `${styles.feature} ${styles[pillar.id]}`)}
+            <div className={styles.panelGrid}>{pillar.items.map((l) => renderLink(l))}</div>
           </div>
         ) : null}
       </li>
@@ -308,7 +300,6 @@ export function Header() {
                         aria-current={current === l ? "page" : undefined}
                         onClick={closeSheet}
                       >
-                        <Icon name={navIcon(l.href)} className={styles.sheetIcon} />
                         {l.label}
                       </Link>
                     </li>

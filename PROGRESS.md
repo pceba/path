@@ -1,17 +1,18 @@
 # PROGRESS
 
-Last updated: 2026-12-30 (new home page, Claude Code / Opus 5.6)
+Last updated: 2026-12-30 (harmony pass, Claude Code / Opus 5.6)
 
 ## Current step
 
-**New home page** (`docs/decisions.md` 016), branch `feat/landing-route`: Madrid hero, the same moving
-logo wall, sector strips, three stages with a question to try, four promises and the library, joined by
-one dotted route. Visual identity v9 and the cleanup are on `main` since PR #49.
+**Harmony pass** (`docs/decisions.md` 017), PR from `feat/harmony`, done once it is on `main`: five spacing
+steps, one page header, one closing card (`Colophon`), menus without icons, one style for numbers, buttons
+and link lists. Before it: the new home (PR #50) and visual identity v9 (PR #49).
 
 ## Next task
 
-1. With Pablo's yes, delete the previous home: the files listed at the end of
-   `src/components/home/README.md`, `src/app/dev/home-v7` and `e2e/home-v7-sections.spec.ts`.
+1. With Pablo's yes, delete what nothing uses: the previous home (list at the end of
+   `src/components/home/README.md`, `src/app/dev/home-v7`, `e2e/home-v7-sections.spec.ts`),
+   `src/components/nav/nav-icons.ts`, `src/components/ui/WindowFrame.tsx` and `window.module.css`.
 2. With Pablo's yes, a PR that revokes EXECUTE for anon on the internal Supabase functions
    (`audit_*`, `prevent_*`, `handle_new_user`, `is_admin_aal2`, `current_admin_role`,
    `admin_metrics_summary`).

@@ -4,7 +4,7 @@ import { INDUSTRIES } from "../content/catalog";
 test("compare two live guides side by side, with sources", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/industrias");
-  const section = page.getByRole("region", { name: "Dos o tres industrias, lado a lado." });
+  const section = page.getByRole("region", { name: "Compara dos o tres industrias" });
   const table = section.getByTestId("compare-table");
   await expect(table).toBeVisible();
   await expect(table.getByRole("columnheader")).toHaveCount(2);
@@ -58,7 +58,7 @@ test("the map and the comparison list every industry in the catalogue, with no c
   }
   await expect(page.getByRole("heading", { level: 1 })).not.toContainText(/seis|6/i);
   // Emprendimiento now compares with cited data and honest gaps where no survey exists.
-  const section = page.getByRole("region", { name: "Dos o tres industrias, lado a lado." });
+  const section = page.getByRole("region", { name: "Compara dos o tres industrias" });
   await section.getByRole("button", { name: "Emprendimiento" }).click();
   await expect(
     section

@@ -35,7 +35,7 @@ export function Footer() {
 
         <nav aria-label="Pie de página" className={styles.groups}>
           {FOOTER_GROUPS.map((g) => (
-            <div key={g.title} className={styles.group}>
+            <div key={g.title}>
               <h2 className={styles.groupTitle}>{g.title}</h2>
               <ul className={styles.list}>
                 {g.links.map((l) => (

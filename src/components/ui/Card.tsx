@@ -9,7 +9,7 @@ type CardVariant = "default" | "link" | "stat" | "tool" | "posting" | "resource"
  * - `default`: title, body, footer. Pass `href` and the whole card is one link.
  * - `link`: a destination (industry, guide): whole card is the link, with an arrow.
  * - `stat`: a big `value` above the title (counts, key figures).
- * - `tool`: an `icon` beside the title, for the product's tools.
+ * - `tool`: roomier, for the product's tools.
  * - `posting`: compact job row: `eyebrow` company, title, `meta` line (place, date).
  * - `resource`: library entry: `eyebrow` type, `action` slot (save), title, note, `meta` line.
  * Do not nest cards, and do not use a card for a form (use `Panel`).
@@ -23,7 +23,6 @@ export function Card({
   muted = false,
   headingLevel = "h3",
   value,
-  icon,
   action,
   meta,
   children,
@@ -40,8 +39,6 @@ export function Card({
   headingLevel?: "h2" | "h3" | "h4";
   /** `stat` variant: the big figure. */
   value?: ReactNode;
-  /** `tool` variant: decorative icon, shown before the title. */
-  icon?: ReactNode;
   /** Top-right slot (a save button, a status tag). Interactive children stay clickable. */
   action?: ReactNode;
   /** Mono secondary line under the body (place, date, publisher). */
@@ -65,11 +62,6 @@ export function Card({
       ) : null}
       {variant === "stat" && value !== undefined ? <p className={styles.value}>{value}</p> : null}
       <div className={styles.heading}>
-        {icon ? (
-          <span className={styles.icon} aria-hidden="true">
-            {icon}
-          </span>
-        ) : null}
         <Heading className={styles.title}>
           {href ? <Link href={href}>{title}</Link> : title}
         </Heading>

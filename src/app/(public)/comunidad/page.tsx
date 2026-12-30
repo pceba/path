@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Scene } from "@/components/art/Scene";
 import { SceneCards, type SceneCard } from "@/components/art/SceneCards";
-import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Callout, Heading, Page, PageHeader, ROUTES } from "@/components/ui";
 import styles from "./comunidad.module.css";
 
@@ -53,16 +52,9 @@ const PLACES: readonly SceneCard[] = [
 export default function CommunityPage() {
   return (
     <Page wide>
-      <Breadcrumbs
-        items={[
-          { href: ROUTES.home, label: "Inicio" },
-          { href: ROUTES.community, label: "Comunidad" },
-        ]}
-      />
       <PageHeader
         aside={<Scene kind="community" />}
-        size="tool"
-        eyebrow="Comunidad"
+        eyebrow="Estudiantes, clubes y universidades"
         title="Comunidad"
         lead="Aprende de otros estudiantes, encuentra clubes y comunidades cerca de ti y practica entrevistas en pareja."
       />

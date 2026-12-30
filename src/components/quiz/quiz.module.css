@@ -5,16 +5,14 @@
 .screen {
   display: grid;
   gap: var(--space-6);
-  margin-block-start: var(--space-4);
-  padding-block-start: var(--space-8);
+  padding-block-start: var(--gap-intro);
   border-block-start: 1px solid var(--color-border);
 }
 .result {
   display: grid;
   gap: var(--space-6);
-  margin-block-start: var(--space-4);
-  padding-block-start: var(--space-8);
-  border-block-start: 2px solid var(--color-accent);
+  padding-block-start: var(--gap-intro);
+  border-block-start: 1px solid var(--color-border);
 }
 @media (min-width: 56rem) {
   .screen {
@@ -38,7 +36,7 @@
 .bigNum {
   margin-inline-end: var(--space-1);
   font-family: var(--font-display);
-  font-size: var(--text-3xl);
+  font-size: var(--text-2xl);
   font-weight: var(--weight-display);
   line-height: 1;
   color: var(--color-accent);
@@ -147,7 +145,8 @@
   margin: 0;
   max-inline-size: 62ch;
   color: var(--color-text-body);
-  font-size: var(--text-lg);
+  font-size: var(--text-base);
+  line-height: 1.5;
 }
 .note {
   margin: 0;
@@ -181,7 +180,7 @@
 .top {
   gap: var(--space-3);
   padding-block: var(--space-6);
-  border-block-start: 2px solid var(--color-accent);
+  border-block-start: 1px solid var(--color-border);
 }
 .rankHead {
   display: flex;
@@ -197,9 +196,8 @@
   line-height: var(--leading-tight);
 }
 .top .rankName {
-  font-size: var(--text-3xl);
-  line-height: var(--leading-display);
-  letter-spacing: var(--tracking-display-lg);
+  font-size: var(--text-2xl);
+  letter-spacing: var(--tracking-display);
 }
 .bar {
   block-size: 0.25rem;
@@ -228,9 +226,9 @@
 .shareCard {
   display: grid;
   gap: var(--space-3);
-  padding: var(--space-5);
+  padding: var(--pad-card);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-surface);
 }
 .shareHead {

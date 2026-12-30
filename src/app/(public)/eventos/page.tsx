@@ -3,6 +3,7 @@ import { Scene } from "@/components/art/Scene";
 import { EventList } from "@/components/events/EventList";
 import {
   Chip,
+  Colophon,
   FilterBar,
   FilterGroup,
   Page,
@@ -21,6 +22,7 @@ import {
 import { loadEvents } from "@/lib/events/load";
 import { FORMAT_LABELS, FORMATS, type EventFilters } from "@/lib/events/types";
 import { INDUSTRIES } from "../../../../content/catalog";
+import styles from "./eventos.module.css";
 
 export const metadata: Metadata = {
   title: "Eventos",
@@ -54,7 +56,6 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
     <Page wide>
       <PageHeader
         aside={<Scene kind="events" />}
-        size="tool"
         eyebrow="Oportunidades"
         title="Eventos para estudiantes"
         lead="Ferias de empleo, hackathons y concursos, siempre con el enlace a la web de quien los organiza. Solo mostramos una fecha si esa web la publica; si no, lo decimos."
@@ -101,34 +102,27 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
           ))}
         </FilterGroup>
       </FilterBar>
-      <p style={{ marginBlockEnd: "var(--space-2)" }}>
-        <a
-          href={`/eventos/ics/industria/${icsSlug}`}
-          download={`path-eventos-${icsSlug}.ics`}
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            minHeight: "var(--tap)",
-            fontSize: "var(--text-sm)",
-          }}
-        >
+      <p className={styles.export}>
+        <a href={`/eventos/ics/industria/${icsSlug}`} download={`path-eventos-${icsSlug}.ics`}>
           {icsLabel}
         </a>
       </p>
       <EventList events={rows} statusOf={(e) => statusOf(e, today)} clearHref="/eventos" />
-      <ReviewedBy
-        reviewer={data.reviewer}
-        reviewedAt={data.reviewed_at}
-        nextReview={data.next_review}
-      />
-      <SourceList
-        title="Fuentes: la página oficial de cada evento"
-        sources={data.events.map((e) => ({
-          title: `${e.name}: ${e.source_url}`,
-          url: e.source_url,
-          accessed: e.reviewed_at,
-        }))}
-      />
+      <Colophon>
+        <SourceList
+          title="Fuentes: la página oficial de cada evento"
+          sources={data.events.map((e) => ({
+            title: `${e.name}: ${e.source_url}`,
+            url: e.source_url,
+            accessed: e.reviewed_at,
+          }))}
+        />
+        <ReviewedBy
+          reviewer={data.reviewer}
+          reviewedAt={data.reviewed_at}
+          nextReview={data.next_review}
+        />
+      </Colophon>
     </Page>
   );
 }

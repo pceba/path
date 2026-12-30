@@ -1,29 +1,22 @@
-/* Flagship /empresas commercial landing page (E19). Tokens only from src/styles/tokens.css. */
+/* /para-empresas: what a firm can sponsor and what is never for sale (E19). */
+
+.page {
+  composes: sections from "@/components/ui/section.module.css";
+}
 
 .section {
-  margin-block: var(--space-16);
+  composes: section from "@/components/ui/section.module.css";
 }
 
 .sectionHeader {
-  display: grid;
-  gap: var(--space-3);
-  max-width: var(--measure);
-  margin-block-end: var(--space-8);
+  composes: head from "@/components/ui/section.module.css";
 }
 
 .sectionLead {
-  margin: 0;
-  color: var(--color-text-body);
-  font-size: var(--text-lead);
-  line-height: 1.55;
-  text-wrap: pretty;
+  composes: note from "@/components/ui/section.module.css";
 }
 
 /* ---- 1. Three Value Pillars: editorial hairline strip ---- */
-
-.pillarsSection {
-  margin-block: var(--space-10) var(--space-16);
-}
 
 .pillars {
   display: grid;
@@ -38,8 +31,8 @@
 .pillar {
   display: grid;
   align-content: start;
-  gap: var(--space-3);
-  padding-block: var(--space-6);
+  gap: var(--space-2);
+  padding-block: var(--space-5);
   min-width: 0;
 }
 
@@ -48,15 +41,7 @@
 }
 
 .pillarNumber {
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
-  padding: var(--space-0-5) var(--space-2);
-  border-radius: var(--radius-full);
-  background: var(--color-support-soft);
-  color: var(--color-text);
-  font: 600 var(--text-caption) / 1.2 var(--font-sans);
-  font-variant-numeric: var(--numeric-tabular);
+  composes: numeral from "@/components/ui/typography.module.css";
 }
 
 .pillarTitle {
@@ -81,7 +66,7 @@
   }
 
   .pillar {
-    padding-block: var(--space-8);
+    padding-block: var(--space-6);
     padding-inline: var(--space-6);
   }
 
@@ -104,8 +89,7 @@
 .industriesBand {
   display: grid;
   gap: var(--space-5);
-  padding: var(--space-6);
-  margin-block: var(--space-12);
+  padding: var(--pad-panel);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
@@ -114,19 +98,19 @@
 .industriesIntro {
   display: grid;
   gap: var(--space-2);
-  max-width: var(--measure);
 }
 
 .industriesTitle {
   margin: 0;
-  font: var(--weight-display) var(--text-xl) / var(--leading-tight) var(--font-display);
+  font: var(--weight-display) var(--text-2xl) / var(--leading-tight) var(--font-display);
   letter-spacing: var(--tracking-display);
   color: var(--color-text);
 }
 
 .industriesNote {
   margin: 0;
-  font-size: var(--text-sm);
+  max-inline-size: 72ch;
+  font-size: var(--text-base);
   line-height: 1.55;
   color: var(--color-text-body);
   text-wrap: pretty;
@@ -147,10 +131,10 @@
   min-height: var(--tap);
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-full);
-  border: 1px solid var(--color-border);
-  background: var(--color-bg);
+  border: 1px solid var(--color-border-control);
+  background: var(--color-surface);
   color: var(--color-text);
-  font: 600 var(--text-xs) / 1.2 var(--font-sans);
+  font: 500 var(--text-sm) / 1.2 var(--font-sans);
   text-decoration: none;
   transition:
     border-color var(--dur-fast) var(--ease-standard),
@@ -174,7 +158,7 @@
 .formatsGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-5);
+  gap: var(--gap-cards);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -183,16 +167,15 @@
 @media (min-width: 52rem) {
   .formatsGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-6);
   }
 }
 
 .formatCard {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
   min-width: 0;
-  padding: var(--space-6);
+  padding: var(--pad-panel);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
@@ -207,26 +190,16 @@
   box-shadow: var(--elevation-2);
 }
 
-@media (min-width: 52rem) {
-  .formatCard {
-    padding: var(--space-7);
-  }
-}
-
 .formatTop {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding-block-end: var(--space-4);
-  border-block-end: 1px solid var(--color-border);
 }
 
 .formatIndex {
-  font: var(--weight-display) var(--text-2xl) / 1 var(--font-display);
-  font-variant-numeric: var(--numeric-tabular);
-  color: var(--color-text-muted);
+  composes: numeral from "@/components/ui/typography.module.css";
 }
 
 .formatTag {
@@ -241,7 +214,7 @@
 
 .formatTitle {
   margin: 0;
-  font: var(--weight-display) var(--text-2xl) / var(--leading-tight) var(--font-display);
+  font: var(--weight-display) var(--text-xl) / var(--leading-tight) var(--font-display);
   letter-spacing: var(--tracking-display);
   color: var(--color-text);
   text-wrap: balance;
@@ -269,40 +242,32 @@
 .firewallGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-5);
+  gap: var(--gap-cards);
 }
 
 @media (min-width: 56rem) {
   .firewallGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-6);
   }
 }
 
 .firewallPanel {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-4);
   min-width: 0;
-  padding: var(--space-6);
+  padding: var(--pad-panel);
   border-radius: var(--radius-xl);
   border: 1px solid var(--color-border);
 }
 
-@media (min-width: 56rem) {
-  .firewallPanel {
-    padding: var(--space-8);
-  }
-}
-
 .firewallAllowed {
-  background: var(--color-surface);
-  border-block-start: 3px solid var(--color-support);
+  background: color-mix(in oklch, var(--color-support) 20%, var(--color-surface));
+  border-color: color-mix(in oklch, var(--color-support) 55%, var(--color-surface));
 }
 
 .firewallForbidden {
-  background: var(--color-sunken);
-  border-block-start: 3px solid var(--color-text);
+  background: var(--color-surface);
 }
 
 .firewallHeading {
@@ -387,11 +352,6 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3) var(--space-6);
-  margin-block-start: var(--space-6);
-  padding: var(--space-4) var(--space-6);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
 }
 
 .firewallFootText {
@@ -440,13 +400,13 @@
 
 .reportIntro {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--gap-note);
 }
 
 .reportNote {
   margin: 0;
-  font-size: var(--text-sm);
-  line-height: 1.6;
+  max-inline-size: 62ch;
+  line-height: 1.5;
   color: var(--color-text-muted);
   text-wrap: pretty;
 }
@@ -473,10 +433,7 @@
 }
 
 .reportIndex {
-  font: 600 var(--text-xs) / 1.5 var(--font-sans);
-  font-variant-numeric: var(--numeric-tabular);
-  color: var(--color-accent);
-  padding-block-start: var(--space-1);
+  composes: numeral from "@/components/ui/typography.module.css";
 }
 
 .reportContent {
@@ -505,9 +462,8 @@
 .ctaBand {
   position: relative;
   overflow: hidden;
-  margin-block: var(--space-16) var(--space-12);
-  padding: clamp(var(--space-7), 5vw, var(--space-16));
-  border-radius: var(--radius-2xl);
+  padding: var(--pad-band);
+  border-radius: var(--radius-xl);
   border: 1px solid var(--color-border);
 }
 
@@ -548,21 +504,10 @@
   min-width: 0;
 }
 
-.ctaBadge {
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-full);
-  background: var(--color-support);
-  color: var(--color-support-contrast);
-  font: 600 var(--text-caption) / 1.2 var(--font-sans);
-}
-
 .ctaTitle {
   margin: 0;
-  font: var(--weight-display) var(--text-3xl) / var(--leading-display) var(--font-display);
-  letter-spacing: var(--tracking-display-lg);
+  font: var(--weight-display) var(--text-2xl) / 1.12 var(--font-display);
+  letter-spacing: var(--tracking-display);
   color: var(--color-text);
   text-wrap: balance;
 }
@@ -570,7 +515,7 @@
 .ctaLead {
   margin: 0;
   max-width: 54ch;
-  font-size: var(--text-lead);
+  font-size: var(--text-base);
   line-height: 1.55;
   color: var(--color-text-body);
   text-wrap: pretty;

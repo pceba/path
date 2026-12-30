@@ -1,7 +1,7 @@
 /* Library lists: the filter bar, chips, cards and empty states are ui primitives. */
 .root {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--gap-head);
   min-width: 0;
 }
 .status {
@@ -13,7 +13,7 @@
 .list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
-  gap: var(--space-4);
+  gap: var(--gap-cards);
   margin: 0;
   padding: 0;
   list-style: none;

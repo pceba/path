@@ -32,7 +32,6 @@ export default async function AlertasPublicPage() {
     <Page wide>
       <PageHeader
         aside={<Scene kind="alerts" />}
-        size="tool"
         eyebrow="Oportunidades"
         title="Alertas de ofertas por email"
         lead="Un resumen por semana con las ofertas junior nuevas que encajan con lo que buscas. Si esa semana no hay nada nuevo para ti, no te escribimos."

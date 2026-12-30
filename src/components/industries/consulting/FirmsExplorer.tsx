@@ -90,7 +90,7 @@ export function FirmsExplorer({ firms }: { firms: FirmRow[] }) {
       <ul className={styles.cards}>
         {rows.map((f) => (
           <li key={f.name} className={styles.card}>
-            <details className={styles.details}>
+            <details>
               <summary className={styles.summary}>
                 <CompanyLogo name={f.name} logo={f.logo} size="sm" />
                 <span>

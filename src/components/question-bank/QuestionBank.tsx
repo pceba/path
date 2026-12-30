@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Scene } from "@/components/art/Scene";
-import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import {
   Button,
   ButtonLink,
@@ -71,18 +70,10 @@ export function QuestionBank({
   return (
     <Page wide>
       <div className={styles.root}>
-        <div className={styles.noPrint}>
-          <Breadcrumbs
-            items={[
-              { href: ROUTES.home, label: "Inicio" },
-              { href: ROUTES.prep, label: "Preparación" },
-              { href: base, label: "Banco de preguntas" },
-            ]}
-          />
+        <div className={`${styles.pageHead} ${styles.noPrint}`}>
           <PageHeader
             aside={<Scene kind="questions" />}
-            size="tool"
-            eyebrow="Preparación"
+            trail={[{ href: ROUTES.prep, label: "Preparación" }]}
             title="Banco de preguntas y rúbricas"
             lead="Las preguntas que usa la Práctica con IA, en una lista que puedes filtrar e imprimir. Cada una trae los criterios con los que se puntúa una respuesta. Puedes ensayarla en voz alta con otra persona y puntuarte con la hoja."
           />
@@ -96,7 +87,7 @@ export function QuestionBank({
           </p>
         </div>
 
-        <div className={styles.noPrint}>
+        <div className={`${styles.controls} ${styles.noPrint}`}>
           <FilterBar
             label="Filtros del banco"
             landmark="navigation"

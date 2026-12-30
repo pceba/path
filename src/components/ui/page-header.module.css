@@ -1,11 +1,12 @@
 /*
- * PageHeader (v8): the standard top of an inner page. Newsreader title, a short lead, the route
- * mark in front of the eyebrow, an optional aside on wide screens. Tokens only.
+ * PageHeader (v10): the standard top of an inner page. One location line (links to the parent pages,
+ * or the section) with the route mark, the Newsreader title, a short lead and an optional aside on
+ * wide screens. The line is as tall as a tap target whatever it holds, so the title starts at the
+ * same height on every page.
  */
 .header {
   display: grid;
-  /* One top-padding rule for every page, whatever the size. */
-  padding-block: var(--page-top) var(--space-8);
+  padding-block-end: var(--gap-intro);
 }
 .body {
   display: grid;
@@ -14,15 +15,21 @@
   align-content: start;
   min-inline-size: 0;
 }
+/* The line above the title brings its own air. */
+.body > :is(nav, .eyebrow) {
+  margin-block-end: calc(-1 * var(--space-3));
+}
 .center .body {
   justify-items: center;
   text-align: center;
 }
 
-/* Eyebrow: the route mark (dotted run ending in a stop) then the section name. */
+/* The location line: the route mark (dotted run ending in a stop), then where you are. The
+   breadcrumbs share it (nav.module.css composes this class). */
 .eyebrow {
   display: flex;
   align-items: center;
+  min-block-size: var(--tap);
   gap: var(--space-3);
   margin: 0;
   font: 600 var(--text-sm) / 1.4 var(--font-sans);
@@ -45,44 +52,21 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: var(--weight-display);
-  color: var(--color-text);
-  text-wrap: balance;
-}
-.title em {
-  font-style: italic;
-}
-.hero .title {
-  max-width: 20ch;
-  font-size: var(--text-h1-hero);
-  line-height: var(--leading-hero);
-  letter-spacing: var(--tracking-hero);
-}
-.page .title {
-  max-width: 22ch;
-  font-size: var(--text-h1-page);
+  font-size: var(--text-h1);
   line-height: var(--leading-display);
   letter-spacing: var(--tracking-display-lg);
-}
-.tool .title {
-  max-width: 26ch;
-  font-size: var(--text-h1-tool);
-  line-height: 1.06;
-  letter-spacing: var(--tracking-display-lg);
+  max-width: 24ch;
+  color: var(--color-text);
+  text-wrap: balance;
 }
 
 .lead {
   margin: 0;
   max-width: 60ch;
+  font-size: var(--text-lead);
   color: var(--color-text-muted);
   line-height: 1.5;
   text-wrap: pretty;
-}
-.hero .lead,
-.page .lead {
-  font-size: var(--text-lead);
-}
-.tool .lead {
-  font-size: var(--text-base);
 }
 .center .lead {
   text-wrap: balance;

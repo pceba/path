@@ -262,3 +262,21 @@ from mock-ups: it opens with the Madrid towers and closes with a library.
 - **Touch does not open strips.** A tap goes straight to the guide; the page never moves under a finger.
 - **The logo wall stays as it was**: four moving rows. 011 (moving content) still applies to it and to
   the rotating word.
+
+## 017 — One rhythm, one way to draw each thing (2026-12-30)
+
+Pablo saw margins that changed from page to page and menus whose icons looked machine-made. A capture
+of 33 routes at 1280 and 375 px showed why: each page drew its own headings, buttons and gaps.
+
+- **Five gaps.** Section 64, intro 32, head 20, cards 16, note 8 (`--space-section`, `--gap-*`). They
+  come from `src/components/ui/section.module.css` with `composes`; a page never writes its own.
+- **One top.** Every inner page opens with one location line (parent pages, or the section), then an h1
+  of one size, then the lead. The title starts at the same height everywhere.
+- **One end.** Sources, review date, corrections and legal line go in `Colophon`, a row each.
+- **Menus are typography.** Name, one line, one photo in the greens of the home. No icons.
+- **An icon must say something** (search, close, a warning). None beside a title or a list item just to
+  decorate it.
+- **Numbers only for a real order**, always the serif numeral without a leading zero.
+- **No side stripes.** A highlight is a tint; every surface has the same hairline and radius.
+- **Buttons, toggles and lists of links** are `Button`, `Chip` and `LinkList`, or `composes` them.
+- **No repeated links.** What to do next is the "Siguiente paso" band, not a second list above it.

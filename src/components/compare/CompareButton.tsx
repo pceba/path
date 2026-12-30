@@ -16,7 +16,7 @@ export function CompareButton({ slug, title }: { slug: IndustrySlug; title: stri
       <Button variant="ghost" aria-label={`Comparar ${title}`} onClick={() => setOpen(true)}>
         Comparar
       </Button>
-      <Dialog open={open} onClose={() => setOpen(false)} title={`Comparar ${title}`}>
+      <Dialog open={open} onClose={() => setOpen(false)} title={`Comparar ${title}`} wide>
         {open ? <CompareView initial={initial} /> : null}
       </Dialog>
     </>

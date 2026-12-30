@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Scene } from "@/components/art/Scene";
-import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
-import { Page, PageHeader, ROUTES, Tag } from "@/components/ui";
+import { ButtonLink, Page, PageHeader, ROUTES, Tag } from "@/components/ui";
+import button from "@/components/ui/button.module.css";
 import styles from "./reto-path.module.css";
 
 export const metadata: Metadata = {
@@ -10,12 +9,6 @@ export const metadata: Metadata = {
   description:
     "Competiciones de casos organizadas junto a clubes universitarios en España: formato, reglas transparentes y cómo participar o co-organizar una edición.",
 };
-
-const CRUMBS = [
-  { href: ROUTES.home, label: "Inicio" },
-  { href: ROUTES.community, label: "Comunidad" },
-  { href: ROUTES.retoPath, label: "Reto Path" },
-];
 
 type PhaseItem = {
   step: string;
@@ -25,22 +18,22 @@ type PhaseItem = {
 
 const FORMAT_PHASES: readonly PhaseItem[] = [
   {
-    step: "01",
+    step: "1",
     title: "Enunciado realista con datos en España",
     body: "Equipos de 2 a 4 estudiantes reciben un caso de negocio, finanzas o tecnología con tablas reales de mercado y preguntas cerradas para preparar en 72 horas.",
   },
   {
-    step: "02",
+    step: "2",
     title: "Rúbrica pública desde el primer minuto",
     body: "Todos los equipos conocen los cuatro criterios antes de empezar: estructura sin solapamientos, rigor numérico, sensibilidad a riesgos y recomendación ejecutable.",
   },
   {
-    step: "03",
+    step: "3",
     title: "Presentación final y preguntas del jurado",
     body: "Los equipos finalistas exponen su recomendación en 10 minutos ante el club anfitrión y profesionales invitados, con 5 minutos de preguntas y devolución concreta.",
   },
   {
-    step: "04",
+    step: "4",
     title: "Material abierto tras el cierre",
     body: "Acabada la edición, publicamos el enunciado y una guía de resolución para que cualquier estudiante de España pueda practicar sin haber asistido.",
   },
@@ -87,17 +80,14 @@ export default function PageRetoPath() {
 
   return (
     <Page wide>
-      <Breadcrumbs items={CRUMBS} />
+      <PageHeader
+        aside={<Scene kind="challenge" />}
+        trail={[{ href: ROUTES.community, label: "Comunidad" }]}
+        title="Reto Path"
+        lead="Competiciones universitarias de casos co-organizadas con asociaciones de estudiantes en España. Sin cuotas, con rúbrica pública y con material abierto al finalizar."
+      />
 
       <div className={styles.wrap}>
-        <PageHeader
-          aside={<Scene kind="challenge" />}
-          size="page"
-          eyebrow="Comunidad"
-          title="Reto Path"
-          lead="Competiciones universitarias de casos co-organizadas con asociaciones de estudiantes en España. Sin cuotas, con rúbrica pública y con material abierto al finalizar."
-        />
-
         <section className={styles.section} aria-labelledby="formato-reto">
           <div className={styles.sectionHead}>
             <h2 id="formato-reto" className={styles.sectionTitle}>
@@ -146,15 +136,13 @@ export default function PageRetoPath() {
               próxima convocatoria, puedes entrenar en casa con el gimnasio sin IA.
             </p>
             <div className={styles.actions}>
-              <Link href={ROUTES.associations} className={styles.primaryLink}>
-                Ver directorio de asociaciones
-              </Link>
-              <Link href={ROUTES.events} className={styles.secondaryLink}>
+              <ButtonLink href={ROUTES.associations}>Ver directorio de asociaciones</ButtonLink>
+              <ButtonLink href={ROUTES.events} variant="secondary">
                 Consultar radar de eventos
-              </Link>
-              <Link href={ROUTES.exercises} className={styles.secondaryLink}>
+              </ButtonLink>
+              <ButtonLink href={ROUTES.exercises} variant="secondary">
                 Practicar Exhibit Drill
-              </Link>
+              </ButtonLink>
             </div>
           </article>
 
@@ -168,20 +156,15 @@ export default function PageRetoPath() {
             </p>
             <div className={styles.actions}>
               {clubMailto ? (
-                <a href={clubMailto} className={styles.primaryLink}>
+                <a href={clubMailto} className={`${button.button} ${button.primary}`}>
                   Proponer edición por correo
                 </a>
               ) : (
-                <Link href={ROUTES.contribute} className={styles.primaryLink}>
-                  Proponer edición en Contribuir
-                </Link>
+                <ButtonLink href={ROUTES.contribute}>Proponer edición en Contribuir</ButtonLink>
               )}
-              <Link
-                href={`${ROUTES.associations}#guion-noche-de-casos`}
-                className={styles.secondaryLink}
-              >
+              <ButtonLink href={`${ROUTES.associations}#guion-noche-de-casos`} variant="secondary">
                 Ver guion de Noche de Casos
-              </Link>
+              </ButtonLink>
             </div>
           </article>
         </section>
@@ -203,14 +186,14 @@ export default function PageRetoPath() {
             </p>
           </div>
           <div className={styles.actions}>
-            <Link href={ROUTES.sponsorship} className={styles.secondaryLink}>
+            <ButtonLink href={ROUTES.sponsorship} variant="secondary">
               Leer política de patrocinio
-            </Link>
-            <Link href={ROUTES.forCompanies} className={styles.secondaryLink}>
+            </ButtonLink>
+            <ButtonLink href={ROUTES.forCompanies} variant="secondary">
               Información para empresas
-            </Link>
+            </ButtonLink>
             {firmMailto ? (
-              <a href={firmMailto} className={styles.secondaryLink}>
+              <a href={firmMailto} className={`${button.button} ${button.secondary}`}>
                 Escribir al equipo
               </a>
             ) : null}

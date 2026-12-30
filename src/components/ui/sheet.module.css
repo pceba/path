@@ -4,6 +4,8 @@
  * home indicator. The palette stays at the top on phones so the keyboard never covers it.
  */
 .dialog {
+  /* The one side margin of a dialog: its title, its body and its footer start on the same line. */
+  --sheet-pad: var(--space-6);
   width: min(32rem, calc(100% - 2 * var(--gutter)));
   max-height: min(85svh, 40rem);
   margin: auto;
@@ -25,6 +27,11 @@
   margin-block: 12svh auto;
 }
 
+/* A comparison or a table needs the room. */
+.wide {
+  width: min(60rem, calc(100% - 2 * var(--gutter)));
+}
+
 .dialog::backdrop {
   background: var(--color-scrim);
   backdrop-filter: blur(3px);
@@ -42,13 +49,28 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-6);
+  /* The cross is centred on the margin line, so its 44 px target reaches past it. */
+  padding: var(--space-3) calc(var(--sheet-pad) - 0.75rem) var(--space-3) var(--sheet-pad);
   border-block-end: 1px solid var(--color-border);
 }
 .title {
   margin: 0;
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
   line-height: var(--leading-tight);
+}
+
+/* The body of a Dialog: same side margin as the title, and it scrolls when it is taller. */
+.content {
+  min-block-size: 0;
+  padding: var(--space-5) var(--sheet-pad) var(--sheet-pad);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.content > :first-child {
+  margin-block-start: 0;
+}
+.content > :last-child {
+  margin-block-end: 0;
 }
 
 .close {
@@ -79,6 +101,9 @@
     width: calc(100% - 1.5rem);
     margin-block: var(--space-3) auto;
     max-height: calc(100svh - 1.5rem);
+  }
+  .dialog {
+    --sheet-pad: var(--gutter);
   }
   .dialog:not(.top) {
     width: 100%;

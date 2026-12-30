@@ -1,5 +1,4 @@
 .tracker {
-  margin-block-start: var(--space-4);
   display: grid;
   gap: var(--space-6);
 }
@@ -13,7 +12,7 @@
 /* Overview: the three figures and the next 14 days, each on its own block. */
 .overview {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--gap-cards);
 }
 @media (min-width: 60rem) {
   .overview:has(.upcoming) {
@@ -22,10 +21,10 @@
 }
 .upcoming {
   min-inline-size: 0;
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-4) var(--pad-card);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
 }
 .upcomingTitle {
   margin: 0 0 var(--space-3);
@@ -150,7 +149,7 @@
   margin: 0;
   padding: var(--space-4) var(--space-1);
   border: 1px dashed var(--color-border-dashed);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   font-size: var(--text-xs);
   color: var(--color-text-muted);
   text-align: center;
@@ -291,9 +290,7 @@
   color: var(--color-accent);
 }
 .formTitle {
-  margin: 0;
-  font: var(--weight-display) var(--text-2xl) / 1.15 var(--font-display);
-  letter-spacing: var(--tracking-display);
+  composes: title from "@/components/ui/section.module.css";
 }
 .actions {
   display: flex;
@@ -312,9 +309,9 @@
   gap: var(--space-3);
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-3) var(--space-5);
+  padding: var(--space-3) var(--pad-card);
   background: var(--color-accent-soft);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   font-size: var(--text-sm);
 }
 .banner p {

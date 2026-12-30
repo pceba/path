@@ -42,10 +42,6 @@
   display: none;
 }
 
-.sources {
-  padding-block-start: var(--space-4);
-  border-block-start: 1px solid var(--color-border);
-}
 .bar {
   display: flex;
   flex-wrap: wrap;
@@ -82,7 +78,7 @@
   min-block-size: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--space-3) var(--space-6) calc(var(--space-8) + env(safe-area-inset-bottom));
+  padding: var(--space-3) var(--sheet-pad) calc(var(--space-8) + env(safe-area-inset-bottom));
 }
 /* No JS, no button: the list stays readable inline (Sheet shows itself in the page). */
 @media (scripting: none) {

@@ -1,39 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { AiDisclosure } from "@/components/byok/AiDisclosure";
 import type { ChatMessage } from "@/lib/byok";
 import { START_MESSAGE } from "@/lib/practice/modes";
 import { appendDictation } from "@/lib/practice/voice";
 import { Button, usePageAction } from "@/components/ui";
 import styles from "./practice.module.css";
 import { useDictation, VoiceBar } from "./Voice";
-
-/** AI Act art. 50 transparency notice kept directly above the conversation log. */
-const AI_DISCLOSURE =
-  "Estás hablando con una IA: responde el modelo de tu proveedor con tu clave. Puede equivocarse; contrasta lo importante.";
-
-const AI_LABEL_STYLE: CSSProperties = {
-  display: "flex",
-  alignItems: "flex-start",
-  gap: "var(--space-2)",
-  margin: 0,
-  padding: "var(--space-2) var(--space-3)",
-  background: "var(--color-surface)",
-  border: "1px solid var(--color-border)",
-  borderRadius: "var(--radius-md)",
-  color: "var(--color-text-muted)",
-  fontSize: "var(--text-xs)",
-  lineHeight: 1.5,
-};
-
-const AI_DOT_STYLE: CSSProperties = {
-  flexShrink: 0,
-  width: "var(--space-2)",
-  height: "var(--space-2)",
-  marginTop: "var(--space-1-5)",
-  borderRadius: "var(--radius-full)",
-  background: "var(--color-accent)",
-};
 
 /** The conversation. The `[INICIO]` marker that opens every session is never shown. */
 export function Bubbles({ messages, streaming }: { messages: ChatMessage[]; streaming?: string }) {
@@ -47,10 +21,7 @@ export function Bubbles({ messages, streaming }: { messages: ChatMessage[]; stre
   const shown = messages.filter((m) => m.content !== START_MESSAGE);
   return (
     <>
-      <p style={AI_LABEL_STYLE}>
-        <span aria-hidden="true" style={AI_DOT_STYLE} />
-        <span>{AI_DISCLOSURE}</span>
-      </p>
+      <AiDisclosure />
       <div
         ref={log}
         role="log"

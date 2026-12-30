@@ -2,15 +2,12 @@ import Link from "next/link";
 import { Children, type ComponentProps, type ReactNode } from "react";
 import type { MDXComponents } from "mdx/types";
 import { CompanyLogo } from "@/components/companies/CompanyLogo";
-import { Icon } from "@/components/icons";
 import { uiMdxComponents } from "@/components/ui";
 import { companyByName, companyHref, companyLogo } from "@/lib/companies/data";
 import { ComparisonTable, StudyCards } from "./StudyCards";
 import { textOf } from "./headings";
 import styles from "./article.module.css";
 
-const SUMMARY_ID = "en-30-segundos";
-const NEXT = /^(siguiente paso|cómo dar el siguiente paso|para seguir)/i;
 /** Headings marked as first-hand experience, not a sourced fact. */
 const EXPERIENCE = /\s*\((Experiencia)\)\s*$/;
 
@@ -68,14 +65,8 @@ export function guideMdxComponents(slugFor: (text: string) => string): MDXCompon
     h2: (p) => {
       const title = textOf(p.children);
       const id = slugFor(title);
-      const icon = id === SUMMARY_ID ? "spark" : NEXT.test(title) ? "route" : null;
       return (
         <h2 id={id} className={styles.h2}>
-          {icon ? (
-            <span className={styles.h2Icon}>
-              <Icon name={icon} size={20} />
-            </span>
-          ) : null}
           <span>{withExperienceTag(p.children)}</span>
         </h2>
       );

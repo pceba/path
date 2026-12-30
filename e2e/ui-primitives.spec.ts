@@ -121,68 +121,62 @@ test.describe("layout rules", () => {
   });
 });
 
-const H1_SIZES = {
-  hero: ["/industrias"],
-  // The home headline scales with the height of the hero (docs/decisions.md 016), hence the rounding.
-  home: ["/"],
-  // P1: `page` is for reading pages; listings, tools and account pages are `tool`.
-  page: ["/legal/privacidad"],
-  // A guide chapter has its own header, with the photo of the topic beside the title.
-  chapter: ["/preparacion/entrevistas-de-caso", "/industrias/consultoria/proceso"],
-  tool: [
-    "/preparacion",
-    "/recursos",
-    "/ofertas",
-    "/entrar",
-    "/empezar",
-    "/diagnostico",
-    "/encaje",
-    "/candidaturas",
-    "/calendario",
-    "/practica",
-    "/contribuir",
-    "/alertas/baja",
-    "/ruta-que-no-existe",
-  ],
-} as const;
+// Every inner page opens the same way: one h1 size at one height (docs/decisions.md 017).
+const INNER_PAGES = [
+  "/industrias",
+  "/industrias/consultoria",
+  "/empresas",
+  "/empresas/kpmg",
+  "/legal/privacidad",
+  "/preparacion",
+  "/preparacion/cv",
+  "/recursos",
+  "/ofertas",
+  "/entrar",
+  "/empezar",
+  "/diagnostico",
+  "/encaje",
+  "/candidaturas",
+  "/calendario",
+  "/practica",
+  "/comunidad",
+  "/contribuir",
+  "/para-empresas",
+  "/alertas/baja",
+  "/ruta-que-no-existe",
+];
+// A chapter has its own header card, with the photo of the topic beside the title.
+const CHAPTERS = ["/preparacion/entrevistas-de-caso", "/industrias/consultoria/proceso"];
 
-test.describe("page header sizes (1280 px)", () => {
+test.describe("page header (1280 px)", () => {
   test.skip(({ isMobile }) => isMobile, "sizes are asserted at desktop width");
 
-  test("hero 56, home 68, page 50, chapter 46, tool 42 px, one top offset per size", async ({
+  test("one h1 size and one height on every inner page; only the home is bigger", async ({
     page,
   }) => {
     // `next dev` compiles each route on its first visit.
-    test.setTimeout(180_000);
-    const tops: Record<string, number[]> = { hero: [], home: [], page: [], chapter: [], tool: [] };
-    const toolTops: Record<string, number> = {};
-    for (const [size, paths] of Object.entries(H1_SIZES)) {
-      for (const path of paths) {
-        await page.goto(path);
-        const h1 = page.getByRole("heading", { level: 1 }).first();
-        await expect(h1, path).toBeVisible();
-        const fontSize = await h1.evaluate((el) =>
-          Math.round(parseFloat(getComputedStyle(el).fontSize)),
-        );
-        const expected = {
-          hero: 56,
-          home: 68,
-          page: 50,
-          chapter: 46,
-          tool: 42,
-        }[size];
-        expect(fontSize, path).toBe(expected);
-        // Pages with breadcrumbs (also /practica, which redirects to one, and /contribuir) sit one line lower by design; the rest share one offset.
-        if (["/preparacion", "/recursos", "/practica", "/contribuir"].includes(path)) continue;
-        const top = await h1.evaluate((el) =>
-          Math.round(el.getBoundingClientRect().top + window.scrollY),
-        );
-        tops[size]!.push(top);
-        if (size === "tool") toolTops[path] = top;
-      }
+    test.setTimeout(240_000);
+    const measure = async (path: string) => {
+      await page.goto(path);
+      const h1 = page.getByRole("heading", { level: 1 }).first();
+      await expect(h1, path).toBeVisible();
+      return h1.evaluate((el) => ({
+        size: Math.round(parseFloat(getComputedStyle(el).fontSize)),
+        top: Math.round(el.getBoundingClientRect().top + window.scrollY),
+      }));
+    };
+
+    // The home headline scales with the height of the hero (docs/decisions.md 016).
+    expect((await measure("/")).size).toBe(68);
+    for (const path of CHAPTERS) expect((await measure(path)).size, path).toBe(46);
+
+    const tops: Record<string, number> = {};
+    for (const path of INNER_PAGES) {
+      const { size, top } = await measure(path);
+      expect(size, path).toBe(46);
+      tops[path] = top;
     }
-    // Tools have the same header block, so the h1 sits at the same height on every one.
-    expect(new Set(tops.tool).size, JSON.stringify(toolTops)).toBe(1);
+    expect(new Set(Object.values(tops)).size, JSON.stringify(tops)).toBe(1);
   });
 });
 

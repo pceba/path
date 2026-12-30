@@ -30,7 +30,7 @@ export default async function BajaPage({ searchParams }: { searchParams: Search 
   if (listo === "1") {
     return (
       <Page narrow>
-        <PageHeader size="tool" eyebrow="Avisos por email" title="Listo, te hemos dado de baja" />
+        <PageHeader eyebrow="Avisos por email" title="Listo, te hemos dado de baja" />
         <div className={styles.stack}>
           <Text>
             Si este enlace correspondía a una suscripción activa, ya no recibirás más avisos. Puedes
@@ -47,7 +47,7 @@ export default async function BajaPage({ searchParams }: { searchParams: Search 
   if (!isToken(token)) {
     return (
       <Page narrow>
-        <PageHeader size="tool" eyebrow="Avisos por email" title="Este enlace no es válido" />
+        <PageHeader eyebrow="Avisos por email" title="Este enlace no es válido" />
         <div className={styles.stack}>
           <Text>
             Puede que esté incompleto o que ya lo hayas usado. Si sigues recibiendo avisos, usa el
@@ -63,7 +63,7 @@ export default async function BajaPage({ searchParams }: { searchParams: Search 
 
   return (
     <Page narrow>
-      <PageHeader size="tool" eyebrow="Avisos por email" title="¿Quieres darte de baja?" />
+      <PageHeader eyebrow="Avisos por email" title="¿Quieres darte de baja?" />
       <div className={styles.stack}>
         <Text>
           Dejarás de recibir el resumen semanal de ofertas. Puedes volver a activarlo cuando quieras

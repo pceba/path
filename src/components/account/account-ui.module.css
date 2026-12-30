@@ -41,8 +41,7 @@
 /* Dashboard */
 .grid {
   display: grid;
-  gap: var(--space-4);
-  margin-block-start: var(--space-6);
+  gap: var(--gap-cards);
 }
 @media (min-width: 48rem) {
   .grid {

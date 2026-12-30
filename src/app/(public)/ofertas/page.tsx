@@ -43,13 +43,8 @@ export default async function OffersPage({ searchParams }: { searchParams: Searc
     <Page wide>
       <PageHeader
         aside={<Scene kind="offers" />}
-        size="tool"
-        eyebrow="Ofertas"
-        title={
-          <>
-            Ofertas junior <em>en España</em>
-          </>
-        }
+        eyebrow="Oportunidades"
+        title="Ofertas junior en España"
         lead="Prácticas, trainee y puestos junior de webs de empleo oficiales de empresas y de portales que permiten mostrar sus anuncios. Se actualizan una vez al día; cada oferta enlaza al anuncio original, que es donde se solicita."
       />
 

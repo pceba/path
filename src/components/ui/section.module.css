@@ -1,0 +1,56 @@
+/*
+ * The rhythm of a page (docs/decisions.md 017). Every page stylesheet takes these classes with
+ * `composes`, so a section, its title and the space around them measure the same everywhere:
+ *
+ *   sections   the column of sections of a page                       --space-section between them
+ *   section    a title block, then its content                        --gap-head between them
+ *   head       the title and its line                                 --gap-note between them
+ *   headRow    the same with an action at the far end
+ *   title      the h2 of a page: one size
+ *   note       the line under it
+ *   cards      sibling cards                                          --gap-cards between them
+ */
+.sections {
+  display: grid;
+  gap: var(--space-section);
+  min-inline-size: 0;
+}
+.section {
+  display: grid;
+  gap: var(--gap-head);
+  min-inline-size: 0;
+}
+.head {
+  display: grid;
+  gap: var(--gap-note);
+  min-inline-size: 0;
+}
+.headRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--gap-note) var(--space-6);
+}
+.title {
+  margin: 0;
+  font: var(--weight-display) var(--text-2xl) / 1.12 var(--font-display);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-text);
+  text-wrap: balance;
+}
+.note {
+  margin: 0;
+  max-inline-size: 72ch;
+  color: var(--color-text-muted);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.cards {
+  display: grid;
+  gap: var(--gap-cards);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

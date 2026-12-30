@@ -105,12 +105,7 @@ function WatchButton({
   onToggle: () => void;
 }) {
   return (
-    <button
-      type="button"
-      className={`${styles.watchBtn} ${watched ? styles.watchBtnOn : ""}`}
-      aria-pressed={watched}
-      onClick={onToggle}
-    >
+    <button type="button" className={styles.watchBtn} aria-pressed={watched} onClick={onToggle}>
       <Icon name={watched ? "check" : "alerts"} size={18} className={styles.watchIcon} />
       {watched ? "Siguiendo" : "Avísame cuando abra"}
       <span className="sr-only">
@@ -436,7 +431,7 @@ function CalendarBody({
       ) : (
         <>
           {dated.length > 0 && today ? (
-            <section aria-labelledby="cal-fechas">
+            <section aria-labelledby="cal-fechas" className={styles.section}>
               <h2 id="cal-fechas" className={styles.h2}>
                 Con fechas publicadas
               </h2>
@@ -445,7 +440,7 @@ function CalendarBody({
               </div>
               <div className={styles.mobileOnly}>
                 {groupByMonth(dated).map((g) => (
-                  <div key={g.key}>
+                  <div key={g.key} className={styles.monthGroup}>
                     <h3 className={styles.month}>{g.label}</h3>
                     <ul className={styles.cards}>
                       {g.rows.map((p) => (
@@ -493,7 +488,7 @@ function CalendarBody({
           ) : null}
 
           {undated.length > 0 && (
-            <section aria-labelledby="cal-sin-fechas">
+            <section aria-labelledby="cal-sin-fechas" className={styles.section}>
               <h2 id="cal-sin-fechas" className={styles.h2}>
                 Programas que seguimos
               </h2>

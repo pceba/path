@@ -23,7 +23,7 @@ export function PrepNav({ current, toc = [] }: { current: string; toc?: TocItem[
             <li key={g.slug} className={isCurrent ? styles.sectionItemCurrent : undefined}>
               <Link href={prepHref(g.slug)} aria-current={isCurrent ? "page" : undefined}>
                 <span className={styles.sectionNum} aria-hidden="true">
-                  {String(i + 1).padStart(2, "0")}
+                  {i + 1}
                 </span>
                 <span>{g.title}</span>
               </Link>

@@ -52,7 +52,7 @@ function QuickCheckCard({ item }: { item: QuickCheckItem }) {
           <div className={styles.ratingActions}>
             <button
               type="button"
-              className={`${styles.rateBtn} ${styles.rateMastered}`}
+              className={styles.rateBtn}
               aria-pressed={status === "mastered"}
               onClick={() => toggleQuickCheckStatus(item.id, "mastered")}
             >
@@ -60,7 +60,7 @@ function QuickCheckCard({ item }: { item: QuickCheckItem }) {
             </button>
             <button
               type="button"
-              className={`${styles.rateBtn} ${styles.rateReview}`}
+              className={styles.rateBtn}
               aria-pressed={status === "review"}
               onClick={() => toggleQuickCheckStatus(item.id, "review")}
             >

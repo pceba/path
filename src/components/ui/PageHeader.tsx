@@ -1,25 +1,23 @@
 import type { ReactNode } from "react";
+import { Breadcrumbs, type Crumb } from "../nav/Breadcrumbs";
 import styles from "./page-header.module.css";
 
-type PageHeaderSize = "hero" | "page" | "tool";
-
 /**
- * The one page header, the standard top of every inner page. `size` decides the h1 step (hero
- * 96, page 68, tool 46 px at 1280, fluid down to 375):
- * - `hero`: `/` and `/industrias` only.
- * - `page`: reading pages: one guide (`preparacion/[guia]`), legal.
- * - `tool`: tools and listings (`/empezar`, `/encaje`, `/candidaturas`, `/ofertas`, `/recursos`,
- *   `/preparacion`, `/calendario`), account pages and 404.
- * Padding is one rule for all sizes, so content does not jump between sibling pages.
+ * The one page header, the standard top of every inner page: one title size (`--text-h1`), one lead
+ * size and one padding, so nothing jumps between sibling pages (docs/decisions.md 017).
  *
- * Reading order: eyebrow (the section, with the route mark), Newsreader title, lead (about 60ch),
- * actions, then anything in `children`. The optional `aside` sits to the right from 64 rem (art,
+ * Above every title there is one line, always the same height, that says where you are: `trail`
+ * (links to the pages above this one) or, on a page with no parent page, `eyebrow`. Never both, and
+ * never the words of the title again.
+ *
+ * Reading order: that line, Newsreader title, lead (about 60ch), actions, then anything in
+ * `children`. The optional `aside` sits to the right from 48 rem (art,
  * a photo or one figure); on a phone it is hidden unless `asidePhone="show"`, so the title and
  * the first action stay above the fold.
  */
 export function PageHeader({
   title,
-  size = "page",
+  trail,
   eyebrow,
   lead,
   actions,
@@ -29,17 +27,18 @@ export function PageHeader({
   titleId,
   children,
 }: {
-  /** The h1. May contain `<em>` for the italic accent. */
+  /** The h1, in one voice: no italics inside. */
   title: ReactNode;
-  size?: PageHeaderSize;
-  /** Small section label above the title ("Herramientas", "Industrias"). */
+  /** The pages above this one, nearest last ("Preparación", "CV y carta"). */
+  trail?: readonly Crumb[];
+  /** The section, for a page with no parent page ("Oportunidades"). Ignored with a `trail`. */
   eyebrow?: ReactNode;
   /** One short paragraph (phrasing content only). */
   lead?: ReactNode;
   /** Buttons or links under the lead. */
   actions?: ReactNode;
   /**
-   * Right-hand slot from 64 rem: decorative art, a photo or one stat. Give images empty `alt` when
+   * Right-hand slot from 48 rem: decorative art, a photo or one stat. Give images empty `alt` when
    * decorative. Ignored with `align="center"`.
    */
   aside?: ReactNode;
@@ -54,7 +53,6 @@ export function PageHeader({
   const hasAside = Boolean(aside) && align !== "center";
   const classes = [
     styles.header,
-    styles[size],
     align === "center" ? styles.center : "",
     hasAside ? styles.withAside : "",
     hasAside && asidePhone === "show" ? styles.asidePhone : "",
@@ -64,7 +62,11 @@ export function PageHeader({
   return (
     <header className={classes}>
       <div className={styles.body}>
-        {eyebrow ? <p className={styles.eyebrow}>{eyebrow}</p> : null}
+        {trail ? (
+          <Breadcrumbs items={trail} />
+        ) : eyebrow ? (
+          <p className={styles.eyebrow}>{eyebrow}</p>
+        ) : null}
         <h1 id={titleId} className={styles.title}>
           {title}
         </h1>

@@ -5,7 +5,6 @@ import { PREP_PHOTOS } from "@/components/guide/prep-photos";
 import { PrepLibrary, type PrepCard } from "@/components/library/PrepLibrary";
 import { ResumeStudyBanner } from "@/components/study/ResumeStudyBanner";
 import { Page, PageHeader, ROUTES } from "@/components/ui";
-import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import styles from "./preparacion.module.css";
 import { getIndustry, INDUSTRIES, PREP_GUIDES, prepHref } from "../../../../content/catalog";
 
@@ -73,38 +72,35 @@ export default function PreparationIndex() {
   const industries = INDUSTRIES.map((i) => ({ slug: i.slug, title: i.title }));
   return (
     <Page wide>
-      <Breadcrumbs
-        items={[
-          { href: ROUTES.home, label: "Inicio" },
-          { href: ROUTES.prep, label: "Preparación" },
-        ]}
-      />
       <PageHeader
         aside={<Scene kind="prep" />}
-        size="tool"
         title="Preparación de procesos"
-        eyebrow="Preparación"
+        eyebrow="Guías y herramientas"
         lead="Prepara tu CV, las pruebas y las entrevistas paso a paso, con guías, ejercicios sin IA y práctica con tu propia clave."
       />
 
       <ResumeStudyBanner />
 
-      <section aria-labelledby="areas" className={styles.areas}>
-        <h2 id="areas" className={styles.areasTitle}>
-          Qué hay en Preparación
-        </h2>
-        <SceneCards items={AREAS} />
-      </section>
+      <div className={styles.page}>
+        <section aria-labelledby="areas" className={styles.section}>
+          <h2 id="areas" className={styles.title}>
+            Qué hay en Preparación
+          </h2>
+          <SceneCards items={AREAS} />
+        </section>
 
-      <section aria-labelledby="guias-titulo" id="guias" className={styles.areas}>
-        <h2 id="guias-titulo" className={styles.areasTitle}>
-          Guías de selección
-        </h2>
-        <p className={styles.areaLead}>
-          Lo que se prepara una vez y sirve en varias industrias. Cada guía dice dónde se usa.
-        </p>
-        <PrepLibrary cards={cards} industries={industries} />
-      </section>
+        <section aria-labelledby="guias-titulo" id="guias" className={styles.section}>
+          <div className={styles.head}>
+            <h2 id="guias-titulo" className={styles.title}>
+              Guías de selección
+            </h2>
+            <p className={styles.note}>
+              Lo que se prepara una vez y sirve en varias industrias. Cada guía dice dónde se usa.
+            </p>
+          </div>
+          <PrepLibrary cards={cards} industries={industries} />
+        </section>
+      </div>
     </Page>
   );
 }

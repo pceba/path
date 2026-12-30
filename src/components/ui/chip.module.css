@@ -13,7 +13,8 @@
   text-decoration: none;
   cursor: pointer;
 }
-.on {
+.on,
+.chip:is([aria-pressed="true"], [aria-checked="true"]) {
   background: var(--color-text);
   border-color: var(--color-text);
   color: var(--color-bg);
@@ -32,7 +33,7 @@
   font-variant-numeric: var(--numeric-tabular);
 }
 @media (hover: hover) and (pointer: fine) {
-  .chip:not(.on, :disabled):hover {
+  .chip:not(.on, :disabled, [aria-pressed="true"], [aria-checked="true"]):hover {
     border-color: var(--color-text);
     background: var(--color-surface);
   }

@@ -19,7 +19,7 @@ export function QuestionBlock({ q, n }: { q: BankQuestion; n: number }) {
   return (
     <li id={q.id} className={styles.block}>
       <article aria-labelledby={`${q.id}-t`} className={styles.inner}>
-        <div className={styles.content}>
+        <div>
           <div className={styles.meta}>
             <Tag tone="accent">{type?.label}</Tag>
             {q.fictional ? <Tag tone="muted">Ejemplo inventado</Tag> : null}

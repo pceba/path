@@ -13,6 +13,7 @@ export function CvDrop({
   accept,
   fileName,
   inputRef,
+  disabled,
   onFile,
 }: {
   id: string;
@@ -20,6 +21,7 @@ export function CvDrop({
   /** Name of the last file read, shown so the person sees what was taken. */
   fileName: string | null;
   inputRef: React.Ref<HTMLInputElement>;
+  disabled?: boolean;
   onFile: (file: File | undefined) => void;
 }) {
   const [dragging, setDragging] = useState(false);
@@ -27,7 +29,7 @@ export function CvDrop({
   function onDrop(e: DragEvent<HTMLDivElement>) {
     e.preventDefault();
     setDragging(false);
-    onFile(e.dataTransfer.files[0]);
+    if (!disabled) onFile(e.dataTransfer.files[0]);
   }
 
   return (
@@ -48,6 +50,7 @@ export function CvDrop({
         ref={inputRef}
         type="file"
         accept={accept}
+        disabled={disabled}
         className={styles.fileInput}
         aria-describedby={`${id}-hint`}
         onChange={(e) => onFile(e.target.files?.[0])}

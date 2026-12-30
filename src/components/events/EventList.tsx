@@ -124,11 +124,13 @@ function Group({
 }) {
   if (rows.length === 0) return null;
   return (
-    <section aria-labelledby={id}>
-      <h2 id={id} className={styles.h2}>
-        {title}
-      </h2>
-      <p className={styles.lede}>{lede}</p>
+    <section aria-labelledby={id} className={styles.group}>
+      <div className={styles.groupHead}>
+        <h2 id={id} className={styles.h2}>
+          {title}
+        </h2>
+        <p className={styles.lede}>{lede}</p>
+      </div>
       <ul className={styles.list}>
         {rows.map(({ e, status }) => (
           <Row key={e.id} e={e} status={status} />

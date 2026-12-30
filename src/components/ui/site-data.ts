@@ -76,12 +76,10 @@ export type NavPillar = {
   label: string;
   /** Path prefixes that mark the pillar as the current section. */
   match: readonly string[];
-  /** The pillar's own landing page, shown above the list. */
-  lead?: NavItem;
-  /** The list. In Industrias the industries are added in front of it. */
+  /** Where the pillar starts: the photo tile of the desktop menu and the first link elsewhere. */
+  lead: NavItem;
+  /** The list, an even number of links so the two columns close. Industries go in front of it. */
   items: readonly NavItem[];
-  /** Below a rule, after the list. */
-  foot?: readonly NavItem[];
   /** True when the catalog's industries are the list (see `nav/nav-menus.ts`). */
   industries?: boolean;
 };
@@ -98,12 +96,11 @@ export const NAV_PILLARS: readonly NavPillar[] = [
       label: "Mapa de las industrias",
       text: "Cómo se comparan, de un vistazo.",
     },
-    items: [],
-    foot: [
+    items: [
       {
         href: ROUTES.diagnostic,
         label: "Diagnóstico",
-        text: "Qué industria encaja contigo, en ocho preguntas.",
+        text: "Cuál encaja contigo, en ocho preguntas.",
       },
     ],
   },
@@ -113,8 +110,8 @@ export const NAV_PILLARS: readonly NavPillar[] = [
     match: ["/preparacion", "/recursos", "/estudio"],
     lead: {
       href: ROUTES.prep,
-      label: "Portada de Preparación",
-      text: "Por dónde empezar a preparar un proceso.",
+      label: "Guías de selección",
+      text: "Las seis pruebas habituales y por dónde empezar.",
     },
     items: [
       {
@@ -126,11 +123,6 @@ export const NAV_PILLARS: readonly NavPillar[] = [
         href: ROUTES.cvBlock,
         label: "CV y carta",
         text: "Guía, plantillas y revisión con IA.",
-      },
-      {
-        href: ROUTES.prep,
-        label: "Guías de selección",
-        text: "Las seis pruebas habituales.",
       },
       {
         href: ROUTES.exercises,
@@ -167,12 +159,12 @@ export const NAV_PILLARS: readonly NavPillar[] = [
       "/alertas",
       "/cuenta/alertas",
     ],
+    lead: {
+      href: ROUTES.offers,
+      label: "Ofertas",
+      text: "Prácticas y puestos junior, con enlace a la oferta original.",
+    },
     items: [
-      {
-        href: ROUTES.offers,
-        label: "Ofertas",
-        text: "Prácticas y puestos junior.",
-      },
       {
         href: ROUTES.companies,
         label: "Empresas",
@@ -211,8 +203,8 @@ export const NAV_PILLARS: readonly NavPillar[] = [
     match: ["/comunidad", "/contribuir"],
     lead: {
       href: ROUTES.community,
-      label: "Portada de Comunidad",
-      text: "Qué hay en Comunidad y cómo se usa.",
+      label: "Comunidad Path",
+      text: "Aprende y practica con otros estudiantes.",
     },
     items: [
       {
@@ -231,6 +223,11 @@ export const NAV_PILLARS: readonly NavPillar[] = [
         text: "Clubes universitarios y abiertos.",
       },
       {
+        href: ROUTES.retoPath,
+        label: "Reto Path",
+        text: "Competiciones de casos con clubes.",
+      },
+      {
         href: ROUTES.universities,
         label: "Universidades",
         text: "Qué hay en la tuya.",
@@ -244,12 +241,8 @@ export const NAV_PILLARS: readonly NavPillar[] = [
   },
 ];
 
-/** Every link of a pillar in reading order: landing, list, foot. */
-export const pillarItems = (p: NavPillar): NavItem[] => [
-  ...(p.lead ? [p.lead] : []),
-  ...p.items,
-  ...(p.foot ?? []),
-];
+/** Every link of a pillar in reading order: where it starts, then the list. */
+export const pillarItems = (p: NavPillar): NavItem[] => [p.lead, ...p.items];
 
 /**
  * Footer: four columns (Neon §4). An item with `auth` is shown only for that session state

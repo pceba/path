@@ -1,8 +1,8 @@
 .note {
-  margin: var(--space-12) 0 0;
+  margin: var(--space-section) 0 0;
   padding-block-start: var(--space-4);
   border-block-start: 1px solid var(--color-border);
   font-size: var(--text-sm);
   color: var(--color-text-muted);
-  max-width: var(--measure);
+  max-width: 72ch;
 }

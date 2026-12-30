@@ -8,13 +8,18 @@ const byId = (id: string) => pillars.find((p) => p.id === id)!;
 describe("resolvePillars", () => {
   it("puts every industry from the catalog in the Industrias menu", () => {
     const industrias = byId("industrias");
-    expect(industrias.items).toHaveLength(INDUSTRIES.length);
-    expect(industrias.items.every((i) => i.href.startsWith("/industrias/"))).toBe(true);
     expect(linksOf(industrias).map((l) => l.href)).toEqual([
       "/industrias",
-      ...industrias.items.map((i) => i.href),
+      ...INDUSTRIES.map((i) => `/industrias/${i.slug}`),
       "/diagnostico",
     ]);
+  });
+
+  it("never sends two links of a menu to the same page", () => {
+    for (const p of pillars) {
+      const hrefs = linksOf(p).map((l) => l.href);
+      expect(new Set(hrefs).size, p.label).toBe(hrefs.length);
+    }
   });
 
   it("reaches every route of the tree from a pillar", () => {
@@ -38,6 +43,7 @@ describe("resolvePillars", () => {
       "/comunidad/preguntas",
       "/comunidad/practica-en-pareja",
       "/comunidad/asociaciones",
+      "/comunidad/reto-path",
       "/comunidad/universidades",
       "/contribuir",
     ]) {

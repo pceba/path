@@ -2,10 +2,8 @@ import type { Metadata } from "next";
 import { INDUSTRIES } from "../../../../content/catalog";
 import { ISSUES, WEEKLY_SECTIONS } from "../../../../content/semanal/issues";
 import { Scene } from "@/components/art/Scene";
-import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { NewsletterForm } from "@/components/newsletter/NewsletterForm";
 import { Card, EmptyState, Heading, Notice, Page, PageHeader, Tag } from "@/components/ui";
-import { ROUTES } from "@/components/ui/site-data";
 import { isNewsletterEnabled } from "@/lib/newsletter/validation";
 import styles from "./semanal.module.css";
 
@@ -49,16 +47,8 @@ export default async function SemanalPage({
 
   return (
     <Page wide>
-      <Breadcrumbs
-        items={[
-          { href: ROUTES.home, label: "Inicio" },
-          { href: "/semanal", label: "Path Semanal" },
-        ]}
-      />
-
       <PageHeader
         aside={<Scene kind="newsletter" />}
-        size="page"
         eyebrow="Oportunidades"
         title="Path Semanal"
         lead="Un correo cada domingo por la tarde con lo que abre esa semana, eventos cercanos, un capítulo de guía, un dato con fuente y un consejo práctico."
@@ -73,12 +63,14 @@ export default async function SemanalPage({
       <div className={styles.layout}>
         <div className={styles.infoColumn}>
           <section className={styles.section} aria-labelledby="que-trae-titulo">
-            <Heading level="h2" id="que-trae-titulo">
-              Qué trae cada domingo
-            </Heading>
-            <p className={styles.sectionLead}>
-              Cinco bloques cortos en el mismo formato cada semana. Sin ruido ni correos diarios.
-            </p>
+            <div className={styles.head}>
+              <Heading level="h2" id="que-trae-titulo">
+                Qué trae cada domingo
+              </Heading>
+              <p className={styles.sectionLead}>
+                Cinco bloques cortos en el mismo formato cada semana. Sin ruido ni correos diarios.
+              </p>
+            </div>
             <ol className={styles.weeklyList}>
               {WEEKLY_SECTIONS.map((item) => (
                 <li key={item.order} className={styles.weeklyItem}>
@@ -94,7 +86,7 @@ export default async function SemanalPage({
             </ol>
           </section>
 
-          <section className={styles.privacyCard} aria-labelledby="privacidad-titulo">
+          <section className={styles.section} aria-labelledby="privacidad-titulo">
             <Heading level="h2" id="privacidad-titulo">
               Privacidad y control
             </Heading>

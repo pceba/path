@@ -2,8 +2,6 @@
 
 import Link from "next/link";
 import { Suspense, useMemo, useState } from "react";
-import { Icon } from "@/components/icons";
-import { industryIcon } from "@/components/nav/nav-icons";
 import {
   Button,
   Chip,
@@ -144,10 +142,7 @@ function View({
           return (
             <section key={i.slug} aria-labelledby={`grupo-${i.slug}`} className={styles.group}>
               <div className={styles.groupHead}>
-                <span className={styles.groupIcon}>
-                  <Icon name={industryIcon(i.slug)} size={22} />
-                </span>
-                <div>
+                <div className={styles.groupText}>
                   <h2 id={`grupo-${i.slug}`} className={styles.groupTitle}>
                     {i.title}
                   </h2>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Scene } from "@/components/art/Scene";
-import { Page, PageHeader } from "@/components/ui";
+import { Page, PageHeader, ROUTES } from "@/components/ui";
 import { Quiz } from "@/components/quiz/Quiz";
 
 export const metadata: Metadata = {
@@ -14,8 +14,7 @@ export default function DiagnosticoPage() {
     <Page wide>
       <PageHeader
         aside={<Scene kind="diagnostic" />}
-        size="tool"
-        eyebrow="Herramientas"
+        trail={[{ href: ROUTES.industries, label: "Industrias" }]}
         title="¿Qué industria encaja contigo?"
         lead="Ocho preguntas, un minuto. No guardamos tus respuestas: todo ocurre en tu navegador y no se envía nada."
       />

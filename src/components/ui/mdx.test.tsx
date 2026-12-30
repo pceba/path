@@ -23,11 +23,14 @@ describe("PullQuote", () => {
 });
 
 describe("Callout", () => {
-  it("draws a decorative icon for every tone, so tone is not colour alone", () => {
-    for (const tone of ["info", "warning", "danger", "success"] as const) {
+  it("draws a decorative icon only for a warning or a danger", () => {
+    for (const tone of ["warning", "danger"] as const) {
       const out = html(<Callout tone={tone}>x</Callout>);
       expect(out).toContain('aria-hidden="true"');
       expect(out).toContain("<svg");
+    }
+    for (const tone of ["info", "success"] as const) {
+      expect(html(<Callout tone={tone}>x</Callout>)).not.toContain("<svg");
     }
   });
 

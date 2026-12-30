@@ -222,13 +222,8 @@ export default function UiShowcase() {
               Con flecha al final.
             </Card>
             <Card variant="stat" title="Guías disponibles" value="12" />
-            <Card
-              variant="tool"
-              title="Variante herramienta"
-              href="/diagnostico"
-              icon={<span>◆</span>}
-            >
-              Con icono delante del título.
+            <Card variant="tool" title="Variante herramienta" href="/diagnostico">
+              Solo tipografía: nombre y una línea.
             </Card>
             <Card
               variant="posting"
@@ -288,20 +283,9 @@ export default function UiShowcase() {
         </Text>
         <Both>
           <div style={{ display: "grid", gap: "var(--space-4)" }}>
+            <PageHeader eyebrow="Hero" title="Una portada." lead="Solo / y /industrias." />
+            <PageHeader eyebrow="Página" title="Una guía." lead="Guías, biblioteca, ofertas." />
             <PageHeader
-              size="hero"
-              eyebrow="Hero"
-              title="Una portada."
-              lead="Solo / y /industrias."
-            />
-            <PageHeader
-              size="page"
-              eyebrow="Página"
-              title="Una guía."
-              lead="Guías, biblioteca, ofertas."
-            />
-            <PageHeader
-              size="tool"
               eyebrow="Herramienta"
               title="Una herramienta."
               lead="Diagnóstico, candidaturas."

@@ -32,8 +32,7 @@ export default async function PracticaCuentaPage() {
   return (
     <Page wide>
       <PageHeader
-        size="tool"
-        eyebrow="Mi cuenta"
+        trail={[{ href: "/cuenta", label: "Mi cuenta" }]}
         title="Práctica en pareja (18+)"
         lead="Aquí prepararás tu perfil de práctica y las franjas en las que puedes ensayar entrevistas con otra persona."
       />

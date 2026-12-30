@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Scene } from "@/components/art/Scene";
 import { CvReview } from "@/components/cv-review/CvReview";
-import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Page, PageHeader, ROUTES } from "@/components/ui";
 import { industryOptions } from "@/lib/cv-review/industries";
 import { INDUSTRIES } from "../../../../../../content/catalog";
@@ -25,18 +24,12 @@ export default async function CvPage({ searchParams }: { searchParams: Search })
   const options = industryOptions(INDUSTRIES);
   return (
     <Page wide>
-      <Breadcrumbs
-        items={[
-          { href: ROUTES.home, label: "Inicio" },
-          { href: ROUTES.prep, label: "Preparación" },
-          { href: ROUTES.cvBlock, label: "CV y carta" },
-          { href: ROUTES.cvReview, label: "Revisar CV" },
-        ]}
-      />
       <PageHeader
         aside={<Scene kind="cv" />}
-        size="tool"
-        eyebrow="CV y carta"
+        trail={[
+          { href: ROUTES.prep, label: "Preparación" },
+          { href: ROUTES.cvBlock, label: "CV y carta" },
+        ]}
         title="Revisar CV con IA"
         lead="Elige un sector y recibe feedback concreto de tu CV, sección a sección: formación, experiencia, habilidades e idiomas. Usas tu propia clave de IA: antes de enviar ves el texto exacto y puedes quitar tus datos personales."
       />

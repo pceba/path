@@ -117,14 +117,12 @@
   /* v7: eyebrows are sentence case in the text face, so they step up from 12 to 13 px. */
   --text-eyebrow: var(--text-xs);
   /*
-   * v9: the three h1 steps used by PageHeader (56 / 50 / 42 px at 1280, fluid down to 375). They
-   * dropped one step so the content of a tool or a listing starts above the fold on a laptop.
+   * v10: one h1 size for every inner page (32 px on a phone, 46 px at 1280). Only the home has a
+   * bigger title.
    */
-  --text-h1-hero: clamp(2.25rem, 1.75rem + 2.2vw, 3.5rem);
-  --text-h1-page: clamp(2.125rem, 1.7rem + 1.8vw, 3.125rem);
-  --text-h1-tool: clamp(1.875rem, 1.6rem + 1.3vw, 2.625rem);
-  /* U1: the one top-padding rule shared by every page header. */
-  --page-top: clamp(1.25rem, 0.75rem + 1.6vw, 2.25rem);
+  --text-h1: var(--text-3xl);
+  /* Space between the site header and the location line that opens every page. */
+  --page-top: clamp(0.75rem, 0.5rem + 1vw, 1.5rem);
   --leading-hero: 1.02;
   --tracking-hero: -0.02em;
   /* v7: no letter-spacing tricks on labels; both stay as names for old code, at 0. */
@@ -151,7 +149,16 @@
   --space-16: 4rem;
   --space-20: 5rem;
   --space-24: 6rem;
-  --space-section: clamp(3rem, 2.25rem + 2.8vw, 5rem);
+  /*
+   * v10: the vertical rhythm of a page, five steps and no others (docs/decisions.md 017). From far
+   * to near: section to section, title block to first content, a section title to its content,
+   * card to card, a title to its own line. 64 / 32 / 20 / 16 / 8 px at 1280.
+   */
+  --space-section: clamp(3rem, 2.5rem + 1.9vw, 4.5rem);
+  --gap-intro: var(--space-8);
+  --gap-head: var(--space-5);
+  --gap-cards: var(--space-4);
+  --gap-note: var(--space-2);
   --gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
   /* Reading pages (guides, legal, landings) keep --page-max; tools and listings use --page-wide. */
   --page-max: 72rem;
@@ -164,6 +171,10 @@
   --pad-card: var(--space-5);
   --pad-card-compact: var(--space-4);
   --pad-panel: clamp(var(--space-5), 3vw, var(--space-6));
+  /* A reading surface (guide chapter, long text): roomier than a panel. */
+  --pad-sheet: clamp(1.25rem, 0.75rem + 2vw, 2.25rem);
+  /* The one large band of a page (dark call to action, next step). */
+  --pad-band: clamp(var(--space-6), 4vw, var(--space-10));
   --gap-split: clamp(2.5rem, 5vw, 6rem);
 
   /* ---- Shape ---------------------------------------------------------------------------------- */

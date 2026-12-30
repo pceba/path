@@ -16,12 +16,10 @@
   gap: var(--space-8);
   min-width: 0;
 }
-/* The promise stays visible but quiet: plain text with a hairline, no tinted box. */
+/* The promise stays visible but quiet: plain text. */
 .privacy {
   margin: 0;
   max-width: 62ch;
-  padding-inline-start: var(--space-4);
-  border-inline-start: 1px solid var(--color-rule);
   color: var(--color-text-body);
   font-size: var(--text-sm);
   line-height: 1.55;
@@ -156,19 +154,11 @@
 .resultPanel {
   display: grid;
   gap: var(--space-6);
-  margin-block-start: var(--space-4);
-  padding-block-start: var(--space-10);
-  border-block-start: 2px solid var(--color-accent);
+  padding-block-start: var(--gap-intro);
+  border-block-start: 1px solid var(--color-border);
 }
 .resultTitle {
-  margin: 0;
-  max-width: 24ch;
-  font-family: var(--font-display);
-  font-size: var(--text-3xl);
-  font-weight: var(--weight-display);
-  line-height: var(--leading-display);
-  letter-spacing: var(--tracking-display-lg);
-  text-wrap: balance;
+  composes: title from "@/components/ui/section.module.css";
 }
 .resultTitle:focus-visible {
   outline: var(--focus-ring-w) solid var(--color-focus);
@@ -182,7 +172,7 @@
   margin: 0;
   max-width: 62ch;
   color: var(--color-text);
-  font-size: var(--text-lg);
+  font-size: var(--text-base);
   line-height: 1.55;
 }
 .next {
@@ -195,7 +185,7 @@
   font-family: var(--font-display);
   font-size: var(--text-xl);
   font-weight: var(--weight-display);
-  color: var(--color-accent);
+  color: var(--color-text);
 }
 .nextList {
   display: grid;

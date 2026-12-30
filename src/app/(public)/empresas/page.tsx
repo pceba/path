@@ -39,13 +39,8 @@ export default function CompaniesPage() {
     <Page wide>
       <PageHeader
         aside={<Scene kind="companies" />}
-        size="tool"
-        eyebrow="Empresas"
-        title={
-          <>
-            Conoce la empresa <em>antes de aplicar</em>
-          </>
-        }
+        eyebrow="Oportunidades"
+        title="Conoce la empresa antes de aplicar"
         lead="A qué se dedica cada una, dónde está en España, cómo se entra y qué conviene preparar. Cada dato lleva su fuente."
       />
       <CompanyDirectory
