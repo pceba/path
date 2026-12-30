@@ -185,7 +185,13 @@ export function CaseSimulator() {
         </ol>
       </div>
 
-      <div className={styles.body} ref={bodyRef} tabIndex={-1} aria-label={STEPS[step]}>
+      <div
+        role="region"
+        className={styles.body}
+        ref={bodyRef}
+        tabIndex={-1}
+        aria-label={STEPS[step]}
+      >
         {step === 0 && (
           <>
             <p className={styles.prompt}>{PROMPT}</p>

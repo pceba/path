@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  Button,
   Checkbox,
   Field,
   Fieldset,
@@ -10,6 +9,7 @@ import {
   Page,
   PageHeader,
   Panel,
+  SubmitButton,
 } from "@/components/ui";
 import { AuthTabs } from "@/components/account/AuthTabs";
 import ui from "@/components/account/account-ui.module.css";
@@ -102,7 +102,9 @@ export default async function EntrarPage({
                 </Fieldset>
               ) : null}
               <div className={styles.actions}>
-                <Button type="submit">{creating ? "Crear mi cuenta" : "Enviarme el enlace"}</Button>
+                <SubmitButton pendingLabel="Enviando…">
+                  {creating ? "Crear mi cuenta" : "Enviarme el enlace"}
+                </SubmitButton>
               </div>
               <p className={styles.note}>
                 No usamos contraseñas: te mandamos un enlace de un solo uso.

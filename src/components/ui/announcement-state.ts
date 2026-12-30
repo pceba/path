@@ -35,6 +35,20 @@ export function withDismissed(
   return JSON.stringify({ dismissed: list.slice(-10) });
 }
 
+/** Strips trailing slashes while preserving "/" so route comparisons are consistent. */
+export function normalizePathname(path: string | null | undefined): string {
+  if (!path) return "";
+  return path.replace(/\/+$/, "") || "/";
+}
+
+/** True when `path` is the announcement's own destination (exact or nested route). */
+export function isAnnouncementSelfRoute(path: string | null | undefined, target: string): boolean {
+  const normalizedPath = normalizePathname(path);
+  const normalizedTarget = normalizePathname(target);
+  if (!normalizedPath || !normalizedTarget) return false;
+  return normalizedPath === normalizedTarget || normalizedPath.startsWith(`${normalizedTarget}/`);
+}
+
 /**
  * Runs inline in the HTML, before the bar is painted: a person who already dismissed it never sees
  * it flash (and the page never shifts). Mirrors `isDismissed`; kept tiny on purpose.

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { feedbackRequest, parseFeedback } from "./feedback";
 import { DEMO } from "./demo";
+import { DEFAULT_DEMO, DEMO_LOADERS } from "./demo-loader";
 import { DEMO_FEEDBACK } from "./demo-feedback";
+import { loadModeRuntime } from "./mode-runtime";
 import { getMode, MODES, modesOf, START_MESSAGE } from "./modes";
 import { transcriptText } from "./transcript";
 
@@ -123,5 +125,22 @@ describe("feedbackRequest and transcript", () => {
     expect(text).toContain("TÚ:\nPreguntaría por el objetivo.");
     expect(text).toContain("Estructura: 3/5");
     expect(text).toContain("Cálculo: sin evaluar");
+  });
+});
+
+describe("dynamic mode runtime and demo loaders", () => {
+  it("loads every mode runtime matching the synchronous MODES catalogue", async () => {
+    for (const m of MODES) {
+      const loaded = await loadModeRuntime(m.id);
+      expect(loaded).toEqual(m);
+    }
+  });
+
+  it("loads every mode demo transcript matching DEMO and keeps consultoria inline", async () => {
+    expect(DEFAULT_DEMO).toEqual(DEMO.consultoria);
+    for (const m of MODES) {
+      const loaded = await DEMO_LOADERS[m.id]();
+      expect(loaded).toEqual(DEMO[m.id]);
+    }
   });
 });

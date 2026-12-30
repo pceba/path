@@ -4,64 +4,13 @@ set -eu
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 cd "$REPO_ROOT"
 
-STAGED_FILES="$(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR)"
 ALL_STAGED="$(git -c core.quotePath=false diff --cached --name-only)"
 
 if [ -z "$ALL_STAGED" ]; then
   exit 0
 fi
 
-if [ -n "$STAGED_FILES" ]; then
-  OLD_IFS="$IFS"
-  IFS='
-'
-  set -f
-  # shellcheck disable=SC2086
-  set -- $STAGED_FILES
-  set +f
-  IFS="$OLD_IFS"
-
-  if ! npx --no-install prettier --check --ignore-unknown -- "$@"; then
-    echo "" >&2
-    echo "pre-commit: Prettier formatting check failed." >&2
-    echo "Run 'npm run format' and re-stage your changes." >&2
-    exit 1
-  fi
-
-  LINT_FILES=""
-  OLD_IFS="$IFS"
-  IFS='
-'
-  set -f
-  for file in $STAGED_FILES; do
-    case "$file" in
-      *.js|*.jsx|*.mjs|*.cjs|*.ts|*.tsx|*.mts|*.cts)
-        LINT_FILES="${LINT_FILES}${file}
-"
-        ;;
-    esac
-  done
-  set +f
-  IFS="$OLD_IFS"
-
-  if [ -n "$LINT_FILES" ]; then
-    OLD_IFS="$IFS"
-    IFS='
-'
-    set -f
-    # shellcheck disable=SC2086
-    set -- $LINT_FILES
-    set +f
-    IFS="$OLD_IFS"
-
-    if ! npx --no-install eslint --max-warnings 0 --no-warn-ignored -- "$@"; then
-      echo "" >&2
-      echo "pre-commit: ESLint check failed." >&2
-      echo "Fix the reported issues (or run 'npm run lint') and re-stage your changes." >&2
-      exit 1
-    fi
-  fi
-fi
+node scripts/ops/check-staged.mjs
 
 CHECK_WASM=0
 OLD_IFS="$IFS"
