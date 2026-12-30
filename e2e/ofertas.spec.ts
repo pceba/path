@@ -66,14 +66,19 @@ test("search writes q to the URL and shows a calm empty state for no match", asy
   await page.getByPlaceholder("Empresa, puesto o ciudad").fill("zzzz-no-existe");
   await expect(page).toHaveURL(/q=zzzz-no-existe/);
   await expect(page.getByRole("heading", { name: "Nada coincide con tu búsqueda" })).toBeVisible();
-  await page.getByRole("link", { name: "Quitar filtros" }).click();
+  await page.getByRole("link", { name: "Quitar filtros" }).first().click();
   await expect(page).toHaveURL(/\/ofertas$/);
 });
 
 test("filters and search come back from the URL", async ({ page }) => {
   await page.goto("/ofertas?nivel=intern&q=analista");
   await expect(page.getByPlaceholder("Empresa, puesto o ciudad")).toHaveValue("analista");
-  await openFilters(page);
+  await expect(async () => {
+    await openFilters(page);
+    await expect(
+      page.getByRole("group", { name: "Nivel" }).getByRole("link", { name: "Todos" }),
+    ).toBeVisible({ timeout: 1000 });
+  }).toPass();
   await expect(
     page.getByRole("group", { name: "Nivel" }).getByRole("link", { name: /Prácticas/ }),
   ).toHaveAttribute("aria-current", "true");
@@ -201,7 +206,7 @@ test.describe("save a posting, signed out", () => {
     await expect(
       page.getByRole("heading", { name: "Aún no has guardado ninguna oferta" }),
     ).toBeVisible();
-    await page.getByRole("link", { name: "Quitar filtros" }).click();
+    await page.getByRole("link", { name: "Quitar filtros" }).first().click();
     await expect(page).toHaveURL(/\/ofertas$/);
   });
 

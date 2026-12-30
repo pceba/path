@@ -30,18 +30,24 @@ Shared files (`package.json`, `tokens.css`, root layout) change only in WS0 or a
   sponsorship guardrails via `node scripts/ops/check-sponsorships.mjs`, action-pinning check,
   WASM stamp). You can also run `npm run test:scripts`,
   `node scripts/ops/check-sponsorships.mjs`, or `node scripts/ops/pin-actions.mjs --check`
-  directly.
+  directly. When editing shell scripts or workflows, also run
+  `shellcheck .githooks/pre-commit .githooks/pre-push crates/cw-wasm/build.sh crates/cw-wasm/inputs-hash.sh`
+  and `actionlint .github/workflows/*.yml` (both run in CI's `check` job).
   Run `npm run verify:full` (adds `next build`, bundle budget, and `e2e:smoke`) or a targeted
   `npx playwright test e2e/<spec>.spec.ts` only when changing routes, build config, or critical
-  UI flows. CI runs `e2e:smoke` on PRs and the full E2E suite on `main`.
+  UI flows. CI runs `e2e:smoke` on PRs, skips the 2-shard `e2e` suite on `push` to `main`, and
+  runs the full `e2e` suite nightly (`37 2 * * *` UTC) or via `workflow_dispatch`
+  (`full_e2e: true`). Lighthouse runs weekly (Mondays `23 3 * * 1` UTC, with `.next/cache`), and
+  `security.yml` runs `gitleaks`, `osv-scanner`, and `cargo-deny` sequentially in a single
+  `security` job.
   When changing Rust crates, engine config, or WASM/generated files (`crates/*`, `config/*`,
   `.cargo/*`, `Cargo.toml`, `Cargo.lock`, `deny.toml`, `rust-toolchain.toml`, `src/lib/wasm/*`,
-  `src/lib/generated/*`),
-  run `npm run verify:rust` (`cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`,
-  and `cargo test --workspace`). `cargo test --workspace` also regenerates TypeScript bindings
-  in `src/lib/generated`; check `git status --porcelain -- src/lib/generated` and commit any
-  updates so CI's staleness check stays green. To rebuild the committed browser WASM bundle and
-  refresh `src/lib/wasm/INPUTS.sha256`, run `sh crates/cw-wasm/build.sh` (requires the
+  `src/lib/generated/*`), run `npm run verify:rust` (`cargo fmt --all --check`,
+  `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo test --workspace`).
+  `cargo test --workspace` also regenerates TypeScript bindings in `src/lib/generated`; check
+  `git status --porcelain -- src/lib/generated` and commit any updates so CI's staleness check
+  stays green. To rebuild the committed browser WASM bundle and refresh
+  `src/lib/wasm/INPUTS.sha256`, run `sh crates/cw-wasm/build.sh` (requires the
   `wasm32-unknown-unknown` target and `wasm-pack`).
   For local security parity with `.github/workflows/security.yml`, run:
   `gitleaks git --config=.gitleaks.toml --redact .` (secret scan),

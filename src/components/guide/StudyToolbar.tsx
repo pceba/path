@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { Icon } from "@/components/icons";
+import { focusHeadingFallback, useReturnFocus } from "@/lib/a11y/focus";
 import { downloadBlobFile } from "@/lib/browser/download";
 import {
   clearStudyNote,
@@ -102,6 +103,18 @@ export function StudyToolbar({ noteKey }: StudyToolbarProps) {
   const hasNote = (entry?.note.trim().length ?? 0) > 0;
   const panelId = panelIdFor(noteKey);
 
+  const notesTriggerRef = useRef<HTMLButtonElement>(null);
+  const lastNoteKeyRef = useRef(noteKey);
+
+  useReturnFocus(panelOpen, notesTriggerRef, undefined, {
+    shouldReturnFocus: () => lastNoteKeyRef.current === noteKey,
+    getFallback: focusHeadingFallback,
+  });
+
+  useEffect(() => {
+    lastNoteKeyRef.current = noteKey;
+  }, [noteKey]);
+
   // Escape exits focus mode cleanly when no modal dialog is open and focus is not in an input.
   useEffect(() => {
     if (!prefs.focusMode) return;
@@ -144,6 +157,7 @@ export function StudyToolbar({ noteKey }: StudyToolbarProps) {
       </button>
 
       <button
+        ref={notesTriggerRef}
         type="button"
         className={styles.control}
         aria-expanded={panelOpen}

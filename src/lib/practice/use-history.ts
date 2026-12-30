@@ -11,7 +11,7 @@ import {
   serializeHistory,
   type HistoryEntry,
 } from "./history";
-import type { ModeId } from "./modes";
+import type { ModeId } from "./mode-meta";
 
 /**
  * React view of `path.practice.history.v1`. Same pattern as the key store: storage is an

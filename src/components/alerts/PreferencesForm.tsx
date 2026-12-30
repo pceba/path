@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useSyncExternalStore } from "react";
-import { Button, Checkbox, Field, Fieldset, Input } from "@/components/ui";
+import { Checkbox, Field, Fieldset, Input, SubmitButton } from "@/components/ui";
 import { loadProfile } from "@/components/match/profile-store";
 import { ALERT_INDUSTRIES, toUiIndustry } from "@/lib/alerts/industries";
 import { LIMITS } from "@/lib/alerts/validate";
@@ -26,11 +26,13 @@ export function PreferencesForm({
   initial,
   prefillFromProfile,
   submitLabel,
+  pendingLabel = "Guardando…",
 }: {
   action: (formData: FormData) => void | Promise<void>;
   initial: FormValues;
   prefillFromProfile: boolean;
   submitLabel: string;
+  pendingLabel?: string;
 }) {
   const hydrated = useSyncExternalStore(
     noop,
@@ -102,7 +104,7 @@ export function PreferencesForm({
         </select>
       </Field>
       <div className={styles.actions}>
-        <Button type="submit">{submitLabel}</Button>
+        <SubmitButton pendingLabel={pendingLabel}>{submitLabel}</SubmitButton>
       </div>
     </form>
   );

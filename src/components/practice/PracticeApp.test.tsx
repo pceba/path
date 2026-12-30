@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { DynamicModuleState } from "@/components/ui/useDynamicModule";
@@ -12,7 +14,7 @@ vi.mock("@/components/ui", async (importOriginal) => {
   };
 });
 
-import { getMode } from "@/lib/practice/modes";
+import { getModeMeta } from "@/lib/practice/mode-meta";
 import { downloadPracticeTranscript, PracticeApp } from "./PracticeApp";
 
 function makeState<T>(overrides: Partial<DynamicModuleState<T>> = {}): DynamicModuleState<T> {
@@ -37,6 +39,10 @@ describe("PracticeApp lazy modules", () => {
       // 2nd call: FeedbackCards (deferred)
       .mockReturnValueOnce(makeState({ status: "idle" }))
       // 3rd call: demo-feedback (deferred)
+      .mockReturnValueOnce(makeState({ status: "idle" }))
+      // 4th call: demoTranscript (deferred for default consultoria)
+      .mockReturnValueOnce(makeState({ status: "idle" }))
+      // 5th call: Composer (deferred in setup)
       .mockReturnValueOnce(makeState({ status: "idle" }));
 
     const out = renderToStaticMarkup(<PracticeApp />);
@@ -45,28 +51,71 @@ describe("PracticeApp lazy modules", () => {
     expect(out).toContain("Reintentar");
   });
 
-  it("renders HistoryPanel when loaded and defers FeedbackCards and demo-feedback in setup", () => {
+  it("renders HistoryPanel and default demo immediately, deferring FeedbackCards, demo-feedback, non-default demos, and Composer in setup", () => {
     const FakeHistory = () => <section>Tu progreso listo</section>;
     mockUseDynamicModule
       .mockReturnValueOnce(makeState({ status: "ready", value: FakeHistory }))
+      .mockReturnValueOnce(makeState({ status: "idle" }))
+      .mockReturnValueOnce(makeState({ status: "idle" }))
       .mockReturnValueOnce(makeState({ status: "idle" }))
       .mockReturnValueOnce(makeState({ status: "idle" }));
 
     const out = renderToStaticMarkup(<PracticeApp />);
     expect(out).toContain("Tu progreso listo");
-    expect(mockUseDynamicModule).toHaveBeenCalledTimes(3);
+    expect(out).toContain("panaderías de barrio");
+    expect(mockUseDynamicModule).toHaveBeenCalledTimes(5);
     expect(mockUseDynamicModule.mock.calls[1]?.[1]).toEqual({ enabled: false });
     expect(mockUseDynamicModule.mock.calls[2]?.[1]).toEqual({ enabled: false });
+    expect(mockUseDynamicModule.mock.calls[3]?.[1]).toEqual({ enabled: false });
+    expect(mockUseDynamicModule.mock.calls[4]?.[1]).toEqual({ enabled: false });
+  });
+
+  it("enables the per-mode demo loader for non-default initialMode and shows a Spanish loading status", () => {
+    mockUseDynamicModule
+      .mockReturnValueOnce(makeState({ status: "loading" }))
+      .mockReturnValueOnce(makeState({ status: "idle" }))
+      .mockReturnValueOnce(makeState({ status: "idle" }))
+      .mockReturnValueOnce(makeState({ status: "loading" }))
+      .mockReturnValueOnce(makeState({ status: "idle" }));
+
+    const out = renderToStaticMarkup(<PracticeApp initialMode="legal" />);
+    expect(mockUseDynamicModule.mock.calls[3]?.[1]).toEqual({ enabled: true });
+    expect(mockUseDynamicModule.mock.calls[4]?.[1]).toEqual({ enabled: false });
+    expect(out).toContain('role="status"');
+    expect(out).toContain("Cargando ejemplo...");
+  });
+
+  it("renders a Spanish alert Notice and Reintentar when a non-default demo chunk fails to load", () => {
+    mockUseDynamicModule
+      .mockReturnValueOnce(makeState({ status: "loading" }))
+      .mockReturnValueOnce(makeState({ status: "idle" }))
+      .mockReturnValueOnce(makeState({ status: "idle" }))
+      .mockReturnValueOnce(makeState({ status: "error", error: new Error("ChunkLoadError") }))
+      .mockReturnValueOnce(makeState({ status: "idle" }));
+
+    const out = renderToStaticMarkup(<PracticeApp initialMode="legal" />);
+    expect(out).toMatch(/class="[^"]*alert[^"]*"/);
+    expect(out).toContain("No se ha podido cargar el ejemplo de este modo.");
+    expect(out).toContain("Reintentar");
   });
 
   it("returns false without throwing when transcript dynamic import rejects", async () => {
     const ok = await downloadPracticeTranscript(
       "consultoria",
-      getMode("consultoria"),
+      getModeMeta("consultoria"),
       [{ role: "user", content: "Hola" }],
       null,
       () => Promise.reject(new Error("ChunkLoadError")),
     );
     expect(ok).toBe(false);
+  });
+
+  it("keeps mode-meta.ts free of prompt or full mode runtime imports", () => {
+    const metaPath = path.resolve(process.cwd(), "src/lib/practice/mode-meta.ts");
+    const source = fs.readFileSync(metaPath, "utf8");
+    expect(source).not.toMatch(/^\s*import\b/m);
+    expect(source).not.toMatch(/\bimport\s*\(/);
+    expect(source).not.toMatch(/prompts\//);
+    expect(source).not.toMatch(/runtime\//);
   });
 });

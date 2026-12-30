@@ -1,8 +1,81 @@
 import { Children, isValidElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Button } from "@/components/ui";
 import type { DynamicModuleState } from "@/components/ui/useDynamicModule";
+
+interface HookHarness {
+  states: unknown[];
+  refs: Array<{ current: unknown }>;
+  effects: Array<{ deps?: unknown[]; cleanup?: (() => void) | void }>;
+  pendingEffects: Array<() => void>;
+  cursor: { state: number; ref: number; effect: number };
+  stateUpdates: number;
+}
+
+function createHarness(): HookHarness {
+  return {
+    states: [],
+    refs: [],
+    effects: [],
+    pendingEffects: [],
+    cursor: { state: 0, ref: 0, effect: 0 },
+    stateUpdates: 0,
+  };
+}
+
+function depsChanged(prev: unknown[] | undefined, next: unknown[] | undefined): boolean {
+  if (!prev || !next || prev.length !== next.length) return true;
+  return next.some((v, i) => !Object.is(v, prev[i]));
+}
+
+let activeHarness: HookHarness | null = null;
+
+vi.mock("react", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("react")>();
+  return {
+    ...actual,
+    useState<T>(initial: T | (() => T)) {
+      if (!activeHarness) return actual.useState(initial);
+      const h = activeHarness;
+      const idx = h.cursor.state++;
+      if (!(idx in h.states)) {
+        h.states[idx] = typeof initial === "function" ? (initial as () => T)() : initial;
+      }
+      const setState = (next: T | ((prev: T) => T)) => {
+        const prev = h.states[idx] as T;
+        const value = typeof next === "function" ? (next as (p: T) => T)(prev) : next;
+        if (!Object.is(prev, value)) {
+          h.states[idx] = value;
+          h.stateUpdates++;
+        }
+      };
+      return [h.states[idx] as T, setState] as const;
+    },
+    useRef<T>(initial: T) {
+      if (!activeHarness) return actual.useRef(initial);
+      const h = activeHarness;
+      const idx = h.cursor.ref++;
+      if (!(idx in h.refs)) {
+        h.refs[idx] = { current: initial };
+      }
+      return h.refs[idx] as { current: T };
+    },
+    useEffect(fn: () => (() => void) | void, deps?: unknown[]) {
+      if (!activeHarness) return actual.useEffect(fn, deps);
+      const h = activeHarness;
+      const idx = h.cursor.effect++;
+      const prev = h.effects[idx];
+      if (!prev || depsChanged(prev.deps, deps)) {
+        h.pendingEffects.push(() => {
+          prev?.cleanup?.();
+          const cleanup = fn();
+          h.effects[idx] = { deps, cleanup };
+        });
+      }
+    },
+  };
+});
 
 const mockUseDynamicModule = vi.fn();
 
@@ -14,10 +87,38 @@ vi.mock("@/components/ui", async (importOriginal) => {
   };
 });
 
+import { LazyExerciseLoader } from "./LazyExerciseLoader";
 import { LazyExhibitDrill } from "./LazyExhibitDrill";
 import { LazyFlashcardDrill } from "./LazyFlashcardDrill";
 import { LazyMathDrill } from "./LazyMathDrill";
 import { SimulatorMount, type SimulatorKind } from "./SimulatorMount";
+
+async function flushMicrotasks() {
+  for (let i = 0; i < 6; i++) {
+    await Promise.resolve();
+  }
+}
+
+function renderWithHarness<T>(fn: () => T, harness: HookHarness): T {
+  activeHarness = harness;
+  harness.cursor = { state: 0, ref: 0, effect: 0 };
+  harness.pendingEffects = [];
+  try {
+    const output = fn();
+    const toRun = harness.pendingEffects.splice(0);
+    for (const run of toRun) run();
+    return output;
+  } finally {
+    activeHarness = null;
+  }
+}
+
+function unmountHarness(harness: HookHarness) {
+  for (const eff of harness.effects) {
+    eff?.cleanup?.();
+  }
+  harness.effects = [];
+}
 
 function makeState<T>(overrides: Partial<DynamicModuleState<T>> = {}): DynamicModuleState<T> {
   return {
@@ -160,6 +261,13 @@ describe("LazyMathDrill", () => {
     expect(mockUseDynamicModule.mock.lastCall?.[1]).toBeUndefined();
   });
 
+  it("applies ExerciseLoadingShell base padding and var(--radius-xl) border radius while loading", () => {
+    mockUseDynamicModule.mockReturnValue(makeState({ status: "loading" }));
+    const out = renderToStaticMarkup(<LazyMathDrill />);
+    expect(out).toContain("border-radius:var(--radius-xl)");
+    expect(out).toContain("padding:var(--space-6)");
+  });
+
   it("renders a Spanish alert Notice and Reintentar button on load error", () => {
     const retry = vi.fn();
     mockUseDynamicModule.mockReturnValue(
@@ -214,5 +322,151 @@ describe("LazyMathDrill", () => {
     const out = renderToStaticMarkup(<LazyMathDrill initialSeed={777} />);
     expect(out).toContain('data-seed="777"');
     expect(out).toContain("Gimnasio cargado: 777");
+  });
+});
+
+describe("LazyExerciseLoader", () => {
+  const originalWindow = globalThis.window;
+
+  beforeEach(() => {
+    mockUseDynamicModule.mockReset();
+  });
+
+  afterEach(() => {
+    if (originalWindow === undefined) {
+      Reflect.deleteProperty(globalThis, "window");
+    } else {
+      Object.defineProperty(globalThis, "window", {
+        value: originalWindow,
+        configurable: true,
+        writable: true,
+      });
+    }
+    vi.unstubAllGlobals();
+  });
+
+  it("defers loading with IntersectionObserver (rootMargin 200px 0px) and enables on intersect", () => {
+    let observerCallback: IntersectionObserverCallback | undefined;
+    let observerOptions: IntersectionObserverInit | undefined;
+    const observe = vi.fn();
+    const disconnect = vi.fn();
+
+    class FakeIntersectionObserver {
+      constructor(cb: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+        observerCallback = cb;
+        observerOptions = options;
+      }
+      observe = observe;
+      disconnect = disconnect;
+    }
+
+    vi.stubGlobal("window", { IntersectionObserver: FakeIntersectionObserver });
+    vi.stubGlobal("IntersectionObserver", FakeIntersectionObserver);
+
+    const FakeExercise = () => <div>Listo</div>;
+    const loader = vi.fn(async () => FakeExercise);
+    mockUseDynamicModule.mockReturnValue(makeState({ status: "idle" }));
+
+    const harness = createHarness();
+    const fakeEl = {} as HTMLDivElement;
+    // Pre-populate containerRef so the effect observes the element.
+    harness.refs[0] = { current: fakeEl };
+
+    renderWithHarness(
+      () =>
+        LazyExerciseLoader({
+          loader,
+          deferUntilVisible: true,
+          loadingMessage: "Cargando...",
+          errorMessage: "Error",
+        }),
+      harness,
+    );
+
+    expect(mockUseDynamicModule).toHaveBeenLastCalledWith(loader, { enabled: false });
+    expect(observerOptions).toEqual({ rootMargin: "200px 0px" });
+    expect(observe).toHaveBeenCalledWith(fakeEl);
+
+    // Non-intersecting entries do not trigger load.
+    observerCallback?.(
+      [{ isIntersecting: false } as IntersectionObserverEntry],
+      {} as IntersectionObserver,
+    );
+    expect(harness.stateUpdates).toBe(0);
+
+    // Intersecting entry disconnects observer and enables loading.
+    observerCallback?.(
+      [{ isIntersecting: true } as IntersectionObserverEntry],
+      {} as IntersectionObserver,
+    );
+    expect(disconnect).toHaveBeenCalledTimes(1);
+
+    renderWithHarness(
+      () =>
+        LazyExerciseLoader({
+          loader,
+          deferUntilVisible: true,
+          loadingMessage: "Cargando...",
+          errorMessage: "Error",
+        }),
+      harness,
+    );
+    expect(mockUseDynamicModule).toHaveBeenLastCalledWith(loader, { enabled: true });
+
+    unmountHarness(harness);
+  });
+
+  it("falls back asynchronously via Promise.resolve() when IntersectionObserver is unavailable and cancels on unmount", async () => {
+    vi.stubGlobal("window", {});
+    const FakeExercise = () => <div>Listo</div>;
+    const loader = vi.fn(async () => FakeExercise);
+    mockUseDynamicModule.mockReturnValue(makeState({ status: "idle" }));
+
+    // 1. Stays mounted: fallback enables loading asynchronously.
+    const mountedHarness = createHarness();
+    renderWithHarness(
+      () =>
+        LazyExerciseLoader({
+          loader,
+          deferUntilVisible: true,
+          loadingMessage: "Cargando...",
+          errorMessage: "Error",
+        }),
+      mountedHarness,
+    );
+    expect(mockUseDynamicModule).toHaveBeenLastCalledWith(loader, { enabled: false });
+    expect(mountedHarness.stateUpdates).toBe(0);
+
+    await flushMicrotasks();
+    expect(mountedHarness.stateUpdates).toBe(1);
+
+    renderWithHarness(
+      () =>
+        LazyExerciseLoader({
+          loader,
+          deferUntilVisible: true,
+          loadingMessage: "Cargando...",
+          errorMessage: "Error",
+        }),
+      mountedHarness,
+    );
+    expect(mockUseDynamicModule).toHaveBeenLastCalledWith(loader, { enabled: true });
+    unmountHarness(mountedHarness);
+
+    // 2. Unmounts before microtask settles: fallback state update is cancelled.
+    const unmountedHarness = createHarness();
+    renderWithHarness(
+      () =>
+        LazyExerciseLoader({
+          loader,
+          deferUntilVisible: true,
+          loadingMessage: "Cargando...",
+          errorMessage: "Error",
+        }),
+      unmountedHarness,
+    );
+    unmountHarness(unmountedHarness);
+    await flushMicrotasks();
+    expect(unmountedHarness.stateUpdates).toBe(0);
   });
 });
