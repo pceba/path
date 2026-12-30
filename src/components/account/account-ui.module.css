@@ -105,3 +105,14 @@
   display: grid;
   gap: var(--space-1);
 }
+
+.fieldsetHint {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.checks {
+  display: grid;
+  gap: var(--space-1);
+}

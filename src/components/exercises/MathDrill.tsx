@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Button, Tag } from "@/components/ui";
+import { nextRovingIndex } from "@/lib/a11y/focus";
 import {
   checkAnswer,
   DIFFICULTY_OPTIONS,
@@ -245,18 +246,8 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
   }
 
   function handleDifficultyKeyDown(e: KeyboardEvent<HTMLButtonElement>, index: number) {
-    const last = DIFFICULTY_OPTIONS.length - 1;
-    let nextIndex = -1;
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-      nextIndex = index === last ? 0 : index + 1;
-    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-      nextIndex = index === 0 ? last : index - 1;
-    } else if (e.key === "Home") {
-      nextIndex = 0;
-    } else if (e.key === "End") {
-      nextIndex = last;
-    }
-    if (nextIndex < 0) return;
+    const nextIndex = nextRovingIndex(e.key, index, DIFFICULTY_OPTIONS.length);
+    if (nextIndex === null) return;
     e.preventDefault();
     const nextDiff = DIFFICULTY_OPTIONS[nextIndex];
     if (!nextDiff) return;
@@ -265,18 +256,8 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
   }
 
   function handleCategoryKeyDown(e: KeyboardEvent<HTMLButtonElement>, index: number) {
-    const last = DRILL_CATEGORIES.length - 1;
-    let nextIndex = -1;
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-      nextIndex = index === last ? 0 : index + 1;
-    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-      nextIndex = index === 0 ? last : index - 1;
-    } else if (e.key === "Home") {
-      nextIndex = 0;
-    } else if (e.key === "End") {
-      nextIndex = last;
-    }
-    if (nextIndex < 0) return;
+    const nextIndex = nextRovingIndex(e.key, index, DRILL_CATEGORIES.length);
+    if (nextIndex === null) return;
     e.preventDefault();
     const nextCat = DRILL_CATEGORIES[nextIndex];
     if (!nextCat) return;

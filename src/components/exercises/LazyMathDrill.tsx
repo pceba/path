@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ComponentType } from "react";
+import { Button, Notice, useDynamicModule } from "@/components/ui";
 
 type MathDrillProps = { initialSeed?: number };
 
@@ -12,17 +12,21 @@ const loadMathDrill = () => import("./MathDrill").then((m) => m.MathDrill);
  * above the fold to avoid layout shift.
  */
 export function LazyMathDrill({ initialSeed }: MathDrillProps) {
-  const [Component, setComponent] = useState<ComponentType<MathDrillProps> | null>(null);
+  const { value: Component, status, retry } = useDynamicModule(loadMathDrill);
 
-  useEffect(() => {
-    let active = true;
-    void loadMathDrill().then((Loaded) => {
-      if (active) setComponent(() => Loaded);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
+  if (status === "error") {
+    return (
+      <div style={{ display: "grid", gap: "var(--space-3)", justifyItems: "start" }}>
+        <Notice tone="alert">
+          No se ha podido cargar el gimnasio de cálculo mental. Revisa tu conexión e inténtalo de
+          nuevo.
+        </Notice>
+        <Button variant="secondary" onClick={retry}>
+          Reintentar
+        </Button>
+      </div>
+    );
+  }
 
   if (!Component) {
     return (
