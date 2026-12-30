@@ -215,9 +215,9 @@ test("four promises and the two last steps", async ({ page }) => {
     "href",
     "/industrias",
   );
-  await expect(end.getByRole("link", { name: "Ver qué va conmigo" })).toHaveAttribute(
+  await expect(end.getByRole("link", { name: "Hacer el diagnóstico" })).toHaveAttribute(
     "href",
-    "/encaje",
+    "/diagnostico",
   );
 });
 
