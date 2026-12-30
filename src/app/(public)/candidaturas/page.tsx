@@ -35,8 +35,7 @@ export default async function CandidaturasPage() {
       <Page wide>
         <PageHeader
           aside={<Scene kind="tracker" />}
-          size="tool"
-          eyebrow="Herramienta"
+          eyebrow="Oportunidades"
           title="Mis candidaturas"
           lead="Un tablero sencillo para no perder el hilo de lo que has enviado y lo que toca hacer."
         />

@@ -128,10 +128,8 @@ export default async function IndustrySection({ params }: { params: Params }) {
       {cited.length > 0 ? <CitationEnhancer /> : null}
       <Breadcrumbs
         items={[
-          { href: ROUTES.home, label: "Inicio" },
           { href: ROUTES.industries, label: "Industrias" },
           { href: industryHref(industry.slug), label: industry.title },
-          { href: path, label: page.title },
         ]}
       />
 

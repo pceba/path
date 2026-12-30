@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Scene } from "@/components/art/Scene";
-import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
-import { EmptyState, Page, PageHeader, ROUTES, Tag, formatDate } from "@/components/ui";
+import { ButtonLink, EmptyState, Page, PageHeader, ROUTES, Tag, formatDate } from "@/components/ui";
+import button from "@/components/ui/button.module.css";
 import { INDUSTRIES, type IndustrySlug } from "../../../../../content/catalog";
 import { CLUBS } from "../../../../../content/comunidad/clubs";
 import styles from "./asociaciones.module.css";
@@ -12,12 +12,6 @@ export const metadata: Metadata = {
   description:
     "Kit gratuito para asociaciones universitarias en España y directorio verificado de clubes por industria.",
 };
-
-const CRUMBS = [
-  { href: ROUTES.home, label: "Inicio" },
-  { href: ROUTES.community, label: "Comunidad" },
-  { href: ROUTES.associations, label: "Asociaciones" },
-];
 
 type ToolkitCard = {
   number: string;
@@ -30,25 +24,25 @@ type ToolkitCard = {
 
 const TOOLKIT_ITEMS: readonly ToolkitCard[] = [
   {
-    number: "01",
+    number: "1",
     title: "Página permanente del club",
     body: "Sobrevive al cambio de junta cada curso, con enlace oficial verificado, descripción breve y actividades abiertas.",
   },
   {
-    number: "02",
+    number: "2",
     title: "Enlace corto sin rastreo",
     body: "Un enlace propio con recuento agregado en servidor para medir vuestras sesiones sin cookies ni perfilado.",
     code: "pathcareers.app/c/tu-club",
   },
   {
-    number: "03",
+    number: "3",
     title: "Guion de Noche de Casos",
     body: "Estructura probada de 90 minutos para organizar un taller de casos o revisión de CV en campus sin material de pago.",
     linkHref: "#guion-noche-de-casos",
     linkLabel: "Ver el guion de 90 minutos",
   },
   {
-    number: "04",
+    number: "4",
     title: "Radar de eventos y Reto Path",
     body: "Vuestras jornadas abiertas aparecen en el calendario con .ics, y podéis co-organizar una edición de Reto Path en vuestro campus.",
     linkHref: ROUTES.retoPath,
@@ -122,10 +116,9 @@ export default function PageAsociaciones() {
 
   return (
     <Page wide>
-      <Breadcrumbs items={CRUMBS} />
       <PageHeader
         aside={<Scene kind="community" />}
-        eyebrow="Comunidad"
+        trail={[{ href: ROUTES.community, label: "Comunidad" }]}
         title="Asociaciones y clubes universitarios"
         lead="Kit gratuito para juntas directivas en España y directorio verificado de clubes que organizan sesiones abiertas para entrar en cada industria."
       />
@@ -309,7 +302,6 @@ export default function PageAsociaciones() {
           aria-labelledby="titulo-registro"
         >
           <div className={styles.ctaHead}>
-            <p className={styles.ctaEyebrow}>Convocatoria abierta</p>
             <h2 id="titulo-registro" className={styles.ctaTitle}>
               Registra tu asociación
             </h2>
@@ -322,7 +314,7 @@ export default function PageAsociaciones() {
           <div className={styles.ctaActions}>
             {mailtoHref ? (
               <>
-                <a className={styles.ctaButton} href={mailtoHref}>
+                <a className={`${button.button} ${button.primary}`} href={mailtoHref}>
                   Solicitar alta por correo
                 </a>
                 <Link className={styles.ctaSecondary} href={ROUTES.contribute}>
@@ -330,9 +322,7 @@ export default function PageAsociaciones() {
                 </Link>
               </>
             ) : (
-              <Link className={styles.ctaButton} href={ROUTES.contribute}>
-                Proponer asociación en Contribuir
-              </Link>
+              <ButtonLink href={ROUTES.contribute}>Proponer asociación en Contribuir</ButtonLink>
             )}
           </div>
         </section>

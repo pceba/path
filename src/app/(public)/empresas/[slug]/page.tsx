@@ -6,7 +6,6 @@ import { CompanyCard } from "@/components/companies/CompanyCard";
 import { CompanyLogo } from "@/components/companies/CompanyLogo";
 import { TrackCompany } from "@/components/companies/TrackCompany";
 import { ErrorReportLink } from "@/components/guide/ErrorReportLink";
-import { Icon, type IconName } from "@/components/icons";
 import { withIndustry } from "@/components/industries/hub/tools";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -15,14 +14,17 @@ import {
   BlockLayout,
   ButtonLink,
   Cite,
+  Colophon,
   formatDate,
+  type KeyFact,
   KeyFacts,
+  LinkList,
+  type LinkListItem,
   Page,
   ReviewedBy,
   ROUTES,
   SourceList,
   Tag,
-  type KeyFact,
 } from "@/components/ui";
 import { loadProgrammes } from "@/lib/calendar/programmes";
 import { PROGRAMME_LABELS } from "@/lib/calendar/types";
@@ -79,7 +81,6 @@ function keyFacts(c: Company): KeyFact[] {
   return [
     c.founded && {
       label: "Fundación",
-      icon: "calendar" as IconName,
       value: (
         <>
           {c.founded.text}
@@ -89,7 +90,6 @@ function keyFacts(c: Company): KeyFact[] {
     },
     c.hq && {
       label: "Sede",
-      icon: "building" as IconName,
       value: (
         <>
           {c.hq.text}
@@ -99,7 +99,6 @@ function keyFacts(c: Company): KeyFact[] {
     },
     c.size && {
       label: "Tamaño",
-      icon: "users" as IconName,
       value: (
         <>
           {c.size.text}
@@ -109,7 +108,6 @@ function keyFacts(c: Company): KeyFact[] {
     },
     cities.length > 0 && {
       label: "En España",
-      icon: "pin" as IconName,
       value: cities.join(", "),
     },
   ].filter((f): f is Exclude<typeof f, false | undefined> => Boolean(f));
@@ -131,28 +129,24 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
     .filter((p) => companyByName(p.company) === c)
     .slice(0, 5);
 
-  const prepare: { href: string; icon: IconName; label: string; text: string }[] = [
+  const prepare: LinkListItem[] = [
     {
       href: pageHref(main.slug, "proceso"),
-      icon: "route",
       label: "El proceso, paso a paso",
       text: `Fases y pruebas en ${name}.`,
     },
     {
       href: pageHref(main.slug, "ejercicio"),
-      icon: "gym",
       label: "Practica el ejercicio",
       text: "Lo que te pedirán resolver, sin IA y a tu ritmo.",
     },
     {
       href: withIndustry(ROUTES.questionBank, main.slug),
-      icon: "question",
       label: "Preguntas de entrevista",
       text: `Las típicas de ${name}, con pistas.`,
     },
     {
       href: pageHref(main.slug, "sueldos"),
-      icon: "euro",
       label: "Sueldos del sector",
       text: "Cuánto se cobra al empezar, con fuentes.",
     },
@@ -167,17 +161,13 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
           { name: c.name, path },
         ])}
       />
-      <Breadcrumbs
-        items={[
-          { href: ROUTES.home, label: "Inicio" },
-          { href: ROUTES.companies, label: "Empresas" },
-          { href: path, label: c.name },
-        ]}
-      />
+      <Breadcrumbs items={[{ href: ROUTES.companies, label: "Empresas" }]} />
 
       <header className={styles.head}>
         <CompanyLogo name={c.name} logo={companyLogo(c)} size="lg" />
         <div className={styles.intro}>
+          <h1 className={styles.name}>{c.name}</h1>
+          <p className={styles.line}>{c.line}</p>
           <ul className={styles.tags} aria-label="Clasificación">
             <li>
               <Tag tone="accent">{c.kind}</Tag>
@@ -190,8 +180,6 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
               </li>
             ))}
           </ul>
-          <h1 className={styles.name}>{c.name}</h1>
-          <p className={styles.line}>{c.line}</p>
           <div className={styles.actions}>
             <TrackCompany
               firm={{
@@ -212,36 +200,12 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
       <div className={styles.content}>
         <BlockLayout
           aside={
-            <>
-              <Block title="Prepárate para entrar" icon="spark" id="preparate">
-                <ul className={styles.links}>
-                  {prepare.map((l) => (
-                    <li key={l.href}>
-                      <Link href={l.href} className={styles.link}>
-                        <span className={styles.linkIcon}>
-                          <Icon name={l.icon} size={18} />
-                        </span>
-                        <span>
-                          <strong>{l.label}</strong>
-                          <span>{l.text}</span>
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </Block>
-              <div className={styles.sources}>
-                <SourceList sources={c.sources} />
-                <ReviewedBy
-                  reviewer={COMPANIES_META.reviewer}
-                  reviewedAt={COMPANIES_META.reviewed_at}
-                  nextReview={COMPANIES_META.next_review}
-                />
-              </div>
-            </>
+            <Block title="Prepárate para entrar" id="preparate">
+              <LinkList items={prepare} />
+            </Block>
           }
         >
-          <Block title="Quiénes son" icon="building" id="quienes-son">
+          <Block title="Quiénes son" id="quienes-son">
             <div className={styles.prose}>
               {c.bio.map((p) => (
                 <p key={p.text}>
@@ -252,23 +216,19 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
             </div>
             {c.spain?.length ? (
               <div className={styles.spain}>
-                <Icon name="pin" size={18} />
-                <div>
-                  <h3>En España</h3>
-                  {c.spain.map((p) => (
-                    <p key={p.text}>
-                      {p.text}
-                      {cites(p.cite)}
-                    </p>
-                  ))}
-                </div>
+                <h3>En España</h3>
+                {c.spain.map((p) => (
+                  <p key={p.text}>
+                    {p.text}
+                    {cites(p.cite)}
+                  </p>
+                ))}
               </div>
             ) : null}
           </Block>
 
           <Block
             title="Cómo se entra"
-            icon="cap"
             id="como-se-entra"
             note={
               c.entry?.length
@@ -300,7 +260,6 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
           {programmes.length > 0 || events.length > 0 ? (
             <Block
               title="Convocatorias y eventos"
-              icon="calendar"
               id="convocatorias"
               action={<Link href={ROUTES.calendar}>Ver calendario</Link>}
             >
@@ -345,7 +304,6 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
           {postings.length > 0 ? (
             <Block
               title="Ofertas abiertas ahora"
-              icon="offers"
               id="ofertas"
               action={
                 <Link href={`${ROUTES.offers}?q=${encodeURIComponent(c.name)}`}>Ver todas</Link>
@@ -366,7 +324,6 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
 
           <Block
             title="Qué preparar para esta empresa"
-            icon="spark"
             id="consejos"
             tone="tint"
             note="Consejos de Path, no de la empresa."
@@ -391,7 +348,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         </BlockLayout>
 
         <section aria-labelledby="parecidas" className={styles.similar}>
-          <h2 id="parecidas" className={styles.similarTitle}>
+          <h2 id="parecidas" className={styles.title}>
             Empresas parecidas
           </h2>
           <div className={styles.similarGrid}>
@@ -402,11 +359,19 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         </section>
       </div>
 
-      <ErrorReportLink pagePath={path} pageTitle={c.name} />
-      <p className={styles.legal}>
-        Path no está afiliado a {c.name}. El logo y el nombre son marcas de su dueño y se usan solo
-        para identificarla.
-      </p>
+      <Colophon>
+        <SourceList sources={c.sources} />
+        <ReviewedBy
+          reviewer={COMPANIES_META.reviewer}
+          reviewedAt={COMPANIES_META.reviewed_at}
+          nextReview={COMPANIES_META.next_review}
+        />
+        <ErrorReportLink pagePath={path} pageTitle={c.name} />
+        <p>
+          Path no está afiliado a {c.name}. El logo y el nombre son marcas de su dueño y se usan
+          solo para identificarla.
+        </p>
+      </Colophon>
     </Page>
   );
 }

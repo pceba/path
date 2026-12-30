@@ -40,7 +40,6 @@ export default async function EntrarPage({
     <Page wide>
       <div className={styles.split}>
         <PageHeader
-          size="tool"
           eyebrow="Tu cuenta"
           title={creating ? "Crear cuenta" : "Entrar"}
           lead="Toda la guía es pública. La cuenta solo sirve para guardar tu progreso, recibir alertas de ofertas y practicar con tu propia clave de IA."

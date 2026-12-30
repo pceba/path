@@ -29,7 +29,6 @@ export default async function BienvenidaPage({
   return (
     <Page wide>
       <PageHeader
-        size="tool"
         eyebrow="Tu cuenta"
         title="Bienvenida"
         lead="Cuéntanos un poco para personalizar la guía. Todo es opcional salvo aceptar las condiciones."

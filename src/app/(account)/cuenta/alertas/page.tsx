@@ -58,8 +58,7 @@ export default async function AlertasPage({ searchParams }: { searchParams: Sear
   return (
     <Page wide>
       <PageHeader
-        size="tool"
-        eyebrow="Cuenta"
+        trail={[{ href: "/cuenta", label: "Mi cuenta" }]}
         title="Avisos por email"
         lead="Te escribimos como máximo una vez por semana, solo si hay ofertas nuevas que encajan con lo que buscas. Cada email lleva un enlace para darte de baja con un clic."
       />

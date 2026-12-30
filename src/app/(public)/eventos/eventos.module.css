@@ -1,0 +1,10 @@
+/* What you can take with you from the list: it belongs to the filters above, one gap from the list. */
+.export {
+  margin-block: 0 var(--gap-intro);
+  font-size: var(--text-sm);
+}
+.export a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap);
+}

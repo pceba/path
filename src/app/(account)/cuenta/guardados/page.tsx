@@ -25,13 +25,8 @@ export default async function GuardadosPage() {
   return (
     <Page wide>
       <PageHeader
-        size="tool"
-        eyebrow="Mi Path"
-        title={
-          <>
-            Ofertas <em>guardadas</em>
-          </>
-        }
+        trail={[{ href: "/cuenta", label: "Mi cuenta" }]}
+        title="Ofertas guardadas"
         lead="Las ofertas que has guardado, con el enlace al anuncio original. Quita las que ya no te interesan o pasa una a tus candidaturas cuando decidas presentarte."
       />
 

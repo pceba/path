@@ -5,12 +5,13 @@ import { CvTemplates } from "@/components/cv/CvTemplates";
 import { ErrorReportLink } from "@/components/guide/ErrorReportLink";
 import { GuideToc } from "@/components/guide/GuideToc";
 import { ReadingProgress } from "@/components/guide/ReadingProgress";
-import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
   ButtonLink,
   Callout,
+  Colophon,
   formatDate,
+  LinkList,
   Page,
   PageHeader,
   ReviewedBy,
@@ -32,12 +33,6 @@ export const metadata: Metadata = {
   alternates: { canonical: canonicalUrl(ROUTES.cvBlock) },
 };
 
-const CRUMBS = [
-  { href: ROUTES.home, label: "Inicio" },
-  { href: ROUTES.prep, label: "Preparación" },
-  { href: ROUTES.cvBlock, label: "CV y carta" },
-] as const;
-
 const TOC = [
   { id: "en-30-segundos", title: "En 30 segundos" },
   { id: "antes-y-despues", title: "Antes y después" },
@@ -49,22 +44,22 @@ const TOC = [
 
 const QUICK_RULES = [
   {
-    number: "01",
+    number: "1",
     title: "Una sola página",
     text: "Si estás en grado, máster o tienes menos de dos años de experiencia, tu CV debe caber en una cara. Prioriza lo más reciente y relevante para el puesto y recorta el resto.",
   },
   {
-    number: "02",
+    number: "2",
     title: "Orden cronológico inverso",
     text: "Pon lo más reciente arriba dentro de cada bloque. En el primer barrido visual, tu formación principal y tu experiencia más cercana deben aparecer en la mitad superior.",
   },
   {
-    number: "03",
+    number: "3",
     title: "Logros con verbo y medida",
     text: "Evita copiar listas de tareas genéricas. Empieza cada viñeta por lo que hiciste tú, qué herramienta o método aplicaste y qué resultado o escala dejaste atrás.",
   },
   {
-    number: "04",
+    number: "4",
     title: "Formato limpio para ATS",
     text: "Usa una sola columna, tipografía estándar y sin tablas complejas ni barras de porcentaje. Exporta siempre en PDF con texto seleccionable para que el filtro automático lo lea sin errores.",
   },
@@ -205,12 +200,9 @@ export default function CvGuidePage() {
         })}
       />
       <ReadingProgress />
-      <Breadcrumbs items={[...CRUMBS]} />
-
       <PageHeader
         aside={<Scene kind="cv" />}
-        size="page"
-        eyebrow="Preparación"
+        trail={[{ href: ROUTES.prep, label: "Preparación" }]}
         title="Prepara tu CV y carta"
         titleId="titulo"
         lead="Todo lo que necesitas para superar el primer filtro con claridad: qué poner, cómo reescribir logros con impacto, qué cambia por sector y tres plantillas listas para editar."
@@ -415,7 +407,7 @@ export default function CvGuidePage() {
                   <Tag tone="accent" variant="outline">
                     Tu propia clave de IA
                   </Tag>
-                  <h3 className={styles.ctaTitle}>Revisión sección a sección</h3>
+                  <h3 className={styles.cardTitle}>Revisión sección a sección</h3>
                   <p className={styles.cardText}>
                     Pega o carga tu CV para recibir sugerencias concretas según el sector al que
                     aplicas. Antes de enviar nada a tu proveedor de IA ves el texto exacto y puedes
@@ -432,7 +424,7 @@ export default function CvGuidePage() {
                   <Tag tone="success" variant="outline">
                     100 % en tu navegador
                   </Tag>
-                  <h3 className={styles.ctaTitle}>Compara tu encaje por sector</h3>
+                  <h3 className={styles.cardTitle}>Compara tu encaje por sector</h3>
                   <p className={styles.cardText}>
                     Analiza qué industrias y ofertas encajan mejor con tu perfil actual. El cálculo
                     corre en local dentro de tu navegador y tu CV nunca sale de tu dispositivo.
@@ -446,10 +438,10 @@ export default function CvGuidePage() {
               </div>
             </section>
 
-            <footer className={styles.articleFoot}>
+            <Colophon flush>
               <ReviewedBy reviewer="founder" reviewedAt={REVIEWED_AT} nextReview={NEXT_REVIEW} />
               <ErrorReportLink pagePath={ROUTES.cvBlock} pageTitle="Preparación: CV y carta" />
-            </footer>
+            </Colophon>
           </article>
         </div>
 
@@ -459,22 +451,20 @@ export default function CvGuidePage() {
             <h2 id="atajos-cv" className={styles.asideTitle}>
               Herramientas para tu CV
             </h2>
-            <ul className={styles.asideLinks}>
-              <li>
-                <Link href={ROUTES.cvReview} className={styles.asideLink}>
-                  <span className={styles.asideLinkName}>Revisar CV con IA</span>
-                  <span className={styles.asideLinkText}>
-                    Feedback sección a sección con tu clave.
-                  </span>
-                </Link>
-              </li>
-              <li>
-                <Link href={ROUTES.fit} className={styles.asideLink}>
-                  <span className={styles.asideLinkName}>Comprobar encaje</span>
-                  <span className={styles.asideLinkText}>Análisis local en tu navegador.</span>
-                </Link>
-              </li>
-            </ul>
+            <LinkList
+              items={[
+                {
+                  href: ROUTES.cvReview,
+                  label: "Revisar CV con IA",
+                  text: "Feedback sección a sección con tu clave.",
+                },
+                {
+                  href: ROUTES.fit,
+                  label: "Comprobar encaje",
+                  text: "Análisis local en tu navegador.",
+                },
+              ]}
+            />
           </section>
         </aside>
       </div>

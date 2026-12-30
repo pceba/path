@@ -8,7 +8,6 @@ export default function NotFound() {
     <Shell>
       <Page narrow>
         <PageHeader
-          size="tool"
           eyebrow="Error 404"
           title="No encontramos esa página"
           lead="Puede que el enlace esté mal escrito o que la página se haya movido. Pulsa Ctrl+K (⌘K en Mac) para buscar por toda la web, o empieza por una de estas herramientas."

@@ -8,7 +8,6 @@ export default function ErrorPage({ reset }: { error: Error; reset: () => void }
   return (
     <div className={`${shellStyles.page} ${shellStyles.narrow}`}>
       <PageHeader
-        size="tool"
         eyebrow="Algo ha fallado"
         title="Esta página no ha podido cargar"
         lead="Ha sido un fallo nuestro, no tuyo. Vuelve a intentarlo; si sigue igual, prueba más tarde. Lo que hayas guardado en este navegador sigue ahí."

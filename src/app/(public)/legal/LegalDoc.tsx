@@ -23,7 +23,6 @@ export function LegalDoc({
   return (
     <Page wide>
       <PageHeader
-        size="page"
         eyebrow={kicker}
         title={title}
         lead={`Versión ${version}. Última actualización: ${date}`}

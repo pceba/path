@@ -2,9 +2,9 @@
 
 .results {
   display: grid;
-  gap: var(--space-4);
-  padding-block: var(--space-10) var(--space-12);
+  gap: var(--gap-cards);
 }
+
 .clear {
   color: var(--color-accent);
 }
