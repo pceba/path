@@ -216,5 +216,53 @@ select throws_ok(
   '42501', null, 'append-only trigger blocks deletes on moderation_actions'
 );
 
+-- ---------------------------------------------------------------------------------------------
+-- 7. Hidden content: gone for visitors and other users, still there for its author and moderators
+-- ---------------------------------------------------------------------------------------------
+insert into public.community_answers (question_id, author_id, body, status)
+select id, '00000000-0000-0000-0000-00000000c004', 'Practica con límite de tiempo desde el primer día.', 'hidden'
+from public.community_questions;
+update public.community_questions set status = 'hidden';
+
+set local role anon;
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
+select is_empty('select id from public.community_questions', 'anon cannot read a hidden question');
+select is_empty('select id from public.community_answers', 'anon cannot read a hidden answer');
+reset role;
+
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c005","role":"authenticated"}',
+  true
+);
+select is_empty('select id from public.community_questions', 'another user cannot read a hidden question');
+select is_empty('select id from public.community_answers', 'another user cannot read a hidden answer');
+
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c003","role":"authenticated"}',
+  true
+);
+select is(
+  (select count(*) from public.community_questions), 1::bigint,
+  'the author still reads their own hidden question'
+);
+
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c006","role":"authenticated","aal":"aal2"}',
+  true
+);
+select is(
+  (select count(*) from public.community_questions), 1::bigint,
+  'a moderator at aal2 reads hidden questions'
+);
+select is(
+  (select count(*) from public.community_answers), 1::bigint,
+  'a moderator at aal2 reads hidden answers'
+);
+reset role;
+
 select * from finish();
 rollback;
