@@ -16,6 +16,7 @@ import {
   useFilterParams,
 } from "@/components/ui";
 import { RouteArt } from "@/components/data-views/RouteArt";
+import { downloadBlobFile } from "@/lib/browser/download";
 import { buildIcs, buildProgrammesIcs } from "@/lib/calendar/ics";
 import {
   formatDate,
@@ -53,14 +54,11 @@ const noop = () => () => {};
 function downloadIcs(p: Programme) {
   const ics = buildIcs(p);
   if (!ics) return;
-  const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `${p.firm.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${p.programme}.ics`;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
+  downloadBlobFile(
+    `${p.firm.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${p.programme}.ics`,
+    ics,
+    "text/calendar;charset=utf-8",
+  );
 }
 
 function downloadIndustryIcs(
@@ -70,14 +68,11 @@ function downloadIndustryIcs(
 ) {
   const ics = buildProgrammesIcs(rows, { label: industryTitle ?? undefined });
   if (!ics) return;
-  const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `path-plazos-${industrySlug ?? "todas"}.ics`;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
+  downloadBlobFile(
+    `path-plazos-${industrySlug ?? "todas"}.ics`,
+    ics,
+    "text/calendar;charset=utf-8",
+  );
   toast(
     industryTitle
       ? `Calendario .ics de ${industryTitle} descargado.`

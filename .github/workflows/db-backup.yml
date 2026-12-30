@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v1
         with:
-          version: latest
+          version: 3.8.0
 
       - name: Install age encryption tool
         run: |

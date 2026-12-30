@@ -6,7 +6,7 @@ import { Scene } from "@/components/art/Scene";
 import { SceneCards, type SceneCard } from "@/components/art/SceneCards";
 import { LazyExhibitDrill } from "@/components/exercises/LazyExhibitDrill";
 import { LazyFlashcardDrill } from "@/components/exercises/LazyFlashcardDrill";
-import { MathDrill } from "@/components/exercises/MathDrill";
+import { LazyMathDrill } from "@/components/exercises/LazyMathDrill";
 import { INDUSTRY_NOTES } from "@/components/home/industries/notes";
 import { HubExerciseStatus } from "@/components/study/HubExerciseStatus";
 import { Page, PageHeader, ROUTES, Tag } from "@/components/ui";
@@ -58,7 +58,7 @@ export default function PageExercises() {
               con trucos paso a paso. Empieza sin reloj o activa el sprint de 60 segundos.
             </p>
           </div>
-          <MathDrill />
+          <LazyMathDrill />
         </section>
 
         <section aria-labelledby="exhibit-drill-h" className={styles.section}>

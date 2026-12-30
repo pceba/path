@@ -285,6 +285,9 @@ test.describe("interactive tools focus retention", () => {
     page,
   }) => {
     await page.goto("/preparacion/ejercicios");
+    await page
+      .getByRole("heading", { level: 2, name: /Flashcards de repaso activo/ })
+      .scrollIntoViewIfNeeded();
     const drill = page.getByTestId("flashcard-drill");
     await expect(drill).toBeVisible();
 

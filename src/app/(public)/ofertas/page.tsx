@@ -35,7 +35,7 @@ async function savedState(): Promise<{ signedIn: boolean; refs: string[] }> {
 export default async function OffersPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const filters = parseFilters(params);
-  const [postings, saved] = await Promise.all([fetchPostings(filters), savedState()]);
+  const [postingsResult, saved] = await Promise.all([fetchPostings(filters), savedState()]);
   const query = (first(params.q) ?? "").slice(0, 80);
   const sort = first(params.orden) === "encaje" ? "encaje" : "recientes";
 
@@ -49,7 +49,8 @@ export default async function OffersPage({ searchParams }: { searchParams: Searc
       />
 
       <PostingsBrowser
-        postings={postings}
+        postings={postingsResult.postings}
+        loadError={postingsResult.status === "error"}
         filters={filters}
         initialQuery={query}
         initialSort={sort}
@@ -61,8 +62,9 @@ export default async function OffersPage({ searchParams }: { searchParams: Searc
       />
 
       <p className={styles.note}>
-        Recogemos las ofertas por las APIs oficiales de cada fuente, sin rastrear webs. No
-        garantizamos que sigan abiertas: confirma siempre en el anuncio original.
+        Recogemos las ofertas directamente de las webs de empleo oficiales de cada empresa y portal,
+        sin rastrear páginas. No garantizamos que sigan abiertas: confirma siempre en el anuncio
+        original.
       </p>
     </Page>
   );

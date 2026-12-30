@@ -8,6 +8,7 @@
 use cw_classify::{contains_word, norm};
 use cw_domain::Industry;
 use serde::Deserialize;
+use std::collections::HashMap;
 
 /// Embedded at compile time so the WASM bundle needs no extra request.
 const BUNDLED: &str = include_str!("../../../config/lexicon.yaml");
@@ -86,7 +87,7 @@ impl Entry {
 
     /// True when `text` (original) mentions the entry. `normalised` is `norm(text)`, passed in so
     /// the caller normalises a long CV once, not once per entry.
-    fn found_in(&self, text: &str, normalised: &str) -> bool {
+    pub fn found_in(&self, text: &str, normalised: &str) -> bool {
         self.terms
             .iter()
             .any(|term| contains_word(normalised, term))
@@ -97,6 +98,7 @@ impl Entry {
     }
 
     /// True when `text` is exactly this entry's name or one of its aliases ("sql", "Estadistica").
+    #[cfg(test)]
     fn is_named(&self, text: &str) -> bool {
         let text = norm(text);
         self.terms.contains(&text)
@@ -113,6 +115,8 @@ pub struct Lexicon {
     pub languages: Vec<Entry>,
     pub locations: Vec<Entry>,
     pub degrees: Vec<Entry>,
+    /// Normalised skill term or exact name -> index in `skills`, keeping first-match order.
+    skill_index: HashMap<String, usize>,
 }
 
 fn entries(raw: Vec<RawEntry>, section: &str) -> Result<Vec<Entry>, LexiconError> {
@@ -129,11 +133,22 @@ fn found<'a>(list: &'a [Entry], text: &str) -> Vec<&'a Entry> {
 impl Lexicon {
     pub fn from_yaml(yaml: &str) -> Result<Self, LexiconError> {
         let raw: RawLexicon = serde_yaml_ng::from_str(yaml)?;
+        let skills = entries(raw.skills, "skills")?;
+        let mut skill_index = HashMap::new();
+        for (idx, skill) in skills.iter().enumerate() {
+            for term in &skill.terms {
+                skill_index.entry(term.clone()).or_insert(idx);
+            }
+            if let Some(exact_name) = &skill.exact_name {
+                skill_index.entry(norm(exact_name)).or_insert(idx);
+            }
+        }
         Ok(Self {
-            skills: entries(raw.skills, "skills")?,
+            skills,
             languages: entries(raw.languages, "languages")?,
             locations: entries(raw.locations, "locations")?,
             degrees: entries(raw.degrees, "degrees")?,
+            skill_index,
         })
     }
 
@@ -162,7 +177,8 @@ impl Lexicon {
 
     /// The dictionary skill a user-typed skill refers to (`"sql "`, `"estadistica"`), if any.
     pub fn skill_named(&self, text: &str) -> Option<&Entry> {
-        self.skills.iter().find(|skill| skill.is_named(text))
+        let key = norm(text);
+        self.skill_index.get(&key).map(|&idx| &self.skills[idx])
     }
 }
 
@@ -255,5 +271,77 @@ mod tests {
         let yaml =
             "skills: [{ name: X, aliases: [''] }]\nlanguages: []\nlocations: []\ndegrees: []\n";
         assert!(Lexicon::from_yaml(yaml).is_err());
+    }
+
+    #[test]
+    fn indexed_skill_named_matches_linear_scan() {
+        let lexicon = Lexicon::bundled();
+        let queries = [
+            // Canonical names, case & accent variations, extra whitespace
+            "SQL",
+            "  sql  ",
+            "Estadística",
+            "Estadistica",
+            "ESTADÍSTICA",
+            "Modelización financiera",
+            "modelizacion   financiera",
+            // Aliases
+            "sklearn",
+            "DCF",
+            "financial modelling",
+            "capiq",
+            "rgpd",
+            "ML",
+            // All exact: true skills in varied case
+            "R",
+            "r",
+            "RAG",
+            "rag",
+            "dbt",
+            "DBT",
+            "SAS",
+            "sas",
+            "LBO",
+            "lbo",
+            "CFA",
+            "cfa",
+            "CFA Level",
+            "MVP",
+            "mvp",
+            "producto minimo viable",
+            "SAP",
+            "sap",
+            // Unknown and empty inputs
+            "Cobol",
+            "cooking",
+            "",
+            "   ",
+        ];
+        for query in queries {
+            let linear = lexicon
+                .skills
+                .iter()
+                .find(|skill| skill.is_named(query))
+                .map(|e| e.name.as_str());
+            let indexed = lexicon.skill_named(query).map(|e| e.name.as_str());
+            assert_eq!(indexed, linear, "mismatch for query `{query}`");
+        }
+    }
+
+    #[test]
+    fn skill_index_preserves_first_match_order_on_duplicate_alias() {
+        let yaml = r#"
+skills:
+  - { name: First, aliases: [shared] }
+  - { name: Second, aliases: [shared] }
+languages: []
+locations: []
+degrees: []
+"#;
+        let lexicon = Lexicon::from_yaml(yaml).unwrap();
+        assert_eq!(
+            lexicon.skill_named("shared").map(|e| e.name.as_str()),
+            Some("First")
+        );
     }
 }
