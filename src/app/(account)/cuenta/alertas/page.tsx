@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { Button, Checkbox, Notice, Page, PageHeader, Panel, Tag } from "@/components/ui";
+import { Checkbox, Notice, Page, PageHeader, Panel, SubmitButton, Tag } from "@/components/ui";
 import { DeleteSubscription } from "@/components/alerts/DeleteSubscription";
 import { PreferencesForm, type FormValues } from "@/components/alerts/PreferencesForm";
 import { toUiIndustry } from "@/lib/alerts/industries";
@@ -78,9 +78,12 @@ export default async function AlertasPage({ searchParams }: { searchParams: Sear
               </p>
               <form action={setActive} className={styles.actions}>
                 <input type="hidden" name="active" value={sub.active ? "false" : "true"} />
-                <Button type="submit" variant="secondary">
+                <SubmitButton
+                  variant="secondary"
+                  pendingLabel={sub.active ? "Pausando…" : "Reanudando…"}
+                >
                   {sub.active ? "Pausar avisos" : "Reanudar avisos"}
-                </Button>
+                </SubmitButton>
               </form>
             </Panel>
             <Panel title="Qué quieres recibir">
@@ -103,6 +106,7 @@ export default async function AlertasPage({ searchParams }: { searchParams: Sear
               initial={initial}
               prefillFromProfile
               submitLabel="Activar avisos"
+              pendingLabel="Activando…"
             />
           </Panel>
         ) : (
@@ -117,7 +121,7 @@ export default async function AlertasPage({ searchParams }: { searchParams: Sear
                 Quiero recibir avisos por email con ofertas nuevas.
               </Checkbox>
               <div className={styles.actions}>
-                <Button type="submit">Continuar</Button>
+                <SubmitButton pendingLabel="Guardando…">Continuar</SubmitButton>
               </div>
             </form>
           </Panel>

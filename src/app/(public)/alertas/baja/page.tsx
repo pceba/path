@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Button, ButtonLink, Notice, Page, PageHeader, Text } from "@/components/ui";
+import { ButtonLink, Notice, Page, PageHeader, SubmitButton, Text } from "@/components/ui";
 import { isToken } from "@/lib/alerts/validate";
 import { unsubscribe } from "./actions";
 import styles from "./baja.module.css";
@@ -77,9 +77,9 @@ export default async function BajaPage({ searchParams }: { searchParams: Search 
         ) : null}
         <form action={unsubscribe} className={styles.actions}>
           <input type="hidden" name="token" value={token} />
-          <Button type="submit" variant="primary">
+          <SubmitButton variant="primary" pendingLabel="Dando de baja…">
             Sí, darme de baja
-          </Button>
+          </SubmitButton>
           <ButtonLink href="/" variant="ghost">
             No, volver al inicio
           </ButtonLink>

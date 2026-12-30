@@ -1,7 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { FAMILIES, getMode, modesOf, type FamilyId, type ModeId } from "@/lib/practice/modes";
+import {
+  FAMILIES,
+  getModeMeta,
+  modesOf,
+  type FamilyId,
+  type ModeId,
+} from "@/lib/practice/mode-meta";
 import { Segmented } from "@/components/ui";
 import { Step } from "@/components/tool-steps/Steps";
 import styles from "./practice.module.css";
@@ -20,7 +26,7 @@ export function ModePicker({
   onChange: (id: ModeId) => void;
   locked?: boolean;
 }) {
-  const mode = getMode(value);
+  const mode = getModeMeta(value);
   const cases = modesOf("caso");
   const technicals = modesOf("tecnicas");
 

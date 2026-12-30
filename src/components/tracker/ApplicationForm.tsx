@@ -29,16 +29,20 @@ export function ApplicationForm({
   companies?: readonly CompanyRef[];
   onSubmit: (draft: ApplicationDraft) => Promise<string | null> | string | null;
   onCancel: () => void;
-  onDelete?: () => void;
+  onDelete?: () => Promise<void> | void;
 }) {
   const editing = initial !== null;
   const start = initial ?? EMPTY_DRAFT;
   const [errors, setErrors] = useState<DraftErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const busy = submitting || deleting;
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (busy) return;
     const data = Object.fromEntries(new FormData(e.currentTarget).entries());
     const result = validateDraft(data);
     if (!result.ok) {
@@ -47,7 +51,28 @@ export function ApplicationForm({
       return;
     }
     setErrors({});
-    setFormError((await onSubmit(result.value)) ?? null);
+    setFormError(null);
+    setSubmitting(true);
+    try {
+      setFormError((await onSubmit(result.value)) ?? null);
+    } catch {
+      setFormError("No hemos podido guardar los cambios. Inténtalo de nuevo.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleDelete() {
+    if (!onDelete || busy) return;
+    setFormError(null);
+    setDeleting(true);
+    try {
+      await onDelete();
+    } catch {
+      setFormError("No hemos podido eliminar la candidatura. Inténtalo de nuevo.");
+    } finally {
+      setDeleting(false);
+    }
   }
 
   return (
@@ -163,17 +188,19 @@ export function ApplicationForm({
       {formError ? <Notice tone="alert">{formError}</Notice> : null}
 
       <div className={styles.actions}>
-        <Button type="submit">{editing ? "Guardar cambios" : "Guardar"}</Button>
-        <Button variant="secondary" onClick={onCancel}>
+        <Button type="submit" disabled={busy} aria-busy={submitting}>
+          {submitting ? "Guardando…" : editing ? "Guardar cambios" : "Guardar"}
+        </Button>
+        <Button variant="secondary" onClick={onCancel} disabled={busy}>
           Cancelar
         </Button>
         {editing && onDelete ? (
           confirmDelete ? (
-            <Button variant="danger" onClick={onDelete}>
-              Sí, eliminar
+            <Button variant="danger" onClick={handleDelete} disabled={busy} aria-busy={deleting}>
+              {deleting ? "Eliminando…" : "Sí, eliminar"}
             </Button>
           ) : (
-            <Button variant="ghost" onClick={() => setConfirmDelete(true)}>
+            <Button variant="ghost" onClick={() => setConfirmDelete(true)} disabled={busy}>
               Eliminar
             </Button>
           )

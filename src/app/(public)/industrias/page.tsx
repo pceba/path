@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ButtonLink, Page, PageHeader, Reveal } from "@/components/ui";
+import { Page, PageHeader, Reveal } from "@/components/ui";
 import { CompareButton } from "@/components/compare/CompareButton";
 import { CompareView } from "@/components/compare/CompareView";
 import { IndustryCard } from "@/components/marketing/IndustryCard";
@@ -82,12 +82,6 @@ export default function IndustriesPage() {
           </p>
         </header>
         <CompareView />
-        <div className={styles.quizCta}>
-          <p>¿No sabes cuál?</p>
-          <ButtonLink href="/diagnostico" variant="secondary">
-            Haz el test
-          </ButtonLink>
-        </div>
       </section>
     </Page>
   );
