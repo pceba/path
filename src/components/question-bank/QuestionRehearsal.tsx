@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Button } from "@/components/ui";
+import { announce, Button } from "@/components/ui";
 import { useReturnFocus } from "@/lib/a11y/focus";
 import {
   formatRehearsalScore,
@@ -55,6 +55,7 @@ export function QuestionRehearsal({
   const [notes, setNotes] = useState("");
   const [scores, setScores] = useState<Record<string, number>>({});
   const [justSaved, setJustSaved] = useState(false);
+  const expiredAnnounced = useRef(false);
 
   useReturnFocus(open, toggleBtnRef);
 
@@ -64,6 +65,10 @@ export function QuestionRehearsal({
       /* eslint-disable react-hooks/set-state-in-effect */
       setRunning(false);
       /* eslint-enable react-hooks/set-state-in-effect */
+      if (!expiredAnnounced.current) {
+        expiredAnnounced.current = true;
+        announce("Tiempo terminado. Han pasado 2 minutos.", "polite");
+      }
       return;
     }
     const id = window.setTimeout(() => {
@@ -89,6 +94,7 @@ export function QuestionRehearsal({
   function handleResetTimer() {
     setRunning(false);
     setSecondsLeft(REHEARSAL_SECONDS);
+    expiredAnnounced.current = false;
   }
 
   function handleScore(criterionId: string, value: number) {
@@ -101,6 +107,7 @@ export function QuestionRehearsal({
     if (!result) return;
     setRunning(false);
     setJustSaved(true);
+    announce("Autoevaluación guardada en este navegador.", "polite");
   }
 
   const ratedValues = rubric
@@ -138,6 +145,8 @@ export function QuestionRehearsal({
             <div className={styles.timerReadout}>
               <span className={styles.timerLabel}>Cronómetro</span>
               <span
+                role="timer"
+                aria-label="Tiempo restante de ensayo"
                 className={styles.timerClock}
                 data-urgent={secondsLeft <= 15 && secondsLeft > 0 ? "true" : undefined}
               >
@@ -149,7 +158,10 @@ export function QuestionRehearsal({
                 type="button"
                 variant="secondary"
                 onClick={() => {
-                  if (secondsLeft === 0) setSecondsLeft(REHEARSAL_SECONDS);
+                  if (secondsLeft === 0) {
+                    setSecondsLeft(REHEARSAL_SECONDS);
+                    expiredAnnounced.current = false;
+                  }
                   setRunning((prev) => !prev);
                 }}
               >
@@ -222,9 +234,7 @@ export function QuestionRehearsal({
           </div>
 
           {justSaved ? (
-            <p className={styles.savedNote} aria-live="polite">
-              Autoevaluación guardada en este navegador.
-            </p>
+            <p className={styles.savedNote}>Autoevaluación guardada en este navegador.</p>
           ) : null}
         </div>
       ) : null}

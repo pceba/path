@@ -12,6 +12,7 @@ import {
 import { RouteArt } from "@/components/data-views/RouteArt";
 import { useReturnFocus } from "@/lib/a11y/focus";
 import {
+  announce,
   Button,
   EmptyState,
   Notice,
@@ -94,7 +95,6 @@ export function TrackerView({
   const [panel, setPanel] = useState<Panel>(null);
   const [error, setError] = useState<string | null>(null);
   const [sector, setSector] = useState<SectorFilter>("all");
-  const [announce, setAnnounce] = useState("");
   // The moved card remounts in its new column, so focus falls to <body>: put it back on its select.
   const focusId = useRef<string | null>(null);
   const [dragOver, setDragOver] = useState<Stage | null>(null);
@@ -124,7 +124,7 @@ export function TrackerView({
     if (!select) return;
     select.focus();
     focusId.current = null;
-  }, [items, announce]);
+  }, [items]);
   // On phones the add button is the page's sticky action (PageActionSlot in the page).
   usePageAction(
     "primary",
@@ -169,11 +169,13 @@ export function TrackerView({
   /** One path for the select, the keyboard and the pointer drag, so all three announce the move. */
   async function moveTo(a: Application, stage: Stage) {
     if (a.stage === stage) return;
+    focusId.current = a.id;
     const message = await run(actions.move(a.id, stage));
-    if (!message) {
-      setAnnounce(`${a.firm} movida a ${STAGE_LABELS[stage]}.`);
-      focusId.current = a.id;
+    if (message) {
+      focusId.current = null;
+      return;
     }
+    announce(`${a.firm} movida a ${STAGE_LABELS[stage]}.`, "polite");
   }
 
   function onDragStart(e: DragEvent, a: Application) {
@@ -230,9 +232,6 @@ export function TrackerView({
       ) : null}
       {banner}
       {error ? <Notice tone="alert">{error}</Notice> : null}
-      <p role="status" aria-live="polite" className="sr-only">
-        {announce}
-      </p>
 
       {items.length === 0 && !form ? (
         <EmptyState
@@ -292,7 +291,22 @@ export function TrackerView({
                   <SortSelect
                     label="Filtrar por sector"
                     value={sector}
-                    onChange={(v) => setSector(v as SectorFilter)}
+                    onChange={(v) => {
+                      const next = v as SectorFilter;
+                      setSector(next);
+                      const nextVisible = filterBySector(items, next);
+                      if (next === "all") {
+                        announce(`Mostrando todas las candidaturas (${items.length}).`, "polite");
+                      } else {
+                        const sectorLabel = next === "none" ? "Sin sector" : INDUSTRY_LABELS[next];
+                        announce(
+                          nextVisible.length === 0
+                            ? `Ninguna candidatura en ${sectorLabel}.`
+                            : `${nextVisible.length} de ${items.length} ${items.length === 1 ? "candidatura" : "candidaturas"} en ${sectorLabel}.`,
+                          "polite",
+                        );
+                      }
+                    }}
                     options={[
                       { value: "all", label: "Todos" },
                       ...INDUSTRY_SLUGS.map((slug) => ({

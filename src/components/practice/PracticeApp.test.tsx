@@ -40,7 +40,7 @@ describe("PracticeApp lazy modules", () => {
       .mockReturnValueOnce(makeState({ status: "idle" }));
 
     const out = renderToStaticMarkup(<PracticeApp />);
-    expect(out).toContain('role="alert"');
+    expect(out).toMatch(/class="[^"]*alert[^"]*"/);
     expect(out).toContain("No se ha podido cargar tu historial de sesiones.");
     expect(out).toContain("Reintentar");
   });

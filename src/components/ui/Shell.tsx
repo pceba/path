@@ -3,6 +3,7 @@ import { Announcement } from "./Announcement";
 import { BottomBar } from "./BottomBar";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
+import { LiveRegionHost } from "./LiveRegion";
 import { Toaster } from "./Toast";
 import styles from "./shell.module.css";
 
@@ -23,6 +24,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className={styles.barSpace} aria-hidden="true" />
       <BottomBar />
       <Toaster />
+      <LiveRegionHost />
     </>
   );
 }

@@ -24,7 +24,7 @@ test("the bank lists every type with its rubric and a practice link", async ({ p
   }
   const total = await blocks(page).count();
   expect(total).toBeGreaterThan(10);
-  await expect(page.getByRole("status")).toHaveText(`${total} preguntas`);
+  await expect(page.getByRole("main").getByRole("status")).toHaveText(`${total} preguntas`);
 
   // Every block: four rubric criteria and a link to the practice page with its mode.
   const first = blocks(page).first();
@@ -41,7 +41,7 @@ test("the bank lists every type with its rubric and a practice link", async ({ p
 
 test("?industria= filters to that industry plus the any-industry questions", async ({ page }) => {
   await page.goto(`${PATH}?industria=consultoria`);
-  await expect(page.getByRole("status")).toContainText("para Consultoría");
+  await expect(page.getByRole("main").getByRole("status")).toContainText("para Consultoría");
   await expect(page.getByText("cadena de panaderías")).toBeVisible();
   await expect(page.getByText("¿En qué consiste un DCF")).toHaveCount(0);
   await expect(page.getByRole("heading", { level: 2, name: "Comportamiento" })).toBeVisible();
@@ -134,7 +134,7 @@ test("chips change the URL and the list; text search ignores accents and case", 
 
   await page.getByRole("searchbox", { name: "Buscar en las preguntas" }).fill("qwertyuiop");
   await submitSearch(page).click();
-  await expect(page.getByRole("status").first()).toHaveText("0 preguntas");
+  await expect(page.getByRole("main").getByRole("status").first()).toHaveText("0 preguntas");
   await expect(
     page.getByRole("heading", { level: 2, name: "No hay preguntas con estos filtros" }),
   ).toBeVisible();

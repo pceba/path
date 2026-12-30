@@ -45,7 +45,9 @@ test.describe("CV picker", () => {
       await page.keyboard.press("Space");
       await (await chooser).setFiles(CV_PATH);
     }).toPass({ timeout: 20_000 });
-    await expect(page.getByText("Hemos leído tu CV en este navegador")).toBeVisible();
+    await expect(
+      page.getByRole("main").getByText("Hemos leído tu CV en este navegador"),
+    ).toBeVisible();
     await expect(page.getByText("cv_lucia_ficticia.txt")).toBeVisible();
   });
 
@@ -62,7 +64,9 @@ test.describe("CV picker", () => {
       return dt;
     }, text);
     await zone.dispatchEvent("drop", { dataTransfer });
-    await expect(page.getByText("Hemos leído tu CV en este navegador")).toBeVisible();
+    await expect(
+      page.getByRole("main").getByText("Hemos leído tu CV en este navegador"),
+    ).toBeVisible();
     await expect(page.getByText("cv-arrastrado.txt")).toBeVisible();
     await expect(page.getByLabel("Habilidades")).toHaveValue(/SQL/);
   });
@@ -76,7 +80,8 @@ test.describe("CV picker", () => {
       return dt;
     });
     await zone.dispatchEvent("drop", { dataTransfer });
-    await expect(page.getByRole("main").getByRole("alert")).toHaveText(
+    await expect(page.getByRole("main")).toContainText("Solo leemos archivos PDF, DOCX o TXT.");
+    await expect(page.locator('[data-live-region="assertive"]')).toHaveText(
       "Solo leemos archivos PDF, DOCX o TXT.",
     );
   });
@@ -117,7 +122,9 @@ test.describe("skill gaps", () => {
   }) => {
     await page.goto("/encaje");
     await page.getByLabel(PICKER).setInputFiles(CV_PATH);
-    await expect(page.getByText("Hemos leído tu CV en este navegador")).toBeVisible();
+    await expect(
+      page.getByRole("main").getByText("Hemos leído tu CV en este navegador"),
+    ).toBeVisible();
     await page.getByLabel("Banca de inversión").check();
     await page.getByLabel("Private equity").check();
 
@@ -242,7 +249,9 @@ test.describe("profile versions", () => {
     await page.getByRole("button", { name: "Duplicar como perfil nuevo" }).click();
     await page.getByRole("button", { name: "Guardar nombre" }).click();
     await page.getByRole("button", { name: "Borrar mis 2 perfiles de este navegador" }).click();
-    await expect(page.getByText("Hemos borrado tus perfiles de este navegador.")).toBeVisible();
+    await expect(
+      page.getByRole("main").getByText("Hemos borrado tus perfiles de este navegador."),
+    ).toBeVisible();
     await expect(page.getByLabel("Habilidades")).toHaveValue("");
 
     await page.reload();

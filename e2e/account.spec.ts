@@ -24,9 +24,13 @@ test("Crear cuenta asks for birth year and the 16+ box; Entrar does not", async 
 
 test("sign-in errors are announced", async ({ page }) => {
   await page.goto("/entrar?error=email");
-  await expect(page.getByRole("main").getByRole("alert")).toHaveText("Escribe un correo válido.");
+  await expect(page.getByRole("main")).toContainText("Escribe un correo válido.");
+  await expect(page.locator('[data-live-region="assertive"]')).toHaveText(
+    "Escribe un correo válido.",
+  );
   await page.goto("/entrar?modo=crear&error=edad");
-  await expect(page.getByRole("main").getByRole("alert")).toContainText("16 años");
+  await expect(page.getByRole("main")).toContainText("16 años");
+  await expect(page.locator('[data-live-region="assertive"]')).toContainText("16 años");
 });
 
 test("after sending, tips explain spam, validity and the same browser", async ({ page }) => {

@@ -109,7 +109,7 @@ export function NewsletterForm({
       </p>
 
       {!enabled ? (
-        <Notice tone="status">
+        <Notice tone="status" live={false}>
           Path Semanal abrirá con el lanzamiento de 2027. Mientras tanto, puedes activar las alertas
           semanales de ofertas con tu cuenta.
           <Link href={ROUTES.alerts} className={styles.inlineLink}>

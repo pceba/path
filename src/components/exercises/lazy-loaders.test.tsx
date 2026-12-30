@@ -44,7 +44,7 @@ describe("SimulatorMount", () => {
       makeState({ status: "error", error: new Error("chunk failed"), retry }),
     );
     const out = renderToStaticMarkup(<SimulatorMount kind="banca" />);
-    expect(out).toContain('role="alert"');
+    expect(out).toMatch(/class="[^"]*alert[^"]*"/);
     expect(out).toContain("No se ha podido cargar el simulador interactivo.");
     expect(out).toContain("Reintentar");
     expect(out).not.toContain("Cargando simulador interactivo...");
@@ -98,7 +98,7 @@ describe("LazyExhibitDrill", () => {
       makeState({ status: "error", error: new Error("chunk failed") }),
     );
     const out = renderToStaticMarkup(<LazyExhibitDrill />);
-    expect(out).toContain('role="alert"');
+    expect(out).toMatch(/class="[^"]*alert[^"]*"/);
     expect(out).toContain("No se han podido cargar los gráficos interactivos.");
     expect(out).toContain("Reintentar");
     expect(out).not.toContain("Cargando gráficos interactivos...");
@@ -128,7 +128,7 @@ describe("LazyFlashcardDrill", () => {
       makeState({ status: "error", error: new Error("chunk failed") }),
     );
     const out = renderToStaticMarkup(<LazyFlashcardDrill />);
-    expect(out).toContain('role="alert"');
+    expect(out).toMatch(/class="[^"]*alert[^"]*"/);
     expect(out).toContain("No se han podido cargar las tarjetas de repaso activo.");
     expect(out).toContain("Reintentar");
     expect(out).not.toContain("Cargando tarjetas de repaso activo...");

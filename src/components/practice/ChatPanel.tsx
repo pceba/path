@@ -27,6 +27,7 @@ export function Bubbles({ messages, streaming }: { messages: ChatMessage[]; stre
         ref={log}
         role="log"
         aria-live="polite"
+        aria-busy={Boolean(streaming)}
         aria-label="Conversación"
         className={styles.log}
         tabIndex={0}

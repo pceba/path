@@ -103,20 +103,7 @@ export function Fieldset({ legend, children }: { legend: ReactNode; children: Re
   );
 }
 
-/** Form feedback. "alert" interrupts screen readers; "status" is polite. */
-export function Notice({
-  tone = "status",
-  children,
-}: {
-  tone?: "status" | "alert";
-  children: ReactNode;
-}) {
-  return (
-    <p role={tone} className={`${styles.notice} ${tone === "alert" ? styles.alert : ""}`}>
-      {children}
-    </p>
-  );
-}
+export { Notice } from "./Notice";
 
 /** A bordered panel that holds one form or one group of account actions. */
 export function Panel({

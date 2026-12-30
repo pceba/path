@@ -45,7 +45,7 @@ test("stats bar, sector filter and deadline highlighting", async ({ page }) => {
 
   await page.getByLabel("Filtrar por sector").selectOption("big-law");
   await expect(page.getByTestId("application")).toHaveCount(1);
-  await expect(page.getByText("1 de 3")).toBeVisible();
+  await expect(page.getByRole("main").getByText("1 de 3")).toBeVisible();
   await page.getByLabel("Filtrar por sector").selectOption("all");
   await expect(page.getByTestId("application")).toHaveCount(3);
 });
