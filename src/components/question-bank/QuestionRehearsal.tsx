@@ -60,19 +60,18 @@ export function QuestionRehearsal({
   useReturnFocus(open, toggleBtnRef);
 
   useEffect(() => {
-    if (!open || !running) return;
-    if (secondsLeft <= 0) {
-      /* eslint-disable react-hooks/set-state-in-effect */
-      setRunning(false);
-      /* eslint-enable react-hooks/set-state-in-effect */
-      if (!expiredAnnounced.current) {
-        expiredAnnounced.current = true;
-        announce("Tiempo terminado. Han pasado 2 minutos.", "polite");
-      }
-      return;
-    }
+    if (!open || !running || secondsLeft <= 0) return;
     const id = window.setTimeout(() => {
-      setSecondsLeft((prev) => Math.max(0, prev - 1));
+      if (secondsLeft <= 1) {
+        setSecondsLeft(0);
+        setRunning(false);
+        if (!expiredAnnounced.current) {
+          expiredAnnounced.current = true;
+          announce("Tiempo terminado. Han pasado 2 minutos.", "polite");
+        }
+      } else {
+        setSecondsLeft((prev) => Math.max(0, prev - 1));
+      }
     }, 1000);
     return () => window.clearTimeout(id);
   }, [open, running, secondsLeft]);

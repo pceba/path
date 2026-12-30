@@ -5,12 +5,10 @@
  */
 import type { Industry } from "@/lib/generated/Industry";
 import { getIndustry, getPage, getPrepGuide, pageHref, prepHref } from "../../../content/catalog";
+import { gapKey, type ResolvedLink } from "./gap-links";
 import { SKILLS, type ExpectedLink } from "./skills";
 
-export type ResolvedLink = { href: string; label: string };
-
-/** Key of a skill in the resolved map: `<industry>/<name>`. */
-export const gapKey = (industry: Industry, name: string) => `${industry}/${name}`;
+export { gapKey, type ResolvedLink };
 
 function resolveLink(link: ExpectedLink): ResolvedLink | null {
   if (link.kind === "prep") {

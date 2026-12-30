@@ -3,8 +3,8 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use chrono::{DateTime, SecondsFormat, Utc};
 use cw_domain::{Industry, Level, Posting};
+use jiff::Timestamp;
 use serde::Serialize;
 
 use crate::collect::Stats;
@@ -18,15 +18,18 @@ pub struct Summary<'a> {
     pub by_industry: BTreeMap<Industry, usize>,
 }
 
-pub fn summarize<'a>(postings: &[Posting], stats: &'a Stats, now: DateTime<Utc>) -> Summary<'a> {
+pub fn summarize<'a>(postings: &[Posting], stats: &'a Stats, now: Timestamp) -> Summary<'a> {
     let mut by_level = BTreeMap::new();
     let mut by_industry = BTreeMap::new();
     for posting in postings {
         *by_level.entry(posting.level).or_insert(0) += 1;
         *by_industry.entry(posting.industry).or_insert(0) += 1;
     }
+    let generated_at = Timestamp::from_second(now.as_second())
+        .expect("timestamp seconds are in range")
+        .to_string();
     Summary {
-        generated_at: now.to_rfc3339_opts(SecondsFormat::Secs, true),
+        generated_at,
         total_kept: postings.len(),
         by_source: stats,
         by_level,
@@ -41,7 +44,7 @@ pub fn write_json(dir: &Path, postings: &[Posting], stats: &Stats) -> anyhow::Re
         dir.join("postings.json"),
         serde_json::to_string_pretty(postings)?,
     )?;
-    let summary = summarize(postings, stats, Utc::now());
+    let summary = summarize(postings, stats, Timestamp::now());
     std::fs::write(
         dir.join("summary.json"),
         serde_json::to_string_pretty(&summary)?,

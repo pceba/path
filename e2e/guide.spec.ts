@@ -214,6 +214,60 @@ test("sources are a drawer: the button and an in-text citation open it, Escape c
   await expect(drawer).toBeHidden();
 });
 
+test("citation preview tooltip is hoverable, persistent, and dismissible with Escape", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "pointer hover tooltip is for fine pointers");
+  await page.goto("/industrias/banca-de-inversion/como-funciona");
+  const citations = page.locator('article a[href^="#fuente-"]:visible');
+  const firstCite = citations.first();
+  const tooltip = page.locator('[role="tooltip"]');
+
+  await expect(tooltip).toHaveAttribute("data-open", "false");
+
+  // Hovering a citation opens the tooltip with pointer events enabled.
+  await firstCite.hover();
+  await expect(tooltip).toHaveAttribute("data-open", "true");
+  await expect(tooltip).toBeVisible();
+  await expect(tooltip).toHaveCSS("pointer-events", "auto");
+
+  // Moving the pointer across the 8px gap onto the tooltip card keeps it open.
+  const box = (await tooltip.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForTimeout(300);
+  await expect(tooltip).toHaveAttribute("data-open", "true");
+  await expect(tooltip).toBeVisible();
+
+  // Pressing Escape while hovered over the tooltip dismisses it immediately.
+  await page.keyboard.press("Escape");
+  await expect(tooltip).toHaveAttribute("data-open", "false");
+  await expect(tooltip).toHaveCSS("pointer-events", "none");
+
+  // Leaving both the citation and the tooltip hides it after the grace delay.
+  await firstCite.hover();
+  await expect(tooltip).toHaveAttribute("data-open", "true");
+  const reopenedBox = (await tooltip.boundingBox())!;
+  await page.mouse.move(
+    reopenedBox.x + reopenedBox.width / 2,
+    reopenedBox.y + reopenedBox.height / 2,
+  );
+  await expect(tooltip).toHaveAttribute("data-open", "true");
+  await page.mouse.move(0, 0);
+  await expect(tooltip).toHaveAttribute("data-open", "false");
+
+  // Focus + hover overlap: leaving the card while the anchor keeps focus keeps it open.
+  await firstCite.focus();
+  await expect(tooltip).toHaveAttribute("data-open", "true");
+  const focusedBox = (await tooltip.boundingBox())!;
+  await page.mouse.move(focusedBox.x + focusedBox.width / 2, focusedBox.y + focusedBox.height / 2);
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(300);
+  await expect(tooltip).toHaveAttribute("data-open", "true");
+  await page.keyboard.press("Escape");
+  await expect(tooltip).toHaveAttribute("data-open", "false");
+});
+
 test("the sources drawer is a side panel on desktop and a bottom sheet on phones", async ({
   page,
   isMobile,

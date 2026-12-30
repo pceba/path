@@ -1,3 +1,4 @@
+import { setMaxListeners } from "node:events";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   clearStudyNote,
@@ -326,6 +327,127 @@ describe("study-store localStorage operations", () => {
       u2();
       u3();
     }).not.toThrow();
+  });
+
+  it("caches parsed study notes and derived snapshots until storage changes or a cross-tab storage event arrives", () => {
+    const initial = {
+      "consultoria/como-funciona": {
+        bookmarked: true,
+        note: "Nota inicial",
+        title: "Consultoría: Cómo funciona",
+        href: "/industrias/consultoria/como-funciona",
+        updatedAt: "2026-12-28T10:00:00.000Z",
+      },
+      "consultoria/sueldos": {
+        bookmarked: true,
+        note: "",
+        title: "Consultoría: Sueldos",
+        href: "/industrias/consultoria/sueldos",
+        updatedAt: "2026-12-28T10:00:00.000Z",
+      },
+    };
+    storage.setItem(STUDY_NOTES_KEY, JSON.stringify(initial));
+
+    const parseSpy = vi.spyOn(JSON, "parse");
+    try {
+      // Simulate 10 rail bookmark subscribers + 2 note subscribers reading snapshots.
+      for (let i = 0; i < 10; i++) {
+        expect(splitSnapshotKeys(getBookmarkedKeysSnapshot("consultoria/"))).toEqual([
+          "como-funciona",
+          "sueldos",
+        ]);
+      }
+      const noteSnap1 = getStudyNoteSnapshot("consultoria/como-funciona");
+      const noteSnap2 = getStudyNoteSnapshot("consultoria/como-funciona");
+      expect(noteSnap1).toBe(noteSnap2);
+      expect(noteSnap1).toContain("Nota inicial");
+      expect(parseSpy).toHaveBeenCalledTimes(1);
+
+      // Same-tab mutations populate the cache directly without re-parsing.
+      saveStudyNote("consultoria/como-funciona", "Nota actualizada", {
+        title: "Consultoría: Cómo funciona",
+        href: "/industrias/consultoria/como-funciona",
+      });
+      for (let i = 0; i < 10; i++) {
+        expect(splitSnapshotKeys(getBookmarkedKeysSnapshot("consultoria/"))).toEqual([
+          "como-funciona",
+          "sueldos",
+        ]);
+      }
+      expect(getStudyNoteSnapshot("consultoria/como-funciona")).toContain("Nota actualizada");
+      expect(parseSpy).toHaveBeenCalledTimes(1);
+
+      // Cross-tab storage update invalidates the cache on next read and parses once across all subscribers.
+      setMaxListeners(20, win);
+      const unsubs: Array<() => void> = [];
+      for (let i = 0; i < 10; i++) {
+        unsubs.push(
+          subscribeStudyNotes(() => {
+            expect(splitSnapshotKeys(getBookmarkedKeysSnapshot("consultoria/"))).toEqual([
+              "como-funciona",
+            ]);
+          }),
+        );
+      }
+      for (let i = 0; i < 2; i++) {
+        unsubs.push(
+          subscribeStudyNotes(() => {
+            expect(getStudyNoteSnapshot("consultoria/como-funciona")).toContain(
+              "Desde otra pestaña",
+            );
+          }),
+        );
+      }
+
+      storage.setItem(
+        STUDY_NOTES_KEY,
+        JSON.stringify({
+          "consultoria/como-funciona": {
+            ...initial["consultoria/como-funciona"],
+            note: "Desde otra pestaña",
+          },
+        }),
+      );
+      win.dispatchEvent(Object.assign(new Event("storage"), { key: STUDY_NOTES_KEY }));
+      expect(parseSpy).toHaveBeenCalledTimes(2);
+      for (const unsub of unsubs) unsub();
+    } finally {
+      parseSpy.mockRestore();
+    }
+  });
+
+  it("returns shallow copies from readAllStudyNotes and does not corrupt cache when setItem throws", () => {
+    toggleBookmark("consultoria/como-funciona", {
+      title: "Consultoría: Cómo funciona",
+      href: "/industrias/consultoria/como-funciona",
+    });
+
+    const copy = readAllStudyNotes();
+    delete copy["consultoria/como-funciona"];
+    expect(readAllStudyNotes()["consultoria/como-funciona"]?.bookmarked).toBe(true);
+
+    const quotaStorage: Storage = {
+      get length() {
+        return storage.length;
+      },
+      clear: () => storage.clear(),
+      getItem: (key) => storage.getItem(key),
+      key: (index) => storage.key(index),
+      removeItem: () => {
+        throw new Error("quota");
+      },
+      setItem: () => {
+        throw new Error("quota");
+      },
+    };
+    vi.stubGlobal("window", new FakeWindow(quotaStorage));
+
+    saveStudyNote("consultoria/como-funciona", "No cabe", {
+      title: "Consultoría: Cómo funciona",
+      href: "/industrias/consultoria/como-funciona",
+    });
+    expect(getStudyNote("consultoria/como-funciona")?.note).toBe("");
+    expect(splitSnapshotKeys(getBookmarkedKeysSnapshot("consultoria/"))).toEqual(["como-funciona"]);
   });
 });
 

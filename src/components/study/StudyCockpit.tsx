@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useReturnFocus } from "@/lib/a11y/focus";
-import { INDUSTRIES, industryHref, type IndustrySlug } from "../../../content/catalog";
+import { INDUSTRY_META, industryHref, type IndustrySlug } from "../../../content/catalog-meta";
 import { INDUSTRY_NOTES } from "@/components/home/industries/notes";
 import {
   Button,
@@ -93,13 +93,19 @@ function createEmptySnapshot(): StudySnapshot {
 
 export function StudyCockpitSkeleton() {
   return (
-    <div className={styles.stack} aria-busy="true" aria-label="Cargando tu espacio de estudio">
-      <div className={styles.statGrid}>
+    <div
+      role="status"
+      className={styles.stack}
+      aria-busy="true"
+      aria-label="Cargando tu espacio de estudio"
+    >
+      <div className={styles.statGrid} aria-hidden="true">
         {[0, 1, 2, 3].map((slot) => (
           <div key={slot} className={`${styles.statCard} ${styles.skeletonBlock}`} />
         ))}
       </div>
-      <div className={`${styles.resumeCard} ${styles.skeletonBand}`} />
+      <div className={`${styles.resumeCard} ${styles.skeletonBand}`} aria-hidden="true" />
+      <span className="sr-only">Cargando tu espacio de estudio…</span>
     </div>
   );
 }
@@ -344,7 +350,7 @@ export function StudyCockpit() {
             <div className={styles.controlBlock}>
               <span className={styles.controlLabel}>Industria objetivo</span>
               <div className={styles.chipRow} role="group" aria-label="Industria objetivo">
-                {INDUSTRIES.map((industry) => (
+                {INDUSTRY_META.map((industry) => (
                   <Chip
                     key={industry.slug}
                     pressed={activeIndustry === industry.slug}

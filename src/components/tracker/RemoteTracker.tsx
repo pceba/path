@@ -17,6 +17,8 @@ import { useLocalApplications } from "./useLocalApplications";
 import styles from "./tracker.module.css";
 
 const byCreated = (a: Application, b: Application) => (a.created_at < b.created_at ? -1 : 1);
+const SAVE_ERROR = "No hemos podido guardar los cambios. Inténtalo de nuevo.";
+const DELETE_ERROR = "No hemos podido eliminar la candidatura. Inténtalo de nuevo.";
 
 /** Tracker for a signed-in user: Supabase is the source of truth, the server re-validates. */
 export function RemoteTracker({
@@ -38,24 +40,40 @@ export function RemoteTracker({
   const actions = useMemo<TrackerActions>(
     () => ({
       async add(draft) {
-        const r = await addApplication(draft);
-        if (r.item) setItems((cur) => [...cur, r.item!].sort(byCreated));
-        return r.error;
+        try {
+          const r = await addApplication(draft);
+          if (r.item) setItems((cur) => [...cur, r.item!].sort(byCreated));
+          return r.error;
+        } catch {
+          return SAVE_ERROR;
+        }
       },
       async update(id, draft) {
-        const r = await updateApplication(id, draft);
-        if (r.item) setItems((cur) => cur.map((a) => (a.id === id ? r.item! : a)));
-        return r.error;
+        try {
+          const r = await updateApplication(id, draft);
+          if (r.item) setItems((cur) => cur.map((a) => (a.id === id ? r.item! : a)));
+          return r.error;
+        } catch {
+          return SAVE_ERROR;
+        }
       },
       async move(id, stage) {
-        const r = await moveApplication(id, stage);
-        if (r.item) setItems((cur) => cur.map((a) => (a.id === id ? r.item! : a)));
-        return r.error;
+        try {
+          const r = await moveApplication(id, stage);
+          if (r.item) setItems((cur) => cur.map((a) => (a.id === id ? r.item! : a)));
+          return r.error;
+        } catch {
+          return SAVE_ERROR;
+        }
       },
       async remove(id) {
-        const r = await deleteApplication(id);
-        if (!r.error) setItems((cur) => cur.filter((a) => a.id !== id));
-        return r.error;
+        try {
+          const r = await deleteApplication(id);
+          if (!r.error) setItems((cur) => cur.filter((a) => a.id !== id));
+          return r.error;
+        } catch {
+          return DELETE_ERROR;
+        }
       },
     }),
     [],
@@ -73,6 +91,7 @@ export function RemoteTracker({
   });
 
   async function importLocal() {
+    if (importing) return;
     setImporting(true);
     setImportError(null);
     const count = pending;
@@ -111,7 +130,12 @@ export function RemoteTracker({
           este navegador.
           {importError ? ` ${importError}` : ""}
         </p>
-        <Button variant="secondary" onClick={importLocal} disabled={importing}>
+        <Button
+          variant="secondary"
+          onClick={importLocal}
+          disabled={importing}
+          aria-busy={importing}
+        >
           {importing ? "Importando…" : "Importarlas a mi cuenta"}
         </Button>
       </div>

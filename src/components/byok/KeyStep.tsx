@@ -64,6 +64,7 @@ export function KeyStep({
   });
 
   function save() {
+    if (disabled) return;
     const key = draft.trim();
     if (!key) return;
     pendingFocusRef.current = true;
@@ -92,6 +93,7 @@ export function KeyStep({
           }))}
           value={provider}
           onChange={onProvider}
+          disabled={disabled}
         />
       </div>
       <p className={styles.muted}>{info.blurb}</p>
@@ -135,6 +137,7 @@ export function KeyStep({
               placeholder={info.keyPlaceholder}
               aria-describedby={`${keyId}-hint`}
               value={draft}
+              disabled={disabled}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
@@ -144,10 +147,14 @@ export function KeyStep({
               }}
             />
           </Field>
-          <Checkbox checked={remember} onChange={(e) => setRemember(e.target.checked)}>
+          <Checkbox
+            checked={remember}
+            disabled={disabled}
+            onChange={(e) => setRemember(e.target.checked)}
+          >
             Recordar en este navegador
           </Checkbox>
-          <Button onClick={save} disabled={!draft.trim()}>
+          <Button onClick={save} disabled={disabled || !draft.trim()}>
             Guardar clave
           </Button>
         </div>

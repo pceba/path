@@ -163,7 +163,7 @@ test("/ofertas renders postings from the database and the filters work", async (
   await page.getByPlaceholder("Empresa, puesto o ciudad").fill("zzzz-no-existe");
   await expect(page).toHaveURL(/q=zzzz-no-existe/);
   await expect(page.getByRole("heading", { name: "Nada coincide con tu búsqueda" })).toBeVisible();
-  await page.getByRole("link", { name: "Quitar filtros" }).click();
+  await page.getByRole("link", { name: "Quitar filtros" }).first().click();
   await expect(page).toHaveURL(/\/ofertas$/);
   await expect(page.getByTestId("posting").first()).toBeVisible();
 

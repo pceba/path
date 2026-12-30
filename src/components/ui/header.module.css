@@ -287,8 +287,9 @@
   font: 400 var(--text-eyebrow) / 1.4 var(--font-sans);
   font-variant-numeric: var(--numeric-tabular);
 }
+/* Hidden below 48rem where BottomBar provides the Buscar tab; shown on tablet (48rem–61.99rem). */
 .searchIconButton {
-  display: inline-grid;
+  display: none;
   place-items: center;
   width: var(--tap);
   height: var(--tap);
@@ -375,6 +376,12 @@
 .menuButton:active,
 .closeButton:active {
   background: var(--color-sunken);
+}
+
+@media (min-width: 48rem) {
+  .searchIconButton {
+    display: inline-grid;
+  }
 }
 
 @media (min-width: 62rem) {

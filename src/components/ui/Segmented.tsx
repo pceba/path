@@ -16,16 +16,19 @@ export function Segmented<T extends string>({
   options,
   value,
   onChange,
+  disabled = false,
 }: {
   /** Accessible name of the group. */
   label: string;
   options: SegmentedOption<T>[];
   value: T;
   onChange: (value: T) => void;
+  disabled?: boolean;
 }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
 
   function onKeyDown(e: KeyboardEvent, index: number) {
+    if (disabled) return;
     const next = nextRovingIndex(e.key, index, options.length);
     if (next === null) return;
     e.preventDefault();
@@ -36,7 +39,12 @@ export function Segmented<T extends string>({
   }
 
   return (
-    <div role="radiogroup" aria-label={label} className={styles.group}>
+    <div
+      role="radiogroup"
+      aria-label={label}
+      aria-disabled={disabled || undefined}
+      className={styles.group}
+    >
       {options.map((o, i) => {
         const checked = o.value === value;
         return (
@@ -48,9 +56,12 @@ export function Segmented<T extends string>({
             type="button"
             role="radio"
             aria-checked={checked}
+            disabled={disabled}
             tabIndex={checked ? 0 : -1}
             className={`${styles.option} ${checked ? styles.on : ""}`}
-            onClick={() => onChange(o.value)}
+            onClick={() => {
+              if (!disabled) onChange(o.value);
+            }}
             onKeyDown={(e) => onKeyDown(e, i)}
           >
             {o.label}

@@ -5,13 +5,13 @@ import {
 } from "@/lib/tracker/add";
 import { newId } from "@/lib/tracker/store";
 import { INDUSTRY_SLUGS, LIMITS, type Application } from "@/lib/tracker/types";
-import { INDUSTRIES } from "../../../content/catalog";
+import { getIndustryMeta } from "../../../content/catalog-meta";
 import { PROGRAMME_LABELS, type Programme } from "./types";
 
 /** Builds a tracker entry for a calendar programme in stage `interes` that passes `validateDraft`. */
 export function programmeToApplication(p: Programme, now: Date = new Date()): Application {
   const iso = now.toISOString();
-  const rustIndustry = INDUSTRIES.find((i) => i.slug === p.industry)?.rust ?? null;
+  const rustIndustry = getIndustryMeta(p.industry)?.rust ?? null;
   const role = `${PROGRAMME_LABELS[p.programme]} (calendario)`.slice(0, LIMITS.role);
   return {
     id: newId(),

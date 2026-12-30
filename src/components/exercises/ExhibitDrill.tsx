@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Button, Tag } from "@/components/ui";
 import { nextRovingIndex } from "@/lib/a11y/focus";
+import { useHydrated } from "@/lib/browser/use-hydrated";
 import {
   checkExhibitAnswer,
   EXHIBIT_SECTORS,
@@ -313,7 +314,13 @@ export function ExhibitDrill() {
   const [secondsLeft, setSecondsLeft] = useState(SPRINT_SECONDS);
   const [score, setScore] = useState<Score>(EMPTY_SCORE);
   const [completed, setCompleted] = useState(false);
-  const [localProgress, setLocalProgress] = useState<LocalProgress>(EMPTY_PROGRESS);
+  const hydrated = useHydrated();
+  const [localProgressOverride, setLocalProgressOverride] = useState<LocalProgress | null>(null);
+  const initialLocalProgress = useMemo(
+    () => (hydrated ? loadLocalProgress() : EMPTY_PROGRESS),
+    [hydrated],
+  );
+  const localProgress = localProgressOverride ?? initialLocalProgress;
   const [announcement, setAnnouncement] = useState("");
 
   const exhibits = filterExhibits(filter);
@@ -322,27 +329,19 @@ export function ExhibitDrill() {
   const isLast = index >= exhibits.length - 1;
   const activeSectorLabel = EXHIBIT_SECTORS.find((s) => s.id === filter)?.label ?? "Todos";
 
-  // Hydrate saved local progress after mount (SSR stays deterministic).
-  useEffect(() => {
-    /* eslint-disable react-hooks/set-state-in-effect */
-    setLocalProgress(loadLocalProgress());
-    /* eslint-enable react-hooks/set-state-in-effect */
-  }, []);
-
   // Countdown timer when Sprint 90 s mode is active on an unanswered exhibit.
   useEffect(() => {
-    if (!sprintOn || isAnswered || completed) return;
-    if (secondsLeft <= 0) {
-      /* eslint-disable react-hooks/set-state-in-effect */
-      setTimedOut(true);
-      setScore((prev) => ({ ...prev, answered: prev.answered + 1 }));
-      setAnnouncement("Tiempo agotado. Revisa la conclusión ejecutiva y continúa.");
-      /* eslint-enable react-hooks/set-state-in-effect */
-      focusTargetRef.current = "next";
-      return;
-    }
+    if (!sprintOn || isAnswered || completed || secondsLeft <= 0) return;
     const id = window.setTimeout(() => {
-      setSecondsLeft((prev) => Math.max(0, prev - 1));
+      if (secondsLeft <= 1) {
+        setSecondsLeft(0);
+        setTimedOut(true);
+        setScore((prev) => ({ ...prev, answered: prev.answered + 1 }));
+        setAnnouncement("Tiempo agotado. Revisa la conclusión ejecutiva y continúa.");
+        focusTargetRef.current = "next";
+      } else {
+        setSecondsLeft((prev) => Math.max(0, prev - 1));
+      }
     }, 1000);
     return () => window.clearTimeout(id);
   }, [sprintOn, isAnswered, completed, secondsLeft]);
@@ -414,11 +413,12 @@ export function ExhibitDrill() {
     }));
     recordStudyActivity();
     if (checked.correct) {
-      setLocalProgress((prev) => {
-        if (prev.masteredIds.includes(currentExhibit.id)) return prev;
+      setLocalProgressOverride((prev) => {
+        const base = prev ?? initialLocalProgress;
+        if (base.masteredIds.includes(currentExhibit.id)) return base;
         const next: LocalProgress = {
-          ...prev,
-          masteredIds: [...prev.masteredIds, currentExhibit.id],
+          ...base,
+          masteredIds: [...base.masteredIds, currentExhibit.id],
         };
         saveLocalProgress(next);
         return next;
@@ -431,8 +431,9 @@ export function ExhibitDrill() {
     if (isLast) {
       focusTargetRef.current = "restart";
       setCompleted(true);
-      setLocalProgress((prev) => {
-        const next: LocalProgress = { ...prev, roundsCompleted: prev.roundsCompleted + 1 };
+      setLocalProgressOverride((prev) => {
+        const base = prev ?? initialLocalProgress;
+        const next: LocalProgress = { ...base, roundsCompleted: base.roundsCompleted + 1 };
         saveLocalProgress(next);
         return next;
       });

@@ -130,6 +130,10 @@
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
+.fileInput:disabled ~ .dropLabel {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
 @media (hover: hover) and (pointer: fine) {
   .dropLabel:hover .pick {
     border-color: var(--color-text);

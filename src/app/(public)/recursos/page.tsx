@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Scene } from "@/components/art/Scene";
 import { Chip, FilterGroup, formatDate, Page, PageHeader, ROUTES } from "@/components/ui";
 import { ResourceLibrary, type ResourceCard } from "@/components/library/ResourceLibrary";
@@ -61,6 +60,7 @@ export default async function ResourcesPage({ searchParams }: { searchParams: Se
           cards={cards}
           emptyText="Todavía no hay recursos revisados con estos filtros."
           activeFilters={Number(Boolean(industria)) + Number(Boolean(tipo))}
+          resetHref={ROUTES.resources}
           filters={
             <>
               <FilterGroup label="Industria">
@@ -80,7 +80,7 @@ export default async function ResourcesPage({ searchParams }: { searchParams: Se
               </FilterGroup>
               <FilterGroup label="Tipo">
                 <Chip href={href(industria, null)} scroll={false} pressed={!tipo}>
-                  Todas
+                  Todos
                 </Chip>
                 {RESOURCE_TYPES.map((t) => (
                   <Chip
@@ -96,13 +96,6 @@ export default async function ResourcesPage({ searchParams }: { searchParams: Se
             </>
           }
         />
-        {industria || tipo ? (
-          <p>
-            <Link href={ROUTES.resources} className={styles.clear}>
-              Quitar los filtros
-            </Link>
-          </p>
-        ) : null}
       </div>
     </Page>
   );

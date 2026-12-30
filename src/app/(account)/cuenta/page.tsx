@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getServerAuth } from "@/lib/supabase/server";
 import {
-  Button,
   ButtonLink,
   Card,
   Field,
@@ -11,6 +10,7 @@ import {
   Page,
   PageHeader,
   Panel,
+  SubmitButton,
   Tag,
 } from "@/components/ui";
 import { EncajeCard } from "@/components/account/EncajeCard";
@@ -235,9 +235,9 @@ export default async function CuentaPage({
                   Descargar mis datos (JSON)
                 </a>
                 <form action={signOut}>
-                  <Button type="submit" variant="secondary">
+                  <SubmitButton variant="secondary" pendingLabel="Cerrando sesión…">
                     Cerrar sesión
-                  </Button>
+                  </SubmitButton>
                 </form>
               </div>
             }
@@ -269,7 +269,7 @@ export default async function CuentaPage({
             </Field>
             <IndustryCheckboxes selected={profile.target_industries} />
             <div className={styles.actions}>
-              <Button type="submit">Guardar cambios</Button>
+              <SubmitButton pendingLabel="Guardando…">Guardar cambios</SubmitButton>
             </div>
           </form>
         </Panel>
@@ -284,9 +284,9 @@ export default async function CuentaPage({
               <Input id="confirm" name="confirm" autoComplete="off" required />
             </Field>
             <div className={styles.actions}>
-              <Button type="submit" variant="danger">
+              <SubmitButton variant="danger" pendingLabel="Eliminando…">
                 Eliminar mi cuenta definitivamente
-              </Button>
+              </SubmitButton>
             </div>
           </form>
         </Panel>

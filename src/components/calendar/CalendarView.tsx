@@ -37,7 +37,7 @@ import {
   toggleWatched,
 } from "@/lib/calendar/watchlist";
 import { matchCompany, type CompanyRef } from "@/lib/companies/match";
-import { INDUSTRIES, type IndustrySlug } from "../../../content/catalog";
+import { getIndustryMeta, INDUSTRY_META, type IndustrySlug } from "../../../content/catalog-meta";
 import styles from "./calendar.module.css";
 
 const TONE: Record<Status, "success" | "accent" | "muted" | "neutral"> = {
@@ -317,9 +317,7 @@ function CalendarBody({
         (nextIndustry === null || p.industry === nextIndustry) &&
         (!nextOnlyWatched || watchedSet.has(programmeKey(p))),
     );
-    const label = nextIndustry
-      ? (INDUSTRIES.find((i) => i.slug === nextIndustry)?.title ?? null)
-      : null;
+    const label = nextIndustry ? (getIndustryMeta(nextIndustry)?.title ?? null) : null;
     if (nextRows.length === 0) {
       announce(
         nextOnlyWatched
@@ -413,9 +411,7 @@ function CalendarBody({
   const dated = rows.filter((p) => p.opens || p.closes);
   const undated = rows.filter((p) => !p.opens && !p.closes);
   const statusFor = (p: Programme): Status => (today ? statusOf(p, today) : "nodates");
-  const activeIndustryTitle = industry
-    ? (INDUSTRIES.find((i) => i.slug === industry)?.title ?? null)
-    : null;
+  const activeIndustryTitle = industry ? (getIndustryMeta(industry)?.title ?? null) : null;
   const eventsHref = industry ? `/eventos?industria=${industry}` : "/eventos";
 
   return (
@@ -426,7 +422,7 @@ function CalendarBody({
             <Chip pressed={industry === null} onClick={() => handleIndustryChange(null)}>
               Todas
             </Chip>
-            {INDUSTRIES.map((i) => (
+            {INDUSTRY_META.map((i) => (
               <Chip
                 key={i.slug}
                 pressed={industry === i.slug}
@@ -614,7 +610,7 @@ function CalendarBody({
 
 /** Rows grouped by industry in catalogue order; industries without rows are left out. */
 function byIndustry(rows: Programme[]) {
-  return INDUSTRIES.map((i) => ({
+  return INDUSTRY_META.map((i) => ({
     slug: i.slug,
     title: i.title,
     rows: rows.filter((p) => p.industry === i.slug),
@@ -626,7 +622,7 @@ function latestCheck(rows: Programme[]): string {
   return rows.map((p) => p.checked_at).reduce((a, b) => (b > a ? b : a));
 }
 
-const INDUSTRY_SLUGS = new Set<string>(INDUSTRIES.map((i) => i.slug));
+const INDUSTRY_SLUGS = new Set<string>(INDUSTRY_META.map((i) => i.slug));
 
 /** Keeps the industry filter in the URL (`?industria=big-law`). */
 function CalendarUrl({ programmes, today }: { programmes: Programme[]; today?: string }) {
