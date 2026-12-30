@@ -1,7 +1,16 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
 import { Button, Tag } from "@/components/ui";
+import { useHydrated } from "@/lib/browser/use-hydrated";
 import {
   checkAnswer,
   DIFFICULTY_OPTIONS,
@@ -156,19 +165,18 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
   const [result, setResult] = useState<CheckResult | null>(null);
 
   const [sessionStats, setSessionStats] = useState<Stats>(EMPTY_STATS);
-  const [record, setRecord] = useState<MathDrillRecord>(EMPTY_MATH_DRILL_RECORD);
+  const hydrated = useHydrated();
+  const [recordOverride, setRecordOverride] = useState<MathDrillRecord | null>(null);
+  const initialRecord = useMemo(
+    () => (hydrated ? loadMathDrillRecord() : EMPTY_MATH_DRILL_RECORD),
+    [hydrated],
+  );
+  const record = recordOverride ?? initialRecord;
   const [sprintMode, setSprintMode] = useState(false);
   const [sprintState, setSprintState] = useState<SprintState>("idle");
   const [secondsLeft, setSecondsLeft] = useState(SPRINT_DURATION);
   const [sprintStats, setSprintStats] = useState<Stats>(EMPTY_STATS);
   const [announcement, setAnnouncement] = useState("");
-
-  // Hydrate personal record only after mount so SSR and initial render match cleanly.
-  useEffect(() => {
-    /* eslint-disable react-hooks/set-state-in-effect */
-    setRecord(loadMathDrillRecord());
-    /* eslint-enable react-hooks/set-state-in-effect */
-  }, []);
 
   // Manage focus after user-initiated transitions (never on initial page load).
   useEffect(() => {
@@ -359,8 +367,9 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
       nextSprintCorrect = nextSprint.correct;
     }
 
-    setRecord((prev) => {
-      const next = updateMathDrillRecord(prev, {
+    setRecordOverride((prev) => {
+      const base = prev ?? initialRecord;
+      const next = updateMathDrillRecord(base, {
         attemptedDelta: 1,
         correctDelta: graded.correct ? 1 : 0,
         streak: nextSession.bestStreak,
