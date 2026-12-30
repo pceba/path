@@ -454,7 +454,6 @@ dependencies = [
  "cw-sources",
  "futures",
  "jiff",
- "reqwest",
  "serde",
  "serde-saphyr",
  "serde_json",

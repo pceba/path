@@ -135,9 +135,40 @@ async fn execute(cli: Cli) -> anyhow::Result<ExitCode> {
     )
     .await;
     println!("{report}");
-    Ok(if report.failed > 0 {
+    Ok(exit_code(&report))
+}
+
+fn exit_code(report: &cw_alerts::run::Report) -> ExitCode {
+    if report.failed > 0 {
         ExitCode::FAILURE
     } else {
         ExitCode::SUCCESS
-    })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use cw_alerts::run::Report;
+
+    #[test]
+    fn exit_code_fails_only_when_sends_fail() {
+        assert_eq!(exit_code(&Report::default()), ExitCode::SUCCESS);
+        assert_eq!(
+            exit_code(&Report {
+                sent: 5,
+                over_cap: 2,
+                ..Report::default()
+            }),
+            ExitCode::SUCCESS
+        );
+        assert_eq!(
+            exit_code(&Report {
+                sent: 4,
+                failed: 1,
+                ..Report::default()
+            }),
+            ExitCode::FAILURE
+        );
+    }
 }

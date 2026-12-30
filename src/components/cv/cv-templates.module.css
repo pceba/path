@@ -68,6 +68,10 @@
   max-width: 100%;
 }
 
+.panel[hidden] {
+  display: none;
+}
+
 @media (min-width: 48rem) {
   .panel {
     padding: var(--space-6);

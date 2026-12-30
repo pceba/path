@@ -93,13 +93,19 @@ function createEmptySnapshot(): StudySnapshot {
 
 export function StudyCockpitSkeleton() {
   return (
-    <div className={styles.stack} aria-busy="true" aria-label="Cargando tu espacio de estudio">
-      <div className={styles.statGrid}>
+    <div
+      role="status"
+      className={styles.stack}
+      aria-busy="true"
+      aria-label="Cargando tu espacio de estudio"
+    >
+      <div className={styles.statGrid} aria-hidden="true">
         {[0, 1, 2, 3].map((slot) => (
           <div key={slot} className={`${styles.statCard} ${styles.skeletonBlock}`} />
         ))}
       </div>
-      <div className={`${styles.resumeCard} ${styles.skeletonBand}`} />
+      <div className={`${styles.resumeCard} ${styles.skeletonBand}`} aria-hidden="true" />
+      <span className="sr-only">Cargando tu espacio de estudio…</span>
     </div>
   );
 }

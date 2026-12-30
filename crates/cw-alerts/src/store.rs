@@ -11,6 +11,8 @@ use crate::model::{Candidate, Recipient};
 /// Safety cap on postings read in one run.
 const POSTINGS_LIMIT: usize = 2000;
 const POSTING_COLUMNS: &str = "source,external_id,source_url,company,title,location,city,remote,level,industry,posted_at,first_seen_at";
+/// Maximum subscription IDs per batched `PATCH` query string so URLs stay bounded.
+pub const MARK_SENT_BATCH_SIZE: usize = 100;
 
 #[derive(Debug)]
 pub struct Store {
@@ -80,6 +82,41 @@ impl Store {
             .context("marking digest as sent")?;
         Ok(())
     }
+
+    /// Move `last_sent_at` forward for all confirmed subscription IDs in chunked PostgREST
+    /// `PATCH` requests (`id=in.(...)`). Empty slices are a no-op.
+    pub async fn mark_sent_batch<S: AsRef<str>>(
+        &self,
+        subscription_ids: &[S],
+        now: Timestamp,
+    ) -> anyhow::Result<()> {
+        if subscription_ids.is_empty() {
+            return Ok(());
+        }
+        let sent_at = Timestamp::from_second(now.as_second())
+            .expect("timestamp seconds are in range")
+            .to_string();
+        for chunk in subscription_ids.chunks(MARK_SENT_BATCH_SIZE) {
+            let ids = chunk
+                .iter()
+                .map(AsRef::as_ref)
+                .collect::<Vec<_>>()
+                .join(",");
+            self.client
+                .send(
+                    self.client
+                        .patch("alert_subscriptions")
+                        .query(&[("id", format!("in.({ids})"))])
+                        .header("Prefer", "return=minimal")
+                        .json(&serde_json::json!({
+                            "last_sent_at": sent_at
+                        })),
+                )
+                .await
+                .context("marking digests as sent")?;
+        }
+        Ok(())
+    }
 }
 
 #[cfg(test)]
@@ -134,5 +171,69 @@ mod tests {
         let candidates = store.candidates(since).await.unwrap();
         assert_eq!(candidates[0].posting.title, "Analista");
         store.mark_sent("s1", now()).await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn mark_sent_batch_updates_all_ids_in_one_patch() {
+        let server = MockServer::start().await;
+        Mock::given(method("PATCH"))
+            .and(path("/rest/v1/alert_subscriptions"))
+            .and(query_param("id", "in.(s1,s2,s3)"))
+            .and(header("prefer", "return=minimal"))
+            .and(body_json(json!({"last_sent_at": "2026-11-27T08:00:00Z"})))
+            .respond_with(ResponseTemplate::new(204))
+            .expect(1)
+            .mount(&server)
+            .await;
+
+        let store = Store::new(&server.uri(), "svc").unwrap();
+        store
+            .mark_sent_batch(&["s1", "s2", "s3"], now())
+            .await
+            .unwrap();
+    }
+
+    #[tokio::test]
+    async fn mark_sent_batch_empty_sends_no_requests() {
+        let server = MockServer::start().await;
+        Mock::given(method("PATCH"))
+            .respond_with(ResponseTemplate::new(204))
+            .expect(0)
+            .mount(&server)
+            .await;
+
+        let store = Store::new(&server.uri(), "svc").unwrap();
+        let empty: &[&str] = &[];
+        store.mark_sent_batch(empty, now()).await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn mark_sent_batch_chunks_large_id_lists() {
+        let server = MockServer::start().await;
+        let ids: Vec<String> = (1..=MARK_SENT_BATCH_SIZE + 5)
+            .map(|i| format!("sub-{i}"))
+            .collect();
+        let first_chunk = ids[..MARK_SENT_BATCH_SIZE].join(",");
+        let second_chunk = ids[MARK_SENT_BATCH_SIZE..].join(",");
+
+        Mock::given(method("PATCH"))
+            .and(path("/rest/v1/alert_subscriptions"))
+            .and(query_param("id", format!("in.({first_chunk})")))
+            .and(body_json(json!({"last_sent_at": "2026-11-27T08:00:00Z"})))
+            .respond_with(ResponseTemplate::new(204))
+            .expect(1)
+            .mount(&server)
+            .await;
+        Mock::given(method("PATCH"))
+            .and(path("/rest/v1/alert_subscriptions"))
+            .and(query_param("id", format!("in.({second_chunk})")))
+            .and(body_json(json!({"last_sent_at": "2026-11-27T08:00:00Z"})))
+            .respond_with(ResponseTemplate::new(204))
+            .expect(1)
+            .mount(&server)
+            .await;
+
+        let store = Store::new(&server.uri(), "svc").unwrap();
+        store.mark_sent_batch(&ids, now()).await.unwrap();
     }
 }
