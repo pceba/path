@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ComponentType } from "react";
+import { Button, Notice, useDynamicModule } from "@/components/ui";
 
 const loadExhibitDrill = () => import("./ExhibitDrill").then((m) => m.ExhibitDrill);
 
@@ -9,17 +9,21 @@ const loadExhibitDrill = () => import("./ExhibitDrill").then((m) => m.ExhibitDri
  * First Load JS while still rendering smoothly below the fold.
  */
 export function LazyExhibitDrill() {
-  const [Component, setComponent] = useState<ComponentType | null>(null);
+  const { value: Component, status, retry } = useDynamicModule(loadExhibitDrill);
 
-  useEffect(() => {
-    let active = true;
-    void loadExhibitDrill().then((Loaded) => {
-      if (active) setComponent(() => Loaded);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
+  if (status === "error") {
+    return (
+      <div style={{ display: "grid", gap: "var(--space-3)", justifyItems: "start" }}>
+        <Notice tone="alert">
+          No se han podido cargar los gráficos interactivos. Revisa tu conexión e inténtalo de
+          nuevo.
+        </Notice>
+        <Button variant="secondary" onClick={retry}>
+          Reintentar
+        </Button>
+      </div>
+    );
+  }
 
   if (!Component) {
     return (

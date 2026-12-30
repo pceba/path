@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ComponentType } from "react";
+import { Button, Notice, useDynamicModule } from "@/components/ui";
 
 const loadFlashcardDrill = () => import("./FlashcardDrill").then((m) => m.FlashcardDrill);
 
@@ -9,17 +9,21 @@ const loadFlashcardDrill = () => import("./FlashcardDrill").then((m) => m.Flashc
  * First Load JS while still rendering smoothly right below the fold.
  */
 export function LazyFlashcardDrill() {
-  const [Component, setComponent] = useState<ComponentType | null>(null);
+  const { value: Component, status, retry } = useDynamicModule(loadFlashcardDrill);
 
-  useEffect(() => {
-    let active = true;
-    void loadFlashcardDrill().then((Loaded) => {
-      if (active) setComponent(() => Loaded);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
+  if (status === "error") {
+    return (
+      <div style={{ display: "grid", gap: "var(--space-3)", justifyItems: "start" }}>
+        <Notice tone="alert">
+          No se han podido cargar las tarjetas de repaso activo. Revisa tu conexión e inténtalo de
+          nuevo.
+        </Notice>
+        <Button variant="secondary" onClick={retry}>
+          Reintentar
+        </Button>
+      </div>
+    );
+  }
 
   if (!Component) {
     return (
