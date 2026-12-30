@@ -2,7 +2,6 @@
 
 import {
   useCallback,
-  useEffect,
   useId,
   useRef,
   useState,
@@ -26,6 +25,28 @@ import {
 } from "@/lib/exercises/flashcards";
 import drill from "./drill.module.css";
 import styles from "./flashcard-drill.module.css";
+
+let initialNowSubscribers = 0;
+let cachedInitialNowMs = 0;
+
+function subscribeInitialNowMs(): () => void {
+  initialNowSubscribers += 1;
+  return () => {
+    initialNowSubscribers = Math.max(0, initialNowSubscribers - 1);
+    if (initialNowSubscribers === 0) {
+      cachedInitialNowMs = 0;
+    }
+  };
+}
+
+function getInitialNowMsSnapshot(): number {
+  if (cachedInitialNowMs === 0) {
+    cachedInitialNowMs = Date.now();
+  }
+  return cachedInitialNowMs;
+}
+
+const getInitialNowMsServerSnapshot = () => 0;
 
 function isInteractiveTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -58,15 +79,14 @@ export function FlashcardDrill() {
   const [flipped, setFlipped] = useState(false);
   const [sessionReviewed, setSessionReviewed] = useState(0);
   const [sessionCursor, setSessionCursor] = useState(0);
-  const [nowMs, setNowMs] = useState<number>(0);
+  const initialNowMs = useSyncExternalStore(
+    subscribeInitialNowMs,
+    getInitialNowMsSnapshot,
+    getInitialNowMsServerSnapshot,
+  );
+  const [nowMsOverride, setNowMsOverride] = useState<number | null>(null);
+  const nowMs = nowMsOverride ?? initialNowMs;
   const [announcement, setAnnouncement] = useState("");
-
-  // Capture real wall-clock time only after mount so SSR and hydration match identically.
-  useEffect(() => {
-    /* eslint-disable react-hooks/set-state-in-effect */
-    setNowMs(Date.now());
-    /* eslint-enable react-hooks/set-state-in-effect */
-  }, []);
 
   const queue = nextCardQueue(FLASHCARDS, progress, { industry, dueOnly }, nowMs);
   const activeCard = dueOnly ? queue[0] : queue[sessionCursor % Math.max(1, queue.length)];
@@ -85,7 +105,7 @@ export function FlashcardDrill() {
       if (!activeCard) return;
       interactedRef.current = true;
       const ts = Date.now();
-      setNowMs(ts);
+      setNowMsOverride(ts);
       rateCard(activeCard.id, rating, ts);
       setFlipped(false);
       setSessionReviewed((n) => n + 1);
@@ -160,7 +180,7 @@ export function FlashcardDrill() {
     setSessionReviewed(0);
     setSessionCursor(0);
     setDueOnly(true);
-    setNowMs(Date.now());
+    setNowMsOverride(Date.now());
     setAnnouncement("Progreso de tarjetas reiniciado.");
   }
 
