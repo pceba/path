@@ -4,14 +4,18 @@ test("announcement: shown on a landing, dismissible, stays dismissed without a f
   page,
 }) => {
   await page.goto("/");
-  const link = page.getByRole("link", { name: /Tracker de candidaturas/ }).first();
+  const banner = page.getByRole("complementary", { name: "Aviso destacado" });
+  await expect(banner).toBeVisible();
+  const link = banner.getByRole("link", { name: /Tracker de candidaturas/ });
   await expect(link).toBeVisible();
-  await page.getByRole("button", { name: "Cerrar el aviso" }).click();
+  await banner.getByRole("button", { name: "Cerrar el aviso" }).click();
+  await expect(banner).toHaveCount(0);
   await expect(link).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem("path.announcement.v1"))).toContain(
     "tracker",
   );
   await page.reload();
+  await expect(banner).toBeHidden();
   await expect(page.getByRole("button", { name: "Cerrar el aviso" })).toBeHidden();
   await expect(page.locator("html")).toHaveAttribute("data-announcement", "off");
 });
@@ -19,12 +23,14 @@ test("announcement: shown on a landing, dismissible, stays dismissed without a f
 test("announcement: corrupt storage shows it again instead of breaking", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("path.announcement.v1", "{{not json"));
   await page.goto("/");
+  await expect(page.getByRole("complementary", { name: "Aviso destacado" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Cerrar el aviso" })).toBeVisible();
 });
 
 test("announcement never pushes a tool's h1 on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/candidaturas");
+  await expect(page.getByRole("complementary", { name: "Aviso destacado" })).toBeHidden();
   await expect(page.getByRole("button", { name: "Cerrar el aviso" })).toBeHidden();
   const top = await page.getByRole("heading", { level: 1 }).first().boundingBox();
   await page.evaluate(() =>

@@ -41,6 +41,40 @@ test("directory: a search with no result offers a way back", async ({ page }) =>
   await expect(page.getByRole("main").getByRole("status")).toContainText("en siete industrias");
 });
 
+test("directory mobile: full-width search stacks above Ciudad and FilterBar/sheet expose reset", async ({
+  page,
+}) => {
+  for (const viewport of [
+    { width: 375, height: 812 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/empresas?industria=big-law");
+    const search = page.getByLabel("Buscar empresa");
+    const city = page.getByLabel("Ciudad");
+    const toggle = page.getByRole("button", { name: /^Filtros de empresas/ });
+    const inlineReset = page.getByRole("button", { name: "Quitar filtros" }).first();
+
+    await expect(search).toBeVisible();
+    await expect(inlineReset).toBeVisible();
+
+    const searchBox = await search.boundingBox();
+    const cityBox = await city.boundingBox();
+    const toggleBox = await toggle.boundingBox();
+    expect(searchBox!.width).toBeGreaterThan(viewport.width - 64);
+    expect(cityBox!.y).toBeGreaterThanOrEqual(searchBox!.y + searchBox!.height - 1);
+    expect(toggleBox!.y).toBeGreaterThanOrEqual(searchBox!.y + searchBox!.height - 1);
+
+    await toggle.click();
+    const sheet = page.getByRole("dialog", { name: "Filtros de empresas" });
+    await expect(sheet).toBeVisible();
+    await expect(sheet.getByRole("button", { name: "Quitar filtros" })).toBeVisible();
+    await sheet.getByRole("button", { name: "Quitar filtros" }).click();
+    await expect(sheet).toBeHidden();
+    await expect(page.getByRole("main").getByRole("status")).toContainText("en siete industrias");
+  }
+});
+
 test("profile: who they are, how to get in, sources and similar firms", async ({ page }) => {
   await page.goto("/empresas/deloitte");
   const main = page.getByRole("main");

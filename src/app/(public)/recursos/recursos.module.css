@@ -4,7 +4,3 @@
   display: grid;
   gap: var(--gap-cards);
 }
-
-.clear {
-  color: var(--color-accent);
-}

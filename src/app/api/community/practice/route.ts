@@ -7,12 +7,18 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   const supabase = await createClient();
-  const enabled = await isCommunityFlagEnabled(supabase, "peer_practice");
-  if (!enabled || !supabase) {
+  if (!supabase) {
     return failure(503, "La práctica en pareja (18+) todavía no está activada.");
   }
 
-  const { data: userData } = await supabase.auth.getUser();
+  const [enabled, { data: userData }] = await Promise.all([
+    isCommunityFlagEnabled("peer_practice"),
+    supabase.auth.getUser(),
+  ]);
+  if (!enabled) {
+    return failure(503, "La práctica en pareja (18+) todavía no está activada.");
+  }
+
   if (!userData.user) {
     return failure(401, "Inicia sesión para ver perfiles de práctica en pareja (18+).");
   }
@@ -24,6 +30,7 @@ export async function GET(request: Request) {
     .from("practice_profiles")
     .select("user_id, industry_slug, practice_kind, availability_slots, bio, updated_at")
     .eq("active", true)
+    .eq("status", "visible")
     .order("updated_at", { ascending: false })
     .limit(50);
 
@@ -41,12 +48,18 @@ export async function GET(request: Request) {
 
 export async function PUT(request: Request) {
   const supabase = await createClient();
-  const enabled = await isCommunityFlagEnabled(supabase, "peer_practice");
-  if (!enabled || !supabase) {
+  if (!supabase) {
     return failure(503, "La práctica en pareja (18+) todavía no está activada.");
   }
 
-  const { data: userData } = await supabase.auth.getUser();
+  const [enabled, { data: userData }] = await Promise.all([
+    isCommunityFlagEnabled("peer_practice"),
+    supabase.auth.getUser(),
+  ]);
+  if (!enabled) {
+    return failure(503, "La práctica en pareja (18+) todavía no está activada.");
+  }
+
   if (!userData.user) {
     return failure(401, "Inicia sesión para crear tu perfil de práctica (18+).");
   }
@@ -80,7 +93,7 @@ export async function PUT(request: Request) {
     if (error.code === "42501") {
       return failure(
         403,
-        "La práctica en pareja requiere tener 18 años y haberlo declarado en tu cuenta.",
+        "No puedes guardar tu perfil de práctica: necesitas tener 18+ años declarados en tu cuenta y que el perfil no esté restringido por moderación.",
       );
     }
     return failure(500, "No pudimos guardar tu perfil de práctica.");

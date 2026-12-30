@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -34,7 +35,8 @@ vi.mock("@/lib/supabase/env", () => ({
 
 import CuentaPage from "./page";
 import GuardadosPage from "./guardados/page";
-import { importSaved, listSaved, savePosting, unsavePosting } from "@/lib/saved/actions";
+import { importSaved, savePosting, unsavePosting } from "@/lib/saved/actions";
+import { fetchSavedItems } from "@/lib/saved/query";
 
 type Deferred<T> = {
   promise: Promise<T>;
@@ -331,7 +333,6 @@ describe("saved Server Actions authentication", () => {
     const signedOut = createFakeSupabase({ user: null });
     createServerClientMock.mockReturnValue(signedOut.client);
 
-    expect(await listSaved()).toBeNull();
     expect(
       await savePosting({
         ref: "https://example.test/1",
@@ -343,9 +344,11 @@ describe("saved Server Actions authentication", () => {
       error: "Inicia sesión para guardar en tu cuenta.",
     });
 
-    expect(signedOut.getUser).toHaveBeenCalledTimes(4);
+    expect(signedOut.getUser).toHaveBeenCalledTimes(3);
     expect(signedOut.client.from).not.toHaveBeenCalled();
+  });
 
+  it("filters malformed rows in fetchSavedItems", async () => {
     const signedIn = createFakeSupabase({
       user: { id: "user-1", email: "ana@example.test" },
       tables: {
@@ -368,10 +371,8 @@ describe("saved Server Actions authentication", () => {
         },
       },
     });
-    createServerClientMock.mockReturnValue(signedIn.client);
 
-    const rows = await listSaved();
-    expect(signedIn.getUser).toHaveBeenCalledTimes(1);
+    const rows = await fetchSavedItems(signedIn.client as unknown as SupabaseClient);
     expect(rows).toEqual([
       {
         id: "s1",

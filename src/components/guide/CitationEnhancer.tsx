@@ -1,6 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { Icon } from "@/components/icons";
 import styles from "./citations.module.css";
 
@@ -34,6 +42,7 @@ type PreviewPosition = {
 
 const VIEWPORT_MARGIN = 12;
 const ANCHOR_GAP = 8;
+const CLOSE_DELAY_MS = 180;
 const HEADER_SAFE_TOP = 68;
 const DEFAULT_CARD_WIDTH = 304;
 const DEFAULT_CARD_HEIGHT = 96;
@@ -203,8 +212,18 @@ export function CitationEnhancer() {
   const tooltipId = useId();
   const cardRef = useRef<HTMLDivElement>(null);
   const activeAnchorRef = useRef<HTMLAnchorElement | null>(null);
+  const hoveredAnchorRef = useRef<HTMLAnchorElement | null>(null);
+  const pointerOverCardRef = useRef(false);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [open, setOpen] = useState(false);
   const [preview, setPreview] = useState<ActivePreview | null>(null);
+
+  const cancelClose = useCallback(() => {
+    if (closeTimerRef.current !== null) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  }, []);
 
   const clearAnchorAria = useCallback(() => {
     const anchor = activeAnchorRef.current;
@@ -215,9 +234,24 @@ export function CitationEnhancer() {
   }, [tooltipId]);
 
   const dismiss = useCallback(() => {
+    cancelClose();
+    hoveredAnchorRef.current = null;
+    pointerOverCardRef.current = false;
     clearAnchorAria();
     setOpen(false);
-  }, [clearAnchorAria]);
+  }, [cancelClose, clearAnchorAria]);
+
+  const scheduleClose = useCallback(() => {
+    cancelClose();
+    closeTimerRef.current = setTimeout(() => {
+      closeTimerRef.current = null;
+      const activeAnchor = activeAnchorRef.current;
+      if (!activeAnchor) return;
+      if (pointerOverCardRef.current || hoveredAnchorRef.current === activeAnchor) return;
+      if (document.activeElement === activeAnchor) return;
+      dismiss();
+    }, CLOSE_DELAY_MS);
+  }, [cancelClose, dismiss]);
 
   const showForAnchor = useCallback(
     (anchor: HTMLAnchorElement) => {
@@ -226,6 +260,7 @@ export function CitationEnhancer() {
       const data = readSourcePreview(href.slice(1));
       if (!data) return;
 
+      cancelClose();
       if (activeAnchorRef.current && activeAnchorRef.current !== anchor) {
         clearAnchorAria();
       }
@@ -249,7 +284,7 @@ export function CitationEnhancer() {
       setPreview({ data, position });
       setOpen(true);
     },
-    [clearAnchorAria, tooltipId],
+    [cancelClose, clearAnchorAria, tooltipId],
   );
 
   // Refine position directly on the DOM node after the new preview text lays out.
@@ -280,15 +315,21 @@ export function CitationEnhancer() {
       if (e.pointerType === "touch") return;
       const anchor = findCite(e.target);
       if (!anchor) return;
+      hoveredAnchorRef.current = anchor;
       showForAnchor(anchor);
     };
 
     const onPointerOut = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
       const anchor = findCite(e.target);
-      if (!anchor || anchor !== activeAnchorRef.current) return;
+      if (!anchor) return;
       if (e.relatedTarget instanceof Node && anchor.contains(e.relatedTarget)) return;
-      dismiss();
+      if (hoveredAnchorRef.current === anchor) {
+        hoveredAnchorRef.current = null;
+      }
+      if (anchor !== activeAnchorRef.current) return;
+      if (e.relatedTarget instanceof Node && cardRef.current?.contains(e.relatedTarget)) return;
+      scheduleClose();
     };
 
     const onFocusIn = (e: FocusEvent) => {
@@ -301,6 +342,7 @@ export function CitationEnhancer() {
       const anchor = findCite(e.target);
       if (!anchor || anchor !== activeAnchorRef.current) return;
       if (e.relatedTarget instanceof Node && anchor.contains(e.relatedTarget)) return;
+      if (hoveredAnchorRef.current === anchor || pointerOverCardRef.current) return;
       dismiss();
     };
 
@@ -327,6 +369,9 @@ export function CitationEnhancer() {
     window.addEventListener(CITES_VISIBILITY_EVENT, onVisibilityChange);
 
     return () => {
+      cancelClose();
+      hoveredAnchorRef.current = null;
+      pointerOverCardRef.current = false;
       clearAnchorAria();
       document.removeEventListener("pointerover", onPointerOver);
       document.removeEventListener("pointerout", onPointerOut);
@@ -338,7 +383,32 @@ export function CitationEnhancer() {
       window.removeEventListener("resize", onResize);
       window.removeEventListener(CITES_VISIBILITY_EVENT, onVisibilityChange);
     };
-  }, [clearAnchorAria, dismiss, showForAnchor]);
+  }, [cancelClose, clearAnchorAria, dismiss, scheduleClose, showForAnchor]);
+
+  const onCardPointerEnter = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>) => {
+      if (e.pointerType === "touch") return;
+      pointerOverCardRef.current = true;
+      cancelClose();
+    },
+    [cancelClose],
+  );
+
+  const onCardPointerLeave = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>) => {
+      if (e.pointerType === "touch") return;
+      pointerOverCardRef.current = false;
+      const activeAnchor = activeAnchorRef.current;
+      if (!activeAnchor) return;
+      if (e.relatedTarget instanceof Node && activeAnchor.contains(e.relatedTarget)) {
+        hoveredAnchorRef.current = activeAnchor;
+        cancelClose();
+        return;
+      }
+      scheduleClose();
+    },
+    [cancelClose, scheduleClose],
+  );
 
   return (
     <div
@@ -349,6 +419,8 @@ export function CitationEnhancer() {
       className={styles.preview}
       data-open={open ? "true" : "false"}
       data-placement={preview?.position.placement ?? "above"}
+      onPointerEnter={onCardPointerEnter}
+      onPointerLeave={onCardPointerLeave}
       style={
         preview
           ? {
