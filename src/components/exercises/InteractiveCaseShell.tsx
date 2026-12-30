@@ -143,6 +143,7 @@ export function InteractiveCaseShell({
                     </span>
                   ) : null}
                   <span>{step.label}</span>
+                  {isStepDone ? <span className="sr-only"> (completado)</span> : null}
                 </button>
               </li>
             );

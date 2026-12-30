@@ -158,7 +158,12 @@ export function StudyToolbar({ noteKey }: StudyToolbarProps) {
             className={styles.icon}
           />
           <span>{isBookmarked ? "Guardado" : "Guardar"}</span>
-          {!isBookmarked && hasNote ? <span className={styles.noteDot} aria-hidden="true" /> : null}
+          {!isBookmarked && hasNote ? (
+            <>
+              <span className={styles.noteDot} aria-hidden="true" />
+              <span className="sr-only"> (con notas)</span>
+            </>
+          ) : null}
         </span>
       </button>
     </div>

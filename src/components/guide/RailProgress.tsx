@@ -64,8 +64,8 @@ export function RailProgressBar({
 
 /**
  * Inline status indicator (teal read checkmark + subtle bookmark dot) for chapter items
- * inside `SectionNav` and `MobileGuideBar`. Decorative (`aria-hidden="true"`) so chapter link
- * accessible names stay exact.
+ * inside `SectionNav` and `MobileGuideBar`. Visual glyphs stay `aria-hidden="true"` while
+ * a sibling `.sr-only` span exposes concise Spanish state text to assistive technology.
  */
 export function RailChapterStatus({
   industrySlug,
@@ -98,10 +98,15 @@ export function RailChapterStatus({
 
   if (!isRead && !isBookmarked) return null;
 
+  const statusText = [isBookmarked ? ", guardado" : "", isRead ? ", leído" : ""].join("");
+
   return (
-    <span className={className} aria-hidden="true">
-      {isBookmarked ? <span className={bookmarkClassName} title="Guardado" /> : null}
-      {isRead ? <Icon name="check" size={14} title="Leído" className={checkClassName} /> : null}
-    </span>
+    <>
+      <span className={className} aria-hidden="true">
+        {isBookmarked ? <span className={bookmarkClassName} title="Guardado" /> : null}
+        {isRead ? <Icon name="check" size={14} title="Leído" className={checkClassName} /> : null}
+      </span>
+      <span className="sr-only">{statusText}</span>
+    </>
   );
 }
