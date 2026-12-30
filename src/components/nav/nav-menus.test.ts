@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { INDUSTRIES } from "../../../content/catalog";
+import { INDUSTRY_META } from "../../../content/catalog-meta";
 import { currentLink, inPillar, linksOf, resolvePillars } from "./nav-menus";
 
 const pillars = resolvePillars();
@@ -66,5 +68,20 @@ describe("currentLink and inPillar", () => {
     expect(inPillar(byId("preparacion"), "/preparacion/cv/revisar")).toBe(true);
     expect(inPillar(byId("comunidad"), "/contribuir")).toBe(true);
     expect(inPillar(byId("comunidad"), "/ofertas")).toBe(false);
+  });
+});
+
+describe("catalog metadata split", () => {
+  it("keeps INDUSTRY_META aligned with INDUSTRIES in slug, order, and title", () => {
+    expect(INDUSTRY_META.map(({ slug, title }) => ({ slug, title }))).toEqual(
+      INDUSTRIES.map(({ slug, title }) => ({ slug, title })),
+    );
+  });
+
+  it("does not import content/catalog from nav-menus.ts", () => {
+    const source = readFileSync(new URL("./nav-menus.ts", import.meta.url), "utf8");
+    expect(source).toMatch(/from\s+["'][^"']*content\/catalog-meta["']/);
+    expect(source).not.toMatch(/from\s+["'][^"']*content\/catalog(?:\.ts)?["']/);
+    expect(source).not.toMatch(/import\s*\(\s*["'][^"']*content\/catalog(?:\.ts)?["']\s*\)/);
   });
 });

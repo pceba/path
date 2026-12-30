@@ -1,4 +1,4 @@
-export type FirmType = "Estrategia" | "Big Four" | "Tecnología";
+type FirmType = "Estrategia" | "Big Four" | "Tecnología";
 
 export type Firm = {
   name: string;

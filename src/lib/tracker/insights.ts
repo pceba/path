@@ -1,4 +1,5 @@
 import type { Industry } from "@/lib/generated/Industry";
+import { buildVCalendar, compactDate } from "@/lib/ics/vcalendar";
 import { localDate } from "./derive";
 import { STAGE_LABELS, type Application } from "./types";
 
@@ -88,42 +89,17 @@ export function toCsv(items: readonly Application[], sectorLabel: (i: Industry) 
   return [CSV_HEADER.join(","), ...rows].join("\r\n") + "\r\n";
 }
 
-const icsEscape = (s: string) =>
-  s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
-const compact = (iso: string) => iso.replace(/-/g, "");
-
-function nextDay(iso: string): string {
-  const d = new Date(`${iso}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + 1);
-  return d.toISOString().slice(0, 10);
-}
-
 /** One all-day event per dated next step of an open entry; null when there is none. */
 export function nextStepsIcs(items: readonly Application[], stamp = new Date()): string | null {
   const dated = items.filter((a) => a.next_step_on && a.stage !== "descartada");
   if (dated.length === 0) return null;
-  const dtstamp = stamp
-    .toISOString()
-    .replace(/[-:]/g, "")
-    .replace(/\.\d{3}/, "");
-  const lines = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//Path//Candidaturas//ES",
-    "CALSCALE:GREGORIAN",
-  ];
-  for (const a of dated) {
+  const events = dated.map((a) => {
     const date = a.next_step_on!;
-    lines.push(
-      "BEGIN:VEVENT",
-      `UID:${a.id}-${compact(date)}@path`,
-      `DTSTAMP:${dtstamp}`,
-      `DTSTART;VALUE=DATE:${compact(date)}`,
-      `DTEND;VALUE=DATE:${compact(nextDay(date))}`,
-      `SUMMARY:${icsEscape(`${a.firm}: ${a.next_step ?? "Próximo paso"}`)}`,
-      "END:VEVENT",
-    );
-  }
-  lines.push("END:VCALENDAR");
-  return lines.join("\r\n") + "\r\n";
+    return {
+      uid: `${a.id}-${compactDate(date)}@path`,
+      startDate: date,
+      summary: `${a.firm}: ${a.next_step ?? "Próximo paso"}`,
+    };
+  });
+  return buildVCalendar(events, { prodId: "-//Path//Candidaturas//ES", stamp });
 }

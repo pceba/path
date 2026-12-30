@@ -67,7 +67,7 @@ jobs:
               crates/*|config/*|Cargo.toml|Cargo.lock|rust-toolchain.toml|src/lib/wasm/*|src/lib/generated/*|.github/workflows/ci.yml) rust=true ;;
             esac
             case "$file" in
-              supabase/*|src/lib/supabase/*|src/app/\(account\)/*|src/proxy.ts|src/app/api/newsletter/*|e2e/a11y-signed-in.spec.ts|.github/workflows/ci.yml) supabase=true ;;
+              supabase/*|src/lib/supabase/*|src/lib/admin/*|src/lib/community/*|src/app/\(account\)/*|src/proxy.ts|src/app/api/*|e2e/a11y-signed-in.spec.ts|.github/workflows/ci.yml) supabase=true ;;
             esac
           done < <(git -c core.quotePath=false diff --name-only "$BASE" "$HEAD")
 
@@ -94,11 +94,15 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm test
+      - run: npm run test:scripts
+      - run: node scripts/check-wasm-stamp.mjs
       - run: npm run build
       - name: Bundle budget (First Load JS ≤ 200 kB gzip per route, WASM only on /encaje)
         run: node scripts/bundle-budget.mjs
       - name: Sponsorship disclosure, expiry, flag, and RLS guardrails
         run: node scripts/ops/check-sponsorships.mjs
+      - name: GitHub Actions SHA pinning guardrail
+        run: node scripts/ops/pin-actions.mjs --check
       - name: Playwright smoke (PRs)
         if: ${{ github.event_name == 'pull_request' }}
         run: |
@@ -229,3 +233,58 @@ jobs:
           size="$(gzip -9 -c "$RUNNER_TEMP/wasm/cw_wasm_bg.wasm" | wc -c)"
           echo "gzipped wasm: $size bytes"
           [ "$size" -lt 1048576 ]
+
+  # Always-run aggregator gate so branch protection can require a single status check without
+  # stalling pull requests that legitimately skip conditional jobs.
+  ci-gate:
+    needs: [changes, check, supabase-rls, rust, wasm, e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify CI job outcomes
+        shell: bash
+        env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          CHECK_RESULT: ${{ needs.check.result }}
+          SUPABASE_RLS_RESULT: ${{ needs.supabase-rls.result }}
+          RUST_RESULT: ${{ needs.rust.result }}
+          WASM_RESULT: ${{ needs.wasm.result }}
+          E2E_RESULT: ${{ needs.e2e.result }}
+        run: |
+          set -euo pipefail
+          echo "Job results:"
+          echo "  changes:      $CHANGES_RESULT"
+          echo "  check:        $CHECK_RESULT"
+          echo "  supabase-rls: $SUPABASE_RLS_RESULT"
+          echo "  rust:         $RUST_RESULT"
+          echo "  wasm:         $WASM_RESULT"
+          echo "  e2e:          $E2E_RESULT"
+
+          if [ "$CHANGES_RESULT" != "success" ]; then
+            echo "::error::changes job did not succeed (result: $CHANGES_RESULT)."
+            exit 1
+          fi
+
+          failed=0
+          for entry in \
+            "check:$CHECK_RESULT" \
+            "supabase-rls:$SUPABASE_RLS_RESULT" \
+            "rust:$RUST_RESULT" \
+            "wasm:$WASM_RESULT" \
+            "e2e:$E2E_RESULT"
+          do
+            job="${entry%%:*}"
+            result="${entry#*:}"
+            case "$result" in
+              success|skipped) ;;
+              *)
+                echo "::error::$job job ended with result: $result."
+                failed=1
+                ;;
+            esac
+          done
+
+          if [ "$failed" -ne 0 ]; then
+            exit 1
+          fi

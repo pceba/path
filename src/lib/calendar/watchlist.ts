@@ -151,11 +151,6 @@ export function saveWatchlist(keys: readonly string[]): boolean {
   }
 }
 
-/** Check whether a programme key is currently watched. */
-export function isWatched(key: string, items: readonly string[] = readWatchlist()): boolean {
-  return items.includes(key);
-}
-
 /**
  * Toggle a programme key in the watchlist.
  * Returns whether the key is now watched, the updated list, and whether `localStorage` succeeded.
@@ -178,11 +173,6 @@ export function toggleWatched(key: string): {
     items: readWatchlist(),
     persisted,
   };
-}
-
-/** Remove all watched programmes from `localStorage`. */
-export function clearWatchlist(): boolean {
-  return saveWatchlist([]);
 }
 
 /** `useSyncExternalStore` client snapshot getter. */

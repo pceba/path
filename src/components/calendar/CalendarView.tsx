@@ -16,6 +16,7 @@ import {
   useFilterParams,
 } from "@/components/ui";
 import { RouteArt } from "@/components/data-views/RouteArt";
+import { downloadBlobFile } from "@/lib/browser/download";
 import { buildIcs, buildProgrammesIcs } from "@/lib/calendar/ics";
 import {
   formatDate,
@@ -25,7 +26,7 @@ import {
   statusOf,
   todayIso,
 } from "@/lib/calendar/status";
-import { addToLocalTracker } from "@/lib/calendar/tracker";
+import { addProgrammeToTracker } from "@/lib/calendar/tracker";
 import { PROGRAMME_LABELS, type Programme, type Status } from "@/lib/calendar/types";
 import {
   getWatchlistServerSnapshot,
@@ -53,14 +54,11 @@ const noop = () => () => {};
 function downloadIcs(p: Programme) {
   const ics = buildIcs(p);
   if (!ics) return;
-  const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `${p.firm.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${p.programme}.ics`;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
+  downloadBlobFile(
+    `${p.firm.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${p.programme}.ics`,
+    ics,
+    "text/calendar;charset=utf-8",
+  );
 }
 
 function downloadIndustryIcs(
@@ -70,29 +68,16 @@ function downloadIndustryIcs(
 ) {
   const ics = buildProgrammesIcs(rows, { label: industryTitle ?? undefined });
   if (!ics) return;
-  const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `path-plazos-${industrySlug ?? "todas"}.ics`;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
+  downloadBlobFile(
+    `path-plazos-${industrySlug ?? "todas"}.ics`,
+    ics,
+    "text/calendar;charset=utf-8",
+  );
   toast(
     industryTitle
       ? `Calendario .ics de ${industryTitle} descargado.`
       : "Calendario .ics con todos los plazos publicados descargado.",
   );
-}
-
-function addToTracker(p: Programme) {
-  const result = addToLocalTracker(p);
-  if (result === "added") toast(`${p.firm} añadida a tus candidaturas.`);
-  else if (result === "exists") toast(`${p.firm} ya estaba en tus candidaturas.`);
-  else
-    toast(
-      "No la hemos añadido: tu navegador no deja guardar datos. Prueba en una ventana normal, no privada.",
-    );
 }
 
 function WatchButton({
@@ -148,13 +133,17 @@ function Row({
   p,
   status,
   watched,
+  adding,
   onToggleWatch,
+  onAddToTracker,
   heading = "h3",
 }: {
   p: Programme;
   status: Status;
   watched: boolean;
+  adding: boolean;
   onToggleWatch: () => void;
+  onAddToTracker: () => void;
   heading?: "h3" | "h4";
 }) {
   const dated = p.opens !== null || p.closes !== null;
@@ -172,7 +161,7 @@ function Row({
       </div>
       <div className={styles.actions}>
         <WatchButton p={p} watched={watched} onToggle={onToggleWatch} />
-        <Button variant="secondary" onClick={() => addToTracker(p)}>
+        <Button variant="secondary" disabled={adding} onClick={onAddToTracker}>
           Añadir a candidaturas
         </Button>
         {dated ? (
@@ -197,11 +186,15 @@ function Row({
 function CompactRow({
   p,
   watched,
+  adding,
   onToggleWatch,
+  onAddToTracker,
 }: {
   p: Programme;
   watched: boolean;
+  adding: boolean;
   onToggleWatch: () => void;
+  onAddToTracker: () => void;
 }) {
   return (
     <li className={styles.card}>
@@ -213,7 +206,7 @@ function CompactRow({
       </div>
       <div className={styles.actions}>
         <WatchButton p={p} watched={watched} onToggle={onToggleWatch} />
-        <Button variant="ghost" onClick={() => addToTracker(p)}>
+        <Button variant="ghost" disabled={adding} onClick={onAddToTracker}>
           Añadir a candidaturas
           <span className="sr-only"> ({p.firm})</span>
         </Button>
@@ -308,6 +301,7 @@ function CalendarBody({
     getWatchlistServerSnapshot,
   );
   const [onlyWatched, setOnlyWatched] = useState(false);
+  const [addingKeys, setAddingKeys] = useState<ReadonlySet<string>>(() => new Set());
 
   const watchedSet = useMemo(() => new Set(watchedKeys), [watchedKeys]);
   const watchedCount = useMemo(
@@ -315,6 +309,29 @@ function CalendarBody({
     [programmes, watchedSet],
   );
   const effectiveOnlyWatched = onlyWatched && watchedCount > 0;
+
+  async function handleAddToTracker(p: Programme) {
+    const key = programmeKey(p);
+    if (addingKeys.has(key)) return;
+    setAddingKeys((prev) => {
+      const next = new Set(prev);
+      next.add(key);
+      return next;
+    });
+    try {
+      const result = await addProgrammeToTracker(p);
+      if (result.status === "added") toast(`${p.firm} añadida a tus candidaturas.`);
+      else if (result.status === "exists") toast(`${p.firm} ya estaba en tus candidaturas.`);
+      else toast(result.message);
+    } finally {
+      setAddingKeys((prev) => {
+        if (!prev.has(key)) return prev;
+        const next = new Set(prev);
+        next.delete(key);
+        return next;
+      });
+    }
+  }
 
   const handleToggleWatch = (p: Programme) => {
     const key = programmeKey(p);
@@ -460,7 +477,9 @@ function CalendarBody({
                           p={p}
                           status={statusFor(p)}
                           watched={watchedSet.has(programmeKey(p))}
+                          adding={addingKeys.has(programmeKey(p))}
                           onToggleWatch={() => handleToggleWatch(p)}
+                          onAddToTracker={() => void handleAddToTracker(p)}
                           heading="h4"
                         />
                       ))}
@@ -475,7 +494,9 @@ function CalendarBody({
                     p={p}
                     status={statusFor(p)}
                     watched={watchedSet.has(programmeKey(p))}
+                    adding={addingKeys.has(programmeKey(p))}
                     onToggleWatch={() => handleToggleWatch(p)}
+                    onAddToTracker={() => void handleAddToTracker(p)}
                   />
                 ))}
               </ul>
@@ -517,7 +538,9 @@ function CalendarBody({
                         key={`${p.firm}-${p.programme}`}
                         p={p}
                         watched={watchedSet.has(programmeKey(p))}
+                        adding={addingKeys.has(programmeKey(p))}
                         onToggleWatch={() => handleToggleWatch(p)}
+                        onAddToTracker={() => void handleAddToTracker(p)}
                       />
                     ))}
                   </ul>

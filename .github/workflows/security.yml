@@ -15,10 +15,10 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
-  # Leave empty to resolve releases/latest with anchored SHA256 checksum verification,
-  # or pin an exact verified release tag (e.g. "v8.x.y" / "v2.x.y"). See docs/ops/README.md.
-  GITLEAKS_VERSION: ""
-  OSV_SCANNER_VERSION: ""
+  # Pinned to exact verified release tags with anchored SHA256 checksum verification.
+  # Update during regular maintenance from `gh release list`. See docs/ops/README.md.
+  GITLEAKS_VERSION: "v8.30.1"
+  OSV_SCANNER_VERSION: "v2.8.1"
 
 jobs:
   gitleaks:

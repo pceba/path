@@ -5,7 +5,7 @@
 import type { Industry as CatalogIndustry } from "../../../content/catalog";
 
 /** One guide page the review may point at. The model answers with `slug`; the UI makes the link. */
-export type GuideLink = { slug: string; title: string; href: string; summary: string };
+type GuideLink = { slug: string; title: string; href: string; summary: string };
 
 export type IndustryOption = {
   slug: string;

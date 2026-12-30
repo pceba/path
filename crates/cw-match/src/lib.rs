@@ -25,8 +25,9 @@
 
 use cw_classify::{contains_word, norm};
 use cw_domain::{Industry, Posting, Profile, RemotePreference};
-use cw_lexicon::Lexicon;
+use cw_lexicon::{Entry, Lexicon};
 use serde::{Deserialize, Serialize};
+use std::ops::Range;
 use ts_rs::TS;
 
 const INDUSTRY_MAX: u8 = 35;
@@ -65,11 +66,12 @@ pub fn score(profile: &Profile, posting: &Posting, lexicon: &Lexicon) -> (u8, Ve
 /// Ties break on the newer `posted_at` (a posting with no date goes after dated ones), then on
 /// the input position, so the order is total and stable.
 pub fn rank(profile: &Profile, postings: &[Posting], lexicon: &Lexicon) -> Vec<Ranked> {
+    let prepared = PreparedProfile::new(profile, lexicon);
     let mut ranked: Vec<Ranked> = postings
         .iter()
         .enumerate()
         .map(|(index, posting)| {
-            let (score, reasons) = score(profile, posting, lexicon);
+            let (score, reasons) = prepared.score(posting);
             Ranked {
                 index,
                 score,
@@ -91,6 +93,260 @@ pub fn rank(profile: &Profile, postings: &[Posting], lexicon: &Lexicon) -> Vec<R
             .then_with(|| a.index.cmp(&b.index))
     });
     ranked
+}
+
+struct PreparedRole<'a> {
+    norm: String,
+    label: &'a str,
+    word_ranges: Vec<Range<usize>>,
+}
+
+impl<'a> PreparedRole<'a> {
+    fn new(raw: &'a str) -> Option<Self> {
+        let norm = norm(raw);
+        if norm.is_empty() {
+            return None;
+        }
+        let mut word_ranges = Vec::new();
+        let mut start = 0;
+        for word in norm.split(' ') {
+            let end = start + word.len();
+            if word.len() > 3 {
+                word_ranges.push(start..end);
+            }
+            start = end + 1;
+        }
+        Some(Self {
+            norm,
+            label: raw.trim(),
+            word_ranges,
+        })
+    }
+
+    fn points(&self, title_norm: &str) -> u8 {
+        if contains_word(title_norm, &self.norm) {
+            return ROLE_MAX;
+        }
+        if self.word_ranges.len() < 2 {
+            return 0;
+        }
+        let hits = self
+            .word_ranges
+            .iter()
+            .filter(|r| contains_word(title_norm, &self.norm[r.start..r.end]))
+            .count();
+        if hits * 2 < self.word_ranges.len() {
+            return 0;
+        }
+        let share = u32::try_from(hits * 80 / self.word_ranges.len()).unwrap_or(0);
+        u8::try_from(u32::from(ROLE_MAX) * share / 100).unwrap_or(0)
+    }
+}
+
+enum PreparedSkill<'a> {
+    Known(&'a Entry),
+    FreeText { norm: String, label: &'a str },
+}
+
+struct PreparedLocation<'a> {
+    norm: String,
+    label: &'a str,
+}
+
+/// Precomputed, normalised profile state shared across every posting in a [`rank`] call.
+struct PreparedProfile<'a> {
+    industries: &'a [Industry],
+    remote: RemotePreference,
+    roles: Vec<PreparedRole<'a>>,
+    has_skills: bool,
+    skills: Vec<PreparedSkill<'a>>,
+    locations: Vec<PreparedLocation<'a>>,
+}
+
+impl<'a> PreparedProfile<'a> {
+    fn new(profile: &'a Profile, lexicon: &'a Lexicon) -> Self {
+        let roles = profile
+            .roles
+            .iter()
+            .filter_map(|r| PreparedRole::new(r))
+            .collect();
+        let has_skills = !profile.skills.is_empty();
+        let skills = profile
+            .skills
+            .iter()
+            .filter_map(|skill| match lexicon.skill_named(skill) {
+                Some(entry) => Some(PreparedSkill::Known(entry)),
+                None => {
+                    let text = norm(skill);
+                    if text.is_empty() {
+                        None
+                    } else {
+                        Some(PreparedSkill::FreeText {
+                            norm: text,
+                            label: skill.trim(),
+                        })
+                    }
+                }
+            })
+            .collect();
+        let locations = profile
+            .locations
+            .iter()
+            .filter_map(|l| {
+                let text = norm(l);
+                if text.is_empty() {
+                    None
+                } else {
+                    Some(PreparedLocation {
+                        norm: text,
+                        label: l.trim(),
+                    })
+                }
+            })
+            .collect();
+        Self {
+            industries: &profile.industries,
+            remote: profile.remote,
+            roles,
+            has_skills,
+            skills,
+            locations,
+        }
+    }
+
+    fn score(&self, posting: &Posting) -> (u8, Vec<String>) {
+        let mut reasons = Vec::new();
+        let mut total = 0;
+        total += self.industry_signal(posting.industry, &mut reasons);
+        let title_norm = if !self.roles.is_empty() || !self.skills.is_empty() {
+            Some(norm(&posting.title))
+        } else {
+            None
+        };
+        total += self.role_signal(title_norm.as_deref(), &mut reasons);
+        total += self.skills_signal(posting, title_norm.as_deref(), &mut reasons);
+        total += self.location_signal(posting, &mut reasons);
+        total += self.remote_signal(posting, &mut reasons);
+        (total, reasons)
+    }
+
+    fn industry_signal(&self, industry: Industry, reasons: &mut Vec<String>) -> u8 {
+        if self.industries.is_empty() {
+            return neutral(INDUSTRY_MAX);
+        }
+        let Some(position) = self.industries.iter().position(|&i| i == industry) else {
+            return 0;
+        };
+        reasons.push(format!("sector: {}", industry_label(industry)));
+        let penalty = u8::try_from(position).unwrap_or(u8::MAX).saturating_mul(5);
+        INDUSTRY_MAX.saturating_sub(penalty).max(15)
+    }
+
+    fn role_signal(&self, title_norm: Option<&str>, reasons: &mut Vec<String>) -> u8 {
+        if self.roles.is_empty() {
+            return neutral(ROLE_MAX);
+        }
+        let title_norm = title_norm.unwrap_or_default();
+        let mut best: Option<(u8, &str)> = None;
+        for role in &self.roles {
+            let points = role.points(title_norm);
+            if points > best.map_or(0, |(p, _)| p) {
+                best = Some((points, role.label));
+            }
+        }
+        match best {
+            Some((points, label)) => {
+                reasons.push(format!("puesto: «{label}»"));
+                points
+            }
+            None => 0,
+        }
+    }
+
+    fn skills_signal(
+        &self,
+        posting: &Posting,
+        title_norm: Option<&str>,
+        reasons: &mut Vec<String>,
+    ) -> u8 {
+        if !self.has_skills {
+            return neutral(SKILLS_MAX);
+        }
+        let title_norm = title_norm.unwrap_or_default();
+        let mut named: Vec<String> = Vec::new();
+        let mut helpful: Vec<String> = Vec::new();
+        for skill in &self.skills {
+            match skill {
+                PreparedSkill::Known(entry) => {
+                    if entry.found_in(&posting.title, title_norm) {
+                        push_unique(&mut named, entry.name.clone());
+                    } else if entry.industries.contains(&posting.industry) {
+                        push_unique(&mut helpful, entry.name.clone());
+                    }
+                }
+                PreparedSkill::FreeText { norm: text, label } => {
+                    if contains_word(title_norm, text) {
+                        push_unique(&mut named, (*label).to_owned());
+                    }
+                }
+            }
+        }
+        let strong = u8::try_from(named.len().min(2)).unwrap_or(2) * 8;
+        let weak = u8::try_from(helpful.len().min(2)).unwrap_or(2) * 2;
+        if !named.is_empty() {
+            reasons.push(format!("coincide: {}", named.join(", ")));
+        }
+        if !helpful.is_empty() {
+            reasons.push(format!(
+                "tus habilidades sirven en {}: {}",
+                industry_label(posting.industry),
+                helpful.join(", ")
+            ));
+        }
+        (strong + weak).min(SKILLS_MAX)
+    }
+
+    fn location_signal(&self, posting: &Posting, reasons: &mut Vec<String>) -> u8 {
+        if posting.remote && self.remote == RemotePreference::Remote {
+            reasons.push("ubicación: en remoto".to_owned());
+            return LOCATION_MAX;
+        }
+        if self.locations.is_empty() {
+            return neutral(LOCATION_MAX);
+        }
+        let place = match (posting.city.as_deref(), posting.location.as_deref()) {
+            (None, None) => return 0,
+            (Some(city), None) => norm(city),
+            (None, Some(loc)) => norm(loc),
+            (Some(city), Some(loc)) => norm(&format!("{city} {loc}")),
+        };
+        let hit = self
+            .locations
+            .iter()
+            .find(|l| contains_word(&place, &l.norm));
+        match hit {
+            Some(city) => {
+                reasons.push(format!("ubicación: {}", city.label));
+                LOCATION_MAX
+            }
+            None => 0,
+        }
+    }
+
+    fn remote_signal(&self, posting: &Posting, reasons: &mut Vec<String>) -> u8 {
+        match (self.remote, posting.remote) {
+            (RemotePreference::Any, _) => neutral(REMOTE_MAX),
+            (RemotePreference::Remote, true) => {
+                reasons.push("se puede hacer en remoto".to_owned());
+                REMOTE_MAX
+            }
+            (RemotePreference::Onsite, false) => {
+                reasons.push("presencial, como prefieres".to_owned());
+                REMOTE_MAX
+            }
+            _ => 0,
+        }
+    }
 }
 
 /// Spanish name of an industry, for reasons. (The site's page titles live in `content/`; this is
@@ -528,5 +784,97 @@ mod tests {
                 .iter()
                 .any(|r| r.starts_with("tus habilidades sirven en emprendimiento"))
         );
+    }
+
+    #[test]
+    fn rank_prepared_profile_matches_single_posting_score_across_cases() {
+        let lexicon = lexicon();
+
+        let mut remote_posting = posting("Senior R & Cobol Developer", Industry::DataScience);
+        remote_posting.remote = true;
+        remote_posting.city = None;
+        remote_posting.location = Some("Remote - Europe".into());
+        remote_posting.posted_at = Some(Utc.with_ymd_and_hms(2026, 7, 1, 0, 0, 0).unwrap());
+
+        let mut partial_role_posting = posting(
+            "Analista Financiero (DCF, r, sap)",
+            Industry::InvestmentBanking,
+        );
+        partial_role_posting.city = Some("Barcelona".into());
+        partial_role_posting.location = Some("Barcelona, Spain".into());
+        partial_role_posting.posted_at = Some(Utc.with_ymd_and_hms(2026, 5, 1, 0, 0, 0).unwrap());
+
+        let mut exact_skill_posting =
+            posting("Junior Consultant - SAP, SQL, SAS", Industry::Consulting);
+        exact_skill_posting.city = None;
+        exact_skill_posting.location = None;
+
+        let postings = [
+            posting("Junior Data Analyst - SQL, Python", Industry::DataScience),
+            remote_posting,
+            partial_role_posting,
+            exact_skill_posting,
+            posting("Abogado Junior", Industry::BigLaw),
+        ];
+
+        let profiles = [
+            // Empty profile
+            Profile::default(),
+            // Whitespace-only fields
+            Profile {
+                roles: s(&["   ", ""]),
+                skills: s(&["   "]),
+                locations: s(&["  "]),
+                ..Profile::default()
+            },
+            // Partial role match + known skills (aliases & accents) + exact skills + free-text
+            Profile {
+                industries: vec![Industry::DataScience, Industry::InvestmentBanking],
+                roles: s(&["  Analista Financiero Inversiones ", "Data Scientist"]),
+                skills: s(&["  sql ", "SQL", "Estadistica", "r", "SAP", "Cobol", "cobol"]),
+                locations: s(&["  Barcelona ", "Madrid"]),
+                remote: RemotePreference::Onsite,
+                ..Profile::default()
+            },
+            // Remote seeker with remote locations
+            Profile {
+                industries: vec![Industry::Consulting, Industry::DataScience],
+                roles: s(&["Developer"]),
+                skills: s(&["dcf", "SAS", "Cobol"]),
+                locations: s(&["Madrid"]),
+                remote: RemotePreference::Remote,
+                ..Profile::default()
+            },
+        ];
+
+        for (case_idx, profile) in profiles.iter().enumerate() {
+            let actual = rank(profile, &postings, &lexicon);
+            let mut expected: Vec<Ranked> = postings
+                .iter()
+                .enumerate()
+                .map(|(index, p)| {
+                    let (score, reasons) = score(profile, p, &lexicon);
+                    Ranked {
+                        index,
+                        score,
+                        reasons,
+                    }
+                })
+                .collect();
+            expected.sort_by(|a, b| {
+                b.score
+                    .cmp(&a.score)
+                    .then_with(|| {
+                        postings[b.index]
+                            .posted_at
+                            .cmp(&postings[a.index].posted_at)
+                    })
+                    .then_with(|| a.index.cmp(&b.index))
+            });
+            assert_eq!(
+                actual, expected,
+                "parity mismatch on profile case {case_idx}"
+            );
+        }
     }
 }

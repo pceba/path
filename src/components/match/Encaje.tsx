@@ -68,15 +68,19 @@ const LIST_FIELDS: { key: ListKey; label: string; hint: string }[] = [
  */
 export function Encaje({
   postings,
+  loadError = false,
   signedIn = false,
   gapLinks = {},
 }: {
   postings: Posting[];
-  /** Only changes the closing note; everything works without an account. */
+  /** True when the backend postings query failed (Steps 1-3 stay usable; Step 4 shows retry). */
+  loadError?: boolean;
+  /** Routes tracker writes to the account and adjusts the closing note; everything works without an account. */
   signedIn?: boolean;
   /** Resolved "where to start" links of the skill gaps (built on the server from the catalogue). */
   gapLinks?: Record<string, ResolvedLink>;
 }) {
+  const [retrying, setRetrying] = useState(false);
   const [profile, setProfile] = useState<Profile>(EMPTY_PROFILE);
   const [savedBook, setBook] = useState<ProfileBook>(() => newBook());
   const [bookMessage, setBookMessage] = useState("");
@@ -85,6 +89,7 @@ export function Encaje({
   const [fileName, setFileName] = useState<string | null>(null);
   const [ranked, setRanked] = useState<Ranked[]>([]);
   const [engineError, setEngineError] = useState(false);
+  const [addingIds, setAddingIds] = useState<ReadonlySet<string>>(() => new Set());
   const fileInput = useRef<HTMLInputElement>(null);
   const fileId = useId();
 
@@ -118,7 +123,7 @@ export function Encaje({
 
   // Re-rank whenever the profile changes. The `cancelled` flag drops results of a stale run.
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || loadError) return;
     let cancelled = false;
     rankPostings(profile, postings)
       .then((result) => {
@@ -133,7 +138,7 @@ export function Encaje({
     return () => {
       cancelled = true;
     };
-  }, [profile, postings, hydrated]);
+  }, [profile, postings, hydrated, loadError]);
 
   const update = useCallback((patch: Partial<Profile>) => {
     setProfile((p) => ({ ...p, ...patch }));
@@ -234,6 +239,32 @@ export function Encaje({
     setBook(next);
     setProfile(activeSlot(next).profile);
     setBookMessage(`Perfil «${gone}» eliminado. Perfil activo: ${activeSlot(next).name}.`);
+  }
+
+  async function handleAddToTracker(posting: Posting) {
+    if (addingIds.has(posting.id)) return;
+    setAddingIds((prev) => {
+      const next = new Set(prev);
+      next.add(posting.id);
+      return next;
+    });
+    try {
+      const r = await addPostingToTracker(posting, signedIn);
+      toast(
+        r.status === "added"
+          ? `${posting.company} añadida a tus candidaturas.`
+          : r.status === "exists"
+            ? `${posting.company} ya estaba en tus candidaturas.`
+            : r.message,
+      );
+    } finally {
+      setAddingIds((prev) => {
+        if (!prev.has(posting.id)) return prev;
+        const next = new Set(prev);
+        next.delete(posting.id);
+        return next;
+      });
+    }
   }
 
   const matched = ranked.slice(0, SHOWN).filter((r) => r.reasons.length > 0).length;
@@ -357,12 +388,31 @@ export function Encaje({
           el lugar, así que no podemos saber si encajas de verdad. Úsalo para decidir por dónde
           empezar a mirar.
         </p>
-        {engineError ? (
+        {loadError ? (
+          <Notice tone="alert">
+            <span className={styles.alertInner}>
+              <span>
+                No hemos podido cargar las ofertas ahora mismo. Tu perfil y los pasos anteriores
+                siguen funcionando; inténtalo de nuevo en unos segundos.
+              </span>
+              <Button
+                variant="secondary"
+                disabled={retrying}
+                onClick={() => {
+                  setRetrying(true);
+                  window.location.reload();
+                }}
+              >
+                {retrying ? "Reintentando…" : "Reintentar"}
+              </Button>
+            </span>
+          </Notice>
+        ) : engineError ? (
           <Notice tone="alert">
             No hemos podido cargar el motor de ordenación. Recarga la página.
           </Notice>
         ) : null}
-        {!engineError && postings.length === 0 ? (
+        {!loadError && !engineError && postings.length === 0 ? (
           <p className={styles.help}>Ahora mismo no hay ofertas publicadas.</p>
         ) : null}
         {ranked.length > 0 ? (
@@ -409,16 +459,8 @@ export function Encaje({
                 <div className={styles.rowAction}>
                   <Button
                     variant={featured ? "primary" : "secondary"}
-                    onClick={() => {
-                      const r = addPostingToTracker(posting);
-                      toast(
-                        r === "added"
-                          ? `${posting.company} añadida a tus candidaturas.`
-                          : r === "exists"
-                            ? `${posting.company} ya estaba en tus candidaturas.`
-                            : "No la hemos añadido: tu navegador no deja guardar datos. Prueba en una ventana normal, no privada.",
-                      );
-                    }}
+                    disabled={addingIds.has(posting.id)}
+                    onClick={() => void handleAddToTracker(posting)}
                   >
                     Añadir a candidaturas
                     <span className="sr-only">
