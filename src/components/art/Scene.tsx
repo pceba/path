@@ -7,31 +7,29 @@ import styles from "./scene.module.css";
  * paper pieces that look like the real screen, and one lit stop. Flat shapes, tokens only, no
  * people or logos. Decorative (`aria-hidden`): the page title carries the meaning.
  */
-const SCENE_KINDS = [
-  "offers",
-  "companies",
-  "calendar",
-  "tracker",
-  "fit",
-  "events",
-  "alerts",
-  "prep",
-  "exercises",
-  "questions",
-  "practice",
-  "study",
-  "cv",
-  "resources",
-  "community",
-  "diagnostic",
-  "newsletter",
-  "start",
-  "editorial",
-  "contribute",
-  "university",
-  "challenge",
-] as const;
-export type SceneKind = (typeof SCENE_KINDS)[number];
+export type SceneKind =
+  | "offers"
+  | "companies"
+  | "calendar"
+  | "tracker"
+  | "fit"
+  | "events"
+  | "alerts"
+  | "prep"
+  | "exercises"
+  | "questions"
+  | "practice"
+  | "study"
+  | "cv"
+  | "resources"
+  | "community"
+  | "diagnostic"
+  | "newsletter"
+  | "start"
+  | "editorial"
+  | "contribute"
+  | "university"
+  | "challenge";
 
 /** Scenes on the sage ground; the rest sit on the teal tint, so neighbours do not all match. */
 const SAGE = new Set<SceneKind>([
