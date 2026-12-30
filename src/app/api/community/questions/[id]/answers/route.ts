@@ -1,7 +1,6 @@
 import { isValidUuid } from "@/lib/admin/validation";
-import { isCommunityFlagEnabled } from "@/lib/community/flags";
+import { requireCommunityAccess } from "@/lib/community/flags";
 import { validateAnswerInput } from "@/lib/community/validation";
-import { createClient } from "@/lib/supabase/server";
 import { failure, readJsonObject, success } from "@/lib/http/json";
 
 export const dynamic = "force-dynamic";
@@ -12,11 +11,12 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     return failure(400, "Identificador de pregunta no válido.");
   }
 
-  const supabase = await createClient();
-  const enabled = await isCommunityFlagEnabled(supabase, "community_questions");
-  if (!enabled || !supabase) {
-    return failure(503, "Las respuestas de comunidad todavía no están activadas.");
-  }
+  const access = await requireCommunityAccess({
+    flag: "community_questions",
+    disabledMessage: "Las respuestas de comunidad todavía no están activadas.",
+  });
+  if (!access.ok) return access.response;
+  const { supabase } = access;
 
   const { data, error } = await supabase
     .from("community_answers")
@@ -39,16 +39,14 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     return failure(400, "Identificador de pregunta no válido.");
   }
 
-  const supabase = await createClient();
-  const enabled = await isCommunityFlagEnabled(supabase, "community_questions");
-  if (!enabled || !supabase) {
-    return failure(503, "Las respuestas de comunidad todavía no están activadas.");
-  }
-
-  const { data: userData } = await supabase.auth.getUser();
-  if (!userData.user) {
-    return failure(401, "Inicia sesión para responder (solo mayores de 18).");
-  }
+  const access = await requireCommunityAccess({
+    flag: "community_questions",
+    disabledMessage: "Las respuestas de comunidad todavía no están activadas.",
+    requireAuth: true,
+    unauthenticatedMessage: "Inicia sesión para responder (solo mayores de 18).",
+  });
+  if (!access.ok) return access.response;
+  const { supabase, user } = access;
 
   const read = await readJsonObject(request);
   if (!read.ok) return read.response;
@@ -62,7 +60,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     .from("community_answers")
     .insert({
       question_id: id,
-      author_id: userData.user.id,
+      author_id: user.id,
       body: validation.value.body,
     })
     .select("id, question_id, created_at")

@@ -1,21 +1,18 @@
-import { isCommunityFlagEnabled } from "@/lib/community/flags";
+import { requireCommunityAccess } from "@/lib/community/flags";
 import { validatePracticeProfileInput } from "@/lib/community/validation";
-import { createClient } from "@/lib/supabase/server";
 import { failure, readJsonObject, success } from "@/lib/http/json";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const supabase = await createClient();
-  const enabled = await isCommunityFlagEnabled(supabase, "peer_practice");
-  if (!enabled || !supabase) {
-    return failure(503, "La práctica en pareja (18+) todavía no está activada.");
-  }
-
-  const { data: userData } = await supabase.auth.getUser();
-  if (!userData.user) {
-    return failure(401, "Inicia sesión para ver perfiles de práctica en pareja (18+).");
-  }
+  const access = await requireCommunityAccess({
+    flag: "peer_practice",
+    disabledMessage: "La práctica en pareja (18+) todavía no está activada.",
+    requireAuth: true,
+    unauthenticatedMessage: "Inicia sesión para ver perfiles de práctica en pareja (18+).",
+  });
+  if (!access.ok) return access.response;
+  const { supabase } = access;
 
   const url = new URL(request.url);
   const industry = url.searchParams.get("industry");
@@ -40,16 +37,14 @@ export async function GET(request: Request) {
 }
 
 export async function PUT(request: Request) {
-  const supabase = await createClient();
-  const enabled = await isCommunityFlagEnabled(supabase, "peer_practice");
-  if (!enabled || !supabase) {
-    return failure(503, "La práctica en pareja (18+) todavía no está activada.");
-  }
-
-  const { data: userData } = await supabase.auth.getUser();
-  if (!userData.user) {
-    return failure(401, "Inicia sesión para crear tu perfil de práctica (18+).");
-  }
+  const access = await requireCommunityAccess({
+    flag: "peer_practice",
+    disabledMessage: "La práctica en pareja (18+) todavía no está activada.",
+    requireAuth: true,
+    unauthenticatedMessage: "Inicia sesión para crear tu perfil de práctica (18+).",
+  });
+  if (!access.ok) return access.response;
+  const { supabase, user } = access;
 
   const read = await readJsonObject(request);
   if (!read.ok) return read.response;
@@ -63,7 +58,7 @@ export async function PUT(request: Request) {
     .from("practice_profiles")
     .upsert(
       {
-        user_id: userData.user.id,
+        user_id: user.id,
         industry_slug: validation.value.industrySlug,
         practice_kind: validation.value.practiceKind,
         availability_slots: validation.value.availabilitySlots,

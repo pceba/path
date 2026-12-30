@@ -1,16 +1,16 @@
-import { createClient } from "@/lib/supabase/server";
-import { isCommunityFlagEnabled } from "@/lib/community/flags";
+import { requireCommunityAccess } from "@/lib/community/flags";
 import { validateDebriefInput } from "@/lib/community/validation";
 import { failure, readJsonObject, success } from "@/lib/http/json";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const supabase = await createClient();
-  const enabled = await isCommunityFlagEnabled(supabase, "interview_debriefs");
-  if (!enabled || !supabase) {
-    return failure(503, "Los informes agregados de entrevistas todavía no están activados.");
-  }
+  const access = await requireCommunityAccess({
+    flag: "interview_debriefs",
+    disabledMessage: "Los informes agregados de entrevistas todavía no están activados.",
+  });
+  if (!access.ok) return access.response;
+  const { supabase } = access;
 
   const url = new URL(request.url);
   const industry = url.searchParams.get("industry");
@@ -27,16 +27,14 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const supabase = await createClient();
-  const enabled = await isCommunityFlagEnabled(supabase, "interview_debriefs");
-  if (!enabled || !supabase) {
-    return failure(503, "Los informes de entrevistas todavía no están activados.");
-  }
-
-  const { data: userData } = await supabase.auth.getUser();
-  if (!userData.user) {
-    return failure(401, "Inicia sesión para compartir tu experiencia (solo mayores de 18).");
-  }
+  const access = await requireCommunityAccess({
+    flag: "interview_debriefs",
+    disabledMessage: "Los informes de entrevistas todavía no están activados.",
+    requireAuth: true,
+    unauthenticatedMessage: "Inicia sesión para compartir tu experiencia (solo mayores de 18).",
+  });
+  if (!access.ok) return access.response;
+  const { supabase, user } = access;
 
   const read = await readJsonObject(request);
   if (!read.ok) return read.response;
@@ -49,7 +47,7 @@ export async function POST(request: Request) {
   const { data, error } = await supabase
     .from("interview_debriefs")
     .insert({
-      author_id: userData.user.id,
+      author_id: user.id,
       firm_slug: validation.value.firmSlug,
       industry_slug: validation.value.industrySlug,
       role_level: validation.value.roleLevel,

@@ -1,16 +1,16 @@
-import { createClient } from "@/lib/supabase/server";
-import { isCommunityFlagEnabled } from "@/lib/community/flags";
+import { requireCommunityAccess } from "@/lib/community/flags";
 import { validateQuestionInput } from "@/lib/community/validation";
 import { failure, readJsonObject, success } from "@/lib/http/json";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const supabase = await createClient();
-  const enabled = await isCommunityFlagEnabled(supabase, "community_questions");
-  if (!enabled || !supabase) {
-    return failure(503, "Las preguntas de comunidad todavía no están activadas.");
-  }
+  const access = await requireCommunityAccess({
+    flag: "community_questions",
+    disabledMessage: "Las preguntas de comunidad todavía no están activadas.",
+  });
+  if (!access.ok) return access.response;
+  const { supabase } = access;
 
   const url = new URL(request.url);
   const industry = url.searchParams.get("industry");
@@ -35,16 +35,14 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const supabase = await createClient();
-  const enabled = await isCommunityFlagEnabled(supabase, "community_questions");
-  if (!enabled || !supabase) {
-    return failure(503, "Las preguntas de comunidad todavía no están activadas.");
-  }
-
-  const { data: userData } = await supabase.auth.getUser();
-  if (!userData.user) {
-    return failure(401, "Inicia sesión para publicar una pregunta (solo mayores de 18).");
-  }
+  const access = await requireCommunityAccess({
+    flag: "community_questions",
+    disabledMessage: "Las preguntas de comunidad todavía no están activadas.",
+    requireAuth: true,
+    unauthenticatedMessage: "Inicia sesión para publicar una pregunta (solo mayores de 18).",
+  });
+  if (!access.ok) return access.response;
+  const { supabase, user } = access;
 
   const read = await readJsonObject(request);
   if (!read.ok) return read.response;
@@ -57,7 +55,7 @@ export async function POST(request: Request) {
   const { data, error } = await supabase
     .from("community_questions")
     .insert({
-      author_id: userData.user.id,
+      author_id: user.id,
       industry_slug: validation.value.industrySlug,
       title: validation.value.title,
       body: validation.value.body,

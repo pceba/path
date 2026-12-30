@@ -1,21 +1,18 @@
-import { isCommunityFlagEnabled } from "@/lib/community/flags";
+import { requireCommunityAccess } from "@/lib/community/flags";
 import { validatePracticeRequestInput } from "@/lib/community/validation";
-import { createClient } from "@/lib/supabase/server";
 import { failure, readJsonObject, success } from "@/lib/http/json";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const supabase = await createClient();
-  const enabled = await isCommunityFlagEnabled(supabase, "peer_practice");
-  if (!enabled || !supabase) {
-    return failure(503, "La práctica en pareja (18+) todavía no está activada.");
-  }
-
-  const { data: userData } = await supabase.auth.getUser();
-  if (!userData.user) {
-    return failure(401, "Inicia sesión para consultar tus solicitudes de práctica.");
-  }
+  const access = await requireCommunityAccess({
+    flag: "peer_practice",
+    disabledMessage: "La práctica en pareja (18+) todavía no está activada.",
+    requireAuth: true,
+    unauthenticatedMessage: "Inicia sesión para consultar tus solicitudes de práctica.",
+  });
+  if (!access.ok) return access.response;
+  const { supabase } = access;
 
   const { data, error } = await supabase
     .from("practice_requests")
@@ -31,16 +28,14 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const supabase = await createClient();
-  const enabled = await isCommunityFlagEnabled(supabase, "peer_practice");
-  if (!enabled || !supabase) {
-    return failure(503, "La práctica en pareja (18+) todavía no está activada.");
-  }
-
-  const { data: userData } = await supabase.auth.getUser();
-  if (!userData.user) {
-    return failure(401, "Inicia sesión para enviar una solicitud de práctica (18+).");
-  }
+  const access = await requireCommunityAccess({
+    flag: "peer_practice",
+    disabledMessage: "La práctica en pareja (18+) todavía no está activada.",
+    requireAuth: true,
+    unauthenticatedMessage: "Inicia sesión para enviar una solicitud de práctica (18+).",
+  });
+  if (!access.ok) return access.response;
+  const { supabase, user } = access;
 
   const read = await readJsonObject(request);
   if (!read.ok) return read.response;
@@ -50,14 +45,14 @@ export async function POST(request: Request) {
     return failure(400, validation.error, { fieldErrors: validation.fieldErrors });
   }
 
-  if (validation.value.toUserId === userData.user.id) {
+  if (validation.value.toUserId === user.id) {
     return failure(400, "No puedes enviarte una solicitud de práctica a ti mismo.");
   }
 
   const { data, error } = await supabase
     .from("practice_requests")
     .insert({
-      from_user_id: userData.user.id,
+      from_user_id: user.id,
       to_user_id: validation.value.toUserId,
       message: validation.value.message,
       status: "pending",
