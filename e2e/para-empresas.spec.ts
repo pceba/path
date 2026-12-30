@@ -15,7 +15,7 @@ for (const viewport of VIEWPORTS) {
 
     const h1 = page.getByRole("heading", { level: 1 });
     await expect(h1).toBeVisible();
-    await expect(h1).toContainText("Llega a estudiantes que preparan vuestros procesos en España.");
+    await expect(h1).toContainText("Llega a estudiantes que preparan vuestros procesos en España");
 
     const policyLink = page.locator('a[href="/legal/patrocinio"]').first();
     await expect(policyLink).toBeVisible();
