@@ -50,14 +50,16 @@ jobs:
           tar -xzf "$ASSET" gitleaks
           sudo install -m 755 gitleaks /usr/local/bin/gitleaks
       - name: Scan repository for secrets
+        id: gitleaks
+        continue-on-error: true
         run: |
           set -euo pipefail
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             base="${{ github.event.pull_request.base.sha }}"
             head="${{ github.event.pull_request.head.sha }}"
-            gitleaks git --config=.gitleaks.toml --redact --log-opts="${base}..${head}" .
+            gitleaks git --config=.gitleaks.toml --redact --verbose --log-opts="${base}..${head}" .
           else
-            gitleaks git --config=.gitleaks.toml --redact .
+            gitleaks git --config=.gitleaks.toml --redact --verbose .
           fi
       - name: Download and verify osv-scanner
         env:
@@ -75,9 +77,26 @@ jobs:
           grep -E '[[:space:]]osv-scanner_linux_amd64$' osv-scanner_SHA256SUMS | sha256sum -c -
           sudo install -m 755 osv-scanner_linux_amd64 /usr/local/bin/osv-scanner
       - name: Scan lockfiles
+        id: osv
+        continue-on-error: true
         run: osv-scanner scan source --config=.osv-scanner.toml --lockfile=package-lock.json --lockfile=Cargo.lock
       - uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2
         with:
           tool: cargo-deny
       - name: Check advisories, licenses, and sources
+        id: cargo_deny
+        continue-on-error: true
         run: cargo deny check
+      - name: Verify security scanner outcomes
+        shell: bash
+        env:
+          GITLEAKS_OUTCOME: ${{ steps.gitleaks.outcome }}
+          OSV_OUTCOME: ${{ steps.osv.outcome }}
+          CARGO_DENY_OUTCOME: ${{ steps.cargo_deny.outcome }}
+        run: |
+          set -euo pipefail
+          echo "Security scanner outcomes: gitleaks=${GITLEAKS_OUTCOME}, osv-scanner=${OSV_OUTCOME}, cargo-deny=${CARGO_DENY_OUTCOME}"
+          if [ "$GITLEAKS_OUTCOME" != "success" ] || [ "$OSV_OUTCOME" != "success" ] || [ "$CARGO_DENY_OUTCOME" != "success" ]; then
+            echo "::error::One or more security scanners failed (gitleaks=${GITLEAKS_OUTCOME}, osv-scanner=${OSV_OUTCOME}, cargo-deny=${CARGO_DENY_OUTCOME})."
+            exit 1
+          fi

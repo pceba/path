@@ -46,7 +46,8 @@ Shared files (`package.json`, `tokens.css`, root layout) change only in WS0 or a
   `github.event.before`, then running all jobs if unavailable) so coalesced merges still trigger
   `rust`, `wasm`, and `supabase-rls`. Lighthouse runs weekly (Mondays `23 3 * * 1` UTC, with
   `.next/cache`), and `security.yml` runs `gitleaks`, `osv-scanner`, and `cargo-deny` sequentially
-  in a single `security` job.
+  in a single `security` job, with all three scanners running to completion before a final gate
+  step.
   When changing Rust crates, engine config, or WASM/generated files (`crates/*`, `config/*`,
   `.cargo/*`, `Cargo.toml`, `Cargo.lock`, `deny.toml`, `rust-toolchain.toml`, `src/lib/wasm/*`,
   `src/lib/generated/*`), run `npm run verify:rust` (`cargo fmt --all --check`,
@@ -57,7 +58,7 @@ Shared files (`package.json`, `tokens.css`, root layout) change only in WS0 or a
   `src/lib/wasm/INPUTS.sha256`, run `sh crates/cw-wasm/build.sh` (requires the
   `wasm32-unknown-unknown` target and `wasm-pack`).
   For local security parity with `.github/workflows/security.yml`, run:
-  `gitleaks git --config=.gitleaks.toml --redact .` (secret scan),
+  `gitleaks git --config=.gitleaks.toml --redact --verbose .` (secret scan),
   `osv-scanner scan source --config=.osv-scanner.toml --lockfile=package-lock.json --lockfile=Cargo.lock`
   (lockfile vulnerabilities), and `cargo deny check` (Rust advisories, licenses, and sources).
   CI also runs `supabase-rls` (needs Docker, not run locally) whenever changes touch
