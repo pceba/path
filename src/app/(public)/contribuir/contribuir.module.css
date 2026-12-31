@@ -5,18 +5,20 @@
   composes: section from "@/components/ui/section.module.css";
 }
 
-/* What we ask: five cards, two and three, so no row is left with a gap. */
+/* What we ask: five hairline-divided principles, two and three on wide screens. */
 .asks {
-  composes: cards from "@/components/ui/section.module.css";
+  display: grid;
+  gap: var(--space-6) var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 .ask {
   display: grid;
   align-content: start;
   gap: var(--space-2);
-  padding: var(--pad-card);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--color-rule);
 }
 .askTitle {
   margin: 0;
@@ -61,14 +63,73 @@
 .reward {
   display: grid;
   gap: var(--space-2);
-  padding: var(--pad-card);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--color-rule);
 }
 @media (min-width: 64rem) {
   .split {
     grid-template-columns: minmax(0, 1fr) 24rem;
     gap: var(--gap-split);
   }
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+.formGrid {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+@media (min-width: 48rem) {
+  .formGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.select,
+.textarea {
+  inline-size: 100%;
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+.select {
+  min-block-size: 3rem;
+  padding: 0 var(--space-4);
+}
+.textarea {
+  min-block-size: 7.5rem;
+  padding: var(--space-3) var(--space-4);
+  line-height: 1.5;
+  resize: vertical;
+}
+.select:focus-visible,
+.textarea:focus-visible {
+  border-color: var(--color-text);
+}
+.select[aria-invalid="true"],
+.textarea[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+.secondaryChannel {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.honeypot {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

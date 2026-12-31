@@ -12,7 +12,6 @@ import {
   SearchField,
   useFilterParams,
 } from "@/components/ui";
-import { EmptyArt } from "@/components/art";
 import { useSaved } from "./saved";
 import { LibraryEntry } from "./Entry";
 import styles from "./library.module.css";
@@ -100,7 +99,6 @@ function PrepView({
       {shown.length === 0 ? (
         <EmptyState
           title="Nada que mostrar"
-          illustration={onlySaved && !term && !industry ? <EmptyArt kind="saved" /> : undefined}
           compact
           live
           action={

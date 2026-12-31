@@ -125,6 +125,39 @@ test.describe("keyboard and focus", () => {
     await expect(announcement).toHaveCount(0);
   });
 
+  test("dismissing announcement with Enter moves focus to the header brand link", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const announcement = page.getByRole("complementary", { name: "Aviso destacado" });
+    await expect(announcement).toBeVisible();
+
+    const closeBtn = announcement.getByRole("button", { name: "Cerrar el aviso" });
+    await closeBtn.focus();
+    await expect(closeBtn).toBeFocused();
+
+    await page.keyboard.press("Enter");
+    await expect(announcement).toHaveCount(0);
+
+    const brandLink = page.getByRole("banner").getByRole("link", { name: "Path, inicio" });
+    await expect(brandLink).toBeFocused();
+  });
+
+  test("navigating to /candidaturas hides announcement without stealing focus to the header", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const announcement = page.getByRole("complementary", { name: "Aviso destacado" });
+    await expect(announcement).toBeVisible();
+
+    await announcement.getByRole("link", { name: /Tracker de candidaturas/ }).click();
+    await expect(page).toHaveURL(/\/candidaturas$/);
+    await expect(announcement).toHaveCount(0);
+    await expect(
+      page.getByRole("banner").getByRole("link", { name: "Path, inicio" }),
+    ).not.toBeFocused();
+  });
+
   test("skip link is the first tab stop and moves focus to the main landmark", async ({ page }) => {
     await page.goto("/");
     await page.keyboard.press("Tab");
@@ -249,7 +282,7 @@ test.describe("keyboard and focus", () => {
     // Initially running when not hovered, focused, or paused.
     const pauseButton = wall.getByRole("button", { name: "Pausar movimiento" });
     await expect(pauseButton).toBeVisible();
-    await expect(pauseButton).toHaveAttribute("aria-pressed", "false");
+    await expect(pauseButton).not.toHaveAttribute("aria-pressed");
     await expect(rows).toHaveAttribute("data-paused", "false");
     await expect
       .poll(() => firstTrack.evaluate((el) => getComputedStyle(el).animationPlayState))
@@ -270,11 +303,11 @@ test.describe("keyboard and focus", () => {
       .poll(() => firstTrack.evaluate((el) => getComputedStyle(el).animationPlayState))
       .toBe("running");
 
-    // Clicking the pause toggle sets aria-pressed, updates the label, sets data-paused, and pauses .track.
+    // Clicking the pause action button updates the label, sets data-paused, and pauses .track without aria-pressed.
     await pauseButton.click();
     const resumeButton = wall.getByRole("button", { name: "Reanudar movimiento" });
     await expect(resumeButton).toBeVisible();
-    await expect(resumeButton).toHaveAttribute("aria-pressed", "true");
+    await expect(resumeButton).not.toHaveAttribute("aria-pressed");
     await expect(rows).toHaveAttribute("data-paused", "true");
     await expect
       .poll(() => firstTrack.evaluate((el) => getComputedStyle(el).animationPlayState))
@@ -283,7 +316,7 @@ test.describe("keyboard and focus", () => {
     // Clicking again resumes motion.
     await resumeButton.click();
     await expect(pauseButton).toBeVisible();
-    await expect(pauseButton).toHaveAttribute("aria-pressed", "false");
+    await expect(pauseButton).not.toHaveAttribute("aria-pressed");
     await expect(rows).toHaveAttribute("data-paused", "false");
     await expect
       .poll(() => firstTrack.evaluate((el) => getComputedStyle(el).animationPlayState))

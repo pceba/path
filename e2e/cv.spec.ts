@@ -384,7 +384,7 @@ test("a reply that is not JSON is shown as plain text, never as broken cards", a
   await saveKey(page);
   await sendButton(page).click();
   await expect(
-    page.getByRole("main").getByText("No he podido convertir la respuesta en tarjetas."),
+    page.getByRole("main").getByText("No hemos podido convertir la respuesta en tarjetas."),
   ).toBeVisible();
   await expect(page.getByText("Tu CV está bien, pero no puedo darte JSON.")).toBeVisible();
   await expect(

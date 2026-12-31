@@ -22,7 +22,7 @@ export function EmptyState({
   children?: ReactNode;
   /** Decorative icon (aria-hidden). */
   icon?: ReactNode;
-  /** Decorative illustration (an `EmptyArt`), shown above the title. Brings its own size. */
+  /** Optional decorative illustration shown above the title. Brings its own size. */
   illustration?: ReactNode;
   action?: ReactNode;
   headingLevel?: "h2" | "h3" | "h4" | "p";

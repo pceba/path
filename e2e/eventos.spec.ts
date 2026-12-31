@@ -73,6 +73,29 @@ test("eventos: static fallback renders full catalog without JS and URL params fi
   // Unknown values are ignored instead of emptying the page.
   await page.goto("/eventos?industria=nope&ciudad=Atlantis");
   expect(await cards.count()).toBeGreaterThanOrEqual(8);
+  // Secondary /alertas link carries active industry context and filtered .ics reflects active filters.
+  await page.goto("/eventos");
+  await expect(
+    page.getByRole("link", { name: "Activar alertas semanales por email" }),
+  ).toHaveAttribute("href", "/alertas");
+
+  await page.goto("/eventos?industria=consultoria&ciudad=Madrid&formato=presencial");
+  await expect(
+    page.getByRole("link", { name: "Activar alertas semanales de Consultoría" }),
+  ).toHaveAttribute("href", "/alertas?industria=consultoria");
+  const filteredIcsLink = page.getByRole("link", {
+    name: "Descargar calendario (.ics) de Consultoría (Madrid, presencial)",
+  });
+  await expect(filteredIcsLink).toHaveAttribute(
+    "href",
+    "/eventos/ics/industria/consultoria?ciudad=Madrid&formato=presencial",
+  );
+  const filteredRes = await page.request.get((await filteredIcsLink.getAttribute("href"))!);
+  expect(filteredRes.status()).toBe(200);
+  const filteredIcs = await filteredRes.text();
+  expect(filteredIcs).toContain("X-WR-CALNAME:Path: Eventos de Consultoría (Madrid\\, presencial)");
+  expect(filteredIcs).not.toContain("HackUDC");
+  expect(filteredIcs).not.toContain("South Summit");
 });
 
 test("eventos: chips navigate, mark the active filter and the empty state links back", async ({

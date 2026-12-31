@@ -22,6 +22,7 @@ export { Skeleton } from "./Skeleton";
 export { StatBar, type StatBarItem } from "./StatBar";
 export { useDynamicModule } from "./useDynamicModule";
 export { useFilterParams } from "./useFilterParams";
+export { useTopStickyInset } from "./useTopStickyInset";
 export { Checkbox, Field, Fieldset, Input, Notice, Panel } from "./Form";
 export { uiMdxComponents } from "./mdx";
 export { Page, Shell } from "./Shell";

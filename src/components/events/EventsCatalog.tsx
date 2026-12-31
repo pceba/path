@@ -1,9 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { Suspense, useState } from "react";
 import { Chip, FilterBar, FilterGroup, useFilterParams } from "@/components/ui";
 import { useHydrated } from "@/lib/browser/use-hydrated";
 import {
+  eventsIcsFilename,
+  eventsIcsHref,
+  eventsIcsLabel,
   filterEvents,
   filterHref,
   parseEventFilters,
@@ -22,6 +26,8 @@ type Props = {
   industries: readonly IndustryOption[];
   initialToday: string;
   exportClassName?: string;
+  exportLinkClassName?: string;
+  alertLinkClassName?: string;
 };
 
 const EMPTY_FILTERS: EventFilters = { industria: null, ciudad: null, formato: null };
@@ -32,6 +38,8 @@ function EventsView({
   industries,
   today,
   exportClassName,
+  exportLinkClassName,
+  alertLinkClassName,
   filters,
   onToggle,
   onWithout,
@@ -48,10 +56,13 @@ function EventsView({
   const activeIndustry = filters.industria
     ? industries.find((i) => i.slug === filters.industria)
     : undefined;
-  const icsSlug = filters.industria ?? "todas";
-  const icsLabel = activeIndustry
-    ? `Descargar calendario (.ics) de ${activeIndustry.title}`
-    : "Descargar calendario (.ics) de todos los próximos";
+  const icsHref = eventsIcsHref(filters);
+  const icsFilename = eventsIcsFilename(filters);
+  const icsLabel = eventsIcsLabel(filters, activeIndustry?.title ?? null);
+  const alertsHref = activeIndustry ? `/alertas?industria=${activeIndustry.slug}` : "/alertas";
+  const alertsLabel = activeIndustry
+    ? `Activar alertas semanales de ${activeIndustry.title}`
+    : "Activar alertas semanales por email";
 
   const toggleHref = <K extends keyof EventFilters>(key: K, value: EventFilters[K]): string =>
     filterHref({ ...filters, [key]: filters[key] === value ? null : value });
@@ -124,11 +135,14 @@ function EventsView({
           ))}
         </FilterGroup>
       </FilterBar>
-      <p className={exportClassName}>
-        <a href={`/eventos/ics/industria/${icsSlug}`} download={`path-eventos-${icsSlug}.ics`}>
+      <div className={exportClassName}>
+        <a href={icsHref} download={icsFilename} className={exportLinkClassName}>
           {icsLabel}
         </a>
-      </p>
+        <Link href={alertsHref} className={alertLinkClassName}>
+          {alertsLabel}
+        </Link>
+      </div>
       <EventList
         events={rows}
         statusOf={(e) => statusOf(e, today)}
@@ -170,6 +184,8 @@ function EventsUrl(props: Props) {
       cities={props.cities}
       industries={props.industries}
       exportClassName={props.exportClassName}
+      exportLinkClassName={props.exportLinkClassName}
+      alertLinkClassName={props.alertLinkClassName}
       today={today}
       filters={filters}
       onToggle={(key, value) => apply({ ...filters, [key]: filters[key] === value ? null : value })}
@@ -193,6 +209,8 @@ export function EventsCatalog(props: Props) {
           cities={props.cities}
           industries={props.industries}
           exportClassName={props.exportClassName}
+          exportLinkClassName={props.exportLinkClassName}
+          alertLinkClassName={props.alertLinkClassName}
           today={props.initialToday}
           filters={EMPTY_FILTERS}
         />

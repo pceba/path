@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Scene } from "@/components/art/Scene";
 import { ButtonLink, EmptyState, Page, PageHeader, ROUTES, Tag, formatDate } from "@/components/ui";
 import button from "@/components/ui/button.module.css";
 import { INDUSTRIES, type IndustrySlug } from "../../../../../content/catalog";
@@ -117,7 +116,6 @@ export default function PageAsociaciones() {
   return (
     <Page wide>
       <PageHeader
-        aside={<Scene kind="community" />}
         trail={[{ href: ROUTES.community, label: "Comunidad" }]}
         title="Asociaciones y clubes universitarios"
         lead="Kit gratuito para juntas directivas en España y directorio verificado de clubes que organizan sesiones abiertas para entrar en cada industria."
@@ -317,12 +315,14 @@ export default function PageAsociaciones() {
                 <a className={`${button.button} ${button.primary}`} href={mailtoHref}>
                   Solicitar alta por correo
                 </a>
-                <Link className={styles.ctaSecondary} href={ROUTES.contribute}>
-                  Proponer mediante guía de contribución
+                <Link className={styles.ctaSecondary} href={`${ROUTES.contribute}?tipo=asociacion`}>
+                  Proponer mediante formulario en Contribuir
                 </Link>
               </>
             ) : (
-              <ButtonLink href={ROUTES.contribute}>Proponer asociación en Contribuir</ButtonLink>
+              <ButtonLink href={`${ROUTES.contribute}?tipo=asociacion`}>
+                Proponer asociación en Contribuir
+              </ButtonLink>
             )}
           </div>
         </section>

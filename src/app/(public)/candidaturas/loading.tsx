@@ -1,4 +1,3 @@
-import { Scene } from "@/components/art/Scene";
 import { Page, PageHeader, Skeleton } from "@/components/ui";
 import tracker from "@/components/tracker/tracker.module.css";
 import styles from "./loading.module.css";
@@ -10,7 +9,6 @@ export default function Loading() {
   return (
     <Page wide>
       <PageHeader
-        aside={<Scene kind="tracker" />}
         eyebrow="Oportunidades"
         title="Mis candidaturas"
         lead="Un tablero sencillo para no perder el hilo de lo que has enviado y lo que toca hacer."

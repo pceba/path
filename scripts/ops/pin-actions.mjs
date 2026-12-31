@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 /**
- * Scan .github/workflows/*.yml and pin third-party GitHub Actions to 40-char commit SHAs.
+ * Scan .github/workflows/*.yml to pin third-party GitHub Actions to 40-char commit SHAs,
+ * validate *_SHA256 binary digest env entries (64 lowercase hex chars), and reject
+ * mutable releases/latest references in --check mode.
  * Usage:
- *   node scripts/ops/pin-actions.mjs --check    # fail if any action is unpinned
+ *   node scripts/ops/pin-actions.mjs --check    # fail on unpinned actions, invalid *_SHA256, or releases/latest
  *   node scripts/ops/pin-actions.mjs --dry-run  # resolve SHAs via gh api without writing
  *   node scripts/ops/pin-actions.mjs            # pin all workflows in place via gh api
  */
@@ -14,8 +16,11 @@ import { fileURLToPath } from "node:url";
 
 export const SHA40_RE = /^[0-9a-f]{40}$/;
 export const SHA256_RE = /^sha256:[0-9a-f]{64}$/;
+export const HEX_SHA256_RE = /^[0-9a-f]{64}$/;
 
 const USES_LINE_RE = /^(\s*(?:-\s+)?uses:\s*)(['"]?)([^'"#\s]+)\2(.*)$/;
+const SHA256_ENV_LINE_RE = /^\s*([A-Z][A-Z0-9_]*_SHA256)\s*:(.*)$/;
+const QUOTED_VALUE_RE = /^(['"])([^'"]*)\1(?:\s+#.*)?$/;
 const DOCKER_PREFIX = "docker://";
 
 /**
@@ -97,6 +102,85 @@ export function parseUsesLine(line) {
     ref,
     isPinned: SHA40_RE.test(ref),
   };
+}
+
+/**
+ * Parse a workflow env line defining a `*_SHA256` binary digest.
+ * Comment lines and non-`*_SHA256` lines return null.
+ * @param {string} line
+ * @returns {{ name: string, value: string, isValid: boolean, error?: string } | null}
+ */
+export function parseSha256EnvLine(line) {
+  const trimmed = line.trim();
+  if (trimmed.startsWith("#")) {
+    return null;
+  }
+  const match = line.match(SHA256_ENV_LINE_RE);
+  if (!match) {
+    return null;
+  }
+
+  const name = match[1];
+  const raw = match[2].trim();
+  let value = raw;
+  if (raw.startsWith('"') || raw.startsWith("'")) {
+    const quoted = raw.match(QUOTED_VALUE_RE);
+    value = quoted ? quoted[2] : raw;
+  } else {
+    value = raw.replace(/\s+#.*$/, "").trim();
+  }
+
+  const isValid = HEX_SHA256_RE.test(value);
+  return {
+    name,
+    value,
+    isValid,
+    ...(isValid
+      ? {}
+      : {
+          error: `invalid SHA256 digest for ${name} "${value}" (expected 64 lowercase hex chars)`,
+        }),
+  };
+}
+
+/**
+ * Check a workflow YAML string for unpinned/malformed `uses:` lines,
+ * invalid `*_SHA256` env digests, and mutable `releases/latest` references.
+ * @param {string} content
+ * @returns {Array<{ lineNumber: number, detail: string }>}
+ */
+export function checkWorkflowContent(content) {
+  const violations = [];
+  const lines = content.split(/\r?\n/);
+
+  lines.forEach((line, idx) => {
+    const lineNumber = idx + 1;
+    const trimmed = line.trim();
+    if (trimmed.startsWith("#")) {
+      return;
+    }
+
+    const parsedUses = parseUsesLine(line);
+    if (parsedUses && !parsedUses.isPinned) {
+      const detail = parsedUses.error ?? `${parsedUses.actionPath}@${parsedUses.ref}`;
+      violations.push({ lineNumber, detail });
+    }
+
+    const parsedSha256 = parseSha256EnvLine(line);
+    if (parsedSha256 && !parsedSha256.isValid) {
+      violations.push({ lineNumber, detail: parsedSha256.error });
+    }
+
+    const withoutInlineComment = line.replace(/\s+#.*$/, "");
+    if (withoutInlineComment.includes("releases/latest")) {
+      violations.push({
+        lineNumber,
+        detail: 'forbidden mutable "releases/latest" reference',
+      });
+    }
+  });
+
+  return violations;
 }
 
 /**
@@ -185,27 +269,23 @@ async function runCli() {
   const files = getWorkflowFiles(workflowsDir);
 
   if (checkOnly) {
-    const unpinned = [];
+    const violations = [];
     for (const file of files) {
       const rel = path.relative(process.cwd(), file);
-      const lines = fs.readFileSync(file, "utf8").split(/\r?\n/);
-      lines.forEach((line, idx) => {
-        const parsed = parseUsesLine(line);
-        if (parsed && !parsed.isPinned) {
-          const detail = parsed.error ?? `${parsed.actionPath}@${parsed.ref}`;
-          unpinned.push(`${rel}:${idx + 1} ${detail}`);
-        }
-      });
+      const content = fs.readFileSync(file, "utf8");
+      for (const violation of checkWorkflowContent(content)) {
+        violations.push(`${rel}:${violation.lineNumber} ${violation.detail}`);
+      }
     }
 
-    if (unpinned.length > 0) {
-      console.error("Unpinned or malformed GitHub Actions found:");
-      for (const item of unpinned) {
+    if (violations.length > 0) {
+      console.error("Workflow pinning guardrail violations found:");
+      for (const item of violations) {
         console.error(`  - ${item}`);
       }
       process.exit(1);
     }
-    console.log("All third-party GitHub Actions are SHA-pinned.");
+    console.log("All third-party GitHub Actions and binary SHA256 digests are pinned.");
     return;
   }
 

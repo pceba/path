@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Scene } from "@/components/art/Scene";
 import { EventsCatalog } from "@/components/events/EventsCatalog";
 import { Colophon, Page, PageHeader, ReviewedBy, SourceList } from "@/components/ui";
 import { citiesOf, todayInSpain } from "@/lib/events/events";
@@ -21,7 +20,6 @@ export default function EventsPage() {
   return (
     <Page wide>
       <PageHeader
-        aside={<Scene kind="events" />}
         eyebrow="Oportunidades"
         title="Eventos para estudiantes"
         lead="Ferias de empleo, hackathons y concursos, siempre con el enlace a la web de quien los organiza. Solo mostramos una fecha si esa web la publica; si no, lo decimos."
@@ -32,6 +30,8 @@ export default function EventsPage() {
         industries={INDUSTRIES.map(({ slug, title }) => ({ slug, title }))}
         initialToday={initialToday}
         exportClassName={styles.export}
+        exportLinkClassName={styles.exportLink}
+        alertLinkClassName={styles.alertLink}
       />
       <Colophon>
         <SourceList

@@ -32,7 +32,6 @@ const ICONS = [
   "close",
   "menu",
 ];
-const EMPTIES = ["postings", "tracker", "saved", "dates"];
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 // `/dev/*` is not served in production (notFound), so these run against `next dev`.
@@ -42,7 +41,7 @@ test.describe("gallery", () => {
   test.skip(!!process.env.BASE_URL && !process.env.DEV_URL, "dev-only route");
   test.use({ baseURL: DEV_URL });
 
-  test("shows every cover (each industry x three sizes x two surfaces), icon and illustration", async ({
+  test("shows every cover (each industry x three sizes x two surfaces) and icon", async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -65,11 +64,6 @@ test.describe("gallery", () => {
       await expect(page.locator(`[data-icon-cell="${name}"] svg[data-icon="${name}"]`)).toHaveCount(
         2,
       );
-    }
-    for (const kind of EMPTIES) {
-      await expect(
-        page.locator(`[data-empty-kind="${kind}"] svg[data-empty-art="${kind}"]`),
-      ).toHaveCount(2);
     }
     expect(errors).toEqual([]);
   });
@@ -128,7 +122,7 @@ test.describe("gallery", () => {
     expect(titled).toBeGreaterThan(0);
     const exposed = await page.evaluate(
       () =>
-        [...document.querySelectorAll("svg[data-empty-art], svg[data-cover]")].filter(
+        [...document.querySelectorAll("svg[data-cover]")].filter(
           (svg) => svg.getAttribute("aria-hidden") !== "true",
         ).length,
     );
@@ -143,9 +137,7 @@ test.describe("gallery", () => {
     await page.goto("/dev/art");
     await page.waitForLoadState("networkidle");
     const found = await page.evaluate(() => {
-      const svgs = [
-        ...document.querySelectorAll("svg[data-cover], svg[data-icon], svg[data-empty-art]"),
-      ];
+      const svgs = [...document.querySelectorAll("svg[data-cover], svg[data-icon]")];
       return {
         count: svgs.filter((s) => s.closest("main")).length,
         foreign: svgs.filter((s) => s.querySelector("image, foreignObject, script, style, use"))
@@ -153,7 +145,7 @@ test.describe("gallery", () => {
         external: svgs.filter((s) => /https?:|url\(/.test(s.outerHTML)).length,
       };
     });
-    expect(found.count).toBe(INDUSTRIES.length * 6 + ICON_NAMES.length * 2 + 3 + 8); // gallery in <main>: covers (three sizes x two surfaces per industry) + icons (all x 2 + 3 titled) + illustrations; shell icons are checked below, not counted
+    expect(found.count).toBe(INDUSTRIES.length * 6 + ICON_NAMES.length * 2 + 3); // gallery in <main>: covers (three sizes x two surfaces per industry) + icons (all x 2 + 3 titled); shell icons are checked below, not counted
     expect(found.foreign).toBe(0);
     expect(found.external).toBe(0);
     const origin = new URL(page.url()).origin;
@@ -200,9 +192,11 @@ test.describe("where the art is used", () => {
     });
   }
 
-  test("an empty tracker shows its illustration", async ({ page }) => {
+  test("an empty tracker shows its text-first empty state", async ({ page }) => {
     await page.goto("/candidaturas");
-    await expect(page.locator('svg[data-route-art="tracker"]')).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Aún no has añadido ninguna candidatura" }),
+    ).toBeVisible();
   });
 
   test("the OG image of an industry is a PNG", async ({ page, request }) => {

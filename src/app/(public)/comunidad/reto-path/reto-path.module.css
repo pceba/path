@@ -20,7 +20,11 @@
 }
 
 .phaseGrid {
-  composes: cards from "@/components/ui/section.module.css";
+  display: grid;
+  gap: var(--space-6) var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 @media (min-width: 48rem) {
@@ -29,7 +33,15 @@
   }
 }
 
-.card,
+.phaseItem {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-2);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--color-rule);
+}
+
 .panel {
   display: grid;
   align-content: start;
@@ -62,16 +74,16 @@
 
 .rulesList {
   display: grid;
-  gap: var(--gap-note);
   margin: 0;
-  padding: var(--pad-panel);
-  padding-inline-start: calc(var(--pad-panel) + var(--space-4));
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface);
+  padding: 0;
+  list-style: none;
+  max-inline-size: var(--measure);
+  border-block-start: 1px solid var(--color-rule);
 }
 
 .ruleItem {
+  padding-block: var(--space-3);
+  border-block-end: 1px solid var(--color-border);
   font-size: var(--text-sm);
   line-height: var(--leading-normal);
   color: var(--color-text-body);
@@ -106,10 +118,5 @@
 
 .sponsorHead {
   display: grid;
-  gap: var(--space-2);
-}
-.sponsorTags {
-  display: flex;
-  flex-wrap: wrap;
   gap: var(--space-2);
 }

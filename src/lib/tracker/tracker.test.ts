@@ -1,8 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { groupByStage, upcomingSteps } from "./derive";
 import { sanitizeStored } from "./store";
 import type { Application } from "./types";
 import { validateDraft } from "./validate";
+
+const createClient = vi.fn();
+vi.mock("@/lib/supabase/server", () => ({ createClient: () => createClient() }));
+
+import { moveApplication } from "./actions";
 
 const base = { firm: "McKinsey", stage: "enviada" };
 
@@ -75,18 +80,89 @@ describe("derive", () => {
     expect(g.oferta).toHaveLength(1);
     expect(g.interes).toEqual([]);
   });
-  it("lists next steps in the next 14 days, soonest first, skipping discarded", () => {
+  it("lists overdue open steps before upcoming steps, soonest first, skipping descartada and overdue oferta", () => {
     const list = upcomingSteps(
       [
         app({ id: "a", next_step_on: "2026-12-10" }),
         app({ id: "b", next_step_on: "2026-12-02" }),
         app({ id: "c", next_step_on: "2026-12-20" }),
         app({ id: "d", next_step_on: "2026-11-30" }),
+        app({ id: "d-old", next_step_on: "2026-11-25", stage: "entrevista" }),
+        app({ id: "d-offer", next_step_on: "2026-11-28", stage: "oferta" }),
+        app({ id: "d-drop", next_step_on: "2026-11-29", stage: "descartada" }),
         app({ id: "e", next_step_on: "2026-12-03", stage: "descartada" }),
         app({ id: "f", next_step_on: "2026-12-14" }),
       ],
       "2026-12-01",
     );
-    expect(list.map((i) => i.id)).toEqual(["b", "a", "f"]);
+    expect(list.map((i) => i.id)).toEqual(["d-old", "d", "b", "a", "f"]);
+  });
+});
+
+describe("moveApplication", () => {
+  const validId = "11111111-1111-4111-8111-111111111111";
+
+  function mockSupabase(currentAppliedOn: string | null) {
+    const patches: Record<string, unknown>[] = [];
+    const client = {
+      auth: { getUser: async () => ({ data: { user: { id: "u1" } } }) },
+      from: () => ({
+        select: () => ({
+          eq: () => ({
+            maybeSingle: async () => ({ data: { applied_on: currentAppliedOn }, error: null }),
+          }),
+        }),
+        update: (patch: Record<string, unknown>) => {
+          patches.push(patch);
+          return {
+            eq: () => ({
+              select: () => ({
+                maybeSingle: async () => ({
+                  data: app({
+                    id: validId,
+                    stage: patch.stage as Application["stage"],
+                    applied_on: (patch.applied_on as string | undefined) ?? currentAppliedOn,
+                  }),
+                  error: null,
+                }),
+              }),
+            }),
+          };
+        },
+      }),
+    };
+    return { client, patches };
+  }
+
+  beforeEach(() => createClient.mockReset());
+
+  it("fills applied_on when moving to enviada and applied_on is null", async () => {
+    const { client, patches } = mockSupabase(null);
+    createClient.mockResolvedValue(client);
+    const res = await moveApplication(validId, "enviada", "2026-12-01");
+    expect(res.error).toBeNull();
+    expect(patches).toEqual([{ stage: "enviada", applied_on: "2026-12-01" }]);
+    expect(res.item?.applied_on).toBe("2026-12-01");
+  });
+
+  it("does not overwrite an existing applied_on when moving back to enviada", async () => {
+    const { client, patches } = mockSupabase("2026-11-10");
+    createClient.mockResolvedValue(client);
+    const res = await moveApplication(validId, "enviada", "2026-12-01");
+    expect(res.error).toBeNull();
+    expect(patches).toEqual([{ stage: "enviada" }]);
+    expect(res.item?.applied_on).toBe("2026-11-10");
+  });
+
+  it("rejects an invalid appliedOn date and ignores appliedOn for other stages", async () => {
+    const { client, patches } = mockSupabase(null);
+    createClient.mockResolvedValue(client);
+    const invalid = await moveApplication(validId, "enviada", "2026-02-31");
+    expect(invalid.error).toBeTruthy();
+    expect(patches).toHaveLength(0);
+
+    const otherStage = await moveApplication(validId, "entrevista", "2026-12-01");
+    expect(otherStage.error).toBeNull();
+    expect(patches).toEqual([{ stage: "entrevista" }]);
   });
 });

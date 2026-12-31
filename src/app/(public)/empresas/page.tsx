@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Scene } from "@/components/art/Scene";
 import { CompanyDirectory } from "@/components/companies/CompanyDirectory";
 import { Page, PageHeader, ROUTES } from "@/components/ui";
 import { cardData } from "@/lib/companies/card";
@@ -38,7 +37,6 @@ export default function CompaniesPage() {
   return (
     <Page wide>
       <PageHeader
-        aside={<Scene kind="companies" />}
         eyebrow="Oportunidades"
         title="Conoce la empresa antes de aplicar"
         lead="A qué se dedica cada una, dónde está en España, cómo se entra y qué conviene preparar. Cada dato lleva su fuente."

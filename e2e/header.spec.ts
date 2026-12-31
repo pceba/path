@@ -254,8 +254,8 @@ test.describe("search", () => {
     await expect(box).toHaveAttribute("placeholder", /ofertas, herramientas o alertas/);
     for (const [query, name] of [
       ["kanban", "Candidaturas"],
-      ["pareja", "Práctica en pareja"],
-      ["universidades", "Universidades"],
+      ["clubes", "Asociaciones y comunidades"],
+      ["reto", "Reto Path"],
       ["banco", "Banco de preguntas"],
       ["eventos", "Eventos"],
       ["alertas", "Alertas"],
@@ -302,8 +302,10 @@ test.describe("footer", () => {
       ["CV y carta", "/preparacion/cv"],
       ["Eventos", "/eventos"],
       ["Alertas", "/alertas"],
-      ["Práctica en pareja (18+)", "/comunidad/practica-en-pareja"],
-      ["Universidades", "/comunidad/universidades"],
+      ["Comunidad", "/comunidad"],
+      ["Asociaciones", "/comunidad/asociaciones"],
+      ["Reto Path", "/comunidad/reto-path"],
+      ["Contribuir", "/contribuir"],
       ["Entrar", "/entrar"],
       ["Consejo editorial", "/consejo-editorial"],
       ["Empresas", "/empresas"],

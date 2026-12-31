@@ -9,7 +9,6 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { RouteArt } from "@/components/data-views/RouteArt";
 import { useReturnFocus } from "@/lib/a11y/focus";
 import {
   announce,
@@ -21,6 +20,7 @@ import {
   Skeleton,
   SortSelect,
   StatBar,
+  Tag,
   usePageAction,
   type SegmentedOption,
 } from "@/components/ui";
@@ -57,7 +57,7 @@ import styles from "./tracker.module.css";
 export interface TrackerActions {
   add(draft: ApplicationDraft): Promise<string | null>;
   update(id: string, draft: ApplicationDraft): Promise<string | null>;
-  move(id: string, stage: Stage): Promise<string | null>;
+  move(id: string, stage: Stage, appliedOn?: string): Promise<string | null>;
   remove(id: string): Promise<string | null>;
 }
 
@@ -92,6 +92,7 @@ export function TrackerView({
   banner,
   companies = [],
   containerRef,
+  initialEditId,
 }: {
   /** `null` while the browser has not loaded yet. */
   items: Application[] | null;
@@ -104,8 +105,12 @@ export function TrackerView({
   companies?: readonly CompanyRef[];
   /** Optional ref to the tracker root container for parent banners to restore focus. */
   containerRef?: RefObject<HTMLDivElement | null>;
+  /** Optional application ID from `?editar=` to open its edit panel once loaded. */
+  initialEditId?: string;
 }) {
-  const [panel, setPanel] = useState<Panel>(null);
+  const [panel, setPanel] = useState<Panel>(() =>
+    initialEditId && initialEditId !== "new" ? initialEditId : null,
+  );
   const [error, setError] = useState<string | null>(null);
   const [sector, setSector] = useState<SectorFilter>("all");
   const [query, setQuery] = useState("");
@@ -116,7 +121,13 @@ export function TrackerView({
   const searchAnnounceTimer = useRef<number | null>(null);
   const [dragOver, setDragOver] = useState<Stage | null>(null);
   const [deleted, setDeleted] = useState<Application | null>(null);
-  const dismissUndo = useCallback(() => setDeleted(null), []);
+  const undoButtonRef = useRef<HTMLButtonElement>(null);
+  const deletingFocusUndoRef = useRef(false);
+  const returnFocusOnUndoCloseRef = useRef(false);
+  const dismissUndo = useCallback(() => {
+    returnFocusOnUndoCloseRef.current = true;
+    setDeleted(null);
+  }, []);
   // After a form closes or deletes, return focus to its opener or the tracker root container.
   const internalRootRef = useRef<HTMLDivElement>(null);
   const rootRef = containerRef ?? internalRootRef;
@@ -126,12 +137,35 @@ export function TrackerView({
     openerRef.current =
       opener ??
       (typeof document !== "undefined" ? (document.activeElement as HTMLElement | null) : null);
+    deletingFocusUndoRef.current = false;
+    if (next !== null) {
+      returnFocusOnUndoCloseRef.current = false;
+      setDeleted(null);
+    }
     setPanel(next);
   }, []);
 
   const editing = panel && panel !== "new" && items ? items.find((a) => a.id === panel) : undefined;
   const isFormOpen = Boolean(items && (panel === "new" || editing));
-  useReturnFocus(isFormOpen, openerRef, rootRef, { preventScroll: true });
+  useReturnFocus(isFormOpen, openerRef, rootRef, {
+    preventScroll: true,
+    shouldReturnFocus: () => {
+      if (deletingFocusUndoRef.current) {
+        deletingFocusUndoRef.current = false;
+        return false;
+      }
+      return true;
+    },
+  });
+  useReturnFocus(Boolean(deleted), rootRef, rootRef, {
+    initialFocusRef: undoButtonRef,
+    preventScroll: true,
+    shouldReturnFocus: () => {
+      if (!returnFocusOnUndoCloseRef.current) return false;
+      returnFocusOnUndoCloseRef.current = false;
+      return true;
+    },
+  });
 
   useEffect(() => {
     return () => {
@@ -239,12 +273,18 @@ export function TrackerView({
   async function moveTo(a: Application, stage: Stage) {
     if (a.stage === stage) return;
     focusId.current = a.id;
-    const message = await run(actions.move(a.id, stage));
+    const appliedOn = stage === "enviada" && a.applied_on === null ? today : undefined;
+    const message = await run(actions.move(a.id, stage, appliedOn));
     if (message) {
       focusId.current = null;
       return;
     }
-    announce(`${a.firm} movida a ${STAGE_LABELS[stage]}.`, "polite");
+    announce(
+      appliedOn
+        ? `${a.firm} movida a ${STAGE_LABELS[stage]}. Hemos guardado hoy como tu fecha de envío.`
+        : `${a.firm} movida a ${STAGE_LABELS[stage]}.`,
+      "polite",
+    );
   }
 
   function onDragStart(e: DragEvent, a: Application) {
@@ -277,13 +317,21 @@ export function TrackerView({
           editing
             ? async () => {
                 const gone = editing;
-                if (!(await run(actions.remove(gone.id)))) {
-                  setPanel(null);
-                  setDeleted(gone);
-                  requestAnimationFrame(() => {
-                    rootRef.current?.scrollIntoView({ block: "start" });
-                  });
+                deletingFocusUndoRef.current = true;
+                try {
+                  if (await run(actions.remove(gone.id))) {
+                    deletingFocusUndoRef.current = false;
+                    return;
+                  }
+                } catch (err) {
+                  deletingFocusUndoRef.current = false;
+                  throw err;
                 }
+                setPanel(null);
+                setDeleted(gone);
+                requestAnimationFrame(() => {
+                  rootRef.current?.scrollIntoView({ block: "start" });
+                });
               }
             : undefined
         }
@@ -292,6 +340,17 @@ export function TrackerView({
 
   return (
     <div className={styles.tracker} ref={rootRef} tabIndex={-1}>
+      <UndoBar
+        message={deleted ? `Has eliminado ${deleted.firm}.` : null}
+        undoRef={undoButtonRef}
+        onDismiss={dismissUndo}
+        onUndo={() => {
+          const gone = deleted;
+          returnFocusOnUndoCloseRef.current = true;
+          setDeleted(null);
+          if (gone) void run(actions.add(toDraft(gone)));
+        }}
+      />
       <p className={styles.note}>{storageNote}</p>
       {!persisted ? (
         <Notice tone="alert">
@@ -305,7 +364,6 @@ export function TrackerView({
       {items.length === 0 && !form ? (
         <EmptyState
           headingLevel="h2"
-          illustration={<RouteArt kind="tracker" />}
           title="Aún no has añadido ninguna candidatura"
           action={
             <Button onClick={(e) => openPanel("new", e.currentTarget)}>Añadir la primera</Button>
@@ -336,17 +394,34 @@ export function TrackerView({
                     Próximos 14 días
                   </h2>
                   <ul className={styles.upcomingList}>
-                    {upcoming.map((a) => (
-                      <li key={a.id} className={styles.upcomingItem}>
-                        <time dateTime={a.next_step_on!} className={styles.date}>
-                          {formatDay(a.next_step_on!)}
-                        </time>
-                        <span>
-                          <strong>{a.firm}</strong>
-                          <span>{a.next_step ?? "Próximo paso"}</span>
-                        </span>
-                      </li>
-                    ))}
+                    {upcoming.map((a) => {
+                      const isOverdue = deadlineStatus(a, today) === "overdue";
+                      return (
+                        <li key={a.id} className={styles.upcomingItem}>
+                          <button
+                            type="button"
+                            className={styles.upcomingButton}
+                            onClick={(e) => openPanel(a.id, e.currentTarget)}
+                          >
+                            <time
+                              dateTime={a.next_step_on!}
+                              className={`${styles.date} ${isOverdue ? styles.dateOverdue : ""}`}
+                            >
+                              {formatDay(a.next_step_on!)}
+                            </time>
+                            <span className={styles.upcomingBody}>
+                              <span className={styles.upcomingMeta}>
+                                <strong>{a.firm}</strong>
+                                {isOverdue ? <Tag tone="danger">Vencido</Tag> : null}
+                              </span>
+                              <span className={styles.upcomingStep}>
+                                {a.next_step ?? "Próximo paso"}
+                              </span>
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </section>
               ) : null}
@@ -476,7 +551,12 @@ export function TrackerView({
               onEdit={(id, opener) => openPanel(id, opener)}
             />
           ) : (
-            <div className={styles.board}>
+            <div
+              className={styles.board}
+              tabIndex={0}
+              role="region"
+              aria-label="Tablero de candidaturas por fase"
+            >
               {STAGES.map(({ slug, label }) => {
                 const column = grouped[slug];
                 return (
@@ -553,16 +633,6 @@ export function TrackerView({
           )}
         </>
       )}
-
-      <UndoBar
-        message={deleted ? `Has eliminado ${deleted.firm}.` : null}
-        onDismiss={dismissUndo}
-        onUndo={() => {
-          const gone = deleted;
-          setDeleted(null);
-          if (gone) void run(actions.add(toDraft(gone)));
-        }}
-      />
     </div>
   );
 }

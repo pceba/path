@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { INDUSTRIES } from "../../../../content/catalog";
 import { ISSUES, WEEKLY_SECTIONS } from "../../../../content/semanal/issues";
-import { Scene } from "@/components/art/Scene";
 import { NewsletterForm } from "@/components/newsletter/NewsletterForm";
 import { SemanalStatusNotice } from "@/components/newsletter/SemanalStatusNotice";
 import { Card, EmptyState, Heading, Page, PageHeader, Tag } from "@/components/ui";
@@ -26,7 +25,6 @@ export default function SemanalPage() {
   return (
     <Page wide>
       <PageHeader
-        aside={<Scene kind="newsletter" />}
         eyebrow="Oportunidades"
         title="Path Semanal"
         lead="Un correo cada domingo por la tarde con lo que abre esa semana, eventos cercanos, un capítulo de guía, un dato con fuente y un consejo práctico."
@@ -72,8 +70,8 @@ export default function SemanalPage() {
                 el correo ni en qué enlace pinchas.
               </li>
               <li className={styles.privacyItem}>
-                <strong>Doble confirmación (double opt-in).</strong> No recibes ningún envío hasta
-                que confirmas tu dirección desde el primer correo de verificación.
+                <strong>Doble confirmación.</strong> No recibes ningún envío hasta que confirmas tu
+                dirección desde el primer correo de verificación.
               </li>
               <li className={styles.privacyItem}>
                 <strong>Baja en un clic.</strong> Cada envío incluye un enlace de baja directa que

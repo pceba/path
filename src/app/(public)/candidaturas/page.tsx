@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Scene } from "@/components/art/Scene";
 import { Page, PageActionSlot, PageHeader } from "@/components/ui";
 import { LocalTracker } from "@/components/tracker/LocalTracker";
 import { RemoteTracker } from "@/components/tracker/RemoteTracker";
@@ -43,23 +42,32 @@ async function loadRemote(): Promise<RemoteLoadResult> {
   }
 }
 
-export default async function CandidaturasPage() {
-  const remote = await loadRemote();
+export default async function CandidaturasPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ editar?: string | string[] }>;
+}) {
+  const [{ editar }, remote] = await Promise.all([searchParams, loadRemote()]);
+  const initialEditId =
+    typeof editar === "string" && editar.trim() !== "" ? editar.trim() : undefined;
   return (
     <>
       <Page wide>
         <PageHeader
-          aside={<Scene kind="tracker" />}
           eyebrow="Oportunidades"
           title="Mis candidaturas"
           lead="Un tablero sencillo para no perder el hilo de lo que has enviado y lo que toca hacer."
         />
         {remote.status === "remote" ? (
-          <RemoteTracker initial={remote.items} companies={COMPANY_REFS} />
+          <RemoteTracker
+            initial={remote.items}
+            companies={COMPANY_REFS}
+            initialEditId={initialEditId}
+          />
         ) : remote.status === "error" ? (
           <TrackerLoadError />
         ) : (
-          <LocalTracker companies={COMPANY_REFS} />
+          <LocalTracker companies={COMPANY_REFS} initialEditId={initialEditId} />
         )}
       </Page>
       {/* Phones: "Añadir candidatura" sticks above the bottom bar (registered by the tracker). */}

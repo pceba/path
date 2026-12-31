@@ -107,12 +107,7 @@ export function VoiceBar({
     <div className={styles.voice}>
       <div className={styles.voiceRow}>
         {canDictate ? (
-          <Button
-            variant="secondary"
-            aria-pressed={d.listening}
-            onClick={d.toggle}
-            data-listening={d.listening || undefined}
-          >
+          <Button variant="secondary" onClick={d.toggle} data-listening={d.listening || undefined}>
             {d.listening ? "Parar de hablar" : "Hablar"}
           </Button>
         ) : null}

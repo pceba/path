@@ -1,4 +1,3 @@
-import { Scene } from "@/components/art/Scene";
 import { Page, PageHeader, Skeleton } from "@/components/ui";
 import styles from "./loading.module.css";
 
@@ -6,10 +5,9 @@ export default function Loading() {
   return (
     <Page wide>
       <PageHeader
-        aside={<Scene kind="fit" />}
         eyebrow="Oportunidades"
         title="Tu encaje"
-        lead="Sube tu CV, revisa lo que detectamos y mira qué ofertas te convienen mirar primero. No necesitas cuenta."
+        lead="Sube tu CV, revisa lo que detectamos y mira qué ofertas te conviene revisar primero. No necesitas cuenta."
       />
       <div role="status" aria-label="Cargando Tu encaje">
         <div className={styles.stack} aria-hidden="true">

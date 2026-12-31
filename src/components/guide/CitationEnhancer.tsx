@@ -187,7 +187,12 @@ export function CitationsToggle() {
   };
 
   return (
-    <button type="button" className={styles.toggle} aria-pressed={hidden} onClick={onToggle}>
+    <button
+      type="button"
+      className={styles.toggle}
+      data-hidden={hidden ? "true" : undefined}
+      onClick={onToggle}
+    >
       <span className={styles.toggleInner}>
         <Icon name={hidden ? "brackets-off" : "brackets"} size={16} className={styles.toggleIcon} />
         <span>{hidden ? "Mostrar citas" : "Ocultar citas"}</span>
