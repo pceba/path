@@ -43,11 +43,6 @@ const DIAGNOSTIC: NextAction = {
   label: "Hacer el diagnóstico",
   text: "Ocho preguntas para ordenar las industrias según tú.",
 };
-const CV_BLOCK: NextAction = {
-  href: ROUTES.cvBlock,
-  label: "Preparar tu CV y carta",
-  text: "Guía, reglas por sector y plantillas.",
-};
 const OFFERS: NextAction = {
   href: ROUTES.offers,
   label: "Ver ofertas",
@@ -161,19 +156,6 @@ function exerciseOf(slug: string): NextAction {
   };
 }
 
-function industryHub({ slug }: Params): NextAction[] {
-  if (!industryTitle(slug!)) return [];
-  const first = CHAPTERS[0];
-  return [
-    {
-      href: industryHref(slug!, first.slug),
-      label: `Empezar por «${first.title}»`,
-      text: "El primer capítulo de la guía.",
-    },
-    FIT,
-  ];
-}
-
 /** A chapter: the next chapter, then the industry's exercise, then offers (deduplicated by href). */
 function industryChapter({ slug, seccion }: Params): NextAction[] {
   if (!industryTitle(slug!)) return [];
@@ -200,22 +182,20 @@ function unique(actions: NextAction[]): NextAction[] {
 }
 
 /**
- * Pathname → actions. Every content page, tool and pillar landing in the tree
+ * Pathname → actions. Every content page, tool and directory in the tree
  * (docs/design/product-map-neon.md §2, table in §4). Pages without an entry show no band: the
- * home, `/empezar` (it is the triage), account, sign-in, legal.
+ * home, `/empezar` (it is the triage), hubs with their own grids (`/preparacion`,
+ * `/preparacion/ejercicios`, `/comunidad`, `/industrias/[slug]`), account, sign-in, legal.
  */
 const MAP: Entry[] = [
   { pattern: ROUTES.diagnostic, actions: [INDUSTRIES_MAP, FIT] },
 
   { pattern: ROUTES.industries, actions: [DIAGNOSTIC, FIT] },
-  { pattern: `${ROUTES.industries}/[slug]`, actions: industryHub },
   { pattern: `${ROUTES.industries}/[slug]/[seccion]`, actions: industryChapter },
 
-  { pattern: ROUTES.prep, actions: [CV_BLOCK, EXERCISES] },
   { pattern: ROUTES.cvBlock, actions: [CV_REVIEW, FIT] },
   { pattern: ROUTES.cvReview, actions: [FIT, OFFERS] },
   { pattern: `${ROUTES.prep}/guias/[guia]`, actions: [EXERCISES, PRACTICE_AI] },
-  { pattern: ROUTES.exercises, actions: [QUESTION_BANK, PRACTICE_AI] },
   { pattern: ROUTES.study, actions: [EXERCISES, QUESTION_BANK] },
   { pattern: ROUTES.questionBank, actions: [PRACTICE_AI, PEER_PRACTICE] },
   { pattern: ROUTES.practiceAi, actions: [QUESTION_BANK, OFFERS] },
@@ -228,19 +208,8 @@ const MAP: Entry[] = [
   // A profile has its own next steps ("Prepárate para entrar"), so only the directory shows the band.
   { pattern: ROUTES.companies, actions: [CALENDAR, TRACKER] },
   { pattern: ROUTES.tracker, actions: [CALENDAR, PREP] },
-  { pattern: ROUTES.alerts, actions: [OFFERS, FIT] },
+  { pattern: ROUTES.alerts, actions: [FIT, CALENDAR] },
 
-  {
-    pattern: ROUTES.community,
-    actions: [
-      ASSOCIATIONS,
-      {
-        href: ROUTES.retoPath,
-        label: "Conocer Reto Path",
-        text: "Competiciones de casos co-organizadas con clubes.",
-      },
-    ],
-  },
   { pattern: ROUTES.communityQuestions, actions: [QUESTION_BANK, ASSOCIATIONS] },
   { pattern: ROUTES.peerPractice, actions: [QUESTION_BANK, PRACTICE_AI] },
   {

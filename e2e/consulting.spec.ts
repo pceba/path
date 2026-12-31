@@ -158,9 +158,15 @@ test("firm filter narrows the list", async ({ page }) => {
 
 test("case happy path with the keyboard-friendly controls", async ({ page }) => {
   await page.goto("/industrias/consultoria/ejercicio");
-  const next = page.getByRole("button", { name: "Siguiente" });
+  const next = page.getByRole("button", { name: "Siguiente paso" });
+  const viewSummary = page.getByRole("button", { name: "Ver resumen" });
   const back = page.getByRole("button", { name: "Atrás" });
+  const reset = page.getByRole("button", { name: "Reiniciar" });
   const stepBody = (label: string) => page.locator(`div[tabindex="-1"][aria-label="${label}"]`);
+  const resultPill = page.getByRole("button", { name: /^Resultado/ });
+
+  // Resultado pill starts disabled until prior steps are completed.
+  await expect(resultPill).toBeDisabled();
 
   // Step 0 -> 1, then back 1 -> 0 unmounts "Atrás" and moves focus to .body
   await next.click(); // prompt -> questions
@@ -175,6 +181,15 @@ test("case happy path with the keyboard-friendly controls", async ({ page }) => 
   await next.click();
   await next.click(); // exhibit -> maths
   await expect(next).toBeDisabled();
+
+  // Exhibit 1 figures stay visible in the persistent visual panel on Cálculo.
+  const simSection = page.getByRole("region", {
+    name: "Estimación de mercado: cafetería en estación de tren",
+  });
+  await expect(simSection.getByText("40.000", { exact: true }).first()).toBeVisible();
+  await expect(simSection.getByText("18 %", { exact: true })).toBeVisible();
+  await expect(simSection.getByText("60 %", { exact: true })).toBeVisible();
+  await expect(simSection.getByText("25 %", { exact: true })).toBeVisible();
 
   const answerInput = page.getByLabel(/cafés al día vendería/);
   const checkBtn = page.getByRole("button", { name: "Comprobar" });
@@ -198,29 +213,38 @@ test("case happy path with the keyboard-friendly controls", async ({ page }) => 
   await expect(answerInput).not.toHaveAttribute("aria-invalid");
   await expect(answerInput).not.toHaveAttribute("aria-describedby");
 
-  // Wrong numeric input sets aria-invalid="true" and aria-describedby
-  await checkBtn.click();
+  // Wrong numeric input submitted via Enter sets aria-invalid="true" and aria-describedby
+  await answerInput.press("Enter");
   await expect(answerInput).toHaveAttribute("aria-invalid", "true");
   await expect(answerInput).toHaveAttribute("aria-describedby", feedbackId!);
   await expect(feedback).toContainText("No coincide.");
 
-  // Valid input omits aria-invalid while keeping aria-describedby
+  // Valid input submitted via Enter omits aria-invalid while keeping aria-describedby
   await answerInput.fill("1.080");
-  await checkBtn.click();
+  await answerInput.press("Enter");
   await expect(page.getByText("Correcto.")).toBeVisible();
   await expect(answerInput).not.toHaveAttribute("aria-invalid");
   await expect(answerInput).toHaveAttribute("aria-describedby", feedbackId!);
 
+  // Completed step pills allow revisiting earlier steps without losing progress.
+  await page.getByRole("button", { name: /Preguntas/ }).click();
+  await expect(stepBody("Preguntas")).toBeFocused();
+  await page.getByRole("button", { name: /Cálculo/ }).click();
+  await expect(stepBody("Cálculo")).toBeFocused();
+
   await next.click();
   await page.getByLabel(/Unos 1.080 cafés al día/).check();
-  await next.click(); // step 5 -> 6 unmounts "Siguiente" and moves focus to .body
+  await expect(resultPill).toBeEnabled();
+  await viewSummary.click(); // step 5 -> 6 moves focus to .body
   await expect(stepBody("Resultado")).toBeFocused();
   await expect(page.getByText(/1\.080 cafés al día/)).toBeVisible();
+  await expect(simSection.getByText("Completado en este navegador")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Copiar resumen" })).toBeVisible();
   await page.getByLabel(/Dije cada supuesto/).check();
   await expect(page.getByText(/Autoevaluación: 20 %/)).toBeVisible();
 
-  // Resetting unmounts "Empezar de nuevo" and moves focus to .body at step 0
-  await page.getByRole("button", { name: "Empezar de nuevo" }).click();
+  // Resetting moves focus to .body at step 0 and clears answers.
+  await reset.click();
   await expect(stepBody("Enunciado")).toBeFocused();
 });
 

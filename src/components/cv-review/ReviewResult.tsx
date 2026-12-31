@@ -24,6 +24,48 @@ export function ReviewResult({
   return (
     <div className={styles.result}>
       {review.summary ? <p className={styles.summary}>{review.summary}</p> : null}
+      {review.jobMatch &&
+      (review.jobMatch.matchedRequirements.length > 0 ||
+        review.jobMatch.missingKeywords.length > 0) ? (
+        <section className={styles.jobMatch} aria-labelledby={`${headingId}-job-match`}>
+          <h3 id={`${headingId}-job-match`} className={styles.nextTitle}>
+            Ajuste a la oferta
+          </h3>
+          <p className={styles.muted}>
+            Comparación orientativa entre tu CV y la oferta pegada, sin puntuación numérica.
+          </p>
+          <div className={styles.jobMatchGrid}>
+            {review.jobMatch.matchedRequirements.length > 0 ? (
+              <div className={styles.jobMatchGroup}>
+                <div className={styles.jobMatchHead}>
+                  <h4 className={styles.jobMatchSub}>Requisitos cubiertos</h4>
+                  <Tag tone="success">En tu CV</Tag>
+                </div>
+                <ul className={styles.jobMatchList}>
+                  {review.jobMatch.matchedRequirements.map((req) => (
+                    <li key={req}>{req}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            {review.jobMatch.missingKeywords.length > 0 ? (
+              <div className={styles.jobMatchGroup}>
+                <div className={styles.jobMatchHead}>
+                  <h4 className={styles.jobMatchSub}>Palabras clave faltantes</h4>
+                  <Tag tone="warning">Por reforzar</Tag>
+                </div>
+                <ul className={styles.keywordTags}>
+                  {review.jobMatch.missingKeywords.map((kw) => (
+                    <li key={kw} className={styles.keywordTag}>
+                      {kw}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
       {review.nextSteps.length ? (
         <div className={styles.next}>
           <h3 className={styles.nextTitle}>Qué hacer ahora</h3>
