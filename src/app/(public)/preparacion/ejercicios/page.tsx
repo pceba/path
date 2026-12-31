@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { INDUSTRIES, pageHref } from "../../../../../content/catalog";
-import { Scene } from "@/components/art/Scene";
 import { SceneCards, type SceneCard } from "@/components/art/SceneCards";
 import { LazyExhibitDrill } from "@/components/exercises/LazyExhibitDrill";
 import { LazyFlashcardDrill } from "@/components/exercises/LazyFlashcardDrill";
@@ -21,13 +20,11 @@ export const metadata: Metadata = {
 const CROSS_LINKS: readonly SceneCard[] = [
   {
     href: ROUTES.questionBank,
-    scene: "questions",
     title: "Banco de preguntas",
     text: "Preguntas de caso, técnicas y de comportamiento con rúbrica imprimible.",
   },
   {
     href: ROUTES.practiceAi,
-    scene: "practice",
     title: "Práctica con IA",
     text: "Simula una entrevista completa por escrito usando tu propia clave de IA.",
   },
@@ -41,7 +38,6 @@ export default function PageExercises() {
   return (
     <Page wide>
       <PageHeader
-        aside={<Scene kind="exercises" />}
         trail={[{ href: ROUTES.prep, label: "Preparación" }]}
         title="Ejercicios prácticos sin IA"
         lead="Practica cálculo mental de entrevistas al instante y accede al ejercicio de cada industria. Todo corre en tu navegador: sin cuenta, sin clave de IA y con corrección inmediata."

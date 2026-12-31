@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Scene } from "@/components/art/Scene";
 import { CvTemplates } from "@/components/cv/CvTemplates";
 import { ErrorReportLink } from "@/components/guide/ErrorReportLink";
 import { GuideToc } from "@/components/guide/GuideToc";
@@ -199,7 +198,6 @@ export default function CvGuidePage() {
       />
       <ReadingProgress />
       <PageHeader
-        aside={<Scene kind="cv" />}
         trail={[{ href: ROUTES.prep, label: "Preparación" }]}
         title="Prepara tu CV y carta"
         titleId="titulo"

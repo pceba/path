@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { EmptyArt } from "@/components/art";
 import { Button, EmptyState, StatBar, Tag, toast, type StatBarItem } from "@/components/ui";
 import { useListRemovalFocus, useReturnFocus } from "@/lib/a11y/focus";
 import {
@@ -115,12 +114,7 @@ export function HistoryPanel({ history }: { history: HistoryEntry[] }) {
       </div>
 
       {history.length === 0 ? (
-        <EmptyState
-          illustration={<EmptyArt kind="tracker" />}
-          title="Aún no hay sesiones"
-          headingLevel="h3"
-          compact
-        >
+        <EmptyState title="Aún no hay sesiones" headingLevel="h3" compact>
           Cuando termines una práctica y pidas el feedback, aquí verás cómo evolucionas en cada
           criterio.
         </EmptyState>

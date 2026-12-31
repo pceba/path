@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Scene } from "@/components/art/Scene";
 import { Page, PageActionSlot, PageHeader } from "@/components/ui";
 import { LocalTracker } from "@/components/tracker/LocalTracker";
 import { RemoteTracker } from "@/components/tracker/RemoteTracker";
@@ -49,7 +48,6 @@ export default async function CandidaturasPage() {
     <>
       <Page wide>
         <PageHeader
-          aside={<Scene kind="tracker" />}
           eyebrow="Oportunidades"
           title="Mis candidaturas"
           lead="Un tablero sencillo para no perder el hilo de lo que has enviado y lo que toca hacer."

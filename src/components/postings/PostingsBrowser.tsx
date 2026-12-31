@@ -20,7 +20,6 @@ import {
   toast,
 } from "@/components/ui";
 import { CompanyLogo } from "@/components/companies/CompanyLogo";
-import { RouteArt } from "@/components/data-views/RouteArt";
 import { matchCompany, type CompanyRef } from "@/lib/companies/match";
 import { loadProfile } from "@/components/match/profile-store";
 import { addPostingApplication, type PostingResult } from "@/lib/tracker/actions";
@@ -488,7 +487,6 @@ export function PostingsBrowser({
         ) : shown.length === 0 ? (
           <EmptyState
             headingLevel="h2"
-            illustration={<RouteArt kind="postings" />}
             title={
               onlySaved && saves.refs.size === 0 && !searching
                 ? "Aún no has guardado ninguna oferta"

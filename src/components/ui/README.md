@@ -92,8 +92,8 @@ The recipe every page follows, so the site reads as one product. Reference: the 
    public layout already get `Shell`.
 2. **Top.** One `PageHeader`: `trail` links to the parent pages, or `eyebrow` names the section
    ("Oportunidades"), the title is a short noun phrase or a promise (Newsreader), `lead` is one or
-   two sentences, `actions` holds the one thing to do next (a single primary button). Put a `Scene`
-   or a photo in `aside`.
+   two sentences, `actions` holds the one thing to do next (a single primary button). Use `aside`
+   only for functional content (such as a `Stat` or a photo).
 3. **Body.** Sections separated by space: `composes` the classes of `section.module.css` (decision
    017), never your own gaps or title sizes. Reading text in `Prose` (stays at its measure inside the wide column).
    Lists of things as hairline rows or `Card`s, steps as `Timeline`, modes as `Tabs` or

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Scene } from "@/components/art/Scene";
 import { ButtonLink, Page, PageHeader, ROUTES, Tag } from "@/components/ui";
 import button from "@/components/ui/button.module.css";
 import styles from "./reto-path.module.css";
@@ -81,7 +80,6 @@ export default function PageRetoPath() {
   return (
     <Page wide>
       <PageHeader
-        aside={<Scene kind="challenge" />}
         trail={[{ href: ROUTES.community, label: "Comunidad" }]}
         title="Reto Path"
         lead="Competiciones universitarias de casos co-organizadas con asociaciones de estudiantes en España. Sin cuotas, con rúbrica pública y con material abierto al finalizar."

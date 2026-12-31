@@ -30,7 +30,6 @@ export default function Page() {
   return (
     <OutlinePage
       trail={[{ href: ROUTES.community, label: "Comunidad" }]}
-      scene="practice"
       title="Práctica en pareja (18+)"
       lead="Simula entrevistas con otra persona que también se prepara. Solo para mayores de 18 años."
       sections={SECTIONS}

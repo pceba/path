@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { INDUSTRIES } from "../../../../content/catalog";
-import { Scene } from "@/components/art/Scene";
 import { ButtonLink, Heading, Page, PageHeader, ROUTES } from "@/components/ui";
 import buttonStyles from "@/components/ui/button.module.css";
 import styles from "./para-empresas.module.css";
@@ -109,7 +108,6 @@ export default function ParaEmpresasPage() {
   return (
     <Page wide>
       <PageHeader
-        aside={<Scene kind="companies" />}
         eyebrow="Para empresas y organizaciones"
         title="Llega a estudiantes que preparan vuestros procesos en España"
         lead="Path es una guía gratuita y con fuentes para empezar una carrera. Los estudiantes leen y practican siempre gratis; las empresas y organizaciones financian el proyecto con visibilidad contextual, etiquetada y separada del contenido editorial, sin cookies ni rastreo."

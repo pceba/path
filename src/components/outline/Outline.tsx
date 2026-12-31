@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { Scene, type SceneKind } from "@/components/art/Scene";
 import type { Crumb } from "@/components/nav/Breadcrumbs";
 import { Page, PageHeader } from "@/components/ui";
 import styles from "./outline.module.css";
@@ -47,18 +46,15 @@ export function OutlinePage({
   trail,
   title,
   lead,
-  scene = "community",
   ...outline
 }: {
   trail: readonly Crumb[];
   title: string;
   lead: string;
-  /** The illustration next to the title. */
-  scene?: SceneKind;
 } & Parameters<typeof Outline>[0]) {
   return (
     <Page wide>
-      <PageHeader aside={<Scene kind={scene} />} trail={trail} title={title} lead={lead} />
+      <PageHeader trail={trail} title={title} lead={lead} />
       <Outline {...outline} />
     </Page>
   );

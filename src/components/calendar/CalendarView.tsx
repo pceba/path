@@ -16,7 +16,6 @@ import {
   toast,
   useFilterParams,
 } from "@/components/ui";
-import { RouteArt } from "@/components/data-views/RouteArt";
 import { downloadBlobFile } from "@/lib/browser/download";
 import { buildIcs, buildProgrammesIcs } from "@/lib/calendar/ics";
 import {
@@ -556,7 +555,6 @@ function CalendarBody({
             <EmptyState
               title="Aún no hay fechas publicadas"
               headingLevel="h2"
-              illustration={<RouteArt kind="dates" />}
               compact
               action={
                 industry !== null ? (

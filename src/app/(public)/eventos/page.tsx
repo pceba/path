@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Scene } from "@/components/art/Scene";
 import { EventList } from "@/components/events/EventList";
 import {
   Chip,
@@ -55,7 +54,6 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
   return (
     <Page wide>
       <PageHeader
-        aside={<Scene kind="events" />}
         eyebrow="Oportunidades"
         title="Eventos para estudiantes"
         lead="Ferias de empleo, hackathons y concursos, siempre con el enlace a la web de quien los organiza. Solo mostramos una fecha si esa web la publica; si no, lo decimos."

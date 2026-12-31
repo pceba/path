@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Scene } from "@/components/art/Scene";
 import { ButtonLink, Notice, Page, PageHeader, Panel, Text } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 import styles from "@/components/alerts/alerts.module.css";
@@ -31,7 +30,6 @@ export default async function AlertasPublicPage() {
   return (
     <Page wide>
       <PageHeader
-        aside={<Scene kind="alerts" />}
         eyebrow="Oportunidades"
         title="Alertas de ofertas por email"
         lead="Un resumen por semana con las ofertas junior nuevas que encajan con lo que buscas. Si esa semana no hay nada nuevo para ti, no te escribimos."

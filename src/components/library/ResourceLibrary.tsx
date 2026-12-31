@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
-import { EmptyArt } from "@/components/art";
 import { Button, Chip, EmptyState, FilterBar, SearchField, useFilterParams } from "@/components/ui";
 import type { ResourceType } from "../../../content/catalog";
 import { TypeIcon } from "./TypeIcon";
@@ -109,7 +108,6 @@ function ResourceView({
       ) : shown.length === 0 ? (
         <EmptyState
           title="Nada que mostrar"
-          illustration={onlySaved && !term ? <EmptyArt kind="saved" /> : undefined}
           compact
           live
           action={

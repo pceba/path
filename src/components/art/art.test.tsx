@@ -6,7 +6,6 @@ import { CoverArt } from "../marketing/CoverArt";
 import { NAV_PILLARS, pillarItems } from "../ui/site-data";
 import { COVER_SIZES, COVER_SLUGS, coverShapes } from "./cover";
 import { CoverSvg, ToolCoverSvg } from "./CoverSvg";
-import { EmptyArt, EMPTY_ART_KINDS } from "./EmptyArt";
 import { OG_COLORS, OG_PALETTE } from "./palettes";
 
 const html = (el: React.ReactElement) => renderToStaticMarkup(el);
@@ -133,22 +132,5 @@ describe("icons", () => {
       expect(ICON_SHAPES[name].length).toBeGreaterThan(0);
       expect(html(<Icon name={name} />)).not.toMatch(/#[0-9a-fA-F]{3,6}\b|rgb\(/);
     }
-  });
-});
-
-describe("empty-state illustrations", () => {
-  it("has the four kinds, all decorative", () => {
-    expect([...EMPTY_ART_KINDS]).toEqual(["postings", "tracker", "saved", "dates"]);
-    for (const kind of EMPTY_ART_KINDS) {
-      const out = html(<EmptyArt kind={kind} />);
-      expect(out).toContain('aria-hidden="true"');
-      expect(out).toContain(`data-empty-art="${kind}"`);
-      expect(out).not.toMatch(/#[0-9a-fA-F]{3,6}\b|rgb\(/);
-    }
-  });
-
-  it("each kind draws something different", () => {
-    const out = EMPTY_ART_KINDS.map((k) => html(<EmptyArt kind={k} />));
-    expect(new Set(out).size).toBe(4);
   });
 });

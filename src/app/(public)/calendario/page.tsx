@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Scene } from "@/components/art/Scene";
 import { CalendarView } from "@/components/calendar/CalendarView";
 import { Colophon, Page, PageHeader, ReviewedBy, SourceList } from "@/components/ui";
 import { loadProgrammes } from "@/lib/calendar/programmes";
@@ -16,7 +15,6 @@ export default function CalendarioPage() {
   return (
     <Page wide>
       <PageHeader
-        aside={<Scene kind="calendar" />}
         eyebrow="Oportunidades"
         title="Calendario de procesos"
         lead="Ventanas de solicitud de prácticas y programas graduate. Solo mostramos una fecha si la web oficial de la empresa la publica; si no, lo decimos y te llevamos a la fuente."

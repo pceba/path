@@ -27,7 +27,6 @@ export default function Page() {
   return (
     <OutlinePage
       trail={[{ href: ROUTES.community, label: "Comunidad" }]}
-      scene="questions"
       title="Preguntas y respuestas"
       lead="Dudas de estudiantes sobre industrias, procesos y preparación, con respuestas públicas y sin mensajes privados."
       sections={SECTIONS}

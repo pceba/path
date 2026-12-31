@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Scene } from "@/components/art/Scene";
 import { Chip, FilterGroup, formatDate, Page, PageHeader, ROUTES } from "@/components/ui";
 import { ResourceLibrary, type ResourceCard } from "@/components/library/ResourceLibrary";
 import { getIndustry, INDUSTRIES, RESOURCE_TYPES, resourcesFor } from "../../../../content/catalog";
@@ -49,7 +48,6 @@ export default async function ResourcesPage({ searchParams }: { searchParams: Se
   return (
     <Page wide>
       <PageHeader
-        aside={<Scene kind="resources" />}
         trail={[{ href: ROUTES.prep, label: "Preparación" }]}
         title="Recursos revisados"
         lead="Material para prepararte, con la fecha en que una persona abrió cada enlace por última vez."
