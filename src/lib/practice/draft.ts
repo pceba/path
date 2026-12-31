@@ -55,6 +55,15 @@ export function countUserTurns(messages: readonly ChatMessage[]): number {
   return messages.filter((m) => m.role === "user" && m.content !== START_MESSAGE).length;
 }
 
+/**
+ * Returns true when the session has candidate progress worth recovering (at least one user turn
+ * or non-empty scratchpad notes) alongside a visible message. Avoids writing to `sessionStorage`
+ * on the initial AI greeting before the candidate has engaged.
+ */
+export function hasDraftProgress(messages: readonly ChatMessage[], notes: string): boolean {
+  return hasVisibleMessages(messages) && (countUserTurns(messages) >= 1 || notes.trim().length > 0);
+}
+
 /** Parses a stored `sessionStorage` draft string. Returns null for invalid or empty drafts. */
 export function parseDraft(raw: string | null | undefined): SessionDraft | null {
   if (!raw) return null;
@@ -68,12 +77,12 @@ export function parseDraft(raw: string | null | undefined): SessionDraft | null 
   const { mode, messages, seconds, notes, savedAt } = data;
   if (typeof mode !== "string" || !MODE_IDS.has(mode)) return null;
   const cleanMessages = parseMessages(messages);
-  if (!hasVisibleMessages(cleanMessages)) return null;
+  const cleanNotes = typeof notes === "string" ? notes.slice(0, DRAFT_NOTES_MAX) : "";
+  if (!hasDraftProgress(cleanMessages, cleanNotes)) return null;
   const cleanSeconds =
     typeof seconds === "number" && Number.isFinite(seconds) && seconds >= 0
       ? Math.round(seconds)
       : 0;
-  const cleanNotes = typeof notes === "string" ? notes.slice(0, DRAFT_NOTES_MAX) : "";
   const cleanSavedAt =
     typeof savedAt === "string" && !Number.isNaN(Date.parse(savedAt)) ? savedAt : "";
   return {
@@ -107,7 +116,7 @@ export function loadDraft(): SessionDraft | null {
 
 /** Saves the active tab draft to `sessionStorage`. Returns false on invalid input or storage error. */
 export function saveDraft(draft: Omit<SessionDraft, "savedAt"> & { savedAt?: string }): boolean {
-  if (!hasVisibleMessages(draft.messages)) return false;
+  if (!hasDraftProgress(draft.messages, draft.notes)) return false;
   try {
     const payload = serializeDraft({
       mode: draft.mode,

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   countUserTurns,
   DRAFT_NOTES_MAX,
+  hasDraftProgress,
   hasVisibleMessages,
   parseDraft,
   serializeDraft,
@@ -71,9 +72,27 @@ describe("parseDraft and serializeDraft", () => {
     expect("apiKey" in (parsed as Record<string, unknown>)).toBe(false);
   });
 
-  it("counts user turns excluding START_MESSAGE and detects visible messages", () => {
+  it("counts user turns excluding START_MESSAGE and detects draft progress", () => {
+    const openingOnly = [
+      { role: "user" as const, content: START_MESSAGE },
+      { role: "assistant" as const, content: "Hola, empezamos." },
+    ];
     expect(countUserTurns(sampleDraft().messages)).toBe(1);
     expect(hasVisibleMessages([{ role: "user", content: START_MESSAGE }])).toBe(false);
     expect(hasVisibleMessages(sampleDraft().messages)).toBe(true);
+    expect(hasDraftProgress(openingOnly, "")).toBe(false);
+    expect(hasDraftProgress(openingOnly, "   ")).toBe(false);
+    expect(hasDraftProgress(openingOnly, "Apunte inicial")).toBe(true);
+    expect(hasDraftProgress(sampleDraft().messages, "")).toBe(true);
+    expect(
+      parseDraft(
+        JSON.stringify(
+          sampleDraft({
+            messages: openingOnly,
+            notes: "",
+          }),
+        ),
+      ),
+    ).toBeNull();
   });
 });

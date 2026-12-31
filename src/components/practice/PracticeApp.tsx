@@ -7,7 +7,7 @@ import { PROVIDERS } from "@/lib/byok/providers";
 import { ByokError, type ChatMessage, type ProviderId } from "@/lib/byok/types";
 import { useStoredKey } from "@/lib/byok/use-key";
 import { DEFAULT_DEMO, DEMO_LOADERS } from "@/lib/practice/demo-loader";
-import { countUserTurns, hasVisibleMessages } from "@/lib/practice/draft";
+import { countUserTurns, hasDraftProgress } from "@/lib/practice/draft";
 import { clearSessionDraft, saveSessionDraft, useSessionDraft } from "@/lib/practice/use-draft";
 import type { Feedback } from "@/lib/practice/feedback";
 import { getModeMeta, START_MESSAGE, type ModeId, type ModeMeta } from "@/lib/practice/mode-meta";
@@ -167,7 +167,10 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
     draftSeconds = clock.read(),
     draftNotes = notesRef.current,
   ) {
-    if (!hasVisibleMessages(draftMessages)) return;
+    if (!hasDraftProgress(draftMessages, draftNotes)) {
+      clearSessionDraft();
+      return;
+    }
     saveSessionDraft({
       mode: draftMode,
       messages: draftMessages,
@@ -179,7 +182,7 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
   function handleNotesChange(next: string) {
     notesRef.current = next;
     setNotes(next);
-    if (phase === "chat" && hasVisibleMessages(messages)) {
+    if (phase === "chat") {
       persistDraft(mode, messages, clock.read(), next);
     }
   }
@@ -598,9 +601,7 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
                   <SessionClock
                     clock={clock}
                     onPause={(pausedAt) => {
-                      if (hasVisibleMessages(messages)) {
-                        persistDraft(mode, messages, pausedAt);
-                      }
+                      persistDraft(mode, messages, pausedAt);
                     }}
                   />
                   <Button
