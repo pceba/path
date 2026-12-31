@@ -18,12 +18,15 @@ const LEGAL_SLUGS = [
   "patrocinio",
 ];
 
-const AI_ACT_FILES = [
+const AI_ACT_DISCLOSURE_FILE = "src/components/byok/AiDisclosure.tsx";
+
+const AI_ACT_CONSUMER_FILES = [
   "src/components/practice/ChatPanel.tsx",
   "src/components/cv-review/CvReview.tsx",
 ];
 
 const AI_ACT_LABEL = "Estás hablando con una IA:";
+const AI_ACT_COMPONENT_TAG = "<AiDisclosure";
 
 const PUNCTUATION_DIRS = [
   "src/app/(public)/empresas",
@@ -277,15 +280,26 @@ function checkSeoIndexing(rootDir, strict) {
 
 function checkAiActLabels(rootDir) {
   const missing = [];
-  for (const relPath of AI_ACT_FILES) {
+
+  const disclosurePath = path.join(rootDir, AI_ACT_DISCLOSURE_FILE);
+  if (!fs.existsSync(disclosurePath)) {
+    missing.push(`${AI_ACT_DISCLOSURE_FILE} (archivo ausente)`);
+  } else {
+    const content = stripComments(fs.readFileSync(disclosurePath, "utf8"));
+    if (!content.includes(AI_ACT_LABEL)) {
+      missing.push(`${AI_ACT_DISCLOSURE_FILE} (falta "${AI_ACT_LABEL}")`);
+    }
+  }
+
+  for (const relPath of AI_ACT_CONSUMER_FILES) {
     const fullPath = path.join(rootDir, relPath);
     if (!fs.existsSync(fullPath)) {
       missing.push(`${relPath} (archivo ausente)`);
       continue;
     }
-    const content = fs.readFileSync(fullPath, "utf8");
-    if (!content.includes(AI_ACT_LABEL)) {
-      missing.push(`${relPath} (falta "${AI_ACT_LABEL}")`);
+    const content = stripComments(fs.readFileSync(fullPath, "utf8"));
+    if (!content.includes(AI_ACT_COMPONENT_TAG)) {
+      missing.push(`${relPath} (falta "${AI_ACT_COMPONENT_TAG}")`);
     }
   }
 
@@ -300,7 +314,7 @@ function checkAiActLabels(rootDir) {
   return {
     name: "ai-act-label",
     status: "pass",
-    detail: `Etiqueta "${AI_ACT_LABEL}" presente en ChatPanel y CvReview.`,
+    detail: `Etiqueta "${AI_ACT_LABEL}" en AiDisclosure y renderizada en ChatPanel y CvReview.`,
   };
 }
 

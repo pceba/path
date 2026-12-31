@@ -1,13 +1,21 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  countByQuestionStatus,
   formatRehearsalScore,
   getQuestionPracticeServerSnapshot,
   getQuestionPracticeSnapshot,
+  getReadinessSummary,
+  isQuestionBookmarked,
+  isQuestionNeedsReview,
+  isQuestionPracticed,
+  matchesQuestionStatus,
   parseQuestionPractice,
   QUESTION_PRACTICE_EVENT,
   QUESTION_PRACTICE_KEY,
+  REVIEW_SCORE_THRESHOLD,
   saveQuestionPractice,
   subscribeQuestionPractice,
+  toggleQuestionBookmark,
 } from "./rehearsal-store";
 
 function installMockWindow() {
@@ -129,5 +137,175 @@ describe("rehearsal-store SSR and browser persistence", () => {
     expect(getQuestionPracticeSnapshot()["tecnica-dcf"]?.attempts).toBe(2);
 
     unsub();
+  });
+
+  it("toggles independent bookmarks, preserves them across rehearsal saves, and cleans up unbookmarked entries", () => {
+    const { store } = installMockWindow();
+    const onEvent = vi.fn();
+    const unsub = subscribeQuestionPractice(onEvent);
+
+    // Bookmark an unpracticed question
+    expect(toggleQuestionBookmark("caso-rentabilidad-panaderias")).toBe(true);
+    expect(getQuestionPracticeSnapshot()["caso-rentabilidad-panaderias"]).toEqual({
+      bookmarked: true,
+    });
+    expect(
+      isQuestionBookmarked(getQuestionPracticeSnapshot()["caso-rentabilidad-panaderias"]),
+    ).toBe(true);
+    expect(isQuestionPracticed(getQuestionPracticeSnapshot()["caso-rentabilidad-panaderias"])).toBe(
+      false,
+    );
+
+    // Rehearsing a bookmarked question keeps its bookmark flag
+    const saved = saveQuestionPractice(
+      "caso-rentabilidad-panaderias",
+      { estructura: 3, calculo: 3, sintesis: 3, comunicacion: 3 },
+      new Date("2026-12-28T12:00:00.000Z"),
+    );
+    expect(saved?.bookmarked).toBe(true);
+    expect(getQuestionPracticeSnapshot()["caso-rentabilidad-panaderias"]?.bookmarked).toBe(true);
+
+    // Unbookmarking a practiced question keeps its practice scores intact
+    expect(toggleQuestionBookmark("caso-rentabilidad-panaderias")).toBe(false);
+    expect(getQuestionPracticeSnapshot()["caso-rentabilidad-panaderias"]).toEqual({
+      avgScore: 3,
+      scores: { estructura: 3, calculo: 3, sintesis: 3, comunicacion: 3 },
+      practicedAt: "2026-12-28T12:00:00.000Z",
+      attempts: 1,
+    });
+
+    // Unbookmarking a bookmarked-only question removes the empty entry
+    expect(toggleQuestionBookmark("comportamiento-equipo")).toBe(true);
+    expect(toggleQuestionBookmark("comportamiento-equipo")).toBe(false);
+    expect(getQuestionPracticeSnapshot()["comportamiento-equipo"]).toBeUndefined();
+    expect(store.has(QUESTION_PRACTICE_KEY)).toBe(true);
+    expect(onEvent).toHaveBeenCalledTimes(5);
+
+    unsub();
+  });
+
+  it("handles bookmarked-only entries and storage quota errors gracefully", () => {
+    const raw = JSON.stringify({
+      "only-bookmarked": { bookmarked: true },
+      "bookmarked-bad-practice": { bookmarked: true, scores: {}, practicedAt: "bad" },
+      "practiced-and-bookmarked": {
+        scores: { a: 3, b: 4 },
+        practicedAt: "2026-12-28T10:00:00.000Z",
+        attempts: 1,
+        bookmarked: true,
+      },
+      "bookmarked-false-empty": { bookmarked: false },
+    });
+
+    const parsed = parseQuestionPractice(raw);
+    expect(parsed).toEqual({
+      "only-bookmarked": { bookmarked: true },
+      "bookmarked-bad-practice": { bookmarked: true },
+      "practiced-and-bookmarked": {
+        avgScore: 3.5,
+        scores: { a: 3, b: 4 },
+        practicedAt: "2026-12-28T10:00:00.000Z",
+        attempts: 1,
+        bookmarked: true,
+      },
+    });
+
+    // Simulate private-browsing / QuotaExceededError on localStorage
+    vi.stubGlobal("window", {
+      localStorage: {
+        getItem: () => {
+          throw new Error("SecurityError");
+        },
+        setItem: () => {
+          throw new Error("QuotaExceededError");
+        },
+        removeItem: () => {
+          throw new Error("SecurityError");
+        },
+      },
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => true,
+    });
+
+    expect(() => getQuestionPracticeSnapshot()).not.toThrow();
+    expect(() => toggleQuestionBookmark("tecnica-dcf")).not.toThrow();
+    expect(toggleQuestionBookmark("tecnica-dcf")).toBe(false);
+    vi.unstubAllGlobals();
+  });
+});
+
+describe("status filtering and readiness summary", () => {
+  it("applies the < 3.5 review threshold and computes counts scoped to the subset", () => {
+    expect(REVIEW_SCORE_THRESHOLD).toBe(3.5);
+
+    const map = parseQuestionPractice(
+      JSON.stringify({
+        q1: {
+          scores: { a: 3, b: 3, c: 4 }, // avg 3.3 -> Por repasar
+          practicedAt: "2026-12-28T10:00:00.000Z",
+          attempts: 1,
+        },
+        q2: {
+          scores: { a: 3, b: 4 }, // avg 3.5 -> Ensayada, NOT Por repasar
+          practicedAt: "2026-12-28T10:00:00.000Z",
+          attempts: 1,
+          bookmarked: true,
+        },
+        q3: {
+          bookmarked: true, // Sin ensayar + Guardadas
+        },
+      }),
+    );
+
+    const subset = ["q1", "q2", "q3", "q4"];
+
+    expect(isQuestionNeedsReview(map.q1)).toBe(true);
+    expect(isQuestionNeedsReview(map.q2)).toBe(false);
+    expect(isQuestionNeedsReview(map.q3)).toBe(false);
+
+    expect(subset.filter((id) => matchesQuestionStatus(id, "todas", map))).toEqual([
+      "q1",
+      "q2",
+      "q3",
+      "q4",
+    ]);
+    expect(subset.filter((id) => matchesQuestionStatus(id, "sin-ensayar", map))).toEqual([
+      "q3",
+      "q4",
+    ]);
+    expect(subset.filter((id) => matchesQuestionStatus(id, "por-repasar", map))).toEqual(["q1"]);
+    expect(subset.filter((id) => matchesQuestionStatus(id, "ensayadas", map))).toEqual([
+      "q1",
+      "q2",
+    ]);
+    expect(subset.filter((id) => matchesQuestionStatus(id, "guardadas", map))).toEqual([
+      "q2",
+      "q3",
+    ]);
+
+    expect(countByQuestionStatus(subset, map)).toEqual({
+      todas: 4,
+      "sin-ensayar": 2,
+      "por-repasar": 1,
+      ensayadas: 2,
+      guardadas: 2,
+    });
+
+    expect(getReadinessSummary(subset, map)).toEqual({
+      total: 4,
+      practiced: 2,
+      needsReview: 1,
+      bookmarked: 2,
+      percent: 50,
+    });
+
+    expect(getReadinessSummary([], map)).toEqual({
+      total: 0,
+      practiced: 0,
+      needsReview: 0,
+      bookmarked: 0,
+      percent: 0,
+    });
   });
 });
