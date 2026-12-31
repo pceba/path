@@ -4,6 +4,7 @@ import {
   activeDaysLast7,
   computeStudyStreak,
   daysUntilInterview,
+  deriveAutoCompletedTaskIds,
   generateStudyPlan,
   HORIZONS,
   isValidIsoDate,
@@ -244,5 +245,43 @@ describe("activity log and streak math", () => {
     const unsubscribe = subscribeStudyStorage(() => {});
     expect(typeof unsubscribe).toBe("function");
     unsubscribe();
+  });
+});
+
+describe("deriveAutoCompletedTaskIds", () => {
+  it("auto-completes matching chapters, simulator, gym, question bank, and AI practice for the active industry", () => {
+    const autoIds = deriveAutoCompletedTaskIds("consultoria", "2-semanas", {
+      readChaptersByIndustry: {
+        consultoria: ["como-funciona", "proceso"],
+        "big-law": ["subsectores", "empresas"],
+      },
+      completedSimulators: ["consultoria"],
+      hasGymPractice: true,
+      questionsPracticed: 3,
+      aiPracticeSessions: 1,
+    });
+
+    expect(autoIds).toEqual([
+      "consultoria:como-funciona",
+      "consultoria:proceso",
+      "consultoria:simulador",
+      "consultoria:gimnasio",
+      "consultoria:preguntas",
+      "consultoria:practica-ia",
+    ]);
+  });
+
+  it("never auto-completes manual-only tasks or tasks belonging to other industries", () => {
+    const autoIds = deriveAutoCompletedTaskIds("private-equity", "1-mes", {
+      readChaptersByIndustry: {
+        consultoria: ["como-funciona", "subsectores", "el-trabajo", "perfiles", "proceso"],
+      },
+      completedSimulators: ["consultoria"],
+      hasGymPractice: false,
+      questionsPracticed: 0,
+      aiPracticeSessions: 0,
+    });
+
+    expect(autoIds).toEqual([]);
   });
 });

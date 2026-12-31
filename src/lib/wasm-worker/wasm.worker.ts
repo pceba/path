@@ -1,6 +1,7 @@
 /**
- * Dedicated module Web Worker that lazily loads `@/lib/wasm/cw_match_wasm` for `rank` and
- * `@/lib/wasm/cw_cv_wasm` for `parse_cv` / `cv_sections` off the main thread.
+ * Dedicated module Web Worker that lazily loads `@/lib/wasm/cw_match_wasm` for `rank`,
+ * `@/lib/wasm/cw_cv_wasm` for `parse_cv` / `cv_sections`, and `@/lib/wasm/cw_pdf_wasm` on demand
+ * for PDF text extraction off the main thread.
  */
 import {
   formatCvError,
@@ -11,6 +12,7 @@ import {
 
 type MatchEngine = typeof import("@/lib/wasm/cw_match_wasm");
 type CvEngine = typeof import("@/lib/wasm/cw_cv_wasm");
+type PdfEngine = typeof import("@/lib/wasm/cw_pdf_wasm");
 
 interface WorkerScope {
   onmessage: ((event: MessageEvent<WasmWorkerRequest>) => void) | null;
@@ -18,9 +20,11 @@ interface WorkerScope {
 }
 
 const workerScope = self as unknown as WorkerScope;
+const textEncoder = new TextEncoder();
 
 let matchLoading: Promise<MatchEngine> | null = null;
 let cvLoading: Promise<CvEngine> | null = null;
+let pdfLoading: Promise<PdfEngine> | null = null;
 let latestRankId = 0;
 
 function loadMatchEngine(): Promise<MatchEngine> {
@@ -47,6 +51,19 @@ function loadCvEngine(): Promise<CvEngine> {
       throw error;
     });
   return cvLoading;
+}
+
+function loadPdfEngine(): Promise<PdfEngine> {
+  pdfLoading ??= import("@/lib/wasm/cw_pdf_wasm")
+    .then(async (engine) => {
+      await engine.default();
+      return engine;
+    })
+    .catch((error: unknown) => {
+      pdfLoading = null; // allow the next request to retry (e.g. after a transient network error)
+      throw error;
+    });
+  return pdfLoading;
 }
 
 workerScope.onmessage = (event: MessageEvent<WasmWorkerRequest>) => {
@@ -87,6 +104,32 @@ async function handleRequest(req: WasmWorkerRequest): Promise<void> {
       workerScope.postMessage({ id: req.id, ok: true, json });
     } catch (error) {
       workerScope.postMessage({ id: req.id, ok: false, error: formatEngineError(error) });
+    }
+    return;
+  }
+
+  if (req.kind === "pdf") {
+    let pdfEngine: PdfEngine;
+    let cvEngine: CvEngine;
+    try {
+      [pdfEngine, cvEngine] = await Promise.all([loadPdfEngine(), loadCvEngine()]);
+    } catch (error) {
+      workerScope.postMessage({
+        id: req.id,
+        ok: false,
+        error: formatEngineError(error),
+      });
+      return;
+    }
+
+    try {
+      const text = pdfEngine.extract_pdf_text(new Uint8Array(req.buffer));
+      const utf8 = textEncoder.encode(text);
+      const json =
+        req.op === "parse_cv" ? cvEngine.parse_cv(utf8, "txt") : cvEngine.cv_sections(utf8, "txt");
+      workerScope.postMessage({ id: req.id, ok: true, json });
+    } catch (error) {
+      workerScope.postMessage({ id: req.id, ok: false, error: formatCvError(error) });
     }
     return;
   }
