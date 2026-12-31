@@ -104,6 +104,20 @@ test.describe("hero headline and conversion", () => {
     const pauseButton = hero(page).getByRole("button", { name: "Pausar el titular" });
     await expect(pauseButton).toBeVisible();
     await expect(pauseButton).toHaveAttribute("aria-pressed", "false");
+    const toggleStyle = await pauseButton.evaluate((el) => {
+      const s = getComputedStyle(el);
+      const rect = el.getBoundingClientRect();
+      return {
+        bg: s.backgroundColor,
+        borderTopWidth: parseFloat(s.borderTopWidth),
+        height: rect.height,
+        hasIcon: Boolean(el.querySelector("svg[aria-hidden='true']")),
+      };
+    });
+    expect(toggleStyle.bg).toBe("rgba(0, 0, 0, 0)");
+    expect(toggleStyle.borderTopWidth).toBe(0);
+    expect(toggleStyle.height).toBeGreaterThanOrEqual(44);
+    expect(toggleStyle.hasIcon).toBe(true);
     const first = await activeWord(page);
     await expect.poll(() => activeWord(page), { timeout: 5000 }).not.toBe(first);
 

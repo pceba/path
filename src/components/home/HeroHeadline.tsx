@@ -8,7 +8,6 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import { Button } from "@/components/ui/Button";
 import styles from "./hero.module.css";
 
 /** One rotation step. The brief fixes it at 2.5 s. */
@@ -157,13 +156,32 @@ export function HeroHeadline({
       {children}
       {words.length > 1 ? (
         <span className={styles.pauseWrap}>
-          <Button
-            variant="secondary"
+          <button
+            type="button"
+            className={styles.pauseToggle}
             aria-pressed={userPaused}
             onClick={() => setUserPaused((value) => !value)}
           >
+            <svg
+              className={styles.pauseIcon}
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+              focusable="false"
+            >
+              {userPaused ? (
+                <path
+                  d="M4.25 2.75a.75.75 0 0 1 1.13-.65l8.25 5.25a.75.75 0 0 1 0 1.3l-8.25 5.25a.75.75 0 0 1-1.13-.65V2.75Z"
+                  fill="currentColor"
+                />
+              ) : (
+                <>
+                  <rect x="3.5" y="2.5" width="3" height="11" rx="0.75" fill="currentColor" />
+                  <rect x="9.5" y="2.5" width="3" height="11" rx="0.75" fill="currentColor" />
+                </>
+              )}
+            </svg>
             {userPaused ? "Reanudar el titular" : "Pausar el titular"}
-          </Button>
+          </button>
         </span>
       ) : null}
     </>
