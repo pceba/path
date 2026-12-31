@@ -71,7 +71,7 @@ const ALLOWED_ITEMS = [
   "Programas de prácticas, graduados, becas y eventos oficiales en su industria correspondiente.",
   "Un único espacio patrocinado y etiquetado por número en Path Semanal.",
   "Retos prácticos y talleres coorganizados con asociaciones universitarias colaboradoras.",
-  "Enlace directo a vuestra web oficial de empleo con fechas exactas de inicio y baja automática.",
+  "Enlace directo a tu web oficial de empleo con fechas exactas de inicio y baja automática.",
 ] as const;
 
 const RED_LINE_ITEMS = [
@@ -90,7 +90,7 @@ const REPORT_DELIVERABLES = [
   {
     index: "2",
     title: "Clics al enlace oficial medidos en servidor",
-    body: "Número total de clics hacia vuestra página oficial de convocatoria o evento, medidos de forma transparente en el salto saliente.",
+    body: "Número total de clics hacia tu página oficial de convocatoria o evento, medidos de forma transparente en el salto saliente.",
   },
   {
     index: "3",
@@ -115,7 +115,7 @@ export default function ParaEmpresasPage() {
       <PageHeader
         aside={<Scene kind="companies" />}
         eyebrow="Para empresas y organizaciones"
-        title="Llega a estudiantes que preparan vuestros procesos en España"
+        title="Llega a estudiantes que preparan tus procesos en España"
         lead="Path es una guía gratuita y con fuentes para empezar una carrera. Los estudiantes leen y practican siempre gratis; las empresas y organizaciones financian el proyecto con visibilidad contextual, etiquetada y separada del contenido editorial, sin cookies ni rastreo."
         actions={
           <>
@@ -305,7 +305,7 @@ export default function ParaEmpresasPage() {
           <div className={styles.ctaInner}>
             <div className={styles.ctaCopy}>
               <h2 id="piloto-titulo" className={styles.ctaTitle}>
-                Hablamos 15 minutos sobre vuestra próxima convocatoria
+                Hablamos 15 minutos sobre tu próxima convocatoria
               </h2>
               <p className={styles.ctaLead}>
                 Revisamos contigo las cifras agregadas vigentes de tu industria, valoramos si encaja

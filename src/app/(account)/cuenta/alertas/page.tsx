@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { requireOnboardedAccount } from "../onboarding";
 import { Checkbox, Panel } from "@/components/ui/Form";
 import { Notice } from "@/components/ui/Notice";
 import { Page } from "@/components/ui/Page";
@@ -38,10 +37,7 @@ type Search = Promise<Record<string, string | undefined>>;
 
 export default async function AlertasPage({ searchParams }: { searchParams: Search }) {
   const sp = await searchParams;
-  const supabase = await createClient();
-  if (!supabase) redirect("/entrar?error=config");
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) redirect("/entrar?next=/cuenta/alertas");
+  const { supabase } = await requireOnboardedAccount("/cuenta/alertas");
 
   const { data: sub } = await supabase
     .from("alert_subscriptions")

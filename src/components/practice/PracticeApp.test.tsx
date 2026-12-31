@@ -14,8 +14,14 @@ vi.mock("@/components/ui/useDynamicModule", async (importOriginal) => {
   };
 });
 
-import { getModeMeta } from "@/lib/practice/mode-meta";
-import { downloadPracticeTranscript, PracticeApp } from "./PracticeApp";
+import { getModeMeta, START_MESSAGE } from "@/lib/practice/mode-meta";
+import {
+  buildPracticeSystemPrompt,
+  downloadPracticeTranscript,
+  PracticeApp,
+  resolveSelectedQuestionOnModeChange,
+  type SelectedQuestion,
+} from "./PracticeApp";
 
 function makeState<T>(overrides: Partial<DynamicModuleState<T>> = {}): DynamicModuleState<T> {
   return {
@@ -117,5 +123,62 @@ describe("PracticeApp lazy modules", () => {
     expect(source).not.toMatch(/\bimport\s*\(/);
     expect(source).not.toMatch(/prompts\//);
     expect(source).not.toMatch(/runtime\//);
+  });
+});
+
+describe("PracticeApp selected question", () => {
+  const sampleQuestion: SelectedQuestion = {
+    id: "tecnica-dcf",
+    topic: "Flujos descontados (DCF) y WACC",
+    text: "¿En qué consiste un DCF, cómo llegas al flujo de caja libre y qué representa el WACC?",
+    mode: "tecnicas",
+  };
+
+  beforeEach(() => {
+    mockUseDynamicModule.mockReset();
+    mockUseDynamicModule
+      .mockReturnValueOnce(makeState({ status: "loading" }))
+      .mockReturnValueOnce(makeState({ status: "idle" }))
+      .mockReturnValueOnce(makeState({ status: "idle" }))
+      .mockReturnValueOnce(makeState({ status: "loading" }))
+      .mockReturnValueOnce(makeState({ status: "idle" }));
+  });
+
+  it("renders the selected question banner in setup with topic, text, and free-mode button", () => {
+    const out = renderToStaticMarkup(
+      <PracticeApp initialMode={sampleQuestion.mode} initialQuestion={sampleQuestion} />,
+    );
+    expect(out).toContain('data-testid="selected-question-banner"');
+    expect(out).toContain("Pregunta elegida");
+    expect(out).toContain("La IA abrirá la sesión con esta pregunta del banco.");
+    expect(out).toContain(sampleQuestion.topic);
+    expect(out).toContain(sampleQuestion.text);
+    expect(out).toContain("Practicar en modo libre");
+  });
+
+  it("falls back to generic setup without a selected question banner when initialQuestion is omitted", () => {
+    const out = renderToStaticMarkup(<PracticeApp initialMode="tecnicas" />);
+    expect(out).not.toContain('data-testid="selected-question-banner"');
+    expect(out).not.toContain("Practicar en modo libre");
+  });
+
+  it("clears the selected question when switching to a different mode, and keeps it on same mode", () => {
+    expect(
+      resolveSelectedQuestionOnModeChange("tecnicas", "consultoria", sampleQuestion),
+    ).toBeNull();
+    expect(resolveSelectedQuestionOnModeChange("tecnicas", "tecnicas", sampleQuestion)).toBe(
+      sampleQuestion,
+    );
+  });
+
+  it("seeds the system prompt with the selected question while keeping base prompt unchanged when omitted", () => {
+    const base = "Eres un entrevistador técnico.";
+    expect(buildPracticeSystemPrompt(base, null)).toBe(base);
+
+    const seeded = buildPracticeSystemPrompt(base, sampleQuestion);
+    expect(seeded.startsWith(base)).toBe(true);
+    expect(seeded).toContain(sampleQuestion.topic);
+    expect(seeded).toContain(sampleQuestion.text);
+    expect(seeded).toContain(START_MESSAGE);
   });
 });

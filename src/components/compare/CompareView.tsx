@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
+import { useTopStickyInset } from "@/components/ui/useTopStickyInset";
 import {
   INDUSTRY_META,
   pageHref,
@@ -72,6 +73,8 @@ export function CompareView({ initial }: { initial?: IndustrySlug[] }) {
       cur.includes(slug) ? cur.filter((s) => s !== slug) : cur.length >= MAX ? cur : [...cur, slug],
     );
   const picked = ORDER.filter((i) => selected.includes(i.slug));
+  const theadRef = useRef<HTMLTableSectionElement>(null);
+  useTopStickyInset(theadRef, picked.length >= MIN);
 
   return (
     <div className={styles.root}>
@@ -96,7 +99,7 @@ export function CompareView({ initial }: { initial?: IndustrySlug[] }) {
           <div className={styles.tableWrap} data-testid="compare-table">
             <table className={styles.table}>
               <caption className="sr-only">Comparación de industrias</caption>
-              <thead>
+              <thead ref={theadRef}>
                 <tr>
                   <td />
                   {picked.map((i) => (

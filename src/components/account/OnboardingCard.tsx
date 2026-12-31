@@ -1,82 +1,146 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { ButtonLink } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { announce } from "@/components/ui/LiveRegion";
 import { Progress } from "@/components/ui/Progress";
+import { ROUTES } from "@/components/ui/site-data";
+import { Tag } from "@/components/ui/Tag";
 import { loadProfile } from "@/components/match/profile-store";
+import { GUIDE_PROGRESS_EVENT, readAllProgress } from "@/lib/guide/progress";
 import { loadLocal } from "@/lib/tracker/store";
 import {
   currentStep,
+  dismissOnboarding,
   doneSteps,
   loadState,
+  ONBOARDING_EVENT,
   STEP_IDS,
   type OnboardingState,
   type StepId,
 } from "@/lib/onboarding/state";
 import styles from "./account-ui.module.css";
 
-const NEXT: Record<StepId, string> = {
-  diagnostico: "Hacer el diagnóstico",
-  guia: "Elegir una guía",
-  encaje: "Probar Encaje",
-  candidatura: "Añadir una candidatura",
+export const STEP_LINKS: Record<StepId, { label: string; href: string }> = {
+  diagnostico: { label: "Hacer el diagnóstico", href: ROUTES.diagnostic },
+  guia: { label: "Elegir una guía", href: ROUTES.industries },
+  encaje: { label: "Probar Encaje", href: ROUTES.fit },
+  candidatura: { label: "Añadir una candidatura", href: ROUTES.tracker },
 };
+
+export interface OnboardingCardProps {
+  remoteApplications: number;
+  hasTargetIndustries?: boolean;
+}
+
+export function readDetectedSteps({
+  remoteApplications,
+  hasTargetIndustries = false,
+}: OnboardingCardProps): OnboardingState {
+  const detected: OnboardingState = {};
+  if (hasTargetIndustries) detected.diagnostico = true;
+  if (Object.keys(readAllProgress()).length > 0) detected.guia = true;
+  if (loadProfile()) detected.encaje = true;
+  if (remoteApplications > 0 || loadLocal().length > 0) detected.candidatura = true;
+  return detected;
+}
+
+export function getOnboardingViewModel(state: OnboardingState, detected: OnboardingState) {
+  const done = doneSteps(state, detected);
+  const next = currentStep(done);
+  return {
+    done,
+    next,
+    nextAction: next ? STEP_LINKS[next] : null,
+    completed: next === null,
+    dismissed: state.dismissed === true,
+  };
+}
 
 function subscribe(cb: () => void) {
   window.addEventListener("storage", cb);
-  return () => window.removeEventListener("storage", cb);
+  window.addEventListener(GUIDE_PROGRESS_EVENT, cb);
+  window.addEventListener(ONBOARDING_EVENT, cb);
+  return () => {
+    window.removeEventListener("storage", cb);
+    window.removeEventListener(GUIDE_PROGRESS_EVENT, cb);
+    window.removeEventListener(ONBOARDING_EVENT, cb);
+  };
 }
 
 /**
- * How far the visitor got on the four-step path (`/empezar`). Reads the same browser state as
- * that page (`path.onboarding.v1` plus the local profile and tracker); signed-in applications
- * kept in Supabase count too, so the step is not "pending" for someone who already has a board.
+ * Tracks the four-step onboarding path on `/cuenta`. Auto-detects progress from account props
+ * (`target_industries`, synced `applications`) and browser-local signals (`path.onboarding.v1`,
+ * `path:guide-read`, Encaje profile, and local tracker), links straight to the next incomplete
+ * tool, and can be dismissed locally in this browser.
  */
-export function OnboardingCard({ remoteApplications }: { remoteApplications: number }) {
+export function OnboardingCard({
+  remoteApplications,
+  hasTargetIndustries = false,
+}: OnboardingCardProps) {
   const snapshot = useSyncExternalStore(
     subscribe,
-    () => {
-      const detected: OnboardingState = {};
-      if (loadProfile()) detected.encaje = true;
-      if (remoteApplications > 0 || loadLocal().length > 0) detected.candidatura = true;
-      return JSON.stringify({ state: loadState(), detected });
-    },
+    () =>
+      JSON.stringify({
+        state: loadState(),
+        detected: readDetectedSteps({ remoteApplications, hasTargetIndustries }),
+      }),
     () => "",
   );
   const ready = snapshot !== "";
   const { state, detected } = ready
     ? (JSON.parse(snapshot) as { state: OnboardingState; detected: OnboardingState })
     : { state: {}, detected: {} };
-  const done = doneSteps(state, detected);
-  const next = currentStep(done);
+  const view = getOnboardingViewModel(state, detected);
+
+  if (ready && view.dismissed) return null;
+
+  function handleDismiss() {
+    dismissOnboarding();
+    announce("Tarjeta Tu camino ocultada.");
+  }
 
   return (
-    <Card
-      headingLevel="h2"
-      title="Tu camino"
-      footer={
-        <div>
-          <ButtonLink href="/empezar" variant={next ? "accent" : "secondary"} arrow={Boolean(next)}>
-            {next ? NEXT[next] : "Repasar los pasos"}
-          </ButtonLink>
+    <div className={styles.wide}>
+      <Card
+        headingLevel="h2"
+        title="Tu camino"
+        action={ready && view.completed ? <Tag tone="success">Completado</Tag> : undefined}
+        footer={
+          <div className={styles.row}>
+            {view.nextAction ? (
+              <ButtonLink href={view.nextAction.href} variant="accent" arrow>
+                {view.nextAction.label}
+              </ButtonLink>
+            ) : null}
+            <Button
+              variant={view.completed ? "secondary" : "ghost"}
+              onClick={handleDismiss}
+              aria-label="Ocultar Tu camino"
+            >
+              Ocultar
+            </Button>
+          </div>
+        }
+      >
+        <div className={styles.onboard}>
+          <Progress
+            variant="ring"
+            label="Pasos del camino completados"
+            value={ready ? view.done.size : 0}
+            max={STEP_IDS.length}
+          />
+          <p className={styles.onboardText}>
+            <strong>{ready ? `${view.done.size} de ${STEP_IDS.length} pasos hechos` : " "}</strong>
+            <span className={styles.muted}>
+              {ready && view.completed
+                ? "Ya has completado los cuatro pasos. Puedes ocultar esta tarjeta para ver tus candidaturas arriba."
+                : "Diagnóstico, guía, Encaje y tu primera candidatura. Se guarda en este navegador."}
+            </span>
+          </p>
         </div>
-      }
-    >
-      <div className={styles.onboard}>
-        <Progress
-          variant="ring"
-          label="Pasos del camino completados"
-          value={ready ? done.size : 0}
-          max={STEP_IDS.length}
-        />
-        <p className={styles.onboardText}>
-          <strong>{ready ? `${done.size} de ${STEP_IDS.length} pasos hechos` : " "}</strong>
-          <span className={styles.muted}>
-            Diagnóstico, guía, Encaje y tu primera candidatura. Se guarda en este navegador.
-          </span>
-        </p>
-      </div>
-    </Card>
+      </Card>
+    </div>
   );
 }

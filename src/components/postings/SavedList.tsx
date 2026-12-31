@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState, type RefObject } from "react";
+import { TrackedStatus } from "@/components/tracker/TrackedStatus";
+import { useTrackedRefs } from "@/components/tracker/useTrackedRefs";
 import { Button } from "@/components/ui/Button";
 import { toast } from "@/components/ui/Toast";
 import { focusHeadingFallback, useListRemovalFocus } from "@/lib/a11y/focus";
@@ -9,6 +11,7 @@ import { unsavePosting } from "@/lib/saved/actions";
 import { savedToApplicationDraft } from "@/lib/saved/derive";
 import type { SavedItem } from "@/lib/saved/types";
 import { addPostingApplication } from "@/lib/tracker/actions";
+import { savedItemToTrackedRef, type TrackedRef } from "@/lib/tracker/tracked-refs";
 import { formatDay } from "./format";
 import styles from "./postings.module.css";
 
@@ -18,15 +21,18 @@ import styles from "./postings.module.css";
  */
 export function SavedList({
   items,
+  trackedRefs = [],
   fallbackRef,
 }: {
   items: SavedItem[];
+  trackedRefs?: TrackedRef[];
   fallbackRef?: RefObject<HTMLElement | null>;
 }) {
   const router = useRouter();
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
   const [busy, setBusy] = useState<string | null>(null);
   const linkRefs = useRef<Map<string, HTMLAnchorElement>>(new Map());
+  const tracked = useTrackedRefs({ signedIn: true, initialRefs: trackedRefs });
   const shown = items.filter((i) => !gone.has(i.ref));
   const shownIds = shown.map((i) => i.ref);
 
@@ -58,6 +64,7 @@ export function SavedList({
     try {
       const r = await addPostingApplication(savedToApplicationDraft(item));
       if (r.error) return toast(r.error);
+      tracked.markTracked(savedItemToTrackedRef(item));
       toast(
         r.duplicate
           ? "Ya está en tus candidaturas."
@@ -76,6 +83,7 @@ export function SavedList({
     <ul className={styles.savedList} aria-label="Ofertas guardadas" data-testid="saved-list">
       {shown.map((item) => {
         const saved = formatDay(item.created_at);
+        const trackedStage = tracked.getPostingStage(item.ref);
         return (
           <li key={item.ref} className={styles.savedItem} data-testid="saved-item">
             <div className={styles.savedMain}>
@@ -99,14 +107,18 @@ export function SavedList({
               {saved ? <p className={styles.savedDate}>Guardada el {saved}</p> : null}
             </div>
             <div className={styles.savedActions}>
-              <Button
-                variant="secondary"
-                disabled={busy === item.ref}
-                onClick={() => addToTracker(item)}
-              >
-                Añadir a candidaturas
-                <span className="sr-only"> ({item.data.title})</span>
-              </Button>
+              {trackedStage ? (
+                <TrackedStatus stage={trackedStage} contextLabel={item.data.title} />
+              ) : (
+                <Button
+                  variant="secondary"
+                  disabled={busy === item.ref}
+                  onClick={() => addToTracker(item)}
+                >
+                  Añadir a candidaturas
+                  <span className="sr-only"> ({item.data.title})</span>
+                </Button>
+              )}
               <Button variant="ghost" disabled={busy === item.ref} onClick={() => remove(item)}>
                 Quitar
                 <span className="sr-only"> {item.data.title} de guardadas</span>

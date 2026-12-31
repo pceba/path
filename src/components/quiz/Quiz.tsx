@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Tag } from "@/components/ui/Tag";
 import { useFocusOnTransition } from "@/lib/a11y/focus";
 import { getIndustryMeta } from "../../../content/catalog-meta";
+import { markStepDone } from "@/lib/onboarding/state";
 import { QUESTIONS, QUIZ_INDUSTRIES, type QuizIndustry } from "@/lib/quiz/questions";
 import { decodeAnswers, encodeAnswers, rank, reasons } from "@/lib/quiz/score";
 import { formatDiagnosticShareText } from "@/lib/share/format";
@@ -42,6 +43,7 @@ export function Quiz() {
   useFocusOnTransition(transitionKey, shared ? resultTitleRef : questionTitleRef);
 
   function finish(final: (number | null)[]) {
+    markStepDone("diagnostico");
     setHash(HASH_KEY + encodeAnswers(final));
   }
   function restart() {

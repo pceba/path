@@ -19,7 +19,8 @@ test.describe("/semanal (Path Semanal)", () => {
     await expect(main).toContainText("Un consejo práctico");
 
     await expect(main).toContainText("Sin píxeles de apertura ni rastreo de clics.");
-    await expect(main).toContainText("Doble confirmación (double opt-in)");
+    await expect(main).toContainText("Doble confirmación.");
+    await expect(main).not.toContainText("double opt-in");
     await expect(main).toContainText("Baja en un clic");
     await expect(main).toContainText(
       "Tus intereses por industria solo se agregan de forma anónima.",
@@ -103,7 +104,21 @@ test.describe("/semanal (Path Semanal)", () => {
       form: { "List-Unsubscribe": "One-Click" },
     });
     expect(bajaPostRes.status()).toBe(400);
+    expect(await bajaPostRes.text()).toBe("Enlace no válido");
     expect(bajaPostRes.headers()["cache-control"]).toContain("no-store");
     expect(bajaPostRes.headers()["referrer-policy"]).toBe("no-referrer");
+
+    const validToken = "00000000-0000-4000-8000-000000000000";
+    const bajaValidRes = await request.post(`/api/newsletter/baja?token=${validToken}`, {
+      form: { "List-Unsubscribe": "One-Click" },
+    });
+    expect([200, 503]).toContain(bajaValidRes.status());
+    const bajaValidBody = await bajaValidRes.text();
+    expect(bajaValidBody).toBe(
+      bajaValidRes.status() === 503 ? "Inténtalo de nuevo más tarde" : "OK",
+    );
+    expect(bajaValidBody).not.toContain(validToken);
+    expect(bajaValidRes.headers()["cache-control"]).toContain("no-store");
+    expect(bajaValidRes.headers()["referrer-policy"]).toBe("no-referrer");
   });
 });

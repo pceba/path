@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { Icon } from "@/components/icons";
+import { Button } from "@/components/ui/Button";
 import { focusHeadingFallback, useReturnFocus } from "@/lib/a11y/focus";
 import { downloadBlobFile } from "@/lib/browser/download";
 import {
@@ -211,10 +212,34 @@ export function ChapterNotesPanel({ noteKey, title, href }: StudyToolbarProps) {
   // Null means follow `storedNote`; non-null holds the live value while typing before debounce flushes.
   const [draft, setDraft] = useState<string | null>(null);
   const [savedNotice, setSavedNotice] = useState(false);
+  const [confirmingClear, setConfirmingClear] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latestDraftRef = useRef<string | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const clearTriggerRef = useRef<HTMLButtonElement>(null);
+  const clearConfirmRef = useRef<HTMLDivElement>(null);
+  const shouldReturnClearFocusRef = useRef(false);
 
   const value = draft ?? storedNote;
+
+  useReturnFocus(confirmingClear, clearTriggerRef, textareaRef, {
+    initialFocusRef: clearConfirmRef,
+    shouldReturnFocus: () => shouldReturnClearFocusRef.current,
+  });
+
+  // Cancel clear confirmation if the notes panel is closed externally (e.g. via the toolbar toggle).
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onPanelChange = (event: Event) => {
+      const detail = (event as CustomEvent<{ noteKey?: string; open?: boolean }>).detail;
+      if (detail?.noteKey === noteKey && detail.open === false) {
+        shouldReturnClearFocusRef.current = false;
+        setConfirmingClear(false);
+      }
+    };
+    window.addEventListener(PANEL_EVENT, onPanelChange);
+    return () => window.removeEventListener(PANEL_EVENT, onPanelChange);
+  }, [noteKey]);
 
   const flushNote = useCallback(
     (nextText: string) => {
@@ -240,6 +265,8 @@ export function ChapterNotesPanel({ noteKey, title, href }: StudyToolbarProps) {
   }, [href, noteKey, title]);
 
   const handleNoteChange = (nextText: string) => {
+    shouldReturnClearFocusRef.current = false;
+    setConfirmingClear(false);
     setDraft(nextText);
     latestDraftRef.current = nextText;
     setSavedNotice(false);
@@ -266,6 +293,8 @@ export function ChapterNotesPanel({ noteKey, title, href }: StudyToolbarProps) {
   };
 
   const handleClearNote = () => {
+    shouldReturnClearFocusRef.current = true;
+    setConfirmingClear(false);
     if (timerRef.current) {
       clearTimeout(timerRef.current);
       timerRef.current = null;
@@ -313,7 +342,11 @@ export function ChapterNotesPanel({ noteKey, title, href }: StudyToolbarProps) {
           type="button"
           className={styles.closeBtn}
           aria-label="Cerrar panel de notas"
-          onClick={() => setNotesPanelOpen(noteKey, false)}
+          onClick={() => {
+            shouldReturnClearFocusRef.current = false;
+            setConfirmingClear(false);
+            setNotesPanelOpen(noteKey, false);
+          }}
         >
           <Icon name="close" size={16} className={styles.icon} />
         </button>
@@ -324,6 +357,7 @@ export function ChapterNotesPanel({ noteKey, title, href }: StudyToolbarProps) {
           Tus notas sobre este capítulo
         </label>
         <textarea
+          ref={textareaRef}
           id={textareaId}
           className={styles.textarea}
           rows={4}
@@ -342,17 +376,54 @@ export function ChapterNotesPanel({ noteKey, title, href }: StudyToolbarProps) {
         </p>
 
         <div className={styles.panelActions}>
-          <button
-            type="button"
-            className={styles.secondaryBtn}
-            disabled={value.length === 0}
-            onClick={handleClearNote}
-          >
-            Borrar nota
-          </button>
-          <button type="button" className={styles.secondaryBtn} onClick={handleExportMarkdown}>
-            Descargar notas (.md)
-          </button>
+          {confirmingClear ? (
+            <div
+              ref={clearConfirmRef}
+              tabIndex={-1}
+              role="group"
+              aria-label="Confirmar borrado de nota"
+              className={styles.confirmGroup}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  e.preventDefault();
+                  shouldReturnClearFocusRef.current = true;
+                  setConfirmingClear(false);
+                }
+              }}
+            >
+              <p className={styles.confirmText}>¿Borrar esta nota? No se puede deshacer.</p>
+              <div className={styles.confirmActions}>
+                <Button type="button" variant="danger" onClick={handleClearNote}>
+                  Sí, borrar nota
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    shouldReturnClearFocusRef.current = true;
+                    setConfirmingClear(false);
+                  }}
+                >
+                  Cancelar
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <button
+                ref={clearTriggerRef}
+                type="button"
+                className={styles.secondaryBtn}
+                disabled={value.length === 0}
+                onClick={() => setConfirmingClear(true)}
+              >
+                Borrar nota
+              </button>
+              <button type="button" className={styles.secondaryBtn} onClick={handleExportMarkdown}>
+                Descargar notas (.md)
+              </button>
+            </>
+          )}
         </div>
       </div>
     </section>

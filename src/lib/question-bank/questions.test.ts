@@ -8,6 +8,7 @@ import {
   bankHref,
   countByType,
   filterQuestions,
+  findQuestion,
   fold,
   hasOwnQuestions,
   parseType,
@@ -136,8 +137,18 @@ describe("urls", () => {
     );
   });
 
-  it("links to the practice page with the mode", () => {
+  it("links to the practice page with the mode and question id", () => {
     const q = QUESTIONS.find((x) => x.id === "tecnica-dcf")!;
-    expect(practiceHref(q)).toBe("/preparacion/practica-ia?modo=tecnicas");
+    expect(practiceHref(q)).toBe("/preparacion/practica-ia?modo=tecnicas&pregunta=tecnica-dcf");
+  });
+
+  it("finds a question by id and returns undefined for unknown or empty ids", () => {
+    const found = findQuestion("tecnica-dcf");
+    expect(found).toBeDefined();
+    expect(found?.id).toBe("tecnica-dcf");
+    expect(found?.mode).toBe("tecnicas");
+    expect(findQuestion("no-existe")).toBeUndefined();
+    expect(findQuestion("")).toBeUndefined();
+    expect(findQuestion(undefined)).toBeUndefined();
   });
 });

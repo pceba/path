@@ -10,7 +10,7 @@ import {
 } from "react";
 import { Button } from "@/components/ui/Button";
 import { Tag } from "@/components/ui/Tag";
-import { nextRovingIndex, useFocusOnTransition } from "@/lib/a11y/focus";
+import { nextRovingIndex, useFocusOnTransition, useReturnFocus } from "@/lib/a11y/focus";
 import {
   countMastered,
   FLASHCARD_INDUSTRIES,
@@ -67,6 +67,9 @@ export function FlashcardDrill() {
   const filterRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const cardBtnRef = useRef<HTMLButtonElement>(null);
   const completeHeadingRef = useRef<HTMLHeadingElement>(null);
+  const resetTriggerRef = useRef<HTMLButtonElement>(null);
+  const resetConfirmRef = useRef<HTMLDivElement>(null);
+  const shouldReturnResetFocusRef = useRef(false);
   const interactedRef = useRef(false);
 
   const progress = useSyncExternalStore(
@@ -88,6 +91,7 @@ export function FlashcardDrill() {
   const [nowMsOverride, setNowMsOverride] = useState<number | null>(null);
   const nowMs = nowMsOverride ?? initialNowMs;
   const [announcement, setAnnouncement] = useState("");
+  const [confirmingReset, setConfirmingReset] = useState(false);
 
   const queue = nextCardQueue(FLASHCARDS, progress, { industry, dueOnly }, nowMs);
   const activeCard = dueOnly ? queue[0] : queue[sessionCursor % Math.max(1, queue.length)];
@@ -99,6 +103,10 @@ export function FlashcardDrill() {
 
   useFocusOnTransition(isComplete, isComplete ? completeHeadingRef : cardBtnRef, {
     shouldFocus: () => interactedRef.current,
+  });
+  useReturnFocus(confirmingReset, resetTriggerRef, cardBtnRef, {
+    initialFocusRef: resetConfirmRef,
+    shouldReturnFocus: () => shouldReturnResetFocusRef.current,
   });
 
   const handleRate = useCallback(
@@ -120,8 +128,22 @@ export function FlashcardDrill() {
     [activeCard, dueOnly],
   );
 
-  // Keyboard shortcuts: 1/2/3 when flipped and focus is inside the drill (not in a text input).
+  // Keyboard shortcuts: Escape cancels reset confirmation; 1/2/3 rate when flipped and focus is
+  // inside the drill (not in a text input or the reset confirmation group).
   function handleDrillKeyDown(e: ReactKeyboardEvent<HTMLDivElement>) {
+    if (confirmingReset && e.key === "Escape") {
+      e.preventDefault();
+      shouldReturnResetFocusRef.current = true;
+      setConfirmingReset(false);
+      return;
+    }
+    if (
+      confirmingReset &&
+      e.target instanceof Node &&
+      resetConfirmRef.current?.contains(e.target)
+    ) {
+      return;
+    }
     if (!flipped || !activeCard) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (isInteractiveTarget(e.target)) return;
@@ -138,12 +160,16 @@ export function FlashcardDrill() {
   }
 
   function handleRevealAnswer() {
+    shouldReturnResetFocusRef.current = false;
+    setConfirmingReset(false);
     setFlipped(true);
     cardBtnRef.current?.focus();
   }
 
   function handleIndustryChange(next: FlashcardFilter) {
     interactedRef.current = true;
+    shouldReturnResetFocusRef.current = false;
+    setConfirmingReset(false);
     setIndustry(next);
     setFlipped(false);
     setSessionCursor(0);
@@ -163,6 +189,8 @@ export function FlashcardDrill() {
 
   function handleToggleDueOnly() {
     interactedRef.current = true;
+    shouldReturnResetFocusRef.current = false;
+    setConfirmingReset(false);
     setDueOnly((prev) => {
       const next = !prev;
       setFlipped(false);
@@ -176,6 +204,8 @@ export function FlashcardDrill() {
 
   function handleResetProgress() {
     interactedRef.current = true;
+    shouldReturnResetFocusRef.current = true;
+    setConfirmingReset(false);
     resetFlashcards();
     setFlipped(false);
     setSessionReviewed(0);
@@ -187,6 +217,8 @@ export function FlashcardDrill() {
 
   function handleReviewAll() {
     interactedRef.current = true;
+    shouldReturnResetFocusRef.current = false;
+    setConfirmingReset(false);
     setDueOnly(false);
     setFlipped(false);
     setSessionCursor(0);
@@ -194,6 +226,36 @@ export function FlashcardDrill() {
   }
 
   const cardProgress = activeCard ? progress[activeCard.id] : undefined;
+
+  const resetConfirmPrompt = (
+    <div
+      ref={resetConfirmRef}
+      tabIndex={-1}
+      role="group"
+      aria-label="Confirmar reinicio de progreso"
+      className={styles.confirmGroup}
+    >
+      <p className={styles.confirmText}>
+        ¿Reiniciar todo el progreso de las {FLASHCARDS.length} tarjetas en este navegador? No se
+        puede deshacer.
+      </p>
+      <div className={styles.confirmActions}>
+        <Button type="button" variant="danger" onClick={handleResetProgress}>
+          Sí, reiniciar progreso
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={() => {
+            shouldReturnResetFocusRef.current = true;
+            setConfirmingReset(false);
+          }}
+        >
+          Cancelar
+        </Button>
+      </div>
+    </div>
+  );
 
   return (
     <div className={drill.card} data-testid="flashcard-drill" onKeyDown={handleDrillKeyDown}>
@@ -280,9 +342,18 @@ export function FlashcardDrill() {
                 Ver las 7 industrias
               </Button>
             ) : null}
-            <Button type="button" variant="ghost" onClick={handleResetProgress}>
-              Reiniciar progreso
-            </Button>
+            {confirmingReset ? (
+              resetConfirmPrompt
+            ) : (
+              <Button
+                ref={resetTriggerRef}
+                type="button"
+                variant="ghost"
+                onClick={() => setConfirmingReset(true)}
+              >
+                Reiniciar progreso
+              </Button>
+            )}
           </div>
         </div>
       ) : (
@@ -309,7 +380,11 @@ export function FlashcardDrill() {
               aria-expanded={flipped}
               aria-controls={answerId}
               data-testid="flashcard-surface"
-              onClick={() => setFlipped((prev) => !prev)}
+              onClick={() => {
+                shouldReturnResetFocusRef.current = false;
+                setConfirmingReset(false);
+                setFlipped((prev) => !prev);
+              }}
             >
               <span className={styles.faceEyebrow}>Pregunta de entrevista</span>
               <span className={styles.questionText} data-testid="flashcard-question">
@@ -388,9 +463,18 @@ export function FlashcardDrill() {
                 Ver respuesta
               </Button>
               {masteredCount > 0 ? (
-                <Button type="button" variant="ghost" onClick={handleResetProgress}>
-                  Reiniciar progreso
-                </Button>
+                confirmingReset ? (
+                  resetConfirmPrompt
+                ) : (
+                  <Button
+                    ref={resetTriggerRef}
+                    type="button"
+                    variant="ghost"
+                    onClick={() => setConfirmingReset(true)}
+                  >
+                    Reiniciar progreso
+                  </Button>
+                )
               ) : null}
             </div>
           )}

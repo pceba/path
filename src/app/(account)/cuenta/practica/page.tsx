@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { assertOnboarded, requireAccountAuth } from "../onboarding";
 import { ButtonLink } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Form";
 import { Notice } from "@/components/ui/Notice";
@@ -21,16 +20,14 @@ const ADULT_AGE = 18;
  * it (the proxy sends everything under /cuenta to sign-in).
  */
 export default async function PracticaCuentaPage() {
-  const supabase = await createClient();
-  if (!supabase) redirect("/entrar?error=config");
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) redirect("/entrar?next=/cuenta/practica");
+  const { supabase, user } = await requireAccountAuth("/cuenta/practica");
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("birth_year")
-    .eq("id", auth.user.id)
+    .select("birth_year, onboarded_at")
+    .eq("id", user.id)
     .maybeSingle();
+  assertOnboarded(profile, "/cuenta/practica");
   const underAge =
     typeof profile?.birth_year === "number" &&
     new Date().getFullYear() - profile.birth_year < ADULT_AGE;

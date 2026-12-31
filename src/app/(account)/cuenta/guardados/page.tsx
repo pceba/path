@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { getServerAuth } from "@/lib/supabase/server";
+import { requireOnboardedAccount } from "../onboarding";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Notice } from "@/components/ui/Notice";
@@ -9,6 +8,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { SavedImportBanner } from "@/components/postings/SavedImportBanner";
 import { SavedList } from "@/components/postings/SavedList";
 import { fetchSavedItems } from "@/lib/saved/query";
+import { fetchTrackedRefs } from "@/lib/tracker/query";
 
 export const metadata: Metadata = { title: "Ofertas guardadas", robots: { index: false } };
 
@@ -19,11 +19,12 @@ export const metadata: Metadata = { title: "Ofertas guardadas", robots: { index:
  * /cuenta to sign-in).
  */
 export default async function GuardadosPage() {
-  const { supabase, user } = await getServerAuth();
-  if (!supabase) redirect("/entrar?error=config");
-  if (!user) redirect("/entrar?next=/cuenta/guardados");
+  const { supabase } = await requireOnboardedAccount("/cuenta/guardados");
 
-  const items = await fetchSavedItems(supabase);
+  const [items, trackedRefs] = await Promise.all([
+    fetchSavedItems(supabase),
+    fetchTrackedRefs(supabase),
+  ]);
 
   return (
     <Page wide>
@@ -50,7 +51,7 @@ export default async function GuardadosPage() {
           Pulsa «Guardar oferta» en cualquier oferta y la verás aquí.
         </EmptyState>
       ) : (
-        <SavedList items={items} />
+        <SavedList items={items} trackedRefs={trackedRefs} />
       )}
     </Page>
   );

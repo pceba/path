@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type RefObject } from "react";
+import { focusHeadingFallback, useReturnFocus } from "@/lib/a11y/focus";
 import { useHydrated } from "@/lib/browser/use-hydrated";
 import { mapWasmError } from "@/lib/cv-wasm-errors";
 import type { Industry } from "@/lib/generated/Industry";
@@ -31,6 +32,9 @@ import { Notice } from "@/components/ui/Notice";
 import { Tag } from "@/components/ui/Tag";
 import { toast } from "@/components/ui/Toast";
 import { Step, Steps } from "@/components/tool-steps/Steps";
+import { TrackedStatus } from "@/components/tracker/TrackedStatus";
+import { useTrackedRefs } from "@/components/tracker/useTrackedRefs";
+import { postingToTrackedRef, type TrackedRef } from "@/lib/tracker/tracked-refs";
 import { CvDrop } from "./CvDrop";
 import { cvKind, hasActiveCriteria, parseCv, rankPostings } from "./engine";
 import { ProfileSwitcher } from "./ProfileSwitcher";
@@ -103,6 +107,7 @@ export function Encaje({
   postings,
   loadError = false,
   signedIn = false,
+  trackedRefs = [],
   gapLinks = {},
 }: {
   postings: Posting[];
@@ -110,11 +115,14 @@ export function Encaje({
   loadError?: boolean;
   /** Routes tracker writes to the account and adjusts the closing note; everything works without an account. */
   signedIn?: boolean;
+  /** Signed in: compact tracker refs hydrated on the server. */
+  trackedRefs?: TrackedRef[];
   /** Resolved "where to start" links of the skill gaps (built on the server from the catalogue). */
   gapLinks?: Record<string, ResolvedLink>;
 }) {
   const [retrying, setRetrying] = useState(false);
   const hydrated = useHydrated();
+  const tracked = useTrackedRefs({ signedIn, initialRefs: trackedRefs });
   // Read the saved profile only after hydration (localStorage does not exist on the server).
   // The working profile (`carrera-web.profile.v1`) is the truth; the book of named profiles only
   // remembers the slots. With no working profile saved, a leftover book is stale (the person
@@ -142,7 +150,11 @@ export function Encaje({
   const [rankAttempt, setRankAttempt] = useState(0);
   const [engineError, setEngineError] = useState<string | null>(null);
   const [addingIds, setAddingIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [confirmingForget, setConfirmingForget] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  const forgetTriggerRef = useRef<HTMLButtonElement>(null);
+  const forgetConfirmRef = useRef<HTMLDivElement>(null);
+  const shouldReturnForgetFocusRef = useRef(false);
   const fileId = useId();
   const persistRef = useRef(false);
   const skipNextSaveRef = useRef(false);
@@ -160,6 +172,12 @@ export function Encaje({
   useEffect(() => {
     latestRef.current = { profile, book };
   }, [profile, book]);
+
+  useReturnFocus(confirmingForget, forgetTriggerRef, undefined, {
+    initialFocusRef: forgetConfirmRef,
+    shouldReturnFocus: () => shouldReturnForgetFocusRef.current,
+    getFallback: focusHeadingFallback,
+  });
 
   const cancelStorageTimer = useCallback(() => {
     if (storageTimerRef.current !== null) {
@@ -251,6 +269,8 @@ export function Encaje({
   }, [profile, postings, hydrated, loadError, rankAttempt]);
 
   const update = useCallback((patch: Partial<Profile>) => {
+    shouldReturnForgetFocusRef.current = false;
+    setConfirmingForget(false);
     persistRef.current = true;
     dirtyStorageRef.current = true;
     const nextProfile = { ...latestRef.current.profile, ...patch };
@@ -261,6 +281,8 @@ export function Encaje({
 
   async function onFile(file: File | undefined) {
     if (!file || readingCv) return;
+    shouldReturnForgetFocusRef.current = false;
+    setConfirmingForget(false);
     const kind = cvKind(file.name);
     if (!kind) {
       setStatus({ tone: "alert", text: "Solo leemos archivos PDF, DOCX o TXT." });
@@ -318,6 +340,8 @@ export function Encaje({
 
   function forget() {
     const many = book.profiles.length > 1;
+    shouldReturnForgetFocusRef.current = true;
+    setConfirmingForget(false);
     cancelStorageTimer();
     dirtyStorageRef.current = false;
     pendingRawDraftsRef.current = {};
@@ -337,6 +361,8 @@ export function Encaje({
   // Profile versions. The book keeps the latest edits of the active slot, so a switch only has
   // to move the pointer and load that slot's profile into the working one.
   function switchProfile(id: string) {
+    shouldReturnForgetFocusRef.current = false;
+    setConfirmingForget(false);
     const { profile: mergedProfile } = mergePendingDrafts(profile, pendingRawDraftsRef.current);
     const currentBook = updateActive(book, mergedProfile);
     const next = switchTo(currentBook, id);
@@ -349,6 +375,8 @@ export function Encaje({
   }
 
   function addVersion() {
+    shouldReturnForgetFocusRef.current = false;
+    setConfirmingForget(false);
     const { profile: mergedProfile } = mergePendingDrafts(profile, pendingRawDraftsRef.current);
     const currentBook = updateActive(book, mergedProfile);
     const next = addProfile(
@@ -368,6 +396,8 @@ export function Encaje({
   }
 
   function renameVersion(id: string, name: string) {
+    shouldReturnForgetFocusRef.current = false;
+    setConfirmingForget(false);
     const { profile: mergedProfile } = mergePendingDrafts(profile, pendingRawDraftsRef.current);
     const currentBook = updateActive(book, mergedProfile);
     const next = renameProfile(currentBook, id, name);
@@ -379,6 +409,8 @@ export function Encaje({
   }
 
   function removeVersion(id: string) {
+    shouldReturnForgetFocusRef.current = false;
+    setConfirmingForget(false);
     const gone = book.profiles.find((p) => p.id === id)?.name ?? "";
     const next = removeProfile(book, id);
     const nextProfile = activeSlot(next).profile;
@@ -397,7 +429,14 @@ export function Encaje({
       return next;
     });
     try {
-      const r = await addPostingToTracker(posting, signedIn);
+      const r = await addPostingToTracker(posting, tracked.isAccount);
+      if (r.status === "added" || r.status === "exists") {
+        if (r.storage === "remote") {
+          tracked.markTracked(postingToTrackedRef(posting));
+        } else if (tracked.isAccount) {
+          tracked.markLapsed();
+        }
+      }
       toast(
         r.status === "added"
           ? `${posting.company} añadida a tus candidaturas.`
@@ -516,13 +555,58 @@ export function Encaje({
           </p>
         ) : null}
 
-        <div className={styles.actions}>
-          <Button type="button" variant="secondary" onClick={forget}>
-            {book.profiles.length > 1
-              ? `Borrar mis ${book.profiles.length} perfiles de este navegador`
-              : "Borrar mi perfil de este navegador"}
-          </Button>
-        </div>
+        {confirmingForget ? (
+          <div
+            ref={forgetConfirmRef}
+            tabIndex={-1}
+            className={styles.inlineForm}
+            role="group"
+            aria-label="Confirmar borrado de perfil"
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                e.preventDefault();
+                shouldReturnForgetFocusRef.current = true;
+                setConfirmingForget(false);
+              }
+            }}
+          >
+            <p className={styles.help}>
+              {book.profiles.length > 1
+                ? `¿Borrar tus ${book.profiles.length} perfiles de este navegador? No se puede deshacer.`
+                : "¿Borrar tu perfil de este navegador? No se puede deshacer."}
+            </p>
+            <div className={styles.actions}>
+              <Button type="button" variant="danger" onClick={forget}>
+                {book.profiles.length > 1
+                  ? `Sí, borrar mis ${book.profiles.length} perfiles`
+                  : "Sí, borrar mi perfil"}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => {
+                  shouldReturnForgetFocusRef.current = true;
+                  setConfirmingForget(false);
+                }}
+              >
+                Cancelar
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div className={styles.actions}>
+            <Button
+              ref={forgetTriggerRef}
+              type="button"
+              variant="secondary"
+              onClick={() => setConfirmingForget(true)}
+            >
+              {book.profiles.length > 1
+                ? `Borrar mis ${book.profiles.length} perfiles de este navegador`
+                : "Borrar mi perfil de este navegador"}
+            </Button>
+          </div>
+        )}
       </Step>
 
       <Step
@@ -599,6 +683,7 @@ export function Encaje({
             const posting = postings[item.index];
             if (!posting) return null;
             const featured = item.index === bestId;
+            const trackedStage = tracked.getPostingStage(posting.source_url);
             return (
               <li key={posting.id} className={featured ? styles.rowBest : styles.row}>
                 {featured ? <p className={styles.kicker}>Empieza por esta</p> : null}
@@ -629,17 +714,24 @@ export function Encaje({
                   </ul>
                 ) : null}
                 <div className={styles.rowAction}>
-                  <Button
-                    variant={featured ? "primary" : "secondary"}
-                    disabled={addingIds.has(posting.id)}
-                    onClick={() => void handleAddToTracker(posting)}
-                  >
-                    Añadir a candidaturas
-                    <span className="sr-only">
-                      {" "}
-                      ({posting.title}, {posting.company})
-                    </span>
-                  </Button>
+                  {trackedStage ? (
+                    <TrackedStatus
+                      stage={trackedStage}
+                      contextLabel={`${posting.title}, ${posting.company}`}
+                    />
+                  ) : (
+                    <Button
+                      variant={featured ? "primary" : "secondary"}
+                      disabled={addingIds.has(posting.id)}
+                      onClick={() => void handleAddToTracker(posting)}
+                    >
+                      Añadir a candidaturas
+                      <span className="sr-only">
+                        {" "}
+                        ({posting.title}, {posting.company})
+                      </span>
+                    </Button>
+                  )}
                 </div>
               </li>
             );
