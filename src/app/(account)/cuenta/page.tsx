@@ -5,7 +5,9 @@ import {
   ButtonLink,
   Card,
   Field,
+  Heading,
   Input,
+  LinkList,
   Notice,
   Page,
   PageHeader,
@@ -195,35 +197,9 @@ export default async function CuentaPage({
           )}
         </Card>
 
-        <EncajeCard />
-
-        <Card
-          headingLevel="h2"
-          title="Diagnóstico"
-          footer={
-            <div>
-              <ButtonLink href="/diagnostico" variant="secondary">
-                Hacer el diagnóstico
-              </ButtonLink>
-            </div>
-          }
-        >
-          <p>Ocho preguntas para ver qué industria encaja mejor contigo.</p>
-        </Card>
-
-        <Card
-          headingLevel="h2"
-          title="Calendario"
-          footer={
-            <div>
-              <ButtonLink href="/calendario" variant="secondary">
-                Ver el calendario
-              </ButtonLink>
-            </div>
-          }
-        >
-          <p>Cuándo abren y cierran los programas de las empresas.</p>
-        </Card>
+        <div className={ui.wide}>
+          <EncajeCard />
+        </div>
 
         <div className={ui.wide}>
           <Card
@@ -246,6 +222,27 @@ export default async function CuentaPage({
           </Card>
         </div>
       </div>
+
+      <section aria-labelledby="accesos-rapidos" className={styles.shortcuts}>
+        <Heading level="h2" id="accesos-rapidos">
+          Otras herramientas
+        </Heading>
+        <LinkList
+          columns
+          items={[
+            {
+              href: "/diagnostico",
+              label: "Diagnóstico",
+              text: "Ocho preguntas para ver qué industria encaja mejor contigo.",
+            },
+            {
+              href: "/calendario",
+              label: "Calendario",
+              text: "Cuándo abren y cierran los programas de las empresas.",
+            },
+          ]}
+        />
+      </section>
 
       <div className={styles.stack}>
         <Panel title="Mi perfil">

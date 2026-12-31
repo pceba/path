@@ -99,7 +99,7 @@ export default function PageRetoPath() {
           </div>
           <ol className={styles.phaseGrid}>
             {FORMAT_PHASES.map((phase) => (
-              <li key={phase.step} className={styles.card}>
+              <li key={phase.step} className={styles.phaseItem}>
                 <span className={styles.stepNum}>{phase.step}</span>
                 <h3 className={styles.cardTitle}>{phase.title}</h3>
                 <p className={styles.cardBody}>{phase.body}</p>
