@@ -8,8 +8,6 @@ import { expect, test, type Page } from "@playwright/test";
 const LIVE = [
   "/diagnostico",
   "/industrias",
-  "/industrias/consultoria",
-  "/preparacion",
   "/recursos",
   "/ofertas",
   "/encaje",
@@ -24,12 +22,10 @@ const SKELETON = [
   "/alertas",
   "/preparacion/cv",
   "/preparacion/cv/revisar",
-  "/preparacion/ejercicios",
   "/preparacion/preguntas",
   "/preparacion/practica-ia",
   "/preparacion/guias/entrevistas-de-caso",
   "/eventos",
-  "/comunidad",
   "/comunidad/preguntas",
   "/comunidad/practica-en-pareja",
   "/comunidad/asociaciones",
@@ -72,12 +68,18 @@ test("next step: sits between the page and the footer", async ({ page }) => {
   expect(band!.y + band!.height).toBeLessThanOrEqual(footer!.y + 1);
 });
 
-test("next step: pages without an entry (and industry chapters) show no band", async ({ page }) => {
+test("next step: pages without an entry, suppressed hubs, and industry chapters show no band", async ({
+  page,
+}) => {
   for (const path of [
     "/",
     "/empezar",
     "/legal/privacidad",
     "/entrar",
+    "/preparacion",
+    "/preparacion/ejercicios",
+    "/comunidad",
+    "/industrias/consultoria",
     "/industrias/consultoria/como-funciona",
     "/industrias/banca-de-inversion/proceso",
   ]) {
@@ -87,13 +89,15 @@ test("next step: pages without an entry (and industry chapters) show no band", a
   }
 });
 
-test("next step: an industry hub points to its first chapter and fit check", async ({ page }) => {
-  await page.goto("/industrias/consultoria");
+test("next step: /alertas points to fit check and calendar without repeating /ofertas", async ({
+  page,
+}) => {
+  await page.goto("/alertas");
   const band = await expectBand(page);
   const hrefs = await band
     .getByRole("link")
     .evaluateAll((els) => els.map((e) => e.getAttribute("href")));
-  expect(hrefs).toEqual(["/industrias/consultoria/como-funciona", "/encaje"]);
+  expect(hrefs).toEqual(["/encaje", "/calendario"]);
 });
 
 test("next step: follows the pathname after in-app navigation", async ({ page }) => {
@@ -112,7 +116,7 @@ test("next step: follows the pathname after in-app navigation", async ({ page })
 });
 
 test("next step: no axe violations and keyboard reachable", async ({ page }) => {
-  await page.goto("/preparacion");
+  await page.goto("/ofertas");
   const band = await expectBand(page);
   const results = await new AxeBuilder({ page }).include('[data-testid="next-step"]').analyze();
   expect(results.violations.map((v) => v.id)).toEqual([]);
@@ -123,7 +127,7 @@ test("next step: no axe violations and keyboard reachable", async ({ page }) => 
 
 test("next step: no horizontal scroll at 375 px", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
-  await page.goto("/industrias/consultoria");
+  await page.goto("/encaje");
   await expectBand(page);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   expect(overflow).toBe(false);

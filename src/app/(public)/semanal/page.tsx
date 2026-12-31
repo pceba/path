@@ -96,8 +96,8 @@ export default async function SemanalPage({
                 el correo ni en qué enlace pinchas.
               </li>
               <li className={styles.privacyItem}>
-                <strong>Doble confirmación (double opt-in).</strong> No recibes ningún envío hasta
-                que confirmas tu dirección desde el primer correo de verificación.
+                <strong>Doble confirmación.</strong> No recibes ningún envío hasta que confirmas tu
+                dirección desde el primer correo de verificación.
               </li>
               <li className={styles.privacyItem}>
                 <strong>Baja en un clic.</strong> Cada envío incluye un enlace de baja directa que

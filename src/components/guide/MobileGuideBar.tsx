@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { industryHref, pageHref } from "../../../content/catalog-meta";
 import { Icon } from "../icons";
 import { Sheet } from "../ui/Sheet";
+import { useTopStickyInset } from "../ui/useTopStickyInset";
 import type { TocItem } from "./headings";
 import { RailChapterStatus } from "./RailProgress";
 import { useHeadingScrollSpy } from "./useHeadingScrollSpy";
@@ -44,6 +45,8 @@ export function MobileGuideBar({
   const barRef = useRef<HTMLDivElement>(null);
   const sheetBodyRef = useRef<HTMLDivElement>(null);
   const currentItemRef = useRef<HTMLLIElement>(null);
+
+  useTopStickyInset(barRef);
 
   const { active, setActive } = useHeadingScrollSpy(toc, {
     getMinOffset: () => {

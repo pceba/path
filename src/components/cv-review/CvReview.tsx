@@ -10,10 +10,21 @@ import { ByokError, PROVIDERS, streamChat, type ProviderId } from "@/lib/byok";
 import { useStoredKey } from "@/lib/byok/use-key";
 import { mapWasmError } from "@/lib/cv-wasm-errors";
 import type { IndustryOption } from "@/lib/cv-review/industries";
-import { buildPayload, sectionsToSend } from "@/lib/cv-review/payload";
+import { formatReviewMarkdown, reviewFilename } from "@/lib/cv-review/export";
+import { buildPayload, MAX_JOB_DESCRIPTION_CHARS, sectionsToSend } from "@/lib/cv-review/payload";
 import { describeRemovals } from "@/lib/cv-review/redact";
 import { parseReview, type Review } from "@/lib/cv-review/review";
-import { clearSaved, loadSaved, writeSaved, type SavedReview } from "@/lib/cv-review/saved";
+import {
+  addSavedReview,
+  clearSavedReviews,
+  createSavedId,
+  loadSavedReviews,
+  MAX_ROLE_LABEL,
+  MAX_SAVED_REVIEWS,
+  removeSavedReview,
+  writeSavedReviews,
+  type SavedReview,
+} from "@/lib/cv-review/saved";
 import {
   cvFileKind,
   hasText,
@@ -22,7 +33,17 @@ import {
   type CvSections,
   type SectionId,
 } from "@/lib/cv-review/sections";
-import { Button, Checkbox, Chip, EmptyState, Field, Notice, Tag, toast } from "@/components/ui";
+import {
+  Button,
+  Checkbox,
+  Chip,
+  EmptyState,
+  Field,
+  Input,
+  Notice,
+  Tag,
+  toast,
+} from "@/components/ui";
 import { CvDrop } from "@/components/match/CvDrop";
 import { Step, Steps } from "@/components/tool-steps/Steps";
 import { ReviewResult } from "./ReviewResult";
@@ -42,10 +63,47 @@ function lineCount(text: string): number {
   return text ? text.split("\n").length : 0;
 }
 
+function shortDateEs(iso: string): string {
+  return new Date(iso).toLocaleDateString("es-ES", {
+    day: "numeric",
+    month: "short",
+  });
+}
+
+async function copyMarkdownToClipboard(markdown: string): Promise<void> {
+  if (typeof navigator === "undefined" || !navigator.clipboard?.writeText) {
+    toast("Tu navegador no permite copiar automáticamente. Usa «Descargar (.md)».");
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(markdown);
+    toast("Revisión copiada al portapapeles");
+  } catch {
+    toast("No se ha podido copiar al portapapeles. Prueba con «Descargar (.md)».");
+  }
+}
+
+function downloadMarkdownFile(markdown: string, filename: string): void {
+  try {
+    const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    toast("Revisión descargada en Markdown");
+  } catch {
+    toast("No se ha podido descargar el archivo.");
+  }
+}
+
 /**
  * CV -> sections (read in this tab by the Rust engine) -> one request to the provider the user
  * picked, with their own key. Nothing is stored unless the user presses "Guardar": then only
- * the feedback is kept, never the CV.
+ * the feedback, sector, optional short role label, and date are kept, never the CV or offer text.
  */
 export function CvReview({
   industries,
@@ -56,6 +114,8 @@ export function CvReview({
 }) {
   const fileId = useId();
   const pasteId = useId();
+  const roleId = useId();
+  const jobDescId = useId();
   const fileInput = useRef<HTMLInputElement>(null);
   const abort = useRef<AbortController | null>(null);
   const pageRef = useRef<HTMLDivElement>(null);
@@ -73,6 +133,8 @@ export function CvReview({
   const validInitialIndustry =
     initialIndustry && industries.some((i) => i.slug === initialIndustry) ? initialIndustry : null;
   const [industrySlug, setIndustrySlug] = useState<string | null>(validInitialIndustry);
+  const [roleLabel, setRoleLabel] = useState("");
+  const [jobDescription, setJobDescription] = useState("");
   const [include, setInclude] = useState<ReadonlySet<SectionId>>(new Set());
   const [redact, setRedact] = useState(true);
 
@@ -90,20 +152,45 @@ export function CvReview({
   const [review, setReview] = useState<Review | null>(null);
   const [rawReply, setRawReply] = useState<string | null>(null);
   const [reviewedFor, setReviewedFor] = useState<IndustryOption | null>(null);
+  const [reviewedRoleLabel, setReviewedRoleLabel] = useState("");
+  const [currentSavedId, setCurrentSavedId] = useState<string | null>(null);
   const hydrated = useHydrated();
-  const [savedOverride, setSavedOverride] = useState<SavedReview | null | undefined>(undefined);
-  const initialSaved = useMemo(() => (hydrated ? loadSaved() : null), [hydrated]);
-  const saved = savedOverride === undefined ? initialSaved : savedOverride;
+  const [savedOverride, setSavedOverride] = useState<SavedReview[] | undefined>(undefined);
+  const [selectedSavedId, setSelectedSavedId] = useState<string | null>(null);
+  const initialSavedList = useMemo(() => (hydrated ? loadSavedReviews() : []), [hydrated]);
+  const savedList = savedOverride === undefined ? initialSavedList : savedOverride;
 
   // Leaving the page cancels a request in flight.
   useEffect(() => () => abort.current?.abort(), []);
 
-  const industry = industries.find((i) => i.slug === industrySlug) ?? null;
-  const savedIndustry = saved ? (industries.find((i) => i.slug === saved.industry) ?? null) : null;
+  const industryBySlug = useMemo(
+    () => new Map(industries.map((item) => [item.slug, item])),
+    [industries],
+  );
+  const industry = industrySlug ? (industryBySlug.get(industrySlug) ?? null) : null;
+
+  const validSavedList = useMemo(
+    () => savedList.filter((item) => industryBySlug.has(item.industry)),
+    [savedList, industryBySlug],
+  );
+  const activeSaved = useMemo(() => {
+    if (validSavedList.length === 0) return null;
+    if (selectedSavedId) {
+      const found = validSavedList.find((item) => item.id === selectedSavedId);
+      if (found) return found;
+    }
+    return validSavedList[0] ?? null;
+  }, [validSavedList, selectedSavedId]);
+  const activeSavedIndustry = activeSaved
+    ? (industryBySlug.get(activeSaved.industry) ?? null)
+    : null;
 
   const payload = useMemo(
-    () => (sections && industry ? buildPayload({ sections, include, redact, industry }) : null),
-    [sections, industry, include, redact],
+    () =>
+      sections && industry
+        ? buildPayload({ sections, include, redact, industry, jobDescription })
+        : null,
+    [sections, industry, include, redact, jobDescription],
   );
   const sendable = sections ? sectionsToSend(sections, include) : [];
   const canSend = Boolean(payload && sendable.length > 0 && stored && !busy);
@@ -117,6 +204,7 @@ export function CvReview({
     setInclude(new Set());
     setReview(null);
     setRawReply(null);
+    setCurrentSavedId(null);
     setError(null);
     if (fileInput.current) fileInput.current.value = "";
   }
@@ -127,6 +215,7 @@ export function CvReview({
     setInclude(new Set(SECTION_IDS.filter((id) => next[id].length > 0)));
     setReview(null);
     setRawReply(null);
+    setCurrentSavedId(null);
     setError(null);
     setStatus(
       hasText(next)
@@ -197,9 +286,11 @@ export function CvReview({
     setError(null);
     setReview(null);
     setRawReply(null);
+    setCurrentSavedId(null);
     setBusy(true);
     const controller = new AbortController();
     abort.current = controller;
+    const roleSnapshot = roleLabel.trim().slice(0, MAX_ROLE_LABEL);
     try {
       const reply = await streamChat(
         {
@@ -216,6 +307,7 @@ export function CvReview({
       setReview(parsed);
       setRawReply(parsed ? null : reply);
       setReviewedFor(industry);
+      setReviewedRoleLabel(roleSnapshot);
     } catch (e) {
       if (controller.signal.aborted) {
         setStatus({ tone: "status", text: "Cancelado. No se ha guardado nada." });
@@ -232,39 +324,54 @@ export function CvReview({
   const hasResult = Boolean(review || rawReply);
   useFocusOnTransition(hasResult, resultHeading, { enabled: hasResult });
 
-  const isSaved = Boolean(
-    saved &&
-    review &&
-    reviewedFor &&
-    saved.industry === reviewedFor.slug &&
-    saved.review === review,
-  );
+  const isSaved = Boolean(currentSavedId && savedList.some((item) => item.id === currentSavedId));
   useFocusOnTransition(isSaved, isSaved ? forgetBtnRef : saveBtnRef, { enabled: hasResult });
 
-  const hasSavedBlock = Boolean(saved && savedIndustry && !hasResult);
+  const hasSavedBlock = Boolean(activeSaved && activeSavedIndustry && !hasResult);
   useReturnFocus(hasSavedBlock, emptyHeadingRef, resultHeading, {
     getFallback: () => pageRef.current,
   });
 
   function save() {
     if (!review || !reviewedFor) return;
-    const next: SavedReview = {
+    const trimmedRole = reviewedRoleLabel.trim().slice(0, MAX_ROLE_LABEL);
+    const nextEntry: SavedReview = {
+      id: createSavedId(),
       industry: reviewedFor.slug,
       savedAt: new Date().toISOString(),
       review,
+      ...(trimmedRole ? { roleLabel: trimmedRole } : {}),
     };
-    if (writeSaved(next)) {
-      setSavedOverride(next);
-      toast("Revisión guardada en este navegador");
+    const nextList = addSavedReview(savedList, nextEntry);
+    if (writeSavedReviews(nextList)) {
+      setSavedOverride(nextList);
+      setCurrentSavedId(nextEntry.id);
+      setSelectedSavedId(nextEntry.id);
+      toast(
+        savedList.length >= MAX_SAVED_REVIEWS
+          ? `Revisión guardada (se mantienen las ${MAX_SAVED_REVIEWS} más recientes)`
+          : "Revisión guardada en este navegador",
+      );
     } else {
       toast("Tu navegador no deja guardar. La revisión sigue aquí hasta que cierres la página.");
     }
   }
 
-  function forgetSaved() {
-    clearSaved();
-    setSavedOverride(null);
+  function forgetSavedById(id: string) {
+    const nextList = removeSavedReview(savedList, id);
+    writeSavedReviews(nextList);
+    setSavedOverride(nextList);
+    if (currentSavedId === id) setCurrentSavedId(null);
+    if (selectedSavedId === id) setSelectedSavedId(nextList[0]?.id ?? null);
     toast("Revisión borrada de este navegador");
+  }
+
+  function forgetAllSaved() {
+    clearSavedReviews();
+    setSavedOverride([]);
+    setCurrentSavedId(null);
+    setSelectedSavedId(null);
+    toast("Todas las revisiones guardadas se han borrado");
   }
 
   const sectionList = sections ? SECTION_IDS.filter((id) => sections[id].length > 0) : [];
@@ -377,6 +484,61 @@ export function CvReview({
                     : "Su guía está en preparación: el criterio será general y solo enlazaremos a su portada."}
                 </p>
               ) : null}
+              <details className={styles.how}>
+                <summary>¿Quieres ajustarlo a una oferta concreta? (opcional)</summary>
+                <div className={styles.jobBox}>
+                  <Field
+                    id={roleId}
+                    label="Nombre del puesto (opcional)"
+                    hint="Solo sirve para etiquetar la revisión si la guardas o la exportas."
+                  >
+                    <Input
+                      id={roleId}
+                      type="text"
+                      maxLength={MAX_ROLE_LABEL}
+                      placeholder="Ej. Analista junior de estrategia"
+                      value={roleLabel}
+                      disabled={busy}
+                      onChange={(e) => setRoleLabel(e.target.value)}
+                    />
+                  </Field>
+                  <Field
+                    id={jobDescId}
+                    label="Descripción de la oferta (opcional)"
+                    hint={`Pega los requisitos y funciones del puesto. Si la dejas vacía, haremos una revisión general del sector (máx. ${MAX_JOB_DESCRIPTION_CHARS.toLocaleString("es-ES")} caracteres).`}
+                  >
+                    <textarea
+                      id={jobDescId}
+                      className={styles.textarea}
+                      rows={6}
+                      maxLength={MAX_JOB_DESCRIPTION_CHARS}
+                      placeholder="Pega aquí los requisitos, responsabilidades o tecnologías de la oferta…"
+                      value={jobDescription}
+                      disabled={busy}
+                      aria-describedby={`${jobDescId}-hint`}
+                      onChange={(e) => setJobDescription(e.target.value)}
+                    />
+                  </Field>
+                  {jobDescription.length > 0 || roleLabel.length > 0 ? (
+                    <div className={styles.jobMeta}>
+                      <span className={styles.muted} aria-live="polite">
+                        {jobDescription.length.toLocaleString("es-ES")} /{" "}
+                        {MAX_JOB_DESCRIPTION_CHARS.toLocaleString("es-ES")} caracteres
+                      </span>
+                      <Button
+                        variant="ghost"
+                        disabled={busy}
+                        onClick={() => {
+                          setRoleLabel("");
+                          setJobDescription("");
+                        }}
+                      >
+                        Limpiar oferta
+                      </Button>
+                    </div>
+                  ) : null}
+                </div>
+              </details>
             </Step>
 
             <KeyStep
@@ -503,8 +665,16 @@ export function CvReview({
       </Steps>
 
       {!sections || !hasText(sections) ? (
-        saved && savedIndustry ? (
-          <SavedBlock saved={saved} industry={savedIndustry} onForget={forgetSaved} />
+        activeSaved && activeSavedIndustry ? (
+          <SavedBlock
+            savedList={validSavedList}
+            active={activeSaved}
+            industry={activeSavedIndustry}
+            industryBySlug={industryBySlug}
+            onSelect={setSelectedSavedId}
+            onForget={forgetSavedById}
+            onForgetAll={forgetAllSaved}
+          />
         ) : (
           <EmptyState
             title="Aquí aparecerá tu revisión"
@@ -524,21 +694,67 @@ export function CvReview({
       {hasResult && reviewedFor ? (
         <section className={styles.resultPanel} aria-labelledby="cv-result-title">
           <h2 id="cv-result-title" ref={resultHeading} tabIndex={-1} className={styles.resultTitle}>
-            Tu revisión: {reviewedFor.title}
+            Tu revisión:{" "}
+            {reviewedRoleLabel ? `${reviewedRoleLabel} (${reviewedFor.title})` : reviewedFor.title}
           </h2>
           <AiDisclosure />
           {review ? (
             <>
               <ReviewResult review={review} industry={reviewedFor} headingId="cv-result-title" />
               <div className={styles.actions}>
-                {isSaved ? (
+                <Button
+                  variant="secondary"
+                  onClick={() =>
+                    void copyMarkdownToClipboard(
+                      formatReviewMarkdown({
+                        review,
+                        industryTitle: reviewedFor.title,
+                        roleLabel: reviewedRoleLabel || undefined,
+                        savedAt: new Date().toISOString(),
+                      }),
+                    )
+                  }
+                >
+                  Copiar revisión
+                </Button>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    const nowIso = new Date().toISOString();
+                    downloadMarkdownFile(
+                      formatReviewMarkdown({
+                        review,
+                        industryTitle: reviewedFor.title,
+                        roleLabel: reviewedRoleLabel || undefined,
+                        savedAt: nowIso,
+                      }),
+                      reviewFilename(reviewedFor.slug, reviewedRoleLabel || undefined, nowIso),
+                    );
+                  }}
+                >
+                  Descargar (.md)
+                </Button>
+                {isSaved && currentSavedId ? (
                   <>
-                    <p className={styles.muted} role="status">
-                      Guardada en este navegador (solo el feedback, no tu CV).
-                    </p>
-                    <Button ref={forgetBtnRef} variant="secondary" onClick={forgetSaved}>
+                    <Button
+                      ref={forgetBtnRef}
+                      variant="secondary"
+                      onClick={() => forgetSavedById(currentSavedId)}
+                    >
                       Borrar copia guardada
                     </Button>
+                    {validSavedList.length > 1 ? (
+                      <Button
+                        variant="ghost"
+                        onClick={() => {
+                          setSelectedSavedId(currentSavedId);
+                          setReview(null);
+                          setRawReply(null);
+                        }}
+                      >
+                        Ver historial ({validSavedList.length})
+                      </Button>
+                    ) : null}
                   </>
                 ) : (
                   <Button ref={saveBtnRef} variant="secondary" onClick={save}>
@@ -546,17 +762,21 @@ export function CvReview({
                   </Button>
                 )}
               </div>
-              {!isSaved ? (
-                <p className={styles.muted}>
-                  Si no la guardas, desaparece al cerrar o recargar la página. Nunca guardamos tu
-                  CV.
+              {isSaved ? (
+                <p className={styles.muted} role="status">
+                  Guardada en este navegador (solo el feedback, no tu CV ni la oferta).
                 </p>
-              ) : null}
+              ) : (
+                <p className={styles.muted}>
+                  Si no la guardas, desaparece al cerrar o recargar la página. Nunca guardamos tu CV
+                  ni el texto de la oferta.
+                </p>
+              )}
             </>
           ) : (
             <div className={styles.stack}>
               <Notice tone="alert">
-                No he podido convertir la respuesta en tarjetas. Aquí tienes el texto tal cual.
+                No hemos podido convertir la respuesta en tarjetas. Aquí tienes el texto tal cual.
               </Notice>
               <p className={styles.raw}>{rawReply}</p>
             </div>
@@ -564,41 +784,108 @@ export function CvReview({
         </section>
       ) : null}
 
-      {sections && hasText(sections) && saved && savedIndustry && !hasResult ? (
-        <SavedBlock saved={saved} industry={savedIndustry} onForget={forgetSaved} />
+      {sections && hasText(sections) && activeSaved && activeSavedIndustry && !hasResult ? (
+        <SavedBlock
+          savedList={validSavedList}
+          active={activeSaved}
+          industry={activeSavedIndustry}
+          industryBySlug={industryBySlug}
+          onSelect={setSelectedSavedId}
+          onForget={forgetSavedById}
+          onForgetAll={forgetAllSaved}
+        />
       ) : null}
     </div>
   );
 }
 
-/** A review kept from an earlier visit, with its date and a way to delete it. */
+/** Saved review history kept in this browser, with switcher, export, and delete controls. */
 function SavedBlock({
-  saved,
+  savedList,
+  active,
   industry,
+  industryBySlug,
+  onSelect,
   onForget,
+  onForgetAll,
 }: {
-  saved: SavedReview;
+  savedList: readonly SavedReview[];
+  active: SavedReview;
   industry: IndustryOption;
-  onForget: () => void;
+  industryBySlug: ReadonlyMap<string, IndustryOption>;
+  onSelect: (id: string) => void;
+  onForget: (id: string) => void;
+  onForgetAll: () => void;
 }) {
-  const date = new Date(saved.savedAt).toLocaleDateString("es-ES", {
+  const date = new Date(active.savedAt).toLocaleDateString("es-ES", {
     day: "numeric",
     month: "long",
     year: "numeric",
   });
+  const titleLabel = active.roleLabel ? `${active.roleLabel} (${industry.title})` : industry.title;
+  const markdown = formatReviewMarkdown({
+    review: active.review,
+    industryTitle: industry.title,
+    roleLabel: active.roleLabel,
+    savedAt: active.savedAt,
+  });
+
   return (
     <section className={styles.resultPanel} aria-labelledby="cv-saved-title">
+      {savedList.length > 1 ? (
+        <div className={styles.history}>
+          <p className={styles.historyTitle}>
+            Revisiones guardadas ({savedList.length}/{MAX_SAVED_REVIEWS})
+          </p>
+          <div className={styles.chips} role="group" aria-label="Revisiones guardadas">
+            {savedList.map((item) => {
+              const ind = industryBySlug.get(item.industry);
+              const baseLabel = item.roleLabel
+                ? `${item.roleLabel} (${ind?.title ?? item.industry})`
+                : (ind?.title ?? item.industry);
+              return (
+                <Chip
+                  key={item.id}
+                  pressed={item.id === active.id}
+                  onClick={() => onSelect(item.id)}
+                >
+                  {baseLabel} ({shortDateEs(item.savedAt)})
+                </Chip>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
       <h2 id="cv-saved-title" className={styles.resultTitle}>
-        Tu última revisión guardada: {industry.title}
+        Tu última revisión guardada: {titleLabel}
       </h2>
       <p className={styles.muted}>
-        Guardada el {date} en este navegador. Solo el feedback, no tu CV.
+        Guardada el {date} en este navegador. Solo el feedback, no tu CV ni la oferta.
       </p>
-      <ReviewResult review={saved.review} industry={industry} headingId="cv-saved-title" />
+      <ReviewResult review={active.review} industry={industry} headingId="cv-saved-title" />
       <div className={styles.actions}>
-        <Button variant="secondary" onClick={onForget}>
+        <Button variant="secondary" onClick={() => void copyMarkdownToClipboard(markdown)}>
+          Copiar revisión
+        </Button>
+        <Button
+          variant="secondary"
+          onClick={() =>
+            downloadMarkdownFile(
+              markdown,
+              reviewFilename(active.industry, active.roleLabel, active.savedAt),
+            )
+          }
+        >
+          Descargar (.md)
+        </Button>
+        <Button variant="secondary" onClick={() => onForget(active.id)}>
           Borrar copia guardada
         </Button>
+        {savedList.length > 1 ? (
+          <Button variant="ghost" onClick={onForgetAll}>
+            Borrar todas
+          </Button>
+        ) : null}
       </div>
     </section>
   );

@@ -274,8 +274,14 @@ test.describe(`open states`, () => {
     await page.getByRole("button", { name: "Editar Empresa ficticia" }).click();
     await page.getByRole("button", { name: "Eliminar", exact: true }).click();
     await page.getByRole("button", { name: "Sí, eliminar" }).click();
-    await expect(page.getByRole("status").filter({ hasText: "Has eliminado" })).toBeVisible();
+    const undoStatus = page.getByRole("status").filter({ hasText: "Has eliminado" });
+    await expect(undoStatus).toBeVisible();
+    await expect(page.getByRole("button", { name: "Deshacer" })).toBeFocused();
+    const closeBtn = page.getByRole("button", { name: "Cerrar aviso" });
+    await expect(closeBtn).toBeVisible();
     await expectClean(page, `tracker undo bar`);
+    await closeBtn.click();
+    await expect(undoStatus).toBeHidden();
   });
 });
 

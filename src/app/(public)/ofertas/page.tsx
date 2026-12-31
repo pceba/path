@@ -6,6 +6,8 @@ import { COMPANY_REFS } from "@/lib/companies/data";
 import { fetchPostings, PAGE_SIZE } from "@/lib/postings/query";
 import { createClient } from "@/lib/supabase/server";
 import { parseFilters } from "@/lib/postings/types";
+import { fetchTrackedRefs } from "@/lib/tracker/query";
+import type { TrackedRef } from "@/lib/tracker/tracked-refs";
 import styles from "./ofertas.module.css";
 
 export const metadata: Metadata = {
@@ -20,22 +22,34 @@ const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v
 
 /**
  * Decides where «Guardar oferta» and «Añadir a candidaturas» save (account or this browser) and,
- * signed in, which postings are already saved. Postings stay public: nothing here filters them.
+ * signed in, which postings are already saved or tracked. Postings stay public: nothing here
+ * filters them.
  */
-async function savedState(): Promise<{ signedIn: boolean; refs: string[] }> {
+async function accountState(): Promise<{
+  signedIn: boolean;
+  refs: string[];
+  trackedRefs: TrackedRef[];
+}> {
   const supabase = await createClient();
-  if (!supabase) return { signedIn: false, refs: [] };
+  if (!supabase) return { signedIn: false, refs: [], trackedRefs: [] };
   const { data } = await supabase.auth.getUser();
-  if (!data.user) return { signedIn: false, refs: [] };
-  // RLS leaves this user's rows only. A failed read just shows nothing as saved.
-  const { data: rows } = await supabase.from("saved_items").select("ref").eq("kind", "posting");
-  return { signedIn: true, refs: (rows ?? []).map((r) => r.ref as string) };
+  if (!data.user) return { signedIn: false, refs: [], trackedRefs: [] };
+  // RLS leaves this user's rows only. A failed read just shows nothing as saved/tracked.
+  const [savedRes, trackedRefs] = await Promise.all([
+    supabase.from("saved_items").select("ref").eq("kind", "posting"),
+    fetchTrackedRefs(supabase),
+  ]);
+  return {
+    signedIn: true,
+    refs: (savedRes.data ?? []).map((r) => r.ref as string),
+    trackedRefs,
+  };
 }
 
 export default async function OffersPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const filters = parseFilters(params);
-  const [postingsResult, saved] = await Promise.all([fetchPostings(filters), savedState()]);
+  const [postingsResult, account] = await Promise.all([fetchPostings(filters), accountState()]);
   const query = (first(params.q) ?? "").slice(0, 80);
   const sort = first(params.orden) === "encaje" ? "encaje" : "recientes";
 
@@ -55,8 +69,9 @@ export default async function OffersPage({ searchParams }: { searchParams: Searc
         initialQuery={query}
         initialSort={sort}
         pageSize={PAGE_SIZE}
-        signedIn={saved.signedIn}
-        savedRefs={saved.refs}
+        signedIn={account.signedIn}
+        savedRefs={account.refs}
+        trackedRefs={account.trackedRefs}
         onlySaved={first(params.guardadas) === "1"}
         companies={COMPANY_REFS}
       />
