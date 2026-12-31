@@ -6,6 +6,8 @@ import { Page, PageHeader } from "@/components/ui";
 import { resolveAllLinks } from "@/lib/match/links";
 import { fetchPostings } from "@/lib/postings/query";
 import { createClient } from "@/lib/supabase/server";
+import { fetchTrackedRefs } from "@/lib/tracker/query";
+import type { TrackedRef } from "@/lib/tracker/tracked-refs";
 
 export const metadata: Metadata = {
   title: "Tu encaje",
@@ -13,19 +15,21 @@ export const metadata: Metadata = {
     "Sube tu CV, lo leemos en tu navegador y te ordenamos las ofertas. Sin cuenta y sin subir nada.",
 };
 
-/** Whether a session exists. Never blocks the page: Encaje works for everyone. */
-async function isSignedIn(): Promise<boolean> {
+/** Whether a session exists and which applications are already tracked. Never blocks the page. */
+async function accountState(): Promise<{ signedIn: boolean; trackedRefs: TrackedRef[] }> {
   const supabase = await createClient();
-  if (!supabase) return false;
+  if (!supabase) return { signedIn: false, trackedRefs: [] };
   const { data } = await supabase.auth.getUser();
-  return Boolean(data.user);
+  if (!data.user) return { signedIn: false, trackedRefs: [] };
+  const trackedRefs = await fetchTrackedRefs(supabase);
+  return { signedIn: true, trackedRefs };
 }
 
 export default async function EncajePage() {
   // Request-time, as in production (where the session check reads cookies). Without Supabase env
   // the build would otherwise bake an empty list into static HTML, hiding the data path from CI.
   await connection();
-  const [postingsResult, signedIn] = await Promise.all([fetchPostings({}), isSignedIn()]);
+  const [postingsResult, account] = await Promise.all([fetchPostings({}), accountState()]);
   return (
     <Page wide>
       <PageHeader
@@ -37,7 +41,8 @@ export default async function EncajePage() {
       <Encaje
         postings={postingsResult.postings}
         loadError={postingsResult.status === "error"}
-        signedIn={signedIn}
+        signedIn={account.signedIn}
+        trackedRefs={account.trackedRefs}
         gapLinks={resolveAllLinks()}
       />
     </Page>

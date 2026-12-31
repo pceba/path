@@ -36,16 +36,35 @@ describe("NextStepBand", () => {
     expect(renderToStaticMarkup(<NextStepBand />)).toBe("");
   });
 
-  it("still renders the band on industry hubs and non-chapter pages", () => {
-    pathnameMock.mockReturnValue("/industrias/consultoria");
-    const hubHtml = renderToStaticMarkup(<NextStepBand />);
-    expect(hubHtml).toContain('data-testid="next-step"');
-    expect(hubHtml).toContain("Siguiente paso");
-    expect(hubHtml).toContain("/industrias/consultoria/como-funciona");
+  it("renders nothing on suppressed hub and exercises pages", () => {
+    for (const path of [
+      "/preparacion",
+      "/preparacion/ejercicios",
+      "/comunidad",
+      "/industrias/consultoria",
+    ]) {
+      pathnameMock.mockReturnValue(path);
+      expect(renderToStaticMarkup(<NextStepBand />), path).toBe("");
+    }
+  });
 
+  it("still renders the band on active tool, directory, and alerts pages", () => {
     pathnameMock.mockReturnValue("/ofertas");
     const offersHtml = renderToStaticMarkup(<NextStepBand />);
     expect(offersHtml).toContain('data-testid="next-step"');
+    expect(offersHtml).toContain("Siguiente paso");
     expect(offersHtml).toContain("/alertas");
+
+    pathnameMock.mockReturnValue("/alertas");
+    const alertsHtml = renderToStaticMarkup(<NextStepBand />);
+    expect(alertsHtml).toContain('data-testid="next-step"');
+    expect(alertsHtml).toContain("/encaje");
+    expect(alertsHtml).toContain("/calendario");
+    expect(alertsHtml).not.toContain('href="/ofertas"');
+
+    pathnameMock.mockReturnValue("/industrias");
+    const industriesHtml = renderToStaticMarkup(<NextStepBand />);
+    expect(industriesHtml).toContain('data-testid="next-step"');
+    expect(industriesHtml).toContain("/diagnostico");
   });
 });

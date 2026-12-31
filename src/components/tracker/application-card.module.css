@@ -97,6 +97,26 @@
   color: var(--color-text-muted);
 }
 
+.notes {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  margin: 0 var(--space-3) var(--space-3);
+  padding: 0 var(--space-1);
+  min-inline-size: 0;
+  font: 400 var(--text-xs) / 1.4 var(--font-sans);
+  color: var(--color-text-muted);
+}
+.notes svg {
+  flex: none;
+}
+.notesText {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .actions {
   display: flex;
   align-items: center;
