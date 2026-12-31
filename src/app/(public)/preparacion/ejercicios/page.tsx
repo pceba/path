@@ -9,7 +9,7 @@ import { LazyFlashcardDrill } from "@/components/exercises/LazyFlashcardDrill";
 import { LazyMathDrill } from "@/components/exercises/LazyMathDrill";
 import { INDUSTRY_NOTES } from "@/components/home/industries/notes";
 import { HubExerciseStatus } from "@/components/study/HubExerciseStatus";
-import { Page, PageHeader, ROUTES, Tag } from "@/components/ui";
+import { Page, PageHeader, ROUTES } from "@/components/ui";
 import styles from "./ejercicios.module.css";
 
 export const metadata: Metadata = {
@@ -132,12 +132,7 @@ export default function PageExercises() {
                     ) : null}
                     <div className={styles.cardHead}>
                       <h3 className={styles.cardTitle}>{industry.title}</h3>
-                      <div className={styles.cardTags}>
-                        <Tag tone="accent" variant="solid">
-                          Interactivo
-                        </Tag>
-                        <HubExerciseStatus slug={industry.slug} compact />
-                      </div>
+                      <HubExerciseStatus slug={industry.slug} compact />
                     </div>
                     <p className={styles.cardSummary}>{summary}</p>
                     <span className={styles.cardAction}>

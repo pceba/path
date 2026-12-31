@@ -8,6 +8,7 @@ import {
 } from "@/components/exercises/InteractiveCaseShell";
 import { RadioQuestion } from "@/components/exercises/SimulatorFields";
 import sim from "@/components/exercises/simulator.module.css";
+import { Tag, type TagTone } from "@/components/ui/Tag";
 import styles from "./dd-simulator.module.css";
 
 const STEPS: readonly SimulatorStepMeta[] = [
@@ -150,6 +151,9 @@ function RiskHeatMatrix({
   const statusLabel = (s: RiskStatus, mitigatedText: string, progressText: string) =>
     s === "mitigated" ? mitigatedText : s === "progress" ? progressText : "Sin mitigar";
 
+  const statusTone = (s: RiskStatus): TagTone =>
+    s === "mitigated" ? "success" : s === "progress" ? "accent" : "danger";
+
   const nodeClass = (s: RiskStatus) =>
     s === "mitigated"
       ? styles.nodeMitigated
@@ -221,9 +225,9 @@ function RiskHeatMatrix({
           <li className={styles.riskItem} data-status={cocStatus}>
             <div className={styles.riskHead}>
               <span className={styles.riskName}>R1: Change of Control (38 %)</span>
-              <span className={styles.riskBadge}>
+              <Tag tone={statusTone(cocStatus)} variant="outline">
                 {statusLabel(cocStatus, "Condición suspensiva", "En revisión")}
-              </span>
+              </Tag>
             </div>
             <p className={styles.riskDetail}>
               Resolución inmediata del cliente principal sin waiver previo.
@@ -233,9 +237,9 @@ function RiskHeatMatrix({
           <li className={styles.riskItem} data-status={laborStatus}>
             <div className={styles.riskHead}>
               <span className={styles.riskName}>R2: 14 conductores autónomos</span>
-              <span className={styles.riskBadge}>
+              <Tag tone={statusTone(laborStatus)} variant="outline">
                 {statusLabel(laborStatus, "Indemnidad + Escrow", "Escalado Laboral")}
-              </span>
+              </Tag>
             </div>
             <p className={styles.riskDetail}>
               Riesgo de recalificación laboral, Seguridad Social y margen futuro.
@@ -245,9 +249,9 @@ function RiskHeatMatrix({
           <li className={styles.riskItem} data-status={taxStatus}>
             <div className={styles.riskHead}>
               <span className={styles.riskName}>R3: Gasto fiscal 320.000 €</span>
-              <span className={styles.riskBadge}>
+              <Tag tone={statusTone(taxStatus)} variant="outline">
                 {statusLabel(taxStatus, "Indemnidad + Escrow", "Escalado Fiscal")}
-              </span>
+              </Tag>
             </div>
             <p className={styles.riskDetail}>
               Deducción sin factura en ejercicio no prescrito del Impuesto sobre Sociedades.
