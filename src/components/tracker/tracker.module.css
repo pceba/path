@@ -1,6 +1,11 @@
 .tracker {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
+  min-inline-size: 0;
+}
+.tracker > * {
+  min-inline-size: 0;
 }
 
 .note {
@@ -40,19 +45,54 @@
   font-size: var(--text-sm);
 }
 .upcomingItem {
+  min-inline-size: 0;
+}
+.upcomingButton {
   display: flex;
+  align-items: flex-start;
   gap: var(--space-3);
+  inline-size: 100%;
+  min-block-size: var(--tap);
+  padding: var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
   line-height: 1.4;
+  text-align: start;
+  cursor: pointer;
   overflow-wrap: anywhere;
 }
-.upcomingItem strong,
-.upcomingItem strong + span {
-  display: block;
+.upcomingButton:focus-visible {
+  outline: var(--focus-ring-w) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
 }
-.upcomingItem strong {
+.upcomingButton:active {
+  background: var(--color-sunken);
+}
+@media (hover: hover) and (pointer: fine) {
+  .upcomingButton:hover {
+    border-color: var(--color-border);
+    background: var(--color-sunken);
+  }
+}
+.upcomingBody {
+  display: grid;
+  gap: var(--space-0-5);
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+.upcomingMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.upcomingMeta strong {
   font-weight: 600;
 }
-.upcomingItem strong + span {
+.upcomingStep {
   color: var(--color-text-muted);
 }
 .date {
@@ -68,8 +108,12 @@
   text-align: center;
   white-space: nowrap;
 }
+.dateOverdue {
+  background: color-mix(in oklch, var(--color-danger) 10%, transparent);
+  color: var(--color-danger);
+}
 
-/* One bar: sector filter, then add and export. */
+/* One bar: search, sector filter, sort, view switcher, then add and export. */
 .bar {
   display: flex;
   flex-wrap: wrap;
@@ -79,9 +123,26 @@
 }
 .filter {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: flex-end;
   gap: var(--space-3);
+  flex: 1 1 auto;
   min-inline-size: 0;
+}
+.searchWrap {
+  flex: 1 1 14rem;
+  min-inline-size: min(100%, 14rem);
+  max-inline-size: 22rem;
+}
+.viewControl {
+  display: grid;
+  gap: var(--space-2);
+  flex: none;
+}
+.controlLabel {
+  font: 500 var(--text-eyebrow) / 1.4 var(--font-sans);
+  color: var(--color-text-muted);
+  font-variant-numeric: var(--numeric-tabular);
 }
 .barActions {
   display: flex;
@@ -92,10 +153,11 @@
 }
 .filterCount {
   align-self: end;
-  padding-block-end: var(--space-4);
+  padding-block-end: var(--space-3);
   font: 500 var(--text-xs) / 1 var(--font-sans);
   color: var(--color-text-muted);
   font-variant-numeric: var(--numeric-tabular);
+  white-space: nowrap;
 }
 /* On phones "Añadir candidatura" is the page's sticky action instead. */
 @media (max-width: 47.99rem) {
@@ -112,6 +174,11 @@
 .board {
   display: grid;
   gap: var(--space-4);
+}
+.board:focus-visible {
+  outline: var(--focus-ring-w) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+  border-radius: var(--radius-xl);
 }
 .column {
   min-inline-size: 0;
@@ -353,15 +420,43 @@
 }
 .undo {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-3) var(--space-4);
+  gap: var(--space-3);
+  max-inline-size: 100%;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
   border: 1px solid var(--color-rule);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
   box-shadow: var(--elevation-3);
   font-size: var(--text-sm);
   pointer-events: auto;
+}
+.undoClose {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: var(--tap);
+  min-block-size: var(--tap);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.undoClose:focus-visible {
+  outline: var(--focus-ring-w) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+.undoClose:active {
+  background: var(--color-sunken);
+}
+@media (hover: hover) and (pointer: fine) {
+  .undoClose:hover {
+    border-color: var(--color-border-control);
+    color: var(--color-text);
+  }
 }
 
 .alertInner {
@@ -370,4 +465,144 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+}
+
+/* Table view: horizontal scroll container so narrow viewports stay usable without page overflow. */
+.tableWrap {
+  position: relative;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--elevation-1);
+}
+.tableWrap:focus-visible {
+  outline: var(--focus-ring-w) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+.table {
+  width: 100%;
+  min-inline-size: 56rem;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+.table thead th {
+  padding: var(--space-3) var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+  background: var(--color-sunken);
+  color: var(--color-text-muted);
+  font: 600 var(--text-xs) / 1.3 var(--font-sans);
+  text-align: start;
+  white-space: nowrap;
+}
+.table tbody th,
+.table tbody td {
+  padding: var(--space-3) var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+  vertical-align: middle;
+  text-align: start;
+}
+.table tbody tr:last-child th,
+.table tbody tr:last-child td {
+  border-block-end: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .table tbody tr:hover {
+    background: var(--color-bg);
+  }
+}
+.tableFirmCell {
+  font-weight: 600;
+  color: var(--color-text);
+  min-inline-size: 11rem;
+}
+.tableFirm {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+.tableFirmName a {
+  color: inherit;
+  text-decoration: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tableFirmName a:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+.tableRoleCell {
+  min-inline-size: 9rem;
+  color: var(--color-text-body);
+}
+.tableOfferLink {
+  display: block;
+  inline-size: fit-content;
+  margin-block-start: var(--space-0-5);
+  font-size: var(--text-xs);
+  color: var(--color-accent);
+  text-underline-offset: 0.2em;
+}
+.tableSectorCell {
+  white-space: nowrap;
+  color: var(--color-text-body);
+}
+.tableStageCell {
+  min-inline-size: 9.5rem;
+}
+.tableStageLabel {
+  display: block;
+  min-inline-size: 0;
+}
+.tableDateCell {
+  white-space: nowrap;
+  font-variant-numeric: var(--numeric-tabular);
+  color: var(--color-text-body);
+}
+.tableNextCell {
+  min-inline-size: 12rem;
+}
+.tableNext {
+  display: grid;
+  gap: var(--space-1);
+}
+.tableNextMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+.tableNextDate {
+  font-weight: 600;
+  font-variant-numeric: var(--numeric-tabular);
+  white-space: nowrap;
+}
+.tableNextText {
+  color: var(--color-text-body);
+}
+.tableNotesCell {
+  max-inline-size: 14rem;
+}
+.tableNotes {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}
+.tableMuted {
+  color: var(--color-text-muted);
+}
+.tableActionCell {
+  inline-size: var(--tap);
+  text-align: end;
 }

@@ -174,10 +174,13 @@ Risk accepted: a visitor who needs the motion stopped but does not use the OS re
 setting has no persistent control, so strict 2.2.2 conformance is not claimed for these two
 elements. Revisit if an accessibility audit or a user report asks for the control back.
 
-Update (2026-12-30): Both moving home elements now provide persistent `aria-pressed` pause/resume
+Update (2026-12-30): Both moving home elements gained persistent `aria-pressed` pause/resume
 buttons hidden under `prefers-reduced-motion: reduce` ("Pausar movimiento" / "Reanudar movimiento"
 on `LogoWallMarquee` and "Pausar el titular" / "Reanudar el titular" on `HeroHeadline`), while
 preserving hover, focus, and tab-visibility pause behavior for WCAG 2.2 SC 2.2.2 conformance.
+Subsequently, the rotating hero headline and its pause button were replaced with a static
+three-line headline ("Tu carrera profesional empieza aquí"), so moving-content controls apply only
+to `LogoWallMarquee`.
 
 ## 012 — Entrepreneurship is the seventh engine industry (2026-12-02)
 
@@ -268,8 +271,7 @@ from mock-ups: it opens with the Madrid towers and closes with a library.
 - **Green photos.** Closed sector strips and the sample guide are tinted in CSS with blend modes, so a
   new photo needs no extra file. The open strip shows its real colours.
 - **Touch does not open strips.** A tap goes straight to the guide; the page never moves under a finger.
-- **The logo wall stays as it was**: four moving rows. 011 (moving content) still applies to it and to
-  the rotating word.
+- **The logo wall stays as it was**: four moving rows. 011 (moving content) still applies to it.
 
 ## 017 — One rhythm, one way to draw each thing (2026-12-30)
 

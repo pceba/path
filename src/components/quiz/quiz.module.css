@@ -234,14 +234,20 @@
 .shareHead {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
 }
 .shareTitle {
   margin: 0;
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--color-text);
+}
+.shareCaption {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
 }
 .sharePreview {
   margin: 0;

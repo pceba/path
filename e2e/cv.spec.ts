@@ -296,9 +296,9 @@ test("full review: cards, only real guide links, save, reload, delete; key and C
   await expect(result.getByRole("link")).toHaveCount(2);
 
   // Nothing is stored until the user asks.
-  expect(await page.evaluate(() => localStorage.getItem("path.cvreview.v1"))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem("path.cvreview.v2"))).toBeNull();
   await page.getByRole("button", { name: "Guardar esta revisión en este navegador" }).click();
-  const saved = await page.evaluate(() => localStorage.getItem("path.cvreview.v1"));
+  const saved = await page.evaluate(() => localStorage.getItem("path.cvreview.v2"));
   expect(saved).toContain("Formación clara");
   expect(saved).not.toMatch(/Lucia|example\.com|AIza/i);
 
@@ -309,7 +309,7 @@ test("full review: cards, only real guide links, save, reload, delete; key and C
   ).toBeVisible();
   await expect(page.getByText("Formación clara y ordenada por fechas.")).toBeVisible();
   await page.getByRole("button", { name: "Borrar copia guardada" }).click();
-  expect(await page.evaluate(() => localStorage.getItem("path.cvreview.v1"))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem("path.cvreview.v2"))).toBeNull();
   await expect(page.getByRole("heading", { name: "Aquí aparecerá tu revisión" })).toBeVisible();
 
   // The provider got the key in a header, over HTTPS, straight from the browser.
@@ -349,7 +349,7 @@ test("cancel stops the request and keeps nothing", async ({ page }) => {
   await expect(sendButton(page)).toBeEnabled();
   await expect(page.getByRole("heading", { name: /Tu revisión/ })).toHaveCount(0);
   release();
-  expect(await page.evaluate(() => localStorage.getItem("path.cvreview.v1"))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem("path.cvreview.v2"))).toBeNull();
 });
 
 test("a rejected key, a rate limit and a blocked network each explain themselves", async ({
@@ -384,7 +384,7 @@ test("a reply that is not JSON is shown as plain text, never as broken cards", a
   await saveKey(page);
   await sendButton(page).click();
   await expect(
-    page.getByRole("main").getByText("No he podido convertir la respuesta en tarjetas."),
+    page.getByRole("main").getByText("No hemos podido convertir la respuesta en tarjetas."),
   ).toBeVisible();
   await expect(page.getByText("Tu CV está bien, pero no puedo darte JSON.")).toBeVisible();
   await expect(
@@ -462,4 +462,126 @@ test("KeyStep Segmented locks provider clicks and arrow keys while CV review is 
 
   await page.getByRole("button", { name: "Cancelar" }).click();
   release();
+});
+
+test("job tailoring, Markdown export, multi-role saved history and v1 migration", async ({
+  page,
+}) => {
+  const tailoredReview = {
+    ...REVIEW,
+    ajuste_oferta: {
+      requisitos_cubiertos: ["Análisis con SQL y Python", "Grado en Economía"],
+      palabras_clave_faltantes: ["Power BI", "Modelado financiero"],
+    },
+  };
+  const calls = await mockGemini(page, { reply: JSON.stringify(tailoredReview) });
+
+  await page.goto("/preparacion/cv/revisar");
+  await loadCv(page);
+  await pickConsulting(page);
+  await saveKey(page);
+
+  // Open optional job tailoring panel in Step 2.
+  await page.getByText("¿Quieres ajustarlo a una oferta concreta? (opcional)").click();
+  await page.getByLabel("Nombre del puesto (opcional)").fill("Analista junior de estrategia");
+  await page
+    .getByLabel("Descripción de la oferta (opcional)")
+    .fill("Buscamos perfil con SQL, Python, Power BI y modelado financiero.");
+
+  // Step 4 preview shows the exact combined userText with the delimited job posting.
+  const preview = page.getByTestId("cv-preview");
+  await expect(preview).toContainText("<<<OFERTA>>>");
+  await expect(preview).toContainText("Power BI y modelado financiero");
+  await expect(preview).toContainText("<<<FIN_OFERTA>>>");
+
+  await sendButton(page).click();
+  const result = page.getByRole("region", {
+    name: /Tu revisión: Analista junior de estrategia \(Consultoría\)/,
+  });
+  await expect(result).toBeVisible();
+  await expect(result.getByRole("heading", { name: "Ajuste a la oferta" })).toBeVisible();
+  await expect(result.getByText("Análisis con SQL y Python", { exact: true })).toBeVisible();
+  await expect(result.getByText("Power BI", { exact: true })).toBeVisible();
+  await expect(result.getByText("Modelado financiero", { exact: true })).toBeVisible();
+
+  // Verify system prompt asked for ajuste_oferta.
+  expect(calls).toHaveLength(1);
+  const sentBody = JSON.parse(calls[0]!.body) as {
+    systemInstruction: { parts: { text: string }[] };
+  };
+  expect(sentBody.systemInstruction.parts[0]!.text).toContain("ajuste_oferta");
+
+  // Verify Markdown download triggers a .md file.
+  const downloadPromise = page.waitForEvent("download");
+  await result.getByRole("button", { name: "Descargar (.md)" }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(
+    /^revision-cv-consultoria-analista-junior-de-estrategia-\d{4}-\d{2}-\d{2}\.md$/,
+  );
+
+  // Save first review and verify raw job posting body is NOT persisted.
+  await result.getByRole("button", { name: "Guardar esta revisión en este navegador" }).click();
+  const storedAfterFirst = await page.evaluate(() => localStorage.getItem("path.cvreview.v2"));
+  expect(storedAfterFirst).toContain("Analista junior de estrategia");
+  expect(storedAfterFirst).not.toContain("Buscamos perfil con SQL");
+  expect(storedAfterFirst).not.toMatch(/Lucia|example\.com|AIza/i);
+
+  // Run a second review for a different sector/role and save it.
+  await page.getByRole("button", { name: "Banca de inversión", exact: true }).click();
+  await page.getByLabel("Nombre del puesto (opcional)").fill("Analista M&A");
+  await sendButton(page).click();
+  const secondResult = page.getByRole("region", {
+    name: /Tu revisión: Analista M&A \(Banca de inversión\)/,
+  });
+  await expect(secondResult).toBeVisible();
+  await secondResult
+    .getByRole("button", { name: "Guardar esta revisión en este navegador" })
+    .click();
+
+  // Reload and verify history switcher shows both reviews and switches between them.
+  await page.reload();
+  await expect(page.getByText("Revisiones guardadas (2/10)")).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      name: /Tu última revisión guardada: Analista M&A \(Banca de inversión\)/,
+    }),
+  ).toBeVisible();
+
+  await page
+    .getByRole("group", { name: "Revisiones guardadas" })
+    .getByRole("button", { name: /Analista junior de estrategia \(Consultoría\)/ })
+    .click();
+  await expect(
+    page.getByRole("heading", {
+      name: /Tu última revisión guardada: Analista junior de estrategia \(Consultoría\)/,
+    }),
+  ).toBeVisible();
+
+  // Clear all saved reviews.
+  await page.getByRole("button", { name: "Borrar todas" }).click();
+  expect(await page.evaluate(() => localStorage.getItem("path.cvreview.v2"))).toBeNull();
+
+  // Seed legacy path.cvreview.v1 and verify one-way migration on reload.
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "path.cvreview.v1",
+      JSON.stringify({
+        v: 1,
+        industry: "consultoria",
+        savedAt: "2026-11-29T10:00:00.000Z",
+        review: {
+          summary: "Revisión migrada desde v1.",
+          sections: [{ id: "education", level: "good", comment: "Clara.", fixes: [], guide: null }],
+          nextSteps: ["Paso 1"],
+        },
+      }),
+    );
+  });
+  await page.reload();
+  await expect(page.getByText("Revisión migrada desde v1.")).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("path.cvreview.v1"))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem("path.cvreview.v2"))).toContain(
+    "Revisión migrada desde v1.",
+  );
+  await axe(page, "saved-history-and-migration");
 });

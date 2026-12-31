@@ -5,6 +5,7 @@ import { useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { Button, Tag } from "@/components/ui";
 import { useFocusOnTransition } from "@/lib/a11y/focus";
 import { getIndustryMeta } from "../../../content/catalog-meta";
+import { markStepDone } from "@/lib/onboarding/state";
 import { QUESTIONS, QUIZ_INDUSTRIES, type QuizIndustry } from "@/lib/quiz/questions";
 import { decodeAnswers, encodeAnswers, rank, reasons } from "@/lib/quiz/score";
 import { formatDiagnosticShareText } from "@/lib/share/format";
@@ -41,6 +42,7 @@ export function Quiz() {
   useFocusOnTransition(transitionKey, shared ? resultTitleRef : questionTitleRef);
 
   function finish(final: (number | null)[]) {
+    markStepDone("diagnostico");
     setHash(HASH_KEY + encodeAnswers(final));
   }
   function restart() {
@@ -243,8 +245,8 @@ function Result({
 
       <div className={styles.shareCard} data-testid="diagnostic-share-card">
         <div className={styles.shareHead}>
-          <Tag tone="neutral">Sin rastreo ni cookies</Tag>
           <p className={styles.shareTitle}>Comparte tu resumen en WhatsApp o LinkedIn</p>
+          <p className={styles.shareCaption}>Sin rastreo ni cookies</p>
         </div>
         <p className={styles.sharePreview}>{shareText}</p>
         <div className={styles.nav}>

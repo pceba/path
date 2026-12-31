@@ -21,12 +21,13 @@ export async function POST(request: Request) {
       // Not a form body: fall through to the invalid-token answer.
     }
   }
-  if (!isToken(token)) return new Response("Invalid token", { status: 400, headers: NO_STORE });
+  if (!isToken(token)) return new Response("Enlace no válido", { status: 400, headers: NO_STORE });
 
   const supabase = await createClient();
   const { error } = supabase
     ? await supabase.rpc("unsubscribe_alerts", { token })
     : { error: true };
-  if (error) return new Response("Try again later", { status: 503, headers: NO_STORE });
+  if (error)
+    return new Response("Inténtalo de nuevo más tarde", { status: 503, headers: NO_STORE });
   return new Response("OK", { status: 200, headers: NO_STORE });
 }

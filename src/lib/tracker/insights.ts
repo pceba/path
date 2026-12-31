@@ -40,6 +40,111 @@ export function filterBySector(items: Application[], filter: SectorFilter): Appl
   return items.filter((a) => a.industry === filter);
 }
 
+/** Case- and accent-insensitive normalization for client-side tracker search. */
+export function normalizeSearchText(value: string): string {
+  return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
+}
+
+/** Matches `query` against firm, role, next step and notes without extra network calls. */
+export function filterByQuery(items: readonly Application[], query: string): Application[] {
+  const needle = normalizeSearchText(query);
+  if (!needle) return [...items];
+  return items.filter((a) => {
+    const fields = [a.firm, a.role, a.next_step, a.notes];
+    return fields.some((field) => field !== null && normalizeSearchText(field).includes(needle));
+  });
+}
+
+export function filterApplications(
+  items: Application[],
+  { sector, query }: { sector: SectorFilter; query: string },
+): Application[] {
+  return filterByQuery(filterBySector(items, sector), query);
+}
+
+export type TrackerSort = "next_step" | "applied" | "firm" | "created";
+
+export const TRACKER_SORT_OPTIONS: { value: TrackerSort; label: string }[] = [
+  { value: "created", label: "Añadidas primero" },
+  { value: "next_step", label: "Próximo paso" },
+  { value: "applied", label: "Fecha de envío" },
+  { value: "firm", label: "Empresa (A-Z)" },
+];
+
+export const TRACKER_SORT_LABELS: Record<TrackerSort, string> = {
+  created: "Añadidas primero",
+  next_step: "Próximo paso",
+  applied: "Fecha de envío",
+  firm: "Empresa (A-Z)",
+};
+
+function compareTextEs(a: string, b: string): number {
+  return a.localeCompare(b, "es", { sensitivity: "base" });
+}
+
+function compareCreated(a: Application, b: Application): number {
+  if (a.created_at < b.created_at) return -1;
+  if (a.created_at > b.created_at) return 1;
+  return 0;
+}
+
+function compareTieBreak(a: Application, b: Application): number {
+  return (
+    compareTextEs(a.firm, b.firm) ||
+    compareCreated(a, b) ||
+    (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+  );
+}
+
+/**
+ * Returns a new sorted array of applications:
+ * - `next_step`: soonest `next_step_on` first (overdue before upcoming), undated last.
+ * - `applied`: newest `applied_on` first, undated last.
+ * - `firm`: alphabetical in Spanish locale (case- and accent-insensitive).
+ * - `created`: ascending `created_at` (existing default order).
+ */
+export function sortApplications(items: readonly Application[], sort: TrackerSort): Application[] {
+  const copy = [...items];
+  switch (sort) {
+    case "created":
+      return copy.sort(compareCreated);
+    case "next_step":
+      return copy.sort((a, b) => {
+        if (a.next_step_on && b.next_step_on) {
+          if (a.next_step_on !== b.next_step_on) {
+            return a.next_step_on < b.next_step_on ? -1 : 1;
+          }
+        } else if (a.next_step_on) {
+          return -1;
+        } else if (b.next_step_on) {
+          return 1;
+        }
+        return compareTieBreak(a, b);
+      });
+    case "applied":
+      return copy.sort((a, b) => {
+        if (a.applied_on && b.applied_on) {
+          if (a.applied_on !== b.applied_on) {
+            return a.applied_on > b.applied_on ? -1 : 1;
+          }
+        } else if (a.applied_on) {
+          return -1;
+        } else if (b.applied_on) {
+          return 1;
+        }
+        return compareTieBreak(a, b);
+      });
+    case "firm":
+      return copy.sort(
+        (a, b) =>
+          compareTextEs(a.firm, b.firm) ||
+          compareTextEs(a.role ?? "", b.role ?? "") ||
+          compareCreated(a, b) ||
+          (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+      );
+  }
+}
+
 export type Deadline = "overdue" | "week" | null;
 
 /** Open entries only: past dates are "overdue", today through the next 7 days are "this week". */
@@ -95,10 +200,22 @@ export function nextStepsIcs(items: readonly Application[], stamp = new Date()):
   if (dated.length === 0) return null;
   const events = dated.map((a) => {
     const date = a.next_step_on!;
+    const summary = `${a.firm}: ${a.next_step ?? "Próximo paso"}`;
+    const parts = [
+      a.role ? `Puesto: ${a.role}` : null,
+      `Fase: ${STAGE_LABELS[a.stage]}`,
+      a.notes ? `Notas: ${a.notes}` : null,
+    ].filter((part): part is string => part !== null);
     return {
       uid: `${a.id}-${compactDate(date)}@path`,
       startDate: date,
-      summary: `${a.firm}: ${a.next_step ?? "Próximo paso"}`,
+      summary,
+      description: parts.join("\n"),
+      ...(a.url ? { url: a.url } : {}),
+      alarm: {
+        trigger: "-P1D",
+        description: `Recordatorio: ${summary}`,
+      },
     };
   });
   return buildVCalendar(events, { prodId: "-//Path//Candidaturas//ES", stamp });

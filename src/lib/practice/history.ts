@@ -9,6 +9,11 @@ import { getModeMeta, MODE_META, type ModeId } from "./mode-meta";
 export const HISTORY_KEY = "path.practice.history.v1";
 /** Oldest entries fall off first; 60 sessions is far more than a trend needs. */
 export const HISTORY_MAX = 60;
+/** Character caps keep 60 sessions compact inside browser localStorage limits. */
+export const HISTORY_SUMMARY_MAX = 240;
+export const HISTORY_COMMENT_MAX = 180;
+export const HISTORY_STEP_MAX = 140;
+export const HISTORY_STEPS_MAX = 3;
 
 export type HistoryEntry = {
   id: string;
@@ -21,6 +26,12 @@ export type HistoryEntry = {
   seconds: number | null;
   /** How many answers the candidate gave. */
   turns: number;
+  /** Optional bounded feedback summary (absent on older score-only entries). */
+  summary?: string;
+  /** Optional bounded per-criterion comments keyed by criterion id. */
+  comments?: Record<string, string>;
+  /** Optional bounded next-step takeaways (up to HISTORY_STEPS_MAX items). */
+  nextSteps?: string[];
 };
 
 const MODE_IDS = new Set<string>(MODE_META.map((m) => m.id));
@@ -29,9 +40,17 @@ function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
 
+function truncateText(value: unknown, max: number): string {
+  if (typeof value !== "string") return "";
+  const compact = value.replace(/\s+/g, " ").trim();
+  if (!compact) return "";
+  if (compact.length <= max) return compact;
+  return `${compact.slice(0, max - 1).trimEnd()}…`;
+}
+
 function parseEntry(raw: unknown): HistoryEntry | null {
   if (!isObject(raw)) return null;
-  const { id, mode, date, scores, seconds, turns } = raw;
+  const { id, mode, date, scores, seconds, turns, summary, comments, nextSteps } = raw;
   if (typeof id !== "string" || !id) return null;
   if (typeof mode !== "string" || !MODE_IDS.has(mode)) return null;
   if (typeof date !== "string" || Number.isNaN(Date.parse(date))) return null;
@@ -44,6 +63,23 @@ function parseEntry(raw: unknown): HistoryEntry | null {
     if (Number.isFinite(n) && n >= 1) clean[k] = Math.min(5, Math.round(n));
   }
   if (Object.keys(clean).length === 0) return null;
+
+  const cleanSummary = truncateText(summary, HISTORY_SUMMARY_MAX);
+  const cleanComments: Record<string, string> = {};
+  if (isObject(comments)) {
+    for (const [k, v] of Object.entries(comments)) {
+      if (!known.has(k)) continue;
+      const text = truncateText(v, HISTORY_COMMENT_MAX);
+      if (text) cleanComments[k] = text;
+    }
+  }
+  const cleanSteps = Array.isArray(nextSteps)
+    ? nextSteps
+        .map((s) => truncateText(s, HISTORY_STEP_MAX))
+        .filter(Boolean)
+        .slice(0, HISTORY_STEPS_MAX)
+    : [];
+
   return {
     id,
     mode: mode as ModeId,
@@ -55,6 +91,9 @@ function parseEntry(raw: unknown): HistoryEntry | null {
         : null,
     turns:
       typeof turns === "number" && Number.isFinite(turns) && turns >= 0 ? Math.floor(turns) : 0,
+    ...(cleanSummary ? { summary: cleanSummary } : {}),
+    ...(Object.keys(cleanComments).length > 0 ? { comments: cleanComments } : {}),
+    ...(cleanSteps.length > 0 ? { nextSteps: cleanSteps } : {}),
   };
 }
 
@@ -91,8 +130,20 @@ export function makeEntry(
   extra: { id: string; now: Date; seconds: number | null; turns: number },
 ): HistoryEntry | null {
   const scores: Record<string, number> = {};
-  for (const c of feedback.criteria) if (c.score >= 1) scores[c.id] = c.score;
+  const comments: Record<string, string> = {};
+  for (const c of feedback.criteria) {
+    if (c.score >= 1) scores[c.id] = c.score;
+    const comment = truncateText(c.comment, HISTORY_COMMENT_MAX);
+    if (comment) comments[c.id] = comment;
+  }
   if (Object.keys(scores).length === 0) return null;
+
+  const summary = truncateText(feedback.summary, HISTORY_SUMMARY_MAX);
+  const nextSteps = feedback.nextSteps
+    .map((s) => truncateText(s, HISTORY_STEP_MAX))
+    .filter(Boolean)
+    .slice(0, HISTORY_STEPS_MAX);
+
   return {
     id: extra.id,
     mode,
@@ -100,6 +151,9 @@ export function makeEntry(
     scores,
     seconds: extra.seconds === null ? null : Math.max(0, Math.round(extra.seconds)),
     turns: extra.turns,
+    ...(summary ? { summary } : {}),
+    ...(Object.keys(comments).length > 0 ? { comments } : {}),
+    ...(nextSteps.length > 0 ? { nextSteps } : {}),
   };
 }
 
