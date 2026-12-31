@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { ButtonLink, Notice, Page, PageHeader, Panel, ROUTES, Text } from "@/components/ui";
+import { ButtonLink, Notice, Page, PageHeader, ROUTES, Tag } from "@/components/ui";
 import styles from "../../account.module.css";
 
 export const metadata: Metadata = { title: "Práctica en pareja", robots: { index: false } };
@@ -9,10 +9,26 @@ export const metadata: Metadata = { title: "Práctica en pareja", robots: { inde
 /** Same coarse rule as the sign-up gate (`is_old_enough`): year difference, birth year only. */
 const ADULT_AGE = 18;
 
+const PLANNED_SETTINGS = [
+  {
+    title: "Tu perfil de práctica",
+    text: "Qué industria quieres ensayar y qué tipo de preguntas, sin datos de contacto ni nada que no haga falta.",
+  },
+  {
+    title: "Tus franjas",
+    text: "Los días y horas en que puedes practicar, para encontrar a alguien que coincida.",
+  },
+  {
+    title: "Quién puede participar",
+    text: "Solo mayores de 18 años. Lo comprobamos con el año de nacimiento que indicaste al crear la cuenta más una declaración expresa de que tienes 18 años o más. No pedimos documentos de identidad.",
+  },
+] as const;
+
 /**
  * Outline of the practice profile and time slots for «Práctica en pareja». No backend yet: this
- * page only says what will live here and how the 18+ gate works. Signed-out visitors never reach
- * it (the proxy sends everything under /cuenta to sign-in).
+ * page states clearly that the feature is in construction, keeps the 18+ eligibility notice, and
+ * summarizes planned settings in a compact hairline list. Signed-out visitors never reach it (the
+ * proxy sends everything under /cuenta to sign-in).
  */
 export default async function PracticaCuentaPage() {
   const supabase = await createClient();
@@ -35,36 +51,33 @@ export default async function PracticaCuentaPage() {
         trail={[{ href: "/cuenta", label: "Mi cuenta" }]}
         title="Práctica en pareja (18+)"
         lead="Aquí prepararás tu perfil de práctica y las franjas en las que puedes ensayar entrevistas con otra persona."
-      />
+      >
+        <Tag tone="muted" variant="mono">
+          En construcción
+        </Tag>
+      </PageHeader>
 
       <div className={styles.stack}>
+        <Notice live={false}>
+          Esta sección está en construcción. Todavía no puedes guardar un perfil de práctica ni
+          reservar franjas; mientras tanto puedes practicar entrevistas con IA.
+        </Notice>
+
         {underAge ? (
-          <Notice>
+          <Notice live={false}>
             La práctica en pareja es solo para mayores de 18 años. Mientras tanto puedes practicar
             tú solo con IA, usando tu propia clave.
           </Notice>
         ) : null}
 
-        <Panel title="Tu perfil de práctica">
-          <Text>
-            Qué industria quieres ensayar y qué tipo de preguntas, sin datos de contacto ni nada que
-            no haga falta.
-          </Text>
-        </Panel>
-
-        <Panel title="Tus franjas">
-          <Text>
-            Los días y horas en que puedes practicar, para encontrar a alguien que coincida.
-          </Text>
-        </Panel>
-
-        <Panel title="Quién puede participar">
-          <Text>
-            Solo mayores de 18 años. Lo comprobamos con el año de nacimiento que indicaste al crear
-            la cuenta más una declaración expresa de que tienes 18 años o más. No pedimos documentos
-            de identidad.
-          </Text>
-        </Panel>
+        <ul className={styles.outlineList}>
+          {PLANNED_SETTINGS.map((item) => (
+            <li key={item.title} className={styles.outlineItem}>
+              <h2 className={styles.outlineTitle}>{item.title}</h2>
+              <p className={styles.outlineText}>{item.text}</p>
+            </li>
+          ))}
+        </ul>
 
         <div className={styles.actions}>
           <ButtonLink href={ROUTES.practice} variant="secondary">

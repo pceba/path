@@ -62,6 +62,10 @@
   line-height: 1.5;
   color: var(--color-text-muted);
 }
+.status {
+  display: flex;
+  margin-block-start: var(--space-1);
+}
 .card:active {
   scale: 0.995;
 }

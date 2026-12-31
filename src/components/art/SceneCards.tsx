@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Tag } from "@/components/ui/Tag";
 import { Scene, type SceneKind } from "./Scene";
 import styles from "./scene-cards.module.css";
 
@@ -9,6 +10,8 @@ export type SceneCard = {
   scene: SceneKind;
   /** Small label over the title, for example the name of the tool an answer leads to. */
   eyebrow?: string;
+  /** Optional muted status label (for example "En construcción" on unbuilt routes). */
+  status?: string;
 };
 
 /**
@@ -37,6 +40,13 @@ export function SceneCards({
                 </Link>
               </Heading>
               <p className={styles.text}>{item.text}</p>
+              {item.status ? (
+                <div className={styles.status}>
+                  <Tag tone="muted" variant="mono">
+                    {item.status}
+                  </Tag>
+                </div>
+              ) : null}
             </div>
           </li>
         ))}

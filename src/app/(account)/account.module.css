@@ -52,6 +52,31 @@
   max-width: 44rem;
   padding-block-end: var(--space-10);
 }
+.outlineList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--color-border);
+}
+.outlineItem {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-4);
+  border-block-end: 1px solid var(--color-border);
+}
+.outlineTitle {
+  margin: 0;
+  font: var(--weight-display) var(--text-lg) / 1.3 var(--font-display);
+  color: var(--color-text);
+}
+.outlineText {
+  margin: 0;
+  max-inline-size: 62ch;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
 .download {
   display: inline-flex;
   align-items: center;

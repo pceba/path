@@ -16,12 +16,14 @@ const PLACES: readonly SceneCard[] = [
     scene: "questions",
     title: "Preguntas y respuestas",
     text: "Dudas de estudiantes por industria y por tema, sin mensajes privados.",
+    status: "En construcción",
   },
   {
     href: ROUTES.peerPractice,
     scene: "practice",
     title: "Práctica en pareja (18+)",
-    text: "Encuentra a otra persona para simular entrevistas. Solo para mayores de 18 años.",
+    text: "Simulacros de entrevista con otra persona. Solo para mayores de 18 años.",
+    status: "En construcción",
   },
   {
     href: ROUTES.associations,
@@ -40,6 +42,7 @@ const PLACES: readonly SceneCard[] = [
     scene: "university",
     title: "Universidades",
     text: "Los clubes, comunidades y eventos de cada universidad, en una sola vista.",
+    status: "En construcción",
   },
   {
     href: ROUTES.contribute,
