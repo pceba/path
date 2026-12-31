@@ -8,7 +8,7 @@ Operational documentation for Path's GitHub Actions workflows, security scanners
 | ----------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | CI                            | `.github/workflows/ci.yml`                             | `push` to `main`, `pull_request`, nightly (`37 2 * * *` UTC), `workflow_dispatch` | Path-filtered `changes` job gates `check` (web), `supabase-rls` (DB/pgTAP/signed-in a11y), `rust`, and `wasm`, with `ci-gate` aggregating outcomes. `e2e:smoke` runs on PRs; the full 2-shard Playwright `e2e` suite runs on the nightly `schedule` or `workflow_dispatch` (`full_e2e: true`). |
 | Lighthouse CI                 | `.github/workflows/lighthouse.yml`                     | Weekly Monday (`23 3 * * 1` UTC) + `workflow_dispatch`                            | Restores `.next/cache`, builds the app, runs `@lhci/cli` mobile preset on 10 key routes, and stores `.lighthouseci` reports for 14 days.                                                                                                                                                       |
-| Security                      | `.github/workflows/security.yml`                       | PRs to `main`, nightly (`17 4 * * *` UTC), `workflow_dispatch`                    | Single consolidated `security` job that checks out full history once and runs `gitleaks` (`.gitleaks.toml`), `osv-scanner` (`package-lock.json`, `Cargo.lock`), and `cargo-deny` (`deny.toml`) sequentially with anchored SHA256 verification.                                                 |
+| Security                      | `.github/workflows/security.yml`                       | `push` to `main`, PRs to `main`, nightly (`17 4 * * *` UTC), `workflow_dispatch`  | Single consolidated `security` job that checks out full history once and runs `gitleaks` (`.gitleaks.toml`), `osv-scanner` (`package-lock.json`, `Cargo.lock`), and `cargo-deny` (`deny.toml`) sequentially with anchored SHA256 verification.                                                 |
 | Database Backup               | `.github/workflows/db-backup.yml`                      | Weekly Sunday `03:00` UTC + `workflow_dispatch`                                   | Dumps `public` schema snapshot and `public,auth` data (excluding `auth.schema_migrations` and `auth.instances` via `-x`), encrypts with `age`, logs counts/sizes only, 30-day artifact.                                                                                                        |
 | Database Restore Drill        | `.github/workflows/db-restore-drill.yml`               | Monthly 1st `04:00` UTC + `workflow_dispatch`                                     | Starts local Supabase + `supabase db reset --no-seed`, runs `supabase test db` pgTAP first, decrypts backup in `restore-drill`, loads `data.sql`, verifies `on_auth_user_created` & counts.                                                                                                    |
 | Weekly Data Round             | `.github/workflows/weekly-data-round.yml`              | Weekly Monday (`15 6 * * 1` UTC) + `workflow_dispatch`                            | Read-only verification of official source URLs; restores and persists `.cache/rounds` as the `weekly-data-round-cache` 30-day artifact (skipped on dry runs) for hash-drift detection and uploads the `weekly-data-round` Markdown report.                                                     |
@@ -145,10 +145,17 @@ Use this procedure if the production Supabase project is lost or corrupted.
   node scripts/ops/pin-actions.mjs
   ```
 
+- **Preview or apply the codified `main` branch ruleset** (`.github/rulesets/main.json`; enforces `ci-gate` and `security` required status checks, pull requests before merge, and blocks force pushes and branch deletion; `--apply` requires repository admin permissions via `gh`):
+
+  ```bash
+  node scripts/ops/apply-ruleset.mjs --dry-run
+  node scripts/ops/apply-ruleset.mjs --apply
+  ```
+
 - **Run ops unit tests**:
 
   ```bash
-  node --test scripts/ops/ops.test.mjs
+  npm run test:scripts
   ```
 
 ## Inactive account cleanup (24-month GDPR retention)
