@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { getServerAuth } from "@/lib/supabase/server";
+import Link from "next/link";
+import { assertOnboarded, requireAccountAuth } from "./onboarding";
 import {
   ButtonLink,
   Card,
   Field,
+  Heading,
   Input,
+  LinkList,
   Notice,
   Page,
   PageHeader,
@@ -18,6 +20,7 @@ import { IndustryCheckboxes } from "@/components/account/IndustryCheckboxes";
 import { OnboardingCard } from "@/components/account/OnboardingCard";
 import { validateSaved } from "@/lib/saved/validate";
 import { groupByStage, localDate, upcomingSteps } from "@/lib/tracker/derive";
+import { deadlineStatus } from "@/lib/tracker/insights";
 import { STAGES, type Application } from "@/lib/tracker/types";
 import ui from "@/components/account/account-ui.module.css";
 import { deleteAccount, signOut, updateProfile } from "./actions";
@@ -38,9 +41,7 @@ export default async function CuentaPage({
   searchParams: Promise<{ error?: string; guardado?: string }>;
 }) {
   const { error, guardado } = await searchParams;
-  const { supabase, user } = await getServerAuth();
-  if (!supabase) redirect("/entrar?error=config");
-  if (!user) redirect("/entrar");
+  const { supabase, user } = await requireAccountAuth("/cuenta");
 
   // All four reads are RLS-scoped to this user. A failure on a secondary table (e.g. a table not
   // migrated yet) shows the empty state instead of breaking the hub.
@@ -61,17 +62,19 @@ export default async function CuentaPage({
   ]);
 
   const profile = profileRes.data;
-  if (!profile?.onboarded_at) redirect("/cuenta/bienvenida");
+  assertOnboarded(profile, "/cuenta");
 
   const apps = (appsRes.data ?? []) as unknown as Application[];
   const byStage = groupByStage(apps);
-  const upcoming = upcomingSteps(apps, localDate());
+  const today = localDate();
+  const upcoming = upcomingSteps(apps, today);
   const savedCount = savedRes.count;
   const saved = (savedRes.data ?? []).flatMap((row) => {
     const checked = validateSaved(row);
     return checked.ok ? [checked.value] : [];
   });
   const alerts = alertsRes.data;
+  const hasTargetIndustries = (profile.target_industries?.length ?? 0) > 0;
   const greeting = profile.display_name ? `Hola, ${profile.display_name}` : "Hola";
 
   return (
@@ -86,9 +89,10 @@ export default async function CuentaPage({
       {error && MESSAGES[error] ? <Notice tone="alert">{MESSAGES[error]}</Notice> : null}
 
       <div className={ui.grid}>
-        <div className={ui.wide}>
-          <OnboardingCard remoteApplications={apps.length} />
-        </div>
+        <OnboardingCard
+          remoteApplications={apps.length}
+          hasTargetIndustries={hasTargetIndustries}
+        />
 
         <div className={ui.wide}>
           <Card
@@ -122,15 +126,28 @@ export default async function CuentaPage({
                 </ul>
                 {upcoming.length > 0 ? (
                   <ul className={ui.list} aria-label="Próximos 14 días">
-                    {upcoming.slice(0, 4).map((a) => (
-                      <li key={a.id}>
-                        <span className={ui.mono}>{a.next_step_on}</span> <strong>{a.firm}</strong>:{" "}
-                        {a.next_step ?? "Próximo paso"}
-                      </li>
-                    ))}
+                    {upcoming.slice(0, 4).map((a) => {
+                      const isOverdue = deadlineStatus(a, today) === "overdue";
+                      return (
+                        <li key={a.id}>
+                          <Link
+                            href={`/candidaturas?editar=${encodeURIComponent(a.id)}`}
+                            className={ui.agendaLink}
+                          >
+                            <span className={ui.mono}>{a.next_step_on}</span>
+                            <span>
+                              <strong>{a.firm}</strong>: {a.next_step ?? "Próximo paso"}
+                            </span>
+                            {isOverdue ? <Tag tone="danger">Vencido</Tag> : null}
+                          </Link>
+                        </li>
+                      );
+                    })}
                   </ul>
                 ) : (
-                  <p className={ui.muted}>Sin pasos fechados en los próximos 14 días.</p>
+                  <p className={ui.muted}>
+                    No tienes pasos vencidos ni fechados en los próximos 14 días.
+                  </p>
                 )}
               </>
             )}
@@ -195,35 +212,9 @@ export default async function CuentaPage({
           )}
         </Card>
 
-        <EncajeCard />
-
-        <Card
-          headingLevel="h2"
-          title="Diagnóstico"
-          footer={
-            <div>
-              <ButtonLink href="/diagnostico" variant="secondary">
-                Hacer el diagnóstico
-              </ButtonLink>
-            </div>
-          }
-        >
-          <p>Ocho preguntas para ver qué industria encaja mejor contigo.</p>
-        </Card>
-
-        <Card
-          headingLevel="h2"
-          title="Calendario"
-          footer={
-            <div>
-              <ButtonLink href="/calendario" variant="secondary">
-                Ver el calendario
-              </ButtonLink>
-            </div>
-          }
-        >
-          <p>Cuándo abren y cierran los programas de las empresas.</p>
-        </Card>
+        <div className={ui.wide}>
+          <EncajeCard />
+        </div>
 
         <div className={ui.wide}>
           <Card
@@ -246,6 +237,27 @@ export default async function CuentaPage({
           </Card>
         </div>
       </div>
+
+      <section aria-labelledby="accesos-rapidos" className={styles.shortcuts}>
+        <Heading level="h2" id="accesos-rapidos">
+          Otras herramientas
+        </Heading>
+        <LinkList
+          columns
+          items={[
+            {
+              href: "/diagnostico",
+              label: "Diagnóstico",
+              text: "Ocho preguntas para ver qué industria encaja mejor contigo.",
+            },
+            {
+              href: "/calendario",
+              label: "Calendario",
+              text: "Cuándo abren y cierran los programas de las empresas.",
+            },
+          ]}
+        />
+      </section>
 
       <div className={styles.stack}>
         <Panel title="Mi perfil">

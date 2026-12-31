@@ -1,73 +1,174 @@
-/* The case sits inside an `.inverse` panel on the page, so tokens here are the panel set. */
-.case {
+/* Consulting market-sizing simulator styles inside InteractiveCaseShell. Tokens only. */
+
+/* ---------- Persistent visual: Exhibit 1 + Demand funnel ---------- */
+.visualGrid {
   display: grid;
-  gap: var(--space-6);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
   min-width: 0;
 }
 
-/* ---------- Progress ---------- */
-.head {
+@media (min-width: 42rem) {
+  .visualGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+}
+
+.visualCol {
   display: grid;
   gap: var(--space-3);
+  align-content: start;
+  min-width: 0;
 }
-.stepLabel {
+
+.visualHeading {
+  margin: 0;
+  font: 600 var(--text-xs) / 1.3 var(--font-sans);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+
+.exhibitCard {
+  margin: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: clip;
+}
+
+.exhibitRow {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-3);
-  margin: 0;
+  padding: var(--space-2-5, 0.625rem) var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+  font-size: var(--text-sm);
 }
-.stepCount {
-  font: 500 var(--text-sm) / 1 var(--font-sans);
+
+.exhibitRow:last-child {
+  border-block-end: 0;
+}
+
+.exhibitKey {
+  color: var(--color-text-muted);
+  min-width: 0;
+}
+
+.exhibitVal {
+  margin: 0;
+  font-weight: 600;
+  color: var(--color-text);
+  font-variant-numeric: var(--numeric-tabular);
+  white-space: nowrap;
+}
+
+.exhibitVal[data-pending="true"] {
+  font-weight: 500;
   color: var(--color-text-muted);
 }
-.stepName {
-  font: var(--weight-display) var(--text-xl) / 1 var(--font-display);
-  color: var(--color-accent);
-}
-.progress {
+
+/* ---------- Demand funnel ---------- */
+.funnel {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: var(--space-1);
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.progress li {
-  block-size: 4px;
+
+.funnelItem {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.funnelHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+}
+
+.funnelLabel {
+  color: var(--color-text-muted);
+  min-width: 0;
+}
+
+.funnelValue {
+  font-weight: 600;
+  color: var(--color-text);
+  font-variant-numeric: var(--numeric-tabular);
+  white-space: nowrap;
+}
+
+.funnelValue[data-final="true"] {
+  color: var(--color-accent);
+}
+
+.funnelValue[data-pending="true"] {
+  color: var(--color-text-muted);
+}
+
+.funnelTrack {
+  display: block;
+  block-size: 0.625rem;
   border-radius: var(--radius-full);
-  background: var(--color-border);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  overflow: hidden;
 }
-.progress li[data-done="true"] {
-  background: var(--color-text);
+
+.funnelTrack[data-pending="true"] {
+  background: color-mix(in oklch, var(--color-surface) 60%, transparent);
+  border-style: dashed;
+  border-color: var(--color-border-dashed);
 }
-.progress li[aria-current="step"] {
+
+.funnelBar {
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
   background: var(--color-accent);
 }
+
+.funnelBar[data-tone="step2"] {
+  background: color-mix(in oklch, var(--color-accent) 82%, var(--color-surface));
+}
+
+.funnelBar[data-tone="step3"] {
+  background: color-mix(in oklch, var(--color-accent) 64%, var(--color-surface));
+}
+
+.funnelBar[data-tone="final"] {
+  background: var(--color-accent);
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .progress li {
-    transition: background-color var(--dur-base) var(--ease-enter);
+  .funnelBar {
+    transition: inline-size var(--dur-base) var(--ease-standard);
   }
 }
 
-/* ---------- Body ---------- */
-.body {
-  display: grid;
-  gap: var(--space-4);
-  align-content: start;
-  min-width: 0;
-  min-block-size: 18rem;
-}
-.body > p {
-  margin: 0;
-}
+/* ---------- Step content ---------- */
 .h {
   margin: 0;
-  font: var(--weight-display) var(--text-2xl) / 1.1 var(--font-display);
+  font: var(--weight-display) var(--text-xl) / var(--leading-tight) var(--font-display);
+  color: var(--color-text);
 }
+
 .prompt {
-  max-width: 52ch;
+  margin: 0;
+  max-width: 56ch;
   font: var(--weight-display) var(--text-xl) / 1.35 var(--font-display);
+  color: var(--color-text);
+}
+
+.paragraph {
+  margin: 0;
+  color: var(--color-text-body);
 }
 
 /* ---------- Options ---------- */
@@ -79,13 +180,16 @@
   padding: 0;
   border: 0;
 }
+
 .fieldset legend {
   margin-block-end: var(--space-3);
   padding: 0;
   font-weight: 600;
   font-size: var(--text-lg);
   line-height: 1.35;
+  color: var(--color-text);
 }
+
 .option {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -98,6 +202,7 @@
   background: var(--color-surface);
   cursor: pointer;
 }
+
 .option input {
   inline-size: 1.5rem;
   block-size: 1.5rem;
@@ -105,27 +210,33 @@
   accent-color: var(--color-accent);
   cursor: pointer;
 }
+
 .option:has(input:checked) {
   border-color: var(--color-text);
 }
+
 .option[data-verdict="good"] {
   border-color: var(--color-success);
   background: color-mix(in oklch, var(--color-success) 8%, var(--color-surface));
   box-shadow: inset 0 0 0 1px var(--color-success);
 }
+
 .option[data-verdict="bad"] {
   border-color: var(--color-danger);
   background: color-mix(in oklch, var(--color-danger) 8%, var(--color-surface));
   box-shadow: inset 0 0 0 1px var(--color-danger);
 }
+
 .option:active {
   scale: 0.995;
 }
+
 @media (hover: hover) and (pointer: fine) {
   .option:hover {
     border-color: var(--color-text);
   }
 }
+
 .inline {
   display: block;
   margin-block-start: var(--space-1);
@@ -133,41 +244,49 @@
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
+
 .option[data-verdict="good"] .inline::before {
   content: "✓ ";
   color: var(--color-success);
 }
+
 .option[data-verdict="bad"] .inline::before {
   content: "✗ ";
   color: var(--color-danger);
 }
+
 .feedback {
   min-block-size: 1.5em;
   margin: 0;
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
+
 .feedback[data-verdict="good"] {
   color: var(--color-success);
 }
+
 .feedback[data-verdict="bad"] {
   color: var(--color-danger);
 }
 
-/* ---------- Exhibit (slide-like table) ---------- */
+/* ---------- Exhibit (slide-like table on Datos step) ---------- */
 .table {
   inline-size: 100%;
   border-collapse: collapse;
   font-size: var(--text-sm);
   background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   overflow: clip;
 }
+
 .table caption {
   padding-block-end: var(--space-3);
   text-align: start;
   font-weight: 600;
 }
+
 .exhibitN {
   margin-inline-end: var(--space-2);
   padding: 0.15rem var(--space-2);
@@ -177,126 +296,157 @@
   font: 500 var(--text-sm) / 1 var(--font-sans);
   vertical-align: 0.15em;
 }
+
 .table th,
 .table td {
   padding: var(--space-3) var(--space-4);
   text-align: start;
   border-block-end: 1px solid var(--color-border);
 }
+
 .table thead th {
   font: 500 var(--text-sm) / 1 var(--font-sans);
   color: var(--color-text-muted);
 }
+
 .table tbody th {
   font-weight: 400;
 }
+
 .table td {
   text-align: end;
   font: var(--weight-display) var(--text-xl) / 1 var(--font-display);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: var(--numeric-tabular);
   white-space: nowrap;
 }
+
 .table tr:last-child > * {
   border-block-end: 0;
 }
 
-/* ---------- Answer input ---------- */
+/* ---------- Calculation form ---------- */
+.calcForm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  min-width: 0;
+}
+
 .label {
   font-weight: 600;
-  font-size: var(--text-lg);
+  font-size: var(--text-base);
+  color: var(--color-text);
 }
+
 .row {
   display: flex;
   flex-wrap: wrap;
+  align-items: stretch;
   gap: var(--space-3);
-}
-.input {
-  flex: 1 1 10rem;
   min-width: 0;
-  min-block-size: 3.5rem;
-  padding: 0 var(--space-4);
-  font: var(--weight-display) var(--text-2xl) / 1 var(--font-display);
-  font-variant-numeric: tabular-nums;
-  color: var(--color-text);
-  background: var(--color-surface);
+}
+
+.inputWrap {
+  display: flex;
+  flex: 1 1 12rem;
+  align-items: stretch;
+  max-inline-size: 100%;
+  min-width: 0;
+  min-block-size: var(--tap);
   border: 1px solid var(--color-border-control);
   border-radius: var(--radius-md);
-}
-.input:focus-visible {
-  border-color: var(--color-accent);
-}
-
-/* ---------- Funnel ---------- */
-.funnel {
-  display: grid;
-  gap: var(--space-3);
-  margin: 0;
-  padding: var(--space-4);
-  list-style: none;
   background: var(--color-surface);
-  border-radius: var(--radius-md);
-}
-.funnelRow {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: var(--space-1) var(--space-3);
-  align-items: center;
-}
-.funnelLabel {
-  grid-column: 1 / -1;
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-}
-.funnelShare {
-  margin-inline-end: var(--space-2);
-  font: 500 var(--text-xs) / 1 var(--font-sans);
-  color: var(--color-text);
-  font-variant-numeric: var(--numeric-tabular);
-}
-.funnelTrack {
-  display: block;
-  block-size: 0.75rem;
-  border-radius: var(--radius-full);
-  background: var(--color-sunken);
-}
-.funnelBar {
-  display: block;
-  block-size: 100%;
-  min-inline-size: 0.75rem;
-  border-radius: inherit;
-  background: var(--color-text);
-}
-.funnelBar[data-last="true"] {
-  background: var(--color-accent);
-}
-.funnelValue {
-  min-inline-size: 4.5ch;
-  text-align: end;
-  font: var(--weight-display) var(--text-xl) / 1 var(--font-display);
-  font-variant-numeric: tabular-nums;
-}
-.funnelRow:last-child .funnelValue {
-  color: var(--color-accent);
+  overflow: hidden;
 }
 
-/* ---------- Buttons ---------- */
-.nav {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding-block-start: var(--space-5);
-  border-block-start: 1px solid var(--color-border);
+.inputWrap:focus-within {
+  outline: var(--focus-ring-w) solid var(--color-focus);
+  outline-offset: 2px;
 }
-.nav > :only-child {
-  margin-inline-start: auto;
+
+.inputWrap[data-state="good"] {
+  border-color: var(--color-success);
+  background: color-mix(in oklch, var(--color-success) 8%, var(--color-surface));
+  box-shadow: inset 0 0 0 1px var(--color-success);
 }
+
+.inputWrap[data-state="bad"] {
+  border-color: var(--color-danger);
+  background: color-mix(in oklch, var(--color-danger) 8%, var(--color-surface));
+  box-shadow: inset 0 0 0 1px var(--color-danger);
+}
+
+.input {
+  flex: 1 1 0;
+  inline-size: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: var(--space-2) var(--space-3);
+  font: 600 var(--text-base) / 1.2 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
+  color: var(--color-text);
+}
+
+.input:focus {
+  outline: none;
+}
+
+.unit {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--space-3);
+  font: 500 var(--text-xs) / 1 var(--font-sans);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
 .btn {
   composes: button primary from "@/components/ui/button.module.css";
 }
-.btnGhost {
-  composes: button secondary from "@/components/ui/button.module.css";
+
+/* ---------- Inline verdict banner ---------- */
+.verdict {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
 }
+
+.verdict[data-tone="success"] {
+  background: color-mix(in oklch, var(--color-success) 8%, var(--color-surface));
+  border-color: color-mix(in oklch, var(--color-success) 45%, var(--color-surface));
+}
+
+.verdict[data-tone="danger"] {
+  background: color-mix(in oklch, var(--color-danger) 8%, var(--color-surface));
+  border-color: color-mix(in oklch, var(--color-danger) 45%, var(--color-surface));
+}
+
+.verdictTitle {
+  margin: 0;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.verdict[data-tone="success"] .verdictTitle {
+  color: var(--color-success);
+}
+
+.verdict[data-tone="danger"] .verdictTitle {
+  color: var(--color-danger);
+}
+
+.verdictBody {
+  margin: 0;
+  color: var(--color-text-body);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .option {
     transition:

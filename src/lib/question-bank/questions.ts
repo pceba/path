@@ -412,9 +412,15 @@ export function parseType(value: string | undefined): QuestionType | undefined {
   return value && TYPE_IDS.has(value) ? (value as QuestionType) : undefined;
 }
 
-/** Where «Practicar con IA» goes. The practice page ignores `modo` today (see the handover). */
+/** Finds a question in the bank by its stable `id`, or `undefined` when missing. */
+export function findQuestion(id: string | undefined): BankQuestion | undefined {
+  if (!id) return undefined;
+  return QUESTIONS.find((q) => q.id === id);
+}
+
+/** Where «Practicar con IA» goes, pre-selecting both the mode and the exact question. */
 export function practiceHref(q: BankQuestion): string {
-  return `/preparacion/practica-ia?${new URLSearchParams({ modo: q.mode })}`;
+  return `/preparacion/practica-ia?${new URLSearchParams({ modo: q.mode, pregunta: q.id })}`;
 }
 
 /** Builds a bank URL from the active filters, leaving empty ones out. */

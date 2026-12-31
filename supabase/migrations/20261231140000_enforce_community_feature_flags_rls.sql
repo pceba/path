@@ -39,7 +39,7 @@ create policy community_questions_select_visible_anon
   for select
   to anon
   using (
-    public.is_feature_enabled('community_questions')
+    (select public.is_feature_enabled('community_questions'))
     and status = 'visible'
   );
 
@@ -51,10 +51,10 @@ create policy community_questions_select_visible
   to authenticated
   using (
     (
-      public.is_feature_enabled('community_questions')
+      (select public.is_feature_enabled('community_questions'))
       and (status = 'visible' or author_id = (select auth.uid()))
     )
-    or public.is_admin_aal2(array['owner', 'moderator'])
+    or (select public.is_admin_aal2(array['owner', 'moderator']))
   );
 
 drop policy community_questions_insert_adult on public.community_questions;
@@ -64,10 +64,10 @@ create policy community_questions_insert_adult
   for insert
   to authenticated
   with check (
-    public.is_feature_enabled('community_questions')
+    (select public.is_feature_enabled('community_questions'))
     and author_id = (select auth.uid())
     and status = 'visible'
-    and public.is_adult_declared()
+    and (select public.is_adult_declared())
   );
 
 drop policy community_questions_update_own_or_mod on public.community_questions;
@@ -78,19 +78,19 @@ create policy community_questions_update_own_or_mod
   to authenticated
   using (
     (
-      public.is_feature_enabled('community_questions')
+      (select public.is_feature_enabled('community_questions'))
       and author_id = (select auth.uid())
       and status = 'visible'
     )
-    or public.is_admin_aal2(array['owner', 'moderator'])
+    or (select public.is_admin_aal2(array['owner', 'moderator']))
   )
   with check (
     (
-      public.is_feature_enabled('community_questions')
+      (select public.is_feature_enabled('community_questions'))
       and author_id = (select auth.uid())
       and status = 'visible'
     )
-    or public.is_admin_aal2(array['owner', 'moderator'])
+    or (select public.is_admin_aal2(array['owner', 'moderator']))
   );
 
 drop policy community_questions_delete_own on public.community_questions;
@@ -100,7 +100,7 @@ create policy community_questions_delete_own
   for delete
   to authenticated
   using (
-    public.is_feature_enabled('community_questions')
+    (select public.is_feature_enabled('community_questions'))
     and author_id = (select auth.uid())
   );
 
@@ -114,7 +114,7 @@ create policy community_answers_select_visible_anon
   for select
   to anon
   using (
-    public.is_feature_enabled('community_questions')
+    (select public.is_feature_enabled('community_questions'))
     and status = 'visible'
   );
 
@@ -126,10 +126,10 @@ create policy community_answers_select_visible
   to authenticated
   using (
     (
-      public.is_feature_enabled('community_questions')
+      (select public.is_feature_enabled('community_questions'))
       and (status = 'visible' or author_id = (select auth.uid()))
     )
-    or public.is_admin_aal2(array['owner', 'moderator'])
+    or (select public.is_admin_aal2(array['owner', 'moderator']))
   );
 
 drop policy community_answers_insert_adult on public.community_answers;
@@ -139,10 +139,10 @@ create policy community_answers_insert_adult
   for insert
   to authenticated
   with check (
-    public.is_feature_enabled('community_questions')
+    (select public.is_feature_enabled('community_questions'))
     and author_id = (select auth.uid())
     and status = 'visible'
-    and public.is_adult_declared()
+    and (select public.is_adult_declared())
   );
 
 drop policy community_answers_update_own_or_mod on public.community_answers;
@@ -153,19 +153,19 @@ create policy community_answers_update_own_or_mod
   to authenticated
   using (
     (
-      public.is_feature_enabled('community_questions')
+      (select public.is_feature_enabled('community_questions'))
       and author_id = (select auth.uid())
       and status = 'visible'
     )
-    or public.is_admin_aal2(array['owner', 'moderator'])
+    or (select public.is_admin_aal2(array['owner', 'moderator']))
   )
   with check (
     (
-      public.is_feature_enabled('community_questions')
+      (select public.is_feature_enabled('community_questions'))
       and author_id = (select auth.uid())
       and status = 'visible'
     )
-    or public.is_admin_aal2(array['owner', 'moderator'])
+    or (select public.is_admin_aal2(array['owner', 'moderator']))
   );
 
 drop policy community_answers_delete_own on public.community_answers;
@@ -175,7 +175,7 @@ create policy community_answers_delete_own
   for delete
   to authenticated
   using (
-    public.is_feature_enabled('community_questions')
+    (select public.is_feature_enabled('community_questions'))
     and author_id = (select auth.uid())
   );
 
@@ -192,9 +192,9 @@ create policy community_reports_insert_authenticated
     reporter_id = (select auth.uid())
     and status = 'open'
     and (
-      public.is_feature_enabled('community_questions')
-      or public.is_feature_enabled('peer_practice')
-      or public.is_feature_enabled('interview_debriefs')
+      (select public.is_feature_enabled('community_questions'))
+      or (select public.is_feature_enabled('peer_practice'))
+      or (select public.is_feature_enabled('interview_debriefs'))
     )
   );
 
@@ -211,8 +211,8 @@ create policy practice_profiles_select_adults
   using (
     user_id = (select auth.uid())
     or (
-      public.is_feature_enabled('peer_practice')
-      and public.is_adult_declared()
+      (select public.is_feature_enabled('peer_practice'))
+      and (select public.is_adult_declared())
       and active = true
       and status = 'visible'
     )
@@ -225,9 +225,9 @@ create policy practice_profiles_write_own_adult
   for insert
   to authenticated
   with check (
-    public.is_feature_enabled('peer_practice')
+    (select public.is_feature_enabled('peer_practice'))
     and user_id = (select auth.uid())
-    and public.is_adult_declared()
+    and (select public.is_adult_declared())
     and status = 'visible'
   );
 
@@ -238,15 +238,15 @@ create policy practice_profiles_update_own_adult
   for update
   to authenticated
   using (
-    public.is_feature_enabled('peer_practice')
+    (select public.is_feature_enabled('peer_practice'))
     and user_id = (select auth.uid())
-    and public.is_adult_declared()
+    and (select public.is_adult_declared())
     and status = 'visible'
   )
   with check (
-    public.is_feature_enabled('peer_practice')
+    (select public.is_feature_enabled('peer_practice'))
     and user_id = (select auth.uid())
-    and public.is_adult_declared()
+    and (select public.is_adult_declared())
     and status = 'visible'
   );
 
@@ -257,7 +257,7 @@ create policy practice_profiles_delete_own
   for delete
   to authenticated
   using (
-    public.is_feature_enabled('peer_practice')
+    (select public.is_feature_enabled('peer_practice'))
     and user_id = (select auth.uid())
     and status = 'visible'
   );
@@ -273,10 +273,11 @@ create policy practice_requests_insert_sender
   for insert
   to authenticated
   with check (
-    public.is_feature_enabled('peer_practice')
+    (select public.is_feature_enabled('peer_practice'))
     and from_user_id = (select auth.uid())
     and status = 'pending'
-    and public.is_adult_declared()
+    and (select public.is_adult_declared())
+    and public.is_eligible_practice_recipient(to_user_id)
   );
 
 drop policy practice_requests_update_participant on public.practice_requests;
@@ -286,14 +287,14 @@ create policy practice_requests_update_participant
   for update
   to authenticated
   using (
-    public.is_feature_enabled('peer_practice')
-    and public.is_adult_declared()
+    (select public.is_feature_enabled('peer_practice'))
+    and (select public.is_adult_declared())
     and status = 'pending'
     and (from_user_id = (select auth.uid()) or to_user_id = (select auth.uid()))
   )
   with check (
-    public.is_feature_enabled('peer_practice')
-    and public.is_adult_declared()
+    (select public.is_feature_enabled('peer_practice'))
+    and (select public.is_adult_declared())
     and (
       (from_user_id = (select auth.uid()) and status = 'cancelled')
       or (to_user_id = (select auth.uid()) and status in ('accepted', 'declined'))
@@ -307,7 +308,7 @@ create policy practice_requests_delete_sender
   for delete
   to authenticated
   using (
-    public.is_feature_enabled('peer_practice')
+    (select public.is_feature_enabled('peer_practice'))
     and from_user_id = (select auth.uid())
   );
 
@@ -322,10 +323,10 @@ create policy interview_debriefs_insert_adult
   for insert
   to authenticated
   with check (
-    public.is_feature_enabled('interview_debriefs')
+    (select public.is_feature_enabled('interview_debriefs'))
     and author_id = (select auth.uid())
     and status = 'visible'
-    and public.is_adult_declared()
+    and (select public.is_adult_declared())
   );
 
 drop policy interview_debriefs_delete_own on public.interview_debriefs;
@@ -335,7 +336,7 @@ create policy interview_debriefs_delete_own
   for delete
   to authenticated
   using (
-    public.is_feature_enabled('interview_debriefs')
+    (select public.is_feature_enabled('interview_debriefs'))
     and author_id = (select auth.uid())
   );
 

@@ -54,30 +54,45 @@ export function fetchPostings(
   return readPostings(buildQuery(filters), fetcher);
 }
 
+/** Maximum rows fetched per company profile before `companyByName` filters and slices to 5. */
+export const COMPANY_POSTINGS_LIMIT = 20;
+
+function boundCompanyLimit(limit: number): number {
+  if (!Number.isFinite(limit)) return COMPANY_POSTINGS_LIMIT;
+  return Math.min(Math.max(1, Math.trunc(limit)), COMPANY_POSTINGS_LIMIT);
+}
+
 /**
- * Query for the live postings of a set of firms. Broad on purpose (`ilike` on every name): the
- * caller keeps the exact matches with `matchCompany`. Names of three letters or fewer ("EY") must
- * be equal, or they would match half the table.
+ * Query for the live postings of one firm (its canonical name plus aliases). Broad on purpose
+ * (`ilike` on names longer than 3 chars): the caller keeps exact matches with `companyByName`.
+ * Names of three letters or fewer ("EY", "BCG", "PwC") must use `eq`, or they would match half
+ * the table.
  */
-function buildCompaniesQuery(names: readonly string[]): string {
-  const clean = names.map((n) => n.replace(/["\\*%()]/g, "").trim()).filter(Boolean);
+export function buildCompaniesQuery(
+  names: readonly string[],
+  limit: number = COMPANY_POSTINGS_LIMIT,
+): string {
+  const clean = [...new Set(names.map((n) => n.replace(/["\\*%()]/g, "").trim()).filter(Boolean))];
+  if (clean.length === 0) return "";
   const terms = clean.map((n) => (n.length > 3 ? `company.ilike."*${n}*"` : `company.eq."${n}"`));
   return new URLSearchParams({
     select: COLUMNS,
     active: "eq.true",
     order: "posted_at.desc.nullslast,first_seen_at.desc",
-    limit: "200",
+    limit: String(boundCompanyLimit(limit)),
     or: `(${terms.join(",")})`,
   }).toString();
 }
 
-/** Every profile asks for the same list, so 53 pages share one cached request. */
+/** Fetches active postings for one company's names/aliases with a bounded limit and 30m cache. */
 export async function fetchCompaniesPostings(
   names: readonly string[],
+  limit: number = COMPANY_POSTINGS_LIMIT,
   fetcher: typeof fetch = fetch,
 ): Promise<Posting[]> {
-  if (names.length === 0) return [];
-  const result = await readPostings(buildCompaniesQuery(names), fetcher);
+  const query = buildCompaniesQuery(names, limit);
+  if (!query) return [];
+  const result = await readPostings(query, fetcher);
   return result.postings;
 }
 

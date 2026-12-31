@@ -27,6 +27,8 @@ use cw_classify::{contains_word, norm};
 use cw_domain::{Industry, Posting, Profile, RemotePreference};
 use cw_lexicon::{Entry, Lexicon};
 use serde::{Deserialize, Serialize};
+use std::cmp::Ordering;
+use std::collections::BinaryHeap;
 use std::ops::Range;
 
 const INDUSTRY_MAX: u8 = 35;
@@ -60,12 +62,66 @@ pub fn score(profile: &Profile, posting: &Posting, lexicon: &Lexicon) -> (u8, Ve
     (total, reasons)
 }
 
+/// Borrowed view of the profile fields used by the matcher, so callers that already hold those
+/// slices (such as `cw-alerts`) can rank without cloning into an owned [`Profile`].
+#[derive(Debug, Clone, Copy)]
+pub struct ProfileRef<'a> {
+    pub industries: &'a [Industry],
+    pub roles: &'a [String],
+    pub skills: &'a [String],
+    pub locations: &'a [String],
+    pub remote: RemotePreference,
+}
+
+impl<'a> From<&'a Profile> for ProfileRef<'a> {
+    fn from(profile: &'a Profile) -> Self {
+        Self {
+            industries: &profile.industries,
+            roles: &profile.roles,
+            skills: &profile.skills,
+            locations: &profile.locations,
+            remote: profile.remote,
+        }
+    }
+}
+
+/// A posting with its normalised title and place precomputed once, for reuse across many profiles.
+#[derive(Debug, Clone)]
+pub struct PreparedPosting<'a> {
+    posting: &'a Posting,
+    title_norm: String,
+    place_norm: String,
+}
+
+impl<'a> PreparedPosting<'a> {
+    /// Pre-normalise `posting.title` and its city/location text once using [`cw_classify::norm`].
+    pub fn new(posting: &'a Posting) -> Self {
+        let title_norm = norm(&posting.title);
+        let place_norm = match (posting.city.as_deref(), posting.location.as_deref()) {
+            (None, None) => String::new(),
+            (Some(city), None) => norm(city),
+            (None, Some(loc)) => norm(loc),
+            (Some(city), Some(loc)) => norm(&format!("{city} {loc}")),
+        };
+        Self {
+            posting,
+            title_norm,
+            place_norm,
+        }
+    }
+
+    /// Borrow the underlying [`Posting`].
+    pub const fn posting(&self) -> &'a Posting {
+        self.posting
+    }
+}
+
 /// Rank postings for a profile, best first.
 ///
 /// Ties break on the newer `posted_at` (a posting with no date goes after dated ones), then on
 /// the input position, so the order is total and stable.
 pub fn rank(profile: &Profile, postings: &[Posting], lexicon: &Lexicon) -> Vec<Ranked> {
-    let prepared = PreparedProfile::new(profile, lexicon);
+    let prepared = PreparedProfile::new(profile.into(), lexicon);
     let mut ranked: Vec<Ranked> = postings
         .iter()
         .enumerate()
@@ -92,6 +148,101 @@ pub fn rank(profile: &Profile, postings: &[Posting], lexicon: &Lexicon) -> Vec<R
             .then_with(|| a.index.cmp(&b.index))
     });
     ranked
+}
+
+/// Candidate entry for bounded top-K selection.
+///
+/// Ordered best-first (`a < b` when `a` ranks ahead of `b`) so a max-[`BinaryHeap`] keeps the
+/// *worst* retained candidate at the root (`peek`) and [`BinaryHeap::into_sorted_vec`] returns
+/// the winners in final best-first order.
+#[derive(Clone, Copy)]
+struct CandidateKey<'a> {
+    score: u8,
+    index: usize,
+    posting: &'a Posting,
+}
+
+impl Ord for CandidateKey<'_> {
+    fn cmp(&self, other: &Self) -> Ordering {
+        other
+            .score
+            .cmp(&self.score)
+            .then_with(|| other.posting.posted_at.cmp(&self.posting.posted_at))
+            .then_with(|| self.index.cmp(&other.index))
+    }
+}
+
+impl PartialOrd for CandidateKey<'_> {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl PartialEq for CandidateKey<'_> {
+    fn eq(&self, other: &Self) -> bool {
+        self.cmp(other) == Ordering::Equal
+    }
+}
+
+impl Eq for CandidateKey<'_> {}
+
+/// Rank pre-normalised postings for a profile, keeping at most `limit` candidates with
+/// `score >= min_score` in the exact same order and with the exact same reasons as [`rank`].
+///
+/// Candidates below `min_score` or outside the top `limit` are scored without allocating reason
+/// vectors, and selection uses a bounded top-K heap (`O(P log K)`) rather than a full sort.
+pub fn rank_top_k_prepared<'p>(
+    profile: impl Into<ProfileRef<'p>>,
+    postings: &[&PreparedPosting<'_>],
+    lexicon: &Lexicon,
+    min_score: u8,
+    limit: usize,
+) -> Vec<Ranked> {
+    if limit == 0 || postings.is_empty() {
+        return Vec::new();
+    }
+    let prepared = PreparedProfile::new(profile.into(), lexicon);
+    let cap = limit.min(postings.len());
+    let mut heap: BinaryHeap<CandidateKey<'_>> = BinaryHeap::with_capacity(cap);
+
+    for (index, item) in postings.iter().enumerate() {
+        let score = prepared.score_only_prepared(item);
+        if score < min_score {
+            continue;
+        }
+        if heap.len() < limit {
+            heap.push(CandidateKey {
+                score,
+                index,
+                posting: item.posting,
+            });
+        } else if let Some(mut worst) = heap.peek_mut() {
+            if score < worst.score {
+                continue;
+            }
+            let candidate = CandidateKey {
+                score,
+                index,
+                posting: item.posting,
+            };
+            if candidate < *worst {
+                *worst = candidate;
+            }
+        }
+    }
+
+    heap.into_sorted_vec()
+        .into_iter()
+        .map(|entry| {
+            let (score, reasons) = prepared.score_prepared(postings[entry.index]);
+            debug_assert_eq!(score, entry.score);
+            Ranked {
+                index: entry.index,
+                score,
+                reasons,
+            }
+        })
+        .collect()
 }
 
 struct PreparedRole<'a> {
@@ -163,7 +314,7 @@ struct PreparedProfile<'a> {
 }
 
 impl<'a> PreparedProfile<'a> {
-    fn new(profile: &'a Profile, lexicon: &'a Lexicon) -> Self {
+    fn new(profile: ProfileRef<'a>, lexicon: &'a Lexicon) -> Self {
         let roles = profile
             .roles
             .iter()
@@ -204,7 +355,7 @@ impl<'a> PreparedProfile<'a> {
             })
             .collect();
         Self {
-            industries: &profile.industries,
+            industries: profile.industries,
             remote: profile.remote,
             roles,
             has_skills,
@@ -227,6 +378,158 @@ impl<'a> PreparedProfile<'a> {
         total += self.location_signal(posting, &mut reasons);
         total += self.remote_signal(posting, &mut reasons);
         (total, reasons)
+    }
+
+    /// Compute only the numeric score for a pre-normalised posting without allocating reasons.
+    fn score_only_prepared(&self, prepared: &PreparedPosting<'_>) -> u8 {
+        let posting = prepared.posting;
+        let mut total = 0;
+        total += self.industry_signal_points(posting.industry);
+        total += self.role_signal_points(&prepared.title_norm);
+        total += self.skills_signal_points(posting, &prepared.title_norm);
+        total += self.location_signal_points(posting, &prepared.place_norm);
+        total += self.remote_signal_points(posting);
+        total
+    }
+
+    /// Compute score and Spanish reasons for a pre-normalised posting without re-normalising.
+    fn score_prepared(&self, prepared: &PreparedPosting<'_>) -> (u8, Vec<String>) {
+        let posting = prepared.posting;
+        let mut reasons = Vec::new();
+        let mut total = 0;
+        total += self.industry_signal(posting.industry, &mut reasons);
+        total += self.role_signal(Some(&prepared.title_norm), &mut reasons);
+        total += self.skills_signal(posting, Some(&prepared.title_norm), &mut reasons);
+        total += self.location_signal_prepared(posting, &prepared.place_norm, &mut reasons);
+        total += self.remote_signal(posting, &mut reasons);
+        (total, reasons)
+    }
+
+    fn industry_signal_points(&self, industry: Industry) -> u8 {
+        if self.industries.is_empty() {
+            return neutral(INDUSTRY_MAX);
+        }
+        let Some(position) = self.industries.iter().position(|&i| i == industry) else {
+            return 0;
+        };
+        let penalty = u8::try_from(position).unwrap_or(u8::MAX).saturating_mul(5);
+        INDUSTRY_MAX.saturating_sub(penalty).max(15)
+    }
+
+    fn role_signal_points(&self, title_norm: &str) -> u8 {
+        if self.roles.is_empty() {
+            return neutral(ROLE_MAX);
+        }
+        let mut best = 0;
+        for role in &self.roles {
+            let points = role.points(title_norm);
+            if points > best {
+                best = points;
+            }
+        }
+        best
+    }
+
+    fn skills_signal_points(&self, posting: &Posting, title_norm: &str) -> u8 {
+        if !self.has_skills {
+            return neutral(SKILLS_MAX);
+        }
+        let mut named: [&str; 2] = [""; 2];
+        let mut named_len = 0usize;
+        let mut helpful: [&str; 2] = [""; 2];
+        let mut helpful_len = 0usize;
+        for skill in &self.skills {
+            if named_len == 2 && helpful_len == 2 {
+                break;
+            }
+            match skill {
+                PreparedSkill::Known(entry) => {
+                    let name = entry.name.as_str();
+                    if entry.found_in(&posting.title, title_norm) {
+                        if named_len < 2 && !named[..named_len].contains(&name) {
+                            named[named_len] = name;
+                            named_len += 1;
+                        }
+                    } else if entry.industries.contains(&posting.industry)
+                        && helpful_len < 2
+                        && !helpful[..helpful_len].contains(&name)
+                    {
+                        helpful[helpful_len] = name;
+                        helpful_len += 1;
+                    }
+                }
+                PreparedSkill::FreeText { norm: text, label } => {
+                    if named_len < 2
+                        && !named[..named_len].contains(label)
+                        && contains_word(title_norm, text)
+                    {
+                        named[named_len] = label;
+                        named_len += 1;
+                    }
+                }
+            }
+        }
+        let strong = u8::try_from(named_len).unwrap_or(2) * 8;
+        let weak = u8::try_from(helpful_len).unwrap_or(2) * 2;
+        (strong + weak).min(SKILLS_MAX)
+    }
+
+    fn location_signal_points(&self, posting: &Posting, place_norm: &str) -> u8 {
+        if posting.remote && self.remote == RemotePreference::Remote {
+            return LOCATION_MAX;
+        }
+        if self.locations.is_empty() {
+            return neutral(LOCATION_MAX);
+        }
+        if place_norm.is_empty() {
+            return 0;
+        }
+        if self
+            .locations
+            .iter()
+            .any(|l| contains_word(place_norm, &l.norm))
+        {
+            LOCATION_MAX
+        } else {
+            0
+        }
+    }
+
+    fn remote_signal_points(&self, posting: &Posting) -> u8 {
+        match (self.remote, posting.remote) {
+            (RemotePreference::Any, _) => neutral(REMOTE_MAX),
+            (RemotePreference::Remote, true) | (RemotePreference::Onsite, false) => REMOTE_MAX,
+            _ => 0,
+        }
+    }
+
+    fn location_signal_prepared(
+        &self,
+        posting: &Posting,
+        place_norm: &str,
+        reasons: &mut Vec<String>,
+    ) -> u8 {
+        if posting.remote && self.remote == RemotePreference::Remote {
+            reasons.push("ubicación: en remoto".to_owned());
+            return LOCATION_MAX;
+        }
+        if self.locations.is_empty() {
+            return neutral(LOCATION_MAX);
+        }
+        if place_norm.is_empty() {
+            return 0;
+        }
+        let hit = self
+            .locations
+            .iter()
+            .find(|l| contains_word(place_norm, &l.norm));
+        match hit {
+            Some(city) => {
+                reasons.push(format!("ubicación: {}", city.label));
+                LOCATION_MAX
+            }
+            None => 0,
+        }
     }
 
     fn industry_signal(&self, industry: Industry, reasons: &mut Vec<String>) -> u8 {
@@ -875,5 +1178,162 @@ mod tests {
                 "parity mismatch on profile case {case_idx}"
             );
         }
+    }
+
+    #[test]
+    fn rank_top_k_prepared_matches_rank_across_ties_dates_profiles_and_accents() {
+        let lexicon = lexicon();
+        let ts_old = Some("2026-01-10T09:00:00Z".parse::<Timestamp>().unwrap());
+        let ts_mid = Some("2026-05-15T12:00:00Z".parse::<Timestamp>().unwrap());
+        let ts_new = Some("2026-09-20T18:30:00Z".parse::<Timestamp>().unwrap());
+
+        let mut p0 = posting(
+            "ANALISTA DE INVERSION (SQL, Python)",
+            Industry::InvestmentBanking,
+        );
+        p0.city = Some("A Coruña".into());
+        p0.location = Some("A Coruña, España".into());
+        p0.posted_at = ts_mid;
+
+        let mut p1 = posting(
+            "Analista de Inversión (SQL, Python)",
+            Industry::InvestmentBanking,
+        );
+        p1.city = Some("A Coruna".into());
+        p1.location = Some("Galicia".into());
+        p1.posted_at = ts_mid; // exact tie with p0 -> index 0 must beat index 1
+
+        let mut p2 = posting(
+            "Analista de Inversión (SQL, Python)",
+            Industry::InvestmentBanking,
+        );
+        p2.city = Some("A Coruña".into());
+        p2.location = None;
+        p2.posted_at = ts_new; // newer than p0/p1
+
+        let mut p3 = posting(
+            "Analista de Inversión (SQL, Python)",
+            Industry::InvestmentBanking,
+        );
+        p3.city = None;
+        p3.location = Some("A Coruña, Spain".into());
+        p3.posted_at = None; // undated -> after dated ties
+
+        let mut p4 = posting(
+            "Senior R & Cobol Developer - Estadística",
+            Industry::DataScience,
+        );
+        p4.remote = true;
+        p4.city = None;
+        p4.location = Some("Remote - EMEA".into());
+        p4.posted_at = ts_old;
+
+        let mut p5 = posting("Junior Consultant - SAP, SQL, SAS", Industry::Consulting);
+        p5.city = None;
+        p5.location = None;
+        p5.posted_at = ts_new;
+
+        let mut p6 = posting("Analista Financiero (DCF, r, sap)", Industry::Consulting);
+        p6.city = Some("Málaga".into());
+        p6.location = Some("Málaga, España".into());
+        p6.posted_at = ts_old;
+
+        let mut p7 = posting("Abogado Junior", Industry::BigLaw);
+        p7.city = Some("   ".into());
+        p7.location = None;
+        p7.posted_at = None;
+
+        let mut p8 = posting(
+            "Data Scientist (Python, SQL, Estadistica)",
+            Industry::DataScience,
+        );
+        p8.remote = true;
+        p8.city = Some("San Sebastián".into());
+        p8.location = Some("País Vasco".into());
+        p8.posted_at = ts_mid;
+
+        let postings = [p0, p1, p2, p3, p4, p5, p6, p7, p8];
+        let prepared: Vec<PreparedPosting<'_>> =
+            postings.iter().map(PreparedPosting::new).collect();
+        let prepared_refs: Vec<&PreparedPosting<'_>> = prepared.iter().collect();
+
+        let profiles = [
+            Profile::default(),
+            Profile {
+                roles: s(&["   ", ""]),
+                skills: s(&["   "]),
+                locations: s(&["  "]),
+                ..Profile::default()
+            },
+            Profile {
+                industries: vec![Industry::InvestmentBanking, Industry::Consulting],
+                roles: s(&["Analista de Inversión", "Analista Financiero Inversiones"]),
+                skills: s(&["  sql ", "SQL", "Python", "DCF", "Cobol", "cobol"]),
+                locations: s(&["A Coruña", "Malaga"]),
+                remote: RemotePreference::Onsite,
+                ..Profile::default()
+            },
+            Profile {
+                industries: vec![Industry::DataScience, Industry::Ai],
+                roles: s(&["Data Scientist", "Developer"]),
+                skills: s(&["Estadística", "r", "SAP", "SAS", "Cobol"]),
+                locations: s(&["San Sebastian"]),
+                remote: RemotePreference::Remote,
+                ..Profile::default()
+            },
+            Profile {
+                industries: vec![Industry::BigLaw],
+                roles: s(&["Paralegal"]),
+                skills: s(&["Derecho mercantil"]),
+                locations: s(&["Madrid"]),
+                remote: RemotePreference::Any,
+                ..Profile::default()
+            },
+        ];
+
+        for (case_idx, profile) in profiles.iter().enumerate() {
+            let full = rank(profile, &postings, &lexicon);
+            let borrowed = ProfileRef {
+                industries: &profile.industries,
+                roles: &profile.roles,
+                skills: &profile.skills,
+                locations: &profile.locations,
+                remote: profile.remote,
+            };
+
+            for &(min_score, limit) in &[
+                (0, 0),
+                (0, 1),
+                (50, 2),
+                (50, 3),
+                (50, 10),
+                (0, postings.len()),
+                (0, postings.len() + 5),
+                (101, 10),
+            ] {
+                let expected: Vec<Ranked> = full
+                    .iter()
+                    .filter(|r| r.score >= min_score)
+                    .take(limit)
+                    .cloned()
+                    .collect();
+
+                let actual_from_profile =
+                    rank_top_k_prepared(profile, &prepared_refs, &lexicon, min_score, limit);
+                let actual_from_ref =
+                    rank_top_k_prepared(borrowed, &prepared_refs, &lexicon, min_score, limit);
+
+                assert_eq!(
+                    actual_from_profile, expected,
+                    "top-k mismatch for profile {case_idx} (min_score={min_score}, limit={limit})"
+                );
+                assert_eq!(
+                    actual_from_ref, expected,
+                    "ProfileRef mismatch for profile {case_idx} (min_score={min_score}, limit={limit})"
+                );
+            }
+        }
+
+        assert!(rank_top_k_prepared(&Profile::default(), &[], &lexicon, 50, 10).is_empty());
     }
 }

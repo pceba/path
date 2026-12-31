@@ -124,17 +124,18 @@ test.describe("reduced motion", () => {
     });
   }
 
-  test("home: the headline does not rotate and the route is drawn, not animated", async ({
-    page,
-  }) => {
+  test("home: the headline is static and the route is drawn, not animated", async ({ page }) => {
     await installSampler(page);
     await page.goto("/");
     await page.waitForLoadState("networkidle");
-    const word = page.getByTestId("hero-rotator").locator("[data-active]");
-    await expect(word).toHaveText("consultoría");
+    const h1 = page.getByRole("heading", {
+      level: 1,
+      name: "Tu carrera profesional empieza aquí",
+    });
+    await expect(h1).toBeVisible();
+    await expect(page.getByTestId("hero-rotator")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /el titular/ })).toHaveCount(0);
     await scrollThrough(page);
-    await page.waitForTimeout(3000);
-    await expect(word).toHaveText("consultoría");
     // The route line is static and fully drawn (no scroll-driven reveal).
     const reveal = page.getByTestId("route-trail").locator("mask path");
     await expect(reveal).toHaveCSS("animation-name", "none");

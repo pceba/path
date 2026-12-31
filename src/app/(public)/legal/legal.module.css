@@ -5,11 +5,17 @@
   max-inline-size: 60rem;
   min-inline-size: 0;
 }
-/* Keeps wide tables from forcing horizontal page scroll at 375 px. */
-.doc table {
-  display: block;
+/* Keeps wide tables from forcing horizontal page scroll at 375 px while preserving table semantics. */
+.tableWrap {
   overflow-x: auto;
-  max-width: 100%;
+  max-inline-size: 100%;
+}
+.tableWrap:focus-visible {
+  outline: var(--focus-ring-w) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+.doc table {
+  inline-size: 100%;
 }
 .doc th,
 .doc td {

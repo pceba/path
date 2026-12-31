@@ -3,6 +3,7 @@
  * Privacy policy (RGPD + LOPDGDD). Must stay accurate to supabase/migrations and active features.
  */
 import Link from "next/link";
+import styles from "@/app/(public)/legal/legal.module.css";
 import { BACKUP_RETENTION_DAYS, CONTACT_EMAIL, CONTROLLER_NAME, isPlaceholder } from "./controller";
 
 function ContactEmail() {
@@ -86,119 +87,113 @@ export function PrivacyBody() {
         junto con las comunicaciones directas que nos envíes:
       </p>
       {/* [pendiente de revisión legal]: verificar las bases jurídicas concretas de cada actividad: (a) verificación voluntaria de 16 años frente a 14 años del art. 7 LOPDGDD; (b) plazo de conservación bloqueada de consentimientos tras supresión; (c) calificación de avisos de convocatorias como consentimiento (art. 6.1.a RGPD / art. 21 LSSI) frente a contrato (art. 6.1.b). */}
-      <table tabIndex={0} aria-label="Actividades de tratamiento de datos">
-        <thead>
-          <tr>
-            <th>Actividad</th>
-            <th>Datos tratados</th>
-            <th>Finalidad y base legal (RGPD)</th>
-            <th>Conservación</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>
-              <strong>Cuenta y acceso</strong>
-            </td>
-            <td>Correo electrónico, año de nacimiento, perfil opcional</td>
-            <td>
-              Crear y mantener tu cuenta, enviar el enlace de acceso (ejecución del servicio, art.
-              6.1.b) y comprobar la edad mínima de 16 años (obligación legal e interés legítimo en
-              proteger a menores, arts. 6.1.c y 6.1.f; art. 7 LOPDGDD)
-            </td>
-            <td>Mientras tu cuenta exista; borrado automático tras 24 meses de inactividad</td>
-          </tr>
-          <tr>
-            <td>
-              <strong>Registro de aceptaciones</strong>
-            </td>
-            <td>Versiones aceptadas, preferencias de avisos, fecha y hora</td>
-            <td>
-              Acreditar el cumplimiento legal y el consentimiento otorgado (obligación legal y
-              responsabilidad proactiva, art. 6.1.c y art. 7.1)
-            </td>
-            <td>
-              Durante la vida de la cuenta; borrado en tablas activas al suprimirla y en copias
-              cifradas en un máximo de {BACKUP_RETENTION_DAYS} días
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <strong>Elementos guardados y candidaturas</strong>
-            </td>
-            <td>Elementos guardados, empresas en seguimiento y notas que añadas</td>
-            <td>
-              Ofrecer tu espacio personal sincronizado en tu cuenta (ejecución del servicio, art.
-              6.1.b)
-            </td>
-            <td>Mientras exista tu cuenta o hasta que los elimines tú mismo</td>
-          </tr>
-          <tr>
-            <td>
-              <strong>Avisos de convocatorias por correo</strong>
-            </td>
-            <td>
-              Correo electrónico, industrias seleccionadas, fecha de último envío y token de baja
-            </td>
-            <td>
-              Enviarte resúmenes de nuevas convocatorias de tus industrias elegidas (tu
-              consentimiento, art. 6.1.a, y prestación del servicio solicitado; revocable en
-              cualquier momento)
-            </td>
-            <td>Hasta que te des de baja, retires tu consentimiento o elimines tu cuenta</td>
-          </tr>
-          <tr>
-            <td>
-              <strong>Seguridad y prevención de abusos</strong>
-            </td>
-            <td>Registros técnicos de conexión y contadores de límite de peticiones</td>
-            <td>
-              Servir la plataforma, prevenir abusos y proteger el sistema (interés legítimo, art.
-              6.1.f)
-            </td>
-            <td>Periodo corto (días), según las políticas técnicas de los proveedores</td>
-          </tr>
-          <tr>
-            <td>
-              <strong>Contadores agregados en servidor</strong>
-            </td>
-            <td>
-              Sin datos personales (totales agregados sin cookies, sin IP ni acceso al equipo)
-            </td>
-            <td>
-              Conocer el uso agregado de guías y enlaces oficiales sin perfilado ni seguimiento
-              individual (no implica tratamiento de datos personales identificables)
-            </td>
-            <td>Datos exclusivamente agregados, sin vinculación a personas</td>
-          </tr>
-          <tr>
-            <td>
-              <strong>Herramientas de IA con tu clave (BYOK)</strong>
-            </td>
-            <td>Clave API y textos introducidos en tu navegador</td>
-            <td>
-              Permitirte usar Práctica con IA y Revisar CV directamente con el proveedor que elijas.
-              Path no recibe ni trata estos datos en sus servidores
-            </td>
-            <td>
-              Solo en el almacenamiento local de tu navegador hasta que lo borres; Path no guarda
-              copia
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <strong>Comunicaciones con nosotros</strong>
-            </td>
-            <td>Nombre (si lo das), correo electrónico y contenido del mensaje</td>
-            <td>
-              Responder consultas, correcciones editoriales, reportes o solicitudes de derechos
-              (interés legítimo en atender tu solicitud, art. 6.1.f, u obligación legal al ejercer
-              derechos, art. 6.1.c)
-            </td>
-            <td>Hasta 12 meses tras cerrar la consulta, salvo obligación legal de bloqueo</td>
-          </tr>
-        </tbody>
-      </table>
+      <div
+        className={styles.tableWrap}
+        tabIndex={0}
+        role="region"
+        aria-label="Actividades de tratamiento de datos"
+      >
+        <table>
+          <caption className="sr-only">
+            Finalidad, base legal y conservación por actividad de tratamiento
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Actividad</th>
+              <th scope="col">Datos tratados</th>
+              <th scope="col">Finalidad y base legal (RGPD)</th>
+              <th scope="col">Conservación</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Cuenta y acceso</th>
+              <td>Correo electrónico, año de nacimiento, perfil opcional</td>
+              <td>
+                Crear y mantener tu cuenta, enviar el enlace de acceso (ejecución del servicio, art.
+                6.1.b) y comprobar la edad mínima de 16 años (obligación legal e interés legítimo en
+                proteger a menores, arts. 6.1.c y 6.1.f; art. 7 LOPDGDD)
+              </td>
+              <td>Mientras tu cuenta exista; borrado automático tras 24 meses de inactividad</td>
+            </tr>
+            <tr>
+              <th scope="row">Registro de aceptaciones</th>
+              <td>Versiones aceptadas, preferencias de avisos, fecha y hora</td>
+              <td>
+                Acreditar el cumplimiento legal y el consentimiento otorgado (obligación legal y
+                responsabilidad proactiva, art. 6.1.c y art. 7.1)
+              </td>
+              <td>
+                Durante la vida de la cuenta; borrado en tablas activas al suprimirla y en copias
+                cifradas en un máximo de {BACKUP_RETENTION_DAYS} días
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Elementos guardados y candidaturas</th>
+              <td>Elementos guardados, empresas en seguimiento y notas que añadas</td>
+              <td>
+                Ofrecer tu espacio personal sincronizado en tu cuenta (ejecución del servicio, art.
+                6.1.b)
+              </td>
+              <td>Mientras exista tu cuenta o hasta que los elimines tú mismo</td>
+            </tr>
+            <tr>
+              <th scope="row">Avisos de convocatorias por correo</th>
+              <td>
+                Correo electrónico, industrias seleccionadas, fecha de último envío y token de baja
+              </td>
+              <td>
+                Enviarte resúmenes de nuevas convocatorias de tus industrias elegidas (tu
+                consentimiento, art. 6.1.a, y prestación del servicio solicitado; revocable en
+                cualquier momento)
+              </td>
+              <td>Hasta que te des de baja, retires tu consentimiento o elimines tu cuenta</td>
+            </tr>
+            <tr>
+              <th scope="row">Seguridad y prevención de abusos</th>
+              <td>Registros técnicos de conexión y contadores de límite de peticiones</td>
+              <td>
+                Servir la plataforma, prevenir abusos y proteger el sistema (interés legítimo, art.
+                6.1.f)
+              </td>
+              <td>Periodo corto (días), según las políticas técnicas de los proveedores</td>
+            </tr>
+            <tr>
+              <th scope="row">Contadores agregados en servidor</th>
+              <td>
+                Sin datos personales (totales agregados sin cookies, sin IP ni acceso al equipo)
+              </td>
+              <td>
+                Conocer el uso agregado de guías y enlaces oficiales sin perfilado ni seguimiento
+                individual (no implica tratamiento de datos personales identificables)
+              </td>
+              <td>Datos exclusivamente agregados, sin vinculación a personas</td>
+            </tr>
+            <tr>
+              <th scope="row">Herramientas de IA con tu clave (BYOK)</th>
+              <td>Clave API y textos introducidos en tu navegador</td>
+              <td>
+                Permitirte usar Práctica con IA y Revisar CV directamente con el proveedor que
+                elijas. Path no recibe ni trata estos datos en sus servidores
+              </td>
+              <td>
+                Solo en el almacenamiento local de tu navegador hasta que lo borres; Path no guarda
+                copia
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Comunicaciones con nosotros</th>
+              <td>Nombre (si lo das), correo electrónico y contenido del mensaje</td>
+              <td>
+                Responder consultas, correcciones editoriales, reportes o solicitudes de derechos
+                (interés legítimo en atender tu solicitud, art. 6.1.f, u obligación legal al ejercer
+                derechos, art. 6.1.c)
+              </td>
+              <td>Hasta 12 meses tras cerrar la consulta, salvo obligación legal de bloqueo</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <p>
         No tomamos decisiones automatizadas con efectos jurídicos sobre ti ni elaboramos perfiles
         comerciales o publicitarios. Nunca vendemos ni cedemos tus datos personales ni tu CV a

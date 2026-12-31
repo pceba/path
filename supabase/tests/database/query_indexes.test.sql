@@ -1,12 +1,12 @@
--- Verify additive B-tree indexes across practice_profiles, practice_requests,
--- community_questions, submissions, and interview_debriefs, plus EXPLAIN plan
--- checks confirming index / bitmap index scans on seeded data.
+-- Verify additive B-tree and GIN trigram indexes across practice_profiles, practice_requests,
+-- community_questions, submissions, interview_debriefs, community_reports, moderation_actions,
+-- and postings, plus EXPLAIN plan checks confirming index / bitmap index scans on seeded data.
 begin;
 create extension if not exists pgtap with schema extensions;
 select * from no_plan();
 
 -- ---------------------------------------------------------------------------------------------
--- 1. Verify all 7 new indexes exist in pg_indexes with exact predicates and column order
+-- 1. Verify all 9 indexes exist in pg_indexes with exact predicates and column order
 -- ---------------------------------------------------------------------------------------------
 select is(
   (
@@ -55,11 +55,21 @@ from (
       'interview_debriefs',
       'interview_debriefs_author_created_idx',
       'CREATE INDEX interview_debriefs_author_created_idx ON public.interview_debriefs USING btree (author_id, created_at)'
+    ),
+    (
+      'community_reports',
+      'community_reports_created_at_idx',
+      'CREATE INDEX community_reports_created_at_idx ON public.community_reports USING btree (created_at DESC)'
+    ),
+    (
+      'moderation_actions',
+      'moderation_actions_created_at_idx',
+      'CREATE INDEX moderation_actions_created_at_idx ON public.moderation_actions USING btree (created_at DESC)'
     )
 ) as expected(tablename, indexname, indexdef);
 
 -- ---------------------------------------------------------------------------------------------
--- 2. Seed enough rows across all 5 tables so the PostgreSQL planner chooses index plans
+-- 2. Seed enough rows across all 7 tables so the PostgreSQL planner chooses index plans
 -- ---------------------------------------------------------------------------------------------
 create function pg_temp.explain_text(p_sql text)
 returns text
@@ -156,11 +166,43 @@ select
   now() - (g * interval '4 minutes')
 from generate_series(1, 800) as g;
 
+-- Grant moderator role to a seeded user for aal2 admin RLS EXPLAIN checks
+insert into public.admin_roles (user_id, role)
+values ('00000000-0000-0000-0000-0000000186a2'::uuid, 'moderator');
+
+-- Seed 600 community_reports across statuses, categories, and target types
+insert into public.community_reports (reporter_id, target_type, target_id, category, details, status, created_at)
+select
+  ('00000000-0000-0000-0000-' || lpad(to_hex(100000 + 1 + (g % 400)), 12, '0'))::uuid,
+  (array['question', 'answer', 'debrief', 'practice_profile'])[1 + (g % 4)],
+  ('00000000-0000-0000-0001-' || lpad(to_hex(g), 12, '0'))::uuid,
+  (array['spam', 'harassment', 'misinformation', 'minor_safety', 'illegal', 'other'])[1 + (g % 6)],
+  'Detalle de reporte comunitario de prueba suficientemente largo #' || g,
+  (array['open', 'resolved', 'dismissed'])[1 + (g % 3)],
+  now() - (g * interval '2 minutes')
+from generate_series(1, 600) as g;
+
+-- Seed 600 moderation_actions across target types, actions, and reason codes
+insert into public.moderation_actions (
+  actor_id, target_type, target_id, action, reason_code, statement_of_reasons, created_at
+)
+select
+  '00000000-0000-0000-0000-0000000186a2'::uuid,
+  (array['question', 'answer', 'debrief', 'practice_profile', 'user'])[1 + (g % 5)],
+  ('00000000-0000-0000-0002-' || lpad(to_hex(g), 12, '0'))::uuid,
+  (array['hide', 'remove', 'restore', 'dismiss', 'restrict_user'])[1 + (g % 5)],
+  (array['spam', 'harassment', 'misinformation', 'minor_safety', 'illegal', 'off_topic', 'other'])[1 + (g % 7)],
+  'Motivación de moderación DSA de prueba suficientemente larga #' || g,
+  now() - (g * interval '3 minutes')
+from generate_series(1, 600) as g;
+
 analyze public.practice_profiles;
 analyze public.practice_requests;
 analyze public.community_questions;
 analyze public.submissions;
 analyze public.interview_debriefs;
+analyze public.community_reports;
+analyze public.moderation_actions;
 
 -- ---------------------------------------------------------------------------------------------
 -- 3. EXPLAIN plan checks (privileged/RPC query shapes)
@@ -329,6 +371,50 @@ select doesnt_match(
   'interview_debriefs author export avoids Seq Scan'
 );
 
+-- 3h. community_reports newest-50 admin query
+select matches(
+  pg_temp.explain_text($$
+    select id, target_type, target_id, category, details, status, created_at
+    from public.community_reports
+    order by created_at desc
+    limit 50
+  $$),
+  '(Index Scan|Index Only Scan).*community_reports_created_at_idx',
+  'community_reports newest-50 admin query uses community_reports_created_at_idx'
+);
+select doesnt_match(
+  pg_temp.explain_text($$
+    select id, target_type, target_id, category, details, status, created_at
+    from public.community_reports
+    order by created_at desc
+    limit 50
+  $$),
+  'Seq Scan',
+  'community_reports newest-50 admin query avoids Seq Scan'
+);
+
+-- 3i. moderation_actions newest-40 admin query
+select matches(
+  pg_temp.explain_text($$
+    select id, report_id, target_type, target_id, action, reason_code, statement_of_reasons, created_at
+    from public.moderation_actions
+    order by created_at desc
+    limit 40
+  $$),
+  '(Index Scan|Index Only Scan).*moderation_actions_created_at_idx',
+  'moderation_actions newest-40 admin query uses moderation_actions_created_at_idx'
+);
+select doesnt_match(
+  pg_temp.explain_text($$
+    select id, report_id, target_type, target_id, action, reason_code, statement_of_reasons, created_at
+    from public.moderation_actions
+    order by created_at desc
+    limit 40
+  $$),
+  'Seq Scan',
+  'moderation_actions newest-40 admin query avoids Seq Scan'
+);
+
 -- ---------------------------------------------------------------------------------------------
 -- 4. EXPLAIN plan checks under authenticated RLS
 -- ---------------------------------------------------------------------------------------------
@@ -421,6 +507,191 @@ select matches(
   $$),
   '(Index Scan|Index Only Scan).*community_questions_visible_created_idx',
   'community_questions unfiltered feed under RLS uses community_questions_visible_created_idx'
+);
+
+-- 4d. community_reports and moderation_actions admin queries under aal2 moderator RLS
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-0000000186a2","role":"authenticated","aal":"aal2"}',
+  true
+);
+
+select matches(
+  pg_temp.explain_text($$
+    select id, target_type, target_id, category, details, status, created_at
+    from public.community_reports
+    order by created_at desc
+    limit 50
+  $$),
+  '(Index Scan|Index Only Scan).*community_reports_created_at_idx',
+  'community_reports newest-50 admin query under aal2 moderator RLS uses community_reports_created_at_idx'
+);
+select doesnt_match(
+  pg_temp.explain_text($$
+    select id, target_type, target_id, category, details, status, created_at
+    from public.community_reports
+    order by created_at desc
+    limit 50
+  $$),
+  'Seq Scan',
+  'community_reports newest-50 admin query under aal2 moderator RLS avoids Seq Scan'
+);
+
+select matches(
+  pg_temp.explain_text($$
+    select id, report_id, target_type, target_id, action, reason_code, statement_of_reasons, created_at
+    from public.moderation_actions
+    order by created_at desc
+    limit 40
+  $$),
+  '(Index Scan|Index Only Scan).*moderation_actions_created_at_idx',
+  'moderation_actions newest-40 admin query under aal2 moderator RLS uses moderation_actions_created_at_idx'
+);
+select doesnt_match(
+  pg_temp.explain_text($$
+    select id, report_id, target_type, target_id, action, reason_code, statement_of_reasons, created_at
+    from public.moderation_actions
+    order by created_at desc
+    limit 40
+  $$),
+  'Seq Scan',
+  'moderation_actions newest-40 admin query under aal2 moderator RLS avoids Seq Scan'
+);
+
+reset role;
+
+-- ---------------------------------------------------------------------------------------------
+-- 5. Postings pg_trgm partial GIN index and EXPLAIN plan checks
+-- ---------------------------------------------------------------------------------------------
+select is(
+  (
+    select n.nspname::text
+    from pg_extension e
+    join pg_namespace n on n.oid = e.extnamespace
+    where e.extname = 'pg_trgm'
+  ),
+  'extensions',
+  'pg_trgm extension is installed in schema extensions'
+);
+
+select is(
+  (
+    select indexdef
+    from pg_indexes
+    where schemaname = 'public'
+      and tablename = 'postings'
+      and indexname = 'postings_active_company_trgm_idx'
+  ),
+  'CREATE INDEX postings_active_company_trgm_idx ON public.postings USING gin (company gin_trgm_ops) WHERE active',
+  'postings_active_company_trgm_idx exists with exact partial gin_trgm_ops definition'
+);
+
+insert into public.postings (
+  source, external_id, source_url, company, title, location, city, remote, level, industry, posted_at, first_seen_at, active
+)
+select
+  'greenhouse',
+  'idx-posting-' || g,
+  'https://example.test/idx-posting/' || g,
+  case
+    when g in (101, 202, 303) then 'EY'
+    when g in (404, 505) then 'Ernst & Young Spain'
+    when g in (606, 707) then 'Santander CIB'
+    when g in (808, 909) then 'Banco Santander'
+    else 'Employer Firm ' || (g % 500) || ' SL'
+  end,
+  'Junior Analyst #' || g,
+  'Madrid, Spain',
+  'Madrid',
+  (g % 4 = 0),
+  'junior',
+  'consulting',
+  now() - (g * interval '10 minutes'),
+  now() - (g * interval '10 minutes'),
+  (g <= 8000)
+from generate_series(1, 10000) as g;
+
+select gin_clean_pending_list('public.postings_active_company_trgm_idx');
+analyze public.postings;
+
+select matches(
+  pg_temp.explain_text($$
+    select id, company, title, posted_at, first_seen_at
+    from public.postings
+    where active = true
+      and (company ilike '%Santander CIB%' or company ilike '%Banco Santander%')
+    order by posted_at desc nulls last, first_seen_at desc
+    limit 20
+  $$),
+  'Bitmap Index Scan on postings_active_company_trgm_idx',
+  'single-company ILIKE postings query uses postings_active_company_trgm_idx'
+);
+
+select doesnt_match(
+  pg_temp.explain_text($$
+    select id, company, title, posted_at, first_seen_at
+    from public.postings
+    where active = true
+      and (company ilike '%Santander CIB%' or company ilike '%Banco Santander%')
+    order by posted_at desc nulls last, first_seen_at desc
+    limit 20
+  $$),
+  'Seq Scan',
+  'single-company ILIKE postings query avoids Seq Scan'
+);
+
+select matches(
+  pg_temp.explain_text($$
+    select id, company, title, posted_at, first_seen_at
+    from public.postings
+    where active = true
+      and (company = 'EY' or company ilike '%Ernst & Young%')
+    order by posted_at desc nulls last, first_seen_at desc
+    limit 20
+  $$),
+  'Bitmap Index Scan on postings_active_company_trgm_idx',
+  'single-company eq + ILIKE postings query uses postings_active_company_trgm_idx'
+);
+
+select doesnt_match(
+  pg_temp.explain_text($$
+    select id, company, title, posted_at, first_seen_at
+    from public.postings
+    where active = true
+      and (company = 'EY' or company ilike '%Ernst & Young%')
+    order by posted_at desc nulls last, first_seen_at desc
+    limit 20
+  $$),
+  'Seq Scan',
+  'single-company eq + ILIKE postings query avoids Seq Scan'
+);
+
+set local role anon;
+
+select matches(
+  pg_temp.explain_text($$
+    select id, company, title, posted_at, first_seen_at
+    from public.postings
+    where active = true
+      and company = 'EY'
+    order by posted_at desc nulls last, first_seen_at desc
+    limit 20
+  $$),
+  'Bitmap Index Scan on postings_active_company_trgm_idx',
+  'single-company short-name eq postings query under anon RLS uses postings_active_company_trgm_idx'
+);
+
+select doesnt_match(
+  pg_temp.explain_text($$
+    select id, company, title, posted_at, first_seen_at
+    from public.postings
+    where active = true
+      and company = 'EY'
+    order by posted_at desc nulls last, first_seen_at desc
+    limit 20
+  $$),
+  'Seq Scan',
+  'single-company short-name eq postings query under anon RLS avoids Seq Scan'
 );
 
 reset role;
