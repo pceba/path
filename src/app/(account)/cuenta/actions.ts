@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { LEGAL_VERSIONS } from "@/lib/supabase/env";
+import { onboardingRedirectUrl, sanitizeAccountNext } from "./onboarding";
 import { parseProfileForm } from "./profile-form";
 
 async function requireUser() {
@@ -16,9 +17,21 @@ async function requireUser() {
 
 export async function completeOnboarding(formData: FormData) {
   const { supabase, user } = await requireUser();
-  if (formData.get("accept_terms") !== "on") redirect("/cuenta/bienvenida?error=terminos");
+  const safeNext = sanitizeAccountNext(formData.get("next"));
+
+  const { data: existingProfile, error: profileError } = await supabase
+    .from("profiles")
+    .select("onboarded_at")
+    .eq("id", user.id)
+    .maybeSingle();
+  if (profileError) redirect(onboardingRedirectUrl(safeNext, "guardar"));
+  if (existingProfile?.onboarded_at) redirect(safeNext);
+
+  if (formData.get("accept_terms") !== "on") {
+    redirect(onboardingRedirectUrl(safeNext, "terminos"));
+  }
   const parsed = parseProfileForm(formData);
-  if (!parsed.ok) redirect(`/cuenta/bienvenida?error=${parsed.error}`);
+  if (!parsed.ok) redirect(onboardingRedirectUrl(safeNext, parsed.error));
 
   const { error: consentError } = await supabase.from("consents").insert({
     user_id: user.id,
@@ -30,8 +43,8 @@ export async function completeOnboarding(formData: FormData) {
     .from("profiles")
     .update({ ...parsed.data, onboarded_at: new Date().toISOString() })
     .eq("id", user.id);
-  if (consentError || error) redirect("/cuenta/bienvenida?error=guardar");
-  redirect("/cuenta");
+  if (consentError || error) redirect(onboardingRedirectUrl(safeNext, "guardar"));
+  redirect(safeNext);
 }
 
 export async function updateProfile(formData: FormData) {

@@ -37,14 +37,17 @@ vi.mock("@/lib/supabase/env", () => ({
 import BienvenidaPage from "./bienvenida/page";
 import CuentaPage from "./page";
 
-function makeAccountClient(targetIndustries: string[] | null) {
+function makeAccountClient(
+  targetIndustries: string[] | null,
+  onboardedAt: string | null = "2026-10-01T10:00:00.000Z",
+) {
   const tables: Record<string, { data: unknown; error: null; count?: number | null }> = {
     profiles: {
       data: {
         display_name: "Lucía",
         degree: "ADE",
         target_industries: targetIndustries,
-        onboarded_at: "2026-10-01T10:00:00.000Z",
+        onboarded_at: onboardedAt,
       },
       error: null,
     },
@@ -81,7 +84,7 @@ describe("BienvenidaPage", () => {
   beforeEach(() => {
     createServerClientMock.mockReset();
     redirectMock.mockClear();
-    createServerClientMock.mockReturnValue(makeAccountClient([]));
+    createServerClientMock.mockReturnValue(makeAccountClient([], null));
   });
 
   it("renders all seven canonical Spanish industry checkboxes inside a fieldset", async () => {

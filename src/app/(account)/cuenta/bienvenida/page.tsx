@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { requireAccountAuth, sanitizeAccountNext } from "../onboarding";
 import {
   Checkbox,
   Field,
@@ -29,11 +29,18 @@ const MESSAGES: Record<string, string> = {
 export default async function BienvenidaPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; next?: string }>;
 }) {
-  const { error } = await searchParams;
-  const supabase = await createClient();
-  if (!supabase) redirect("/entrar?error=config");
+  const { error, next } = await searchParams;
+  const safeNext = sanitizeAccountNext(next);
+  const { supabase, user } = await requireAccountAuth();
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("onboarded_at")
+    .eq("id", user.id)
+    .maybeSingle();
+  if (profile?.onboarded_at) redirect(safeNext);
 
   return (
     <Page wide>
@@ -45,6 +52,7 @@ export default async function BienvenidaPage({
       <div className={styles.stack}>
         <Panel>
           <form action={completeOnboarding} className={styles.form}>
+            <input type="hidden" name="next" value={safeNext} />
             {error ? <Notice tone="alert">{MESSAGES[error] ?? MESSAGES.guardar}</Notice> : null}
             <Field id="display_name" label="Cómo quieres que te llamemos">
               <Input id="display_name" name="display_name" autoComplete="name" maxLength={80} />
