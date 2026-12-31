@@ -120,3 +120,46 @@ test("Exportar CSV is disabled when the tracker has zero applications", async ({
   const calendarBtn = page.getByRole("button", { name: "Añadir pasos al calendario" });
   await expect(calendarBtn).toBeDisabled();
 });
+
+test("desktop board region is keyboard-focusable and scrolls horizontally with ArrowRight", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "horizontal Kanban scroll is desktop only");
+  await seed(page);
+  await page.setViewportSize({ width: 960, height: 900 });
+  await page.goto("/candidaturas");
+
+  const board = page.getByRole("region", { name: "Tablero de candidaturas por fase" });
+  await expect(board).toBeVisible();
+  await expect(board).toHaveAttribute("tabindex", "0");
+
+  const initial = await board.evaluate((el) => ({
+    scrollLeft: el.scrollLeft,
+    scrollWidth: el.scrollWidth,
+    clientWidth: el.clientWidth,
+  }));
+  expect(initial.scrollLeft).toBe(0);
+  expect(initial.scrollWidth).toBeGreaterThan(initial.clientWidth);
+
+  const calendarBtn = page.getByRole("button", { name: "Añadir pasos al calendario" });
+  await calendarBtn.focus();
+  await page.keyboard.press("Tab");
+  await expect(board).toBeFocused();
+
+  const focusRing = await board.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return {
+      outlineStyle: s.outlineStyle,
+      outlineWidth: parseFloat(s.outlineWidth),
+      matchesFocusVisible: el.matches(":focus-visible"),
+    };
+  });
+  expect(focusRing.matchesFocusVisible).toBe(true);
+  expect(focusRing.outlineStyle).not.toBe("none");
+  expect(focusRing.outlineWidth).toBeGreaterThan(0);
+
+  await page.keyboard.press("ArrowRight");
+  await expect
+    .poll(() => board.evaluate((el) => el.scrollLeft))
+    .toBeGreaterThan(initial.scrollLeft);
+});

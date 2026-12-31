@@ -339,7 +339,12 @@ export function TrackerView({
 
           {form}
 
-          <div className={styles.board}>
+          <div
+            className={styles.board}
+            tabIndex={0}
+            role="region"
+            aria-label="Tablero de candidaturas por fase"
+          >
             {STAGES.map(({ slug, label }) => {
               const column = grouped[slug];
               return (
