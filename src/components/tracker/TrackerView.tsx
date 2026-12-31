@@ -116,7 +116,13 @@ export function TrackerView({
   const searchAnnounceTimer = useRef<number | null>(null);
   const [dragOver, setDragOver] = useState<Stage | null>(null);
   const [deleted, setDeleted] = useState<Application | null>(null);
-  const dismissUndo = useCallback(() => setDeleted(null), []);
+  const undoButtonRef = useRef<HTMLButtonElement>(null);
+  const deletingFocusUndoRef = useRef(false);
+  const returnFocusOnUndoCloseRef = useRef(false);
+  const dismissUndo = useCallback(() => {
+    returnFocusOnUndoCloseRef.current = true;
+    setDeleted(null);
+  }, []);
   // After a form closes or deletes, return focus to its opener or the tracker root container.
   const internalRootRef = useRef<HTMLDivElement>(null);
   const rootRef = containerRef ?? internalRootRef;
@@ -126,12 +132,35 @@ export function TrackerView({
     openerRef.current =
       opener ??
       (typeof document !== "undefined" ? (document.activeElement as HTMLElement | null) : null);
+    deletingFocusUndoRef.current = false;
+    if (next !== null) {
+      returnFocusOnUndoCloseRef.current = false;
+      setDeleted(null);
+    }
     setPanel(next);
   }, []);
 
   const editing = panel && panel !== "new" && items ? items.find((a) => a.id === panel) : undefined;
   const isFormOpen = Boolean(items && (panel === "new" || editing));
-  useReturnFocus(isFormOpen, openerRef, rootRef, { preventScroll: true });
+  useReturnFocus(isFormOpen, openerRef, rootRef, {
+    preventScroll: true,
+    shouldReturnFocus: () => {
+      if (deletingFocusUndoRef.current) {
+        deletingFocusUndoRef.current = false;
+        return false;
+      }
+      return true;
+    },
+  });
+  useReturnFocus(Boolean(deleted), rootRef, rootRef, {
+    initialFocusRef: undoButtonRef,
+    preventScroll: true,
+    shouldReturnFocus: () => {
+      if (!returnFocusOnUndoCloseRef.current) return false;
+      returnFocusOnUndoCloseRef.current = false;
+      return true;
+    },
+  });
 
   useEffect(() => {
     return () => {
@@ -277,13 +306,21 @@ export function TrackerView({
           editing
             ? async () => {
                 const gone = editing;
-                if (!(await run(actions.remove(gone.id)))) {
-                  setPanel(null);
-                  setDeleted(gone);
-                  requestAnimationFrame(() => {
-                    rootRef.current?.scrollIntoView({ block: "start" });
-                  });
+                deletingFocusUndoRef.current = true;
+                try {
+                  if (await run(actions.remove(gone.id))) {
+                    deletingFocusUndoRef.current = false;
+                    return;
+                  }
+                } catch (err) {
+                  deletingFocusUndoRef.current = false;
+                  throw err;
                 }
+                setPanel(null);
+                setDeleted(gone);
+                requestAnimationFrame(() => {
+                  rootRef.current?.scrollIntoView({ block: "start" });
+                });
               }
             : undefined
         }
@@ -292,6 +329,17 @@ export function TrackerView({
 
   return (
     <div className={styles.tracker} ref={rootRef} tabIndex={-1}>
+      <UndoBar
+        message={deleted ? `Has eliminado ${deleted.firm}.` : null}
+        undoRef={undoButtonRef}
+        onDismiss={dismissUndo}
+        onUndo={() => {
+          const gone = deleted;
+          returnFocusOnUndoCloseRef.current = true;
+          setDeleted(null);
+          if (gone) void run(actions.add(toDraft(gone)));
+        }}
+      />
       <p className={styles.note}>{storageNote}</p>
       {!persisted ? (
         <Notice tone="alert">
@@ -553,16 +601,6 @@ export function TrackerView({
           )}
         </>
       )}
-
-      <UndoBar
-        message={deleted ? `Has eliminado ${deleted.firm}.` : null}
-        onDismiss={dismissUndo}
-        onUndo={() => {
-          const gone = deleted;
-          setDeleted(null);
-          if (gone) void run(actions.add(toDraft(gone)));
-        }}
-      />
     </div>
   );
 }
