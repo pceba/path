@@ -7,6 +7,8 @@ const mockInit = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
 const mockRank = vi.fn<(profileJson: string, postingsJson: string) => string>();
 const mockCvInit = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
 const mockParseCv = vi.fn<(bytes: Uint8Array, kind: string) => string>();
+const mockPdfInit = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
+const mockExtractPdfText = vi.fn<(bytes: Uint8Array) => string>();
 
 vi.mock("@/lib/wasm/cw_match_wasm", () => ({
   default: mockInit,
@@ -17,6 +19,11 @@ vi.mock("@/lib/wasm/cw_cv_wasm", () => ({
   default: mockCvInit,
   parse_cv: mockParseCv,
   cv_sections: vi.fn(),
+}));
+
+vi.mock("@/lib/wasm/cw_pdf_wasm", () => ({
+  default: mockPdfInit,
+  extract_pdf_text: mockExtractPdfText,
 }));
 
 function makePosting(overrides: Partial<Posting> = {}): Posting {
@@ -65,8 +72,10 @@ describe("rankPostings", () => {
     vi.resetModules();
     mockInit.mockClear();
     mockCvInit.mockClear();
+    mockPdfInit.mockClear();
     mockRank.mockReset();
     mockParseCv.mockReset();
+    mockExtractPdfText.mockReset();
   });
 
   afterEach(() => {
@@ -140,7 +149,7 @@ describe("rankPostings", () => {
     const { WasmUserError } = await import("@/lib/cv-wasm-errors");
     const { parseCv } = await import("./engine");
 
-    mockParseCv.mockImplementationOnce(() => {
+    mockExtractPdfText.mockImplementationOnce(() => {
       throw "could not read the Pdf file: invalid file header";
     });
     const pdfErr = await parseCv(new Uint8Array([0, 1]), "pdf").catch((e: unknown) => e);

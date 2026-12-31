@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buildEntrarHref } from "@/lib/supabase/auth-redirect";
 import styles from "./account-ui.module.css";
 
 /**
@@ -6,11 +7,7 @@ import styles from "./account-ui.module.css";
  * JavaScript and the back button does what people expect.
  */
 export function AuthTabs({ mode, next }: { mode: "entrar" | "crear"; next?: string }) {
-  const suffix = next && next !== "/cuenta" ? `next=${encodeURIComponent(next)}` : "";
-  const href = (m: "entrar" | "crear") => {
-    const q = [m === "crear" ? "modo=crear" : "", suffix].filter(Boolean).join("&");
-    return q ? `/entrar?${q}` : "/entrar";
-  };
+  const href = (m: "entrar" | "crear") => buildEntrarHref({ mode: m, next });
   return (
     <nav aria-label="Entrar o crear cuenta" className={styles.tabs}>
       {(["entrar", "crear"] as const).map((m) => (
