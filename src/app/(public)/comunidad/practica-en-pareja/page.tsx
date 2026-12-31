@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { OutlinePage } from "@/components/outline/Outline";
-import { ROUTES } from "@/components/ui";
+import outlineStyles from "@/components/outline/outline.module.css";
+import { ButtonLink, Callout, ROUTES } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Práctica en pareja",
   description: "Encuentra a otra persona para simular entrevistas. Solo para mayores de 18 años.",
+  robots: { index: false, follow: true },
 };
 
 const SECTIONS = [
@@ -34,6 +36,17 @@ export default function Page() {
       title="Práctica en pareja (18+)"
       lead="Simula entrevistas con otra persona que también se prepara. Solo para mayores de 18 años."
       sections={SECTIONS}
-    />
+    >
+      <Callout tone="info" title="Todavía no está abierta">
+        Esta función todavía no está activa. Mientras tanto, puedes simular entrevistas con IA
+        usando tu propia clave o entrenar con el banco de preguntas.
+        <div className={outlineStyles.actions}>
+          <ButtonLink href={ROUTES.practiceAi}>Practicar con IA</ButtonLink>
+          <ButtonLink href={ROUTES.questionBank} variant="secondary">
+            Ir al banco de preguntas
+          </ButtonLink>
+        </div>
+      </Callout>
+    </OutlinePage>
   );
 }

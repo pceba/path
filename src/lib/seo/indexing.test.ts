@@ -68,6 +68,12 @@ describe("SEO launch indexing scope", () => {
     expect(routes).not.toContain("/industrias/banca-de-inversion");
     expect(routes).not.toContain("/industrias/banca-de-inversion/proceso");
     expect(routes).not.toContain("/industrias/big-law");
+    expect(routes).not.toContain("/comunidad/preguntas");
+    expect(routes).not.toContain("/comunidad/practica-en-pareja");
+    expect(routes).not.toContain("/comunidad/universidades");
+    expect(routes).toContain("/comunidad");
+    expect(routes).toContain("/comunidad/asociaciones");
+    expect(routes).toContain("/comunidad/reto-path");
     for (const route of routes) {
       expect(isIndexablePath(route), route).toBe(true);
     }

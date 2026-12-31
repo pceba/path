@@ -38,6 +38,11 @@ export default async function PracticaCuentaPage() {
       />
 
       <div className={styles.stack}>
+        <Notice live={false}>
+          La práctica en pareja todavía no está activa. Mientras tanto, puedes practicar entrevistas
+          con IA usando tu propia clave o repasar preguntas tipo con rúbrica.
+        </Notice>
+
         {underAge ? (
           <Notice>
             La práctica en pareja es solo para mayores de 18 años. Mientras tanto puedes practicar
@@ -67,8 +72,11 @@ export default async function PracticaCuentaPage() {
         </Panel>
 
         <div className={styles.actions}>
-          <ButtonLink href={ROUTES.practice} variant="secondary">
+          <ButtonLink href={ROUTES.practiceAi} variant="primary">
             Practicar con IA
+          </ButtonLink>
+          <ButtonLink href={ROUTES.questionBank} variant="secondary">
+            Ir al banco de preguntas
           </ButtonLink>
           <ButtonLink href={ROUTES.account} variant="ghost">
             Volver a Mi cuenta

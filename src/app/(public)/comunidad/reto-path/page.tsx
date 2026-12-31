@@ -160,7 +160,9 @@ export default function PageRetoPath() {
                   Proponer edición por correo
                 </a>
               ) : (
-                <ButtonLink href={ROUTES.contribute}>Proponer edición en Contribuir</ButtonLink>
+                <ButtonLink href={`${ROUTES.contribute}?tipo=evento`}>
+                  Proponer edición en Contribuir
+                </ButtonLink>
               )}
               <ButtonLink href={`${ROUTES.associations}#guion-noche-de-casos`} variant="secondary">
                 Ver guion de Noche de Casos
