@@ -95,7 +95,12 @@ function WatchButton({
   onToggle: () => void;
 }) {
   return (
-    <button type="button" className={styles.watchBtn} aria-pressed={watched} onClick={onToggle}>
+    <button
+      type="button"
+      className={styles.watchBtn}
+      data-watched={watched ? "true" : undefined}
+      onClick={onToggle}
+    >
       <Icon name={watched ? "check" : "alerts"} size={18} className={styles.watchIcon} />
       {watched ? "Siguiendo" : "Avísame cuando abra"}
       <span className="sr-only">

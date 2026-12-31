@@ -147,7 +147,7 @@ export function QuestionRehearsal({
         <button
           type="button"
           className={styles.bookmarkBtn}
-          aria-pressed={bookmarked}
+          data-bookmarked={bookmarked ? "true" : undefined}
           data-testid={`bookmark-toggle-${questionId}`}
           onClick={handleToggleBookmark}
         >

@@ -31,14 +31,14 @@
   cursor: pointer;
 }
 
-.bookmarkBtn[aria-pressed="true"] {
+.bookmarkBtn[data-bookmarked="true"] {
   background: var(--color-support);
   border-color: var(--color-border-control);
   color: var(--color-support-contrast);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .bookmarkBtn:not([aria-pressed="true"]):hover {
+  .bookmarkBtn:not([data-bookmarked="true"]):hover {
     border-color: var(--color-text);
     background: var(--color-sunken);
   }
