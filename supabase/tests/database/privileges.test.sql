@@ -40,6 +40,7 @@ select is(
     'delete_my_account',
     'is_admin_aal2',
     'is_adult_declared',
+    'is_eligible_practice_recipient',
     'is_old_enough',
     'published_interview_debriefs',
     'submit_public_submission',

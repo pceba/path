@@ -56,14 +56,26 @@ export function useStopwatch() {
         accumulated.current += Date.now() - since.current;
         since.current = null;
       }
-      setSeconds(read());
+      const pausedAt = read();
+      setSeconds(pausedAt);
       setRunning(false);
       setAnnouncement("Cronómetro en pausa.");
+      return pausedAt;
     },
     resume() {
       since.current = Date.now();
       setRunning(true);
       setAnnouncement("Cronómetro en marcha.");
+    },
+    /** Restores a recovered session's elapsed seconds in a paused state. */
+    restore(initialSeconds: number) {
+      const safe = Math.max(0, Math.round(initialSeconds));
+      accumulated.current = safe * 1000;
+      since.current = null;
+      lastMilestone.current = Math.floor(safe / 60);
+      setSeconds(safe);
+      setRunning(false);
+      setAnnouncement("Sesión recuperada. Cronómetro en pausa.");
     },
     /** Freezes the time (end of the session) without announcing anything. */
     stop() {
@@ -91,13 +103,29 @@ type Stopwatch = ReturnType<typeof useStopwatch>;
  * The visible timer of a case. The ticking figure is not a live region (it would be read every
  * second); a separate polite status announces pause, resume and every five minutes.
  */
-export function SessionClock({ clock }: { clock: Stopwatch }) {
+export function SessionClock({
+  clock,
+  onPause,
+}: {
+  clock: Stopwatch;
+  onPause?: (seconds: number) => void;
+}) {
   return (
     <div className={styles.clock}>
       <span role="timer" aria-label="Tiempo de práctica" className={styles.clockTime}>
         {formatClock(clock.seconds)}
       </span>
-      <Button variant="ghost" onClick={() => (clock.running ? clock.pause() : clock.resume())}>
+      <Button
+        variant="ghost"
+        onClick={() => {
+          if (clock.running) {
+            const pausedAt = clock.pause();
+            onPause?.(pausedAt);
+          } else {
+            clock.resume();
+          }
+        }}
+      >
         {clock.running ? "Pausar cronómetro" : "Reanudar cronómetro"}
       </Button>
       <span className="sr-only" role="status">

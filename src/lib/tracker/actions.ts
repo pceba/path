@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { fetchTrackedRefs } from "./query";
 import type { TrackedRef } from "./tracked-refs";
 import { STAGE_SLUGS, type Application, type Stage } from "./types";
-import { validateDraft } from "./validate";
+import { isValidDate, validateDraft } from "./validate";
 
 /** Result of a write. `item(s)` are the rows as stored, so the client shows what the DB holds. */
 type ItemResult = { error: string | null; item?: Application };
@@ -96,13 +96,32 @@ export async function updateApplication(id: string, input: unknown): Promise<Ite
   return error || !data ? { error: GENERIC } : { error: null, item: data as Application };
 }
 
-export async function moveApplication(id: string, stage: string): Promise<ItemResult> {
+export async function moveApplication(
+  id: string,
+  stage: string,
+  appliedOn?: string,
+): Promise<ItemResult> {
   const supabase = await authed();
   if (!supabase) return { error: NOT_SIGNED_IN };
   if (!UUID_RE.test(id) || !STAGE_SLUGS.includes(stage as Stage)) return { error: GENERIC };
+  if (appliedOn !== undefined && !isValidDate(appliedOn)) return { error: GENERIC };
+
+  const patch: { stage: string; applied_on?: string } = { stage };
+  if (stage === "enviada" && appliedOn) {
+    const { data: current, error: lookupError } = await supabase
+      .from("applications")
+      .select("applied_on")
+      .eq("id", id)
+      .maybeSingle();
+    if (lookupError || !current) return { error: GENERIC };
+    if (current.applied_on === null) {
+      patch.applied_on = appliedOn;
+    }
+  }
+
   const { data, error } = await supabase
     .from("applications")
-    .update({ stage })
+    .update(patch)
     .eq("id", id)
     .select(COLUMNS)
     .maybeSingle();

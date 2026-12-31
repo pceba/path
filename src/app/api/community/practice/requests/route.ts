@@ -66,6 +66,22 @@ export async function POST(request: Request) {
     return failure(400, "No puedes enviarte una solicitud de práctica a ti mismo.");
   }
 
+  const { data: recipientProfile, error: recipientError } = await supabase
+    .from("practice_profiles")
+    .select("user_id")
+    .eq("user_id", validation.value.toUserId)
+    .eq("active", true)
+    .eq("status", "visible")
+    .maybeSingle();
+
+  if (recipientError) {
+    return failure(500, "No pudimos enviar tu solicitud de práctica.");
+  }
+
+  if (!recipientProfile) {
+    return failure(404, "Este perfil de práctica no está disponible para recibir solicitudes.");
+  }
+
   const { data, error } = await supabase
     .from("practice_requests")
     .insert({
@@ -81,7 +97,7 @@ export async function POST(request: Request) {
     if (error.code === "42501") {
       return failure(
         403,
-        "Enviar solicitudes requiere tener 18 años y haberlo declarado en tu cuenta.",
+        "No puedes enviar esta solicitud: necesitas tener 18+ años declarados en tu cuenta y que el perfil destinatario siga activo y disponible.",
       );
     }
     return failure(500, "No pudimos enviar tu solicitud de práctica.");

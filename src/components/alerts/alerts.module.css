@@ -52,5 +52,12 @@
 }
 .stack {
   display: grid;
-  gap: var(--gap-cards);
+  gap: var(--space-6);
+}
+.infoSection {
+  display: grid;
+  gap: var(--space-3);
+  max-inline-size: var(--measure);
+  padding-block-start: var(--space-5);
+  border-block-start: 1px solid var(--color-rule);
 }

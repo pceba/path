@@ -68,11 +68,11 @@ export function KeyStep({
     const key = draft.trim();
     if (!key) return;
     pendingFocusRef.current = true;
-    if (storeKey(provider, key, remember)) {
-      setDraft("");
+    const persisted = storeKey(provider, key, remember);
+    setDraft("");
+    if (persisted) {
       toast(remember ? "Clave guardada en este navegador" : "Clave guardada para esta pestaña");
     } else {
-      pendingFocusRef.current = false;
       toast("Tu navegador no deja guardar la clave. Funcionará hasta que recargues.");
     }
   }
@@ -82,7 +82,7 @@ export function KeyStep({
       n={n}
       size={size}
       title="Tu clave de IA"
-      note="Usas tu propia clave. Se queda en tu navegador."
+      note="Elige proveedor, pega tu clave de API y ajusta el modelo si quieres."
     >
       <div className={styles.segWrap}>
         <Segmented
@@ -104,7 +104,11 @@ export function KeyStep({
             <span className={styles.dot} aria-hidden="true" />
             Clave guardada <code>{maskKey(stored.key)}</code>
             <span className={styles.muted}>
-              {stored.remembered ? ", recordada en este navegador" : ", solo en esta pestaña"}
+              {stored.storage === "local"
+                ? ", recordada en este navegador"
+                : stored.storage === "memory"
+                  ? ", solo hasta que recargues"
+                  : ", solo en esta pestaña"}
             </span>
           </p>
           <Button
@@ -125,7 +129,7 @@ export function KeyStep({
           <Field
             id={keyId}
             label={`Clave de ${info.label}`}
-            hint="Se queda en tu navegador. Path no la ve ni la guarda."
+            hint="Pégala desde la consola de tu proveedor y pulsa Guardar clave para activarla."
           >
             <Input
               ref={keyInputRef}

@@ -65,7 +65,7 @@ export default async function PracticePage({ searchParams }: { searchParams: Sea
           aside={<Scene kind="practice" />}
           trail={[{ href: ROUTES.prep, label: "Preparación" }]}
           title="Práctica de entrevistas con IA"
-          lead="Practica la entrevista antes de la entrevista. Un entrevistador de IA te lleva un caso, te hace preguntas técnicas o de comportamiento y al final te da una valoración con una rúbrica. Con cronómetro y, si tu navegador lo permite, también por voz. Usas tu propia clave de API: nosotros no la vemos."
+          lead="Practica la entrevista antes de la entrevista. Un entrevistador de IA te lleva un caso, te hace preguntas técnicas o de comportamiento y al final te da una valoración con una rúbrica. Con cronómetro y, si tu navegador lo permite, también por voz."
         >
           <ul className={styles.points}>
             <li>
