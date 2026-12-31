@@ -19,6 +19,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: ${{ github.workflow }}
@@ -34,6 +35,27 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+
+      - name: Restore previous weekly data round cache
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p .cache/rounds
+          run_ids="$(gh run list --workflow=weekly-data-round.yml --status=success --limit=10 --json databaseId --jq '.[].databaseId' 2>/dev/null || true)"
+          restored=false
+          while IFS= read -r run_id; do
+            [ -z "$run_id" ] && continue
+            if gh run download "$run_id" --name weekly-data-round-cache --dir .cache/rounds 2>/dev/null; then
+              echo "Restored weekly-data-round-cache from run ID: $run_id"
+              restored=true
+              break
+            fi
+          done <<< "$run_ids"
+          if [ "$restored" != "true" ]; then
+            echo "::notice::No prior weekly-data-round-cache artifact found; starting with a fresh baseline."
+          fi
 
       - name: Run weekly data round
         shell: bash
@@ -58,5 +80,15 @@ jobs:
         with:
           name: weekly-data-round
           path: /tmp/weekly-data-round.md
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Upload weekly data round cache
+        if: ${{ success() && !inputs.dry_run }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: weekly-data-round-cache
+          path: .cache/rounds
+          include-hidden-files: true
           if-no-files-found: warn
           retention-days: 30

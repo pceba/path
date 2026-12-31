@@ -30,13 +30,16 @@ import { completeOnboarding, updateProfile } from "./actions";
 
 const ALL_SLUGS = INDUSTRY_META.map((industry) => industry.slug);
 
-function makeSupabaseMock() {
+function makeSupabaseMock(onboardedAt: string | null = null) {
   const insertMock = vi.fn(async () => ({ error: null }));
   const eqMock = vi.fn(async () => ({ error: null }));
   const updateMock = vi.fn(() => ({ eq: eqMock }));
+  const maybeSingleMock = vi.fn(async () => ({ data: { onboarded_at: onboardedAt }, error: null }));
+  const selectEqMock = vi.fn(() => ({ maybeSingle: maybeSingleMock }));
+  const selectMock = vi.fn(() => ({ eq: selectEqMock }));
   const fromMock = vi.fn((table: string) => {
     if (table === "consents") return { insert: insertMock };
-    if (table === "profiles") return { update: updateMock };
+    if (table === "profiles") return { select: selectMock, update: updateMock };
     return {};
   });
   return {

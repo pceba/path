@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { requireOnboardedAccount } from "../onboarding";
 import { Checkbox, Notice, Page, PageHeader, Panel, SubmitButton, Tag } from "@/components/ui";
 import { DeleteSubscription } from "@/components/alerts/DeleteSubscription";
 import { PreferencesForm, type FormValues } from "@/components/alerts/PreferencesForm";
@@ -43,10 +42,7 @@ export default async function AlertasPage({ searchParams }: { searchParams: Sear
   const contextQs = contextParams.toString();
   const nextPath = contextQs ? `/cuenta/alertas?${contextQs}` : "/cuenta/alertas";
 
-  const supabase = await createClient();
-  if (!supabase) redirect("/entrar?error=config");
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) redirect(`/entrar?next=${encodeURIComponent(nextPath)}`);
+  const { supabase } = await requireOnboardedAccount(nextPath);
 
   const { data: sub } = await supabase
     .from("alert_subscriptions")
