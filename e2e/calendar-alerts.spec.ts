@@ -19,7 +19,7 @@ test("calendario watchlist: toggle, localStorage persistence, solo seguidos filt
   expect(initialCount).toBeGreaterThan(1);
 
   const watchBtn = page.getByRole("button", {
-    name: /^Avísame cuando abra \(Boston Consulting Group \(BCG\)/,
+    name: /^Seguir programa \(Boston Consulting Group \(BCG\)/,
   });
   await expect(watchBtn).toBeVisible();
   await expect(watchBtn).toHaveAttribute("aria-pressed", "false");
@@ -31,20 +31,21 @@ test("calendario watchlist: toggle, localStorage persistence, solo seguidos filt
   });
   await expect(followingBtn).toBeVisible();
   await expect(followingBtn).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByText(/Guardado en tus programas seguidos/)).toBeVisible();
+  await expect(page.getByText(/Guardado solo en este navegador/)).toBeVisible();
 
   // Persisted in localStorage under the expected key.
   const stored = await page.evaluate((k) => window.localStorage.getItem(k), WATCHLIST_KEY);
   expect(stored).not.toBeNull();
   expect(JSON.parse(stored!)).toEqual(["Boston Consulting Group (BCG)::internship"]);
 
-  // Summary bar appears with count, filter chip, and /alertas link.
+  // Summary bar appears with count, browser-only note, filter chip, and /alertas?origen=calendario link.
   const summaryBar = page.getByRole("region", { name: "Programas seguidos" });
   await expect(summaryBar).toBeVisible();
   await expect(summaryBar).toContainText("Sigues 1 programa en este navegador.");
+  await expect(summaryBar).toContainText("Esta lista se guarda solo en tu navegador");
   await expect(
     summaryBar.getByRole("link", { name: "Configurar avisos por email" }),
-  ).toHaveAttribute("href", "/alertas");
+  ).toHaveAttribute("href", "/alertas?origen=calendario");
 
   // Reload preserves watched state from localStorage.
   await page.reload();
@@ -90,7 +91,7 @@ test("calendario watchlist passes WCAG 2.2 AA and fits without overflow at deskt
 
     // Toggle a programme so the active state, toast, and summary bar are all audited.
     await page
-      .getByRole("button", { name: /^Avísame cuando abra/ })
+      .getByRole("button", { name: /^Seguir programa/ })
       .first()
       .click();
     await expect(page.getByRole("region", { name: "Programas seguidos" })).toBeVisible();

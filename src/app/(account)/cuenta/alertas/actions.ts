@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { LEGAL_VERSIONS } from "@/lib/supabase/env";
+import { toUiIndustry } from "@/lib/alerts/industries";
 import { validatePreferences } from "@/lib/alerts/validate";
 
 const BASE = "/cuenta/alertas";
@@ -19,15 +20,28 @@ async function requireUser() {
 /** Step 1: an explicit, separate opt-in. Appends a consent row (the table is append-only). */
 export async function giveConsent(formData: FormData) {
   const { supabase, user } = await requireUser();
-  if (formData.get("opt_in") !== "on") redirect(`${BASE}?error=consentimiento`);
+  const params = new URLSearchParams();
+  if (formData.get("origen") === "calendario") params.set("origen", "calendario");
+  const rawIndustry = formData.get("industria");
+  const industry = typeof rawIndustry === "string" ? toUiIndustry(rawIndustry) : null;
+  if (industry) params.set("industria", industry);
+
+  if (formData.get("opt_in") !== "on") {
+    params.set("error", "consentimiento");
+    redirect(`${BASE}?${params.toString()}`);
+  }
   const { error } = await supabase.from("consents").insert({
     user_id: user.id,
     privacy_version: LEGAL_VERSIONS.privacy,
     terms_version: LEGAL_VERSIONS.terms,
     marketing_opt_in: true,
   });
-  if (error) redirect(`${BASE}?error=guardar`);
-  redirect(`${BASE}?paso=2`);
+  if (error) {
+    params.set("error", "guardar");
+    redirect(`${BASE}?${params.toString()}`);
+  }
+  params.set("paso", "2");
+  redirect(`${BASE}?${params.toString()}`);
 }
 
 function readPreferences(formData: FormData) {
