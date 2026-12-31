@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { Scene, type SceneKind } from "@/components/art/Scene";
 import type { Crumb } from "@/components/nav/Breadcrumbs";
 import { Notice, Page, PageHeader, Tag } from "@/components/ui";
 import styles from "./outline.module.css";
@@ -72,7 +71,6 @@ export function OutlinePage({
   title,
   lead,
   actions,
-  scene = "community",
   statusLabel = DEFAULT_STATUS_LABEL,
   statusNotice = DEFAULT_STATUS_NOTICE,
   ...outline
@@ -82,18 +80,10 @@ export function OutlinePage({
   lead: string;
   /** Working-alternative links shown immediately under the lead. */
   actions?: ReactNode;
-  /** The illustration next to the title. */
-  scene?: SceneKind;
 } & Omit<Parameters<typeof Outline>[0], "showStatus">) {
   return (
     <Page wide>
-      <PageHeader
-        aside={<Scene kind={scene} />}
-        trail={trail}
-        title={title}
-        lead={lead}
-        actions={actions}
-      >
+      <PageHeader trail={trail} title={title} lead={lead} actions={actions}>
         <div className={styles.status}>
           <Tag tone="muted" variant="mono">
             {statusLabel}

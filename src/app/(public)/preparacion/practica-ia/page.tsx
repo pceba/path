@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Scene } from "@/components/art/Scene";
 import { PracticeApp, type SelectedQuestion } from "@/components/practice/PracticeApp";
 import { MODE_META, type ModeId } from "@/lib/practice/mode-meta";
 import { findQuestion } from "@/lib/question-bank/questions";
@@ -62,7 +61,6 @@ export default async function PracticePage({ searchParams }: { searchParams: Sea
     <>
       <Page wide>
         <PageHeader
-          aside={<Scene kind="practice" />}
           trail={[{ href: ROUTES.prep, label: "Preparación" }]}
           title="Práctica de entrevistas con IA"
           lead="Practica la entrevista antes de la entrevista. Un entrevistador de IA te lleva un caso, te hace preguntas técnicas o de comportamiento y al final te da una valoración con una rúbrica. Con cronómetro y, si tu navegador lo permite, también por voz."

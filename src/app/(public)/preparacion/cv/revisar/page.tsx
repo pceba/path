@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Scene } from "@/components/art/Scene";
 import { CvReview } from "@/components/cv-review/CvReview";
 import { Page, PageHeader, ROUTES } from "@/components/ui";
 import { industryOptions } from "@/lib/cv-review/industries";
@@ -20,7 +19,6 @@ export default async function CvPage({ searchParams }: { searchParams: Search })
   return (
     <Page wide>
       <PageHeader
-        aside={<Scene kind="cv" />}
         trail={[
           { href: ROUTES.prep, label: "Preparación" },
           { href: ROUTES.cvBlock, label: "CV y carta" },

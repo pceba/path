@@ -9,7 +9,6 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { RouteArt } from "@/components/data-views/RouteArt";
 import { useReturnFocus } from "@/lib/a11y/focus";
 import {
   announce,
@@ -365,7 +364,6 @@ export function TrackerView({
       {items.length === 0 && !form ? (
         <EmptyState
           headingLevel="h2"
-          illustration={<RouteArt kind="tracker" />}
           title="Aún no has añadido ninguna candidatura"
           action={
             <Button onClick={(e) => openPanel("new", e.currentTarget)}>Añadir la primera</Button>

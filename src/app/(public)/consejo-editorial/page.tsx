@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Scene } from "@/components/art/Scene";
 import { ErrorReportLink } from "@/components/guide/ErrorReportLink";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ButtonLink, Callout, Colophon, Page, PageHeader, ROUTES } from "@/components/ui";
@@ -119,7 +118,6 @@ export default function ConsejoEditorialPage() {
       <JsonLd data={breadcrumbs} />
       <JsonLd data={articleSchema} />
       <PageHeader
-        aside={<Scene kind="editorial" />}
         eyebrow="Transparencia editorial"
         title={PAGE_TITLE}
         lead="Path no publica rumores ni consejos reciclados. Cada afirmación factual se apoya en una fuente fechada y en un proceso de verificación abierto que cualquier lector puede auditar."

@@ -3,7 +3,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { AiDisclosure } from "@/components/byok/AiDisclosure";
 import { KeyStep } from "@/components/byok/KeyStep";
-import { EmptyArt } from "@/components/art";
 import { useFocusOnTransition, useReturnFocus } from "@/lib/a11y/focus";
 import { useHydrated } from "@/lib/browser/use-hydrated";
 import { ByokError, PROVIDERS, streamChat, type ProviderId } from "@/lib/byok";
@@ -674,7 +673,6 @@ export function CvReview({
         ) : (
           <EmptyState
             title="Aquí aparecerá tu revisión"
-            illustration={<EmptyArt kind="saved" />}
             headingLevel="h2"
             headingRef={emptyHeadingRef}
             headingTabIndex={-1}

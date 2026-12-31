@@ -71,7 +71,3 @@
 .icons li > svg {
   color: var(--color-text);
 }
-.empties {
-  display: grid;
-  gap: var(--space-4);
-}

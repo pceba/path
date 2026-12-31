@@ -31,7 +31,6 @@ export default function Page() {
   return (
     <OutlinePage
       trail={[{ href: ROUTES.community, label: "Comunidad" }]}
-      scene="practice"
       title="Práctica en pareja (18+)"
       lead="Aquí podrás simular entrevistas con otra persona que también se prepara. Solo para mayores de 18 años."
       statusNotice="Esta sección está en construcción. El emparejamiento entre estudiantes todavía no está activo; mientras tanto puedes practicar entrevistas con IA o repasar el banco de preguntas."

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Scene } from "@/components/art/Scene";
 import {
   ButtonLink,
   Callout,
@@ -74,7 +73,6 @@ export default async function ContribuirPage({
   return (
     <Page wide>
       <PageHeader
-        aside={<Scene kind="contribute" />}
         trail={[{ href: ROUTES.community, label: "Comunidad" }]}
         title="Contribuir a Path"
         lead="Path es una guía gratuita para quienes empiezan su carrera en España. Puedes proponer correcciones con fuente, registrar una asociación universitaria, anunciar un evento o consultar sobre patrocinio directamente desde esta página."

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Scene } from "@/components/art/Scene";
 import { ButtonLink, Heading, Notice, Page, PageHeader, Text } from "@/components/ui";
 import { toUiIndustry } from "@/lib/alerts/industries";
 import { createClient } from "@/lib/supabase/server";
@@ -52,7 +51,6 @@ export default async function AlertasPublicPage({ searchParams }: { searchParams
   return (
     <Page wide>
       <PageHeader
-        aside={<Scene kind="alerts" />}
         eyebrow="Oportunidades"
         title="Alertas de ofertas por email"
         lead="Un resumen por semana con las ofertas junior nuevas que encajan con lo que buscas. Si esa semana no hay nada nuevo para ti, no te escribimos."

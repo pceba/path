@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { INDUSTRIES } from "../../../../content/catalog";
 import { ISSUES, WEEKLY_SECTIONS } from "../../../../content/semanal/issues";
-import { Scene } from "@/components/art/Scene";
 import { NewsletterForm } from "@/components/newsletter/NewsletterForm";
 import { Card, EmptyState, Heading, Notice, Page, PageHeader, Tag } from "@/components/ui";
 import { isNewsletterEnabled } from "@/lib/newsletter/validation";
@@ -48,7 +47,6 @@ export default async function SemanalPage({
   return (
     <Page wide>
       <PageHeader
-        aside={<Scene kind="newsletter" />}
         eyebrow="Oportunidades"
         title="Path Semanal"
         lead="Un correo cada domingo por la tarde con lo que abre esa semana, eventos cercanos, un capítulo de guía, un dato con fuente y un consejo práctico."

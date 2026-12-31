@@ -28,7 +28,6 @@ export default function Page() {
   return (
     <OutlinePage
       trail={[{ href: ROUTES.community, label: "Comunidad" }]}
-      scene="questions"
       title="Preguntas y respuestas"
       lead="Aquí reuniremos dudas de estudiantes sobre industrias, procesos y preparación, con respuestas públicas y sin mensajes privados."
       statusNotice="Esta sección está en construcción. Todavía no está abierto el foro de preguntas; mientras tanto puedes consultar el banco de preguntas de entrevista o proponer mejoras en Contribuir."

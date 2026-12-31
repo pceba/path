@@ -27,7 +27,6 @@ export default function Page() {
   return (
     <OutlinePage
       trail={[{ href: ROUTES.community, label: "Comunidad" }]}
-      scene="university"
       title="Tu universidad y entorno"
       lead="Aquí podrás buscar tu universidad y ver en una sola página los clubes, las comunidades abiertas y los eventos de tu entorno."
       statusNotice="Esta sección está en construcción. Todavía no tenemos fichas por universidad; mientras tanto puedes consultar el directorio de asociaciones o el calendario de eventos."

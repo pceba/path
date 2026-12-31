@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { Scene } from "@/components/art/Scene";
 import { Encaje } from "@/components/match/Encaje";
 import { Page, PageHeader } from "@/components/ui";
 import { resolveAllLinks } from "@/lib/match/links";
@@ -41,7 +40,6 @@ export default async function EncajePage({ searchParams }: { searchParams: Searc
   return (
     <Page wide>
       <PageHeader
-        aside={<Scene kind="fit" />}
         eyebrow="Oportunidades"
         title="Tu encaje"
         lead="Sube tu CV, revisa lo que detectamos y mira qué ofertas te conviene revisar primero. No necesitas cuenta."

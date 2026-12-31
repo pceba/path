@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Scene } from "@/components/art/Scene";
 import {
   Button,
   ButtonLink,
@@ -179,7 +178,6 @@ export function QuestionBank({
       <div className={styles.root}>
         <div className={`${styles.pageHead} ${styles.noPrint}`}>
           <PageHeader
-            aside={<Scene kind="questions" />}
             trail={[{ href: ROUTES.prep, label: "Preparación" }]}
             title="Banco de preguntas y rúbricas"
             lead="Las preguntas que usa la Práctica con IA, en una lista que puedes filtrar e imprimir. Cada una trae los criterios con los que se puntúa una respuesta. Puedes ensayarla en voz alta con otra persona y puntuarte con la hoja."
