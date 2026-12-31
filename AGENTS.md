@@ -64,10 +64,11 @@ Shared files (`package.json`, `tokens.css`, root layout) change only in WS0 or a
   CI also runs `supabase-rls` (needs Docker, not run locally) whenever changes touch
   `supabase/*`, `src/lib/supabase/*`, `src/lib/admin/*`, `src/lib/community/*`,
   `src/app/(account)/*`, `src/app/api/*`, `src/proxy.ts`, `e2e/a11y-signed-in.spec.ts`,
-  `package.json`, `package-lock.json`, or `.github/workflows/ci.yml`. `ci-gate` is the
-  always-run aggregate CI status check (combining `changes`, `check`, `supabase-rls`, `rust`,
-  `wasm`, and `e2e`): after every push, check `gh run list --limit 3` and do not call a batch
-  done until `ci-gate` is green.
+  `package.json`, `package-lock.json`, or `.github/workflows/ci.yml`. Docs-only pull requests
+  run `npm run format:check` via the lightweight `format-docs` job instead of the full `check`
+  job. `ci-gate` is the always-run aggregate CI status check (combining `changes`, `check`,
+  `format-docs`, `supabase-rls`, `rust`, `wasm`, and `e2e`): after every push, check
+  `gh run list --limit 3` and do not call a batch done until `ci-gate` is green.
 - Vercel deployments: `vercel.json` restricts automatic deployments to `main` only
   (`git.deploymentEnabled`: `"*": false`, `"main": true`) so feature and `dependabot/*` branches
   do not exhaust Vercel Hobby's daily deployment quota (PRs are validated by `ci-gate`). On `main`,

@@ -29,6 +29,7 @@ jobs:
       actions: read
     outputs:
       web: ${{ steps.filter.outputs.web }}
+      docs: ${{ steps.filter.outputs.docs }}
       rust: ${{ steps.filter.outputs.rust }}
       supabase: ${{ steps.filter.outputs.supabase }}
     steps:
@@ -49,6 +50,7 @@ jobs:
             echo "Scheduled nightly run; running web check and full E2E only."
             {
               echo "web=true"
+              echo "docs=false"
               echo "rust=false"
               echo "supabase=false"
             } >> "$GITHUB_OUTPUT"
@@ -100,6 +102,7 @@ jobs:
             echo "Base commit unavailable ($BASE); running all CI jobs."
             {
               echo "web=true"
+              echo "docs=false"
               echo "rust=true"
               echo "supabase=true"
             } >> "$GITHUB_OUTPUT"
@@ -107,13 +110,15 @@ jobs:
           fi
 
           web=false
+          docs=false
           rust=false
           supabase=false
 
           while IFS= read -r file; do
             [ -z "$file" ] && continue
             case "$file" in
-              docs/*|notes/*|README.md|PROGRESS.md|AGENTS.md|LICENSE) ;;
+              docs/*|notes/*|README.md|PROGRESS.md|AGENTS.md) docs=true ;;
+              LICENSE) ;;
               *) web=true ;;
             esac
             case "$file" in
@@ -124,9 +129,10 @@ jobs:
             esac
           done < <(git -c core.quotePath=false diff --name-only "$BASE" "$HEAD")
 
-          echo "Changed outputs: web=$web rust=$rust supabase=$supabase"
+          echo "Changed outputs: web=$web docs=$docs rust=$rust supabase=$supabase"
           {
             echo "web=$web"
+            echo "docs=$docs"
             echo "rust=$rust"
             echo "supabase=$supabase"
           } >> "$GITHUB_OUTPUT"
@@ -225,6 +231,20 @@ jobs:
       - name: Playwright smoke (PRs)
         if: ${{ github.event_name == 'pull_request' }}
         run: npm run e2e:smoke
+
+  format-docs:
+    needs: changes
+    if: ${{ needs.changes.outputs.web != 'true' && needs.changes.outputs.docs == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
 
   # Full browser suite, in two halves at the same time (one per Playwright project: desktop, phone).
   # In one job it had grown to the 30-minute limit. Same tests, about half the wait.
@@ -409,7 +429,7 @@ jobs:
   # Always-run aggregator gate so branch protection can require a single status check without
   # stalling pull requests that legitimately skip conditional jobs.
   ci-gate:
-    needs: [changes, check, supabase-rls, rust, wasm, e2e]
+    needs: [changes, check, format-docs, supabase-rls, rust, wasm, e2e]
     if: ${{ always() && !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -419,6 +439,7 @@ jobs:
         env:
           CHANGES_RESULT: ${{ needs.changes.result }}
           CHECK_RESULT: ${{ needs.check.result }}
+          FORMAT_DOCS_RESULT: ${{ needs.format-docs.result }}
           SUPABASE_RLS_RESULT: ${{ needs.supabase-rls.result }}
           RUST_RESULT: ${{ needs.rust.result }}
           WASM_RESULT: ${{ needs.wasm.result }}
@@ -428,6 +449,7 @@ jobs:
           echo "Job results:"
           echo "  changes:      $CHANGES_RESULT"
           echo "  check:        $CHECK_RESULT"
+          echo "  format-docs:  $FORMAT_DOCS_RESULT"
           echo "  supabase-rls: $SUPABASE_RLS_RESULT"
           echo "  rust:         $RUST_RESULT"
           echo "  wasm:         $WASM_RESULT"
@@ -441,6 +463,7 @@ jobs:
           failed=0
           for entry in \
             "check:$CHECK_RESULT" \
+            "format-docs:$FORMAT_DOCS_RESULT" \
             "supabase-rls:$SUPABASE_RLS_RESULT" \
             "rust:$RUST_RESULT" \
             "wasm:$WASM_RESULT" \
