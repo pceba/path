@@ -1,7 +1,6 @@
--- Verify additive B-tree indexes across practice_profiles, practice_requests,
--- community_questions, submissions, interview_debriefs, community_reports, and
--- moderation_actions, plus EXPLAIN plan checks confirming index / bitmap index
--- scans on seeded data.
+-- Verify additive B-tree and GIN trigram indexes across practice_profiles, practice_requests,
+-- community_questions, submissions, interview_debriefs, community_reports, moderation_actions,
+-- and postings, plus EXPLAIN plan checks confirming index / bitmap index scans on seeded data.
 begin;
 create extension if not exists pgtap with schema extensions;
 select * from no_plan();
@@ -557,6 +556,142 @@ select doesnt_match(
   $$),
   'Seq Scan',
   'moderation_actions newest-40 admin query under aal2 moderator RLS avoids Seq Scan'
+);
+
+reset role;
+
+-- ---------------------------------------------------------------------------------------------
+-- 5. Postings pg_trgm partial GIN index and EXPLAIN plan checks
+-- ---------------------------------------------------------------------------------------------
+select is(
+  (
+    select n.nspname::text
+    from pg_extension e
+    join pg_namespace n on n.oid = e.extnamespace
+    where e.extname = 'pg_trgm'
+  ),
+  'extensions',
+  'pg_trgm extension is installed in schema extensions'
+);
+
+select is(
+  (
+    select indexdef
+    from pg_indexes
+    where schemaname = 'public'
+      and tablename = 'postings'
+      and indexname = 'postings_active_company_trgm_idx'
+  ),
+  'CREATE INDEX postings_active_company_trgm_idx ON public.postings USING gin (company gin_trgm_ops) WHERE active',
+  'postings_active_company_trgm_idx exists with exact partial gin_trgm_ops definition'
+);
+
+insert into public.postings (
+  source, external_id, source_url, company, title, location, city, remote, level, industry, posted_at, first_seen_at, active
+)
+select
+  'greenhouse',
+  'idx-posting-' || g,
+  'https://example.test/idx-posting/' || g,
+  case
+    when g in (101, 202, 303) then 'EY'
+    when g in (404, 505) then 'Ernst & Young Spain'
+    when g in (606, 707) then 'Santander CIB'
+    when g in (808, 909) then 'Banco Santander'
+    else 'Employer Firm ' || (g % 500) || ' SL'
+  end,
+  'Junior Analyst #' || g,
+  'Madrid, Spain',
+  'Madrid',
+  (g % 4 = 0),
+  'junior',
+  'consulting',
+  now() - (g * interval '10 minutes'),
+  now() - (g * interval '10 minutes'),
+  (g <= 8000)
+from generate_series(1, 10000) as g;
+
+select gin_clean_pending_list('public.postings_active_company_trgm_idx');
+analyze public.postings;
+
+select matches(
+  pg_temp.explain_text($$
+    select id, company, title, posted_at, first_seen_at
+    from public.postings
+    where active = true
+      and (company ilike '%Santander CIB%' or company ilike '%Banco Santander%')
+    order by posted_at desc nulls last, first_seen_at desc
+    limit 20
+  $$),
+  'Bitmap Index Scan on postings_active_company_trgm_idx',
+  'single-company ILIKE postings query uses postings_active_company_trgm_idx'
+);
+
+select doesnt_match(
+  pg_temp.explain_text($$
+    select id, company, title, posted_at, first_seen_at
+    from public.postings
+    where active = true
+      and (company ilike '%Santander CIB%' or company ilike '%Banco Santander%')
+    order by posted_at desc nulls last, first_seen_at desc
+    limit 20
+  $$),
+  'Seq Scan',
+  'single-company ILIKE postings query avoids Seq Scan'
+);
+
+select matches(
+  pg_temp.explain_text($$
+    select id, company, title, posted_at, first_seen_at
+    from public.postings
+    where active = true
+      and (company = 'EY' or company ilike '%Ernst & Young%')
+    order by posted_at desc nulls last, first_seen_at desc
+    limit 20
+  $$),
+  'Bitmap Index Scan on postings_active_company_trgm_idx',
+  'single-company eq + ILIKE postings query uses postings_active_company_trgm_idx'
+);
+
+select doesnt_match(
+  pg_temp.explain_text($$
+    select id, company, title, posted_at, first_seen_at
+    from public.postings
+    where active = true
+      and (company = 'EY' or company ilike '%Ernst & Young%')
+    order by posted_at desc nulls last, first_seen_at desc
+    limit 20
+  $$),
+  'Seq Scan',
+  'single-company eq + ILIKE postings query avoids Seq Scan'
+);
+
+set local role anon;
+
+select matches(
+  pg_temp.explain_text($$
+    select id, company, title, posted_at, first_seen_at
+    from public.postings
+    where active = true
+      and company = 'EY'
+    order by posted_at desc nulls last, first_seen_at desc
+    limit 20
+  $$),
+  'Bitmap Index Scan on postings_active_company_trgm_idx',
+  'single-company short-name eq postings query under anon RLS uses postings_active_company_trgm_idx'
+);
+
+select doesnt_match(
+  pg_temp.explain_text($$
+    select id, company, title, posted_at, first_seen_at
+    from public.postings
+    where active = true
+      and company = 'EY'
+    order by posted_at desc nulls last, first_seen_at desc
+    limit 20
+  $$),
+  'Seq Scan',
+  'single-company short-name eq postings query under anon RLS avoids Seq Scan'
 );
 
 reset role;
