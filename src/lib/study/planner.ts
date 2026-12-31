@@ -121,7 +121,7 @@ export function isValidIndustrySlug(value: unknown): value is IndustrySlug {
 }
 
 /** Type guard for valid study horizons. */
-function isValidStudyHorizon(value: unknown): value is StudyHorizon {
+export function isValidStudyHorizon(value: unknown): value is StudyHorizon {
   return typeof value === "string" && HORIZON_IDS.has(value);
 }
 
@@ -462,6 +462,52 @@ export function generateStudyPlan(industry: IndustrySlug, horizon: StudyHorizon)
       tasks: [tEmpresas, tCalendario, tOfertas],
     },
   ];
+}
+
+export type PlanAutoSyncProgress = {
+  readChaptersByIndustry: Partial<Record<IndustrySlug, readonly string[]>>;
+  completedSimulators: readonly IndustrySlug[];
+  hasGymPractice: boolean;
+  questionsPracticed: number;
+  aiPracticeSessions: number;
+};
+
+/**
+ * Derives sprint plan task IDs that are already satisfied by aggregated local study progress
+ * (chapters read, industry simulator done, gym practice logged, question bank & AI sessions).
+ * Manual-only tasks (`cv`, `encaje`, `calendario`, `ofertas`) are never auto-completed.
+ */
+export function deriveAutoCompletedTaskIds(
+  industry: IndustrySlug,
+  horizon: StudyHorizon,
+  progress: PlanAutoSyncProgress,
+): string[] {
+  const phases = generateStudyPlan(industry, horizon);
+  const readSet = new Set(progress.readChaptersByIndustry[industry] ?? []);
+  const simulatorDone = progress.completedSimulators.includes(industry);
+  const prefix = `${industry}:`;
+  const autoIds: string[] = [];
+
+  for (const phase of phases) {
+    for (const task of phase.tasks) {
+      if (!task.id.startsWith(prefix)) continue;
+      const key = task.id.slice(prefix.length);
+
+      if (task.kind === "guia") {
+        if (readSet.has(key)) autoIds.push(task.id);
+      } else if (task.kind === "simulador") {
+        if (simulatorDone) autoIds.push(task.id);
+      } else if (task.kind === "gimnasio") {
+        if (progress.hasGymPractice) autoIds.push(task.id);
+      } else if (key === "preguntas") {
+        if (progress.questionsPracticed > 0) autoIds.push(task.id);
+      } else if (key === "practica-ia") {
+        if (progress.aiPracticeSessions > 0) autoIds.push(task.id);
+      }
+    }
+  }
+
+  return autoIds;
 }
 
 function sanitizeCompletedTaskIds(raw: unknown): string[] {
