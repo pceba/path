@@ -100,6 +100,7 @@ export function Encaje({
   loadError = false,
   signedIn = false,
   gapLinks = {},
+  initialIndustry,
 }: {
   postings: Posting[];
   /** True when the backend postings query failed (Steps 1-3 stay usable; Step 4 shows retry). */
@@ -108,25 +109,37 @@ export function Encaje({
   signedIn?: boolean;
   /** Resolved "where to start" links of the skill gaps (built on the server from the catalogue). */
   gapLinks?: Record<string, ResolvedLink>;
+  /** Engine industry pre-selected from `?industria=` when no saved profile exists yet. */
+  initialIndustry?: Industry;
 }) {
   const [retrying, setRetrying] = useState(false);
   const hydrated = useHydrated();
+  const defaultProfile = useMemo<Profile>(
+    () => (initialIndustry ? { ...EMPTY_PROFILE, industries: [initialIndustry] } : EMPTY_PROFILE),
+    [initialIndustry],
+  );
   // Read the saved profile only after hydration (localStorage does not exist on the server).
   // The working profile (`carrera-web.profile.v1`) is the truth; the book of named profiles only
   // remembers the slots. With no working profile saved, a leftover book is stale (the person
   // cleared their data) and is dropped, so nothing deleted comes back.
   const initialStored = useMemo(() => {
-    if (!hydrated) return { profile: EMPTY_PROFILE, book: newBook() };
+    if (!hydrated) {
+      return { profile: defaultProfile, book: newBook(defaultProfile), hasSavedProfile: false };
+    }
     const saved = loadProfile();
-    if (!saved) return { profile: EMPTY_PROFILE, book: newBook() };
+    if (!saved) {
+      return { profile: defaultProfile, book: newBook(defaultProfile), hasSavedProfile: false };
+    }
     const stored = loadBook();
     return {
       profile: saved,
       book: stored ? updateActive(stored, saved) : newBook(saved),
+      hasSavedProfile: true,
     };
-  }, [hydrated]);
+  }, [hydrated, defaultProfile]);
   const [profileOverride, setProfileOverride] = useState<Profile | null>(null);
   const [bookOverride, setBookOverride] = useState<ProfileBook | null>(null);
+  const [dismissedIncoming, setDismissedIncoming] = useState(false);
   const profile = profileOverride ?? initialStored.profile;
   const savedBook = bookOverride ?? initialStored.book;
   const [bookMessage, setBookMessage] = useState("");
@@ -146,7 +159,7 @@ export function Encaje({
   const storageTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingRawDraftsRef = useRef<Partial<Record<ListKey, string>>>({});
   const latestRef = useRef<{ profile: Profile; book: ProfileBook }>({
-    profile: EMPTY_PROFILE,
+    profile,
     book: savedBook,
   });
 
@@ -321,6 +334,7 @@ export function Encaje({
     clearBook();
     setProfileOverride(EMPTY_PROFILE);
     setBookOverride(newBook());
+    setDismissedIncoming(true);
     setFileName(null);
     setStatus({
       tone: "status",
@@ -411,6 +425,13 @@ export function Encaje({
     }
   }
 
+  const showIncomingPrompt =
+    hydrated &&
+    initialIndustry !== undefined &&
+    initialStored.hasSavedProfile &&
+    !dismissedIncoming &&
+    !profile.industries.includes(initialIndustry);
+
   const matched = ranked.slice(0, SHOWN).filter((r) => r.reasons.length > 0).length;
 
   const shown = ranked.slice(0, SHOWN);
@@ -459,6 +480,28 @@ export function Encaje({
           onRename={renameVersion}
           onRemove={removeVersion}
         />
+        {showIncomingPrompt ? (
+          <div className={styles.incomingPrompt} role="region" aria-label="Sector del enlace">
+            <p className={styles.incomingText}>
+              Llegas desde <strong>{INDUSTRY_LABELS[initialIndustry]}</strong>, pero tu perfil
+              guardado no incluye este sector. Hemos mantenido tu perfil sin cambios.
+            </p>
+            <div className={styles.incomingActions}>
+              <Button
+                variant="primary"
+                onClick={() => update({ industries: [...profile.industries, initialIndustry] })}
+              >
+                Añadir {INDUSTRY_LABELS[initialIndustry]}
+              </Button>
+              <Button variant="secondary" onClick={() => update({ industries: [initialIndustry] })}>
+                Usar solo {INDUSTRY_LABELS[initialIndustry]}
+              </Button>
+              <Button variant="ghost" onClick={() => setDismissedIncoming(true)}>
+                Mantener mi perfil
+              </Button>
+            </div>
+          </div>
+        ) : null}
         <Fieldset legend="Sectores que te interesan">
           <p className={styles.help}>Marca los que quieras; el primero que marques pesa más.</p>
           <div className={styles.checks}>
