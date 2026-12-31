@@ -314,3 +314,94 @@
   font-size: var(--text-sm);
   font-weight: 500;
 }
+
+.gateLink:focus-visible,
+.btn:focus-visible {
+  outline: var(--focus-ring-w) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.mfaGate {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.mfaNoticeWrap {
+  margin: 0;
+}
+
+.mfaSetup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.mfaSteps {
+  margin: 0;
+  padding-left: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--color-text-body);
+}
+
+.mfaQrWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: var(--border-w) solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.mfaQrImage {
+  display: block;
+  width: min(12.5rem, 100%);
+  height: auto;
+}
+
+.mfaSecretBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mfaSecretLabel {
+  margin: 0;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.mfaSecretRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.mfaSecretCode {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  border: var(--border-w) solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.mfaForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: var(--border-w) solid var(--color-border);
+}

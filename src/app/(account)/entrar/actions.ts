@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { isOldEnough, parseBirthYear } from "@/lib/supabase/age";
+import { sanitizeAuthRedirect } from "@/lib/supabase/redirect";
 import { authOrigin } from "@/lib/site";
 
 /**
@@ -17,7 +18,7 @@ export async function requestMagicLink(formData: FormData) {
     .trim()
     .toLowerCase();
   const next = String(formData.get("next") ?? "/cuenta");
-  const safeNext = next.startsWith("/cuenta") ? next : "/cuenta";
+  const safeNext = sanitizeAuthRedirect(next);
   const back = (error: string) => {
     const q = new URLSearchParams();
     if (creating) q.set("modo", "crear");

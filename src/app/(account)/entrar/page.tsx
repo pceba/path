@@ -13,6 +13,7 @@ import {
 } from "@/components/ui";
 import { AuthTabs } from "@/components/account/AuthTabs";
 import ui from "@/components/account/account-ui.module.css";
+import { sanitizeAuthRedirect } from "@/lib/supabase/redirect";
 import { requestMagicLink } from "./actions";
 import styles from "../account.module.css";
 
@@ -33,6 +34,7 @@ export default async function EntrarPage({
   searchParams: Promise<{ error?: string; enviado?: string; next?: string; modo?: string }>;
 }) {
   const { error, enviado, next, modo } = await searchParams;
+  const safeNext = sanitizeAuthRedirect(next);
   const mode = modo === "crear" ? "crear" : "entrar";
   const creating = mode === "crear";
 
@@ -52,7 +54,7 @@ export default async function EntrarPage({
         </PageHeader>
 
         <Panel>
-          <AuthTabs mode={mode} next={next} />
+          <AuthTabs mode={mode} next={safeNext} />
           {enviado ? (
             <div className={styles.form}>
               <Notice>
@@ -74,7 +76,7 @@ export default async function EntrarPage({
           ) : (
             <form action={requestMagicLink} className={styles.form}>
               {error && ERRORS[error] ? <Notice tone="alert">{ERRORS[error]}</Notice> : null}
-              <input type="hidden" name="next" value={next ?? "/cuenta"} />
+              <input type="hidden" name="next" value={safeNext} />
               <input type="hidden" name="mode" value={mode} />
               <Field id="email" label="Correo electrónico">
                 <Input id="email" name="email" type="email" autoComplete="email" required />

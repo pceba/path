@@ -1,20 +1,20 @@
 # PROGRESS
 
-Last updated: 2026-12-30 (public repo CI restored, PR batch #100–#150 + E2E fixes)
+Last updated: 2026-12-30 (inline TOTP setup and verification on `/admin` gate)
 
 ## Current step
 
-`pceba/path` is now public with GitHub Actions green (`check`, `security`, `rust`, `wasm`,
-`supabase-rls`). Integrated 46+ PRs in the second batch (`#100`–`#149`, closing `#111` as
-superseded by `#143`): Rust/security (`#113` `serde-saphyr`, `#114` `jiff`, `#110` `aws-lc-rs`,
-`#132` parallel sources), Supabase RLS/indexes (`#130`, `#139`), CI/hooks (`#102`–`#107`, `#116`),
-bundle splits (`#147`, `#148`), a11y/UX improvements, and full-E2E selector fixes.
+Added inline TOTP enrollment and 6-digit verification directly to the `/admin` gate (`AdminMfaGate`,
+`/api/admin/mfa/enroll`, `/api/admin/mfa/verify`, `getAdminMfaGateState`) and preserved `/admin`
+as an allowed post-login redirect target (`sanitizeAuthRedirect` in `/entrar` and `/auth/callback`).
+Replaced the dead-end `aal2` jargon message with plain Spanish copy while keeping `aal2` RLS
+enforcement and the cookie-bound server Supabase client intact.
 
 ## Next task
 
 1. Merge `#117`, `#145`, and `#150` once Stitch Loop rebases their WASM binaries onto `#114` (`jiff`).
 2. Apply the 7 new Supabase migrations (`supabase db push`) in production (23 total; 16 applied).
-3. Give the owner role for `/admin` once Pablo has an account with 2FA.
+3. Give the owner role for `/admin` once Pablo has an account with 2FA (now enrollable inline on `/admin`).
 4. Dependabot PRs (`#42` TypeScript 7, `#146` Cargo minor-and-patch).
 
 ## Open threads
