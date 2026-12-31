@@ -346,6 +346,12 @@ function CalendarBody({
     announceSelection(slug, effectiveOnlyWatched);
   };
 
+  const handleResetFilters = () => {
+    onIndustry(null);
+    setOnlyWatched(false);
+    announceSelection(null, false);
+  };
+
   async function handleAddToTracker(p: Programme) {
     const key = programmeKey(p);
     if (addingKeys.has(key)) return;
@@ -416,7 +422,10 @@ function CalendarBody({
   return (
     <div className={styles.view}>
       <div className={styles.controls}>
-        <FilterBar activeCount={Number(industry !== null)}>
+        <FilterBar
+          activeCount={Number(industry !== null) + Number(effectiveOnlyWatched)}
+          onReset={handleResetFilters}
+        >
           <FilterGroup label="Industria">
             <Chip pressed={industry === null} onClick={() => handleIndustryChange(null)}>
               Todas
@@ -491,14 +500,7 @@ function CalendarBody({
           headingLevel="h2"
           compact
           action={
-            <Button
-              variant="secondary"
-              onClick={() => {
-                onIndustry(null);
-                setOnlyWatched(false);
-                announceSelection(null, false);
-              }}
-            >
+            <Button variant="secondary" onClick={handleResetFilters}>
               Ver todos los programas
             </Button>
           }

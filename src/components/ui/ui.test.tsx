@@ -4,7 +4,7 @@ import { Accordion } from "./Accordion";
 import { Callout } from "./Callout";
 import { Card } from "./Card";
 import { FOOTER_GROUPS, NAV_PILLARS, pillarItems, ROUTES } from "./site-data";
-import { formatDate, ReviewedBy, SourceList } from "./Sources";
+import { Cite, formatDate, ReviewedBy, SourceList } from "./Sources";
 import { Tabs } from "./Tabs";
 import { Timeline } from "./Timeline";
 import { Heading } from "./Typography";
@@ -83,6 +83,14 @@ describe("primitives", () => {
 
   it("Timeline is an ordered list", () => {
     expect(html(<Timeline steps={[{ label: "1", title: "A" }]} />)).toContain("<ol");
+  });
+
+  it("Cite renders a superscript link with #fuente-N href and accessible label", () => {
+    const out = html(<Cite n={12} />);
+    expect(out).toMatch(/^<sup /);
+    expect(out).toContain('href="#fuente-12"');
+    expect(out).toContain('aria-label="Fuente 12"');
+    expect(out).toContain(">[12]</a>");
   });
 
   it("SourceList numbers sources with anchors that Cite links to", () => {

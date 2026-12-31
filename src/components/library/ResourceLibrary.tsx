@@ -2,8 +2,16 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Suspense, useEffect, useState, type ReactNode } from "react";
-import { Button, Chip, EmptyState, FilterBar, SearchField, useFilterParams } from "@/components/ui";
+import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  Button,
+  Chip,
+  EmptyState,
+  FilterBar,
+  FilterGroup,
+  SearchField,
+  useFilterParams,
+} from "@/components/ui";
 import type { ResourceType } from "../../../content/catalog";
 import { TypeIcon } from "./TypeIcon";
 import { useSaved } from "./saved";
@@ -34,10 +42,35 @@ function domain(url: string): string {
   }
 }
 
+export type ResourceServerFilters = {
+  basePath: string;
+  industry: string | null;
+  type: string | null;
+  industries: readonly { slug: string; title: string }[];
+  types: readonly { slug: string; label: string }[];
+};
+
+function buildResourceFilterHref(
+  basePath: string,
+  industry: string | null,
+  type: string | null,
+  q: string,
+  onlySaved: boolean,
+): string {
+  const params = new URLSearchParams();
+  if (industry) params.set("industria", industry);
+  if (type) params.set("tipo", type);
+  if (q.trim()) params.set("q", q);
+  if (onlySaved) params.set("guardados", "1");
+  const qs = params.toString();
+  return qs ? `${basePath}?${qs}` : basePath;
+}
+
 type Props = {
   cards: ResourceCard[];
   emptyText: string;
   filters?: ReactNode;
+  serverFilters?: ResourceServerFilters;
   activeFilters?: number;
   resetHref?: string;
 };
@@ -50,12 +83,14 @@ function ResourceView({
   cards,
   emptyText,
   filters,
+  serverFilters,
   activeFilters = 0,
   resetHref,
   state,
   onChange,
+  onReset,
   onClearAll,
-}: Props & { state: State; onChange: Change; onClearAll: () => void }) {
+}: Props & { state: State; onChange: Change; onReset: () => void; onClearAll: () => void }) {
   const { saved, toggle } = useSaved();
   const { q, onlySaved } = state;
   const mine = cards.filter((c) => saved.includes(`r:${c.id}`)).length;
@@ -69,14 +104,82 @@ function ResourceView({
           .includes(term)),
   );
   const totalActive = activeFilters + Number(Boolean(term)) + Number(onlySaved);
+  const renderedFilters = serverFilters ? (
+    <>
+      <FilterGroup label="Industria">
+        <Chip
+          href={buildResourceFilterHref(
+            serverFilters.basePath,
+            null,
+            serverFilters.type,
+            q,
+            onlySaved,
+          )}
+          scroll={false}
+          pressed={!serverFilters.industry}
+        >
+          Todas
+        </Chip>
+        {serverFilters.industries.map((i) => (
+          <Chip
+            key={i.slug}
+            href={buildResourceFilterHref(
+              serverFilters.basePath,
+              i.slug,
+              serverFilters.type,
+              q,
+              onlySaved,
+            )}
+            scroll={false}
+            pressed={serverFilters.industry === i.slug}
+          >
+            {i.title}
+          </Chip>
+        ))}
+      </FilterGroup>
+      <FilterGroup label="Tipo">
+        <Chip
+          href={buildResourceFilterHref(
+            serverFilters.basePath,
+            serverFilters.industry,
+            null,
+            q,
+            onlySaved,
+          )}
+          scroll={false}
+          pressed={!serverFilters.type}
+        >
+          Todos
+        </Chip>
+        {serverFilters.types.map((t) => (
+          <Chip
+            key={t.slug}
+            href={buildResourceFilterHref(
+              serverFilters.basePath,
+              serverFilters.industry,
+              t.slug,
+              q,
+              onlySaved,
+            )}
+            scroll={false}
+            pressed={serverFilters.type === t.slug}
+          >
+            {t.label}
+          </Chip>
+        ))}
+      </FilterGroup>
+    </>
+  ) : (
+    filters
+  );
 
   return (
     <div className={styles.root}>
       <FilterBar
-        landmark={filters ? "navigation" : "region"}
+        landmark={renderedFilters ? "navigation" : "region"}
         activeCount={totalActive}
         resetHref={activeFilters > 0 ? resetHref : undefined}
-        onReset={() => onChange({ q: "", onlySaved: false })}
+        onReset={onReset}
         search={
           <SearchField
             label="Buscar recursos"
@@ -95,14 +198,25 @@ function ResourceView({
           </Chip>
         }
       >
-        {filters}
+        {renderedFilters}
       </FilterBar>
       <p className={styles.status} aria-live="polite">
         Mostrando {shown.length} de {cards.length} recursos
       </p>
 
       {cards.length === 0 ? (
-        <EmptyState title="Sin recursos" compact live>
+        <EmptyState
+          title="Sin recursos"
+          compact
+          live
+          action={
+            totalActive > 0 ? (
+              <Button variant="secondary" onClick={onClearAll}>
+                Quitar filtros
+              </Button>
+            ) : undefined
+          }
+        >
           {emptyText}
         </EmptyState>
       ) : shown.length === 0 ? (
@@ -182,31 +296,100 @@ function ResourceView({
 function ResourceUrl(props: Props) {
   const router = useRouter();
   const { get, set } = useFilterParams();
+  const urlQ = get("q") ?? "";
+  const urlOnlySaved = get("guardados") === "1";
+
   const [state, setState] = useState<State>(() => ({
-    q: get("q") ?? "",
-    onlySaved: get("guardados") === "1",
+    q: urlQ,
+    onlySaved: urlOnlySaved,
   }));
 
-  // Typing waits a moment before it touches the URL.
+  const lastWrittenQRef = useRef<string>(urlQ.trim() ? urlQ : "");
+  const lastWrittenOnlySavedRef = useRef<boolean>(urlOnlySaved);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const cancelDebounce = useCallback(() => {
+    if (debounceRef.current !== null) {
+      clearTimeout(debounceRef.current);
+      debounceRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => cancelDebounce, [cancelDebounce]);
+
   useEffect(() => {
-    const t = setTimeout(() => set({ q: state.q.trim() ? state.q : null }), 250);
-    return () => clearTimeout(t);
-  }, [state.q, set]);
+    const normalizedUrlQ = urlQ.trim() ? urlQ : "";
+    const qChanged = normalizedUrlQ !== lastWrittenQRef.current;
+    const savedChanged = urlOnlySaved !== lastWrittenOnlySavedRef.current;
+    if (!qChanged && !savedChanged) return;
+
+    if (qChanged) {
+      cancelDebounce();
+      lastWrittenQRef.current = normalizedUrlQ;
+    }
+    if (savedChanged) {
+      lastWrittenOnlySavedRef.current = urlOnlySaved;
+    }
+    setState((prev) => ({
+      q: qChanged ? urlQ : prev.q,
+      onlySaved: savedChanged ? urlOnlySaved : prev.onlySaved,
+    }));
+  }, [urlQ, urlOnlySaved, cancelDebounce]);
 
   const onChange: Change = (patch) => {
     setState((prev) => ({ ...prev, ...patch }));
-    if (patch.q === "") set({ q: null });
-    if (patch.onlySaved !== undefined) set({ guardados: patch.onlySaved ? "1" : null });
+    if (patch.q !== undefined) {
+      cancelDebounce();
+      const normalized = patch.q.trim() ? patch.q : "";
+      if (normalized === "") {
+        lastWrittenQRef.current = "";
+        set({ q: null });
+      } else {
+        debounceRef.current = setTimeout(() => {
+          debounceRef.current = null;
+          lastWrittenQRef.current = normalized;
+          set({ q: normalized });
+        }, 250);
+      }
+    }
+    if (patch.onlySaved !== undefined) {
+      lastWrittenOnlySavedRef.current = patch.onlySaved;
+      set({ guardados: patch.onlySaved ? "1" : null });
+    }
+  };
+
+  const hasServerReset = (props.activeFilters ?? 0) > 0 && Boolean(props.resetHref);
+
+  const clearClientState = (updateUrl: boolean) => {
+    cancelDebounce();
+    lastWrittenQRef.current = "";
+    lastWrittenOnlySavedRef.current = false;
+    setState({ q: "", onlySaved: false });
+    if (updateUrl) {
+      set({ q: null, guardados: null });
+    }
+  };
+
+  const onReset = () => {
+    clearClientState(!hasServerReset);
   };
 
   const onClearAll = () => {
-    onChange({ q: "", onlySaved: false });
-    if ((props.activeFilters ?? 0) > 0 && props.resetHref) {
+    clearClientState(!hasServerReset);
+    if (hasServerReset && props.resetHref) {
       router.push(props.resetHref, { scroll: false });
     }
   };
 
-  return <ResourceView {...props} state={state} onChange={onChange} onClearAll={onClearAll} />;
+  return (
+    <ResourceView
+      {...props}
+      state={state}
+      onChange={onChange}
+      onReset={onReset}
+      onClearAll={onClearAll}
+    />
+  );
 }
 
 /**
@@ -221,8 +404,10 @@ export function ResourceLibrary(props: Props) {
       fallback={
         <ResourceView
           {...props}
+          serverFilters={undefined}
           state={{ q: "", onlySaved: false }}
           onChange={() => {}}
+          onReset={() => {}}
           onClearAll={() => {}}
         />
       }
