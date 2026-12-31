@@ -3,6 +3,10 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   citiesOf,
+  eventsIcsCalendarName,
+  eventsIcsFilename,
+  eventsIcsHref,
+  eventsIcsLabel,
   filterEvents,
   filterHref,
   formatRange,
@@ -12,6 +16,7 @@ import {
   todayInSpain,
 } from "./events";
 import { buildEventIcs, buildEventsIcs } from "./ics";
+import { GET as getIndustryIcs } from "../../app/(public)/eventos/ics/industria/[slug]/route";
 
 const file = readFileSync(path.join(process.cwd(), "content", "eventos", "eventos.yaml"), "utf8");
 const data = parseEvents(file);
@@ -200,5 +205,72 @@ describe("buildEventsIcs", () => {
     expect(lines).toContain("URL:https://example.org/eventoBEGIN:VALARMTRIGGER:PT0S");
     expect(lines).not.toContain("BEGIN:VALARM");
     expect(lines).not.toContain("TRIGGER:PT0S");
+  });
+});
+
+describe("filtered events .ics export", () => {
+  it("builds hrefs, filenames, labels, and calendar names for unfiltered and filtered states", () => {
+    expect(eventsIcsHref({ industria: null, ciudad: null, formato: null })).toBe(
+      "/eventos/ics/industria/todas",
+    );
+    expect(eventsIcsHref({ industria: "consultoria", ciudad: null, formato: null })).toBe(
+      "/eventos/ics/industria/consultoria",
+    );
+    expect(
+      eventsIcsHref({ industria: "consultoria", ciudad: "Madrid", formato: "presencial" }),
+    ).toBe("/eventos/ics/industria/consultoria?ciudad=Madrid&formato=presencial");
+
+    expect(eventsIcsFilename({ industria: "consultoria", ciudad: null, formato: null })).toBe(
+      "path-eventos-consultoria.ics",
+    );
+    expect(
+      eventsIcsFilename({ industria: "consultoria", ciudad: "A Coruña", formato: "presencial" }),
+    ).toBe("path-eventos-consultoria-a-coruna-presencial.ics");
+
+    expect(eventsIcsLabel({ industria: null, ciudad: null, formato: null }, null)).toBe(
+      "Descargar calendario (.ics) de todos los próximos",
+    );
+    expect(
+      eventsIcsLabel(
+        { industria: "consultoria", ciudad: "Madrid", formato: "presencial" },
+        "Consultoría",
+      ),
+    ).toBe("Descargar calendario (.ics) de Consultoría (Madrid, presencial)");
+
+    expect(
+      eventsIcsCalendarName(
+        { industria: "consultoria", ciudad: "Madrid", formato: "presencial" },
+        "Consultoría",
+      ),
+    ).toBe("Path: Eventos de Consultoría (Madrid, presencial)");
+  });
+
+  it("filters GET /eventos/ics/industria/[slug] by ciudad and formato query params", async () => {
+    const req = new Request(
+      "https://path.example/eventos/ics/industria/todas?ciudad=A%20Coru%C3%B1a&formato=presencial",
+    );
+    const res = await getIndustryIcs(req, { params: Promise.resolve({ slug: "todas" }) });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-disposition")).toContain(
+      'filename="path-eventos-todas-a-coruna-presencial.ics"',
+    );
+    const ics = await res.text();
+    expect(ics).toContain("X-WR-CALNAME:Path: Todos los eventos (A Coruña\\, presencial)");
+    expect(ics).toContain("SUMMARY:HackUDC");
+    expect(ics).not.toContain("South Summit");
+
+    const consultingMadridReq = new Request(
+      "https://path.example/eventos/ics/industria/consultoria?ciudad=Madrid&formato=presencial",
+    );
+    const consultingMadridRes = await getIndustryIcs(consultingMadridReq, {
+      params: Promise.resolve({ slug: "consultoria" }),
+    });
+    expect(consultingMadridRes.status).toBe(200);
+    const consultingMadridIcs = await consultingMadridRes.text();
+    expect(consultingMadridIcs).toContain(
+      "X-WR-CALNAME:Path: Eventos de Consultoría (Madrid\\, presencial)",
+    );
+    expect(consultingMadridIcs).not.toContain("HackUDC");
+    expect(consultingMadridIcs).not.toContain("South Summit");
   });
 });

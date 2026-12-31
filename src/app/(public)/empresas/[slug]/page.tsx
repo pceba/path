@@ -72,8 +72,6 @@ export async function generateMetadata({
   };
 }
 
-const NAMES = COMPANIES.flatMap((c) => [c.name, ...(c.aliases ?? [])]);
-
 const cites = (list: readonly number[] = []) => list.map((n) => <Cite key={n} n={n} />);
 
 function keyFacts(c: Company): KeyFact[] {
@@ -125,7 +123,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   const programmes = loadProgrammes().programmes.filter((p) => companyByName(p.firm) === c);
   const today = todayInSpain();
   const events = loadEvents().events.filter((e) => companyByName(e.organiser) === c);
-  const postings = (await fetchCompaniesPostings(NAMES))
+  const postings = (await fetchCompaniesPostings([c.name, ...(c.aliases ?? [])]))
     .filter((p) => companyByName(p.company) === c)
     .slice(0, 5);
 

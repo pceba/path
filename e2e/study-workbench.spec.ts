@@ -10,13 +10,14 @@ test.describe("active learning reading workbench and /estudio cockpit", () => {
   }) => {
     await page.goto("/industrias/consultoria/como-funciona");
 
-    // A / A+ text size toggle
+    // A / A+ text size toggle keeps a static accessible name with aria-pressed
     const sizeBtn = page
       .getByRole("group", { name: "Herramientas de lectura" })
-      .getByRole("button", { name: /tamaño de texto/i });
+      .getByRole("button", { name: "Tamaño de texto grande", exact: true });
     await expect(sizeBtn).toHaveAttribute("aria-pressed", "false");
     await sizeBtn.click();
     await expect(sizeBtn).toHaveAttribute("aria-pressed", "true");
+    await expect(sizeBtn).toHaveAccessibleName("Tamaño de texto grande");
     await expect(page.locator("[data-reading-size='large']")).toHaveCount(1);
 
     // Focus mode toggle + Escape exit (desktop visual collapse, state works everywhere)
@@ -39,6 +40,12 @@ test.describe("active learning reading workbench and /estudio cockpit", () => {
     await saveToggle.click();
     const notesPanel = page.getByRole("region", { name: "Notas y marcador del capítulo" });
     await expect(notesPanel).toBeVisible();
+    const bookmarkBtn = notesPanel.getByRole("button", { name: "Guardar capítulo" });
+    await expect(bookmarkBtn).not.toHaveAttribute("aria-pressed");
+    await bookmarkBtn.click();
+    const bookmarkedBtn = notesPanel.getByRole("button", { name: "Capítulo guardado" });
+    await expect(bookmarkedBtn).toBeVisible();
+    await expect(bookmarkedBtn).not.toHaveAttribute("aria-pressed");
     const noteBox = notesPanel.getByRole("textbox");
     await noteBox.fill("Repasar cifra del 72 % primer empleo en AEC 2025.");
     await noteBox.blur();
@@ -49,9 +56,34 @@ test.describe("active learning reading workbench and /estudio cockpit", () => {
       .getByRole("group", { name: "Herramientas de lectura" })
       .getByRole("button", { name: /Guardar|Guardado/ })
       .click();
-    await expect(
-      page.getByRole("region", { name: "Notas y marcador del capítulo" }).getByRole("textbox"),
-    ).toHaveValue("Repasar cifra del 72 % primer empleo en AEC 2025.");
+    const reloadedPanel = page.getByRole("region", { name: "Notas y marcador del capítulo" });
+    const reloadedNoteBox = reloadedPanel.getByRole("textbox");
+    await expect(reloadedNoteBox).toHaveValue("Repasar cifra del 72 % primer empleo en AEC 2025.");
+
+    // Clearing a note requires inline confirmation; Cancel and typing preserve the note.
+    const clearTrigger = reloadedPanel.getByRole("button", { name: "Borrar nota" });
+    await clearTrigger.click();
+    const clearConfirm = reloadedPanel.getByRole("group", { name: "Confirmar borrado de nota" });
+    await expect(clearConfirm).toBeVisible();
+    await expect(reloadedNoteBox).toHaveValue("Repasar cifra del 72 % primer empleo en AEC 2025.");
+
+    await clearConfirm.getByRole("button", { name: "Cancelar" }).click();
+    await expect(clearConfirm).toHaveCount(0);
+    await expect(clearTrigger).toBeFocused();
+    await expect(reloadedNoteBox).toHaveValue("Repasar cifra del 72 % primer empleo en AEC 2025.");
+
+    await clearTrigger.click();
+    await expect(clearConfirm).toBeVisible();
+    await reloadedNoteBox.click();
+    await reloadedNoteBox.type(" Extra.");
+    await expect(clearConfirm).toHaveCount(0);
+    await expect(reloadedNoteBox).toBeFocused();
+
+    await clearTrigger.click();
+    await clearConfirm.getByRole("button", { name: "Sí, borrar nota" }).click();
+    await expect(reloadedNoteBox).toHaveValue("");
+    await expect(clearTrigger).toBeDisabled();
+    await expect(reloadedNoteBox).toBeFocused();
   });
 
   test("ChapterQuickCheck reveals key answer and persists review status locally", async ({

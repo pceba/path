@@ -3,34 +3,37 @@
 import { useMemo, useSyncExternalStore } from "react";
 import { Checkbox, Field, Fieldset, Input, SubmitButton } from "@/components/ui";
 import { loadProfile } from "@/components/match/profile-store";
-import { ALERT_INDUSTRIES, toUiIndustry } from "@/lib/alerts/industries";
+import { ALERT_INDUSTRIES } from "@/lib/alerts/industries";
 import { LIMITS } from "@/lib/alerts/validate";
+import {
+  mergeAlertPrefill,
+  type AlertFormValues,
+  type CalendarProgrammeRef,
+} from "@/lib/alerts/watchlist-prefill";
+import { readWatchlist } from "@/lib/calendar/watchlist";
 import styles from "./alerts.module.css";
 
-export interface FormValues {
-  industries: string[]; // UI slugs
-  roles: string;
-  skills: string;
-  locations: string;
-  remote: "any" | "remote" | "onsite";
-}
+export type FormValues = AlertFormValues;
 
 const noop = () => () => {};
 
 /**
- * Preferences form. For a new subscription it starts from the Encaje profile saved in this browser
- * (if any); the form remounts once when that profile is read, so the fields stay uncontrolled.
+ * Preferences form. For a new subscription it starts from the Encaje profile and/or calendar
+ * watchlist saved in this browser (if any); the form remounts once when browser storage is read,
+ * so the fields stay uncontrolled.
  */
 export function PreferencesForm({
   action,
   initial,
   prefillFromProfile,
+  calendarProgrammes = [],
   submitLabel,
   pendingLabel = "Guardando…",
 }: {
   action: (formData: FormData) => void | Promise<void>;
   initial: FormValues;
   prefillFromProfile: boolean;
+  calendarProgrammes?: readonly CalendarProgrammeRef[];
   submitLabel: string;
   pendingLabel?: string;
 }) {
@@ -39,27 +42,46 @@ export function PreferencesForm({
     () => true,
     () => false,
   );
-  const profile = useMemo(
-    () => (hydrated && prefillFromProfile ? loadProfile() : null),
-    [hydrated, prefillFromProfile],
-  );
+  const prefill = useMemo(() => {
+    if (!hydrated || !prefillFromProfile) {
+      return { values: initial, source: "none" as const, watchedFirms: [] as string[] };
+    }
+    return mergeAlertPrefill({
+      initial,
+      profile: loadProfile(),
+      watchedKeys: readWatchlist(),
+      programmes: calendarProgrammes,
+    });
+  }, [hydrated, prefillFromProfile, initial, calendarProgrammes]);
 
-  const values: FormValues = profile
-    ? {
-        industries: profile.industries.flatMap((i) => toUiIndustry(i) ?? []),
-        roles: profile.roles.join(", "),
-        skills: profile.skills.join(", "),
-        locations: profile.locations.join(", "),
-        remote: profile.remote,
-      }
-    : initial;
+  const { values, source, watchedFirms } = prefill;
+  const formKey = source === "none" ? "base" : `from-${source}-${values.industries.join(",")}`;
+
+  const prefillMessage =
+    source === "both"
+      ? "Hemos preseleccionado esto con tu perfil de Encaje y las industrias de los programas que sigues en el calendario. Puedes cambiarlo."
+      : source === "watchlist"
+        ? "Hemos preseleccionado las industrias de los programas que sigues en el calendario. Puedes cambiarlo."
+        : source === "profile"
+          ? "Hemos rellenado esto con tu perfil de Encaje. Puedes cambiarlo."
+          : null;
 
   return (
-    <form key={profile ? "from-profile" : "base"} action={action} className={styles.form}>
-      {profile ? (
-        <p className={styles.note}>
-          Hemos rellenado esto con tu perfil de Encaje. Puedes cambiarlo.
-        </p>
+    <form key={formKey} action={action} className={styles.form}>
+      {prefillMessage ? (
+        watchedFirms.length > 0 ? (
+          <div className={styles.prefillNote}>
+            <p className={styles.note}>{prefillMessage}</p>
+            <p className={styles.watchedFirms}>
+              <span className={styles.watchedFirmsLabel}>
+                Programas seguidos en este navegador:
+              </span>{" "}
+              {watchedFirms.join(", ")}.
+            </p>
+          </div>
+        ) : (
+          <p className={styles.note}>{prefillMessage}</p>
+        )
       ) : null}
       <Fieldset legend="Industrias">
         <div className={styles.checks}>

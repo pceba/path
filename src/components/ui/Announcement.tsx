@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState, type RefObject } from "react";
+import { focusHeadingFallback, useReturnFocus } from "@/lib/a11y/focus";
 import { Icon } from "../icons";
 import { ROUTES } from "./site-data";
 import {
@@ -15,6 +16,31 @@ import {
 } from "./announcement-state";
 import styles from "./announcement.module.css";
 
+const HEADER_FOCUSABLE_SELECTOR = "header a[href], header button:not([disabled])";
+
+/**
+ * Resolves the next sequential focus target after the announcement bar unmounts:
+ * first focusable header control (the `Path, inicio` brand link), then `#contenido`,
+ * and finally the page's primary heading. SSR-safe in Node.
+ */
+export function resolveAnnouncementDismissFallback(): HTMLElement | null {
+  if (typeof document === "undefined") return null;
+  const headerControl = document.querySelector<HTMLElement>(HEADER_FOCUSABLE_SELECTOR);
+  if (headerControl) return headerControl;
+  const main = document.getElementById("contenido");
+  if (main) {
+    if (
+      typeof main.hasAttribute === "function" &&
+      !main.hasAttribute("tabindex") &&
+      main.tabIndex < 0
+    ) {
+      main.setAttribute("tabindex", "-1");
+    }
+    return main;
+  }
+  return focusHeadingFallback();
+}
+
 /**
  * Thin mono bar above the header: one announcement, one link, dismissible (`path.announcement.v1`).
  * Not sticky. It is a lighter panel than the page in both themes. Landing pages (`/`,
@@ -23,14 +49,34 @@ import styles from "./announcement.module.css";
  * to the page the visitor is already on. An inline script marks `<html data-announcement="off">`
  * before paint for people who dismissed it, so there is no flash and no layout shift.
  */
-export function Announcement() {
+export function Announcement({
+  fallbackRef,
+}: {
+  /** Optional element to focus after the user dismisses the announcement. */
+  fallbackRef?: RefObject<HTMLElement | null>;
+} = {}) {
   const path = usePathname();
   const [gone, setGone] = useState(false);
+  const emptyRef = useRef<HTMLElement>(null);
+  const dismissedByUserRef = useRef(false);
   const normalized = normalizePathname(path);
-  if (gone || isAnnouncementSelfRoute(normalized, ROUTES.tracker)) return null;
+  const visible = !gone && !isAnnouncementSelfRoute(normalized, ROUTES.tracker);
+
+  useReturnFocus(visible, fallbackRef ?? emptyRef, undefined, {
+    preventScroll: true,
+    shouldReturnFocus: () => {
+      if (!dismissedByUserRef.current) return false;
+      dismissedByUserRef.current = false;
+      return true;
+    },
+    getFallback: resolveAnnouncementDismissFallback,
+  });
+
+  if (!visible) return null;
   const landing = normalized === "/" || normalized === ROUTES.industries;
 
   function dismiss() {
+    dismissedByUserRef.current = true;
     setGone(true);
     try {
       localStorage.setItem(
@@ -50,7 +96,6 @@ export function Announcement() {
     >
       <script dangerouslySetInnerHTML={{ __html: EARLY_SCRIPT }} />
       <Link href={ROUTES.tracker} className={styles.link}>
-        <span className={styles.tag}>Nuevo</span>
         <span className={styles.text}>Tracker de candidaturas</span>
         <span aria-hidden="true" className={styles.arrow}>
           →

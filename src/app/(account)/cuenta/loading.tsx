@@ -5,7 +5,7 @@ import styles from "./loading.module.css";
 export default function Loading() {
   return (
     <Page wide>
-      <PageHeader eyebrow="Mi cuenta" title="Mi cuenta" />
+      <PageHeader title="Mi cuenta" />
       <div role="status" aria-label="Cargando tu cuenta">
         <div className={ui.grid} aria-hidden="true">
           <div className={`${ui.wide} ${styles.card}`}>

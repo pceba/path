@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ButtonLink, Page, PageHeader, ROUTES, Tag } from "@/components/ui";
+import { ButtonLink, Page, PageHeader, ROUTES } from "@/components/ui";
 import button from "@/components/ui/button.module.css";
 import styles from "./reto-path.module.css";
 
@@ -97,7 +97,7 @@ export default function PageRetoPath() {
           </div>
           <ol className={styles.phaseGrid}>
             {FORMAT_PHASES.map((phase) => (
-              <li key={phase.step} className={styles.card}>
+              <li key={phase.step} className={styles.phaseItem}>
                 <span className={styles.stepNum}>{phase.step}</span>
                 <h3 className={styles.cardTitle}>{phase.title}</h3>
                 <p className={styles.cardBody}>{phase.body}</p>
@@ -126,7 +126,6 @@ export default function PageRetoPath() {
 
         <section className={styles.twoCol} aria-label="Cómo participar y co-organizar">
           <article className={styles.panel}>
-            <Tag tone="accent">Para estudiantes</Tag>
             <h2 className={styles.panelTitle}>Participa a través de un club colaborador</h2>
             <p className={styles.cardBody}>
               Las inscripciones se abren siempre desde los clubes universitarios colaboradores y se
@@ -145,7 +144,6 @@ export default function PageRetoPath() {
           </article>
 
           <article className={styles.panel}>
-            <Tag tone="neutral">Para juntas de clubes</Tag>
             <h2 className={styles.panelTitle}>Co-organiza una edición en tu campus</h2>
             <p className={styles.cardBody}>
               El club aporta el espacio, la convocatoria local y la coordinación de equipos; Path
@@ -158,7 +156,9 @@ export default function PageRetoPath() {
                   Proponer edición por correo
                 </a>
               ) : (
-                <ButtonLink href={ROUTES.contribute}>Proponer edición en Contribuir</ButtonLink>
+                <ButtonLink href={`${ROUTES.contribute}?tipo=evento`}>
+                  Proponer edición en Contribuir
+                </ButtonLink>
               )}
               <ButtonLink href={`${ROUTES.associations}#guion-noche-de-casos`} variant="secondary">
                 Ver guion de Noche de Casos
@@ -169,10 +169,6 @@ export default function PageRetoPath() {
 
         <aside className={styles.sponsorBox} aria-labelledby="colaboracion-firmas">
           <div className={styles.sponsorHead}>
-            <div className={styles.sponsorTags}>
-              <Tag tone="muted">Colaboración etiquetada</Tag>
-              <Tag tone="neutral">Separación editorial</Tag>
-            </div>
             <h2 id="colaboracion-firmas" className={styles.panelTitle}>
               ¿Representas a una firma interesada en proponer un caso o participar en el jurado?
             </h2>

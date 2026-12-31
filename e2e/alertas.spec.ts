@@ -87,6 +87,18 @@ test("/alertas explains the weekly digest and leads to sign-in with the alerts a
   );
 });
 
+test("/alertas?origen=calendario preserves calendar context into sign-in", async ({ page }) => {
+  await page.goto("/alertas?origen=calendario");
+  const main = page.getByRole("main");
+  await expect(main).toContainText(
+    "preseleccionaremos las industrias de los programas que sigues en este navegador",
+  );
+  await expect(main.getByRole("link", { name: "Activar alertas" })).toHaveAttribute(
+    "href",
+    "/entrar?next=%2Fcuenta%2Falertas%3Forigen%3Dcalendario",
+  );
+});
+
 test("the unsubscribe page says weekly, not daily", async ({ page }) => {
   await page.goto(`/alertas/baja?token=${TOKEN}`);
   await expect(page.getByText("resumen semanal de ofertas")).toBeVisible();
@@ -105,6 +117,7 @@ test.describe("RFC 8058 one-click unsubscribe (POST /alertas/baja/unsubscribe)",
     for (const path of [URL, `${URL}?token=bogus`]) {
       const res = await request.post(path, { form: { "List-Unsubscribe": "One-Click" } });
       expect(res.status()).toBe(400);
+      expect(await res.text()).toBe("Enlace no válido");
       expect(res.headers()["cache-control"]).toContain("no-store");
     }
   });
@@ -117,7 +130,9 @@ test.describe("RFC 8058 one-click unsubscribe (POST /alertas/baja/unsubscribe)",
     });
     // 200 with Supabase; 503 in CI where there is none. Both are the route's own answers.
     expect([200, 503]).toContain(res.status());
-    expect(await res.text()).not.toContain(TOKEN);
+    const body = await res.text();
+    expect(body).toBe(res.status() === 503 ? "Inténtalo de nuevo más tarde" : "OK");
+    expect(body).not.toContain(TOKEN);
   });
 
   test("GET does nothing: a link pre-fetcher cannot unsubscribe anyone", async ({ request }) => {

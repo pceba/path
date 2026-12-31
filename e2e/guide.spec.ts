@@ -288,3 +288,118 @@ test("the sources drawer is a side panel on desktop and a bottom sheet on phones
     expect(box.width).toBeLessThan(view.width * 0.5);
   }
 });
+
+test("phone: MobileGuideBar publishes --top-sticky-h so reverse-tabbing never obscures focused links", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "phone-only");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/industrias/consultoria/sueldos");
+
+  const guideBar = page.locator("[data-mobile-guide-bar]");
+  await expect(guideBar).toBeVisible();
+
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--top-sticky-h")),
+      ),
+    )
+    .toBeGreaterThan(0);
+
+  const initial = await page.evaluate(() => {
+    const root = document.documentElement;
+    const cs = getComputedStyle(root);
+    const header = document.querySelector("header")?.getBoundingClientRect().height ?? 0;
+    const bar = document.querySelector("[data-mobile-guide-bar]") as HTMLElement;
+    return {
+      topStickyH: cs.getPropertyValue("--top-sticky-h").trim(),
+      barHeight: bar.offsetHeight,
+      scrollPadStart: parseFloat(cs.scrollPaddingBlockStart),
+      headerHeight: header,
+    };
+  });
+  expect(initial.topStickyH).toBe(`${initial.barHeight}px`);
+  expect(initial.scrollPadStart).toBeGreaterThanOrEqual(
+    initial.headerHeight + initial.barHeight + 15,
+  );
+
+  // Start at the Sources drawer trigger below the article and Shift+Tab back through article links.
+  const sourcesBtn = page
+    .getByRole("region", { name: "Fuentes" })
+    .getByRole("button", { name: /Ver las \d+ fuentes|Ver la fuente/ });
+  await sourcesBtn.focus();
+
+  let sawCitation28 = false;
+  const obscured: string[] = [];
+
+  for (let step = 0; step < 80; step++) {
+    await page.keyboard.press("Shift+Tab");
+    const info = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement | null;
+      if (!el) return null;
+      const inBar = el.closest("[data-mobile-guide-bar]") !== null;
+      const inArticle = el.closest("article") !== null;
+      const bar = document.querySelector("[data-mobile-guide-bar]") as HTMLElement;
+      const header = document.querySelector("header") as HTMLElement;
+      const stickyBottom = Math.max(
+        header.getBoundingClientRect().bottom,
+        bar.getBoundingClientRect().bottom,
+      );
+      const rect = el.getBoundingClientRect();
+      return {
+        text: (el.textContent ?? "").trim(),
+        inBar,
+        inArticle,
+        top: rect.top,
+        stickyBottom,
+      };
+    });
+    if (!info) break;
+    if (info.inBar) break;
+    if (info.inArticle) {
+      if (info.text.includes("28")) sawCitation28 = true;
+      if (info.top < info.stickyBottom - 1) {
+        obscured.push(
+          `${info.text || "(unnamed)"}: top=${Math.round(info.top)} < stickyBottom=${Math.round(info.stickyBottom)}`,
+        );
+      }
+    }
+  }
+
+  expect(sawCitation28).toBe(true);
+  expect(obscured).toEqual([]);
+
+  // Widening to desktop (>= 60rem) hides MobileGuideBar and resets root scroll-padding-block-start.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(guideBar).toBeHidden();
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.documentElement.style.getPropertyValue("--top-sticky-h").trim()),
+    )
+    .toBe("");
+  const desktopPad = await page.evaluate(() =>
+    parseFloat(getComputedStyle(document.documentElement).scrollPaddingBlockStart),
+  );
+  expect(desktopPad).toBeCloseTo(76, 0);
+
+  // Navigating away while at phone width also cleans up --top-sticky-h.
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.documentElement.style.getPropertyValue("--top-sticky-h").trim()),
+    )
+    .toMatch(/^\d+px$/);
+  await page.goto("/");
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.documentElement.style.getPropertyValue("--top-sticky-h").trim()),
+    )
+    .toBe("");
+  const homePad = await page.evaluate(() =>
+    parseFloat(getComputedStyle(document.documentElement).scrollPaddingBlockStart),
+  );
+  expect(homePad).toBeCloseTo(76, 0);
+});

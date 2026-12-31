@@ -22,8 +22,11 @@ import {
 import { CompanyLogo } from "@/components/companies/CompanyLogo";
 import { matchCompany, type CompanyRef } from "@/lib/companies/match";
 import { loadProfile } from "@/components/match/profile-store";
+import { TrackedStatus } from "@/components/tracker/TrackedStatus";
+import { useTrackedRefs } from "@/components/tracker/useTrackedRefs";
 import { addPostingApplication, type PostingResult } from "@/lib/tracker/actions";
 import { loadLocal, saveLocal } from "@/lib/tracker/store";
+import { postingToTrackedRef, type TrackedRef } from "@/lib/tracker/tracked-refs";
 import {
   CITIES,
   INDUSTRY_LABELS,
@@ -139,6 +142,7 @@ export function PostingsBrowser({
   pageSize,
   signedIn = false,
   savedRefs = [],
+  trackedRefs = [],
   onlySaved = false,
   companies = [],
 }: {
@@ -153,6 +157,8 @@ export function PostingsBrowser({
   signedIn?: boolean;
   /** Signed in: the links of the postings already saved in the account (read on the server). */
   savedRefs?: string[];
+  /** Signed in: compact tracker refs hydrated on the server. */
+  trackedRefs?: TrackedRef[];
   /** `?guardadas=1`: show only the saved postings among the ones loaded. */
   onlySaved?: boolean;
   /** Firms with a profile: their postings carry the logo and link to it. */
@@ -170,6 +176,7 @@ export function PostingsBrowser({
   const [addingRef, setAddingRef] = useState<string | null>(null);
   const opener = useRef<HTMLElement | null>(null);
   const saves = useSavedPostings({ signedIn, initialRefs: savedRefs });
+  const tracked = useTrackedRefs({ signedIn, initialRefs: trackedRefs });
 
   // Browser-only state: the profile (localStorage) and the clock, read after hydration.
   useEffect(() => {
@@ -327,7 +334,7 @@ export function PostingsBrowser({
 
   /** Signed in: save to the account (`applications`); signed out: keep the local board. */
   async function addToTracker(p: Posting) {
-    if (!signedIn) {
+    if (!tracked.isAccount) {
       addToLocalBoard(p);
       return;
     }
@@ -344,6 +351,7 @@ export function PostingsBrowser({
     }
     if (result.signedOut) {
       // The session ended while the page was open: do not lose the click.
+      tracked.markLapsed();
       addToLocalBoard(p);
       return;
     }
@@ -351,6 +359,7 @@ export function PostingsBrowser({
       toast(result.error);
       return;
     }
+    tracked.markTracked(postingToTrackedRef(p));
     toast(
       result.duplicate
         ? "Ya está en tus candidaturas."
@@ -360,6 +369,7 @@ export function PostingsBrowser({
 
   const openSrc = open ? sourceLabel(open) : null;
   const openPosted = open ? formatPosted(open.posted_at) : null;
+  const openTrackedStage = open ? tracked.getPostingStage(open.source_url) : undefined;
 
   return (
     <>
@@ -562,6 +572,7 @@ export function PostingsBrowser({
                   .join(", ");
                 const fresh = now !== null && isNew(p, now);
                 const adding = addingRef === p.source_url;
+                const trackedStage = tracked.getPostingStage(p.source_url);
                 const openIt = (e: MouseEvent<HTMLButtonElement>) => {
                   opener.current = e.currentTarget;
                   setOpen(p);
@@ -591,18 +602,26 @@ export function PostingsBrowser({
                             onToggle={saves.toggle}
                             short
                           />
-                          <Button
-                            variant="secondary"
-                            disabled={adding}
-                            aria-busy={adding}
-                            onClick={() => addToTracker(p)}
-                          >
-                            {adding ? "Añadiendo…" : "Añadir"}
-                            <span className="sr-only">
-                              {" "}
-                              a candidaturas ({p.title}, {p.company})
-                            </span>
-                          </Button>
+                          {trackedStage ? (
+                            <TrackedStatus
+                              stage={trackedStage}
+                              compact
+                              contextLabel={`${p.title}, ${p.company}`}
+                            />
+                          ) : (
+                            <Button
+                              variant="secondary"
+                              disabled={adding}
+                              aria-busy={adding}
+                              onClick={() => addToTracker(p)}
+                            >
+                              {adding ? "Añadiendo…" : "Añadir"}
+                              <span className="sr-only">
+                                {" "}
+                                a candidaturas ({p.title}, {p.company})
+                              </span>
+                            </Button>
+                          )}
                         </div>
                       </article>
                     </li>
@@ -635,18 +654,25 @@ export function PostingsBrowser({
                           busy={saves.busy === p.source_url}
                           onToggle={saves.toggle}
                         />
-                        <Button
-                          variant="secondary"
-                          disabled={adding}
-                          aria-busy={adding}
-                          onClick={() => addToTracker(p)}
-                        >
-                          {adding ? "Añadiendo…" : "Añadir a candidaturas"}
-                          <span className="sr-only">
-                            {" "}
-                            ({p.title}, {p.company})
-                          </span>
-                        </Button>
+                        {trackedStage ? (
+                          <TrackedStatus
+                            stage={trackedStage}
+                            contextLabel={`${p.title}, ${p.company}`}
+                          />
+                        ) : (
+                          <Button
+                            variant="secondary"
+                            disabled={adding}
+                            aria-busy={adding}
+                            onClick={() => addToTracker(p)}
+                          >
+                            {adding ? "Añadiendo…" : "Añadir a candidaturas"}
+                            <span className="sr-only">
+                              {" "}
+                              ({p.title}, {p.company})
+                            </span>
+                          </Button>
+                        )}
                       </div>
                       <p className={styles.source}>
                         Fuente: {src.name}
@@ -722,14 +748,21 @@ export function PostingsBrowser({
                 busy={saves.busy === open.source_url}
                 onToggle={saves.toggle}
               />
-              <Button
-                variant="secondary"
-                disabled={addingRef === open.source_url}
-                aria-busy={addingRef === open.source_url}
-                onClick={() => addToTracker(open)}
-              >
-                {addingRef === open.source_url ? "Añadiendo…" : "Añadir a candidaturas"}
-              </Button>
+              {openTrackedStage ? (
+                <TrackedStatus
+                  stage={openTrackedStage}
+                  contextLabel={`${open.title}, ${open.company}`}
+                />
+              ) : (
+                <Button
+                  variant="secondary"
+                  disabled={addingRef === open.source_url}
+                  aria-busy={addingRef === open.source_url}
+                  onClick={() => addToTracker(open)}
+                >
+                  {addingRef === open.source_url ? "Añadiendo…" : "Añadir a candidaturas"}
+                </Button>
+              )}
             </div>
           </div>
         ) : null}

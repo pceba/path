@@ -1,61 +1,97 @@
 import type { ReactNode } from "react";
 import type { Crumb } from "@/components/nav/Breadcrumbs";
-import { Page, PageHeader } from "@/components/ui";
+import { Notice, Page, PageHeader, Tag } from "@/components/ui";
 import styles from "./outline.module.css";
 
 type OutlineSection = { title: string; text: string };
 
+const DEFAULT_STATUS_LABEL = "En construcción";
+const DEFAULT_STATUS_NOTICE =
+  "Esta sección está en construcción. Todavía no está activa; abajo puedes ver qué incluirá cuando esté lista.";
+
 /**
- * The body of an empty page: what the page is for, as plain content. A heading plus one sentence
- * per section it will have. What to do meanwhile is the "Siguiente paso" band under every page, not a
- * second list of links here. No status badge and no data, so an outline never makes a factual claim
- * (and needs no sources).
+ * The body of an unbuilt page: an explicit "En construcción" status disclosure (muted mono Tag +
+ * static Notice with `live={false}`) followed by a compact hairline list of planned sections.
+ * An outline makes no factual claim (and needs no sources); replace it once real data ships.
  */
 export function Outline({
   sections,
-  sectionsTitle = "Qué cubre esta página",
+  sectionsTitle = "Qué incluirá esta página",
+  statusLabel = DEFAULT_STATUS_LABEL,
+  statusNotice = DEFAULT_STATUS_NOTICE,
+  showStatus = true,
   children,
 }: {
   sections: readonly OutlineSection[];
   sectionsTitle?: string;
+  /** Short muted badge shown when `showStatus` is true. */
+  statusLabel?: string;
+  /** Static notice text explaining that the feature is not live yet. */
+  statusNotice?: string;
+  /** Show the status Tag and static Notice above the planned section list. Defaults to true. */
+  showStatus?: boolean;
   /** Extra notes under the sections (age rule, data rule). Phrasing or flow content. */
   children?: ReactNode;
 }) {
   return (
     <div className={styles.outline}>
+      {showStatus ? (
+        <div className={styles.status}>
+          <Tag tone="muted" variant="mono">
+            {statusLabel}
+          </Tag>
+          <Notice live={false}>{statusNotice}</Notice>
+        </div>
+      ) : null}
       <section aria-labelledby="outline-sections" className={styles.block}>
         <h2 id="outline-sections" className={styles.blockTitle}>
           {sectionsTitle}
         </h2>
-        <ol className={styles.sections}>
+        <ul className={styles.sections}>
           {sections.map((s) => (
             <li key={s.title} className={styles.section}>
               <h3 className={styles.sectionTitle}>{s.title}</h3>
               <p className={styles.sectionText}>{s.text}</p>
             </li>
           ))}
-        </ol>
+        </ul>
       </section>
       {children}
     </div>
   );
 }
 
-/** A whole page made of an outline: the trail, the h1 with the name from the naming table, a lead. */
+/**
+ * A whole unbuilt page: breadcrumbs, h1 from the naming table, future-tense lead, optional
+ * working-alternative actions, an explicit "En construcción" status disclosure, and a compact
+ * hairline list of planned sections.
+ */
 export function OutlinePage({
   trail,
   title,
   lead,
+  actions,
+  statusLabel = DEFAULT_STATUS_LABEL,
+  statusNotice = DEFAULT_STATUS_NOTICE,
   ...outline
 }: {
   trail: readonly Crumb[];
   title: string;
   lead: string;
-} & Parameters<typeof Outline>[0]) {
+  /** Working-alternative links shown immediately under the lead. */
+  actions?: ReactNode;
+} & Omit<Parameters<typeof Outline>[0], "showStatus">) {
   return (
     <Page wide>
-      <PageHeader trail={trail} title={title} lead={lead} />
-      <Outline {...outline} />
+      <PageHeader trail={trail} title={title} lead={lead} actions={actions}>
+        <div className={styles.status}>
+          <Tag tone="muted" variant="mono">
+            {statusLabel}
+          </Tag>
+          <Notice live={false}>{statusNotice}</Notice>
+        </div>
+      </PageHeader>
+      <Outline {...outline} showStatus={false} />
     </Page>
   );
 }

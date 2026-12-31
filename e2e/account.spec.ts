@@ -54,3 +54,13 @@ test("/cuenta/guardados sends a signed-out visitor to sign-in and back", async (
   await page.goto("/cuenta/guardados");
   await expect(page).toHaveURL(/\/entrar\?next=%2Fcuenta%2Fguardados/);
 });
+
+test("/entrar preserves /admin as next redirect target and rejects external URLs", async ({
+  page,
+}) => {
+  await page.goto("/entrar?next=/admin");
+  await expect(page.locator('input[name="next"]')).toHaveValue("/admin");
+
+  await page.goto("/entrar?next=https://evil.example/admin");
+  await expect(page.locator('input[name="next"]')).toHaveValue("/cuenta");
+});

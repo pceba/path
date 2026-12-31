@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { EventList } from "@/components/events/EventList";
 import {
   Chip,
@@ -12,6 +13,9 @@ import {
 } from "@/components/ui";
 import {
   citiesOf,
+  eventsIcsFilename,
+  eventsIcsHref,
+  eventsIcsLabel,
   filterEvents,
   filterHref,
   parseEventFilters,
@@ -41,10 +45,13 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
   const activeIndustry = filters.industria
     ? INDUSTRIES.find((i) => i.slug === filters.industria)
     : undefined;
-  const icsSlug = filters.industria ?? "todas";
-  const icsLabel = activeIndustry
-    ? `Descargar calendario (.ics) de ${activeIndustry.title}`
-    : "Descargar calendario (.ics) de todos los próximos";
+  const icsHref = eventsIcsHref(filters);
+  const icsFilename = eventsIcsFilename(filters);
+  const icsLabel = eventsIcsLabel(filters, activeIndustry?.title ?? null);
+  const alertsHref = activeIndustry ? `/alertas?industria=${activeIndustry.slug}` : "/alertas";
+  const alertsLabel = activeIndustry
+    ? `Activar alertas semanales de ${activeIndustry.title}`
+    : "Activar alertas semanales por email";
 
   // Each chip links to the same filters with one key toggled, so the page works without scripts.
   const toggle = <K extends keyof EventFilters>(key: K, value: EventFilters[K]): string =>
@@ -100,11 +107,14 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
           ))}
         </FilterGroup>
       </FilterBar>
-      <p className={styles.export}>
-        <a href={`/eventos/ics/industria/${icsSlug}`} download={`path-eventos-${icsSlug}.ics`}>
+      <div className={styles.export}>
+        <a href={icsHref} download={icsFilename} className={styles.exportLink}>
           {icsLabel}
         </a>
-      </p>
+        <Link href={alertsHref} className={styles.alertLink}>
+          {alertsLabel}
+        </Link>
+      </div>
       <EventList events={rows} statusOf={(e) => statusOf(e, today)} clearHref="/eventos" />
       <Colophon>
         <SourceList

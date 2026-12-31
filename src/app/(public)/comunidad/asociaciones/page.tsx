@@ -315,12 +315,14 @@ export default function PageAsociaciones() {
                 <a className={`${button.button} ${button.primary}`} href={mailtoHref}>
                   Solicitar alta por correo
                 </a>
-                <Link className={styles.ctaSecondary} href={ROUTES.contribute}>
-                  Proponer mediante guía de contribución
+                <Link className={styles.ctaSecondary} href={`${ROUTES.contribute}?tipo=asociacion`}>
+                  Proponer mediante formulario en Contribuir
                 </Link>
               </>
             ) : (
-              <ButtonLink href={ROUTES.contribute}>Proponer asociación en Contribuir</ButtonLink>
+              <ButtonLink href={`${ROUTES.contribute}?tipo=asociacion`}>
+                Proponer asociación en Contribuir
+              </ButtonLink>
             )}
           </div>
         </section>

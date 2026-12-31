@@ -381,11 +381,10 @@ export function CvReview({
     <div className={styles.page} ref={pageRef} tabIndex={-1}>
       {!hasResult ? <AiDisclosure /> : null}
       <Steps label="Pasos de la revisión del CV">
-        <Step n={1} title="Tu CV" note="Súbelo o pega el texto. Se lee en esta pestaña.">
+        <Step n={1} title="Tu CV" note="Sube un PDF, DOCX o TXT, o pega el texto.">
           <p className={styles.privacy}>
-            <strong>Tu CV no se sube a Path.</strong> Lo leemos aquí, en tu navegador. Solo sale de
-            tu dispositivo cuando tú pulsas «Enviar», y va directo al proveedor de IA que elijas:
-            antes verás el texto exacto.
+            <strong>Tu CV se lee en este navegador y no se sube a Path.</strong> Solo sale de tu
+            dispositivo cuando pulsas «Enviar», directo al proveedor de IA que elijas.
           </p>
           <CvDrop
             id={fileId}
@@ -459,10 +458,7 @@ export function CvReview({
         {sections && hasText(sections) ? (
           <>
             <Step n={2} title="Sector" note="Cambia lo que se espera de cada sección.">
-              <p className={styles.muted}>
-                Elige para qué sector quieres revisar el CV: cambia lo que se espera de cada
-                sección.
-              </p>
+              <p className={styles.muted}>Elige para qué sector quieres revisar el CV.</p>
               <div className={styles.chips} role="group" aria-label="Sector">
                 {industries.map((i) => (
                   <Chip
@@ -762,19 +758,19 @@ export function CvReview({
               </div>
               {isSaved ? (
                 <p className={styles.muted} role="status">
-                  Guardada en este navegador (solo el feedback, no tu CV ni la oferta).
+                  Guardada solo en este navegador (sin tu CV ni la oferta).
                 </p>
               ) : (
                 <p className={styles.muted}>
-                  Si no la guardas, desaparece al cerrar o recargar la página. Nunca guardamos tu CV
-                  ni el texto de la oferta.
+                  Si no la guardas, desaparece al cerrar la página; nunca guardamos tu CV ni la
+                  oferta.
                 </p>
               )}
             </>
           ) : (
             <div className={styles.stack}>
               <Notice tone="alert">
-                No he podido convertir la respuesta en tarjetas. Aquí tienes el texto tal cual.
+                No hemos podido convertir la respuesta en tarjetas. Aquí tienes el texto tal cual.
               </Notice>
               <p className={styles.raw}>{rawReply}</p>
             </div>
@@ -857,9 +853,7 @@ function SavedBlock({
       <h2 id="cv-saved-title" className={styles.resultTitle}>
         Tu última revisión guardada: {titleLabel}
       </h2>
-      <p className={styles.muted}>
-        Guardada el {date} en este navegador. Solo el feedback, no tu CV ni la oferta.
-      </p>
+      <p className={styles.muted}>Guardada el {date} en este navegador (sin tu CV ni la oferta).</p>
       <ReviewResult review={active.review} industry={industry} headingId="cv-saved-title" />
       <div className={styles.actions}>
         <Button variant="secondary" onClick={() => void copyMarkdownToClipboard(markdown)}>

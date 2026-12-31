@@ -4,11 +4,18 @@ import { useMemo } from "react";
 import { newId } from "@/lib/tracker/store";
 import type { CompanyRef } from "@/lib/companies/match";
 import type { Application } from "@/lib/tracker/types";
+import { isValidDate } from "@/lib/tracker/validate";
 import { TrackerView, type TrackerActions } from "./TrackerView";
 import { useLocalApplications } from "./useLocalApplications";
 
 /** Tracker for visitors without an account: everything stays in this browser. */
-export function LocalTracker({ companies }: { companies: readonly CompanyRef[] }) {
+export function LocalTracker({
+  companies,
+  initialEditId,
+}: {
+  companies: readonly CompanyRef[];
+  initialEditId?: string;
+}) {
   const { items, save, persisted } = useLocalApplications();
 
   const actions = useMemo<TrackerActions>(() => {
@@ -24,8 +31,20 @@ export function LocalTracker({ companies }: { companies: readonly CompanyRef[] }
         save(current().map((a) => (a.id === id ? touch({ ...a, ...draft }) : a)));
         return null;
       },
-      async move(id, stage) {
-        save(current().map((a) => (a.id === id ? touch({ ...a, stage }) : a)));
+      async move(id, stage, appliedOn) {
+        const fillDate =
+          stage === "enviada" && appliedOn && isValidDate(appliedOn) ? appliedOn : null;
+        save(
+          current().map((a) =>
+            a.id === id
+              ? touch({
+                  ...a,
+                  stage,
+                  ...(fillDate && a.applied_on === null ? { applied_on: fillDate } : {}),
+                })
+              : a,
+          ),
+        );
         return null;
       },
       async remove(id) {
@@ -41,6 +60,7 @@ export function LocalTracker({ companies }: { companies: readonly CompanyRef[] }
       companies={companies}
       actions={actions}
       persisted={persisted}
+      initialEditId={initialEditId}
       storageNote="Sin cuenta, se guarda solo en este navegador."
     />
   );
