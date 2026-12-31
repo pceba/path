@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
+import { mapWasmError } from "@/lib/cv-wasm-errors";
 import {
   createWasmWorkerClient,
   type CvWasmEngine,
   type MatchWasmEngine,
+  type PdfWasmEngine,
   type WorkerLike,
 } from "./client";
 import {
@@ -60,6 +62,13 @@ function makeFakeCvEngine(overrides: Partial<CvWasmEngine> = {}): CvWasmEngine {
     cv_sections: vi.fn(() => JSON.stringify({ education: "UCM", experience: "" })),
     ...overrides,
   } as unknown as CvWasmEngine;
+}
+
+function makeFakePdfEngine(overrides: Partial<PdfWasmEngine> = {}): PdfWasmEngine {
+  return {
+    extract_pdf_text: vi.fn(() => "Grado en Economía. SQL y Python. Madrid."),
+    ...overrides,
+  } as unknown as PdfWasmEngine;
 }
 
 describe("wasm-worker protocol helpers", () => {
@@ -233,9 +242,13 @@ describe("createWasmWorkerClient", () => {
   it("falls back to main-thread WASM when Worker is undefined", async () => {
     const cvEngine = makeFakeCvEngine({
       parse_cv: vi.fn((bytes: Uint8Array | number[], kind: string) => {
-        if (kind === "pdf") throw "PDF corrupto";
         if (kind === "docx") throw new Error("unexpected object");
         return JSON.stringify({ bytes: Array.from(bytes), kind });
+      }),
+    });
+    const pdfEngine = makeFakePdfEngine({
+      extract_pdf_text: vi.fn(() => {
+        throw "PDF corrupto";
       }),
     });
     const matchEngine = makeFakeMatchEngine();
@@ -243,6 +256,7 @@ describe("createWasmWorkerClient", () => {
     const client = createWasmWorkerClient({
       hasWorker: () => false,
       loadFallbackCvEngine: async () => cvEngine,
+      loadFallbackPdfEngine: async () => pdfEngine,
       loadFallbackMatchEngine: async () => matchEngine,
     });
 
@@ -261,33 +275,85 @@ describe("createWasmWorkerClient", () => {
     );
   });
 
-  it("lazily isolates match and CV WASM modules per operation in fallback mode", async () => {
+  it("lazily isolates match, CV, and PDF WASM modules per operation in fallback mode", async () => {
     const loadMatch = vi.fn(async () => makeFakeMatchEngine());
     const loadCv = vi.fn(async () => makeFakeCvEngine());
+    const loadPdf = vi.fn(async () => makeFakePdfEngine());
 
     const rankOnlyClient = createWasmWorkerClient({
       hasWorker: () => false,
       loadFallbackMatchEngine: loadMatch,
       loadFallbackCvEngine: loadCv,
+      loadFallbackPdfEngine: loadPdf,
     });
 
     await rankOnlyClient.rank("{}", "[]");
     expect(loadMatch).toHaveBeenCalledTimes(1);
     expect(loadCv).not.toHaveBeenCalled();
+    expect(loadPdf).not.toHaveBeenCalled();
 
     loadMatch.mockClear();
     loadCv.mockClear();
+    loadPdf.mockClear();
 
     const cvOnlyClient = createWasmWorkerClient({
       hasWorker: () => false,
       loadFallbackMatchEngine: loadMatch,
       loadFallbackCvEngine: loadCv,
+      loadFallbackPdfEngine: loadPdf,
     });
 
     await cvOnlyClient.cvSections(new Uint8Array([1, 2]), "txt");
-    await cvOnlyClient.parseCv(new Uint8Array([3, 4]), "txt");
+    await cvOnlyClient.parseCv(new Uint8Array([3, 4]), "docx");
     expect(loadCv).toHaveBeenCalledTimes(2);
     expect(loadMatch).not.toHaveBeenCalled();
+    expect(loadPdf).not.toHaveBeenCalled();
+  });
+
+  it("extracts PDF text via cw_pdf_wasm, forwards UTF-8 bytes as txt to cw_cv_wasm, and maps PDF errors", async () => {
+    const extractedText = "FORMACIÓN\nGrado en Economía — SQL y Python";
+    const expectedUtf8 = new TextEncoder().encode(extractedText);
+    const parseCvMock = vi.fn(() => JSON.stringify({ skills: ["SQL", "Python"] }));
+    const cvSectionsMock = vi.fn(() => JSON.stringify({ education: "Grado en Economía" }));
+    const extractPdfTextMock = vi.fn(() => extractedText);
+
+    const loadCv = vi.fn(async () =>
+      makeFakeCvEngine({ parse_cv: parseCvMock, cv_sections: cvSectionsMock }),
+    );
+    const loadPdf = vi.fn(async () => makeFakePdfEngine({ extract_pdf_text: extractPdfTextMock }));
+
+    const client = createWasmWorkerClient({
+      hasWorker: () => false,
+      loadFallbackCvEngine: loadCv,
+      loadFallbackPdfEngine: loadPdf,
+    });
+
+    const pdfBytes = new Uint8Array([0x25, 0x50, 0x44, 0x46]);
+    await expect(client.parseCv(pdfBytes, "pdf")).resolves.toBe(
+      JSON.stringify({ skills: ["SQL", "Python"] }),
+    );
+    expect(loadPdf).toHaveBeenCalledTimes(1);
+    expect(loadCv).toHaveBeenCalledTimes(1);
+    expect(extractPdfTextMock).toHaveBeenCalledWith(pdfBytes);
+    expect(parseCvMock).toHaveBeenCalledWith(expectedUtf8, "txt");
+
+    await expect(client.cvSections(pdfBytes, "pdf")).resolves.toBe(
+      JSON.stringify({ education: "Grado en Economía" }),
+    );
+    expect(cvSectionsMock).toHaveBeenCalledWith(expectedUtf8, "txt");
+
+    // Encrypted and unreadable PDF errors propagate with CvError phrasing for mapWasmError.
+    extractPdfTextMock.mockImplementationOnce(() => {
+      throw "could not read the Pdf file: encrypted document";
+    });
+    const encryptedErr = await client.parseCv(pdfBytes, "pdf").catch((e: unknown) => e);
+    expect(mapWasmError(encryptedErr, "cv")).toContain("contraseña o cifrado");
+
+    extractPdfTextMock.mockImplementationOnce(() => {
+      throw "could not read the Pdf file: invalid file header";
+    });
+    const unreadableErr = await client.cvSections(pdfBytes, "pdf").catch((e: unknown) => e);
+    expect(mapWasmError(unreadableErr, "cv")).toContain("dañado o usa un formato no compatible");
   });
 
   it("falls back to main-thread WASM when Worker constructor throws", async () => {

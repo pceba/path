@@ -28,18 +28,26 @@ Shared files (`package.json`, `tokens.css`, root layout) change only in WS0 or a
 - One branch + one PR per session (`ws-a/design-system`), squash-merged, small PRs.
 - Before pushing: `npm run verify` (fast: typecheck, lint, format, unit tests, script tests,
   sponsorship guardrails via `node scripts/ops/check-sponsorships.mjs`, action-pinning check,
-  WASM stamp). You can also run `npm run test:scripts`,
-  `node scripts/ops/check-sponsorships.mjs`, or `node scripts/ops/pin-actions.mjs --check`
-  directly. When editing shell scripts or workflows, also run
+  WASM stamp, launch guardrails via `node scripts/ops/launch-check.mjs`). You can also run
+  `npm run test:scripts`, `node scripts/ops/check-sponsorships.mjs`,
+  `node scripts/ops/pin-actions.mjs --check`, or `node scripts/ops/launch-check.mjs` directly.
+  When editing shell scripts or workflows, also run
   `shellcheck .githooks/pre-commit .githooks/pre-push crates/cw-wasm/build.sh crates/cw-wasm/inputs-hash.sh`
   and `actionlint .github/workflows/*.yml` (both run in CI's `check` job).
   Run `npm run verify:full` (adds `next build`, bundle budget, and `e2e:smoke`) or a targeted
   `npx playwright test e2e/<spec>.spec.ts` only when changing routes, build config, or critical
   UI flows. CI runs `e2e:smoke` on PRs, skips the 2-shard `e2e` suite on `push` to `main`, and
   runs the full `e2e` suite nightly (`37 2 * * *` UTC) or via `workflow_dispatch`
-  (`full_e2e: true`). Lighthouse runs weekly (Mondays `23 3 * * 1` UTC, with `.next/cache`), and
-  `security.yml` runs `gitleaks`, `osv-scanner`, and `cargo-deny` sequentially in a single
-  `security` job, with all three scanners running to completion before a final gate step.
+  (`full_e2e: true`). `ci.yml` cancels superseded `pull_request` runs
+  (`cancel-in-progress: ${{ github.event_name == 'pull_request' }}`) while queuing `push` runs on
+  `main` (and `schedule`/`workflow_dispatch`) so in-flight `main` runs finish to completion; on
+  `push` to `main`, the `changes` job (with read-only `actions: read`) resolves its diff base from
+  the latest completed non-cancelled `ci.yml` push run SHA on `main` (falling back to
+  `github.event.before`, then running all jobs if unavailable) so coalesced merges still trigger
+  `rust`, `wasm`, and `supabase-rls`. Lighthouse runs weekly (Mondays `23 3 * * 1` UTC, with
+  `.next/cache`), and `security.yml` runs `gitleaks`, `osv-scanner`, and `cargo-deny` sequentially
+  in a single `security` job, with all three scanners running to completion before a final gate
+  step.
   When changing Rust crates, engine config, or WASM/generated files (`crates/*`, `config/*`,
   `.cargo/*`, `Cargo.toml`, `Cargo.lock`, `deny.toml`, `rust-toolchain.toml`, `src/lib/wasm/*`,
   `src/lib/generated/*`), run `npm run verify:rust` (`cargo fmt --all --check`,
@@ -60,6 +68,13 @@ Shared files (`package.json`, `tokens.css`, root layout) change only in WS0 or a
   always-run aggregate CI status check (combining `changes`, `check`, `supabase-rls`, `rust`,
   `wasm`, and `e2e`): after every push, check `gh run list --limit 3` and do not call a batch
   done until `ci-gate` is green.
+- Vercel deployments: `vercel.json` restricts automatic deployments to `main` only
+  (`git.deploymentEnabled`: `"*": false`, `"main": true`) so feature and `dependabot/*` branches
+  do not exhaust Vercel Hobby's daily deployment quota (PRs are validated by `ci-gate`). On `main`,
+  `ignoreCommand` (`node scripts/ops/vercel-ignore.mjs`) skips builds (exit `0`) for docs/metadata,
+  `.github/*`, and Rust-only diffs, fails open (exit `1`) if the base commit is unavailable, and
+  always builds on web, WASM, generated, `config/*`, `content/*`, `public/*`, or root build config
+  changes. See `docs/ops/README.md` for the manual preview workflow.
 - Git hooks: `npm install` runs `prepare`, which sets `git config core.hooksPath .githooks`
   whenever `.git` is present (and exits cleanly in non-git environments such as Vercel).
   `.githooks/pre-commit` checks staged files with Prettier and ESLint (failing on warnings, matching
@@ -67,7 +82,8 @@ Shared files (`package.json`, `tokens.css`, root layout) change only in WS0 or a
   (printing a warning if `cargo` is not in `PATH`), and runs `node scripts/check-wasm-stamp.mjs`
   when Rust or engine config inputs are staged.
   `.githooks/pre-push` runs `npm run verify` (matching CI's `check` job static checks, including
-  `node scripts/ops/check-sponsorships.mjs` and `node scripts/check-wasm-stamp.mjs`), and when
+  `node scripts/ops/check-sponsorships.mjs`, `node scripts/check-wasm-stamp.mjs`, and
+  `node scripts/ops/launch-check.mjs`), and when
   commits since upstream (falling back to `origin/main` if no upstream is set) touch Rust paths
   matching `.github/workflows/ci.yml`, also runs `npm run verify:rust` (warning if `cargo` is
   missing). Re-enable hooks anytime with `npm run prepare` (or

@@ -8,10 +8,30 @@ Operational documentation for Path's GitHub Actions workflows, security scanners
 | ----------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | CI                            | `.github/workflows/ci.yml`                             | `push` to `main`, `pull_request`, nightly (`37 2 * * *` UTC), `workflow_dispatch` | Path-filtered `changes` job gates `check` (web), `supabase-rls` (DB/pgTAP/signed-in a11y), `rust`, and `wasm`, with `ci-gate` aggregating outcomes. `e2e:smoke` runs on PRs; the full 2-shard Playwright `e2e` suite runs on the nightly `schedule` or `workflow_dispatch` (`full_e2e: true`). |
 | Lighthouse CI                 | `.github/workflows/lighthouse.yml`                     | Weekly Monday (`23 3 * * 1` UTC) + `workflow_dispatch`                            | Restores `.next/cache`, builds the app, runs `@lhci/cli` mobile preset on 10 key routes, and stores `.lighthouseci` reports for 14 days.                                                                                                                                                       |
-| Security                      | `.github/workflows/security.yml`                       | PRs to `main`, nightly (`17 4 * * *` UTC), `workflow_dispatch`                    | Single consolidated `security` job that checks out full history once and runs `gitleaks` (`.gitleaks.toml`), `osv-scanner` (`package-lock.json`, `Cargo.lock`), and `cargo-deny` (`deny.toml`) sequentially with anchored SHA256 verification.                                                 |
+| Security                      | `.github/workflows/security.yml`                       | `push` to `main`, PRs to `main`, nightly (`17 4 * * *` UTC), `workflow_dispatch`  | Single consolidated `security` job that checks out full history once and runs `gitleaks` (`.gitleaks.toml`), `osv-scanner` (`package-lock.json`, `Cargo.lock`), and `cargo-deny` (`deny.toml`) sequentially with anchored SHA256 verification.                                                 |
 | Database Backup               | `.github/workflows/db-backup.yml`                      | Weekly Sunday `03:00` UTC + `workflow_dispatch`                                   | Dumps `public` schema snapshot and `public,auth` data (excluding `auth.schema_migrations` and `auth.instances` via `-x`), encrypts with `age`, logs counts/sizes only, 30-day artifact.                                                                                                        |
 | Database Restore Drill        | `.github/workflows/db-restore-drill.yml`               | Monthly 1st `04:00` UTC + `workflow_dispatch`                                     | Starts local Supabase + `supabase db reset --no-seed`, runs `supabase test db` pgTAP first, decrypts backup in `restore-drill`, loads `data.sql`, verifies `on_auth_user_created` & counts.                                                                                                    |
+| Weekly Data Round             | `.github/workflows/weekly-data-round.yml`              | Weekly Monday (`15 6 * * 1` UTC) + `workflow_dispatch`                            | Read-only verification of official source URLs; restores and persists `.cache/rounds` as the `weekly-data-round-cache` 30-day artifact (skipped on dry runs) for hash-drift detection and uploads the `weekly-data-round` Markdown report.                                                     |
 | Alerts / Postings / Keepalive | `alerts.yml`, `postings.yml`, `supabase-keepalive.yml` | Existing schedules                                                                | Unchanged by this stream; `alerts.yml` and `postings.yml` handle digest emails and opportunity ingestion, `supabase-keepalive.yml` prevents free-tier pausing.                                                                                                                                 |
+
+## Vercel Deployments (Hobby Quota Guardrails)
+
+To stay within Vercel Hobby's free-tier daily deployment quota (`AGENTS.md` Hard Rule 2), `vercel.json` at the repository root restricts both **which branches** create deployments and **which commits** on `main` run a Next.js build:
+
+- **Branch rule (`git.deploymentEnabled`)**: Automatic deployments are enabled **only for `main`** (`"*": false`, `"main": true`). Pushes to feature branches and `dependabot/*` branches do not create automatic Vercel preview deployments; pull requests are validated by GitHub Actions `ci-gate` (`.github/workflows/ci.yml`).
+- **Path filter (`ignoreCommand`)**: On `main`, Vercel runs `node scripts/ops/vercel-ignore.mjs` before installing dependencies:
+  - **Skips build (exit `0`)** when every changed file since `VERCEL_GIT_PREVIOUS_SHA` (or `HEAD^` locally) is non-web:
+    - Docs & repo metadata (aligned with `.github/workflows/ci.yml`): `docs/*`, `notes/*`, `README.md`, `PROGRESS.md`, `AGENTS.md`, `LICENSE`
+    - Workflow-only files: `.github/*`
+    - Rust-only files (when committed WASM/generated artifacts did not change): `crates/*`, `.cargo/*`, `Cargo.toml`, `Cargo.lock`, `deny.toml`, `rust-toolchain.toml`
+  - **Runs build (exit `1`)** when any web-impacting path changes (including `src/*`, `src/lib/wasm/*`, `src/lib/generated/*`, `config/*`, `content/*`, `public/*`, `package.json`, `package-lock.json`, `next.config.mjs`, `vercel.json`, or `scripts/*`).
+  - **Fails open (exit `1`)** whenever the base commit cannot be resolved (initial deployments, shallow clones, or missing `VERCEL_GIT_PREVIOUS_SHA`).
+- **Manual preview workflow**: When a maintainer explicitly needs a live preview URL for a non-`main` branch (for example, to test a visual change on a mobile device), trigger an ad-hoc preview deployment manually via the Vercel CLI (`npx vercel` from the branch) or from the Vercel dashboard (_Deployments → Create Deployment_ for that branch/commit).
+- **Run unit tests locally**:
+
+  ```bash
+  node --test scripts/ops/vercel-ignore.test.mjs
+  ```
 
 ## Secrets and Variables (Names Only)
 
@@ -125,10 +145,17 @@ Use this procedure if the production Supabase project is lost or corrupted.
   node scripts/ops/pin-actions.mjs
   ```
 
+- **Preview or apply the codified `main` branch ruleset** (`.github/rulesets/main.json`; enforces `ci-gate` and `security` required status checks, pull requests before merge, and blocks force pushes and branch deletion; `--apply` requires repository admin permissions via `gh`):
+
+  ```bash
+  node scripts/ops/apply-ruleset.mjs --dry-run
+  node scripts/ops/apply-ruleset.mjs --apply
+  ```
+
 - **Run ops unit tests**:
 
   ```bash
-  node --test scripts/ops/ops.test.mjs
+  npm run test:scripts
   ```
 
 ## Inactive account cleanup (24-month GDPR retention)
