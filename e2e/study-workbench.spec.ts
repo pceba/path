@@ -49,9 +49,34 @@ test.describe("active learning reading workbench and /estudio cockpit", () => {
       .getByRole("group", { name: "Herramientas de lectura" })
       .getByRole("button", { name: /Guardar|Guardado/ })
       .click();
-    await expect(
-      page.getByRole("region", { name: "Notas y marcador del capítulo" }).getByRole("textbox"),
-    ).toHaveValue("Repasar cifra del 72 % primer empleo en AEC 2025.");
+    const reloadedPanel = page.getByRole("region", { name: "Notas y marcador del capítulo" });
+    const reloadedNoteBox = reloadedPanel.getByRole("textbox");
+    await expect(reloadedNoteBox).toHaveValue("Repasar cifra del 72 % primer empleo en AEC 2025.");
+
+    // Clearing a note requires inline confirmation; Cancel and typing preserve the note.
+    const clearTrigger = reloadedPanel.getByRole("button", { name: "Borrar nota" });
+    await clearTrigger.click();
+    const clearConfirm = reloadedPanel.getByRole("group", { name: "Confirmar borrado de nota" });
+    await expect(clearConfirm).toBeVisible();
+    await expect(reloadedNoteBox).toHaveValue("Repasar cifra del 72 % primer empleo en AEC 2025.");
+
+    await clearConfirm.getByRole("button", { name: "Cancelar" }).click();
+    await expect(clearConfirm).toHaveCount(0);
+    await expect(clearTrigger).toBeFocused();
+    await expect(reloadedNoteBox).toHaveValue("Repasar cifra del 72 % primer empleo en AEC 2025.");
+
+    await clearTrigger.click();
+    await expect(clearConfirm).toBeVisible();
+    await reloadedNoteBox.click();
+    await reloadedNoteBox.type(" Extra.");
+    await expect(clearConfirm).toHaveCount(0);
+    await expect(reloadedNoteBox).toBeFocused();
+
+    await clearTrigger.click();
+    await clearConfirm.getByRole("button", { name: "Sí, borrar nota" }).click();
+    await expect(reloadedNoteBox).toHaveValue("");
+    await expect(clearTrigger).toBeDisabled();
+    await expect(reloadedNoteBox).toBeFocused();
   });
 
   test("ChapterQuickCheck reveals key answer and persists review status locally", async ({
