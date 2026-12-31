@@ -136,6 +136,11 @@
   display: grid;
   gap: var(--space-4);
 }
+.board:focus-visible {
+  outline: var(--focus-ring-w) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+  border-radius: var(--radius-xl);
+}
 .column {
   min-inline-size: 0;
   padding: var(--space-3);
