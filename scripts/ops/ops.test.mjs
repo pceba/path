@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { billableJobMinutes, formatSummaryTable, summarizeRunMinutes } from "./actions-minutes.mjs";
-import { parseUsesLine, pinWorkflowContent } from "./pin-actions.mjs";
+import {
+  checkWorkflowContent,
+  parseSha256EnvLine,
+  parseUsesLine,
+  pinWorkflowContent,
+} from "./pin-actions.mjs";
 
 test("billableJobMinutes rounds positive durations up to whole minutes", () => {
   assert.equal(billableJobMinutes("2026-12-01T10:00:00Z", "2026-12-01T10:00:01Z", "success"), 1);
@@ -198,4 +203,79 @@ test("pinWorkflowContent rejects unpinned docker:// and malformed uses: lines wi
     /Cannot auto-pin line 1: malformed uses target/,
   );
   assert.equal(called, 0);
+});
+
+test("parseSha256EnvLine validates 64-char lowercase hex digests and rejects malformed values", () => {
+  const validDigest = "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8";
+
+  assert.deepEqual(parseSha256EnvLine(`  ACTIONLINT_SHA256: "${validDigest}"`), {
+    name: "ACTIONLINT_SHA256",
+    value: validDigest,
+    isValid: true,
+  });
+  assert.deepEqual(parseSha256EnvLine(`  GITLEAKS_SHA256: '${validDigest}' # pinned`), {
+    name: "GITLEAKS_SHA256",
+    value: validDigest,
+    isValid: true,
+  });
+  assert.deepEqual(parseSha256EnvLine(`  OSV_SCANNER_SHA256: ${validDigest} # comment`), {
+    name: "OSV_SCANNER_SHA256",
+    value: validDigest,
+    isValid: true,
+  });
+
+  const uppercase = parseSha256EnvLine(`  GITLEAKS_SHA256: "${validDigest.toUpperCase()}"`);
+  assert.equal(uppercase?.isValid, false);
+  assert.match(uppercase?.error ?? "", /invalid SHA256 digest for GITLEAKS_SHA256/);
+
+  const tooShort = parseSha256EnvLine('  ACTIONLINT_SHA256: "deadbeef"');
+  assert.equal(tooShort?.isValid, false);
+  assert.match(tooShort?.error ?? "", /invalid SHA256 digest for ACTIONLINT_SHA256/);
+
+  const emptyQuoted = parseSha256EnvLine('  OSV_SCANNER_SHA256: ""');
+  assert.equal(emptyQuoted?.isValid, false);
+
+  const emptyUnquoted = parseSha256EnvLine("  OSV_SCANNER_SHA256:");
+  assert.equal(emptyUnquoted?.isValid, false);
+
+  const prefixed = parseSha256EnvLine(`  GITLEAKS_SHA256: "sha256:${validDigest}"`);
+  assert.equal(prefixed?.isValid, false);
+
+  assert.equal(parseSha256EnvLine(`  # ACTIONLINT_SHA256: "bad"`), null);
+  assert.equal(parseSha256EnvLine('  ACTIONLINT_VERSION: "v1.7.12"'), null);
+});
+
+test("checkWorkflowContent accepts valid digests and rejects malformed digests and releases/latest", () => {
+  const sha40 = "a".repeat(40);
+  const validDigest = "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb";
+
+  const validYaml = [
+    "env:",
+    "  # Never use releases/latest here",
+    '  GITLEAKS_VERSION: "v8.30.1"',
+    `  GITLEAKS_SHA256: "${validDigest}"`,
+    "steps:",
+    `  - uses: actions/checkout@${sha40} # v7`,
+    '  - run: echo "${GITLEAKS_SHA256:?GITLEAKS_SHA256 must be set}  asset" | sha256sum -c -',
+  ].join("\n");
+
+  assert.deepEqual(checkWorkflowContent(validYaml), []);
+
+  const invalidYaml = [
+    "env:",
+    '  GITLEAKS_VERSION: "v8.30.1"',
+    '  GITLEAKS_SHA256: "NOT-A-VALID-DIGEST"',
+    "steps:",
+    "  - uses: actions/checkout@v4",
+    '  - run: tag="${GITLEAKS_VERSION:-$(gh api repos/gitleaks/gitleaks/releases/latest --jq .tag_name)}"',
+  ].join("\n");
+
+  const violations = checkWorkflowContent(invalidYaml);
+  assert.equal(violations.length, 3);
+  assert.equal(violations[0].lineNumber, 3);
+  assert.match(violations[0].detail, /invalid SHA256 digest for GITLEAKS_SHA256/);
+  assert.equal(violations[1].lineNumber, 5);
+  assert.match(violations[1].detail, /actions\/checkout@v4/);
+  assert.equal(violations[2].lineNumber, 6);
+  assert.match(violations[2].detail, /releases\/latest/);
 });
