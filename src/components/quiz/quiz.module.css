@@ -222,6 +222,38 @@
   margin: 0;
   font-size: var(--text-sm);
 }
+.topLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  font-size: var(--text-sm);
+}
+.topLinkPrimary,
+.topLink {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap);
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+.topLinkPrimary {
+  font-weight: 600;
+}
+.topLinkPrimary:focus-visible,
+.topLink:focus-visible {
+  outline: var(--focus-ring-w) solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+@media (hover: hover) and (pointer: fine) {
+  .topLinkPrimary:hover,
+  .topLink:hover {
+    color: var(--color-accent-hover);
+  }
+}
 
 .shareCard {
   display: grid;

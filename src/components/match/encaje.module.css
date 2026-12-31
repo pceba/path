@@ -346,3 +346,28 @@
   justify-content: space-between;
   gap: var(--space-3);
 }
+
+.incomingPrompt {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--pad-card);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-xl);
+  background: color-mix(in oklch, var(--color-accent) 6%, var(--color-surface));
+}
+.incomingText {
+  margin: 0;
+  max-inline-size: 62ch;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--color-text-body);
+}
+.incomingText strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+.incomingActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

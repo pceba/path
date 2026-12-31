@@ -195,3 +195,43 @@ test("typing in ListField is debounced, ignores trailing commas, and survives im
   await page.reload();
   await expect(page.getByLabel("Habilidades")).toHaveValue("SQL, Python, Excel");
 });
+
+test("?industria= pre-selects sector on clean visit without writing localStorage, and prompts when a saved profile exists", async ({
+  page,
+}) => {
+  await page.goto("/dev/encaje?industria=consultoria");
+  await expect(page.getByLabel("Consultoría")).toBeChecked();
+  await expect(page.getByText("Marca un sector para ver qué suele pedirse")).toHaveCount(0);
+  await expect(page.locator("details[open]").filter({ hasText: "Consultoría" })).toBeVisible();
+  await expect(
+    page.getByRole("listitem").filter({ hasText: "Sector: consultoría" }).first(),
+  ).toBeVisible();
+
+  await page.waitForTimeout(350);
+  const keys = await page.evaluate(() => Object.keys(window.localStorage));
+  expect(keys).not.toContain("carrera-web.profile.v1");
+
+  // Save a profile for another sector (Data science), then visit with ?industria=consultoria.
+  await page.getByLabel("Consultoría").uncheck();
+  await page.getByLabel("Data science").check();
+  await page.waitForTimeout(350);
+
+  await page.goto("/dev/encaje?industria=consultoria");
+  await expect(page.getByLabel("Data science")).toBeChecked();
+  await expect(page.getByLabel("Consultoría")).not.toBeChecked();
+
+  const prompt = page.getByRole("region", { name: "Sector del enlace" });
+  await expect(prompt).toBeVisible();
+  await expect(prompt).toContainText("Consultoría");
+
+  // Clicking "Añadir Consultoría" adds it without dropping Data science.
+  await prompt.getByRole("button", { name: "Añadir Consultoría" }).click();
+  await expect(page.getByLabel("Data science")).toBeChecked();
+  await expect(page.getByLabel("Consultoría")).toBeChecked();
+  await expect(prompt).toHaveCount(0);
+
+  // Unknown ?industria= value loads without errors or prompts.
+  await page.goto("/dev/encaje?industria=invalid-slug");
+  await expect(page.getByRole("heading", { level: 1, name: "Tu encaje" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Sector del enlace" })).toHaveCount(0);
+});
