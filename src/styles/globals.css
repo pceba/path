@@ -8,7 +8,7 @@
 }
 
 :root {
-  scroll-padding-block-start: calc(var(--header-h) + var(--space-4));
+  scroll-padding-block-start: calc(var(--header-h) + var(--top-sticky-h, 0px) + var(--space-4));
   text-wrap: pretty;
   overflow-wrap: break-word;
   font-synthesis: none;
