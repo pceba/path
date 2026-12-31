@@ -146,7 +146,7 @@ async function aal2SessionFor(id: string, email: string) {
   if (!verifyRes.ok) {
     throw new Error(`MFA verify failed: ${verifyRes.status} ${await verifyRes.text()}`);
   }
-  return verifyRes.json();
+  return { session: await verifyRes.json(), secret: enrolled.totp.secret };
 }
 
 /** The cookie(s) @supabase/ssr writes: "base64-" + base64url(session), split in 3180-char chunks. */
@@ -165,6 +165,7 @@ function authCookies(session: unknown, baseURL: string) {
 let anaSession: unknown;
 let betoSession: unknown;
 let adminSession: unknown;
+let anaTotpSecret = "";
 
 const ADMIN_SUBMISSION_ID = "00000000-0000-0000-0000-000000000101";
 const ADMIN_SUBMISSION_TITLE = "Club de Consultoría Ficticio";
@@ -176,7 +177,9 @@ test.beforeAll(async () => {
   expect(ANON && SERVICE, "set SUPABASE_E2E_ANON_KEY and SUPABASE_E2E_SERVICE_KEY").toBeTruthy();
   // Enroll & verify TOTP for Ana first (GoTrue revokes prior sessions on MFA verify), then mint a
   // fresh aal1 session for Ana so both anaSession (aal1) and adminSession (aal2) remain valid.
-  adminSession = await aal2SessionFor(ANA, "ana.ficticia@example.test");
+  const enrolledAdmin = await aal2SessionFor(ANA, "ana.ficticia@example.test");
+  adminSession = enrolledAdmin.session;
+  anaTotpSecret = enrolledAdmin.secret;
   anaSession = await passwordSessionFor("ana.ficticia@example.test");
   betoSession = await sessionFor(BETO, "beto.ficticio@example.test");
 
@@ -610,15 +613,20 @@ test.describe("admin accessibility", () => {
     await expectClean(page, "/admin unauthenticated redirect");
   });
 
-  test("/admin signed-in aal1 gate has skip link, prompts for MFA, and passes WCAG 2.2 AA", async ({
+  test("/admin signed-in aal1 gate with existing TOTP factor verifies inline and passes WCAG 2.2 AA", async ({
     page,
     context,
     baseURL,
   }) => {
-    await signIn(context, anaSession, baseURL!);
+    const freshAnaAal1 = await passwordSessionFor("ana.ficticia@example.test");
+    await signIn(context, freshAnaAal1, baseURL!);
     await page.goto("/admin");
     await expect(page.getByRole("heading", { level: 1, name: "Acceso restringido" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Revisar mi cuenta" })).toBeVisible();
+    await expect(page.getByLabel("Código de verificación")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Verificar y entrar" })).toBeVisible();
+    await expect(page.getByRole("img", { name: /Código QR/ })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Revisar mi cuenta" })).toHaveCount(0);
+    await expect(page.getByRole("main")).not.toContainText(/aal2/i);
 
     const skip = page.getByRole("link", { name: "Saltar al contenido" });
     await skip.focus();
@@ -626,7 +634,55 @@ test.describe("admin accessibility", () => {
     await skip.press("Enter");
     await expect(page.locator("main#contenido")).toBeFocused();
 
-    await expectClean(page, "/admin aal1 mfa gate");
+    await expectClean(page, "/admin aal1 mfa verify gate");
+
+    // Invalid code keeps the operator on the verification step with an accessible Spanish notice.
+    await page.getByLabel("Código de verificación").fill("000000");
+    await page.getByRole("button", { name: "Verificar y entrar" }).click();
+    await expect(page.locator('[data-live-region="assertive"]')).toContainText(/no es válido/i);
+
+    // Valid code upgrades the session and opens AdminDashboard immediately.
+    await page.getByLabel("Código de verificación").fill(totpCode(anaTotpSecret));
+    await page.getByRole("button", { name: "Verificar y entrar" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Panel interno" })).toBeVisible();
+  });
+
+  test("/admin signed-in aal1 gate without TOTP factor enrolls inline, recovers after reload, and passes WCAG 2.2 AA", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    const cleanBetoFactors = async () => {
+      const existingFactors = (await (
+        await rest(`/auth/v1/admin/users/${BETO}/factors`)
+      ).json()) as { id: string }[];
+      for (const factor of existingFactors) {
+        await rest(`/auth/v1/admin/users/${BETO}/factors/${factor.id}`, { method: "DELETE" });
+      }
+    };
+
+    await cleanBetoFactors();
+    try {
+      await signIn(context, betoSession, baseURL!);
+      await page.goto("/admin");
+      await expect(
+        page.getByRole("heading", { level: 1, name: "Acceso restringido" }),
+      ).toBeVisible();
+      await expect(page.getByRole("img", { name: /Código QR/ })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Copiar clave" })).toBeVisible();
+      await expect(page.getByLabel("Código de verificación")).toBeVisible();
+      await expect(page.getByRole("button", { name: "Activar y entrar al panel" })).toBeVisible();
+      await expect(page.getByRole("main")).not.toContainText(/aal2/i);
+
+      await expectClean(page, "/admin aal1 mfa enroll gate");
+
+      // Abandoning enrollment and reloading /admin cleans up the stale unverified factor cleanly.
+      await page.reload();
+      await expect(page.getByRole("img", { name: /Código QR/ })).toBeVisible();
+      await expect(page.getByLabel("Código de verificación")).toBeVisible();
+    } finally {
+      await cleanBetoFactors();
+    }
   });
 
   test("/admin authenticated aal2 dashboard: skip link, WAI-ARIA tabs, controls, tables, and axe across all 6 tabs", async ({
