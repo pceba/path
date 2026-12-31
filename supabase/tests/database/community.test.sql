@@ -52,6 +52,63 @@ select ok(
 ]) as x(t);
 
 -- ---------------------------------------------------------------------------------------------
+-- 2b. Default flag-OFF enforcement: is_feature_enabled() is fail-closed and blocks inserts
+-- ---------------------------------------------------------------------------------------------
+select is(public.is_feature_enabled('community_questions'), false, 'community_questions flag defaults to false');
+select is(public.is_feature_enabled('peer_practice'), false, 'peer_practice flag defaults to false');
+select is(public.is_feature_enabled('interview_debriefs'), false, 'interview_debriefs flag defaults to false');
+select is(public.is_feature_enabled('nonexistent_flag_key'), false, 'is_feature_enabled fails closed for unknown keys');
+select is(public.is_feature_enabled(null), false, 'is_feature_enabled fails closed for null');
+
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c003","role":"authenticated"}',
+  true
+);
+
+select throws_ok(
+  $$insert into public.community_questions (author_id, industry_slug, title, body)
+    values ('00000000-0000-0000-0000-00000000c003', 'consultoria', 'Pregunta con flag desactivado', 'Este texto tiene más de veinte caracteres para probar el kill-switch.')$$,
+  '42501', null, 'declared adult cannot insert community_questions when community_questions flag is false'
+);
+
+select throws_ok(
+  $$insert into public.community_reports (reporter_id, target_type, target_id, category, details)
+    values ('00000000-0000-0000-0000-00000000c003', 'question', '00000000-0000-0000-0000-00000000d001', 'spam', 'Reporte enviado con todos los flags de comunidad desactivados.')$$,
+  '42501', null, 'authenticated user cannot insert community_reports when all community flags are false'
+);
+
+select throws_ok(
+  $$insert into public.practice_profiles (user_id, industry_slug, practice_kind)
+    values ('00000000-0000-0000-0000-00000000c003', 'consultoria', 'caso')$$,
+  '42501', null, 'declared adult cannot insert practice_profiles when peer_practice flag is false'
+);
+
+select throws_ok(
+  $$insert into public.practice_requests (from_user_id, to_user_id, message)
+    values ('00000000-0000-0000-0000-00000000c003', '00000000-0000-0000-0000-00000000c004', 'Solicitud con flag desactivado.')$$,
+  '42501', null, 'declared adult cannot insert practice_requests when peer_practice flag is false'
+);
+
+select throws_ok(
+  $$insert into public.interview_debriefs (author_id, firm_slug, industry_slug, role_level, process_year, rounds_count, difficulty, summary)
+    values ('00000000-0000-0000-0000-00000000c003', 'acme-advisory', 'consultoria', 'graduado', 2026, 3, 4, 'Proceso con dos rondas de casos y una entrevista de experiencia.')$$,
+  '42501', null, 'declared adult cannot insert interview_debriefs when interview_debriefs flag is false'
+);
+
+reset role;
+
+-- Enable community feature flags for sections 3-9 (normal operation & age/moderation gates)
+update public.feature_flags
+set enabled = true
+where key in ('community_questions', 'peer_practice', 'interview_debriefs');
+
+select is(public.is_feature_enabled('community_questions'), true, 'community_questions flag enabled for normal operation tests');
+select is(public.is_feature_enabled('peer_practice'), true, 'peer_practice flag enabled for normal operation tests');
+select is(public.is_feature_enabled('interview_debriefs'), true, 'interview_debriefs flag enabled for normal operation tests');
+
+-- ---------------------------------------------------------------------------------------------
 -- 3. 17-year-old is blocked from posting Q&A, peer practice, and debriefs
 -- ---------------------------------------------------------------------------------------------
 set local role authenticated;
@@ -904,8 +961,300 @@ select is(
 );
 
 -- ---------------------------------------------------------------------------------------------
--- 10. practice_requests INSERT RLS enforces recipient eligibility (active, visible, 18+ declared)
+-- 10. Kill-switch: disabling feature flags blocks PostgREST reads & writes while preserving
+--     GDPR Art. 20 self-export and AAL2 moderator access
 -- ---------------------------------------------------------------------------------------------
+-- Seed an open report (via authenticated user while flags are ON) and a pending practice_request
+-- from c004 to eligible active visible recipient c003
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c003","role":"authenticated"}',
+  true
+);
+select lives_ok(
+  $$insert into public.community_reports (id, reporter_id, target_type, target_id, category, details)
+    values (
+      '00000000-0000-0000-0000-00000000e001',
+      '00000000-0000-0000-0000-00000000c003',
+      'question',
+      (select id from public.community_questions limit 1),
+      'spam',
+      'Aviso válido enviado mientras los flags de comunidad están activos.'
+    )$$,
+  'authenticated user can submit a community_report when community flags are enabled'
+);
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c004","role":"authenticated"}',
+  true
+);
+select lives_ok(
+  $$insert into public.practice_requests (id, from_user_id, to_user_id, message)
+    values (
+      '00000000-0000-0000-0000-00000000a004',
+      '00000000-0000-0000-0000-00000000c004',
+      '00000000-0000-0000-0000-00000000c003',
+      'Solicitud pendiente antes del kill-switch.'
+    )$$,
+  'declared adult can insert a practice_request when peer_practice flag is enabled'
+);
+reset role;
+
+-- Flip all three community feature flags OFF (incident kill-switch)
+update public.feature_flags
+set enabled = false
+where key in ('community_questions', 'peer_practice', 'interview_debriefs');
+
+-- 10a. anon sees zero community rows and zero published debrief aggregates
+set local role anon;
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
+select is_empty('select id from public.community_questions', 'anon sees 0 community_questions when flag is false');
+select is_empty('select id from public.community_answers', 'anon sees 0 community_answers when flag is false');
+select is_empty(
+  $$select firm_slug from public.published_interview_debriefs('consultoria')$$,
+  'anon sees 0 published_interview_debriefs when interview_debriefs flag is false'
+);
+reset role;
+
+-- 10b. authenticated declared adult (c003) is blocked from public reads & all mutations,
+--      but retains GDPR Art. 20 self-export on practice_profiles, practice_requests, interview_debriefs
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c003","role":"authenticated"}',
+  true
+);
+
+select is_empty('select id from public.community_questions', 'authenticated user sees 0 community_questions when flag is false');
+select is_empty('select id from public.community_answers', 'authenticated user sees 0 community_answers when flag is false');
+select is_empty(
+  $$select firm_slug from public.published_interview_debriefs('consultoria')$$,
+  'authenticated user sees 0 published_interview_debriefs when interview_debriefs flag is false'
+);
+
+select throws_ok(
+  $$insert into public.community_questions (author_id, industry_slug, title, body)
+    values ('00000000-0000-0000-0000-00000000c003', 'consultoria', 'Pregunta bloqueada por kill-switch', 'Este texto tiene más de veinte caracteres para probar el kill-switch.')$$,
+  '42501', null, 'kill-switch blocks community_questions insert'
+);
+select throws_ok(
+  $$insert into public.community_answers (question_id, author_id, body)
+    values ('00000000-0000-0000-0000-00000000d999', '00000000-0000-0000-0000-00000000c003', 'Respuesta bloqueada por kill-switch.')$$,
+  '42501', null, 'kill-switch blocks community_answers insert'
+);
+select throws_ok(
+  $$insert into public.community_reports (reporter_id, target_type, target_id, category, details)
+    values ('00000000-0000-0000-0000-00000000c003', 'question', '00000000-0000-0000-0000-00000000d999', 'spam', 'Reporte bloqueado cuando todos los flags están apagados.')$$,
+  '42501', null, 'kill-switch blocks community_reports insert'
+);
+select throws_ok(
+  $$insert into public.practice_requests (from_user_id, to_user_id, message)
+    values ('00000000-0000-0000-0000-00000000c003', '00000000-0000-0000-0000-00000000c004', 'Solicitud bloqueada por kill-switch.')$$,
+  '42501', null, 'kill-switch blocks practice_requests insert'
+);
+select throws_ok(
+  $$insert into public.interview_debriefs (author_id, firm_slug, industry_slug, role_level, process_year, rounds_count, difficulty, summary)
+    values ('00000000-0000-0000-0000-00000000c003', 'acme-advisory', 'consultoria', 'graduado', 2026, 3, 4, 'Debrief bloqueado cuando el flag interview_debriefs está apagado.')$$,
+  '42501', null, 'kill-switch blocks interview_debriefs insert'
+);
+
+-- Attempted updates and deletes by owner affect 0 rows while flags are OFF
+update public.community_questions
+set title = 'Título modificado con flag apagado'
+where author_id = '00000000-0000-0000-0000-00000000c003';
+delete from public.community_questions
+where author_id = '00000000-0000-0000-0000-00000000c003';
+
+update public.practice_profiles
+set bio = 'Bio modificada con flag apagado'
+where user_id = '00000000-0000-0000-0000-00000000c003';
+delete from public.practice_profiles
+where user_id = '00000000-0000-0000-0000-00000000c003';
+
+update public.practice_requests
+set status = 'accepted'
+where id = '00000000-0000-0000-0000-00000000a004';
+
+delete from public.interview_debriefs
+where author_id = '00000000-0000-0000-0000-00000000c003';
+
+-- GDPR Art. 20 self-export: c003 still reads their own rows while flags are OFF
+select is(
+  (select count(*) from public.practice_profiles where user_id = '00000000-0000-0000-0000-00000000c003'),
+  1::bigint,
+  'GDPR export: owner can still read own practice_profile when peer_practice is false'
+);
+select is(
+  (select count(*) from public.practice_requests where id = '00000000-0000-0000-0000-00000000a004'),
+  1::bigint,
+  'GDPR export: participant can still read own practice_requests when peer_practice is false'
+);
+select is(
+  (select count(*) from public.interview_debriefs),
+  1::bigint,
+  'GDPR export: author can still read only their own interview_debrief when interview_debriefs is false'
+);
+
+-- Another adult (c004) cannot discover c003's practice_profile or insert a new one,
+-- and cannot edit/delete their own community_answer while flags are OFF
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c004","role":"authenticated"}',
+  true
+);
+select is_empty(
+  $$select user_id from public.practice_profiles where user_id = '00000000-0000-0000-0000-00000000c003'$$,
+  'peer discovery on practice_profiles is blocked when peer_practice is false'
+);
+select throws_ok(
+  $$insert into public.practice_profiles (user_id, industry_slug, practice_kind)
+    values ('00000000-0000-0000-0000-00000000c004', 'consultoria', 'caso')$$,
+  '42501', null, 'kill-switch blocks practice_profiles insert'
+);
+select throws_ok(
+  $$insert into public.practice_requests (from_user_id, to_user_id, message)
+    values ('00000000-0000-0000-0000-00000000c004', '00000000-0000-0000-0000-00000000c003', 'Solicitud bloqueada por kill-switch a destinatario elegible.')$$,
+  '42501', null, 'kill-switch blocks practice_requests insert to eligible recipient'
+);
+update public.practice_requests
+set status = 'cancelled'
+where id = '00000000-0000-0000-0000-00000000a004';
+delete from public.practice_requests
+where id = '00000000-0000-0000-0000-00000000a004';
+update public.community_answers
+set body = 'Respuesta modificada con flag apagado.'
+where author_id = '00000000-0000-0000-0000-00000000c004';
+delete from public.community_answers
+where author_id = '00000000-0000-0000-0000-00000000c004';
+
+-- Non-participant (c005) still sees 0 practice_requests
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c005","role":"authenticated"}',
+  true
+);
+select is_empty('select id from public.practice_requests', 'non-participant sees 0 practice_requests when peer_practice is false');
+reset role;
+
+-- Verify none of the blocked owner mutations took effect
+select is(
+  (select title from public.community_questions where author_id = '00000000-0000-0000-0000-00000000c003'),
+  '¿Cómo preparar el caso escrito en consultoría?',
+  'kill-switch prevented owner update and delete on community_questions'
+);
+select is(
+  (select count(*) from public.community_answers where author_id = '00000000-0000-0000-0000-00000000c004'),
+  1::bigint,
+  'kill-switch prevented owner delete on community_answers'
+);
+select is(
+  (select bio from public.practice_profiles where user_id = '00000000-0000-0000-0000-00000000c003'),
+  'Preparando procesos de otoño.',
+  'kill-switch prevented owner update and delete on practice_profiles'
+);
+select is(
+  (select status from public.practice_requests where id = '00000000-0000-0000-0000-00000000a004'),
+  'pending',
+  'kill-switch prevented participant update and delete on practice_requests'
+);
+select is(
+  (select count(*) from public.interview_debriefs where author_id = '00000000-0000-0000-0000-00000000c003'),
+  1::bigint,
+  'kill-switch prevented author delete on interview_debriefs'
+);
+
+-- 10c. AAL2 moderator (c006) retains full read and moderation update access while all flags are OFF
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c006","role":"authenticated","aal":"aal2"}',
+  true
+);
+
+select is((select count(*) from public.community_questions), 1::bigint, 'moderator at aal2 reads community_questions while flag is false');
+select is((select count(*) from public.community_answers), 1::bigint, 'moderator at aal2 reads community_answers while flag is false');
+select is((select count(*) from public.community_reports), 1::bigint, 'moderator at aal2 reads community_reports while flags are false');
+select is((select count(*) from public.practice_profiles), 1::bigint, 'moderator at aal2 reads practice_profiles while flag is false');
+select is((select count(*) from public.interview_debriefs), 3::bigint, 'moderator at aal2 reads interview_debriefs while flag is false');
+
+select lives_ok(
+  $$update public.community_questions set status = 'hidden'$$,
+  'moderator at aal2 can hide community_questions while flag is false'
+);
+select lives_ok(
+  $$update public.community_answers set status = 'hidden'$$,
+  'moderator at aal2 can hide community_answers while flag is false'
+);
+select lives_ok(
+  $$update public.community_reports set status = 'resolved' where id = '00000000-0000-0000-0000-00000000e001'$$,
+  'moderator at aal2 can resolve community_reports while flags are false'
+);
+select lives_ok(
+  $$update public.practice_profiles set status = 'hidden' where user_id = '00000000-0000-0000-0000-00000000c003'$$,
+  'moderator at aal2 can hide practice_profiles while flag is false'
+);
+select lives_ok(
+  $$update public.interview_debriefs set status = 'hidden' where author_id = '00000000-0000-0000-0000-00000000c003'$$,
+  'moderator at aal2 can hide interview_debriefs while flag is false'
+);
+reset role;
+
+select is(
+  (select status from public.community_questions where author_id = '00000000-0000-0000-0000-00000000c003'),
+  'hidden',
+  'moderator hide on community_questions persisted while flag is false'
+);
+select is(
+  (select status from public.community_answers where author_id = '00000000-0000-0000-0000-00000000c004'),
+  'hidden',
+  'moderator hide on community_answers persisted while flag is false'
+);
+select is(
+  (select status from public.community_reports where id = '00000000-0000-0000-0000-00000000e001'),
+  'resolved',
+  'moderator resolve on community_reports persisted while flags are false'
+);
+select is(
+  (select status from public.practice_profiles where user_id = '00000000-0000-0000-0000-00000000c003'),
+  'hidden',
+  'moderator hide on practice_profiles persisted while flag is false'
+);
+select is(
+  (select status from public.interview_debriefs where author_id = '00000000-0000-0000-0000-00000000c003'),
+  'hidden',
+  'moderator hide on interview_debriefs persisted while flag is false'
+);
+
+-- 10d. Enabling any single community flag (e.g. peer_practice) re-enables community_reports insert
+update public.feature_flags set enabled = true where key = 'peer_practice';
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c003","role":"authenticated"}',
+  true
+);
+select lives_ok(
+  $$insert into public.community_reports (reporter_id, target_type, target_id, category, details)
+    values (
+      '00000000-0000-0000-0000-00000000c003',
+      'practice_profile',
+      '00000000-0000-0000-0000-00000000c004',
+      'other',
+      'Reporte válido cuando solo peer_practice está habilitado.'
+    )$$,
+  'authenticated user can submit a community_report when peer_practice is enabled'
+);
+reset role;
+
+-- ---------------------------------------------------------------------------------------------
+-- 11. practice_requests INSERT RLS enforces recipient eligibility (active, visible, 18+ declared)
+-- ---------------------------------------------------------------------------------------------
+-- Restore c003's practice_profile to visible after section 10c's moderation hide check
+update public.practice_profiles
+set active = true, status = 'visible'
+where user_id = '00000000-0000-0000-0000-00000000c003';
+
 select ok(
   not has_function_privilege('anon', 'public.is_eligible_practice_recipient(uuid)', 'execute'),
   'anon holds no execute privilege on is_eligible_practice_recipient'
