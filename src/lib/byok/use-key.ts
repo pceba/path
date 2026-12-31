@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { clearKey, loadKey, saveKey } from "./key-store";
+import { clearKey, loadKey, saveKey, type KeyStorage } from "./key-store";
 import type { ProviderId } from "./types";
 
 /**
@@ -21,7 +21,19 @@ function subscribe(cb: () => void) {
   };
 }
 
-export type StoredKey = { key: string; remembered: boolean } | null;
+export type StoredKey = { key: string; storage: KeyStorage } | null;
+
+const STORAGE_PREFIX: Record<KeyStorage, string> = {
+  local: "L",
+  session: "S",
+  memory: "M",
+};
+
+const PREFIX_STORAGE: Record<string, KeyStorage> = {
+  L: "local",
+  S: "session",
+  M: "memory",
+};
 
 export function useStoredKey(provider: ProviderId): StoredKey {
   // The snapshot is a string so React can compare it by value between renders.
@@ -29,11 +41,13 @@ export function useStoredKey(provider: ProviderId): StoredKey {
     subscribe,
     () => {
       const k = loadKey(provider);
-      return k ? `${k.remembered ? "L" : "S"}${k.key}` : "";
+      return k ? `${STORAGE_PREFIX[k.storage]}${k.key}` : "";
     },
     () => "",
   );
-  return snap ? { key: snap.slice(1), remembered: snap[0] === "L" } : null;
+  if (!snap) return null;
+  const storage = PREFIX_STORAGE[snap.charAt(0)] ?? "session";
+  return { key: snap.slice(1), storage };
 }
 
 export function storeKey(provider: ProviderId, key: string, remember: boolean): boolean {
