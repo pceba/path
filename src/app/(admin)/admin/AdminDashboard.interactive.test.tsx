@@ -1,6 +1,19 @@
 import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { CommunityReportRecord, FeatureFlagRecord, SubmissionRecord } from "@/lib/admin/types";
+import type {
+  AuditLogRecord,
+  CommunityReportRecord,
+  FeatureFlagRecord,
+  SubmissionRecord,
+} from "@/lib/admin/types";
+
+const { routerRefreshMock } = vi.hoisted(() => ({
+  routerRefreshMock: vi.fn(),
+}));
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: routerRefreshMock }),
+}));
 
 // Lightweight React hook harness so we can exercise AdminDashboard's real state transitions,
 // focus hooks, Notice announcements, and LiveRegionHost in Vitest's node environment without
@@ -10,15 +23,19 @@ interface ComponentSlot {
   refs: Array<{ current: unknown }>;
   effects: Array<{ deps: unknown[] | undefined; fn: () => void | (() => void) }>;
   callbacks: Array<{ deps: unknown[]; fn: unknown }>;
+  transitions: Array<{ isPending: boolean }>;
   stateIndex: number;
   refIndex: number;
   effectIndex: number;
   cbIndex: number;
+  transitionIndex: number;
 }
 
 const slots = new Map<string, ComponentSlot>();
 let activeSlot: ComponentSlot;
 let pendingEffects: Array<() => void> = [];
+let holdTransitions = false;
+let pendingTransitionCompletions: Array<() => void> = [];
 
 function getSlot(key: string): ComponentSlot {
   let slot = slots.get(key);
@@ -28,10 +45,12 @@ function getSlot(key: string): ComponentSlot {
       refs: [],
       effects: [],
       callbacks: [],
+      transitions: [],
       stateIndex: 0,
       refIndex: 0,
       effectIndex: 0,
       cbIndex: 0,
+      transitionIndex: 0,
     };
     slots.set(key, slot);
   }
@@ -41,6 +60,8 @@ function getSlot(key: string): ComponentSlot {
 function resetSlots() {
   slots.clear();
   pendingEffects = [];
+  holdTransitions = false;
+  pendingTransitionCompletions = [];
 }
 
 function depsChanged(prev: unknown[] | undefined, next: unknown[] | undefined): boolean {
@@ -93,6 +114,26 @@ vi.mock("react", async () => {
         });
       }
     },
+    useTransition: () => {
+      const slot = activeSlot;
+      const idx = slot.transitionIndex++;
+      if (!(idx in slot.transitions)) {
+        slot.transitions[idx] = { isPending: false };
+      }
+      const entry = slot.transitions[idx]!;
+      const startTransition = (fn: () => void) => {
+        entry.isPending = true;
+        fn();
+        if (holdTransitions) {
+          pendingTransitionCompletions.push(() => {
+            entry.isPending = false;
+          });
+        } else {
+          entry.isPending = false;
+        }
+      };
+      return [entry.isPending, startTransition] as const;
+    },
     useSyncExternalStore: <T,>(_sub: unknown, getSnapshot: () => T) => getSnapshot(),
   };
 });
@@ -136,6 +177,7 @@ function runWithSlot<T>(key: string, fn: () => T): T {
   slot.refIndex = 0;
   slot.effectIndex = 0;
   slot.cbIndex = 0;
+  slot.transitionIndex = 0;
   activeSlot = slot;
   try {
     return fn();
@@ -189,6 +231,7 @@ function makeSubmission(
   id: string,
   title: string,
   status: SubmissionRecord["status"] = "pending",
+  reviewNote: string | null = null,
 ): SubmissionRecord {
   return {
     id,
@@ -200,7 +243,7 @@ function makeSubmission(
     details: "Detalles",
     contact_email: null,
     status,
-    review_note: null,
+    review_note: reviewNote,
     reviewed_by: null,
     reviewed_at: null,
     created_at: "2026-12-01T10:00:00Z",
@@ -316,9 +359,13 @@ function createHarness(props: Parameters<typeof AdminDashboard>[0]) {
   }
 
   let currentTree: ReactNode = null;
+  let currentProps = props;
 
-  function render() {
-    currentTree = runWithSlot("dashboard", () => AdminDashboard(props));
+  function render(nextProps?: Partial<Parameters<typeof AdminDashboard>[0]>) {
+    if (nextProps) {
+      currentProps = { ...currentProps, ...nextProps };
+    }
+    currentTree = runWithSlot("dashboard", () => AdminDashboard(currentProps));
     attachRefs(currentTree);
     flushEffects();
     return currentTree;
@@ -342,13 +389,30 @@ function createHarness(props: Parameters<typeof AdminDashboard>[0]) {
     return buttons[0];
   }
 
-  return { render, elements, findButtonByLabel, findFilterButton };
+  function findInputById(id: string): AnyElement {
+    const inputs = findAllElements(
+      currentTree,
+      (el) => el.props.id === id && typeof el.props.onChange === "function",
+    );
+    if (!inputs[0]) throw new Error(`Input not found: ${id}`);
+    return inputs[0];
+  }
+
+  return {
+    render,
+    elements,
+    findButtonByLabel,
+    findFilterButton,
+    findInputById,
+    getTree: () => currentTree,
+  };
 }
 
 describe("AdminDashboard focus management and live-region announcements", () => {
   beforeEach(() => {
     resetSlots();
     clearAnnouncements();
+    routerRefreshMock.mockReset();
   });
 
   afterEach(() => {
@@ -488,7 +552,7 @@ describe("AdminDashboard focus management and live-region announcements", () => 
     h.render();
 
     expect(h.elements.get("dsa-statement-rep-2")?.focus).toHaveBeenCalledTimes(1);
-    expect(getLiveRegions().polite).toBe("Decisión DSA registrada en moderation_actions.");
+    expect(getLiveRegions().polite).toBe("Decisión DSA registrada en el historial de moderación.");
 
     // Moderate last open report -> focuses moderated report card article (tabIndex={-1})
     await (h.findButtonByLabel("Descartar aviso q-2").props.onClick as () => Promise<void>)();
@@ -562,5 +626,212 @@ describe("AdminDashboard focus management and live-region announcements", () => 
     h.render();
 
     expect(getLiveRegions().assertive).toBe("Error de red al actualizar el flag.");
+  });
+
+  it("preserves existing review_note when untouched across approve, archive, and reject, and allows explicit clearing", async () => {
+    const fetchMock = vi.fn().mockImplementation(async (_url: string, init?: RequestInit) => {
+      const parsed = JSON.parse(String(init?.body ?? "{}")) as {
+        status: SubmissionRecord["status"];
+        reviewNote?: string;
+      };
+      const trimmed = (parsed.reviewNote ?? "").trim();
+      return {
+        ok: true,
+        json: async () => ({
+          ok: true,
+          submission: {
+            status: parsed.status,
+            review_note: trimmed || null,
+            reviewed_at: "2026-12-30T10:00:00Z",
+            updated_at: "2026-12-30T10:00:00Z",
+          },
+        }),
+      };
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const h = createHarness({
+      role: "editor",
+      email: "editor@example.org",
+      initialSubmissions: [
+        makeSubmission("sub-1", "Envío anotado", "pending", "Motivo guardado de revisión"),
+      ],
+      initialFlags: [],
+      initialMetrics: [],
+      initialAudit: [],
+      initialReports: [],
+      initialModActions: [],
+      initialSponsorships: [],
+    });
+
+    h.render();
+    (h.findFilterButton("Todos").props.onClick as () => void)();
+    h.render();
+
+    // Approve without editing input -> sends existing review_note
+    await (h.findButtonByLabel("Aprobar Envío anotado").props.onClick as () => Promise<void>)();
+    h.render();
+    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toEqual({
+      status: "approved",
+      reviewNote: "Motivo guardado de revisión",
+    });
+
+    // Reject without editing input -> sends existing review_note (>= 5 chars)
+    await (h.findButtonByLabel("Rechazar Envío anotado").props.onClick as () => Promise<void>)();
+    h.render();
+    expect(JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body))).toEqual({
+      status: "rejected",
+      reviewNote: "Motivo guardado de revisión",
+    });
+
+    // Explicitly clear the input and archive -> sends empty string to clear note
+    const input = h.findInputById("review-note-sub-1");
+    (input.props.onChange as (e: { target: { value: string } }) => void)({
+      target: { value: "" },
+    });
+    h.render();
+
+    await (h.findButtonByLabel("Archivar Envío anotado").props.onClick as () => Promise<void>)();
+    h.render();
+    expect(JSON.parse(String(fetchMock.mock.calls[2]?.[1]?.body))).toEqual({
+      status: "archived",
+      reviewNote: "",
+    });
+  });
+
+  it("refreshes the router after reviews, flag toggles, and moderation actions, and syncs updated audit props", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValueOnce({
+          ok: true,
+          json: async () => ({
+            ok: true,
+            submission: {
+              status: "approved",
+              review_note: null,
+              reviewed_at: "2026-12-30T10:00:00Z",
+              updated_at: "2026-12-30T10:00:00Z",
+            },
+          }),
+        })
+        .mockResolvedValueOnce({
+          ok: true,
+          json: async () => ({
+            ok: true,
+            flag: { ...FLAGS[0], enabled: true },
+          }),
+        })
+        .mockResolvedValueOnce({
+          ok: true,
+          json: async () => ({
+            ok: true,
+            reportStatus: "resolved",
+            action: {
+              id: 2,
+              report_id: "rep-1",
+              target_type: "question",
+              target_id: "q-1",
+              action: "hide",
+              reason_code: "spam",
+              statement_of_reasons: "Contenido promocional ocultado.",
+              created_at: "2026-12-30T10:05:00Z",
+            },
+          }),
+        }),
+    );
+
+    const h = createHarness({
+      role: "owner",
+      email: "owner@example.org",
+      initialSubmissions: [makeSubmission("sub-1", "Envío 1")],
+      initialFlags: FLAGS,
+      initialMetrics: [],
+      initialAudit: [],
+      initialReports: [makeReport("rep-1", "q-1")],
+      initialModActions: [],
+      initialSponsorships: [],
+    });
+
+    h.render();
+    expect(routerRefreshMock).not.toHaveBeenCalled();
+
+    // 1. Submission review triggers router.refresh()
+    await (h.findButtonByLabel("Aprobar Envío 1").props.onClick as () => Promise<void>)();
+    expect(routerRefreshMock).toHaveBeenCalledTimes(1);
+
+    // 2. Flag toggle triggers router.refresh()
+    h.render();
+    await (
+      h.findButtonByLabel("Activar sponsorships_enabled").props.onClick as () => Promise<void>
+    )();
+    expect(routerRefreshMock).toHaveBeenCalledTimes(2);
+
+    // 3. Moderation decision triggers router.refresh()
+    h.render();
+    await (h.findButtonByLabel("Ocultar contenido q-1").props.onClick as () => Promise<void>)();
+    expect(routerRefreshMock).toHaveBeenCalledTimes(3);
+
+    // Server refresh delivers updated initialAudit props -> Auditoría tab updates immediately
+    const freshAudit: AuditLogRecord[] = [
+      {
+        id: 101,
+        at: "2026-12-30T10:06:00Z",
+        actor_id: "owner-1",
+        role: "owner",
+        action: "flag.update",
+        target_table: "feature_flags",
+        target_id: "sponsorships_enabled",
+        reason: "Activado para pruebas",
+        before: null,
+        after: null,
+      },
+    ];
+    h.render({ initialAudit: freshAudit });
+
+    const tabsEl = findAllElements(h.getTree(), (el) => Array.isArray(el.props.items))[0]!;
+    const auditTab = (
+      tabsEl.props.items as Array<{ id: string; label: string; content: ReactNode }>
+    ).find((item) => item.id === "audit");
+    expect(auditTab?.label).toBe("Auditoría (1)");
+    expect(textOf(auditTab?.content)).toContain("Indicador actualizado");
+    expect(textOf(auditTab?.content)).toContain("Activado para pruebas");
+  });
+
+  it("provides a manual audit refresh button that calls router.refresh() and shows loading feedback", () => {
+    holdTransitions = true;
+
+    const h = createHarness({
+      role: "owner",
+      email: "owner@example.org",
+      initialSubmissions: [],
+      initialFlags: [],
+      initialMetrics: [],
+      initialAudit: [],
+      initialReports: [],
+      initialModActions: [],
+      initialSponsorships: [],
+    });
+
+    h.render();
+    const refreshBtn = h.findFilterButton("Actualizar auditoría");
+    expect(refreshBtn.props.disabled).toBe(false);
+    expect(refreshBtn.props["aria-busy"]).toBe(false);
+
+    (refreshBtn.props.onClick as () => void)();
+    expect(routerRefreshMock).toHaveBeenCalledTimes(1);
+
+    h.render();
+    const loadingBtn = h.findFilterButton("Actualizando auditoría…");
+    expect(loadingBtn.props.disabled).toBe(true);
+    expect(loadingBtn.props["aria-busy"]).toBe(true);
+
+    // Complete transition -> button returns to idle state
+    for (const finish of pendingTransitionCompletions.splice(0)) finish();
+    h.render();
+    const idleBtn = h.findFilterButton("Actualizar auditoría");
+    expect(idleBtn.props.disabled).toBe(false);
+    expect(idleBtn.props["aria-busy"]).toBe(false);
   });
 });
