@@ -103,7 +103,7 @@ export function isValidFlagKey(value: string): boolean {
 
 interface ValidatedSubmissionReview {
   status: SubmissionStatus;
-  reviewNote: string | null;
+  reviewNote?: string | null;
 }
 
 export function validateSubmissionReview(
@@ -114,7 +114,10 @@ export function validateSubmissionReview(
     return { ok: false, error: "Estado de revisión no válido." };
   }
 
-  const reviewNote = asTrimmedString(raw.reviewNote ?? raw.review_note);
+  const hasReviewNote = raw.reviewNote !== undefined || raw.review_note !== undefined;
+  const rawNote = raw.reviewNote !== undefined ? raw.reviewNote : raw.review_note;
+  const reviewNote = asTrimmedString(rawNote);
+
   if (reviewNote.length > 500) {
     return { ok: false, error: "La nota de revisión no puede superar 500 caracteres." };
   }
@@ -130,7 +133,7 @@ export function validateSubmissionReview(
     ok: true,
     value: {
       status: status as SubmissionStatus,
-      reviewNote: reviewNote || null,
+      ...(hasReviewNote ? { reviewNote: reviewNote || null } : {}),
     },
   };
 }

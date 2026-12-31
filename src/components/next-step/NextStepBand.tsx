@@ -9,8 +9,8 @@ import styles from "./next-step.module.css";
 /**
  * Industry chapter pages (`/industrias/[slug]/[seccion]`) render their own unified `ChapterEnd`
  * inside the article footer, so the global "Siguiente paso" band stays hidden there to avoid
- * duplicating "what next" at the bottom of the page. Hubs (`/industrias/[slug]`) and the index
- * (`/industrias`) keep the band.
+ * duplicating "what next" at the bottom of the page. The index (`/industrias`) keeps the band;
+ * hubs (`/industrias/[slug]`) are omitted from `resolveNextSteps`.
  */
 export function isIndustryChapterPath(pathname: string): boolean {
   const clean = (pathname.split(/[?#]/)[0] ?? "").replace(/\/+$/, "");

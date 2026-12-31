@@ -48,6 +48,41 @@
   align-items: center;
   gap: var(--space-3);
 }
+.selectedQuestion {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--pad-card-compact);
+  border: 1px solid var(--color-border);
+  border-inline-start: var(--border-accent-w) solid var(--color-accent);
+  border-radius: var(--radius-lg);
+  background: color-mix(in oklch, var(--color-accent) 8%, var(--color-surface));
+}
+.selectedQuestionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.selectedQuestionTopic {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-display);
+  line-height: var(--leading-tight);
+}
+.selectedQuestionText {
+  margin: 0;
+  color: var(--color-text-body);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+.selectedQuestionActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
 .log {
   display: grid;
   gap: var(--space-3);

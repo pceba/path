@@ -15,7 +15,7 @@ test.describe("home", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Tu carrera en consultoría empieza aquí",
+        name: "Tu carrera profesional empieza aquí",
       }),
     ).toBeVisible();
     const main = page.getByRole("main");
@@ -70,16 +70,17 @@ test.describe("home", () => {
 test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
-  test("everything is visible at once and the headline does not rotate", async ({ page }) => {
+  test("everything is visible at once and the headline is static", async ({ page }) => {
     await page.goto("/");
     await page.waitForTimeout(800); // let hydration run its effects
     expect(await page.locator('[data-reveal="out"]').count()).toBe(0);
     const cta = page.getByRole("heading", { name: /Tu primer paso/ });
     expect(await cta.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
-    const word = page.getByTestId("hero-rotator").locator("[data-active]");
-    await expect(word).toHaveText("consultoría");
-    await page.waitForTimeout(3000);
-    await expect(word).toHaveText("consultoría");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Tu carrera profesional empieza aquí" }),
+    ).toBeVisible();
+    await expect(page.getByTestId("hero-rotator")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /el titular/ })).toHaveCount(0);
   });
 });
 

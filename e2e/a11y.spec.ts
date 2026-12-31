@@ -125,6 +125,39 @@ test.describe("keyboard and focus", () => {
     await expect(announcement).toHaveCount(0);
   });
 
+  test("dismissing announcement with Enter moves focus to the header brand link", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const announcement = page.getByRole("complementary", { name: "Aviso destacado" });
+    await expect(announcement).toBeVisible();
+
+    const closeBtn = announcement.getByRole("button", { name: "Cerrar el aviso" });
+    await closeBtn.focus();
+    await expect(closeBtn).toBeFocused();
+
+    await page.keyboard.press("Enter");
+    await expect(announcement).toHaveCount(0);
+
+    const brandLink = page.getByRole("banner").getByRole("link", { name: "Path, inicio" });
+    await expect(brandLink).toBeFocused();
+  });
+
+  test("navigating to /candidaturas hides announcement without stealing focus to the header", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const announcement = page.getByRole("complementary", { name: "Aviso destacado" });
+    await expect(announcement).toBeVisible();
+
+    await announcement.getByRole("link", { name: /Tracker de candidaturas/ }).click();
+    await expect(page).toHaveURL(/\/candidaturas$/);
+    await expect(announcement).toHaveCount(0);
+    await expect(
+      page.getByRole("banner").getByRole("link", { name: "Path, inicio" }),
+    ).not.toBeFocused();
+  });
+
   test("skip link is the first tab stop and moves focus to the main landmark", async ({ page }) => {
     await page.goto("/");
     await page.keyboard.press("Tab");

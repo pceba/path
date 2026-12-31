@@ -20,6 +20,8 @@ describe("resolveNextSteps", () => {
     ]);
     expect(hrefs("/encaje")).toEqual(["/candidaturas", "/alertas"]);
     expect(hrefs("/ofertas")).toEqual(["/alertas", "/candidaturas"]);
+    expect(hrefs("/alertas")).toEqual(["/encaje", "/calendario"]);
+    expect(hrefs("/alertas")).not.toContain("/ofertas");
     expect(hrefs("/empresas")).toEqual(["/calendario", "/candidaturas"]);
     expect(hrefs("/empresas/deloitte")).toEqual([]);
     expect(hrefs("/comunidad/universidades/uam")).toEqual(["/comunidad/asociaciones", "/eventos"]);
@@ -54,11 +56,13 @@ describe("resolveNextSteps", () => {
     ]);
   });
 
-  it("opens a hub with its first chapter", () => {
-    expect(hrefs("/industrias/banca-de-inversion")).toEqual([
-      "/industrias/banca-de-inversion/como-funciona",
-      "/encaje",
-    ]);
+  it("suppresses hubs and the exercises page where on-page grids already link next steps", () => {
+    for (const path of ["/preparacion", "/preparacion/ejercicios", "/comunidad"]) {
+      expect(resolveNextSteps(path), path).toEqual([]);
+    }
+    for (const industry of INDUSTRIES) {
+      expect(resolveNextSteps(`/industrias/${industry.slug}`), industry.slug).toEqual([]);
+    }
   });
 
   it("ignores unknown industries and chapters, so a 404 never shows the band", () => {
@@ -97,19 +101,16 @@ describe("resolveNextSteps", () => {
     }
   });
 
-  it("covers every pillar landing and tool in the tree", () => {
+  it("covers every active directory, guide, and tool in the tree", () => {
     for (const path of [
       "/diagnostico",
       "/industrias",
-      "/preparacion",
-      "/preparacion/ejercicios",
       "/preparacion/practica-ia",
       "/recursos",
       "/eventos",
       "/calendario",
       "/candidaturas",
       "/alertas",
-      "/comunidad",
       "/comunidad/preguntas",
       "/comunidad/practica-en-pareja",
       "/comunidad/asociaciones",

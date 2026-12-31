@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { computeStats, deadlineStatus, filterBySector, nextStepsIcs, toCsv } from "./insights";
+import {
+  computeStats,
+  deadlineStatus,
+  filterApplications,
+  filterByQuery,
+  filterBySector,
+  nextStepsIcs,
+  normalizeSearchText,
+  sortApplications,
+  toCsv,
+} from "./insights";
 import type { Application } from "./types";
 
 const app = (over: Partial<Application>): Application => ({
@@ -41,6 +51,101 @@ describe("filterBySector", () => {
     expect(filterBySector(list, "all")).toHaveLength(2);
     expect(filterBySector(list, "big-law").map((a) => a.id)).toEqual(["a"]);
     expect(filterBySector(list, "none").map((a) => a.id)).toEqual(["b"]);
+  });
+});
+
+describe("normalizeSearchText and filterByQuery", () => {
+  it("normalizes accents, case and whitespace", () => {
+    expect(normalizeSearchText("  Entrevista   Técnica  Ávila ")).toBe("entrevista tecnica avila");
+    expect(normalizeSearchText("Banca de Inversión")).toBe("banca de inversion");
+  });
+
+  it("matches case- and accent-insensitively across firm, role, next_step and notes", () => {
+    const list = [
+      app({ id: "1", firm: "McKinsey & Company", role: "Business Analyst" }),
+      app({ id: "2", firm: "Uría Menéndez", role: "Abogado Júnior", next_step: "Caso práctico" }),
+      app({
+        id: "3",
+        firm: "Bain",
+        notes: "Llamar a Sofía tras la revisión de currículum",
+      }),
+    ];
+    expect(filterByQuery(list, "   ").map((a) => a.id)).toEqual(["1", "2", "3"]);
+    expect(filterByQuery(list, "uria").map((a) => a.id)).toEqual(["2"]);
+    expect(filterByQuery(list, "BUSINESS").map((a) => a.id)).toEqual(["1"]);
+    expect(filterByQuery(list, "practico").map((a) => a.id)).toEqual(["2"]);
+    expect(filterByQuery(list, "sofia").map((a) => a.id)).toEqual(["3"]);
+    expect(filterByQuery(list, "curriculum").map((a) => a.id)).toEqual(["3"]);
+    expect(filterByQuery(list, "inexistente")).toEqual([]);
+  });
+
+  it("combines sector and search filters", () => {
+    const list = [
+      app({ id: "1", firm: "Alfa", industry: "consulting", notes: "Caso de mercado" }),
+      app({ id: "2", firm: "Alfa Law", industry: "big-law", notes: "Caso mercantil" }),
+    ];
+    expect(
+      filterApplications(list, { sector: "consulting", query: "alfa" }).map((a) => a.id),
+    ).toEqual(["1"]);
+    expect(filterApplications(list, { sector: "big-law", query: "mercado" })).toEqual([]);
+  });
+});
+
+describe("sortApplications", () => {
+  it("orders next_step soonest first (overdue before upcoming) with undated last and firm tie-break", () => {
+    const list = [
+      app({ id: "undated-b", firm: "Zeta", next_step_on: null }),
+      app({ id: "later", firm: "Gamma", next_step_on: "2026-12-20" }),
+      app({ id: "overdue", firm: "Delta", next_step_on: "2026-11-28" }),
+      app({ id: "tie-b", firm: "Beta", next_step_on: "2026-12-05" }),
+      app({ id: "tie-a", firm: "Ávila", next_step_on: "2026-12-05" }),
+      app({ id: "undated-a", firm: "Alfa", next_step_on: null }),
+    ];
+    const sorted = sortApplications(list, "next_step");
+    expect(sorted.map((a) => a.id)).toEqual([
+      "overdue",
+      "tie-a",
+      "tie-b",
+      "later",
+      "undated-a",
+      "undated-b",
+    ]);
+    // Input array is not mutated.
+    expect(list[0]?.id).toBe("undated-b");
+  });
+
+  it("orders applied newest first with undated last and firm tie-break", () => {
+    const list = [
+      app({ id: "none", firm: "Alfa", applied_on: null }),
+      app({ id: "old", firm: "Beta", applied_on: "2026-10-01" }),
+      app({ id: "new-b", firm: "Zeta", applied_on: "2026-11-15" }),
+      app({ id: "new-a", firm: "Gamma", applied_on: "2026-11-15" }),
+    ];
+    expect(sortApplications(list, "applied").map((a) => a.id)).toEqual([
+      "new-a",
+      "new-b",
+      "old",
+      "none",
+    ]);
+  });
+
+  it("orders firm A-Z in Spanish locale with role and created_at tie-breakers", () => {
+    const list = [
+      app({ id: "c", firm: "Zeta", role: "Analyst", created_at: "2026-01-01T00:00:00Z" }),
+      app({ id: "b", firm: "Ávila", role: "Senior", created_at: "2026-01-01T00:00:00Z" }),
+      app({ id: "a", firm: "Avila", role: "Associate", created_at: "2026-01-02T00:00:00Z" }),
+      app({ id: "d", firm: "Bain", role: null, created_at: "2026-01-01T00:00:00Z" }),
+    ];
+    expect(sortApplications(list, "firm").map((a) => a.id)).toEqual(["a", "b", "d", "c"]);
+  });
+
+  it("preserves created_at ascending order for created sort", () => {
+    const list = [
+      app({ id: "2", firm: "Beta", created_at: "2026-01-02T00:00:00Z" }),
+      app({ id: "1", firm: "Zeta", created_at: "2026-01-01T00:00:00Z" }),
+      app({ id: "3", firm: "Alfa", created_at: "2026-01-03T00:00:00Z" }),
+    ];
+    expect(sortApplications(list, "created").map((a) => a.id)).toEqual(["1", "2", "3"]);
   });
 });
 

@@ -24,7 +24,7 @@ test("reduced motion collapses every duration token and disables the page transi
   for (const v of ms) expect(v).toBeLessThan(1);
 
   // Nothing is held back for a reveal and no press physics apply.
-  await expect(page.locator('[data-reveal="out"], [data-reveal-stagger="out"]')).toHaveCount(0);
+  await expect(page.locator('[data-reveal="out"]')).toHaveCount(0);
   const button = page.getByRole("button").first();
   const duration = await button.evaluate((el) => getComputedStyle(el).transitionDuration);
   for (const d of duration.split(","))
@@ -35,7 +35,7 @@ test("content is fully visible without JavaScript", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("/");
-  await expect(page.locator('[data-reveal="out"], [data-reveal-stagger="out"]')).toHaveCount(0);
+  await expect(page.locator('[data-reveal="out"]')).toHaveCount(0);
   const hidden = await page
     .locator("main > *, main section")
     .evaluateAll((els) => els.filter((el) => getComputedStyle(el).opacity === "0").length);

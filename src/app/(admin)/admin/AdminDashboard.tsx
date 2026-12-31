@@ -1,11 +1,21 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Field, Input } from "@/components/ui/Form";
 import { Notice } from "@/components/ui/Notice";
 import { Tabs } from "@/components/ui/Tabs";
 import { focusElement, focusHeadingFallback, useListRemovalFocus } from "@/lib/a11y/focus";
 import {
+  formatAdminRole,
+  formatAuditAction,
+  formatAuditTargetTable,
+  formatFlagEnvironment,
+  formatIndustrySlug,
+  formatModerationAction,
+  formatReportCategory,
+  formatReportStatus,
+  formatReportTargetType,
   SUBMISSION_KIND_LABELS,
   SUBMISSION_STATUS_LABELS,
   type AdminMetricRow,
@@ -54,6 +64,8 @@ export function AdminDashboard({
   initialModActions,
   initialSponsorships,
 }: AdminDashboardProps) {
+  const router = useRouter();
+  const [isRefreshingAudit, startAuditRefresh] = useTransition();
   const [statusFilter, setStatusFilter] = useState<"all" | SubmissionStatus>("pending");
   const [submissions, setSubmissions] = useState<SubmissionRecord[]>(initialSubmissions);
   const [flags, setFlags] = useState<FeatureFlagRecord[]>(initialFlags);
@@ -111,16 +123,24 @@ export function AdminDashboard({
     },
   );
 
+  function handleRefreshAudit() {
+    startAuditRefresh(() => {
+      router.refresh();
+    });
+  }
+
   async function handleReview(id: string, status: SubmissionStatus) {
     setFeedback(null);
     setBusyId(id);
+    const currentSubmission = submissions.find((item) => item.id === id);
+    const reviewNote = notes[id] ?? currentSubmission?.review_note ?? "";
     try {
       const res = await fetch(`/api/admin/submissions/${id}`, {
         method: "PATCH",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           status,
-          reviewNote: notes[id] ?? "",
+          reviewNote,
         }),
       });
       const json = (await res.json()) as {
@@ -157,6 +177,12 @@ export function AdminDashboard({
             : item,
         ),
       );
+      setNotes((prev) => {
+        if (!(id in prev)) return prev;
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
       if (!leavesVisibleList) {
         focusElement(submissionFocusRefs.current.get(id) ?? submissionCardRefs.current.get(id));
       }
@@ -164,6 +190,7 @@ export function AdminDashboard({
         message: `Envío marcado como ${SUBMISSION_STATUS_LABELS[status].toLowerCase()}.`,
         tone: "status",
       });
+      router.refresh();
     } catch {
       setFeedback({
         message: "Error de red al guardar la revisión.",
@@ -201,6 +228,7 @@ export function AdminDashboard({
         message: `Flag "${flag.key}" ${json.flag.enabled ? "activado" : "desactivado"} y registrado en auditoría.`,
         tone: "status",
       });
+      router.refresh();
     } catch {
       setFeedback({
         message: "Error de red al actualizar el flag.",
@@ -249,9 +277,10 @@ export function AdminDashboard({
       );
       setModActions((prev) => [json.action!, ...prev]);
       setFeedback({
-        message: "Decisión DSA registrada en moderation_actions.",
+        message: "Decisión DSA registrada en el historial de moderación.",
         tone: "status",
       });
+      router.refresh();
     } catch {
       setFeedback({
         message: "Error de red al registrar la moderación.",
@@ -268,7 +297,7 @@ export function AdminDashboard({
         <div>
           <h1 className={styles.title}>Panel interno</h1>
           <p className={styles.subtitle}>
-            Sesión MFA verificada ({role}
+            Sesión MFA verificada ({formatAdminRole(role)}
             {email ? `, ${email}` : ""}). Toda acción queda registrada en auditoría.
           </p>
         </div>
@@ -352,7 +381,9 @@ export function AdminDashboard({
                             {SUBMISSION_STATUS_LABELS[item.status]}
                           </span>
                           {item.industry_slug ? (
-                            <span className={styles.tag}>{item.industry_slug}</span>
+                            <span className={styles.tag}>
+                              {formatIndustrySlug(item.industry_slug)}
+                            </span>
                           ) : null}
                           <span className={styles.meta}>{formatDateTime(item.created_at)}</span>
                         </div>
@@ -452,9 +483,11 @@ export function AdminDashboard({
                       className={styles.card}
                     >
                       <div className={styles.cardTop}>
-                        <span className={styles.tag}>{report.target_type}</span>
-                        <span className={styles.tag}>{report.category}</span>
-                        <span className={styles.tag}>{report.status}</span>
+                        <span className={styles.tag}>
+                          {formatReportTargetType(report.target_type)}
+                        </span>
+                        <span className={styles.tag}>{formatReportCategory(report.category)}</span>
+                        <span className={styles.tag}>{formatReportStatus(report.status)}</span>
                         <span className={styles.meta}>{formatDateTime(report.created_at)}</span>
                       </div>
                       <p className={styles.meta}>Objetivo: {report.target_id}</p>
@@ -532,10 +565,8 @@ export function AdminDashboard({
                         {modActions.map((act) => (
                           <tr key={act.id}>
                             <td>{formatDateTime(act.created_at)}</td>
-                            <td>
-                              <code>{act.action}</code>
-                            </td>
-                            <td>{act.reason_code}</td>
+                            <td>{formatModerationAction(act.action)}</td>
+                            <td>{formatReportCategory(act.reason_code)}</td>
                             <td>{act.statement_of_reasons}</td>
                           </tr>
                         ))}
@@ -580,7 +611,7 @@ export function AdminDashboard({
                           <td>
                             <span className={styles.tag}>{sp.disclosure_label}</span>
                           </td>
-                          <td>{sp.industry_slugs.join(", ")}</td>
+                          <td>{sp.industry_slugs.map(formatIndustrySlug).join(", ")}</td>
                           <td>
                             {formatDateTime(sp.starts_at)} / {formatDateTime(sp.expires_at)}
                           </td>
@@ -619,7 +650,7 @@ export function AdminDashboard({
                           <code>{flag.key}</code>
                         </td>
                         <td>{flag.enabled ? "Activo" : "Apagado"}</td>
-                        <td>{flag.environments.join(", ")}</td>
+                        <td>{flag.environments.map(formatFlagEnvironment).join(", ")}</td>
                         <td>{flag.note || "-"}</td>
                         <td>
                           {canToggleFlags ? (
@@ -633,7 +664,7 @@ export function AdminDashboard({
                               {flag.enabled ? "Desactivar" : "Activar"}
                             </button>
                           ) : (
-                            <span className={styles.meta}>Solo owner</span>
+                            <span className={styles.meta}>Solo propietario</span>
                           )}
                         </td>
                       </tr>
@@ -685,49 +716,60 @@ export function AdminDashboard({
           {
             id: "audit",
             label: `Auditoría (${initialAudit.length})`,
-            content:
-              initialAudit.length === 0 ? (
-                <p className={styles.feedback}>
-                  No hay entradas visibles en el registro de auditoría para tu rol.
-                </p>
-              ) : (
-                <div
-                  className={styles.tableWrap}
-                  tabIndex={0}
-                  role="region"
-                  aria-label="Registro de auditoría"
-                >
-                  <table className={styles.table}>
-                    <caption className="sr-only">Registro de auditoría</caption>
-                    <thead>
-                      <tr>
-                        <th scope="col">Fecha</th>
-                        <th scope="col">Rol</th>
-                        <th scope="col">Acción</th>
-                        <th scope="col">Objetivo</th>
-                        <th scope="col">Motivo</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {initialAudit.map((entry) => (
-                        <tr key={entry.id}>
-                          <td>{formatDateTime(entry.at)}</td>
-                          <td>{entry.role}</td>
-                          <td>
-                            <code>{entry.action}</code>
-                          </td>
-                          <td>
-                            <code>
-                              {entry.target_table}:{entry.target_id}
-                            </code>
-                          </td>
-                          <td>{entry.reason || "-"}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+            content: (
+              <div>
+                <div className={styles.auditToolbar}>
+                  <button
+                    type="button"
+                    className={styles.btn}
+                    disabled={isRefreshingAudit}
+                    aria-busy={isRefreshingAudit}
+                    onClick={handleRefreshAudit}
+                  >
+                    {isRefreshingAudit ? "Actualizando auditoría…" : "Actualizar auditoría"}
+                  </button>
                 </div>
-              ),
+                {initialAudit.length === 0 ? (
+                  <p className={styles.feedback}>
+                    No hay entradas visibles en el registro de auditoría para tu rol.
+                  </p>
+                ) : (
+                  <div
+                    className={styles.tableWrap}
+                    tabIndex={0}
+                    role="region"
+                    aria-label="Registro de auditoría"
+                  >
+                    <table className={styles.table}>
+                      <caption className="sr-only">Registro de auditoría</caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">Fecha</th>
+                          <th scope="col">Rol</th>
+                          <th scope="col">Acción</th>
+                          <th scope="col">Objetivo</th>
+                          <th scope="col">Motivo</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {initialAudit.map((entry) => (
+                          <tr key={entry.id}>
+                            <td>{formatDateTime(entry.at)}</td>
+                            <td>{formatAdminRole(entry.role)}</td>
+                            <td>{formatAuditAction(entry.action)}</td>
+                            <td>
+                              {formatAuditTargetTable(entry.target_table)}{" "}
+                              <code>{entry.target_id}</code>
+                            </td>
+                            <td>{entry.reason || "-"}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            ),
           },
         ]}
       />
