@@ -291,6 +291,10 @@
   cursor: pointer;
 }
 
+.taskCheckAuto {
+  cursor: default;
+}
+
 .checkbox {
   flex: none;
   inline-size: 1.25rem;
@@ -298,6 +302,10 @@
   margin-block-start: 0.125rem;
   accent-color: var(--color-accent);
   cursor: pointer;
+}
+
+.checkbox:disabled {
+  cursor: default;
 }
 
 .checkbox:focus-visible {
@@ -673,6 +681,10 @@
   color: var(--color-text-muted);
 }
 
+.gymMetricAction {
+  margin: 0;
+}
+
 .dataPanel {
   display: grid;
   gap: var(--space-4);
@@ -706,6 +718,54 @@
   gap: var(--space-3);
 }
 
+.hiddenFileInput {
+  display: none;
+}
+
+.restoreBox {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: color-mix(in oklch, var(--color-accent) 7%, var(--color-surface));
+  border: 1px solid color-mix(in oklch, var(--color-accent) 35%, var(--color-border));
+  border-radius: var(--radius-lg);
+}
+
+.restoreBox:focus-visible,
+.confirmBox:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.restoreSummary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.restoreStat {
+  display: grid;
+  gap: var(--space-0-5);
+  min-inline-size: 0;
+}
+
+.restoreTerm {
+  font: 500 var(--text-xs) / 1.35 var(--font-sans);
+  color: var(--color-text-muted);
+}
+
+.restoreValue {
+  margin: 0;
+  font: 600 var(--text-sm) / 1.35 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
+  color: var(--color-text);
+}
+
 .confirmBox {
   display: grid;
   gap: var(--space-3);
@@ -729,8 +789,22 @@
   gap: var(--space-3);
 }
 
+.statusWrap {
+  margin: 0;
+}
+
 .statusNote {
   margin: 0;
-  font: 500 var(--text-sm) / 1.4 var(--font-sans);
+  font: 500 var(--text-sm) / 1.45 var(--font-sans);
   color: var(--color-accent);
+}
+
+.statusError {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  background: color-mix(in oklch, var(--color-danger) 8%, var(--color-surface));
+  border: 1px solid color-mix(in oklch, var(--color-danger) 35%, var(--color-border));
+  border-radius: var(--radius-md);
+  font: 500 var(--text-sm) / 1.45 var(--font-sans);
+  color: var(--color-danger);
 }

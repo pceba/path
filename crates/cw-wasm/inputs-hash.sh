@@ -10,7 +10,7 @@
 set -eu
 cd "$(dirname "$0")/../.."
 git ls-files -s -- crates/cw-domain crates/cw-classify crates/cw-lexicon crates/cw-match \
-    crates/cw-cv crates/cw-match-wasm crates/cw-cv-wasm Cargo.toml Cargo.lock \
+    crates/cw-cv crates/cw-match-wasm crates/cw-cv-wasm crates/cw-pdf-wasm Cargo.toml Cargo.lock \
     config/rules.yaml config/lexicon.yaml config/companies.yaml \
   | grep -v '/tests/' | grep -v 'inputs-hash.sh' | grep -v 'build.sh' \
   | sha256sum | cut -d' ' -f1
