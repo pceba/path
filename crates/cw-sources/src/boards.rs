@@ -12,6 +12,7 @@
 //! the `fetch_*` functions add the HTTP call. Serde structs describe only the fields we read.
 
 use cw_domain::{RawPosting, Source};
+use futures::{StreamExt, TryStreamExt};
 use serde::Deserialize;
 use serde_json::Value;
 
@@ -314,6 +315,7 @@ pub fn parse_workable(payload: Value, company: &str) -> Result<Vec<RawPosting>, 
 pub const SMARTRECRUITERS_API: &str = "https://api.smartrecruiters.com";
 const SMARTRECRUITERS_PAGE: usize = 100;
 const SMARTRECRUITERS_MAX_PAGES: usize = 5;
+const SMARTRECRUITERS_PAGE_CONCURRENCY: usize = 4;
 
 #[derive(Deserialize)]
 struct SmartPayload {
@@ -349,13 +351,8 @@ struct SmartLabel {
     label: Option<String>,
 }
 
-pub fn parse_smartrecruiters(
-    payload: &Value,
-    company: &str,
-    slug: &str,
-) -> Result<Vec<RawPosting>, FetchError> {
-    let payload: SmartPayload = serde_json::from_value(payload.clone())?;
-    Ok(payload
+fn smart_payload_to_postings(payload: SmartPayload, company: &str, slug: &str) -> Vec<RawPosting> {
+    payload
         .content
         .into_iter()
         .map(|item| {
@@ -379,7 +376,16 @@ pub fn parse_smartrecruiters(
                 posted_at: parse_datetime(&item.released_date),
             }
         })
-        .collect())
+        .collect()
+}
+
+pub fn parse_smartrecruiters(
+    payload: &Value,
+    company: &str,
+    slug: &str,
+) -> Result<Vec<RawPosting>, FetchError> {
+    let payload: SmartPayload = serde_json::from_value(payload.clone())?;
+    Ok(smart_payload_to_postings(payload, company, slug))
 }
 
 /// Spain only (a server-side filter) keeps paging short; capped at five pages of 100.
@@ -390,22 +396,41 @@ pub async fn fetch_smartrecruiters(
     slug: &str,
 ) -> Result<Vec<RawPosting>, FetchError> {
     let url = format!("{api_base}/v1/companies/{slug}/postings");
-    let mut items = Vec::new();
-    for page in 0..SMARTRECRUITERS_MAX_PAGES {
-        let query = [
-            ("limit", SMARTRECRUITERS_PAGE.to_string()),
-            ("offset", (page * SMARTRECRUITERS_PAGE).to_string()),
-            ("country", "es".to_owned()),
-        ];
-        let data = client.get_json(&url, &query).await?;
-        let (total, empty) = {
-            let payload: SmartPayload = serde_json::from_value(data.clone())?;
-            (payload.total_found, payload.content.is_empty())
-        };
-        items.extend(parse_smartrecruiters(&data, company, slug)?);
-        if (page + 1) * SMARTRECRUITERS_PAGE >= total || empty {
-            break;
-        }
+    let first_query = [
+        ("limit", SMARTRECRUITERS_PAGE.to_string()),
+        ("offset", "0".to_owned()),
+        ("country", "es".to_owned()),
+    ];
+    let first_data = client.get_json(&url, &first_query).await?;
+    let first_payload: SmartPayload = serde_json::from_value(first_data)?;
+    let total_found = first_payload.total_found;
+    let first_empty = first_payload.content.is_empty();
+    let mut items = smart_payload_to_postings(first_payload, company, slug);
+    if first_empty || SMARTRECRUITERS_PAGE >= total_found {
+        return Ok(items);
+    }
+
+    let total_pages = total_found
+        .div_ceil(SMARTRECRUITERS_PAGE)
+        .min(SMARTRECRUITERS_MAX_PAGES);
+    let url_ref = &url;
+    // `buffered` keeps pages in ascending offset order so returned postings stay deterministic.
+    let batches: Vec<Vec<RawPosting>> = futures::stream::iter(1..total_pages)
+        .map(|page| async move {
+            let query = [
+                ("limit", SMARTRECRUITERS_PAGE.to_string()),
+                ("offset", (page * SMARTRECRUITERS_PAGE).to_string()),
+                ("country", "es".to_owned()),
+            ];
+            let data = client.get_json(url_ref, &query).await?;
+            let payload: SmartPayload = serde_json::from_value(data)?;
+            Ok::<Vec<RawPosting>, FetchError>(smart_payload_to_postings(payload, company, slug))
+        })
+        .buffered(SMARTRECRUITERS_PAGE_CONCURRENCY)
+        .try_collect()
+        .await?;
+    for batch in batches {
+        items.extend(batch);
     }
     Ok(items)
 }
@@ -500,5 +525,98 @@ mod tests {
             .unwrap();
         assert_eq!(items.len(), 130);
         assert_eq!(items[0].url, "https://jobs.smartrecruiters.com/acme/0");
+    }
+
+    #[tokio::test]
+    async fn smartrecruiters_fetches_remaining_pages_concurrently_in_offset_order() {
+        use std::sync::{Arc, Mutex};
+        use std::time::Instant;
+        use wiremock::{Request, Respond};
+
+        struct DelayedPageResponder {
+            offset: usize,
+            arrivals: Arc<Mutex<Vec<(usize, Instant)>>>,
+            delay: Duration,
+            body: Value,
+        }
+
+        impl Respond for DelayedPageResponder {
+            fn respond(&self, _request: &Request) -> ResponseTemplate {
+                self.arrivals
+                    .lock()
+                    .unwrap()
+                    .push((self.offset, Instant::now()));
+                ResponseTemplate::new(200)
+                    .set_delay(self.delay)
+                    .set_body_json(self.body.clone())
+            }
+        }
+
+        let server = MockServer::start().await;
+        let arrivals = Arc::new(Mutex::new(Vec::new()));
+        let base_delay = Duration::from_millis(150);
+
+        for page in 0..SMARTRECRUITERS_MAX_PAGES {
+            let offset = page * SMARTRECRUITERS_PAGE;
+            let content: Vec<Value> = (offset..offset + SMARTRECRUITERS_PAGE)
+                .map(|i| json!({"id": i.to_string(), "name": format!("Junior {i}")}))
+                .collect();
+            // Make offset 100 finish after offsets 200-400 to prove output still follows offset order.
+            let delay = if page == 1 {
+                base_delay + Duration::from_millis(40)
+            } else {
+                base_delay
+            };
+            Mock::given(method("GET"))
+                .and(path("/v1/companies/bigco/postings"))
+                .and(query_param("offset", offset.to_string()))
+                .and(query_param("country", "es"))
+                .respond_with(DelayedPageResponder {
+                    offset,
+                    arrivals: Arc::clone(&arrivals),
+                    delay,
+                    body: json!({"totalFound": 500, "content": content}),
+                })
+                .expect(1)
+                .mount(&server)
+                .await;
+        }
+
+        let client = HttpClient::new()
+            .unwrap()
+            .with_backoff(Duration::from_millis(1));
+        let started = Instant::now();
+        let items = fetch_smartrecruiters(&client, &server.uri(), "BigCo", "bigco")
+            .await
+            .unwrap();
+        let elapsed = started.elapsed();
+
+        // 5 serial pages at 150ms+ each would take >= 790ms; 2 round-trips take ~340ms.
+        assert!(
+            elapsed < Duration::from_millis(650),
+            "expected remaining pages to run in parallel, took {elapsed:?}"
+        );
+
+        let recorded = arrivals.lock().unwrap();
+        assert_eq!(recorded.len(), SMARTRECRUITERS_MAX_PAGES);
+        assert_eq!(recorded[0].0, 0, "page 0 must be fetched first");
+        let wave2: Vec<Instant> = recorded
+            .iter()
+            .filter(|(offset, _)| *offset >= SMARTRECRUITERS_PAGE)
+            .map(|(_, at)| *at)
+            .collect();
+        assert_eq!(wave2.len(), 4);
+        let wave2_first = *wave2.iter().min().unwrap();
+        let wave2_last = *wave2.iter().max().unwrap();
+        assert!(
+            wave2_last.duration_since(wave2_first) < Duration::from_millis(120),
+            "expected offsets 100..=400 to overlap in flight, spread was {:?}",
+            wave2_last.duration_since(wave2_first)
+        );
+
+        assert_eq!(items.len(), 500);
+        for (idx, item) in items.iter().enumerate() {
+            assert_eq!(item.external_id, idx.to_string());
+        }
     }
 }
