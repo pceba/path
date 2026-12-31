@@ -1250,6 +1250,11 @@ reset role;
 -- ---------------------------------------------------------------------------------------------
 -- 11. practice_requests INSERT RLS enforces recipient eligibility (active, visible, 18+ declared)
 -- ---------------------------------------------------------------------------------------------
+-- Restore c003's practice_profile to visible after section 10c's moderation hide check
+update public.practice_profiles
+set active = true, status = 'visible'
+where user_id = '00000000-0000-0000-0000-00000000c003';
+
 select ok(
   not has_function_privilege('anon', 'public.is_eligible_practice_recipient(uuid)', 'execute'),
   'anon holds no execute privilege on is_eligible_practice_recipient'
