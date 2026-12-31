@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { MODE_META, type ModeId } from "@/lib/practice/mode-meta";
+import type { SelectedQuestion } from "./PracticeApp";
 
 const INDUSTRY_MODE: Record<string, ModeId> = {
   consultoria: "consultoria",
@@ -30,17 +31,46 @@ export function resolveInitialMode(
 }
 
 /**
- * Reads `?modo=` and `?industria=` inside a `<Suspense fallback={null}>` boundary so
- * `/preparacion/practica-ia` stays statically prerendered without remounting `PracticeApp` on
- * hydration.
+ * Reads `?pregunta=`, `?modo=`, and `?industria=` inside a `<Suspense fallback={null}>` boundary
+ * so `/preparacion/practica-ia` stays statically prerendered without remounting `PracticeApp` on
+ * hydration. Dynamically imports the question bank only when `?pregunta=` is present so First Load
+ * JS stays lean.
  */
-export function PracticeModeParamSync({ onResolve }: { onResolve: (mode: ModeId) => void }) {
+export function PracticeModeParamSync({
+  onResolve,
+  onResolveQuestion,
+}: {
+  onResolve: (mode: ModeId) => void;
+  onResolveQuestion: (question: SelectedQuestion) => void;
+}) {
   const searchParams = useSearchParams();
+  const pregunta = searchParams.get("pregunta");
   const resolved = resolveInitialMode(searchParams.get("modo"), searchParams.get("industria"));
 
   useEffect(() => {
-    if (resolved) onResolve(resolved);
-  }, [resolved, onResolve]);
+    let cancelled = false;
+    if (pregunta) {
+      void import("@/lib/question-bank/questions").then(({ findQuestion }) => {
+        if (cancelled) return;
+        const found = findQuestion(pregunta);
+        if (found) {
+          onResolveQuestion({
+            id: found.id,
+            topic: found.topic,
+            text: found.text,
+            mode: found.mode,
+          });
+          return;
+        }
+        if (resolved) onResolve(resolved);
+      });
+    } else if (resolved) {
+      onResolve(resolved);
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [pregunta, resolved, onResolve, onResolveQuestion]);
 
   return null;
 }

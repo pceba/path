@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { type ChangeEvent, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -23,11 +23,16 @@ import {
   exportAllStudyData,
   exportStudyNotesMarkdown,
   getStudyStorageFingerprint,
+  importAllStudyData,
+  parseStudyBackup,
   resetAllStudyData,
+  type StudyBackupSummary,
+  type StudyDataBackup,
   type StudySnapshot,
 } from "@/lib/study/aggregate";
 import {
   daysUntilInterview,
+  deriveAutoCompletedTaskIds,
   generateStudyPlan,
   HORIZONS,
   isValidIndustrySlug,
@@ -37,11 +42,24 @@ import {
   TASK_KIND_LABELS,
   togglePlanTask,
   toLocalIsoDate,
+  type PlanAutoSyncProgress,
   type StudyHorizon,
 } from "@/lib/study/planner";
 import styles from "./study-cockpit.module.css";
 
 const SERVER_FINGERPRINT = "";
+const MAX_BACKUP_FILE_BYTES = 2 * 1024 * 1024;
+
+type PendingRestore = {
+  fileName: string;
+  backup: StudyDataBackup;
+  summary: StudyBackupSummary;
+};
+
+type StatusFeedback = {
+  tone: "info" | "error";
+  text: string;
+};
 
 /** The photo of the guide, cropped as a strip. Decorative: the name is right below. */
 function IndustryPhoto({ slug }: { slug: IndustrySlug }) {
@@ -132,22 +150,66 @@ export function StudyCockpit() {
 
   const [industryOverride, setIndustryOverride] = useState<IndustrySlug | null>(null);
   const [confirmingReset, setConfirmingReset] = useState(false);
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [pendingRestore, setPendingRestore] = useState<PendingRestore | null>(null);
+  const [statusFeedback, setStatusFeedback] = useState<StatusFeedback | null>(null);
   const resetTriggerRef = useRef<HTMLButtonElement>(null);
   const confirmBoxRef = useRef<HTMLDivElement>(null);
+  const restoreTriggerRef = useRef<HTMLButtonElement>(null);
+  const restoreConfirmRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useReturnFocus(confirmingReset, resetTriggerRef, undefined, {
     initialFocusRef: confirmBoxRef,
+  });
+  useReturnFocus(Boolean(pendingRestore), restoreTriggerRef, undefined, {
+    initialFocusRef: restoreConfirmRef,
   });
 
   const activeIndustry: IndustrySlug =
     industryOverride ?? queryIndustry ?? snapshot.plan?.industry ?? "consultoria";
   const activeHorizon: StudyHorizon = snapshot.plan?.horizon ?? "2-semanas";
   const activeDate: string = snapshot.plan?.interviewDate ?? "";
-  const completedTaskIds = useMemo(
-    () => new Set(snapshot.plan?.completedTaskIds ?? []),
-    [snapshot.plan],
+
+  const autoSyncProgress = useMemo<PlanAutoSyncProgress>(() => {
+    const readChaptersByIndustry: Partial<Record<IndustrySlug, readonly string[]>> = {};
+    const completedSimulators: IndustrySlug[] = [];
+    for (const item of snapshot.byIndustry) {
+      if (item.readSlugs.length > 0) {
+        readChaptersByIndustry[item.slug] = item.readSlugs;
+      }
+      if (item.simulatorDone) {
+        completedSimulators.push(item.slug);
+      }
+    }
+    const hasGymPractice =
+      snapshot.gym.mathTotalAttempted > 0 ||
+      snapshot.gym.mathBestStreak > 0 ||
+      snapshot.gym.mathBestSprint > 0 ||
+      snapshot.gym.exhibitMastered > 0 ||
+      snapshot.gym.exhibitRounds > 0 ||
+      snapshot.gym.flashcardsReviewed > 0 ||
+      snapshot.gym.flashcardsMastered > 0;
+
+    return {
+      readChaptersByIndustry,
+      completedSimulators,
+      hasGymPractice,
+      questionsPracticed: snapshot.gym.questionsPracticed,
+      aiPracticeSessions: snapshot.gym.aiPracticeSessions,
+    };
+  }, [snapshot]);
+
+  const autoCompletedTaskIds = useMemo(
+    () => new Set(deriveAutoCompletedTaskIds(activeIndustry, activeHorizon, autoSyncProgress)),
+    [activeIndustry, activeHorizon, autoSyncProgress],
   );
+  const completedTaskIds = useMemo(() => {
+    const merged = new Set(snapshot.plan?.completedTaskIds ?? []);
+    for (const id of autoCompletedTaskIds) {
+      merged.add(id);
+    }
+    return merged;
+  }, [snapshot.plan, autoCompletedTaskIds]);
 
   const phases = useMemo(
     () => generateStudyPlan(activeIndustry, activeHorizon),
@@ -210,7 +272,7 @@ export function StudyCockpit() {
     const md = exportStudyNotesMarkdown();
     const today = toLocalIsoDate();
     downloadBlobFile(`path-apuntes-${today}.md`, md, "text/markdown;charset=utf-8");
-    setStatusMessage("Apuntes descargados en formato Markdown.");
+    setStatusFeedback({ tone: "info", text: "Apuntes descargados en formato Markdown." });
   }
 
   function handleDownloadBackup() {
@@ -221,14 +283,76 @@ export function StudyCockpit() {
       `${JSON.stringify(data, null, 2)}\n`,
       "application/json;charset=utf-8",
     );
-    setStatusMessage("Copia local descargada en JSON.");
+    setStatusFeedback({ tone: "info", text: "Copia local descargada en JSON." });
+  }
+
+  async function handleRestoreFileChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    if (file.size > MAX_BACKUP_FILE_BYTES) {
+      setPendingRestore(null);
+      setStatusFeedback({
+        tone: "error",
+        text: "El archivo es demasiado grande para ser una copia local de Path. Elige tu archivo path-estudio-*.json.",
+      });
+      return;
+    }
+
+    let rawText: string;
+    try {
+      rawText = await file.text();
+    } catch {
+      setPendingRestore(null);
+      setStatusFeedback({
+        tone: "error",
+        text: "No se pudo leer el archivo seleccionado. Inténtalo de nuevo con un JSON válido de Path.",
+      });
+      return;
+    }
+
+    const parsed = parseStudyBackup(rawText);
+    if (!parsed.ok) {
+      setPendingRestore(null);
+      setStatusFeedback({ tone: "error", text: parsed.error });
+      return;
+    }
+
+    setConfirmingReset(false);
+    setStatusFeedback(null);
+    setPendingRestore({
+      fileName: file.name,
+      backup: parsed.backup,
+      summary: parsed.summary,
+    });
+  }
+
+  function handleConfirmRestore() {
+    if (!pendingRestore) return;
+    const result = importAllStudyData(pendingRestore.backup);
+    if (!result.ok) {
+      setPendingRestore(null);
+      setStatusFeedback({ tone: "error", text: result.error });
+      return;
+    }
+    setIndustryOverride(null);
+    setPendingRestore(null);
+    setStatusFeedback({
+      tone: "info",
+      text: "Copia local restaurada. Tu progreso y tu plan ya están actualizados en este navegador.",
+    });
   }
 
   function handleConfirmReset() {
     resetAllStudyData();
     setIndustryOverride(null);
     setConfirmingReset(false);
-    setStatusMessage("Se han borrado todos tus datos locales de estudio en este navegador.");
+    setPendingRestore(null);
+    setStatusFeedback({
+      tone: "info",
+      text: "Se han borrado todos tus datos locales de estudio en este navegador.",
+    });
   }
 
   const mathAccuracy =
@@ -431,6 +555,7 @@ export function StudyCockpit() {
                 </div>
                 <ul className={styles.taskList}>
                   {phase.tasks.map((task) => {
+                    const isAutoDone = autoCompletedTaskIds.has(task.id);
                     const checked = completedTaskIds.has(task.id);
                     const checkboxId = `plan-task-${task.id}`;
                     return (
@@ -438,13 +563,19 @@ export function StudyCockpit() {
                         key={task.id}
                         className={`${styles.taskRow} ${checked ? styles.taskDone : ""}`}
                       >
-                        <label htmlFor={checkboxId} className={styles.taskCheck}>
+                        <label
+                          htmlFor={checkboxId}
+                          className={`${styles.taskCheck} ${isAutoDone ? styles.taskCheckAuto : ""}`}
+                        >
                           <input
                             id={checkboxId}
                             type="checkbox"
                             className={styles.checkbox}
                             checked={checked}
-                            onChange={() => handleToggleTask(task.id)}
+                            disabled={isAutoDone}
+                            onChange={() => {
+                              if (!isAutoDone) handleToggleTask(task.id);
+                            }}
                           />
                           <span className={styles.taskContent}>
                             <span className={styles.taskTitleRow}>
@@ -452,6 +583,11 @@ export function StudyCockpit() {
                               <Tag tone={checked ? "success" : "neutral"} variant="mono">
                                 {TASK_KIND_LABELS[task.kind]}
                               </Tag>
+                              {isAutoDone ? (
+                                <Tag tone="success" variant="outline">
+                                  Automático
+                                </Tag>
+                              ) : null}
                             </span>
                             <span className={styles.taskDetail}>{task.detail}</span>
                           </span>
@@ -641,7 +777,7 @@ export function StudyCockpit() {
               {snapshot.gym.mathBestSprint}.
               {mathAccuracy !== null ? ` Precisión: ${mathAccuracy} %.` : ""}
             </p>
-            <Link href={ROUTES.exercises} className={styles.inlineLink}>
+            <Link href={`${ROUTES.exercises}#gimnasio-h`} className={styles.inlineLink}>
               Abrir cálculo mental <span aria-hidden="true">→</span>
             </Link>
           </li>
@@ -652,7 +788,7 @@ export function StudyCockpit() {
             <p className={styles.gymDetail}>
               Rondas completadas: {snapshot.gym.exhibitRounds}. Tablas y gráficos de entrevista.
             </p>
-            <Link href={ROUTES.exercises} className={styles.inlineLink}>
+            <Link href={`${ROUTES.exercises}#exhibit-drill-h`} className={styles.inlineLink}>
               Abrir Exhibit Drill <span aria-hidden="true">→</span>
             </Link>
           </li>
@@ -663,7 +799,7 @@ export function StudyCockpit() {
             <p className={styles.gymDetail}>
               Tarjetas repasadas en total: {snapshot.gym.flashcardsReviewed}.
             </p>
-            <Link href={ROUTES.exercises} className={styles.inlineLink}>
+            <Link href={`${ROUTES.exercises}#flashcards-h`} className={styles.inlineLink}>
               Repasar tarjetas <span aria-hidden="true">→</span>
             </Link>
           </li>
@@ -698,8 +834,8 @@ export function StudyCockpit() {
           <div className={styles.dataCopy}>
             <h3 className={styles.dataTitle}>Tus datos en este navegador</h3>
             <p className={styles.dataText}>
-              Puedes descargar una copia completa en JSON antes de cambiar de dispositivo o empezar
-              de cero cuando termines un proceso.
+              Descarga una copia completa en JSON antes de cambiar de dispositivo, restáurala en
+              otro navegador sin crear cuenta o empieza de cero cuando termines un proceso.
             </p>
           </div>
 
@@ -707,16 +843,82 @@ export function StudyCockpit() {
             <Button variant="secondary" onClick={handleDownloadBackup}>
               Descargar copia local (JSON)
             </Button>
+            <Button
+              ref={restoreTriggerRef}
+              variant="secondary"
+              onClick={() => {
+                setConfirmingReset(false);
+                fileInputRef.current?.click();
+              }}
+            >
+              Restaurar copia local (JSON)
+            </Button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".json,application/json"
+              tabIndex={-1}
+              aria-hidden="true"
+              className={styles.hiddenFileInput}
+              onChange={handleRestoreFileChange}
+            />
             {!confirmingReset ? (
               <Button
                 ref={resetTriggerRef}
                 variant="ghost"
-                onClick={() => setConfirmingReset(true)}
+                onClick={() => {
+                  setPendingRestore(null);
+                  setConfirmingReset(true);
+                }}
               >
                 Reiniciar estudio local
               </Button>
             ) : null}
           </div>
+
+          {pendingRestore ? (
+            <div
+              ref={restoreConfirmRef}
+              tabIndex={-1}
+              className={styles.restoreBox}
+              role="region"
+              aria-label="Confirmar restauración local"
+            >
+              <p className={styles.confirmText}>
+                Vas a restaurar la copia <strong>{pendingRestore.fileName}</strong>. Esto sustituirá
+                tu plan, capítulos leídos, apuntes y resultados actuales en este navegador.
+              </p>
+              <dl className={styles.restoreSummary}>
+                <div className={styles.restoreStat}>
+                  <dt className={styles.restoreTerm}>Exportado</dt>
+                  <dd className={styles.restoreValue}>
+                    {formatSavedDate(pendingRestore.summary.exportedAt) ||
+                      pendingRestore.summary.exportedAt.slice(0, 10)}
+                  </dd>
+                </div>
+                <div className={styles.restoreStat}>
+                  <dt className={styles.restoreTerm}>Capítulos leídos</dt>
+                  <dd className={styles.restoreValue}>{pendingRestore.summary.chaptersRead}</dd>
+                </div>
+                <div className={styles.restoreStat}>
+                  <dt className={styles.restoreTerm}>Simuladores</dt>
+                  <dd className={styles.restoreValue}>{pendingRestore.summary.simulatorsDone}</dd>
+                </div>
+                <div className={styles.restoreStat}>
+                  <dt className={styles.restoreTerm}>Guardados y apuntes</dt>
+                  <dd className={styles.restoreValue}>{pendingRestore.summary.notesCount}</dd>
+                </div>
+              </dl>
+              <div className={styles.confirmActions}>
+                <Button variant="primary" onClick={handleConfirmRestore}>
+                  Sí, restaurar copia
+                </Button>
+                <Button variant="secondary" onClick={() => setPendingRestore(null)}>
+                  Cancelar
+                </Button>
+              </div>
+            </div>
+          ) : null}
 
           {confirmingReset ? (
             <div
@@ -741,11 +943,20 @@ export function StudyCockpit() {
             </div>
           ) : null}
 
-          {statusMessage ? (
-            <p role="status" className={styles.statusNote}>
-              {statusMessage}
-            </p>
-          ) : null}
+          <div
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            className={statusFeedback ? styles.statusWrap : "sr-only"}
+          >
+            {statusFeedback ? (
+              <p
+                className={statusFeedback.tone === "error" ? styles.statusError : styles.statusNote}
+              >
+                {statusFeedback.text}
+              </p>
+            ) : null}
+          </div>
         </div>
       </section>
     </div>

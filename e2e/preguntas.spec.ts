@@ -34,7 +34,7 @@ test("the bank lists every type with its rubric and a practice link", async ({ p
   await expect(first.locator("ul > li")).toHaveCount(4);
   await expect(first.getByRole("link", { name: /Practicar con IA/ })).toHaveAttribute(
     "href",
-    /^\/preparacion\/practica-ia\?modo=[a-z]+$/,
+    /^\/preparacion\/practica-ia\?modo=[a-z]+&pregunta=[a-z0-9-]+$/,
   );
   for (const li of await blocks(page).all()) await expect(li.locator("ul > li")).toHaveCount(4);
 });

@@ -5,9 +5,9 @@
 //   page_client-reference-manifest `entryJSFiles` (layouts + page + error boundaries), gzipped.
 // Rules:
 //   1. No route may exceed BUDGET_KB (gzip) of First Load JS.
-//   2. Neither WASM engine (`cw_match_wasm` or `cw_cv_wasm`) may be part of any route's First Load
-//      JS, except the routes in WASM_ALLOWED. Dynamic imports are not in `entryJSFiles`, so they
-//      pass by construction; a static import fails.
+//   2. None of the WASM engines (`cw_match_wasm`, `cw_cv_wasm`, or `cw_pdf_wasm`) may be part of
+//      any route's First Load JS, except the routes in WASM_ALLOWED. Dynamic imports are not in
+//      `entryJSFiles`, so they pass by construction; a static import fails.
 //   3. Each committed `.wasm` binary stays within its gzipped size budget.
 // Usage: node scripts/bundle-budget.mjs [--json]   (BUDGET_KB overrides the default 200)
 
@@ -21,7 +21,8 @@ const BUDGET_KB = Number(process.env.BUDGET_KB ?? 200);
 const WASM_ALLOWED = new Set(["/encaje", "/dev/encaje"]); // /dev/* only exists outside production
 const WASM_BUDGETS = [
   { file: "src/lib/wasm/cw_match_wasm_bg.wasm", maxKb: 160 },
-  { file: "src/lib/wasm/cw_cv_wasm_bg.wasm", maxKb: 800 },
+  { file: "src/lib/wasm/cw_cv_wasm_bg.wasm", maxKb: 250 },
+  { file: "src/lib/wasm/cw_pdf_wasm_bg.wasm", maxKb: 700 },
 ];
 
 const gz = new Map();
@@ -41,7 +42,7 @@ const chunkNames = fs.readdirSync(chunkDir).filter((f) => f.endsWith(".js"));
 const text = Object.fromEntries(
   chunkNames.map((f) => [f, fs.readFileSync(path.join(chunkDir, f), "utf8")]),
 );
-const wasmChunks = new Set(chunkNames.filter((f) => /cw_(?:match_|cv_)?wasm/.test(text[f])));
+const wasmChunks = new Set(chunkNames.filter((f) => /cw_(?:match_|cv_|pdf_)?wasm/.test(text[f])));
 // Iterate over a snapshot: growing the set while scanning made the result depend on hash order.
 const glue = [...wasmChunks];
 for (const f of chunkNames) {

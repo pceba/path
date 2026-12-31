@@ -53,18 +53,49 @@ export async function downloadPracticeTranscript(
 type Phase = "setup" | "chat" | "feedback";
 type PracticeAction = "chat" | "feedback";
 
+/** Serializable question selected from the question bank (`?pregunta=<id>`). */
+export type SelectedQuestion = {
+  id: string;
+  topic: string;
+  text: string;
+  mode: ModeId;
+};
+
+/**
+ * Appends a Spanish interviewer instruction so the session opens with the chosen bank question
+ * while keeping `START_MESSAGE` (`[INICIO]`) unchanged.
+ */
+export function buildPracticeSystemPrompt(
+  baseSystem: string,
+  selectedQuestion: SelectedQuestion | null,
+): string {
+  if (!selectedQuestion) return baseSystem;
+  return `${baseSystem}\n\nPregunta seleccionada del banco (tema: ${selectedQuestion.topic}):\n«${selectedQuestion.text}»\nCuando recibas ${START_MESSAGE}, empieza la entrevista planteando exactamente esta pregunta y lleva el resto de la sesión a partir de ella.`;
+}
+
+/** Clears the selected bank question when the user switches to a different practice mode. */
+export function resolveSelectedQuestionOnModeChange(
+  currentMode: ModeId,
+  nextMode: ModeId,
+  selectedQuestion: SelectedQuestion | null,
+): SelectedQuestion | null {
+  return nextMode !== currentMode ? null : selectedQuestion;
+}
+
 /**
  * The practice workspace. The conversation lives in this component's memory and is never stored;
  * the only thing kept in the browser is the score of each finished session (`HistoryPanel`). The
  * only thing that leaves the tab is the request to the provider the user chose.
  */
-/** `initialMode` comes from `?modo=` on the page (the question bank links here). */
+/** `initialMode` and `initialQuestion` come from `?modo=` / `?pregunta=` on the page. */
 export function PracticeApp({
   initialMode,
+  initialQuestion,
   syncFromUrl = false,
 }: {
   initialMode?: ModeId;
-  /** When true, reads `?modo=`/`?industria=` inside an internal `<Suspense>` boundary without remounting. */
+  initialQuestion?: SelectedQuestion;
+  /** When true, reads `?pregunta=`/`?modo=`/`?industria=` inside an internal `<Suspense>` boundary without remounting. */
   syncFromUrl?: boolean;
 } = {}) {
   const [provider, setProvider] = useState<ProviderId>("gemini");
@@ -73,10 +104,19 @@ export function PracticeApp({
     anthropic: PROVIDERS.anthropic.defaultModel,
     openai: PROVIDERS.openai.defaultModel,
   });
-  const [mode, setMode] = useState<ModeId>(initialMode ?? "consultoria");
+  const [mode, setMode] = useState<ModeId>(initialQuestion?.mode ?? initialMode ?? "consultoria");
+  const [selectedQuestion, setSelectedQuestion] = useState<SelectedQuestion | null>(
+    initialQuestion ?? null,
+  );
   const userPickedMode = useRef(false);
   const handleUrlMode = useCallback((resolved: ModeId) => {
     if (!userPickedMode.current) setMode(resolved);
+  }, []);
+  const handleUrlQuestion = useCallback((question: SelectedQuestion) => {
+    if (!userPickedMode.current) {
+      setMode(question.mode);
+      setSelectedQuestion(question);
+    }
   }, []);
   const [phase, setPhase] = useState<Phase>("setup");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -194,8 +234,9 @@ export function PracticeApp({
       }
       if (controller.signal.aborted) return;
 
+      const system = buildPracticeSystemPrompt(modeRuntime.system, selectedQuestion);
       const reply = await streamChat(
-        { provider, key: stored.key, model, system: modeRuntime.system, messages: thread },
+        { provider, key: stored.key, model, system, messages: thread },
         {
           signal: controller.signal,
           onText: (t) => {
@@ -350,6 +391,12 @@ export function PracticeApp({
     }
   }
 
+  function handleModeChange(nextMode: ModeId) {
+    userPickedMode.current = true;
+    setMode(nextMode);
+    setSelectedQuestion((current) => resolveSelectedQuestionOnModeChange(mode, nextMode, current));
+  }
+
   const userTurns = messages.filter((m) => m.role === "user" && m.content !== START_MESSAGE).length;
   const lastIsUser = messages.at(-1)?.role === "user";
 
@@ -374,17 +421,13 @@ export function PracticeApp({
               </>
             }
           />
-          <ModePicker
-            value={mode}
-            onChange={(next) => {
-              userPickedMode.current = true;
-              setMode(next);
-            }}
-            locked={phase !== "setup"}
-          />
+          <ModePicker value={mode} onChange={handleModeChange} locked={phase !== "setup"} />
           {syncFromUrl ? (
             <Suspense fallback={null}>
-              <PracticeModeParamSync onResolve={handleUrlMode} />
+              <PracticeModeParamSync
+                onResolve={handleUrlMode}
+                onResolveQuestion={handleUrlQuestion}
+              />
             </Suspense>
           ) : null}
         </Steps>
@@ -405,6 +448,35 @@ export function PracticeApp({
           >
             {phase === "setup" ? (
               <>
+                {selectedQuestion ? (
+                  <section
+                    className={styles.selectedQuestion}
+                    aria-labelledby="selected-question-topic"
+                    data-testid="selected-question-banner"
+                  >
+                    <div className={styles.selectedQuestionHead}>
+                      <Tag tone="accent" variant="mono">
+                        Pregunta elegida
+                      </Tag>
+                      <p className={styles.muted}>
+                        La IA abrirá la sesión con esta pregunta del banco.
+                      </p>
+                    </div>
+                    <h2 id="selected-question-topic" className={styles.selectedQuestionTopic}>
+                      {selectedQuestion.topic}
+                    </h2>
+                    <p className={styles.selectedQuestionText}>{selectedQuestion.text}</p>
+                    <div className={styles.selectedQuestionActions}>
+                      <Button
+                        variant="secondary"
+                        onClick={() => setSelectedQuestion(null)}
+                        data-testid="clear-selected-question"
+                      >
+                        Practicar en modo libre
+                      </Button>
+                    </div>
+                  </section>
+                ) : null}
                 <div className={styles.demoHead}>
                   <Tag variant="mono">Ejemplo</Tag>
                   <p className={styles.muted}>

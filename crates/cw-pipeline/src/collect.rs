@@ -87,17 +87,23 @@ where
     let wanted = |source: Source| only.is_none_or(|set| set.contains(&source));
 
     let boards_fut = async {
-        // `buffered` (not `buffer_unordered`) keeps the results in the order of the YAML file, so
-        // the output is the same from one run to the next.
-        let boards: Vec<_> = companies.iter().filter(|c| wanted(c.ats)).collect();
-        futures::stream::iter(boards)
-            .map(|company| {
+        // `buffer_unordered` prevents slow multi-page boards from head-of-line blocking faster
+        // single-request boards; sorting by the original YAML index preserves deterministic order.
+        let boards: Vec<_> = companies
+            .iter()
+            .filter(|c| wanted(c.ats))
+            .enumerate()
+            .collect();
+        let mut results: Vec<_> = futures::stream::iter(boards)
+            .map(|(index, company)| {
                 let fut = fetch_board_fn(company);
-                async move { (company, fut.await) }
+                async move { (index, company, fut.await) }
             })
-            .buffered(BOARD_CONCURRENCY)
-            .collect::<Vec<_>>()
-            .await
+            .buffer_unordered(BOARD_CONCURRENCY)
+            .collect()
+            .await;
+        results.sort_by_key(|(index, _, _)| *index);
+        results
     };
 
     let remotive_fut = async {
@@ -133,7 +139,7 @@ where
     let mut raw = Vec::new();
     let mut stats = Stats::new();
 
-    for (company, result) in board_results {
+    for (_, company, result) in board_results {
         let entry = stats.entry(company.ats).or_default();
         match result {
             Ok(items) => {
@@ -490,5 +496,123 @@ mod tests {
             Some("ADZUNA_APP_ID / ADZUNA_APP_KEY not set")
         );
         assert_eq!(collected.stats[&Source::Adzuna].fetched, 0);
+    }
+
+    #[tokio::test]
+    async fn collect_raw_unblocks_fast_boards_behind_slow_leader_and_preserves_order() {
+        use std::sync::{Arc, Mutex};
+        use std::time::{Duration, Instant};
+
+        use cw_sources::{
+            fetch_adzuna_from, fetch_jobicy_from, fetch_remotive_from, fetch_smartrecruiters,
+        };
+        use serde_json::json;
+        use wiremock::matchers::{method, path};
+        use wiremock::{Mock, MockServer, Request, Respond, ResponseTemplate};
+
+        struct BoardResponder {
+            slug: String,
+            arrivals: Arc<Mutex<Vec<(String, Instant)>>>,
+            delay: Duration,
+            body: serde_json::Value,
+        }
+
+        impl Respond for BoardResponder {
+            fn respond(&self, _request: &Request) -> ResponseTemplate {
+                self.arrivals
+                    .lock()
+                    .unwrap()
+                    .push((self.slug.clone(), Instant::now()));
+                ResponseTemplate::new(200)
+                    .set_delay(self.delay)
+                    .set_body_json(self.body.clone())
+            }
+        }
+
+        let server = MockServer::start().await;
+        let arrivals = Arc::new(Mutex::new(Vec::new()));
+        let slow_delay = Duration::from_millis(350);
+        let fast_delay = Duration::from_millis(20);
+        let total_boards = BOARD_CONCURRENCY + 3;
+
+        let mut companies = Vec::with_capacity(total_boards);
+        for idx in 0..total_boards {
+            let slug = format!("co-{idx}");
+            let delay = if idx == 0 { slow_delay } else { fast_delay };
+            Mock::given(method("GET"))
+                .and(path(format!("/v1/companies/{slug}/postings")))
+                .respond_with(BoardResponder {
+                    slug: slug.clone(),
+                    arrivals: Arc::clone(&arrivals),
+                    delay,
+                    body: json!({
+                        "totalFound": 1,
+                        "content": [{"id": format!("job-{idx}"), "name": format!("Junior {idx}")}]
+                    }),
+                })
+                .expect(1)
+                .mount(&server)
+                .await;
+            companies.push(Company {
+                name: format!("Company {idx}"),
+                ats: Source::SmartRecruiters,
+                slug,
+            });
+        }
+
+        let only = HashSet::from([Source::SmartRecruiters]);
+        let client = HttpClient::new()
+            .unwrap()
+            .with_backoff(Duration::from_millis(1));
+        let base = server.uri();
+        let remotive_url = format!("{base}/remotive");
+        let jobicy_url = format!("{base}/jobicy");
+        let adzuna_base = format!("{base}/adzuna");
+
+        let started = Instant::now();
+        let collected = collect_raw_with(
+            &companies,
+            Some(&only),
+            None,
+            |company| fetch_smartrecruiters(&client, &base, &company.name, &company.slug),
+            || fetch_remotive_from(&client, &remotive_url),
+            || fetch_jobicy_from(&client, &jobicy_url),
+            |creds| fetch_adzuna_from(&client, &adzuna_base, creds, &["junior"]),
+        )
+        .await;
+        let elapsed = started.elapsed();
+
+        // With `buffered(6)`, board 6+ could not start until the 350ms leader finished.
+        // With `buffer_unordered(6)`, fast boards finish at ~20ms and immediately pull boards 6..9.
+        let recorded = arrivals.lock().unwrap();
+        assert_eq!(recorded.len(), total_boards);
+        let tail_start = recorded
+            .iter()
+            .filter(|(slug, _)| slug != "co-0")
+            .map(|(_, at)| *at)
+            .max()
+            .unwrap();
+        assert!(
+            tail_start.duration_since(started) < Duration::from_millis(250),
+            "expected fast boards beyond BOARD_CONCURRENCY to start before slow leader finished, last started at {:?}",
+            tail_start.duration_since(started)
+        );
+        assert!(
+            elapsed < Duration::from_millis(600),
+            "expected collection to complete near slow leader duration, took {elapsed:?}"
+        );
+
+        let ids: Vec<&str> = collected
+            .raw
+            .iter()
+            .map(|p| p.external_id.as_str())
+            .collect();
+        let expected_ids: Vec<String> = (0..total_boards).map(|i| format!("job-{i}")).collect();
+        assert_eq!(ids, expected_ids);
+        assert_eq!(
+            collected.stats[&Source::SmartRecruiters].fetched,
+            total_boards
+        );
+        assert!(collected.stats[&Source::SmartRecruiters].errors.is_empty());
     }
 }

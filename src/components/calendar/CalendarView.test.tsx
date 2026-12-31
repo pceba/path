@@ -1,10 +1,12 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Programme } from "@/lib/calendar/types";
 import { CalendarView } from "./CalendarView";
 
+let mockSearchParams = new URLSearchParams();
+
 vi.mock("next/navigation", () => ({
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => mockSearchParams,
 }));
 
 const makeProgramme = (overrides: Partial<Programme>): Programme => ({
@@ -20,6 +22,10 @@ const makeProgramme = (overrides: Partial<Programme>): Programme => ({
 });
 
 describe("CalendarView", () => {
+  beforeEach(() => {
+    mockSearchParams = new URLSearchParams();
+  });
+
   it("renders valid ARIA table semantics, sr-only Spanish date ranges, and proper heading levels for dated rows", () => {
     const datedProgrammes: Programme[] = [
       makeProgramme({
@@ -94,5 +100,24 @@ describe("CalendarView", () => {
     expect(html).toContain('<h2 id="cal-sin-fechas"');
     expect(html).toMatch(/<h3[^>]*>Big Law/);
     expect(html).toMatch(/<h4[^>]*>Cuatrecasas<\/h4>/);
+  });
+
+  it("hides Quitar filtros when no filters are active and renders it when an industry filter is active", () => {
+    const programmes: Programme[] = [
+      makeProgramme({ firm: "Cuatrecasas", industry: "big-law" }),
+      makeProgramme({ firm: "McKinsey", industry: "consultoria" }),
+    ];
+
+    const unfilteredHtml = renderToStaticMarkup(
+      <CalendarView programmes={programmes} today="2026-09-01" />,
+    );
+    expect(unfilteredHtml).not.toContain("Quitar filtros");
+
+    mockSearchParams = new URLSearchParams("industria=big-law");
+    const filteredHtml = renderToStaticMarkup(
+      <CalendarView programmes={programmes} today="2026-09-01" />,
+    );
+    expect(filteredHtml).toContain("Quitar filtros");
+    expect(filteredHtml).toContain(">1<");
   });
 });

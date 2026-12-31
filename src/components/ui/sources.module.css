@@ -25,6 +25,33 @@
   position: absolute;
   inset: -0.6rem -0.15rem;
 }
+/* Non-prose table cells and definition values sit outside inline sentences:
+   enforce WCAG 2.2 SC 2.5.8 24x24 CSS px minimum targets (Technique C42). */
+:global(th) .cite,
+:global(td) .cite,
+:global(dd) .cite {
+  line-height: 1;
+  vertical-align: baseline;
+}
+:global(th) .cite + .cite,
+:global(td) .cite + .cite,
+:global(dd) .cite + .cite {
+  margin-inline-start: 0;
+}
+:global(th) .cite a,
+:global(td) .cite a,
+:global(dd) .cite a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 1.5rem;
+  min-block-size: 1.5rem;
+}
+:global(th) .cite a::before,
+:global(td) .cite a::before,
+:global(dd) .cite a::before {
+  content: none;
+}
 .cite a:focus-visible {
   color: var(--color-accent);
   background: var(--color-accent-soft);
