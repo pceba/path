@@ -17,7 +17,7 @@
     "e2e:smoke": "node scripts/e2e-smoke.mjs",
     "e2e": "playwright test",
     "verify": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run test:scripts && node scripts/ops/check-sponsorships.mjs && node scripts/ops/pin-actions.mjs --check && node scripts/check-wasm-stamp.mjs && node scripts/ops/launch-check.mjs",
-    "verify:rust": "cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace",
+    "verify:rust": "cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace && node scripts/check-rust-generated.mjs",
     "verify:full": "npm run verify && npm run build && node scripts/bundle-budget.mjs && npm run e2e:smoke"
   },
   "dependencies": {
