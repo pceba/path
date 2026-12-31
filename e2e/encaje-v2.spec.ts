@@ -243,12 +243,37 @@ test.describe("profile versions", () => {
     await expect(page.getByRole("button", { name: "Eliminar este perfil" })).toHaveCount(0);
   });
 
-  test("clearing the data removes every profile and nothing comes back", async ({ page }) => {
+  test("clearing the data requires confirmation, keeps profiles on cancel, and removes every profile on confirm", async ({
+    page,
+  }) => {
     await page.goto("/encaje");
     await page.getByLabel("Habilidades").fill("SQL");
     await page.getByRole("button", { name: "Duplicar como perfil nuevo" }).click();
     await page.getByRole("button", { name: "Guardar nombre" }).click();
-    await page.getByRole("button", { name: "Borrar mis 2 perfiles de este navegador" }).click();
+
+    const forgetTrigger = page.getByRole("button", {
+      name: "Borrar mis 2 perfiles de este navegador",
+    });
+    await forgetTrigger.click();
+
+    const confirmGroup = page.getByRole("group", { name: "Confirmar borrado de perfil" });
+    await expect(confirmGroup).toBeVisible();
+    await expect(
+      confirmGroup.getByText(/¿Borrar tus 2 perfiles de este navegador\?/),
+    ).toBeVisible();
+    await expect(page.getByLabel("Habilidades")).toHaveValue("SQL");
+
+    await confirmGroup.getByRole("button", { name: "Cancelar" }).click();
+    await expect(confirmGroup).toHaveCount(0);
+    await expect(forgetTrigger).toBeFocused();
+    await expect(page.getByLabel("Habilidades")).toHaveValue("SQL");
+    await expect(
+      page.getByRole("group", { name: "Perfil activo" }).getByRole("button"),
+    ).toHaveCount(2);
+
+    await forgetTrigger.click();
+    await expect(confirmGroup).toBeVisible();
+    await confirmGroup.getByRole("button", { name: "Sí, borrar mis 2 perfiles" }).click();
     await expect(
       page.getByRole("main").getByText("Hemos borrado tus perfiles de este navegador."),
     ).toBeVisible();
