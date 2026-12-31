@@ -227,6 +227,89 @@ test("solo zero-AI rehearsal opens a 2-minute workbench, saves self-rating, and 
 
   await page.emulateMedia({ media: "print" });
   await expect(toggle).toBeHidden();
+  await expect(page.getByTestId("readiness-bar")).toBeHidden();
+});
+
+test("bookmarks persist across reloads, announce status, and filter under Guardadas", async ({
+  page,
+}) => {
+  await page.goto(`${PATH}?industria=consultoria`);
+  const polite = page.locator('[data-live-region="polite"]');
+  const first = blocks(page).first();
+  const bookmarkBtn = first.getByRole("button", { name: "Guardar", exact: true });
+
+  await bookmarkBtn.click();
+  await expect(first.getByRole("button", { name: "Guardada", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(polite).toHaveText("Pregunta guardada en este navegador.");
+  await expect(page.getByTestId("readiness-bookmarked-count")).toHaveText("Guardadas: 1");
+
+  await page.reload();
+  await expect(
+    blocks(page).first().getByRole("button", { name: "Guardada", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+
+  await openFilters(page);
+  await group(page, "Estado")
+    .getByRole("button", { name: /^Guardadas/ })
+    .click();
+  await closeFilters(page);
+
+  await expect(blocks(page)).toHaveCount(1);
+  await expect(page.getByRole("main").getByRole("status")).toContainText("1 pregunta");
+  await expect(page.getByRole("main").getByRole("status")).toContainText("Guardadas");
+});
+
+test("status filters, Por repasar (< 3,5), readiness bar, empty state reset, and cross-tab sync", async ({
+  page,
+}) => {
+  await page.goto(`${PATH}?industria=consultoria`);
+  const total = await blocks(page).count();
+  await expect(page.getByTestId("readiness-bar")).toContainText(`0 de ${total} ensayadas`);
+
+  // Empty state when filtering to Por repasar with no practiced questions yet.
+  await openFilters(page);
+  await group(page, "Estado")
+    .getByRole("button", { name: /^Por repasar/ })
+    .click();
+  await closeFilters(page);
+
+  await expect(blocks(page)).toHaveCount(0);
+  await expect(page.getByTestId("status-empty-state")).toBeVisible();
+  await page.getByRole("button", { name: "Ver todas las preguntas" }).click();
+  await expect(blocks(page)).toHaveCount(total);
+
+  // Rehearse the first question with scores below 3.5 -> moves to Por repasar without reload.
+  const first = blocks(page).first();
+  await first.getByRole("button", { name: "Ensayar sin IA (2 min)" }).click();
+  const twoButtons = first.getByRole("button", { name: /: 2 de 5$/ });
+  for (let i = 0; i < 4; i++) {
+    await twoButtons.nth(i).click();
+  }
+  await first.getByRole("button", { name: /Guardar autoevaluación/ }).click();
+
+  await expect(page.getByTestId("readiness-bar")).toContainText(`1 de ${total} ensayadas`);
+  await expect(page.getByTestId("readiness-review-count")).toHaveText("Por repasar: 1");
+
+  await openFilters(page);
+  await group(page, "Estado")
+    .getByRole("button", { name: /^Por repasar/ })
+    .click();
+  await closeFilters(page);
+  await expect(blocks(page)).toHaveCount(1);
+
+  // Simulate another tab bookmarking a question via StorageEvent.
+  await page.evaluate(() => {
+    const key = "path:question-practice.v1";
+    const current = JSON.parse(window.localStorage.getItem(key) || "{}");
+    current["comportamiento-equipo"] = { bookmarked: true };
+    const next = JSON.stringify(current);
+    window.localStorage.setItem(key, next);
+    window.dispatchEvent(new StorageEvent("storage", { key, newValue: next }));
+  });
+  await expect(page.getByTestId("readiness-bookmarked-count")).toHaveText("Guardadas: 1");
 });
 
 test("no horizontal scroll and no axe violations, unfiltered and filtered", async ({ page }) => {
