@@ -74,24 +74,38 @@ describe("toCsv", () => {
 });
 
 describe("nextStepsIcs", () => {
-  it("builds all-day events for dated, non-discarded steps", () => {
+  it("builds all-day events with URL, DESCRIPTION and a one-day VALARM for dated, non-discarded steps", () => {
     const ics = nextStepsIcs(
       [
         app({
           id: "x",
           firm: "Acme",
+          role: "Analyst Intern",
+          stage: "entrevista",
           next_step: "Entrevista; RR. HH.",
           next_step_on: "2026-12-10",
+          url: "https://acme.test/jobs/1",
+          notes: "Repasar caso, llevar CV",
         }),
         app({ id: "y", next_step_on: "2026-12-11", stage: "descartada" }),
         app({ id: "z" }),
       ],
       new Date("2026-12-01T10:00:00Z"),
     )!;
+    const lines = ics.split("\r\n");
     expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(1);
-    expect(ics).toContain("DTSTART;VALUE=DATE:20261210");
-    expect(ics).toContain("DTEND;VALUE=DATE:20261211");
-    expect(ics).toContain("SUMMARY:Acme: Entrevista\\; RR. HH.");
+    expect(lines).toContain("DTSTART;VALUE=DATE:20261210");
+    expect(lines).toContain("DTEND;VALUE=DATE:20261211");
+    expect(lines).toContain("SUMMARY:Acme: Entrevista\\; RR. HH.");
+    expect(lines).toContain(
+      "DESCRIPTION:Puesto: Analyst Intern\\nFase: Entrevista\\nNotas: Repasar caso\\, llevar CV",
+    );
+    expect(lines).toContain("URL:https://acme.test/jobs/1");
+    expect(lines).toContain("BEGIN:VALARM");
+    expect(lines).toContain("ACTION:DISPLAY");
+    expect(lines).toContain("TRIGGER:-P1D");
+    expect(lines).toContain("DESCRIPTION:Recordatorio: Acme: Entrevista\\; RR. HH.");
+    expect(lines).toContain("END:VALARM");
     expect(ics).toContain("\r\n");
   });
   it("returns null with nothing dated", () => {
@@ -105,6 +119,7 @@ describe("nextStepsIcs", () => {
           firm: "Acme\rCorp",
           next_step: "Caso\r\nBEGIN:VALARM\rTRIGGER:PT0S",
           next_step_on: "2026-12-31",
+          url: "https://acme.test/a\r\nTRIGGER:PT0S",
         }),
       ],
       new Date("2026-12-01T10:00:00Z"),
@@ -112,7 +127,10 @@ describe("nextStepsIcs", () => {
     const lines = ics.split("\r\n");
     expect(lines.every((line) => !line.includes("\r") && !line.includes("\n"))).toBe(true);
     expect(lines).toContain("SUMMARY:AcmeCorp: Caso\\nBEGIN:VALARMTRIGGER:PT0S");
-    expect(lines).not.toContain("BEGIN:VALARM");
+    expect(lines).toContain("URL:https://acme.test/aTRIGGER:PT0S");
+    expect(lines).not.toContain("TRIGGER:PT0S");
+    expect(lines).toContain("TRIGGER:-P1D");
+    expect(lines.filter((line) => line === "BEGIN:VALARM")).toHaveLength(1);
     expect(lines).toContain("DTEND;VALUE=DATE:20270101");
   });
 });

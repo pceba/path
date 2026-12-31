@@ -15,18 +15,21 @@ export function localDate(d: Date = new Date()): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
-/** Next steps dated between `today` and `today + days`, soonest first. Discarded entries are skipped. */
+/**
+ * Overdue open steps (excluding `descartada` and `oferta`) plus upcoming steps dated through
+ * `today + days`, sorted ascending by `next_step_on` so overdue dates appear first.
+ */
 export function upcomingSteps(items: Application[], today: string, days = 14): Application[] {
   const end = new Date(`${today}T00:00:00`);
   end.setDate(end.getDate() + days);
   const limit = localDate(end);
   return items
-    .filter(
-      (a) =>
-        a.next_step_on !== null &&
-        a.next_step_on >= today &&
-        a.next_step_on <= limit &&
-        a.stage !== "descartada",
-    )
-    .sort((a, b) => (a.next_step_on! < b.next_step_on! ? -1 : 1));
+    .filter((a) => {
+      if (a.next_step_on === null || a.stage === "descartada") return false;
+      if (a.next_step_on < today) return a.stage !== "oferta";
+      return a.next_step_on <= limit;
+    })
+    .sort((a, b) =>
+      a.next_step_on! < b.next_step_on! ? -1 : a.next_step_on! > b.next_step_on! ? 1 : 0,
+    );
 }

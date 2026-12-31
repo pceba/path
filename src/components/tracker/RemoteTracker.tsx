@@ -25,10 +25,12 @@ export function RemoteTracker({
   initial,
   companies,
   fallbackRef,
+  initialEditId,
 }: {
   initial: Application[];
   companies: readonly CompanyRef[];
   fallbackRef?: RefObject<HTMLElement | null>;
+  initialEditId?: string;
 }) {
   const [items, setItems] = useState(initial);
   const local = useLocalApplications();
@@ -57,9 +59,9 @@ export function RemoteTracker({
           return SAVE_ERROR;
         }
       },
-      async move(id, stage) {
+      async move(id, stage, appliedOn) {
         try {
-          const r = await moveApplication(id, stage);
+          const r = await moveApplication(id, stage, appliedOn);
           if (r.item) setItems((cur) => cur.map((a) => (a.id === id ? r.item! : a)));
           return r.error;
         } catch {
@@ -148,6 +150,7 @@ export function RemoteTracker({
       actions={actions}
       banner={banner}
       containerRef={trackerRootRef}
+      initialEditId={initialEditId}
       storageNote="Con tu cuenta, se guardan en ella y las ves desde cualquier dispositivo."
     />
   );
