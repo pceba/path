@@ -15,7 +15,6 @@ import {
   PageHeader,
   ReviewedBy,
   ROUTES,
-  Tag,
 } from "@/components/ui";
 import { articleJsonLd, breadcrumbJsonLd, canonicalUrl } from "@/lib/seo/structured-data";
 import styles from "./cv.module.css";
@@ -66,7 +65,6 @@ const QUICK_RULES = [
 const BEFORE_AFTER = [
   {
     context: "Prácticas o beca de verano",
-    tag: "Prácticas",
     before:
       "Apoyo al departamento financiero en tareas administrativas, actualización de hojas de cálculo y preparación de presentaciones para reuniones.",
     after:
@@ -75,7 +73,6 @@ const BEFORE_AFTER = [
   },
   {
     context: "Asociación o proyecto universitario",
-    tag: "Asociación",
     before:
       "Miembro activo de la asociación de estudiantes. Participé en la organización de eventos y ayudé con la comunicación en redes sociales.",
     after:
@@ -84,7 +81,6 @@ const BEFORE_AFTER = [
   },
   {
     context: "Trabajo a tiempo parcial o TFG",
-    tag: "Parcial y TFG",
     before:
       "Trabajo de fin de semana en hostelería atendiendo a clientes. Trabajo de fin de grado sobre análisis de datos en el sector energético.",
     after:
@@ -235,9 +231,6 @@ export default function CvGuidePage() {
                   <h2 id="en-30-segundos" className={styles.sectionTitle}>
                     En 30 segundos
                   </h2>
-                  <Tag tone="muted" variant="outline">
-                    Experiencia y práctica
-                  </Tag>
                 </div>
                 <p className={styles.sectionLead}>
                   Convenciones habituales de lectura en procesos para estudiantes y perfiles junior.
@@ -276,9 +269,6 @@ export default function CvGuidePage() {
                   <div key={example.context} className={styles.exampleCard}>
                     <div className={styles.exampleHead}>
                       <h3 className={styles.cardTitle}>{example.context}</h3>
-                      <Tag tone="neutral" variant="outline">
-                        {example.tag}
-                      </Tag>
                     </div>
 
                     <div className={styles.compareGrid}>

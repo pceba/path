@@ -496,7 +496,7 @@ export function StudyCockpit() {
                       {item.title}
                     </Link>
                   </h3>
-                  <span className={styles.readinessBadge}>{item.readinessPct}%</span>
+                  <span className={styles.readinessPct}>{item.readinessPct}%</span>
                 </div>
 
                 <div className={styles.industryBarWrap}>
@@ -504,9 +504,11 @@ export function StudyCockpit() {
                     <span className={styles.industryCount}>
                       {item.readCount} de {item.totalCount} capítulos
                     </span>
-                    <Tag tone={item.simulatorDone ? "success" : "muted"} variant="outline">
-                      {item.simulatorDone ? "Simulador hecho" : "Simulador pendiente"}
-                    </Tag>
+                    {item.simulatorDone ? (
+                      <Tag tone="success" variant="outline">
+                        Simulador hecho
+                      </Tag>
+                    ) : null}
                   </div>
                   <div
                     className={styles.progressTrack}
@@ -586,21 +588,9 @@ export function StudyCockpit() {
                           {entry.title}
                         </Link>
                       </h3>
-                      <div className={styles.noteTags}>
-                        {entry.bookmarked ? (
-                          <Tag tone="accent" variant="outline">
-                            Guardado
-                          </Tag>
-                        ) : null}
-                        {entry.note ? (
-                          <Tag tone="neutral" variant="outline">
-                            Con apuntes
-                          </Tag>
-                        ) : null}
-                        {formattedDate ? (
-                          <span className={styles.noteDate}>{formattedDate}</span>
-                        ) : null}
-                      </div>
+                      {formattedDate ? (
+                        <span className={styles.noteDate}>{formattedDate}</span>
+                      ) : null}
                     </div>
                     <Link href={entry.href} className={styles.inlineLink}>
                       Abrir capítulo <span aria-hidden="true">→</span>

@@ -32,12 +32,14 @@ test("renders H1, interactive drill, industry exercise links and cross-links", a
   const consultingLink = page.locator('a[href="/industrias/consultoria/ejercicio"]').first();
   await expect(consultingLink).toBeVisible();
   await expect(consultingLink).toContainText("Consultoría");
-  await expect(consultingLink).toContainText("Interactivo");
+  await expect(consultingLink).toContainText("Abrir caso interactivo");
+  await expect(consultingLink).not.toContainText("Interactivo");
 
   for (const href of INDUSTRY_EXERCISE_HREFS) {
     const link = page.locator(`a[href="${href}"]`).first();
     await expect(link).toBeVisible();
-    await expect(link).toContainText("Interactivo");
+    await expect(link).toContainText(/interactivo/);
+    await expect(link).not.toContainText("Interactivo");
   }
 
   // Cross-links to question bank and BYOK AI practice.

@@ -243,8 +243,8 @@ function Result({
 
       <div className={styles.shareCard} data-testid="diagnostic-share-card">
         <div className={styles.shareHead}>
-          <Tag tone="neutral">Sin rastreo ni cookies</Tag>
           <p className={styles.shareTitle}>Comparte tu resumen en WhatsApp o LinkedIn</p>
+          <p className={styles.shareCaption}>Sin rastreo ni cookies</p>
         </div>
         <p className={styles.sharePreview}>{shareText}</p>
         <div className={styles.nav}>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { announce, Button } from "@/components/ui";
+import { announce, Button, Tag } from "@/components/ui";
 import { useReturnFocus } from "@/lib/a11y/focus";
 import {
   formatRehearsalScore,
@@ -131,8 +131,10 @@ export function QuestionRehearsal({
         </button>
 
         {saved ? (
-          <span className={styles.pill} data-testid={`rehearsal-pill-${questionId}`}>
-            Ensayada: {formatRehearsalScore(saved.avgScore)}/5
+          <span data-testid={`rehearsal-pill-${questionId}`}>
+            <Tag tone="accent" variant="outline">
+              Ensayada: {formatRehearsalScore(saved.avgScore)}/5
+            </Tag>
           </span>
         ) : null}
         {children}

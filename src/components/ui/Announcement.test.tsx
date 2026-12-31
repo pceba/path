@@ -29,6 +29,7 @@ describe("Announcement", () => {
       const out = renderAnnouncement();
       expect(out).toContain(`href="${ROUTES.tracker}"`);
       expect(out).toContain("Tracker de candidaturas");
+      expect(out).not.toContain("Nuevo");
       expect(out).toContain('data-landing=""');
     }
   });
