@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { Newsreader, Source_Sans_3 } from "next/font/google";
 import type { ReactNode } from "react";
 import { SITE } from "@/lib/site";
@@ -70,7 +71,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       suppressHydrationWarning
       className={`${sans.variable} ${display.variable} ${displayItalic.variable}`}
     >
-      <body>{children}</body>
+      <body>
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }

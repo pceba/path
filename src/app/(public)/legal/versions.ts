@@ -16,7 +16,7 @@ export const LEGAL_VERSIONS = {
 
 /** Versions of pages that are not recorded in `consents` (informational only). */
 export const OTHER_LEGAL_VERSIONS = {
-  cookies: "2026-12-03",
+  cookies: "2026-12-31",
   legalNotice: "2026-12-03",
   accessibility: "2026-12-03",
   sponsorship: "2026-12-03",
@@ -26,7 +26,7 @@ export const OTHER_LEGAL_VERSIONS = {
 export const LEGAL_DATES = {
   privacy: "3 de diciembre de 2026",
   terms: "3 de diciembre de 2026",
-  cookies: "3 de diciembre de 2026",
+  cookies: "31 de diciembre de 2026",
   legalNotice: "3 de diciembre de 2026",
   accessibility: "3 de diciembre de 2026",
   sponsorship: "3 de diciembre de 2026",
