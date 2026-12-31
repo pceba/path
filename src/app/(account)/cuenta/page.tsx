@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { assertOnboarded, requireAccountAuth } from "./onboarding";
 import {
   ButtonLink,
@@ -17,6 +18,7 @@ import { IndustryCheckboxes } from "@/components/account/IndustryCheckboxes";
 import { OnboardingCard } from "@/components/account/OnboardingCard";
 import { validateSaved } from "@/lib/saved/validate";
 import { groupByStage, localDate, upcomingSteps } from "@/lib/tracker/derive";
+import { deadlineStatus } from "@/lib/tracker/insights";
 import { STAGES, type Application } from "@/lib/tracker/types";
 import ui from "@/components/account/account-ui.module.css";
 import { deleteAccount, signOut, updateProfile } from "./actions";
@@ -62,7 +64,8 @@ export default async function CuentaPage({
 
   const apps = (appsRes.data ?? []) as unknown as Application[];
   const byStage = groupByStage(apps);
-  const upcoming = upcomingSteps(apps, localDate());
+  const today = localDate();
+  const upcoming = upcomingSteps(apps, today);
   const savedCount = savedRes.count;
   const saved = (savedRes.data ?? []).flatMap((row) => {
     const checked = validateSaved(row);
@@ -121,15 +124,28 @@ export default async function CuentaPage({
                 </ul>
                 {upcoming.length > 0 ? (
                   <ul className={ui.list} aria-label="Próximos 14 días">
-                    {upcoming.slice(0, 4).map((a) => (
-                      <li key={a.id}>
-                        <span className={ui.mono}>{a.next_step_on}</span> <strong>{a.firm}</strong>:{" "}
-                        {a.next_step ?? "Próximo paso"}
-                      </li>
-                    ))}
+                    {upcoming.slice(0, 4).map((a) => {
+                      const isOverdue = deadlineStatus(a, today) === "overdue";
+                      return (
+                        <li key={a.id}>
+                          <Link
+                            href={`/candidaturas?editar=${encodeURIComponent(a.id)}`}
+                            className={ui.agendaLink}
+                          >
+                            <span className={ui.mono}>{a.next_step_on}</span>
+                            <span>
+                              <strong>{a.firm}</strong>: {a.next_step ?? "Próximo paso"}
+                            </span>
+                            {isOverdue ? <Tag tone="danger">Vencido</Tag> : null}
+                          </Link>
+                        </li>
+                      );
+                    })}
                   </ul>
                 ) : (
-                  <p className={ui.muted}>Sin pasos fechados en los próximos 14 días.</p>
+                  <p className={ui.muted}>
+                    No tienes pasos vencidos ni fechados en los próximos 14 días.
+                  </p>
                 )}
               </>
             )}

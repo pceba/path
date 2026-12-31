@@ -96,4 +96,31 @@ describe("buildVCalendar", () => {
     expect(lines.filter((line) => line.startsWith("DESCRIPTION:"))).toHaveLength(1);
     expect(lines.filter((line) => line.startsWith("URL:"))).toHaveLength(1);
   });
+
+  it("serializes optional VALARM blocks and defends against CR/LF injection", () => {
+    const ics = buildVCalendar(
+      [
+        {
+          uid: "alarm@path",
+          startDate: "2026-12-10",
+          summary: "Entrevista",
+          alarm: {
+            trigger: "-P1D\r\nTRIGGER:PT0S",
+            description: "Recordatorio, mañana; 09:00\r\nEND:VALARM\rX",
+          },
+        },
+      ],
+      { prodId: "-//Path//Test//ES", stamp },
+    );
+
+    const lines = ics.split("\r\n");
+    expect(lines.every((line) => !line.includes("\r") && !line.includes("\n"))).toBe(true);
+    expect(lines).toContain("BEGIN:VALARM");
+    expect(lines).toContain("ACTION:DISPLAY");
+    expect(lines).toContain("TRIGGER:-P1DTRIGGER:PT0S");
+    expect(lines).toContain("DESCRIPTION:Recordatorio\\, mañana\\; 09:00\\nEND:VALARMX");
+    expect(lines).toContain("END:VALARM");
+    expect(lines).not.toContain("TRIGGER:PT0S");
+    expect(lines.filter((line) => line === "END:VALARM")).toHaveLength(1);
+  });
 });

@@ -200,10 +200,22 @@ export function nextStepsIcs(items: readonly Application[], stamp = new Date()):
   if (dated.length === 0) return null;
   const events = dated.map((a) => {
     const date = a.next_step_on!;
+    const summary = `${a.firm}: ${a.next_step ?? "Próximo paso"}`;
+    const parts = [
+      a.role ? `Puesto: ${a.role}` : null,
+      `Fase: ${STAGE_LABELS[a.stage]}`,
+      a.notes ? `Notas: ${a.notes}` : null,
+    ].filter((part): part is string => part !== null);
     return {
       uid: `${a.id}-${compactDate(date)}@path`,
       startDate: date,
-      summary: `${a.firm}: ${a.next_step ?? "Próximo paso"}`,
+      summary,
+      description: parts.join("\n"),
+      ...(a.url ? { url: a.url } : {}),
+      alarm: {
+        trigger: "-P1D",
+        description: `Recordatorio: ${summary}`,
+      },
     };
   });
   return buildVCalendar(events, { prodId: "-//Path//Candidaturas//ES", stamp });
