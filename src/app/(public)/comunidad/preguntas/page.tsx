@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { OutlinePage } from "@/components/outline/Outline";
-import outlineStyles from "@/components/outline/outline.module.css";
-import { ButtonLink, Callout, ROUTES } from "@/components/ui";
+import { ButtonLink, ROUTES } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Preguntas y respuestas",
@@ -13,15 +12,15 @@ export const metadata: Metadata = {
 const SECTIONS = [
   {
     title: "Preguntas recientes",
-    text: "Las últimas dudas, filtrables por industria y por tema.",
+    text: "Mostrará las últimas dudas, filtrables por industria y por tema.",
   },
   {
     title: "Quién puede participar",
-    text: "Puedes leer desde los 16 años; para preguntar y responder hay que tener 18.",
+    text: "Se podrá leer desde los 16 años; para preguntar y responder habrá que tener 18.",
   },
   {
     title: "Comunidad y fuentes",
-    text: "Las respuestas de la comunidad van separadas de las fuentes oficiales y no cuentan como dato.",
+    text: "Las respuestas de la comunidad irán separadas de las fuentes oficiales y no contarán como dato.",
   },
 ];
 
@@ -31,19 +30,19 @@ export default function Page() {
       trail={[{ href: ROUTES.community, label: "Comunidad" }]}
       scene="questions"
       title="Preguntas y respuestas"
-      lead="Dudas de estudiantes sobre industrias, procesos y preparación, con respuestas públicas y sin mensajes privados."
-      sections={SECTIONS}
-    >
-      <Callout tone="info" title="Todavía no está abierta">
-        Esta sección todavía no está activa. Mientras tanto, puedes repasar preguntas tipo con
-        rúbrica o enviarnos una duda o corrección desde Contribuir.
-        <div className={outlineStyles.actions}>
-          <ButtonLink href={ROUTES.questionBank}>Ir al banco de preguntas</ButtonLink>
-          <ButtonLink href={ROUTES.contribute} variant="secondary">
-            Ir a Contribuir
+      lead="Aquí reuniremos dudas de estudiantes sobre industrias, procesos y preparación, con respuestas públicas y sin mensajes privados."
+      statusNotice="Esta sección está en construcción. Todavía no está abierto el foro de preguntas; mientras tanto puedes consultar el banco de preguntas de entrevista o proponer mejoras en Contribuir."
+      actions={
+        <>
+          <ButtonLink href={ROUTES.questionBank} variant="primary">
+            Ver banco de preguntas
           </ButtonLink>
-        </div>
-      </Callout>
-    </OutlinePage>
+          <ButtonLink href={ROUTES.contribute} variant="secondary">
+            Contribuir a Path
+          </ButtonLink>
+        </>
+      }
+      sections={SECTIONS}
+    />
   );
 }
