@@ -1,7 +1,7 @@
 /**
  * DRAFTED WITH AI, TO BE CHECKED BY PABLO. NOT LEGAL ADVICE.
  * Cookies policy. List ONLY what the code sets: the Supabase auth session cookies (@supabase/ssr),
- * set only after sign-in. No analytics cookies, no ads, no third-party tracking scripts.
+ * set only after sign-in, plus cookieless Vercel Web Analytics and server-side aggregate counters.
  */
 import Link from "next/link";
 import styles from "@/app/(public)/legal/legal.module.css";
@@ -50,17 +50,23 @@ export function CookiesBody() {
         </table>
       </div>
 
-      <h2>3. Sin seguimiento y contadores agregados en servidor</h2>
-      {/* [pendiente de revisión legal]: confirmar con la guía de cookies de la AEPD que los contadores agregados en servidor sin cookies, sin IP ni acceso al almacenamiento del dispositivo quedan exentos de consentimiento bajo el art. 22.2 LSSI (ver 05 §4). */}
+      <h2>3. Analítica sin cookies y contadores agregados en servidor</h2>
+      {/* [pendiente de revisión legal]: confirmar con la guía de cookies de la AEPD que Vercel Web Analytics (sin cookies) y los contadores agregados en servidor sin cookies, sin IP ni acceso al almacenamiento del dispositivo quedan exentos de consentimiento bajo el art. 22.2 LSSI (ver 05 §4). */}
       <p>
-        Path no utiliza cookies de analítica, cookies publicitarias, scripts de seguimiento de
-        terceros ni píxeles de rastreo.
+        Path no utiliza cookies de analítica, cookies publicitarias ni píxeles de rastreo entre
+        sitios.
       </p>
       <p>
-        Para medir de forma básica qué guías y enlaces oficiales resultan más útiles, podemos usar{" "}
+        Para medir de forma agregada el tráfico general (páginas vistas y rendimiento), usamos{" "}
+        <strong>Vercel Web Analytics</strong>, un servicio de analítica sin cookies que no guarda ni
+        lee datos en tu navegador, no rastrea a personas entre días ni entre sitios web y genera
+        informes agregados.
+      </p>
+      <p>
+        Además, para medir qué guías y enlaces oficiales resultan más útiles, podemos usar{" "}
         <strong>contadores agregados en servidor</strong>. Estos contadores funcionan con cero
-        cookies, cero scripts de seguimiento y cero almacenamiento o lectura en tu dispositivo, y no
-        registran direcciones IP ni identifican a personas.
+        cookies y cero almacenamiento o lectura en tu dispositivo, y no registran direcciones IP ni
+        identifican a personas.
       </p>
 
       <h2>4. Por qué no hay banner de cookies</h2>
