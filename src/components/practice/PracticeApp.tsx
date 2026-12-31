@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useId, useRef, useState } from "react";
 import { useFocusOnTransition, useReturnFocus } from "@/lib/a11y/focus";
 import { downloadBlobFile } from "@/lib/browser/download";
 import { PROVIDERS } from "@/lib/byok/providers";
@@ -19,6 +19,7 @@ import { Button, Notice, Tag, toast, useDynamicModule } from "@/components/ui";
 import { Steps } from "@/components/tool-steps/Steps";
 import { Bubbles } from "./ChatPanel";
 import { ModePicker } from "./ModePicker";
+import { PracticeModeParamSync } from "./PracticeAppFromParams";
 import { RubricDrawer } from "./RubricDrawer";
 import { SessionClock, useStopwatch } from "./SessionClock";
 import styles from "./practice.module.css";
@@ -96,9 +97,12 @@ export function resolveSelectedQuestionOnModeChange(
 export function PracticeApp({
   initialMode,
   initialQuestion,
+  syncFromUrl = false,
 }: {
   initialMode?: ModeId;
   initialQuestion?: SelectedQuestion;
+  /** When true, reads `?pregunta=`/`?modo=`/`?industria=` inside an internal `<Suspense>` boundary without remounting. */
+  syncFromUrl?: boolean;
 } = {}) {
   const [provider, setProvider] = useState<ProviderId>("gemini");
   const [models, setModels] = useState<Record<ProviderId, string>>({
@@ -110,6 +114,16 @@ export function PracticeApp({
   const [selectedQuestion, setSelectedQuestion] = useState<SelectedQuestion | null>(
     initialQuestion ?? null,
   );
+  const userPickedMode = useRef(false);
+  const handleUrlMode = useCallback((resolved: ModeId) => {
+    if (!userPickedMode.current) setMode(resolved);
+  }, []);
+  const handleUrlQuestion = useCallback((question: SelectedQuestion) => {
+    if (!userPickedMode.current) {
+      setMode(question.mode);
+      setSelectedQuestion(question);
+    }
+  }, []);
   const [phase, setPhase] = useState<Phase>("setup");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [streaming, setStreaming] = useState("");
@@ -478,6 +492,7 @@ export function PracticeApp({
   }
 
   function handleModeChange(nextMode: ModeId) {
+    userPickedMode.current = true;
     setMode(nextMode);
     setSelectedQuestion((current) => resolveSelectedQuestionOnModeChange(mode, nextMode, current));
   }
@@ -504,6 +519,14 @@ export function PracticeApp({
             }
           />
           <ModePicker value={mode} onChange={handleModeChange} locked={phase !== "setup"} />
+          {syncFromUrl ? (
+            <Suspense fallback={null}>
+              <PracticeModeParamSync
+                onResolve={handleUrlMode}
+                onResolveQuestion={handleUrlQuestion}
+              />
+            </Suspense>
+          ) : null}
         </Steps>
 
         <div className={styles.stage}>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { AiDisclosure } from "@/components/byok/AiDisclosure";
 import { KeyStep } from "@/components/byok/KeyStep";
 import { useFocusOnTransition, useReturnFocus } from "@/lib/a11y/focus";
@@ -46,6 +46,7 @@ import {
 import { CvDrop } from "@/components/match/CvDrop";
 import { Step, Steps } from "@/components/tool-steps/Steps";
 import { ReviewResult } from "./ReviewResult";
+import { CvIndustryParamSync } from "./CvReviewFromParams";
 import styles from "./cv-review.module.css";
 
 const MAX_CV_BYTES = 5 * 1024 * 1024;
@@ -107,9 +108,12 @@ function downloadMarkdownFile(markdown: string, filename: string): void {
 export function CvReview({
   industries,
   initialIndustry,
+  syncFromUrl = false,
 }: {
   industries: IndustryOption[];
   initialIndustry?: string;
+  /** When true, reads `?industria=` inside an internal `<Suspense>` boundary without remounting. */
+  syncFromUrl?: boolean;
 }) {
   const fileId = useId();
   const pasteId = useId();
@@ -132,6 +136,10 @@ export function CvReview({
   const validInitialIndustry =
     initialIndustry && industries.some((i) => i.slug === initialIndustry) ? initialIndustry : null;
   const [industrySlug, setIndustrySlug] = useState<string | null>(validInitialIndustry);
+  const userPickedIndustry = useRef(false);
+  const handleUrlIndustry = useCallback((slug: string) => {
+    if (!userPickedIndustry.current) setIndustrySlug(slug);
+  }, []);
   const [roleLabel, setRoleLabel] = useState("");
   const [jobDescription, setJobDescription] = useState("");
   const [include, setInclude] = useState<ReadonlySet<SectionId>>(new Set());
@@ -379,6 +387,11 @@ export function CvReview({
 
   return (
     <div className={styles.page} ref={pageRef} tabIndex={-1}>
+      {syncFromUrl ? (
+        <Suspense fallback={null}>
+          <CvIndustryParamSync industries={industries} onResolve={handleUrlIndustry} />
+        </Suspense>
+      ) : null}
       {!hasResult ? <AiDisclosure /> : null}
       <Steps label="Pasos de la revisión del CV">
         <Step n={1} title="Tu CV" note="Sube un PDF, DOCX o TXT, o pega el texto.">
@@ -464,7 +477,10 @@ export function CvReview({
                   <Chip
                     key={i.slug}
                     pressed={i.slug === industrySlug}
-                    onClick={() => setIndustrySlug(i.slug)}
+                    onClick={() => {
+                      userPickedIndustry.current = true;
+                      setIndustrySlug(i.slug);
+                    }}
                     disabled={busy}
                   >
                     {i.title}

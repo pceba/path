@@ -39,6 +39,23 @@ export function Chip({
     </>
   );
   if (href) {
+    if (onClick) {
+      return (
+        <a
+          href={href}
+          className={cls}
+          aria-current={pressed ? "true" : undefined}
+          aria-label={ariaLabel}
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            e.preventDefault();
+            onClick();
+          }}
+        >
+          {content}
+        </a>
+      );
+    }
     return (
       <Link
         href={href}

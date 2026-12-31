@@ -3,7 +3,6 @@ import { CvReview } from "@/components/cv-review/CvReview";
 import { Page, PageHeader, ROUTES } from "@/components/ui";
 import { industryOptions } from "@/lib/cv-review/industries";
 import { INDUSTRIES } from "../../../../../../content/catalog";
-import { resolveIndustryMeta } from "../../../../../../content/catalog-meta";
 
 export const metadata: Metadata = {
   title: "Revisar CV con IA",
@@ -11,10 +10,7 @@ export const metadata: Metadata = {
     "Valoración de tu CV sección a sección para el sector que elijas, con tu propia clave de IA. Ves el texto exacto que se envía y puedes quitar tus datos personales antes.",
 };
 
-type Search = Promise<{ industria?: string | string[] }>;
-
-export default async function CvPage({ searchParams }: { searchParams: Search }) {
-  const { industria } = await searchParams;
+export default function CvPage() {
   const options = industryOptions(INDUSTRIES);
   return (
     <Page wide>
@@ -26,7 +22,7 @@ export default async function CvPage({ searchParams }: { searchParams: Search })
         title="Revisar CV con IA"
         lead="Elige un sector y recibe comentarios concretos de tu CV, sección a sección: formación, experiencia, habilidades e idiomas, con tu propia clave de IA."
       />
-      <CvReview industries={options} initialIndustry={resolveIndustryMeta(industria)?.slug} />
+      <CvReview industries={options} syncFromUrl />
     </Page>
   );
 }

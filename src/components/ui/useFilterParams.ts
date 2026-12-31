@@ -21,20 +21,24 @@ export function useFilterParams() {
   const get = useCallback((key: string) => params.get(key), [params]);
 
   /** Sets or clears (`null` or empty string) one or more keys in a single update. */
-  const set = useCallback((updates: Record<string, string | null>) => {
-    // Read the live URL, not a captured copy: two quick updates must not overwrite each other.
-    const next = new URLSearchParams(window.location.search);
-    for (const [key, value] of Object.entries(updates)) {
-      if (value) next.set(key, value);
-      else next.delete(key);
-    }
-    const qs = next.toString();
-    window.history.replaceState(
-      window.history.state,
-      "",
-      qs ? `${window.location.pathname}?${qs}` : window.location.pathname,
-    );
-  }, []);
+  const set = useCallback(
+    (updates: Record<string, string | null>, options?: { history?: "replace" | "push" }) => {
+      // Read the live URL, not a captured copy: two quick updates must not overwrite each other.
+      const next = new URLSearchParams(window.location.search);
+      for (const key of Object.keys(updates)) next.delete(key);
+      for (const [key, value] of Object.entries(updates)) {
+        if (value) next.set(key, value);
+      }
+      const qs = next.toString();
+      const url = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+      if (options?.history === "push") {
+        window.history.pushState(window.history.state, "", url);
+      } else {
+        window.history.replaceState(window.history.state, "", url);
+      }
+    },
+    [],
+  );
 
   return { get, set };
 }

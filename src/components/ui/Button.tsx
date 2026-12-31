@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ButtonHTMLAttributes, ReactNode, Ref } from "react";
+import type { ButtonHTMLAttributes, MouseEventHandler, ReactNode, Ref } from "react";
 import styles from "./button.module.css";
 
 type Variant = "primary" | "accent" | "secondary" | "ghost" | "danger" | "support";
@@ -28,6 +28,7 @@ export function ButtonLink({
   size = "md",
   arrow = false,
   external = false,
+  onClick,
   children,
 }: {
   href: string;
@@ -38,16 +39,36 @@ export function ButtonLink({
   arrow?: boolean;
   /** Another site: opens in a new tab, says so to screen readers. */
   external?: boolean;
+  /** Optional click handler (e.g. client-side filter reset). */
+  onClick?: MouseEventHandler<HTMLAnchorElement>;
   children: ReactNode;
 }) {
   if (external) {
     return (
-      <a href={href} className={cls(variant, size)} target="_blank" rel="noopener noreferrer">
+      <a
+        href={href}
+        className={cls(variant, size)}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={onClick}
+      >
         {children}
         <span className={styles.arrow} aria-hidden="true">
           ↗
         </span>
         <span className="sr-only"> (se abre en una pestaña nueva)</span>
+      </a>
+    );
+  }
+  if (onClick) {
+    return (
+      <a href={href} className={cls(variant, size)} onClick={onClick}>
+        {children}
+        {arrow ? (
+          <span className={styles.arrow} aria-hidden="true">
+            →
+          </span>
+        ) : null}
       </a>
     );
   }

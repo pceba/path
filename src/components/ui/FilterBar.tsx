@@ -59,6 +59,7 @@ export function FilterBar({
   landmark = "region",
   onReset,
   resetHref,
+  clientReset = false,
   resetLabel = "Quitar filtros",
   children,
 }: {
@@ -76,6 +77,8 @@ export function FilterBar({
   onReset?: () => void;
   /** Clears server-side URL filters via navigation. Can be combined with `onReset`. */
   resetHref?: string;
+  /** When true with `resetHref` and `onReset`, plain clicks prevent navigation and run `onReset`. */
+  clientReset?: boolean;
   /** Label for the reset control. */
   resetLabel?: string;
   children?: ReactNode;
@@ -91,14 +94,28 @@ export function FilterBar({
   };
   const renderReset = (variant: "ghost" | "secondary") =>
     resetHref ? (
-      <Link
-        href={resetHref}
-        scroll={false}
-        className={`${buttonStyles.button} ${buttonStyles[variant]}`}
-        onClick={handleReset}
-      >
-        {resetLabel}
-      </Link>
+      clientReset && onReset ? (
+        <a
+          href={resetHref}
+          className={`${buttonStyles.button} ${buttonStyles[variant]}`}
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            e.preventDefault();
+            handleReset();
+          }}
+        >
+          {resetLabel}
+        </a>
+      ) : (
+        <Link
+          href={resetHref}
+          scroll={false}
+          className={`${buttonStyles.button} ${buttonStyles[variant]}`}
+          onClick={handleReset}
+        >
+          {resetLabel}
+        </Link>
+      )
     ) : (
       <Button variant={variant} onClick={handleReset}>
         {resetLabel}

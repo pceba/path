@@ -19,6 +19,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
+import { verifyStaticRoutes } from "./check-static-routes.mjs";
 
 const NEXT = ".next";
 const BUDGET_KB = Number(process.env.BUDGET_KB ?? 200);
@@ -126,6 +127,7 @@ for (const { file, maxKb } of WASM_BUDGETS) {
     errors.push(`${file}: gzipped WASM ${gzKb} kB > ${maxKb} kB`);
   }
 }
+errors.push(...verifyStaticRoutes(NEXT));
 if (rows.length === 0) errors.push("no route manifests found: did `next build` run?");
 if (errors.length) {
   for (const e of errors) console.error(`::error::${e}`);

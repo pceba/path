@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
 import { Button, Chip, EmptyState, FilterBar, FilterGroup } from "@/components/ui";
 import {
   countByQuestionStatus,
@@ -58,6 +58,7 @@ export function QuestionBankInteractive({
   notice,
   serverEmptyState,
   groups,
+  onClearServerFilters,
 }: {
   searchForm: ReactNode;
   serverFilterGroups: ReactNode;
@@ -67,6 +68,7 @@ export function QuestionBankInteractive({
   notice?: ReactNode;
   serverEmptyState: ReactNode;
   groups: QuestionGroupSlot[];
+  onClearServerFilters?: (e: MouseEvent<HTMLAnchorElement>) => void;
 }) {
   const [status, setStatus] = useState<QuestionStatusFilter>("todas");
   const practiceMap = useSyncExternalStore(
@@ -126,9 +128,22 @@ export function QuestionBankInteractive({
           </p>
           <div className={styles.summaryActions}>
             {serverActiveCount > 0 ? (
-              <Link href={baseHref} className={styles.clear} onClick={() => setStatus("todas")}>
-                Quitar filtros
-              </Link>
+              onClearServerFilters ? (
+                <a
+                  href={baseHref}
+                  className={styles.clear}
+                  onClick={(e) => {
+                    setStatus("todas");
+                    onClearServerFilters(e);
+                  }}
+                >
+                  Quitar filtros
+                </a>
+              ) : (
+                <Link href={baseHref} className={styles.clear} onClick={() => setStatus("todas")}>
+                  Quitar filtros
+                </Link>
+              )
             ) : status !== "todas" ? (
               <button type="button" className={styles.clearBtn} onClick={() => setStatus("todas")}>
                 Quitar filtros
