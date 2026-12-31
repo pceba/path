@@ -7,7 +7,18 @@ import type { Application } from "./types";
 import { validateDraft } from "./validate";
 
 export const STORAGE_KEY = "path.applications.v1";
+export const APPLICATIONS_EVENT = "path:applications";
 const VERSION = 1;
+
+function notifyLocalChange(): void {
+  if (
+    typeof window !== "undefined" &&
+    typeof window.dispatchEvent === "function" &&
+    typeof Event === "function"
+  ) {
+    window.dispatchEvent(new Event(APPLICATIONS_EVENT));
+  }
+}
 
 export function newId(): string {
   try {
@@ -55,6 +66,7 @@ export function serialize(items: Application[]): string {
 export function saveLocal(items: Application[]): boolean {
   try {
     window.localStorage.setItem(STORAGE_KEY, serialize(items));
+    notifyLocalChange();
     return true;
   } catch {
     return false;
@@ -64,6 +76,7 @@ export function saveLocal(items: Application[]): boolean {
 export function clearLocal(): void {
   try {
     window.localStorage.removeItem(STORAGE_KEY);
+    notifyLocalChange();
   } catch {
     /* nothing to clear */
   }

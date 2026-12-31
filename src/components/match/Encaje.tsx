@@ -28,6 +28,9 @@ import {
 } from "@/lib/match/profiles";
 import { Button, Checkbox, Field, Fieldset, Input, Notice, Tag, toast } from "@/components/ui";
 import { Step, Steps } from "@/components/tool-steps/Steps";
+import { TrackedStatus } from "@/components/tracker/TrackedStatus";
+import { useTrackedRefs } from "@/components/tracker/useTrackedRefs";
+import { postingToTrackedRef, type TrackedRef } from "@/lib/tracker/tracked-refs";
 import { CvDrop } from "./CvDrop";
 import { cvKind, hasActiveCriteria, parseCv, rankPostings } from "./engine";
 import { ProfileSwitcher } from "./ProfileSwitcher";
@@ -100,6 +103,7 @@ export function Encaje({
   postings,
   loadError = false,
   signedIn = false,
+  trackedRefs = [],
   gapLinks = {},
 }: {
   postings: Posting[];
@@ -107,11 +111,14 @@ export function Encaje({
   loadError?: boolean;
   /** Routes tracker writes to the account and adjusts the closing note; everything works without an account. */
   signedIn?: boolean;
+  /** Signed in: compact tracker refs hydrated on the server. */
+  trackedRefs?: TrackedRef[];
   /** Resolved "where to start" links of the skill gaps (built on the server from the catalogue). */
   gapLinks?: Record<string, ResolvedLink>;
 }) {
   const [retrying, setRetrying] = useState(false);
   const hydrated = useHydrated();
+  const tracked = useTrackedRefs({ signedIn, initialRefs: trackedRefs });
   // Read the saved profile only after hydration (localStorage does not exist on the server).
   // The working profile (`carrera-web.profile.v1`) is the truth; the book of named profiles only
   // remembers the slots. With no working profile saved, a leftover book is stale (the person
@@ -418,7 +425,14 @@ export function Encaje({
       return next;
     });
     try {
-      const r = await addPostingToTracker(posting, signedIn);
+      const r = await addPostingToTracker(posting, tracked.isAccount);
+      if (r.status === "added" || r.status === "exists") {
+        if (r.storage === "remote") {
+          tracked.markTracked(postingToTrackedRef(posting));
+        } else if (tracked.isAccount) {
+          tracked.markLapsed();
+        }
+      }
       toast(
         r.status === "added"
           ? `${posting.company} añadida a tus candidaturas.`
@@ -665,6 +679,7 @@ export function Encaje({
             const posting = postings[item.index];
             if (!posting) return null;
             const featured = item.index === bestId;
+            const trackedStage = tracked.getPostingStage(posting.source_url);
             return (
               <li key={posting.id} className={featured ? styles.rowBest : styles.row}>
                 {featured ? <p className={styles.kicker}>Empieza por esta</p> : null}
@@ -695,17 +710,24 @@ export function Encaje({
                   </ul>
                 ) : null}
                 <div className={styles.rowAction}>
-                  <Button
-                    variant={featured ? "primary" : "secondary"}
-                    disabled={addingIds.has(posting.id)}
-                    onClick={() => void handleAddToTracker(posting)}
-                  >
-                    Añadir a candidaturas
-                    <span className="sr-only">
-                      {" "}
-                      ({posting.title}, {posting.company})
-                    </span>
-                  </Button>
+                  {trackedStage ? (
+                    <TrackedStatus
+                      stage={trackedStage}
+                      contextLabel={`${posting.title}, ${posting.company}`}
+                    />
+                  ) : (
+                    <Button
+                      variant={featured ? "primary" : "secondary"}
+                      disabled={addingIds.has(posting.id)}
+                      onClick={() => void handleAddToTracker(posting)}
+                    >
+                      Añadir a candidaturas
+                      <span className="sr-only">
+                        {" "}
+                        ({posting.title}, {posting.company})
+                      </span>
+                    </Button>
+                  )}
                 </div>
               </li>
             );

@@ -4,6 +4,7 @@ import { ButtonLink, EmptyState, Notice, Page, PageHeader } from "@/components/u
 import { SavedImportBanner } from "@/components/postings/SavedImportBanner";
 import { SavedList } from "@/components/postings/SavedList";
 import { fetchSavedItems } from "@/lib/saved/query";
+import { fetchTrackedRefs } from "@/lib/tracker/query";
 
 export const metadata: Metadata = { title: "Ofertas guardadas", robots: { index: false } };
 
@@ -16,7 +17,10 @@ export const metadata: Metadata = { title: "Ofertas guardadas", robots: { index:
 export default async function GuardadosPage() {
   const { supabase } = await requireOnboardedAccount("/cuenta/guardados");
 
-  const items = await fetchSavedItems(supabase);
+  const [items, trackedRefs] = await Promise.all([
+    fetchSavedItems(supabase),
+    fetchTrackedRefs(supabase),
+  ]);
 
   return (
     <Page wide>
@@ -43,7 +47,7 @@ export default async function GuardadosPage() {
           Pulsa «Guardar oferta» en cualquier oferta y la verás aquí.
         </EmptyState>
       ) : (
-        <SavedList items={items} />
+        <SavedList items={items} trackedRefs={trackedRefs} />
       )}
     </Page>
   );
