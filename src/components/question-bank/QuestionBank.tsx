@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import type { FormEvent, MouseEvent } from "react";
 import { Scene } from "@/components/art/Scene";
 import {
   Button,
@@ -30,18 +33,27 @@ export type BankParams = { industria?: string; tipo?: string; q?: string };
 const label = (i: Industry) => i.short ?? i.title;
 
 /**
- * The bank page body. Every filter is a plain link or a GET form, so it works without JavaScript
- * and the URL is the state (`?industria=&tipo=&q=`). The page is the print view too: `@media
- * print` in the CSS module hides the shell, the filters and the practice links.
+ * The bank page body. Filter chips and search stay synced with `?industria=&tipo=&q=` on the
+ * client while the `<Suspense>` fallback renders the complete unfiltered bank in static HTML.
+ * The page is the print view too: `@media print` in the CSS module hides the shell, the filters
+ * and the practice links.
  */
 export function QuestionBank({
   industry,
   type,
   text,
+  onSelectIndustry,
+  onSelectType,
+  onSearchSubmit,
+  onClearAll,
 }: {
   industry?: Industry;
   type?: QuestionType;
   text: string;
+  onSelectIndustry?: (slug: string | undefined) => void;
+  onSelectType?: (type: QuestionType | undefined) => void;
+  onSearchSubmit?: (text: string) => void;
+  onClearAll?: () => void;
 }) {
   const base = ROUTES.questionBank;
   const active = { industria: industry?.slug, tipo: type, q: text || undefined };
@@ -49,6 +61,23 @@ export function QuestionBank({
   const counts = countByType(industry?.slug);
   const activeCount = [industry, type, text].filter(Boolean).length;
   const typeLabel = QUESTION_TYPES.find((t) => t.id === type)?.plural.toLowerCase();
+
+  const handleSubmit = onSearchSubmit
+    ? (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        const raw = new FormData(e.currentTarget).get("q");
+        const next = typeof raw === "string" ? raw.trim().slice(0, 80) : "";
+        onSearchSubmit(next);
+      }
+    : undefined;
+
+  const handleClearClick = onClearAll
+    ? (e: MouseEvent<HTMLAnchorElement>) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        onClearAll();
+      }
+    : undefined;
 
   // What the printed sheet says it contains, so a loose page is never a mystery.
   const printed = [
@@ -93,12 +122,19 @@ export function QuestionBank({
             landmark="navigation"
             activeCount={activeCount}
             search={
-              <form method="get" action={base} role="search" className={styles.search}>
+              <form
+                method="get"
+                action={base}
+                role="search"
+                className={styles.search}
+                onSubmit={handleSubmit}
+              >
                 {industry ? <input type="hidden" name="industria" value={industry.slug} /> : null}
                 {type ? <input type="hidden" name="tipo" value={type} /> : null}
                 <label className={styles.searchLabel}>
                   <span className="sr-only">Buscar en las preguntas</span>
                   <input
+                    key={text}
                     type="search"
                     name="q"
                     defaultValue={text}
@@ -114,7 +150,11 @@ export function QuestionBank({
             }
           >
             <FilterGroup label="Industria">
-              <Chip href={bankHref(base, { ...active, industria: undefined })} pressed={!industry}>
+              <Chip
+                href={bankHref(base, { ...active, industria: undefined })}
+                pressed={!industry}
+                onClick={onSelectIndustry ? () => onSelectIndustry(undefined) : undefined}
+              >
                 Todas
               </Chip>
               {INDUSTRIES.map((i) => (
@@ -122,13 +162,18 @@ export function QuestionBank({
                   key={i.slug}
                   href={bankHref(base, { ...active, industria: i.slug })}
                   pressed={industry?.slug === i.slug}
+                  onClick={onSelectIndustry ? () => onSelectIndustry(i.slug) : undefined}
                 >
                   {label(i)}
                 </Chip>
               ))}
             </FilterGroup>
             <FilterGroup label="Tipo">
-              <Chip href={bankHref(base, { ...active, tipo: undefined })} pressed={!type}>
+              <Chip
+                href={bankHref(base, { ...active, tipo: undefined })}
+                pressed={!type}
+                onClick={onSelectType ? () => onSelectType(undefined) : undefined}
+              >
                 Todos
               </Chip>
               {QUESTION_TYPES.map((t) => (
@@ -137,6 +182,7 @@ export function QuestionBank({
                   href={bankHref(base, { ...active, tipo: t.id })}
                   pressed={type === t.id}
                   count={counts[t.id]}
+                  onClick={onSelectType ? () => onSelectType(t.id) : undefined}
                 >
                   {t.label}
                 </Chip>
@@ -151,9 +197,15 @@ export function QuestionBank({
             </p>
             <div className={styles.summaryActions}>
               {activeCount > 0 ? (
-                <Link href={base} className={styles.clear}>
-                  Quitar filtros
-                </Link>
+                handleClearClick ? (
+                  <a href={base} className={styles.clear} onClick={handleClearClick}>
+                    Quitar filtros
+                  </a>
+                ) : (
+                  <Link href={base} className={styles.clear}>
+                    Quitar filtros
+                  </Link>
+                )
               ) : null}
               {questions.length > 0 ? <PrintButton label="Imprimir esta lista" /> : null}
             </div>
@@ -175,7 +227,7 @@ export function QuestionBank({
               headingLevel="h2"
               action={
                 <>
-                  <ButtonLink href={base} variant="secondary">
+                  <ButtonLink href={base} variant="secondary" onClick={handleClearClick}>
                     Quitar filtros
                   </ButtonLink>
                   {industry ? (

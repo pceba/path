@@ -24,9 +24,9 @@ export function useFilterParams() {
   const set = useCallback((updates: Record<string, string | null>) => {
     // Read the live URL, not a captured copy: two quick updates must not overwrite each other.
     const next = new URLSearchParams(window.location.search);
+    for (const key of Object.keys(updates)) next.delete(key);
     for (const [key, value] of Object.entries(updates)) {
       if (value) next.set(key, value);
-      else next.delete(key);
     }
     const qs = next.toString();
     window.history.replaceState(

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useFocusOnTransition, useReturnFocus } from "@/lib/a11y/focus";
 import { downloadBlobFile } from "@/lib/browser/download";
 import { PROVIDERS } from "@/lib/byok/providers";
@@ -16,6 +16,7 @@ import { Button, Notice, Tag, toast, useDynamicModule } from "@/components/ui";
 import { Steps } from "@/components/tool-steps/Steps";
 import { Bubbles } from "./ChatPanel";
 import { ModePicker } from "./ModePicker";
+import { PracticeModeParamSync } from "./PracticeAppFromParams";
 import { SessionClock, useStopwatch } from "./SessionClock";
 import styles from "./practice.module.css";
 
@@ -58,7 +59,14 @@ type PracticeAction = "chat" | "feedback";
  * only thing that leaves the tab is the request to the provider the user chose.
  */
 /** `initialMode` comes from `?modo=` on the page (the question bank links here). */
-export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
+export function PracticeApp({
+  initialMode,
+  syncFromUrl = false,
+}: {
+  initialMode?: ModeId;
+  /** When true, reads `?modo=`/`?industria=` inside an internal `<Suspense>` boundary without remounting. */
+  syncFromUrl?: boolean;
+} = {}) {
   const [provider, setProvider] = useState<ProviderId>("gemini");
   const [models, setModels] = useState<Record<ProviderId, string>>({
     gemini: PROVIDERS.gemini.defaultModel,
@@ -66,6 +74,10 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
     openai: PROVIDERS.openai.defaultModel,
   });
   const [mode, setMode] = useState<ModeId>(initialMode ?? "consultoria");
+  const userPickedMode = useRef(false);
+  const handleUrlMode = useCallback((resolved: ModeId) => {
+    if (!userPickedMode.current) setMode(resolved);
+  }, []);
   const [phase, setPhase] = useState<Phase>("setup");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [streaming, setStreaming] = useState("");
@@ -362,7 +374,19 @@ export function PracticeApp({ initialMode }: { initialMode?: ModeId } = {}) {
               </>
             }
           />
-          <ModePicker value={mode} onChange={setMode} locked={phase !== "setup"} />
+          <ModePicker
+            value={mode}
+            onChange={(next) => {
+              userPickedMode.current = true;
+              setMode(next);
+            }}
+            locked={phase !== "setup"}
+          />
+          {syncFromUrl ? (
+            <Suspense fallback={null}>
+              <PracticeModeParamSync onResolve={handleUrlMode} />
+            </Suspense>
+          ) : null}
         </Steps>
 
         <div className={styles.stage}>

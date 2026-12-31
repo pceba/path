@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Scene } from "@/components/art/Scene";
 import { PracticeApp } from "@/components/practice/PracticeApp";
-import { MODE_META, type ModeId } from "@/lib/practice/mode-meta";
 import { Page, PageActionSlot, PageHeader, ROUTES } from "@/components/ui";
 import styles from "./practica.module.css";
 
@@ -11,37 +10,7 @@ export const metadata: Metadata = {
     "Practica casos de consultoría, M&A, legal y startup, preguntas técnicas de finanzas o IA y datos, o comportamiento con tu propia clave de IA. La clave no sale de tu navegador.",
 };
 
-type Search = Promise<{ modo?: string | string[]; industria?: string | string[] }>;
-
-const INDUSTRY_MODE: Record<string, ModeId> = {
-  consultoria: "consultoria",
-  "banca-de-inversion": "tecnicas",
-  "private-equity": "fusiones",
-  "big-law": "legal",
-  "inteligencia-artificial": "iadatos",
-  "data-science": "iadatos",
-  emprendimiento: "startup",
-};
-
-/**
- * `?modo=<ModeId>` picks the starting mode; when omitted, `?industria=<slug>` maps to the closest
- * practice mode. Unknown values fall back to the default.
- */
-function modeFrom(
-  modo: string | string[] | undefined,
-  industria: string | string[] | undefined,
-): ModeId | undefined {
-  const modeValue = Array.isArray(modo) ? modo[0] : modo;
-  const direct = MODE_META.find((m) => m.id === modeValue)?.id;
-  if (direct) return direct;
-  const industryValue = Array.isArray(industria) ? industria[0] : industria;
-  if (!industryValue) return undefined;
-  const mapped = INDUSTRY_MODE[industryValue];
-  return mapped ? MODE_META.find((m) => m.id === mapped)?.id : undefined;
-}
-
-export default async function PracticePage({ searchParams }: { searchParams: Search }) {
-  const { modo, industria } = await searchParams;
+export default function PracticePage() {
   return (
     <>
       <Page wide>
@@ -67,7 +36,7 @@ export default async function PracticePage({ searchParams }: { searchParams: Sea
             </li>
           </ul>
         </PageHeader>
-        <PracticeApp initialMode={modeFrom(modo, industria)} />
+        <PracticeApp syncFromUrl />
         <section className={styles.fine} aria-label="Límites">
           <p>
             El entrevistador es una IA: puede equivocarse y no conoce los procesos reales de ninguna

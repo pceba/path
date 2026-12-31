@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Scene } from "@/components/art/Scene";
-import { Chip, FilterGroup, formatDate, Page, PageHeader, ROUTES } from "@/components/ui";
+import { formatDate, Page, PageHeader, ROUTES } from "@/components/ui";
 import { ResourceLibrary, type ResourceCard } from "@/components/library/ResourceLibrary";
 import { getIndustry, INDUSTRIES, RESOURCE_TYPES, resourcesFor } from "../../../../content/catalog";
 import styles from "./recursos.module.css";
@@ -11,29 +11,8 @@ export const metadata: Metadata = {
     "Webs oficiales, guías y material para practicar, con la fecha en que los revisamos.",
 };
 
-type Search = Promise<{ industria?: string | string[]; tipo?: string | string[] }>;
-
-const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
-
-/** Filter URL that keeps the other filter. A null value clears that filter. */
-function href(industria: string | null, tipo: string | null) {
-  const q = new URLSearchParams();
-  if (industria) q.set("industria", industria);
-  if (tipo) q.set("tipo", tipo);
-  const s = q.toString();
-  return s ? `${ROUTES.resources}?${s}` : ROUTES.resources;
-}
-
-export default async function ResourcesPage({ searchParams }: { searchParams: Search }) {
-  const sp = await searchParams;
-  // Unknown values are ignored instead of producing an empty page nobody can explain.
-  const industria = INDUSTRIES.find((i) => i.slug === first(sp.industria))?.slug ?? null;
-  const tipo = RESOURCE_TYPES.find((t) => t.slug === first(sp.tipo))?.slug ?? null;
-
-  const cards: ResourceCard[] = resourcesFor({
-    industry: industria ?? undefined,
-    type: tipo ?? undefined,
-  }).map((r) => ({
+export default function ResourcesPage() {
+  const cards: ResourceCard[] = resourcesFor({}).map((r) => ({
     id: r.id,
     title: r.title,
     url: r.url,
@@ -41,6 +20,7 @@ export default async function ResourcesPage({ searchParams }: { searchParams: Se
     typeLabel: RESOURCE_TYPES.find((t) => t.slug === r.type)?.one ?? r.type,
     publisher: r.publisher,
     industries: r.industries.map((s) => getIndustry(s)?.title ?? s).join(", "),
+    industrySlugs: r.industries,
     note: r.note,
     checked: r.checked,
     checkedLabel: formatDate(r.checked),
@@ -59,42 +39,9 @@ export default async function ResourcesPage({ searchParams }: { searchParams: Se
         <ResourceLibrary
           cards={cards}
           emptyText="Todavía no hay recursos revisados con estos filtros."
-          activeFilters={Number(Boolean(industria)) + Number(Boolean(tipo))}
+          industries={INDUSTRIES.map(({ slug, title }) => ({ slug, title }))}
+          resourceTypes={RESOURCE_TYPES.map(({ slug, label }) => ({ slug, label }))}
           resetHref={ROUTES.resources}
-          filters={
-            <>
-              <FilterGroup label="Industria">
-                <Chip href={href(null, tipo)} scroll={false} pressed={!industria}>
-                  Todas
-                </Chip>
-                {INDUSTRIES.map((i) => (
-                  <Chip
-                    key={i.slug}
-                    href={href(i.slug, tipo)}
-                    scroll={false}
-                    pressed={industria === i.slug}
-                  >
-                    {i.title}
-                  </Chip>
-                ))}
-              </FilterGroup>
-              <FilterGroup label="Tipo">
-                <Chip href={href(industria, null)} scroll={false} pressed={!tipo}>
-                  Todos
-                </Chip>
-                {RESOURCE_TYPES.map((t) => (
-                  <Chip
-                    key={t.slug}
-                    href={href(industria, t.slug)}
-                    scroll={false}
-                    pressed={tipo === t.slug}
-                  >
-                    {t.label}
-                  </Chip>
-                ))}
-              </FilterGroup>
-            </>
-          }
         />
       </div>
     </Page>

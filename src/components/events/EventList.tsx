@@ -145,11 +145,14 @@ export function EventList({
   events,
   statusOf,
   clearHref,
+  onClear,
 }: {
   events: CareerEvent[];
   statusOf: (e: CareerEvent) => EventStatus;
   /** Link that removes every filter, shown when nothing matches. */
   clearHref: string;
+  /** Optional client-side clear handler to reset filters without a server navigation. */
+  onClear?: () => void;
 }) {
   const all = events.map((e) => ({ e, status: statusOf(e) }));
   const upcoming = all
@@ -164,7 +167,19 @@ export function EventList({
     return (
       <EmptyState title="Ningún evento con estos filtros" compact live headingLevel="h2">
         Prueba con menos filtros.{" "}
-        <a className={styles.clear} href={clearHref}>
+        <a
+          className={styles.clear}
+          href={clearHref}
+          onClick={
+            onClear
+              ? (e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  onClear();
+                }
+              : undefined
+          }
+        >
           Quitar todos los filtros
         </a>
       </EmptyState>

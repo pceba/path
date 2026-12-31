@@ -89,11 +89,31 @@ test("unknown industry or type is ignored, never an error", async ({ page }) => 
   await expect(page.getByRole("heading", { level: 2, name: "Técnicas" })).toBeVisible();
 });
 
-test("filters are plain links: they work with JavaScript off", async ({ browser, baseURL }) => {
+test("static fallback shows full unfiltered bank without JS; client filters update URL without reloads", async ({
+  browser,
+  baseURL,
+  page,
+}) => {
+  // With JavaScript off, the statically prerendered HTML still renders the complete unfiltered bank.
   const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
-  const page = await ctx.newPage();
+  const noJsPage = await ctx.newPage();
+  const res = await noJsPage.goto(PATH);
+  expect(res?.status()).toBe(200);
+  await expect(noJsPage.getByRole("heading", { level: 2, name: "Casos" })).toBeVisible();
+  await expect(noJsPage.getByRole("heading", { level: 2, name: "Técnicas" })).toBeVisible();
+  await expect(noJsPage.getByRole("heading", { level: 2, name: "Comportamiento" })).toBeVisible();
+  expect(await blocks(noJsPage).count()).toBeGreaterThan(10);
+  await ctx.close();
+
+  // With JavaScript on, filters update the URL in place (replaceState) and survive reload.
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(PATH);
+  const pageRequests: string[] = [];
+  page.on("request", (req) => {
+    if (req.isNavigationRequest() || req.url().includes("/preparacion/preguntas")) {
+      pageRequests.push(req.url());
+    }
+  });
   await group(page, "Tipo")
     .getByRole("link", { name: /^Técnica/ })
     .click();
@@ -106,12 +126,17 @@ test("filters are plain links: they work with JavaScript off", async ({ browser,
   );
   await expect(page.getByText("¿En qué consiste un DCF")).toBeVisible();
   await expect(page.getByText("cadena de panaderías")).toHaveCount(0);
-  // The search box is a GET form and keeps the active filters.
   await page.getByRole("searchbox", { name: "Buscar en las preguntas" }).fill("wacc");
   await submitSearch(page).click();
   await expect(page).toHaveURL(/industria=banca-de-inversion&tipo=tecnica&q=wacc$/);
   await expect(blocks(page)).toHaveCount(1);
-  await ctx.close();
+  expect(pageRequests).toHaveLength(0);
+
+  await page.reload();
+  await expect(blocks(page)).toHaveCount(1);
+  await expect(page.getByRole("searchbox", { name: "Buscar en las preguntas" })).toHaveValue(
+    "wacc",
+  );
 });
 
 test("chips change the URL and the list; text search ignores accents and case", async ({
