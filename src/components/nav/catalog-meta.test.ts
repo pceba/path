@@ -10,6 +10,7 @@ import {
   getIndustryMeta,
   INDUSTRY_META,
   pageHref,
+  resolveIndustryMeta,
   SECTION_SLUGS,
   SECTION_TITLES,
 } from "../../../content/catalog-meta";
@@ -71,6 +72,28 @@ describe("content/catalog-meta parity", () => {
       });
     }
     expect(getIndustryMeta("no-existe")).toBeUndefined();
+  });
+
+  it("resolves both Spanish site slugs and Rust engine identifiers via resolveIndustryMeta", () => {
+    for (const industry of INDUSTRY_META) {
+      expect(resolveIndustryMeta(industry.slug)).toEqual(industry);
+      if (industry.rust) {
+        expect(resolveIndustryMeta(industry.rust)).toEqual(industry);
+      }
+    }
+    expect(resolveIndustryMeta("  CONSULTORIA ")).toEqual(getIndustryMeta("consultoria"));
+    expect(resolveIndustryMeta("Investment-Banking")).toEqual(
+      getIndustryMeta("banca-de-inversion"),
+    );
+    expect(resolveIndustryMeta(["ai", "consulting"])).toEqual(
+      getIndustryMeta("inteligencia-artificial"),
+    );
+    expect(resolveIndustryMeta(undefined)).toBeUndefined();
+    expect(resolveIndustryMeta("")).toBeUndefined();
+    expect(resolveIndustryMeta("   ")).toBeUndefined();
+    expect(resolveIndustryMeta([])).toBeUndefined();
+    expect(resolveIndustryMeta("invalid-slug")).toBeUndefined();
+    expect(resolveIndustryMeta("other")).toBeUndefined();
   });
 
   it("keeps section slugs, section titles, and pageHref re-exported from one source", () => {

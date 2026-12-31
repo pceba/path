@@ -59,20 +59,33 @@ test("quiz: a shared link opens the result; a broken one falls back to the first
   await expect(page.getByText("1 de 8")).toBeVisible();
 });
 
-test("quiz: the guide link points to the guide, or says it is in preparation", async ({ page }) => {
+test("quiz: top two industries link directly to guide, offers, Encaje and CV guide", async ({
+  page,
+}) => {
   await page.goto("/diagnostico#r=22111111");
-  const first = page.getByTestId("ranked").first();
-  await expect(first.getByRole("link")).toHaveAttribute("href", /^\/(industrias|ofertas)/);
+  await expect(page.getByText("Sin datos citados.")).toHaveCount(0);
+
+  const ranked = page.getByTestId("ranked");
+  for (const index of [0, 1]) {
+    const card = ranked.nth(index);
+    const links = card.getByRole("link");
+    await expect(links).toHaveCount(4);
+    await expect(links.nth(0)).toHaveAttribute("href", /^\/industrias\/[a-z-]+$/);
+    await expect(links.nth(1)).toHaveAttribute("href", /^\/ofertas\?industria=[a-z-]+$/);
+    await expect(links.nth(2)).toHaveAttribute("href", /^\/encaje\?industria=[a-z-]+$/);
+    await expect(links.nth(3)).toHaveAttribute("href", /^\/preparacion\/cv\?industria=[a-z-]+$/);
+  }
 });
 
-test("quiz: founder-leaning answers put Emprendimiento first, linking to its guide", async ({
+test("quiz: founder-leaning answers put Emprendimiento first with direct tool links", async ({
   page,
 }) => {
   await page.goto("/diagnostico#r=12443441");
   const first = page.getByTestId("ranked").first();
   await expect(first).toContainText("Emprendimiento");
-  await expect(first.getByRole("link").first()).toHaveAttribute(
-    "href",
-    /^\/(industrias\/emprendimiento|ofertas\?industria=entrepreneurship)/,
-  );
+  const links = first.getByRole("link");
+  await expect(links.nth(0)).toHaveAttribute("href", "/industrias/emprendimiento");
+  await expect(links.nth(1)).toHaveAttribute("href", "/ofertas?industria=entrepreneurship");
+  await expect(links.nth(2)).toHaveAttribute("href", "/encaje?industria=emprendimiento");
+  await expect(links.nth(3)).toHaveAttribute("href", "/preparacion/cv?industria=emprendimiento");
 });

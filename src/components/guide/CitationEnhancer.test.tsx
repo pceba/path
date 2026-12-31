@@ -68,10 +68,11 @@ function makeFakeSourceDoc(
 }
 
 describe("CitationsToggle SSR and localStorage preference", () => {
-  it("renders visible-by-default SSR markup with aria-pressed=false and clean Spanish copy", () => {
+  it("renders visible-by-default SSR markup without aria-pressed and with clean Spanish copy", () => {
     const html = renderToStaticMarkup(<CitationsToggle />);
     expect(html).toContain('type="button"');
-    expect(html).toContain('aria-pressed="false"');
+    expect(html).not.toContain("aria-pressed");
+    expect(html).not.toContain("data-hidden");
     expect(html).toContain("Ocultar citas");
     expect(html).not.toMatch(/[—·]/);
   });

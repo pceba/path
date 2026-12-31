@@ -87,6 +87,18 @@ test("/alertas explains the weekly digest and leads to sign-in with the alerts a
   );
 });
 
+test("/alertas?origen=calendario preserves calendar context into sign-in", async ({ page }) => {
+  await page.goto("/alertas?origen=calendario");
+  const main = page.getByRole("main");
+  await expect(main).toContainText(
+    "preseleccionaremos las industrias de los programas que sigues en este navegador",
+  );
+  await expect(main.getByRole("link", { name: "Activar alertas" })).toHaveAttribute(
+    "href",
+    "/entrar?next=%2Fcuenta%2Falertas%3Forigen%3Dcalendario",
+  );
+});
+
 test("the unsubscribe page says weekly, not daily", async ({ page }) => {
   await page.goto(`/alertas/baja?token=${TOKEN}`);
   await expect(page.getByText("resumen semanal de ofertas")).toBeVisible();

@@ -25,11 +25,7 @@ export function LogoWallMarquee({
         {header}
         <div className={styles.actions}>
           <span className={styles.pauseWrap}>
-            <Button
-              variant="secondary"
-              aria-pressed={paused}
-              onClick={() => setPaused((value) => !value)}
-            >
+            <Button variant="secondary" onClick={() => setPaused((value) => !value)}>
               {paused ? "Reanudar movimiento" : "Pausar movimiento"}
             </Button>
           </span>

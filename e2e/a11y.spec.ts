@@ -282,7 +282,7 @@ test.describe("keyboard and focus", () => {
     // Initially running when not hovered, focused, or paused.
     const pauseButton = wall.getByRole("button", { name: "Pausar movimiento" });
     await expect(pauseButton).toBeVisible();
-    await expect(pauseButton).toHaveAttribute("aria-pressed", "false");
+    await expect(pauseButton).not.toHaveAttribute("aria-pressed");
     await expect(rows).toHaveAttribute("data-paused", "false");
     await expect
       .poll(() => firstTrack.evaluate((el) => getComputedStyle(el).animationPlayState))
@@ -303,11 +303,11 @@ test.describe("keyboard and focus", () => {
       .poll(() => firstTrack.evaluate((el) => getComputedStyle(el).animationPlayState))
       .toBe("running");
 
-    // Clicking the pause toggle sets aria-pressed, updates the label, sets data-paused, and pauses .track.
+    // Clicking the pause action button updates the label, sets data-paused, and pauses .track without aria-pressed.
     await pauseButton.click();
     const resumeButton = wall.getByRole("button", { name: "Reanudar movimiento" });
     await expect(resumeButton).toBeVisible();
-    await expect(resumeButton).toHaveAttribute("aria-pressed", "true");
+    await expect(resumeButton).not.toHaveAttribute("aria-pressed");
     await expect(rows).toHaveAttribute("data-paused", "true");
     await expect
       .poll(() => firstTrack.evaluate((el) => getComputedStyle(el).animationPlayState))
@@ -316,7 +316,7 @@ test.describe("keyboard and focus", () => {
     // Clicking again resumes motion.
     await resumeButton.click();
     await expect(pauseButton).toBeVisible();
-    await expect(pauseButton).toHaveAttribute("aria-pressed", "false");
+    await expect(pauseButton).not.toHaveAttribute("aria-pressed");
     await expect(rows).toHaveAttribute("data-paused", "false");
     await expect
       .poll(() => firstTrack.evaluate((el) => getComputedStyle(el).animationPlayState))

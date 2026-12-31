@@ -61,7 +61,7 @@ test("calendario: Quitar filtros resets industry and watched-only filters", asyn
 
   // Follow a Big Law programme and enable "Ver solo seguidos".
   await page
-    .getByRole("button", { name: /Avísame cuando abra \(Cuatrecasas/ })
+    .getByRole("button", { name: /Seguir programa \(Cuatrecasas/ })
     .first()
     .click();
   const onlyWatched = page.getByRole("button", { name: /^Ver solo seguidos/ });

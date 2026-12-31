@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Scene } from "@/components/art/Scene";
 import { ButtonLink, Heading, Notice, Page, PageHeader, Text } from "@/components/ui";
+import { toUiIndustry } from "@/lib/alerts/industries";
 import { createClient } from "@/lib/supabase/server";
 import styles from "@/components/alerts/alerts.module.css";
 
@@ -24,9 +25,29 @@ async function loadState(): Promise<{ signedIn: boolean; hasAlerts: boolean }> {
   return { signedIn: true, hasAlerts: Boolean(sub) };
 }
 
-export default async function AlertasPublicPage() {
-  const { signedIn, hasAlerts } = await loadState();
+type Search = Promise<Record<string, string | string[] | undefined>>;
+
+function firstParam(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+export default async function AlertasPublicPage({ searchParams }: { searchParams: Search }) {
+  const [sp, { signedIn, hasAlerts }] = await Promise.all([searchParams, loadState()]);
   const live = process.env.ALERTS_LIVE === "true";
+  const fromCalendar = firstParam(sp.origen) === "calendario";
+  const rawIndustry = firstParam(sp.industria);
+  const industrySlug = rawIndustry ? toUiIndustry(rawIndustry) : null;
+
+  const accountParams = new URLSearchParams();
+  if (fromCalendar) accountParams.set("origen", "calendario");
+  if (industrySlug) accountParams.set("industria", industrySlug);
+  const qs = accountParams.toString();
+  const accountHref = qs ? `/cuenta/alertas?${qs}` : "/cuenta/alertas";
+  const ctaHref = signedIn
+    ? accountHref
+    : qs
+      ? `/entrar?next=${encodeURIComponent(accountHref)}`
+      : "/entrar?next=/cuenta/alertas";
 
   return (
     <Page wide>
@@ -39,6 +60,12 @@ export default async function AlertasPublicPage() {
 
       <div className={styles.stack}>
         {!live ? <Notice>Los envíos aún están en pruebas.</Notice> : null}
+        {fromCalendar ? (
+          <Notice>
+            Al configurar las alertas, preseleccionaremos las industrias de los programas que sigues
+            en este navegador.
+          </Notice>
+        ) : null}
 
         <section aria-labelledby="como-funcionan" className={styles.infoSection}>
           <Heading level="h2" id="como-funcionan">
@@ -69,10 +96,7 @@ export default async function AlertasPublicPage() {
         </section>
 
         <div className={styles.actions}>
-          <ButtonLink
-            href={signedIn ? "/cuenta/alertas" : "/entrar?next=/cuenta/alertas"}
-            variant="primary"
-          >
+          <ButtonLink href={ctaHref} variant="primary">
             {hasAlerts ? "Gestionar alertas" : "Activar alertas"}
           </ButtonLink>
           <ButtonLink href="/ofertas" variant="secondary">

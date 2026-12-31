@@ -1,13 +1,21 @@
-import { filterEvents, statusOf, todayInSpain } from "@/lib/events/events";
+import {
+  eventsIcsCalendarName,
+  eventsIcsFilename,
+  filterEvents,
+  parseEventFilters,
+  statusOf,
+  todayInSpain,
+} from "@/lib/events/events";
 import { buildEventsIcs } from "@/lib/events/ics";
 import { loadEvents } from "@/lib/events/load";
 import { INDUSTRIES } from "../../../../../../../content/catalog";
 
 /**
- * Per-industry RFC 5545 calendar feed of upcoming dated events.
+ * Per-industry RFC 5545 calendar feed of upcoming dated events, optionally narrowed by
+ * `?ciudad=` and `?formato=` query parameters to match `/eventos`.
  * Accepts "todas" or a valid industry slug from content/catalog.ts.
  */
-export async function GET(_request: Request, { params }: { params: Promise<{ slug: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const industry = slug === "todas" ? null : INDUSTRIES.find((item) => item.slug === slug);
 
@@ -16,20 +24,28 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   }
 
   const { events } = loadEvents();
+  const { searchParams } = new URL(request.url);
+  const filters = parseEventFilters(
+    {
+      industria: industry?.slug,
+      ciudad: searchParams.get("ciudad") ?? undefined,
+      formato: searchParams.get("formato") ?? undefined,
+    },
+    events,
+  );
   const today = todayInSpain();
-  const byIndustry = industry
-    ? filterEvents(events, { industria: industry.slug, ciudad: null, formato: null })
-    : events;
-  const upcoming = byIndustry.filter((event) => statusOf(event, today) === "upcoming");
+  const matching = filterEvents(events, filters);
+  const upcoming = matching.filter((event) => statusOf(event, today) === "upcoming");
 
-  const calendarName = industry ? `Path: Eventos de ${industry.title}` : "Path: Todos los eventos";
+  const calendarName = eventsIcsCalendarName(filters, industry?.title ?? null);
+  const filename = eventsIcsFilename(filters);
   const body = buildEventsIcs(upcoming, calendarName);
 
   return new Response(body, {
     status: 200,
     headers: {
       "Content-Type": "text/calendar; charset=utf-8",
-      "Content-Disposition": `attachment; filename="path-eventos-${slug}.ics"`,
+      "Content-Disposition": `attachment; filename="${filename}"`,
       "Cache-Control": "public, max-age=3600",
     },
   });
