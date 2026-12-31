@@ -28,9 +28,10 @@ Shared files (`package.json`, `tokens.css`, root layout) change only in WS0 or a
 - One branch + one PR per session (`ws-a/design-system`), squash-merged, small PRs.
 - Before pushing: `npm run verify` (fast: typecheck, lint, format, unit tests, script tests,
   sponsorship guardrails via `node scripts/ops/check-sponsorships.mjs`, action-pinning check,
-  WASM stamp). You can also run `npm run test:scripts`,
-  `node scripts/ops/check-sponsorships.mjs`, or `node scripts/ops/pin-actions.mjs --check`
-  directly. When editing shell scripts or workflows, also run
+  WASM stamp, launch guardrails via `node scripts/ops/launch-check.mjs`). You can also run
+  `npm run test:scripts`, `node scripts/ops/check-sponsorships.mjs`,
+  `node scripts/ops/pin-actions.mjs --check`, or `node scripts/ops/launch-check.mjs` directly.
+  When editing shell scripts or workflows, also run
   `shellcheck .githooks/pre-commit .githooks/pre-push crates/cw-wasm/build.sh crates/cw-wasm/inputs-hash.sh`
   and `actionlint .github/workflows/*.yml` (both run in CI's `check` job).
   Run `npm run verify:full` (adds `next build`, bundle budget, and `e2e:smoke`) or a targeted
@@ -80,7 +81,8 @@ Shared files (`package.json`, `tokens.css`, root layout) change only in WS0 or a
   (printing a warning if `cargo` is not in `PATH`), and runs `node scripts/check-wasm-stamp.mjs`
   when Rust or engine config inputs are staged.
   `.githooks/pre-push` runs `npm run verify` (matching CI's `check` job static checks, including
-  `node scripts/ops/check-sponsorships.mjs` and `node scripts/check-wasm-stamp.mjs`), and when
+  `node scripts/ops/check-sponsorships.mjs`, `node scripts/check-wasm-stamp.mjs`, and
+  `node scripts/ops/launch-check.mjs`), and when
   commits since upstream (falling back to `origin/main` if no upstream is set) touch Rust paths
   matching `.github/workflows/ci.yml`, also runs `npm run verify:rust` (warning if `cargo` is
   missing). Re-enable hooks anytime with `npm run prepare` (or
