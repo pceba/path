@@ -239,17 +239,18 @@ test("bookmarks persist across reloads, announce status, and filter under Guarda
   const bookmarkBtn = first.getByRole("button", { name: "Guardar", exact: true });
 
   await bookmarkBtn.click();
-  await expect(first.getByRole("button", { name: "Guardada", exact: true })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  const savedBtn = first.getByRole("button", { name: "Guardada", exact: true });
+  await expect(savedBtn).toHaveAttribute("data-bookmarked", "true");
+  await expect(savedBtn).not.toHaveAttribute("aria-pressed");
   await expect(polite).toHaveText("Pregunta guardada en este navegador.");
   await expect(page.getByTestId("readiness-bookmarked-count")).toHaveText("Guardadas: 1");
 
   await page.reload();
-  await expect(
-    blocks(page).first().getByRole("button", { name: "Guardada", exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
+  const reloadedSavedBtn = blocks(page)
+    .first()
+    .getByRole("button", { name: "Guardada", exact: true });
+  await expect(reloadedSavedBtn).toHaveAttribute("data-bookmarked", "true");
+  await expect(reloadedSavedBtn).not.toHaveAttribute("aria-pressed");
 
   await openFilters(page);
   await group(page, "Estado")

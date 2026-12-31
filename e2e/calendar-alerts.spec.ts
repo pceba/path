@@ -22,7 +22,7 @@ test("calendario watchlist: toggle, localStorage persistence, solo seguidos filt
     name: /^Seguir programa \(Boston Consulting Group \(BCG\)/,
   });
   await expect(watchBtn).toBeVisible();
-  await expect(watchBtn).toHaveAttribute("aria-pressed", "false");
+  await expect(watchBtn).not.toHaveAttribute("aria-pressed");
 
   await watchBtn.click();
 
@@ -30,7 +30,7 @@ test("calendario watchlist: toggle, localStorage persistence, solo seguidos filt
     name: /^Siguiendo \(Boston Consulting Group \(BCG\)/,
   });
   await expect(followingBtn).toBeVisible();
-  await expect(followingBtn).toHaveAttribute("aria-pressed", "true");
+  await expect(followingBtn).not.toHaveAttribute("aria-pressed");
   await expect(page.getByText(/Guardado solo en este navegador/)).toBeVisible();
 
   // Persisted in localStorage under the expected key.
@@ -49,9 +49,11 @@ test("calendario watchlist: toggle, localStorage persistence, solo seguidos filt
 
   // Reload preserves watched state from localStorage.
   await page.reload();
-  await expect(
-    page.getByRole("button", { name: /^Siguiendo \(Boston Consulting Group \(BCG\)/ }),
-  ).toHaveAttribute("aria-pressed", "true");
+  const persistedFollowingBtn = page.getByRole("button", {
+    name: /^Siguiendo \(Boston Consulting Group \(BCG\)/,
+  });
+  await expect(persistedFollowingBtn).toBeVisible();
+  await expect(persistedFollowingBtn).not.toHaveAttribute("aria-pressed");
   await expect(page.getByRole("region", { name: "Programas seguidos" })).toContainText(
     "Sigues 1 programa en este navegador.",
   );

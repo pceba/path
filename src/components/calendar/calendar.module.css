@@ -81,6 +81,18 @@
 .watchBtn {
   composes: chip from "@/components/ui/chip.module.css";
 }
+.watchBtn[data-watched="true"] {
+  background: var(--color-text);
+  border-color: var(--color-text);
+  color: var(--color-bg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .watchBtn[data-watched="true"]:hover {
+    background: var(--color-text);
+    border-color: var(--color-text);
+    color: var(--color-bg);
+  }
+}
 .watchIcon {
   flex: none;
   inline-size: 1rem;
