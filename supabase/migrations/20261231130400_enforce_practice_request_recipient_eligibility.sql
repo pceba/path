@@ -41,6 +41,6 @@ create policy practice_requests_insert_sender
   with check (
     from_user_id = (select auth.uid())
     and status = 'pending'
-    and public.is_adult_declared()
+    and (select public.is_adult_declared())
     and public.is_eligible_practice_recipient(to_user_id)
   );
