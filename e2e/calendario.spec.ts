@@ -40,6 +40,60 @@ test("calendario: honest empty dates, filter, add to tracker", async ({ page }) 
   await expect(page.getByText("(calendario)").first()).toBeVisible();
 });
 
+test("calendario: Quitar filtros resets industry and watched-only filters", async ({ page }) => {
+  await page.goto("/calendario");
+  const reset = page.getByRole("button", { name: "Quitar filtros" });
+  await expect(reset).toHaveCount(0);
+
+  await openFilters(page);
+  await page
+    .getByRole("group", { name: "Industria" })
+    .getByRole("button", { name: "Big Law" })
+    .click();
+  await expect(page).toHaveURL(/industria=big-law/);
+  await expect(reset.last()).toBeVisible();
+  await reset.last().click();
+
+  await expect(page).not.toHaveURL(/industria=/);
+  await expect(reset).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 4, name: "Cuatrecasas" }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { level: 4, name: "Alantra" }).first()).toBeVisible();
+
+  // Follow a Big Law programme and enable "Ver solo seguidos".
+  await page
+    .getByRole("button", { name: /Avísame cuando abra \(Cuatrecasas/ })
+    .first()
+    .click();
+  const onlyWatched = page.getByRole("button", { name: /^Ver solo seguidos/ });
+  await expect(onlyWatched).toBeVisible();
+  await onlyWatched.click();
+  await expect(onlyWatched).toHaveAttribute("aria-pressed", "true");
+  await expect(reset.first()).toBeVisible();
+
+  // Combine with a different industry to trigger the watched-only empty state, then reset via empty state button.
+  await openFilters(page);
+  await page
+    .getByRole("group", { name: "Industria" })
+    .getByRole("button", { name: "Banca de inversión" })
+    .click();
+  await closeFilters(page);
+  await expect(
+    page.getByRole("heading", { level: 2, name: "Ningún programa seguido en esta industria" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Ver todos los programas" }).click();
+  await expect(onlyWatched).toHaveAttribute("aria-pressed", "false");
+  await expect(page).not.toHaveURL(/industria=/);
+  await expect(reset).toHaveCount(0);
+
+  // Re-enable "Ver solo seguidos" and reset via FilterBar "Quitar filtros".
+  await onlyWatched.click();
+  await expect(onlyWatched).toHaveAttribute("aria-pressed", "true");
+  await expect(reset.first()).toBeVisible();
+  await reset.first().click();
+  await expect(onlyWatched).toHaveAttribute("aria-pressed", "false");
+  await expect(reset).toHaveCount(0);
+});
+
 test("calendario fits a 375 px viewport", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/calendario");

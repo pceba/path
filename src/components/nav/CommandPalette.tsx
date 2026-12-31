@@ -89,21 +89,17 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
     }
   }
 
+  function handleClose() {
+    setQuery("");
+    setActive(0);
+    setLingering(true);
+    clearTimeout(lingerTimer.current);
+    lingerTimer.current = setTimeout(() => setLingering(false), 320);
+    onClose();
+  }
+
   return (
-    <Dialog
-      open={open}
-      onClose={() => {
-        setQuery("");
-        setActive(0);
-        setLingering(true);
-        clearTimeout(lingerTimer.current);
-        lingerTimer.current = setTimeout(() => setLingering(false), 320);
-        onClose();
-      }}
-      title="Buscar en Path"
-      hideTitle
-      placement="top"
-    >
+    <Dialog open={open} onClose={handleClose} title="Buscar en Path" hideTitle placement="top">
       {open || lingering ? (
         <>
           <div className={styles.search}>
@@ -116,7 +112,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
               aria-activedescendant={current ? optionId(current) : undefined}
               aria-autocomplete="list"
               aria-label="Buscar industrias, guías, ofertas, herramientas o alertas"
-              placeholder="Busca industrias, guías, ofertas, herramientas o alertas…"
+              placeholder="Buscar en Path…"
               autoComplete="off"
               spellCheck={false}
               autoFocus
@@ -128,7 +124,14 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
               }}
               onKeyDown={onKeyDown}
             />
-            <kbd className={styles.esc}>Esc</kbd>
+            <button
+              type="button"
+              className={styles.close}
+              aria-label="Cerrar"
+              onClick={handleClose}
+            >
+              <Icon name="close" size={20} />
+            </button>
           </div>
 
           <div
@@ -190,6 +193,9 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
             </span>
             <span>
               <kbd>↵</kbd> abrir
+            </span>
+            <span>
+              <kbd>Esc</kbd> cerrar
             </span>
           </p>
         </>

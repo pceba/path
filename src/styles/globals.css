@@ -8,7 +8,7 @@
 }
 
 :root {
-  scroll-padding-block-start: calc(var(--header-h) + var(--space-4));
+  scroll-padding-block-start: calc(var(--header-h) + var(--top-sticky-h, 0px) + var(--space-4));
   text-wrap: pretty;
   overflow-wrap: break-word;
   font-synthesis: none;
@@ -36,27 +36,6 @@ body {
   font-family: var(--font-sans);
   font-size: var(--text-base);
   line-height: var(--leading-normal);
-}
-
-/*
- * v7: the page sits on paper. A fixed, very faint grain (tokens.css --texture-grain) painted
- * behind everything; cards and panels keep their flat surface on top of it. It goes away under
- * prefers-reduced-transparency (the ink token turns transparent) and in forced colours.
- */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-below);
-  pointer-events: none;
-  background-color: var(--texture-grain-ink);
-  mask-image: var(--texture-grain);
-  mask-size: var(--texture-grain-size);
-}
-@media (forced-colors: active) {
-  body::before {
-    display: none;
-  }
 }
 
 h1,

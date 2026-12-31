@@ -1,6 +1,17 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
-import type { CommunityReportRecord, SubmissionRecord } from "@/lib/admin/types";
+import { describe, expect, it, vi } from "vitest";
+import type {
+  AuditLogRecord,
+  CommunityReportRecord,
+  FeatureFlagRecord,
+  ModerationActionRecord,
+  SubmissionRecord,
+} from "@/lib/admin/types";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
+
 import AdminLayout from "../layout";
 import { AdminDashboard } from "./AdminDashboard";
 
@@ -94,5 +105,98 @@ describe("AdminDashboard Field labels and hints", () => {
     // No duplicate local live-region role in AdminDashboard
     expect(out).not.toContain('role="status"');
     expect(out).not.toContain('role="alert"');
+  });
+
+  it("renders Spanish labels across all admin tabs without raw SQL table names or English enums", () => {
+    const reports: CommunityReportRecord[] = [
+      {
+        id: "rep-2",
+        target_type: "practice_profile",
+        target_id: "profile-9",
+        category: "minor_safety",
+        details: "Reporte de seguridad.",
+        status: "open",
+        created_at: "2026-12-02T12:00:00Z",
+      },
+    ];
+    const modActions: ModerationActionRecord[] = [
+      {
+        id: 7,
+        report_id: "rep-2",
+        target_type: "practice_profile",
+        target_id: "profile-9",
+        action: "hide",
+        reason_code: "minor_safety",
+        statement_of_reasons: "Perfil ocultado por seguridad de menores.",
+        created_at: "2026-12-02T12:30:00Z",
+      },
+    ];
+    const flags: FeatureFlagRecord[] = [
+      {
+        key: "sponsorships_enabled",
+        enabled: true,
+        environments: ["development", "preview", "production"],
+        note: "Activado en pilotos",
+        updated_by: null,
+        updated_at: "2026-12-01T10:00:00Z",
+      },
+    ];
+    const audit: AuditLogRecord[] = [
+      {
+        id: 11,
+        at: "2026-12-02T13:00:00Z",
+        actor_id: "user-1",
+        role: "owner",
+        action: "flag.update",
+        target_table: "feature_flags",
+        target_id: "sponsorships_enabled",
+        reason: "Activación controlada",
+        before: null,
+        after: null,
+      },
+    ];
+
+    const out = html(
+      <AdminDashboard
+        role="editor"
+        email="editor@example.org"
+        initialSubmissions={SUBMISSIONS}
+        initialFlags={flags}
+        initialMetrics={[{ day: "2026-12-02", key: "page:/industrias/consultoria", count: 12 }]}
+        initialAudit={audit}
+        initialReports={reports}
+        initialModActions={modActions}
+        initialSponsorships={[]}
+      />,
+    );
+
+    // Header role
+    expect(out).toContain("Sesión MFA verificada (Editor, editor@example.org)");
+
+    // Moderation badges and history in Spanish
+    expect(out).toContain("Perfil de práctica");
+    expect(out).toContain("Seguridad de menores");
+    expect(out).toContain("Abierto");
+    expect(out).toContain("Ocultar contenido");
+    expect(out).not.toContain("practice_profile");
+    expect(out).not.toContain("minor_safety");
+    expect(out).not.toContain("moderation_actions");
+
+    // Flags tab: key stays code, environments and permission copy localized
+    expect(out).toContain("<code>sponsorships_enabled</code>");
+    expect(out).toContain("Desarrollo, Vista previa, Producción");
+    expect(out).toContain("Solo propietario");
+    expect(out).not.toContain("Solo owner");
+
+    // Metrics tab keeps metric key as code
+    expect(out).toContain("<code>page:/industrias/consultoria</code>");
+
+    // Audit tab uses Spanish role, action, target table, and renders manual refresh button
+    expect(out).toContain("Actualizar auditoría");
+    expect(out).toContain("Propietario");
+    expect(out).toContain("Indicador actualizado");
+    expect(out).toContain("Indicador de funcionalidad");
+    expect(out).not.toContain("feature_flags:");
+    expect(out).not.toContain("flag.update");
   });
 });

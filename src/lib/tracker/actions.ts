@@ -1,6 +1,8 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { fetchTrackedRefs } from "./query";
+import type { TrackedRef } from "./tracked-refs";
 import { STAGE_SLUGS, type Application, type Stage } from "./types";
 import { isValidDate, validateDraft } from "./validate";
 
@@ -146,4 +148,21 @@ export async function importApplications(input: unknown): Promise<ItemsResult> {
   if (rows.length === 0) return { error: null, items: [] };
   const { data, error } = await supabase.from("applications").insert(rows).select(COLUMNS);
   return error ? { error: GENERIC } : { error: null, items: data as Application[] };
+}
+
+export type TrackedRefsResult = {
+  items: TrackedRef[];
+  signedOut?: boolean;
+};
+
+/**
+ * Lightweight authenticated read for statically rendered routes (`/calendario`, `/empresas/[slug]`).
+ * Returns compact `(url, firm, role, stage)` refs so discovery cards can show live tracked stages
+ * without making those routes dynamic.
+ */
+export async function listTrackedRefs(): Promise<TrackedRefsResult> {
+  const supabase = await authed();
+  if (!supabase) return { items: [], signedOut: true };
+  const items = await fetchTrackedRefs(supabase);
+  return { items };
 }

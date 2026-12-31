@@ -16,18 +16,25 @@ import {
   Button,
   EmptyState,
   Notice,
+  SearchField,
+  Segmented,
   Skeleton,
   SortSelect,
   StatBar,
   Tag,
   usePageAction,
+  type SegmentedOption,
 } from "@/components/ui";
 import { groupByStage, localDate, upcomingSteps } from "@/lib/tracker/derive";
 import {
   computeStats,
   deadlineStatus,
-  filterBySector,
+  filterApplications,
+  sortApplications,
+  TRACKER_SORT_LABELS,
+  TRACKER_SORT_OPTIONS,
   type SectorFilter,
+  type TrackerSort,
 } from "@/lib/tracker/insights";
 import { INDUSTRY_LABELS } from "@/lib/postings/types";
 import {
@@ -43,6 +50,7 @@ import type { CompanyRef } from "@/lib/companies/match";
 import { ApplicationCard, applicationCardClass, formatDay } from "./ApplicationCard";
 import { ApplicationForm } from "./ApplicationForm";
 import { ExportBar } from "./ExportBar";
+import { TrackerTable } from "./TrackerTable";
 import { UndoBar } from "./UndoBar";
 import styles from "./tracker.module.css";
 
@@ -70,7 +78,12 @@ function toDraft(a: Application): ApplicationDraft {
 }
 
 type Panel = null | "new" | string;
+type TrackerViewMode = "board" | "table";
 const DRAG_TYPE = "text/x-path-application";
+const VIEW_OPTIONS: SegmentedOption<TrackerViewMode>[] = [
+  { value: "board", label: "Tablero" },
+  { value: "table", label: "Tabla" },
+];
 
 export function TrackerView({
   items,
@@ -101,11 +114,21 @@ export function TrackerView({
   );
   const [error, setError] = useState<string | null>(null);
   const [sector, setSector] = useState<SectorFilter>("all");
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<TrackerSort>("created");
+  const [view, setView] = useState<TrackerViewMode>("board");
   // The moved card remounts in its new column, so focus falls to <body>: put it back on its select.
   const focusId = useRef<string | null>(null);
+  const searchAnnounceTimer = useRef<number | null>(null);
   const [dragOver, setDragOver] = useState<Stage | null>(null);
   const [deleted, setDeleted] = useState<Application | null>(null);
-  const dismissUndo = useCallback(() => setDeleted(null), []);
+  const undoButtonRef = useRef<HTMLButtonElement>(null);
+  const deletingFocusUndoRef = useRef(false);
+  const returnFocusOnUndoCloseRef = useRef(false);
+  const dismissUndo = useCallback(() => {
+    returnFocusOnUndoCloseRef.current = true;
+    setDeleted(null);
+  }, []);
   // After a form closes or deletes, return focus to its opener or the tracker root container.
   const internalRootRef = useRef<HTMLDivElement>(null);
   const rootRef = containerRef ?? internalRootRef;
@@ -115,12 +138,43 @@ export function TrackerView({
     openerRef.current =
       opener ??
       (typeof document !== "undefined" ? (document.activeElement as HTMLElement | null) : null);
+    deletingFocusUndoRef.current = false;
+    if (next !== null) {
+      returnFocusOnUndoCloseRef.current = false;
+      setDeleted(null);
+    }
     setPanel(next);
   }, []);
 
   const editing = panel && panel !== "new" && items ? items.find((a) => a.id === panel) : undefined;
   const isFormOpen = Boolean(items && (panel === "new" || editing));
-  useReturnFocus(isFormOpen, openerRef, rootRef, { preventScroll: true });
+  useReturnFocus(isFormOpen, openerRef, rootRef, {
+    preventScroll: true,
+    shouldReturnFocus: () => {
+      if (deletingFocusUndoRef.current) {
+        deletingFocusUndoRef.current = false;
+        return false;
+      }
+      return true;
+    },
+  });
+  useReturnFocus(Boolean(deleted), rootRef, rootRef, {
+    initialFocusRef: undoButtonRef,
+    preventScroll: true,
+    shouldReturnFocus: () => {
+      if (!returnFocusOnUndoCloseRef.current) return false;
+      returnFocusOnUndoCloseRef.current = false;
+      return true;
+    },
+  });
+
+  useEffect(() => {
+    return () => {
+      if (searchAnnounceTimer.current !== null) {
+        window.clearTimeout(searchAnnounceTimer.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!focusId.current) return;
@@ -161,10 +215,54 @@ export function TrackerView({
   }
 
   const today = localDate();
-  const visible = filterBySector(items, sector);
+  const filtered = filterApplications(items, { sector, query });
+  const visible = sortApplications(filtered, sort);
   const grouped = groupByStage(visible);
   const upcoming = upcomingSteps(items, today);
   const stats = computeStats(items);
+  const hasActiveFilters = sector !== "all" || query.trim() !== "";
+
+  function cancelSearchAnnouncement() {
+    if (searchAnnounceTimer.current !== null) {
+      window.clearTimeout(searchAnnounceTimer.current);
+      searchAnnounceTimer.current = null;
+    }
+  }
+
+  function clearFilters() {
+    cancelSearchAnnouncement();
+    setSector("all");
+    setQuery("");
+    announce(
+      `Filtros quitados. Mostrando todas las candidaturas (${items?.length ?? 0}).`,
+      "polite",
+    );
+  }
+
+  function handleSearchChange(next: string) {
+    setQuery(next);
+    cancelSearchAnnouncement();
+    const list = items ?? [];
+    const nextVisible = filterApplications(list, { sector, query: next });
+    searchAnnounceTimer.current = window.setTimeout(() => {
+      searchAnnounceTimer.current = null;
+      if (next.trim() === "") {
+        announce(
+          nextVisible.length === 0
+            ? "Búsqueda borrada. Ninguna candidatura coincide con el filtro activo."
+            : `Búsqueda borrada. Mostrando ${nextVisible.length} de ${list.length} ${list.length === 1 ? "candidatura" : "candidaturas"}.`,
+          "polite",
+        );
+      } else {
+        announce(
+          nextVisible.length === 0
+            ? "Ninguna candidatura coincide con tu búsqueda."
+            : `${nextVisible.length} de ${list.length} ${list.length === 1 ? "candidatura" : "candidaturas"} coinciden con tu búsqueda.`,
+          "polite",
+        );
+      }
+    }, 250);
+  }
 
   async function run(job: Promise<string | null>) {
     const message = await job;
@@ -220,13 +318,21 @@ export function TrackerView({
           editing
             ? async () => {
                 const gone = editing;
-                if (!(await run(actions.remove(gone.id)))) {
-                  setPanel(null);
-                  setDeleted(gone);
-                  requestAnimationFrame(() => {
-                    rootRef.current?.scrollIntoView({ block: "start" });
-                  });
+                deletingFocusUndoRef.current = true;
+                try {
+                  if (await run(actions.remove(gone.id))) {
+                    deletingFocusUndoRef.current = false;
+                    return;
+                  }
+                } catch (err) {
+                  deletingFocusUndoRef.current = false;
+                  throw err;
                 }
+                setPanel(null);
+                setDeleted(gone);
+                requestAnimationFrame(() => {
+                  rootRef.current?.scrollIntoView({ block: "start" });
+                });
               }
             : undefined
         }
@@ -235,6 +341,17 @@ export function TrackerView({
 
   return (
     <div className={styles.tracker} ref={rootRef} tabIndex={-1}>
+      <UndoBar
+        message={deleted ? `Has eliminado ${deleted.firm}.` : null}
+        undoRef={undoButtonRef}
+        onDismiss={dismissUndo}
+        onUndo={() => {
+          const gone = deleted;
+          returnFocusOnUndoCloseRef.current = true;
+          setDeleted(null);
+          if (gone) void run(actions.add(toDraft(gone)));
+        }}
+      />
       <p className={styles.note}>{storageNote}</p>
       {!persisted ? (
         <Notice tone="alert">
@@ -317,15 +434,30 @@ export function TrackerView({
             <div className={styles.filter}>
               {items.length > 0 ? (
                 <>
+                  <div className={styles.searchWrap}>
+                    <SearchField
+                      label="Buscar candidaturas"
+                      hideLabel={false}
+                      value={query}
+                      onChange={handleSearchChange}
+                      placeholder="Empresa, puesto, paso o notas…"
+                    />
+                  </div>
                   <SortSelect
                     label="Filtrar por sector"
                     value={sector}
                     onChange={(v) => {
+                      cancelSearchAnnouncement();
                       const next = v as SectorFilter;
                       setSector(next);
-                      const nextVisible = filterBySector(items, next);
+                      const nextVisible = filterApplications(items, { sector: next, query });
                       if (next === "all") {
-                        announce(`Mostrando todas las candidaturas (${items.length}).`, "polite");
+                        announce(
+                          query.trim()
+                            ? `${nextVisible.length} de ${items.length} ${items.length === 1 ? "candidatura" : "candidaturas"} coinciden con tu búsqueda.`
+                            : `Mostrando todas las candidaturas (${items.length}).`,
+                          "polite",
+                        );
                       } else {
                         const sectorLabel = next === "none" ? "Sin sector" : INDUSTRY_LABELS[next];
                         announce(
@@ -345,7 +477,39 @@ export function TrackerView({
                       { value: "none", label: "Sin sector" },
                     ]}
                   />
-                  {sector !== "all" ? (
+                  <SortSelect
+                    label="Ordenar por"
+                    value={sort}
+                    onChange={(v) => {
+                      const next = v as TrackerSort;
+                      setSort(next);
+                      announce(
+                        `Candidaturas ordenadas por ${TRACKER_SORT_LABELS[next]}.`,
+                        "polite",
+                      );
+                    }}
+                    options={TRACKER_SORT_OPTIONS}
+                  />
+                  <div className={styles.viewControl}>
+                    <span className={styles.controlLabel} aria-hidden="true">
+                      Vista
+                    </span>
+                    <Segmented
+                      label="Vista"
+                      options={VIEW_OPTIONS}
+                      value={view}
+                      onChange={(next) => {
+                        setView(next);
+                        announce(
+                          next === "table"
+                            ? "Vista de tabla activada."
+                            : "Vista de tablero activada.",
+                          "polite",
+                        );
+                      }}
+                    />
+                  </div>
+                  {hasActiveFilters ? (
                     <span className={styles.filterCount}>
                       {visible.length} de {items.length}
                     </span>
@@ -368,92 +532,104 @@ export function TrackerView({
 
           {form}
 
-          <div className={styles.board}>
-            {STAGES.map(({ slug, label }) => {
-              const column = grouped[slug];
-              return (
-                <section
-                  key={slug}
-                  className={`${styles.column} ${column.length === 0 ? styles.columnEmpty : styles.columnFilled} ${
-                    dragOver === slug ? styles.dropTarget : ""
-                  }`}
-                  aria-labelledby={`stage-${slug}`}
-                  onDragOver={(e) => {
-                    if (e.dataTransfer.types.includes(DRAG_TYPE)) {
-                      e.preventDefault();
-                      setDragOver(slug);
-                    }
-                  }}
-                  onDragLeave={() => setDragOver((cur) => (cur === slug ? null : cur))}
-                  onDrop={(e) => onDrop(e, slug)}
-                >
-                  <h2 id={`stage-${slug}`} className={styles.columnTitle}>
-                    {label} <span className={styles.count}>{column.length}</span>
-                  </h2>
-                  {column.length === 0 ? <p className={styles.empty}>Nada aquí</p> : null}
-                  <ul className={styles.cards}>
-                    {column.map((a) => {
-                      const deadline = deadlineStatus(a, today);
-                      return (
-                        <li
-                          key={a.id}
-                          className={`${applicationCardClass} ${styles.item}`}
-                          data-testid="application"
-                          data-app-id={a.id}
-                          draggable
-                          onDragStart={(e) => onDragStart(e, a)}
-                        >
-                          <ApplicationCard
-                            application={a}
-                            companies={companies}
-                            deadline={deadline}
-                            actions={
-                              <>
-                                <label className={styles.stageLabel}>
-                                  <span className="sr-only">Fase de {a.firm}</span>
-                                  <select
-                                    className={styles.select}
-                                    value={a.stage}
-                                    onChange={(e) => void moveTo(a, e.target.value as Stage)}
+          {items.length > 0 && visible.length === 0 ? (
+            <EmptyState
+              headingLevel="h2"
+              title="Ninguna candidatura coincide con tus filtros"
+              action={
+                <Button variant="secondary" onClick={clearFilters}>
+                  Quitar filtros
+                </Button>
+              }
+            >
+              Prueba con otra búsqueda o quita los filtros activos para ver todas tus candidaturas.
+            </EmptyState>
+          ) : view === "table" ? (
+            <TrackerTable
+              items={visible}
+              today={today}
+              companies={companies}
+              onMove={(a, stage) => void moveTo(a, stage)}
+              onEdit={(id, opener) => openPanel(id, opener)}
+            />
+          ) : (
+            <div className={styles.board}>
+              {STAGES.map(({ slug, label }) => {
+                const column = grouped[slug];
+                return (
+                  <section
+                    key={slug}
+                    className={`${styles.column} ${column.length === 0 ? styles.columnEmpty : styles.columnFilled} ${
+                      dragOver === slug ? styles.dropTarget : ""
+                    }`}
+                    aria-labelledby={`stage-${slug}`}
+                    onDragOver={(e) => {
+                      if (e.dataTransfer.types.includes(DRAG_TYPE)) {
+                        e.preventDefault();
+                        setDragOver(slug);
+                      }
+                    }}
+                    onDragLeave={() => setDragOver((cur) => (cur === slug ? null : cur))}
+                    onDrop={(e) => onDrop(e, slug)}
+                  >
+                    <h2 id={`stage-${slug}`} className={styles.columnTitle}>
+                      {label} <span className={styles.count}>{column.length}</span>
+                    </h2>
+                    {column.length === 0 ? <p className={styles.empty}>Nada aquí</p> : null}
+                    <ul className={styles.cards}>
+                      {column.map((a) => {
+                        const deadline = deadlineStatus(a, today);
+                        return (
+                          <li
+                            key={a.id}
+                            className={`${applicationCardClass} ${styles.item}`}
+                            data-testid="application"
+                            data-app-id={a.id}
+                            draggable
+                            onDragStart={(e) => onDragStart(e, a)}
+                          >
+                            <ApplicationCard
+                              application={a}
+                              companies={companies}
+                              deadline={deadline}
+                              actions={
+                                <>
+                                  <label className={styles.stageLabel}>
+                                    <span className="sr-only">Fase de {a.firm}</span>
+                                    <select
+                                      className={styles.select}
+                                      value={a.stage}
+                                      onChange={(e) => void moveTo(a, e.target.value as Stage)}
+                                    >
+                                      {STAGES.map((s) => (
+                                        <option key={s.slug} value={s.slug}>
+                                          {STAGE_LABELS[s.slug]}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </label>
+                                  <button
+                                    type="button"
+                                    className={styles.edit}
+                                    onClick={(e) => openPanel(a.id, e.currentTarget)}
+                                    aria-label={`Editar ${a.firm}`}
                                   >
-                                    {STAGES.map((s) => (
-                                      <option key={s.slug} value={s.slug}>
-                                        {STAGE_LABELS[s.slug]}
-                                      </option>
-                                    ))}
-                                  </select>
-                                </label>
-                                <button
-                                  type="button"
-                                  className={styles.edit}
-                                  onClick={(e) => openPanel(a.id, e.currentTarget)}
-                                  aria-label={`Editar ${a.firm}`}
-                                >
-                                  <Icon name="pen" size={18} />
-                                </button>
-                              </>
-                            }
-                          />
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </section>
-              );
-            })}
-          </div>
+                                    <Icon name="pen" size={18} />
+                                  </button>
+                                </>
+                              }
+                            />
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </section>
+                );
+              })}
+            </div>
+          )}
         </>
       )}
-
-      <UndoBar
-        message={deleted ? `Has eliminado ${deleted.firm}.` : null}
-        onDismiss={dismissUndo}
-        onUndo={() => {
-          const gone = deleted;
-          setDeleted(null);
-          if (gone) void run(actions.add(toDraft(gone)));
-        }}
-      />
     </div>
   );
 }

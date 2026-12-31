@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { getServerAuth } from "@/lib/supabase/server";
+import { assertOnboarded, requireAccountAuth } from "./onboarding";
 import {
   ButtonLink,
   Card,
@@ -40,9 +39,7 @@ export default async function CuentaPage({
   searchParams: Promise<{ error?: string; guardado?: string }>;
 }) {
   const { error, guardado } = await searchParams;
-  const { supabase, user } = await getServerAuth();
-  if (!supabase) redirect("/entrar?error=config");
-  if (!user) redirect("/entrar");
+  const { supabase, user } = await requireAccountAuth("/cuenta");
 
   // All four reads are RLS-scoped to this user. A failure on a secondary table (e.g. a table not
   // migrated yet) shows the empty state instead of breaking the hub.
@@ -63,7 +60,7 @@ export default async function CuentaPage({
   ]);
 
   const profile = profileRes.data;
-  if (!profile?.onboarded_at) redirect("/cuenta/bienvenida");
+  assertOnboarded(profile, "/cuenta");
 
   const apps = (appsRes.data ?? []) as unknown as Application[];
   const byStage = groupByStage(apps);
@@ -75,6 +72,7 @@ export default async function CuentaPage({
     return checked.ok ? [checked.value] : [];
   });
   const alerts = alertsRes.data;
+  const hasTargetIndustries = (profile.target_industries?.length ?? 0) > 0;
   const greeting = profile.display_name ? `Hola, ${profile.display_name}` : "Hola";
 
   return (
@@ -89,9 +87,10 @@ export default async function CuentaPage({
       {error && MESSAGES[error] ? <Notice tone="alert">{MESSAGES[error]}</Notice> : null}
 
       <div className={ui.grid}>
-        <div className={ui.wide}>
-          <OnboardingCard remoteApplications={apps.length} />
-        </div>
+        <OnboardingCard
+          remoteApplications={apps.length}
+          hasTargetIndustries={hasTargetIndustries}
+        />
 
         <div className={ui.wide}>
           <Card
