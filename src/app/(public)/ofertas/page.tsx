@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Page, PageHeader } from "@/components/ui";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { PostingsBrowser } from "@/components/postings/PostingsBrowser";
 import { COMPANY_REFS } from "@/lib/companies/data";
 import { fetchPostings, PAGE_SIZE } from "@/lib/postings/query";

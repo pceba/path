@@ -10,20 +10,16 @@ import {
   type RefObject,
 } from "react";
 import { useReturnFocus } from "@/lib/a11y/focus";
-import {
-  announce,
-  Button,
-  EmptyState,
-  Notice,
-  SearchField,
-  Segmented,
-  Skeleton,
-  SortSelect,
-  StatBar,
-  Tag,
-  usePageAction,
-  type SegmentedOption,
-} from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { SearchField, SortSelect } from "@/components/ui/FilterBar";
+import { announce } from "@/components/ui/LiveRegion";
+import { Notice } from "@/components/ui/Notice";
+import { usePageAction } from "@/components/ui/PageAction";
+import { Segmented, type SegmentedOption } from "@/components/ui/Segmented";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { StatBar } from "@/components/ui/StatBar";
+import { Tag } from "@/components/ui/Tag";
 import { groupByStage, localDate, upcomingSteps } from "@/lib/tracker/derive";
 import {
   computeStats,

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { OutlinePage } from "@/components/outline/Outline";
-import { ButtonLink, ROUTES } from "@/components/ui";
+import { ButtonLink } from "@/components/ui/Button";
+import { ROUTES } from "@/components/ui/site-data";
 
 export const metadata: Metadata = {
   title: "Universidades",

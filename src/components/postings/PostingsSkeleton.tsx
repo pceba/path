@@ -1,4 +1,4 @@
-import { Skeleton } from "@/components/ui";
+import { Skeleton } from "@/components/ui/Skeleton";
 import styles from "./postings.module.css";
 
 /** Placeholder rows for `loading.tsx`: same cards as the real list, so nothing jumps. */

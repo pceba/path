@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { SceneCards, type SceneCard } from "@/components/art/SceneCards";
 import { ResumeStudyBanner } from "@/components/study/ResumeStudyBanner";
-import { Heading, Page, PageHeader, ROUTES } from "@/components/ui";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { ROUTES } from "@/components/ui/site-data";
+import { Heading } from "@/components/ui/Typography";
 import styles from "./empezar.module.css";
 
 export const metadata: Metadata = {

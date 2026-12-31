@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { requireOnboardedAccount } from "../onboarding";
-import { Checkbox, Notice, Page, PageHeader, Panel, SubmitButton, Tag } from "@/components/ui";
+import { Checkbox, Panel } from "@/components/ui/Form";
+import { Notice } from "@/components/ui/Notice";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { SubmitButton } from "@/components/ui/SubmitButton";
+import { Tag } from "@/components/ui/Tag";
 import { DeleteSubscription } from "@/components/alerts/DeleteSubscription";
 import { PreferencesForm, type FormValues } from "@/components/alerts/PreferencesForm";
 import { toUiIndustry } from "@/lib/alerts/industries";

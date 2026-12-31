@@ -15,11 +15,7 @@ export default defineConfig([
   ...nextVitals,
   ...nextTs,
   {
-    files: [
-      "src/app/**/layout.tsx",
-      "src/app/not-found.tsx",
-      "src/components/next-step/**/*.{ts,tsx}",
-    ],
+    files: ["src/**/*.{ts,tsx}", "content/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [
         "error",
@@ -28,12 +24,12 @@ export default defineConfig([
             {
               name: "@/components/ui",
               message:
-                "Import directly from leaf modules (e.g. '@/components/ui/Shell') instead of the '@/components/ui' barrel in shared layouts and footer bands.",
+                "Import directly from leaf modules (e.g. '@/components/ui/Page', '@/components/ui/PageHeader', '@/components/ui/Shell') instead of the removed '@/components/ui' barrel.",
             },
             {
               name: "@/components/ui/index",
               message:
-                "Import directly from leaf modules (e.g. '@/components/ui/Shell') instead of the '@/components/ui' barrel in shared layouts and footer bands.",
+                "Import directly from leaf modules (e.g. '@/components/ui/Page', '@/components/ui/PageHeader', '@/components/ui/Shell') instead of the removed '@/components/ui/index' barrel.",
             },
           ],
         },

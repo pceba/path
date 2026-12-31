@@ -1,4 +1,6 @@
-import { Page, PageHeader, Skeleton } from "@/components/ui";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Skeleton } from "@/components/ui/Skeleton";
 import tracker from "@/components/tracker/tracker.module.css";
 import styles from "./loading.module.css";
 

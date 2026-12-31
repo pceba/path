@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { requireOnboardedAccount } from "../onboarding";
-import { ButtonLink, EmptyState, Notice, Page, PageHeader } from "@/components/ui";
+import { ButtonLink } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Notice } from "@/components/ui/Notice";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { SavedImportBanner } from "@/components/postings/SavedImportBanner";
 import { SavedList } from "@/components/postings/SavedList";
 import { fetchSavedItems } from "@/lib/saved/query";

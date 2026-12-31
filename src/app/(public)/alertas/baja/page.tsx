@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
-import { ButtonLink, Notice, Page, PageHeader, SubmitButton, Text } from "@/components/ui";
+import { ButtonLink } from "@/components/ui/Button";
+import { Notice } from "@/components/ui/Notice";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { SubmitButton } from "@/components/ui/SubmitButton";
+import { Text } from "@/components/ui/Typography";
 import { isToken } from "@/lib/alerts/validate";
 import { unsubscribe } from "./actions";
 import styles from "./baja.module.css";

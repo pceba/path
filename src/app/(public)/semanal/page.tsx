@@ -4,7 +4,12 @@ import { INDUSTRIES } from "../../../../content/catalog";
 import { ISSUES, WEEKLY_SECTIONS } from "../../../../content/semanal/issues";
 import { NewsletterForm } from "@/components/newsletter/NewsletterForm";
 import { SemanalStatusNotice } from "@/components/newsletter/SemanalStatusNotice";
-import { Card, EmptyState, Heading, Page, PageHeader, Tag } from "@/components/ui";
+import { Card } from "@/components/ui/Card";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Tag } from "@/components/ui/Tag";
+import { Heading } from "@/components/ui/Typography";
 import { isNewsletterEnabled } from "@/lib/newsletter/validation";
 import styles from "./semanal.module.css";
 

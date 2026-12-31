@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { assertOnboarded, requireAccountAuth } from "../onboarding";
-import { ButtonLink, Notice, Page, PageHeader, ROUTES, Tag } from "@/components/ui";
+import { ButtonLink } from "@/components/ui/Button";
+import { Notice } from "@/components/ui/Notice";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Tag } from "@/components/ui/Tag";
+import { ROUTES } from "@/components/ui/site-data";
 import styles from "../../account.module.css";
 
 export const metadata: Metadata = { title: "Práctica en pareja", robots: { index: false } };

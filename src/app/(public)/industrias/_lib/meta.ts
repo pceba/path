@@ -1,4 +1,4 @@
-import type { Source } from "@/components/ui";
+import type { Source } from "@/components/ui/Sources";
 
 /**
  * Loads industry metadata only (kept separate from `content.ts` so hub pages

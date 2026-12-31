@@ -2,7 +2,9 @@
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Icon } from "@/components/icons";
-import { announce, Button, Tag } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { announce } from "@/components/ui/LiveRegion";
+import { Tag } from "@/components/ui/Tag";
 import { useReturnFocus } from "@/lib/a11y/focus";
 import {
   formatRehearsalScore,

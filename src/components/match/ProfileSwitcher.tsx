@@ -1,7 +1,9 @@
 "use client";
 
 import { useId, useRef, useState, type RefObject } from "react";
-import { Button, Chip, Input } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
+import { Input } from "@/components/ui/Form";
 import { useReturnFocus } from "@/lib/a11y/focus";
 import { MAX_NAME, MAX_PROFILES, activeSlot, type ProfileBook } from "@/lib/match/profiles";
 import styles from "./encaje.module.css";

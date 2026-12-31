@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useRef, useState, useSyncExternalStore, type RefObject } from "react";
-import { Button, ROUTES, Tag } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Tag } from "@/components/ui/Tag";
+import { ROUTES } from "@/components/ui/site-data";
 import { withIndustry } from "@/components/industries/hub/tools";
 import { useFocusOnTransition } from "@/lib/a11y/focus";
 import { industryHref } from "../../../content/catalog-meta";

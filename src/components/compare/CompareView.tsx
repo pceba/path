@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { Card, Chip, useTopStickyInset } from "@/components/ui";
+import { Card } from "@/components/ui/Card";
+import { Chip } from "@/components/ui/Chip";
+import { useTopStickyInset } from "@/components/ui/useTopStickyInset";
 import {
   INDUSTRY_META,
   pageHref,

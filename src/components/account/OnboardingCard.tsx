@@ -1,7 +1,12 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { announce, Button, ButtonLink, Card, Progress, ROUTES, Tag } from "@/components/ui";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { announce } from "@/components/ui/LiveRegion";
+import { Progress } from "@/components/ui/Progress";
+import { ROUTES } from "@/components/ui/site-data";
+import { Tag } from "@/components/ui/Tag";
 import { loadProfile } from "@/components/match/profile-store";
 import { GUIDE_PROGRESS_EVENT, readAllProgress } from "@/lib/guide/progress";
 import { loadLocal } from "@/lib/tracker/store";

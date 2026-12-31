@@ -1,6 +1,8 @@
 "use client";
 
-import { Button, Notice, useDynamicModule } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Notice } from "@/components/ui/Notice";
+import { useDynamicModule } from "@/components/ui/useDynamicModule";
 import { ExerciseLoadingShell } from "./LazyExerciseLoader";
 
 type MathDrillProps = { initialSeed?: number };

@@ -6,8 +6,8 @@ import type { DynamicModuleState } from "@/components/ui/useDynamicModule";
 
 const mockUseDynamicModule = vi.fn();
 
-vi.mock("@/components/ui", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/components/ui")>();
+vi.mock("@/components/ui/useDynamicModule", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/components/ui/useDynamicModule")>();
   return {
     ...actual,
     useDynamicModule: (...args: unknown[]) => mockUseDynamicModule(...args),

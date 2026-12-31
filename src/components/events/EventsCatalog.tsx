@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { Suspense, useState } from "react";
-import { Chip, FilterBar, FilterGroup, useFilterParams } from "@/components/ui";
+import { Chip } from "@/components/ui/Chip";
+import { FilterBar, FilterGroup } from "@/components/ui/FilterBar";
+import { useFilterParams } from "@/components/ui/useFilterParams";
 import { useHydrated } from "@/lib/browser/use-hydrated";
 import {
   eventsIcsFilename,

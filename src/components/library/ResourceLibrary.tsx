@@ -3,16 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import {
-  Button,
-  Chip,
-  EmptyState,
-  FilterBar,
-  FilterGroup,
-  ROUTES,
-  SearchField,
-  useFilterParams,
-} from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { FilterBar, FilterGroup, SearchField } from "@/components/ui/FilterBar";
+import { ROUTES } from "@/components/ui/site-data";
+import { useFilterParams } from "@/components/ui/useFilterParams";
 import type { ResourceType } from "../../../content/catalog";
 import { TypeIcon } from "./TypeIcon";
 import { useSaved } from "./saved";

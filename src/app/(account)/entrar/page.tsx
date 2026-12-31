@@ -1,16 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  Checkbox,
-  Field,
-  Fieldset,
-  Input,
-  Notice,
-  Page,
-  PageHeader,
-  Panel,
-  SubmitButton,
-} from "@/components/ui";
+import { Checkbox, Field, Fieldset, Input, Panel } from "@/components/ui/Form";
+import { Notice } from "@/components/ui/Notice";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 import { AuthTabs } from "@/components/account/AuthTabs";
 import ui from "@/components/account/account-ui.module.css";
 import { buildEntrarHref, sanitizeAuthRedirect } from "@/lib/supabase/auth-redirect";

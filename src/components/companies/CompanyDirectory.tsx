@@ -2,16 +2,11 @@
 
 import Link from "next/link";
 import { Suspense, useMemo, useState } from "react";
-import {
-  Button,
-  Chip,
-  EmptyState,
-  FilterBar,
-  FilterGroup,
-  SearchField,
-  SortSelect,
-  useFilterParams,
-} from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { FilterBar, FilterGroup, SearchField, SortSelect } from "@/components/ui/FilterBar";
+import { useFilterParams } from "@/components/ui/useFilterParams";
 import { CompanyCard, type CompanyCardData } from "./CompanyCard";
 import styles from "./directory.module.css";
 

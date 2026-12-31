@@ -1,4 +1,4 @@
-import { LinkList } from "@/components/ui";
+import { LinkList } from "@/components/ui/LinkList";
 import type { Industry } from "../../../../content/catalog";
 import { hubTools } from "./tools";
 import styles from "./hub.module.css";

@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
-import { formatDate, Page, PageHeader, ROUTES } from "@/components/ui";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { formatDate } from "@/components/ui/Sources";
+import { ROUTES } from "@/components/ui/site-data";
 import { ResourceLibrary, type ResourceCard } from "@/components/library/ResourceLibrary";
 import { getIndustry, INDUSTRIES, RESOURCE_TYPES, resourcesFor } from "../../../../content/catalog";
 import styles from "./recursos.module.css";

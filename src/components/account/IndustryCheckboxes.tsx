@@ -1,5 +1,5 @@
 import { INDUSTRY_META } from "../../../content/catalog-meta";
-import { Checkbox, Fieldset } from "@/components/ui";
+import { Checkbox, Fieldset } from "@/components/ui/Form";
 import { normalizeSelectedIndustries } from "@/app/(account)/cuenta/profile-form";
 import ui from "./account-ui.module.css";
 

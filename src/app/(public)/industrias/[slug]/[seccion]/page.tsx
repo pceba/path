@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
-import { Cite, formatDate, KeyFacts, Page, ROUTES } from "@/components/ui";
+import { KeyFacts } from "@/components/ui/Block";
+import { Page } from "@/components/ui/Page";
+import { ROUTES } from "@/components/ui/site-data";
+import { Cite, formatDate } from "@/components/ui/Sources";
 import { notFound, permanentRedirect } from "next/navigation";
 import { GuideArticleBody, guideMdxComponents } from "@/components/guide/article";
 import { CHAPTER_PHOTOS } from "@/components/guide/chapter-photos";

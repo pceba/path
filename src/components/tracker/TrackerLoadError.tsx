@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Notice } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Notice } from "@/components/ui/Notice";
 import styles from "./tracker.module.css";
 
 /**

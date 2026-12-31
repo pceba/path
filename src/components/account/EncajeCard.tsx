@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo, useSyncExternalStore } from "react";
-import { ButtonLink, Card, Tag } from "@/components/ui";
+import { ButtonLink } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Tag } from "@/components/ui/Tag";
 import { loadProfile } from "@/components/match/profile-store";
 import { INDUSTRY_LABELS } from "@/lib/postings/types";
 import styles from "./account-ui.module.css";

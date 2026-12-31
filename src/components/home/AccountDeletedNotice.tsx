@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Icon } from "@/components/icons";
-import { Notice } from "@/components/ui";
+import { Notice } from "@/components/ui/Notice";
 import styles from "@/app/(public)/home.module.css";
 
 /** Returns the cleaned relative URL with `cuenta` removed, or `null` if unchanged. */

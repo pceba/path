@@ -1,5 +1,7 @@
 import Image from "next/image";
-import { ButtonLink, PathSymbol, ROUTES } from "@/components/ui";
+import { ButtonLink } from "@/components/ui/Button";
+import { PathSymbol } from "@/components/ui/PathSymbol";
+import { ROUTES } from "@/components/ui/site-data";
 import skyline from "../../../public/photos/portada/madrid.webp";
 import styles from "./hero.module.css";
 

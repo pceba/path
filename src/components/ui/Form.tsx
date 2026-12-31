@@ -103,8 +103,6 @@ export function Fieldset({ legend, children }: { legend: ReactNode; children: Re
   );
 }
 
-export { Notice } from "./Notice";
-
 /** A bordered panel that holds one form or one group of account actions. */
 export function Panel({
   title,

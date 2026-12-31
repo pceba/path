@@ -1,7 +1,8 @@
 "use client";
 
 import { Icon } from "@/components/icons";
-import { Button, toast } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { toast } from "@/components/ui/Toast";
 import styles from "./guide.module.css";
 
 /**

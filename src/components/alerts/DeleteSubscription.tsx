@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Dialog, SubmitButton } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Dialog } from "@/components/ui/Dialog";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 import styles from "./alerts.module.css";
 
 /** Delete asks first: a native modal dialog, then a plain form post to the server action. */

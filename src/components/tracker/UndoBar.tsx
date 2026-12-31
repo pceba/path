@@ -2,7 +2,7 @@
 
 import { useEffect, type Ref } from "react";
 import { Icon } from "@/components/icons";
-import { Button } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
 import styles from "./tracker.module.css";
 
 /** Polite live region with an undo button. The shared Toast has no action, so this one lives here. */

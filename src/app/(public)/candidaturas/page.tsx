@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { Page, PageActionSlot, PageHeader } from "@/components/ui";
+import { Page } from "@/components/ui/Page";
+import { PageActionSlot } from "@/components/ui/PageAction";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { LocalTracker } from "@/components/tracker/LocalTracker";
 import { RemoteTracker } from "@/components/tracker/RemoteTracker";
 import { TrackerLoadError } from "@/components/tracker/TrackerLoadError";

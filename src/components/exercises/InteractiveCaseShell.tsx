@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Tag } from "@/components/ui";
+import { Tag } from "@/components/ui/Tag";
 import { useFocusOnTransition } from "@/lib/a11y/focus";
 import {
   getDoneExercisesSnapshot,

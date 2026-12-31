@@ -8,7 +8,7 @@ import {
   type FamilyId,
   type ModeId,
 } from "@/lib/practice/mode-meta";
-import { Segmented } from "@/components/ui";
+import { Segmented } from "@/components/ui/Segmented";
 import { Step } from "@/components/tool-steps/Steps";
 import styles from "./practice.module.css";
 

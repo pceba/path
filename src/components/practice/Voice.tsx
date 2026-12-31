@@ -9,7 +9,8 @@ import {
   SPEECH_LANG,
   type RecognitionLike,
 } from "@/lib/practice/voice";
-import { Button, Checkbox } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Checkbox } from "@/components/ui/Form";
 import styles from "./practice.module.css";
 
 const never = () => () => {};

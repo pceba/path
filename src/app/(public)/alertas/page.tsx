@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-import { ButtonLink, Heading, Notice, Page, PageHeader, Text } from "@/components/ui";
+import { ButtonLink } from "@/components/ui/Button";
+import { Notice } from "@/components/ui/Notice";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Heading, Text } from "@/components/ui/Typography";
 import { toUiIndustry } from "@/lib/alerts/industries";
 import { createClient } from "@/lib/supabase/server";
 import styles from "@/components/alerts/alerts.module.css";

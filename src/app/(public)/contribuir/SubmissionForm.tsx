@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Button, Field, Input, Notice, Panel } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Field, Input, Panel } from "@/components/ui/Form";
+import { Notice } from "@/components/ui/Notice";
 import {
   SUBMISSION_KINDS,
   SUBMISSION_KIND_LABELS,

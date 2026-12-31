@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { Notice } from "@/components/ui";
+import { Notice } from "@/components/ui/Notice";
 
 const STATUS_MESSAGES: Record<string, { tone: "status" | "alert"; text: string }> = {
   confirmado: {

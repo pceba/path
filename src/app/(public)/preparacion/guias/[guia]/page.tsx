@@ -19,7 +19,11 @@ import { Related } from "@/components/nav/Related";
 import { ResourceList } from "@/components/nav/ResourceList";
 import { Outline } from "@/components/outline/Outline";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { Colophon, formatDate, Page, ReviewedBy, ROUTES, SourceList } from "@/components/ui";
+import { Colophon } from "@/components/ui/Colophon";
+import { Page } from "@/components/ui/Page";
+import { ROUTES } from "@/components/ui/site-data";
+import { SourceList } from "@/components/ui/SourceList";
+import { formatDate, ReviewedBy } from "@/components/ui/Sources";
 import { articleJsonLd, breadcrumbJsonLd, canonicalUrl } from "@/lib/seo/structured-data";
 import {
   getIndustry,

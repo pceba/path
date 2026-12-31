@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { Tag } from "@/components/ui";
+import { Tag } from "@/components/ui/Tag";
 import type { IndustrySlug } from "../../../content/catalog";
 import {
   getDoneExercisesSnapshot,

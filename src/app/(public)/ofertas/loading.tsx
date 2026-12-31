@@ -1,4 +1,5 @@
-import { Page, PageHeader } from "@/components/ui";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { PostingsSkeleton } from "@/components/postings/PostingsSkeleton";
 
 export default function Loading() {

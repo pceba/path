@@ -1,4 +1,4 @@
-import { Tag } from "@/components/ui";
+import { Tag } from "@/components/ui/Tag";
 import styles from "./sponsored-card.module.css";
 
 type SponsoredKind = "programa" | "evento" | "reto";

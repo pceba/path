@@ -1,7 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Button, EmptyState, StatBar, Tag, toast, type StatBarItem } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { StatBar, type StatBarItem } from "@/components/ui/StatBar";
+import { Tag } from "@/components/ui/Tag";
+import { toast } from "@/components/ui/Toast";
 import { useListRemovalFocus, useReturnFocus } from "@/lib/a11y/focus";
 import {
   averageScore,

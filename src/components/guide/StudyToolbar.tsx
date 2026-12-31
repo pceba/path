@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { Icon } from "@/components/icons";
-import { Button } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
 import { focusHeadingFallback, useReturnFocus } from "@/lib/a11y/focus";
 import { downloadBlobFile } from "@/lib/browser/download";
 import {

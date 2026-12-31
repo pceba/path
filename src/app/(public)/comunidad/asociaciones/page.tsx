@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ButtonLink, EmptyState, Page, PageHeader, ROUTES, Tag, formatDate } from "@/components/ui";
+import { ButtonLink } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { formatDate } from "@/components/ui/Sources";
+import { Tag } from "@/components/ui/Tag";
+import { ROUTES } from "@/components/ui/site-data";
 import button from "@/components/ui/button.module.css";
 import { INDUSTRIES, type IndustrySlug } from "../../../../../content/catalog";
 import { CLUBS } from "../../../../../content/comunidad/clubs";

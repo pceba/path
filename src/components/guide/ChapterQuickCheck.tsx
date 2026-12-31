@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, useSyncExternalStore } from "react";
-import { Tag } from "@/components/ui";
+import { Tag } from "@/components/ui/Tag";
 import type { QuickCheckItem } from "@/lib/guide/quick-checks";
 import {
   getQuickCheckSnapshot,

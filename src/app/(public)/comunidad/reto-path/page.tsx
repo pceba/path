@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
-import { ButtonLink, Page, PageHeader, ROUTES } from "@/components/ui";
+import { ButtonLink } from "@/components/ui/Button";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { ROUTES } from "@/components/ui/site-data";
 import button from "@/components/ui/button.module.css";
 import styles from "./reto-path.module.css";
 

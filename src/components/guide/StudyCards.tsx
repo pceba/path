@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import { Tag } from "@/components/ui";
+import { Tag } from "@/components/ui/Tag";
 import styles from "./study-cards.module.css";
 
 type StudyCardItem = {

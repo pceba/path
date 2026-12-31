@@ -9,23 +9,15 @@ import { ErrorReportLink } from "@/components/guide/ErrorReportLink";
 import { withIndustry } from "@/components/industries/hub/tools";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
-import {
-  Block,
-  BlockLayout,
-  ButtonLink,
-  Cite,
-  Colophon,
-  formatDate,
-  type KeyFact,
-  KeyFacts,
-  LinkList,
-  type LinkListItem,
-  Page,
-  ReviewedBy,
-  ROUTES,
-  SourceList,
-  Tag,
-} from "@/components/ui";
+import { Block, BlockLayout, type KeyFact, KeyFacts } from "@/components/ui/Block";
+import { ButtonLink } from "@/components/ui/Button";
+import { Colophon } from "@/components/ui/Colophon";
+import { LinkList, type LinkListItem } from "@/components/ui/LinkList";
+import { Page } from "@/components/ui/Page";
+import { ROUTES } from "@/components/ui/site-data";
+import { SourceList } from "@/components/ui/SourceList";
+import { Cite, formatDate, ReviewedBy } from "@/components/ui/Sources";
+import { Tag } from "@/components/ui/Tag";
 import { loadProgrammes } from "@/lib/calendar/programmes";
 import { PROGRAMME_LABELS } from "@/lib/calendar/types";
 import { cardData } from "@/lib/companies/card";

@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
-import {
-  ButtonLink,
-  Callout,
-  Heading,
-  Page,
-  PageHeader,
-  ROUTES,
-  Text,
-  Timeline,
-} from "@/components/ui";
+import { ButtonLink } from "@/components/ui/Button";
+import { Callout } from "@/components/ui/Callout";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Timeline } from "@/components/ui/Timeline";
+import { Heading, Text } from "@/components/ui/Typography";
+import { ROUTES } from "@/components/ui/site-data";
 import styles from "./contribuir.module.css";
 import { SubmissionForm } from "./SubmissionForm";
 import { resolveSubmissionKind } from "./submission-helpers";

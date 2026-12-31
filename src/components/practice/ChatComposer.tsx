@@ -3,7 +3,8 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import { useFocusOnTransition } from "@/lib/a11y/focus";
 import { appendDictation } from "@/lib/practice/voice";
-import { Button, usePageAction } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { usePageAction } from "@/components/ui/PageAction";
 import styles from "./practice.module.css";
 import { useDictation, VoiceBar } from "./Voice";
 

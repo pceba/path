@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState, type RefObject } from "react";
-import { announce, Button } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { announce } from "@/components/ui/LiveRegion";
 import { focusHeadingFallback, useReturnFocus } from "@/lib/a11y/focus";
 import { importSaved } from "@/lib/saved/actions";
 import { useLocalSaved } from "./useLocalSaved";

@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { Colophon, ReviewedBy, type Source, SourceList } from "@/components/ui";
+import { Colophon } from "@/components/ui/Colophon";
+import { SourceList } from "@/components/ui/SourceList";
+import { ReviewedBy, type Source } from "@/components/ui/Sources";
 import { industryHref, pageHref, type Link as CatalogLink } from "../../../content/catalog";
 import { ErrorReportLink } from "./ErrorReportLink";
 import styles from "./chapter-end.module.css";

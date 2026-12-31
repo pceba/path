@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { Page, PageHeader, Reveal } from "@/components/ui";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Reveal } from "@/components/ui/Reveal";
 import { CompareButton } from "@/components/compare/CompareButton";
 import { LazyCompareView } from "@/components/compare/LazyCompareView";
 import { IndustryCard } from "@/components/marketing/IndustryCard";

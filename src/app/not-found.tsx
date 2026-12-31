@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { ButtonLink } from "@/components/ui/Button";
+import { Page } from "@/components/ui/Page";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { Page, Shell } from "@/components/ui/Shell";
+import { Shell } from "@/components/ui/Shell";
 import { ROUTES } from "@/components/ui/site-data";
 
 export const metadata: Metadata = { title: "Página no encontrada" };

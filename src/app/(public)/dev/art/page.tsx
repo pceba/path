@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { COVER_SIZES, COVER_SLUGS } from "@/components/art";
 import { Icon, ICON_LABELS, ICON_NAMES } from "@/components/icons";
 import { CoverArt } from "@/components/marketing/CoverArt";
-import { Heading, Page, Text } from "@/components/ui";
+import { Page } from "@/components/ui/Page";
+import { Heading, Text } from "@/components/ui/Typography";
 import { getIndustry } from "../../../../../content/catalog";
 import styles from "./art-gallery.module.css";
 

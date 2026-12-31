@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { useId, useState, type FormEvent } from "react";
 import type { IndustrySlug } from "../../../content/catalog";
-import { Button, Chip, Field, Fieldset, Input, Notice, Panel } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
+import { Field, Fieldset, Input, Panel } from "@/components/ui/Form";
+import { Notice } from "@/components/ui/Notice";
 import { ROUTES } from "@/components/ui/site-data";
 import { validateNewsletterInput, type NewsletterFieldErrors } from "@/lib/newsletter/validation";
 import styles from "./newsletter.module.css";

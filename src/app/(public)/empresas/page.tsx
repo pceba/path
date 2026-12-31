@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CompanyDirectory } from "@/components/companies/CompanyDirectory";
-import { Page, PageHeader, ROUTES } from "@/components/ui";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { ROUTES } from "@/components/ui/site-data";
 import { cardData } from "@/lib/companies/card";
 import { COMPANIES } from "@/lib/companies/data";
 import { INDUSTRIES } from "../../../../content/catalog";

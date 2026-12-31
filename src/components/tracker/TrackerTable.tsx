@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { CompanyLogo } from "@/components/companies/CompanyLogo";
 import { Icon } from "@/components/icons";
-import { Tag } from "@/components/ui";
+import { Tag } from "@/components/ui/Tag";
 import { matchCompany, type CompanyRef } from "@/lib/companies/match";
 import { INDUSTRY_LABELS } from "@/lib/postings/types";
 import { deadlineStatus } from "@/lib/tracker/insights";

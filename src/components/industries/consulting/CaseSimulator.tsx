@@ -5,7 +5,7 @@ import {
   InteractiveCaseShell,
   type SimulatorStepMeta,
 } from "@/components/exercises/InteractiveCaseShell";
-import { Callout } from "@/components/ui";
+import { Callout } from "@/components/ui/Callout";
 import {
   CHECKLIST,
   CLARIFYING,

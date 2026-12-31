@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useFilterParams } from "@/components/ui";
+import { useFilterParams } from "@/components/ui/useFilterParams";
 import { parseType, type QuestionType } from "@/lib/question-bank/questions";
 import { getIndustry } from "../../../content/catalog";
 import { QuestionBank } from "./QuestionBank";

@@ -7,17 +7,13 @@ import { useSearchParams } from "next/navigation";
 import { useReturnFocus } from "@/lib/a11y/focus";
 import { INDUSTRY_META, industryHref, type IndustrySlug } from "../../../content/catalog-meta";
 import { INDUSTRY_NOTES } from "@/components/home/industries/notes";
-import {
-  Button,
-  ButtonLink,
-  Chip,
-  EmptyState,
-  ROUTES,
-  Segmented,
-  StatBar,
-  Tag,
-  type SegmentedOption,
-} from "@/components/ui";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Segmented, type SegmentedOption } from "@/components/ui/Segmented";
+import { StatBar } from "@/components/ui/StatBar";
+import { Tag } from "@/components/ui/Tag";
+import { ROUTES } from "@/components/ui/site-data";
 import { downloadBlobFile } from "@/lib/browser/download";
 import {
   aggregateStudyState,

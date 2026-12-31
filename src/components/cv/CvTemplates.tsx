@@ -2,7 +2,9 @@
 
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@/components/icons";
-import { Button, Tag, toast } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Tag } from "@/components/ui/Tag";
+import { toast } from "@/components/ui/Toast";
 import { nextRovingIndex } from "@/lib/a11y/focus";
 import { downloadBlobFile } from "@/lib/browser/download";
 import { CV_TEMPLATES, type CvTemplate } from "../../../content/preparacion/cv-templates";

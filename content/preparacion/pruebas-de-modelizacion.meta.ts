@@ -1,4 +1,4 @@
-import type { Source } from "@/components/ui";
+import type { Source } from "@/components/ui/Sources";
 
 /** Front matter for the cross-industry financial modeling test guide (AGENTS.md rule 8). */
 export const meta = {

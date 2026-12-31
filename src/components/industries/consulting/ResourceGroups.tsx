@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Card, formatDate } from "@/components/ui";
+import { Card } from "@/components/ui/Card";
+import { formatDate } from "@/components/ui/Sources";
 import { RESOURCE_TYPES, resourcesFor } from "../../../../content/catalog";
 import styles from "./resources.module.css";
 

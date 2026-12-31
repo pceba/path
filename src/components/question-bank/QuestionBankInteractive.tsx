@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
-import { Button, Chip, EmptyState, FilterBar, FilterGroup } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { FilterBar, FilterGroup } from "@/components/ui/FilterBar";
 import {
   countByQuestionStatus,
   getQuestionPracticeServerSnapshot,

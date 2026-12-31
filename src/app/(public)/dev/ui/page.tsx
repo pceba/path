@@ -1,37 +1,27 @@
 import type { Metadata } from "next";
 import { Icon } from "@/components/icons";
-import {
-  Accordion,
-  Button,
-  ButtonLink,
-  Callout,
-  Card,
-  Checkbox,
-  Cite,
-  EmptyState,
-  Field,
-  Fieldset,
-  Heading,
-  Input,
-  PageHeader,
-  Notice,
-  Page,
-  Panel,
-  Progress,
-  Prose,
-  RouteDivider,
-  ReviewedBy,
-  Skeleton,
-  SourceList,
-  Stat,
-  StatBar,
-  Tabs,
-  Tag,
-  Text,
-  Timeline,
-  PathSymbol,
-  Wordmark,
-} from "@/components/ui";
+import { Accordion } from "@/components/ui/Accordion";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { Callout } from "@/components/ui/Callout";
+import { Card } from "@/components/ui/Card";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Checkbox, Field, Fieldset, Input, Panel } from "@/components/ui/Form";
+import { Notice } from "@/components/ui/Notice";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { PathSymbol } from "@/components/ui/PathSymbol";
+import { Progress } from "@/components/ui/Progress";
+import { RouteDivider } from "@/components/ui/RouteDivider";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { SourceList } from "@/components/ui/SourceList";
+import { Cite, ReviewedBy } from "@/components/ui/Sources";
+import { Stat } from "@/components/ui/Stat";
+import { StatBar } from "@/components/ui/StatBar";
+import { Tabs } from "@/components/ui/Tabs";
+import { Tag } from "@/components/ui/Tag";
+import { Timeline } from "@/components/ui/Timeline";
+import { Heading, Prose, Text } from "@/components/ui/Typography";
+import { Wordmark } from "@/components/ui/Wordmark";
 import { ChipDemo, FilterBarDemo, SegmentedDemo, SheetDemo } from "./Demos";
 
 export const metadata: Metadata = {

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { guideBySlug, type IndustryOption } from "@/lib/cv-review/industries";
 import { LEVEL_LABELS, type Level, type Review } from "@/lib/cv-review/review";
 import { SECTION_LABELS } from "@/lib/cv-review/sections";
-import { Tag, type TagTone } from "@/components/ui";
+import { Tag, type TagTone } from "@/components/ui/Tag";
 import styles from "./cv-review.module.css";
 
 const LEVEL_TONE: Record<Level, TagTone> = {

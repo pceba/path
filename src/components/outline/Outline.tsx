@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 import type { Crumb } from "@/components/nav/Breadcrumbs";
-import { Notice, Page, PageHeader, Tag } from "@/components/ui";
+import { Notice } from "@/components/ui/Notice";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Tag } from "@/components/ui/Tag";
 import styles from "./outline.module.css";
 
 type OutlineSection = { title: string; text: string };

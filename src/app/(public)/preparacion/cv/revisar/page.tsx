@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { CvReview } from "@/components/cv-review/CvReview";
-import { Page, PageHeader, ROUTES } from "@/components/ui";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { ROUTES } from "@/components/ui/site-data";
 import { industryOptions } from "@/lib/cv-review/industries";
 import { INDUSTRIES } from "../../../../../../content/catalog";
 
