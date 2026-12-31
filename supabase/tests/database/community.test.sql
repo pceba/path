@@ -902,5 +902,165 @@ select is(
   true,
   'practice_profile active flag stayed true throughout moderation lifecycle'
 );
+
+-- ---------------------------------------------------------------------------------------------
+-- 10. practice_requests INSERT RLS enforces recipient eligibility (active, visible, 18+ declared)
+-- ---------------------------------------------------------------------------------------------
+select ok(
+  not has_function_privilege('anon', 'public.is_eligible_practice_recipient(uuid)', 'execute'),
+  'anon holds no execute privilege on is_eligible_practice_recipient'
+);
+select ok(
+  has_function_privilege('authenticated', 'public.is_eligible_practice_recipient(uuid)', 'execute'),
+  'authenticated holds execute privilege on is_eligible_practice_recipient'
+);
+
+-- Adult 2 (c004) CAN send a practice request to Adult 1 (c003), who has an active visible 18+ profile
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c004","role":"authenticated"}',
+  true
+);
+select lives_ok(
+  $$insert into public.practice_requests (from_user_id, to_user_id, message)
+    values (
+      '00000000-0000-0000-0000-00000000c004',
+      '00000000-0000-0000-0000-00000000c003',
+      '¿Practicamos un caso de rentabilidad esta semana?'
+    )$$,
+  'declared adult can insert a practice_request to an active, visible, adult-declared recipient'
+);
+
+-- Adult 2 CANNOT send a practice request to a non-opted-in declared adult (c005 has no practice_profile)
+select throws_ok(
+  $$insert into public.practice_requests (from_user_id, to_user_id, message)
+    values (
+      '00000000-0000-0000-0000-00000000c004',
+      '00000000-0000-0000-0000-00000000c005',
+      'Solicitud a adulto sin perfil de práctica.'
+    )$$,
+  '42501', null, 'cannot insert practice_request to a non-opted-in adult without a practice_profile'
+);
+
+-- Adult 2 CANNOT send a practice request to an undeclared adult (c002) or a minor (c001)
+select throws_ok(
+  $$insert into public.practice_requests (from_user_id, to_user_id, message)
+    values (
+      '00000000-0000-0000-0000-00000000c004',
+      '00000000-0000-0000-0000-00000000c002',
+      'Solicitud a adulto sin declaración 18+.'
+    )$$,
+  '42501', null, 'cannot insert practice_request to an undeclared adult'
+);
+select throws_ok(
+  $$insert into public.practice_requests (from_user_id, to_user_id, message)
+    values (
+      '00000000-0000-0000-0000-00000000c004',
+      '00000000-0000-0000-0000-00000000c001',
+      'Solicitud a cuenta menor de edad.'
+    )$$,
+  '42501', null, 'cannot insert practice_request to an underage user'
+);
+reset role;
+
+-- Even if an underage or undeclared account somehow had an active visible practice_profiles row,
+-- is_eligible_practice_recipient still rejects them via the profiles age/declaration join
+insert into public.practice_profiles (user_id, industry_slug, practice_kind, active, status)
+values
+  ('00000000-0000-0000-0000-00000000c001', 'consultoria', 'caso', true, 'visible'),
+  ('00000000-0000-0000-0000-00000000c002', 'consultoria', 'caso', true, 'visible');
+
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c004","role":"authenticated"}',
+  true
+);
+select throws_ok(
+  $$insert into public.practice_requests (from_user_id, to_user_id, message)
+    values (
+      '00000000-0000-0000-0000-00000000c004',
+      '00000000-0000-0000-0000-00000000c001',
+      'Solicitud a menor con perfil sembrado.'
+    )$$,
+  '42501', null, 'cannot insert practice_request to an underage user even with an active practice_profile'
+);
+select throws_ok(
+  $$insert into public.practice_requests (from_user_id, to_user_id, message)
+    values (
+      '00000000-0000-0000-0000-00000000c004',
+      '00000000-0000-0000-0000-00000000c002',
+      'Solicitud a adulto no declarado con perfil sembrado.'
+    )$$,
+  '42501', null, 'cannot insert practice_request to an undeclared adult even with an active practice_profile'
+);
+reset role;
+
+-- Deactivated (active = false) recipient is rejected
+update public.practice_profiles
+set active = false
+where user_id = '00000000-0000-0000-0000-00000000c003';
+
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c004","role":"authenticated"}',
+  true
+);
+select throws_ok(
+  $$insert into public.practice_requests (from_user_id, to_user_id, message)
+    values (
+      '00000000-0000-0000-0000-00000000c004',
+      '00000000-0000-0000-0000-00000000c003',
+      'Solicitud a perfil inactivo.'
+    )$$,
+  '42501', null, 'cannot insert practice_request to an inactive practice_profile'
+);
+reset role;
+
+-- Hidden (status = hidden) and removed (status = removed) recipients are rejected even when active = true
+update public.practice_profiles
+set active = true, status = 'hidden'
+where user_id = '00000000-0000-0000-0000-00000000c003';
+
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c004","role":"authenticated"}',
+  true
+);
+select throws_ok(
+  $$insert into public.practice_requests (from_user_id, to_user_id, message)
+    values (
+      '00000000-0000-0000-0000-00000000c004',
+      '00000000-0000-0000-0000-00000000c003',
+      'Solicitud a perfil oculto por moderación.'
+    )$$,
+  '42501', null, 'cannot insert practice_request to a hidden practice_profile'
+);
+reset role;
+
+update public.practice_profiles
+set active = true, status = 'removed'
+where user_id = '00000000-0000-0000-0000-00000000c003';
+
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c004","role":"authenticated"}',
+  true
+);
+select throws_ok(
+  $$insert into public.practice_requests (from_user_id, to_user_id, message)
+    values (
+      '00000000-0000-0000-0000-00000000c004',
+      '00000000-0000-0000-0000-00000000c003',
+      'Solicitud a perfil eliminado por moderación.'
+    )$$,
+  '42501', null, 'cannot insert practice_request to a removed practice_profile'
+);
+reset role;
+
 select * from finish();
 rollback;

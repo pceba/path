@@ -1,7 +1,15 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildQuery, COLUMNS, fetchPostings } from "./query";
+import { COMPANIES } from "@/lib/companies/data";
+import {
+  buildCompaniesQuery,
+  buildQuery,
+  COLUMNS,
+  COMPANY_POSTINGS_LIMIT,
+  fetchCompaniesPostings,
+  fetchPostings,
+} from "./query";
 import { parseFilters, sourceLabel } from "./types";
 
 describe("parseFilters", () => {
@@ -108,6 +116,103 @@ describe("fetchPostings", () => {
         headers: { apikey: "eyJtest", Authorization: "Bearer eyJtest" },
       }),
     );
+  });
+});
+
+describe("buildCompaniesQuery", () => {
+  it("builds a bounded single-company query using eq for short names and ilike for longer names", () => {
+    const q = new URLSearchParams(buildCompaniesQuery(["EY", "Ernst & Young"]));
+    expect(q.get("select")).toBe(COLUMNS);
+    expect(q.get("active")).toBe("eq.true");
+    expect(q.get("order")).toBe("posted_at.desc.nullslast,first_seen_at.desc");
+    expect(q.get("limit")).toBe(String(COMPANY_POSTINGS_LIMIT));
+    expect(q.get("or")).toBe('(company.eq."EY",company.ilike."*Ernst & Young*")');
+  });
+
+  it("strips special PostgREST characters, deduplicates names, and returns empty string when blank", () => {
+    expect(buildCompaniesQuery([])).toBe("");
+    expect(buildCompaniesQuery(["   ", '(*%")'])).toBe("");
+    const q = new URLSearchParams(buildCompaniesQuery(['Deloitte*"', "Deloitte", "  Deloitte  "]));
+    expect(q.get("or")).toBe('(company.ilike."*Deloitte*")');
+  });
+
+  it("bounds custom row limits between 1 and COMPANY_POSTINGS_LIMIT", () => {
+    expect(new URLSearchParams(buildCompaniesQuery(["Deloitte"], 10)).get("limit")).toBe("10");
+    expect(new URLSearchParams(buildCompaniesQuery(["Deloitte"], 200)).get("limit")).toBe("20");
+    expect(new URLSearchParams(buildCompaniesQuery(["Deloitte"], 0)).get("limit")).toBe("1");
+    expect(new URLSearchParams(buildCompaniesQuery(["Deloitte"], -5)).get("limit")).toBe("1");
+    expect(new URLSearchParams(buildCompaniesQuery(["Deloitte"], Number.NaN)).get("limit")).toBe(
+      "20",
+    );
+  });
+
+  it("scopes every tracked company profile to at most 5 terms and preserves short exact matches", () => {
+    const eqTerms: string[] = [];
+    const ilikeTerms: string[] = [];
+
+    for (const company of COMPANIES) {
+      const names = [company.name, ...(company.aliases ?? [])];
+      const q = new URLSearchParams(buildCompaniesQuery(names));
+      expect(Number(q.get("limit"))).toBeLessThanOrEqual(20);
+      const or = q.get("or") ?? "";
+      expect(or.startsWith("(") && or.endsWith(")")).toBe(true);
+      const terms = or.slice(1, -1).split(",");
+      expect(terms.length).toBeGreaterThanOrEqual(1);
+      expect(terms.length).toBeLessThanOrEqual(5);
+      for (const term of terms) {
+        if (term.startsWith("company.eq.")) eqTerms.push(term);
+        else if (term.startsWith("company.ilike.")) ilikeTerms.push(term);
+        else throw new Error(`Unexpected term: ${term}`);
+      }
+    }
+
+    expect(eqTerms.sort()).toEqual(
+      ["BCG", "BSC", "EQT", "EY", "MCH", "PwC"].map((n) => `company.eq."${n}"`).sort(),
+    );
+    expect(ilikeTerms).toHaveLength(89);
+  });
+});
+
+describe("fetchCompaniesPostings", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("returns empty without fetching when names are empty or sanitized away", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://p.supabase.co");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "anon");
+    const spy = vi.fn();
+    expect(await fetchCompaniesPostings([], 20, spy as unknown as typeof fetch)).toEqual([]);
+    expect(await fetchCompaniesPostings(["***", "  "], 20, spy as unknown as typeof fetch)).toEqual(
+      [],
+    );
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it("fetches scoped company postings with bounded limit and 1800s revalidation", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://p.supabase.co");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "anon");
+    const ok = vi.fn().mockResolvedValue({ ok: true, json: async () => [{ id: "1" }] });
+
+    const rows = await fetchCompaniesPostings(
+      ["Santander CIB", "Banco Santander"],
+      15,
+      ok as unknown as typeof fetch,
+    );
+
+    expect(rows).toHaveLength(1);
+    expect(ok).toHaveBeenCalledTimes(1);
+    const [url, init] = ok.mock.calls[0] as [
+      string,
+      RequestInit & { next?: { revalidate: number } },
+    ];
+    const parsed = new URL(url);
+    expect(parsed.pathname).toBe("/rest/v1/postings");
+    expect(parsed.searchParams.get("active")).toBe("eq.true");
+    expect(parsed.searchParams.get("limit")).toBe("15");
+    expect(parsed.searchParams.get("order")).toBe("posted_at.desc.nullslast,first_seen_at.desc");
+    expect(parsed.searchParams.get("or")).toBe(
+      '(company.ilike."*Santander CIB*",company.ilike."*Banco Santander*")',
+    );
+    expect(init.next).toEqual({ revalidate: 1800 });
   });
 });
 

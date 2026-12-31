@@ -48,6 +48,18 @@ impl Recipient {
             ..Profile::default()
         }
     }
+
+    /// Borrowed view of the profile fields used by `cw-match`, avoiding per-recipient vector
+    /// clones during digest generation.
+    pub fn profile_ref(&self) -> cw_match::ProfileRef<'_> {
+        cw_match::ProfileRef {
+            industries: &self.industries,
+            roles: &self.roles,
+            skills: &self.skills,
+            locations: &self.locations,
+            remote: self.remote,
+        }
+    }
 }
 
 /// A posting plus the moment the database first saw it. `first_seen_at` (not `posted_at`) decides

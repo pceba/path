@@ -27,13 +27,32 @@ describe("command palette data", () => {
     expect(new Set(items.map((i) => i.id)).size).toBe(items.length);
   });
 
-  it("indexes every route of the tree", () => {
-    // Old paths that now redirect (cv, practice, week) and the home are not entries of their own.
-    const skip = new Set(["home", "cv", "practice", "week", "consulting"]);
+  it("indexes every live route of the tree and omits unlaunched stubs", () => {
+    // Old paths that now redirect (cv, practice, week), the home, and unlaunched community stubs
+    // are intentionally excluded from the command palette.
+    const skip = new Set([
+      "home",
+      "cv",
+      "practice",
+      "week",
+      "consulting",
+      "communityQuestions",
+      "peerPractice",
+      "universities",
+      "accountPractice",
+    ]);
     const hrefs = new Set(items.map((i) => i.href));
     for (const [name, href] of Object.entries(ROUTES)) {
       if (skip.has(name)) continue;
       expect(hrefs.has(href), `${name} (${href}) is in the palette`).toBe(true);
+    }
+    for (const stub of [
+      ROUTES.communityQuestions,
+      ROUTES.peerPractice,
+      ROUTES.universities,
+      ROUTES.accountPractice,
+    ]) {
+      expect(hrefs.has(stub), `${stub} is excluded from the palette`).toBe(false);
     }
   });
 

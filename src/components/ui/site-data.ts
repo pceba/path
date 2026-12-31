@@ -204,19 +204,9 @@ export const NAV_PILLARS: readonly NavPillar[] = [
     lead: {
       href: ROUTES.community,
       label: "Comunidad Path",
-      text: "Aprende y practica con otros estudiantes.",
+      text: "Clubes universitarios, retos de casos y formas de colaborar.",
     },
     items: [
-      {
-        href: ROUTES.communityQuestions,
-        label: "Preguntas y respuestas",
-        text: "Dudas de estudiantes por industria.",
-      },
-      {
-        href: ROUTES.peerPractice,
-        label: "Práctica en pareja",
-        text: "Simula entrevistas con alguien (18+).",
-      },
       {
         href: ROUTES.associations,
         label: "Asociaciones y comunidades",
@@ -226,11 +216,6 @@ export const NAV_PILLARS: readonly NavPillar[] = [
         href: ROUTES.retoPath,
         label: "Reto Path",
         text: "Competiciones de casos con clubes.",
-      },
-      {
-        href: ROUTES.universities,
-        label: "Universidades",
-        text: "Qué hay en la tuya.",
       },
       {
         href: ROUTES.contribute,
@@ -283,10 +268,9 @@ export const FOOTER_GROUPS: readonly { title: string; links: readonly FooterLink
   {
     title: "Comunidad",
     links: [
-      { href: ROUTES.communityQuestions, label: "Preguntas y respuestas" },
-      { href: ROUTES.peerPractice, label: "Práctica en pareja (18+)" },
+      { href: ROUTES.community, label: "Comunidad" },
       { href: ROUTES.associations, label: "Asociaciones" },
-      { href: ROUTES.universities, label: "Universidades" },
+      { href: ROUTES.retoPath, label: "Reto Path" },
       { href: ROUTES.contribute, label: "Contribuir" },
     ],
   },

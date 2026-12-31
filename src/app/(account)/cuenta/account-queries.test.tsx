@@ -268,6 +268,7 @@ describe("GuardadosPage single auth check", () => {
     const fake = createFakeSupabase({
       user: { id: "user-1", email: "ana@example.test" },
       tables: {
+        profiles: { data: { onboarded_at: "2026-10-01T10:00:00.000Z" }, error: null },
         saved_items: {
           data: [
             {
@@ -293,7 +294,10 @@ describe("GuardadosPage single auth check", () => {
   it("renders EmptyState when there are no saved postings", async () => {
     const fake = createFakeSupabase({
       user: { id: "user-1", email: "ana@example.test" },
-      tables: { saved_items: { data: [], error: null } },
+      tables: {
+        profiles: { data: { onboarded_at: "2026-10-01T10:00:00.000Z" }, error: null },
+        saved_items: { data: [], error: null },
+      },
     });
     createServerClientMock.mockReturnValue(fake.client);
 
@@ -305,7 +309,10 @@ describe("GuardadosPage single auth check", () => {
   it("renders the error Notice when saved_items cannot be read", async () => {
     const fake = createFakeSupabase({
       user: { id: "user-1", email: "ana@example.test" },
-      tables: { saved_items: { data: null, error: { message: "boom" } } },
+      tables: {
+        profiles: { data: { onboarded_at: "2026-10-01T10:00:00.000Z" }, error: null },
+        saved_items: { data: null, error: { message: "boom" } },
+      },
     });
     createServerClientMock.mockReturnValue(fake.client);
 

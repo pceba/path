@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getAdminSession } from "@/lib/admin/session";
+import { getAdminMfaGateState, getAdminSession } from "@/lib/admin/session";
 import type {
   AdminMetricRow,
   AuditLogRecord,
@@ -10,6 +10,7 @@ import type {
   SubmissionRecord,
 } from "@/lib/admin/types";
 import { AdminDashboard } from "./AdminDashboard";
+import { AdminMfaGate } from "./AdminMfaGate";
 import styles from "./admin.module.css";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +19,8 @@ export default async function AdminPage() {
   const session = await getAdminSession();
 
   if (!session.ok) {
+    const mfaGate = session.reason === "mfa_required" ? await getAdminMfaGateState() : null;
+
     return (
       <section className={styles.gate} aria-labelledby="admin-gate-title">
         <h1 id="admin-gate-title" className={styles.title}>
@@ -38,16 +41,8 @@ export default async function AdminPage() {
             </Link>
           </>
         ) : null}
-        {session.reason === "mfa_required" ? (
-          <>
-            <p className={styles.details}>
-              El acceso a administración exige verificación en dos pasos (MFA TOTP, nivel aal2)
-              exigida también en la base de datos.
-            </p>
-            <Link href="/cuenta" className={styles.gateLink}>
-              Revisar mi cuenta
-            </Link>
-          </>
+        {session.reason === "mfa_required" && mfaGate ? (
+          <AdminMfaGate initialMode={mfaGate.mode} initialFactorId={mfaGate.factorId} />
         ) : null}
         {session.reason === "forbidden" ? (
           <p className={styles.details}>
