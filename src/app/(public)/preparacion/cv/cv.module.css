@@ -150,7 +150,7 @@
 .rulesGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--gap-cards);
+  gap: var(--space-6) var(--space-8);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -162,14 +162,12 @@
   }
 }
 
-.ruleCard {
+.ruleItem {
   display: grid;
   align-content: start;
   gap: var(--space-2);
-  padding: var(--pad-card);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--color-rule);
   min-width: 0;
 }
 
@@ -180,17 +178,15 @@
 /* ---------- 2. Antes y después ---------- */
 .examplesList {
   display: grid;
-  gap: var(--gap-cards);
+  border-block-start: 1px solid var(--color-rule);
   min-width: 0;
 }
 
-.exampleCard {
+.exampleRow {
   display: grid;
   gap: var(--space-4);
-  padding: var(--pad-card);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface);
+  padding-block: var(--space-6);
+  border-block-end: 1px solid var(--color-rule);
   min-width: 0;
 }
 
@@ -266,8 +262,6 @@
 
 .whyNote {
   margin: 0;
-  padding-block-start: var(--space-3);
-  border-block-start: 1px solid var(--color-border);
   font: 400 var(--text-sm) / var(--leading-normal) var(--font-sans);
   color: var(--color-text-body);
 }
@@ -281,7 +275,7 @@
 .sectorGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--gap-cards);
+  gap: var(--space-6) var(--space-8);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -293,14 +287,12 @@
   }
 }
 
-.sectorCard {
+.sectorItem {
   display: grid;
   grid-template-rows: auto 1fr auto;
-  gap: var(--space-4);
-  padding: var(--pad-card);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface);
+  gap: var(--space-3);
+  padding-block-start: var(--space-5);
+  border-block-start: 1px solid var(--color-rule);
   min-width: 0;
 }
 
@@ -400,14 +392,10 @@
   }
 }
 
-.comparisonCol {
+.comparisonCell {
   display: grid;
   align-content: start;
   gap: var(--space-1);
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
   min-width: 0;
 }
 

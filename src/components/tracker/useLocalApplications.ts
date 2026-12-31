@@ -1,10 +1,17 @@
 "use client";
 
 import { useCallback, useMemo, useSyncExternalStore } from "react";
-import { clearLocal, sanitizeStored, saveLocal, serialize, STORAGE_KEY } from "@/lib/tracker/store";
+import {
+  APPLICATIONS_EVENT,
+  clearLocal,
+  sanitizeStored,
+  saveLocal,
+  serialize,
+  STORAGE_KEY,
+} from "@/lib/tracker/store";
 import type { Application } from "@/lib/tracker/types";
 
-const EVENT = "path:applications";
+const EVENT = APPLICATIONS_EVENT;
 /** Copy kept in memory when the browser refuses to store, so the page still works until reload. */
 let memory: string | null = null;
 let failed = false;

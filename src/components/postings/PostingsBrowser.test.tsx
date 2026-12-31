@@ -1,8 +1,12 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Posting } from "@/lib/postings/types";
 import { parseDensity } from "./logic";
 import { PostingsBrowser, formatPosted } from "./PostingsBrowser";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
 
 const row = (n: number): Posting => ({
   id: `id-${n}`,
@@ -63,6 +67,31 @@ describe("PostingsBrowser", () => {
     expect(out).toContain("Compacto");
     expect(out.match(/data-testid="posting"/g)).toHaveLength(2);
     expect(out).not.toContain('aria-live="polite"');
+  });
+
+  it("shows the tracked stage badge and /candidaturas link for already-tracked postings", () => {
+    const out = renderToStaticMarkup(
+      <PostingsBrowser
+        postings={[row(1), row(2)]}
+        filters={{}}
+        initialQuery=""
+        initialSort="recientes"
+        pageSize={60}
+        signedIn
+        trackedRefs={[
+          {
+            firm: "Empresa 1",
+            role: "Analista 1",
+            url: "https://boards.example/1",
+            stage: "entrevista",
+          },
+        ]}
+      />,
+    );
+    expect(out).toContain("En candidaturas: Entrevista");
+    expect(out).toContain('href="/candidaturas"');
+    expect(out.match(/data-testid="tracked-status"/g)).toHaveLength(1);
+    expect(out).toContain("Añadir a candidaturas");
   });
 });
 

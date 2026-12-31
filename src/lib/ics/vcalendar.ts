@@ -1,3 +1,9 @@
+export interface VAlarm {
+  /** RFC-5545 duration trigger (e.g. `"-P1D"` for one day before). */
+  trigger: string;
+  description: string;
+}
+
 export interface AllDayEvent {
   uid: string;
   /** Inclusive start date in ISO `YYYY-MM-DD` format. */
@@ -8,6 +14,7 @@ export interface AllDayEvent {
   location?: string;
   description?: string;
   url?: string;
+  alarm?: VAlarm;
 }
 
 export interface VCalendarOptions {
@@ -76,6 +83,15 @@ export function buildVCalendar(events: readonly AllDayEvent[], options: VCalenda
       ...(event.location ? [`LOCATION:${escapeText(event.location)}`] : []),
       ...(event.description ? [`DESCRIPTION:${escapeText(event.description)}`] : []),
       ...(event.url ? [`URL:${escapeUri(event.url)}`] : []),
+      ...(event.alarm
+        ? [
+            "BEGIN:VALARM",
+            "ACTION:DISPLAY",
+            `TRIGGER:${escapeUri(event.alarm.trigger)}`,
+            `DESCRIPTION:${escapeText(event.alarm.description)}`,
+            "END:VALARM",
+          ]
+        : []),
       "END:VEVENT",
     );
   }

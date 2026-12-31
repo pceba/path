@@ -216,9 +216,9 @@ const MAP: Entry[] = [
     pattern: ROUTES.associations,
     actions: [
       {
-        href: ROUTES.universities,
-        label: "Buscar tu universidad",
-        text: "Clubes, comunidades y eventos en tu entorno.",
+        href: ROUTES.retoPath,
+        label: "Conocer Reto Path",
+        text: "Competiciones de casos co-organizadas con clubes.",
       },
       EVENTS,
     ],
@@ -231,7 +231,7 @@ const MAP: Entry[] = [
       {
         href: ROUTES.community,
         label: "Volver a Comunidad",
-        text: "Preguntas, práctica y asociaciones.",
+        text: "Asociaciones, Reto Path y colaboraciones.",
       },
     ],
   },

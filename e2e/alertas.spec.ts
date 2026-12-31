@@ -105,6 +105,7 @@ test.describe("RFC 8058 one-click unsubscribe (POST /alertas/baja/unsubscribe)",
     for (const path of [URL, `${URL}?token=bogus`]) {
       const res = await request.post(path, { form: { "List-Unsubscribe": "One-Click" } });
       expect(res.status()).toBe(400);
+      expect(await res.text()).toBe("Enlace no válido");
       expect(res.headers()["cache-control"]).toContain("no-store");
     }
   });
@@ -117,7 +118,9 @@ test.describe("RFC 8058 one-click unsubscribe (POST /alertas/baja/unsubscribe)",
     });
     // 200 with Supabase; 503 in CI where there is none. Both are the route's own answers.
     expect([200, 503]).toContain(res.status());
-    expect(await res.text()).not.toContain(TOKEN);
+    const body = await res.text();
+    expect(body).toBe(res.status() === 503 ? "Inténtalo de nuevo más tarde" : "OK");
+    expect(body).not.toContain(TOKEN);
   });
 
   test("GET does nothing: a link pre-fetcher cannot unsubscribe anyone", async ({ request }) => {

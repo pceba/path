@@ -29,12 +29,6 @@
   text-decoration: none;
   font-variant-numeric: var(--numeric-tabular);
 }
-.tag {
-  padding: 0.2rem var(--space-2);
-  border-radius: var(--radius-full);
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-}
 .arrow {
   display: inline-block;
 }

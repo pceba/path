@@ -68,7 +68,6 @@ const QUICK_RULES = [
 const BEFORE_AFTER = [
   {
     context: "Prácticas o beca de verano",
-    tag: "Prácticas",
     before:
       "Apoyo al departamento financiero en tareas administrativas, actualización de hojas de cálculo y preparación de presentaciones para reuniones.",
     after:
@@ -77,7 +76,6 @@ const BEFORE_AFTER = [
   },
   {
     context: "Asociación o proyecto universitario",
-    tag: "Asociación",
     before:
       "Miembro activo de la asociación de estudiantes. Participé en la organización de eventos y ayudé con la comunicación en redes sociales.",
     after:
@@ -86,7 +84,6 @@ const BEFORE_AFTER = [
   },
   {
     context: "Trabajo a tiempo parcial o TFG",
-    tag: "Parcial y TFG",
     before:
       "Trabajo de fin de semana en hostelería atendiendo a clientes. Trabajo de fin de grado sobre análisis de datos en el sector energético.",
     after:
@@ -279,9 +276,6 @@ export default async function CvGuidePage({ searchParams }: { searchParams: Sear
                   <h2 id="en-30-segundos" className={styles.sectionTitle}>
                     En 30 segundos
                   </h2>
-                  <Tag tone="muted" variant="outline">
-                    Experiencia y práctica
-                  </Tag>
                 </div>
                 <p className={styles.sectionLead}>
                   Convenciones habituales de lectura en procesos para estudiantes y perfiles junior.
@@ -292,7 +286,7 @@ export default async function CvGuidePage({ searchParams }: { searchParams: Sear
 
               <ol className={styles.rulesGrid}>
                 {QUICK_RULES.map((rule) => (
-                  <li key={rule.number} className={styles.ruleCard}>
+                  <li key={rule.number} className={styles.ruleItem}>
                     <span className={styles.ruleNumber} aria-hidden="true">
                       {rule.number}
                     </span>
@@ -317,12 +311,9 @@ export default async function CvGuidePage({ searchParams }: { searchParams: Sear
 
               <div className={styles.examplesList}>
                 {BEFORE_AFTER.map((example) => (
-                  <div key={example.context} className={styles.exampleCard}>
+                  <div key={example.context} className={styles.exampleRow}>
                     <div className={styles.exampleHead}>
                       <h3 className={styles.cardTitle}>{example.context}</h3>
-                      <Tag tone="neutral" variant="outline">
-                        {example.tag}
-                      </Tag>
                     </div>
 
                     <div className={styles.compareGrid}>
@@ -365,8 +356,8 @@ export default async function CvGuidePage({ searchParams }: { searchParams: Sear
                       key={item.sector}
                       className={
                         active
-                          ? `${styles.sectorCard} ${styles.sectorCardActive}`
-                          : styles.sectorCard
+                          ? `${styles.sectorItem} ${styles.sectorCardActive}`
+                          : styles.sectorItem
                       }
                       data-active={active ? "true" : undefined}
                     >
@@ -415,11 +406,11 @@ export default async function CvGuidePage({ searchParams }: { searchParams: Sear
                   <div key={row.topic} className={styles.comparisonRow}>
                     <h3 className={styles.comparisonTopic}>{row.topic}</h3>
                     <div className={styles.comparisonCols}>
-                      <div className={styles.comparisonCol}>
+                      <div className={styles.comparisonCell}>
                         <p className={styles.colLabel}>En España</p>
                         <p className={styles.cardText}>{row.spain}</p>
                       </div>
-                      <div className={styles.comparisonCol}>
+                      <div className={styles.comparisonCell}>
                         <p className={styles.colLabel}>En Londres o procesos en inglés</p>
                         <p className={styles.cardText}>{row.london}</p>
                       </div>

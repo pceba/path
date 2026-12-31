@@ -21,7 +21,7 @@ export default async function DevEncajePage({ searchParams }: { searchParams: Se
         <PageHeader
           eyebrow="Desarrollo"
           title="Tu encaje"
-          lead="Sube tu CV, revisa lo que detectamos y mira qué ofertas te convienen mirar primero."
+          lead="Sube tu CV, revisa lo que detectamos y mira qué ofertas te conviene revisar primero."
         />
         <Encaje
           postings={live.postings.length ? live.postings : SAMPLE_POSTINGS}

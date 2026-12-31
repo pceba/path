@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   addEntry,
   averageScore,
+  HISTORY_COMMENT_MAX,
   HISTORY_MAX,
+  HISTORY_STEP_MAX,
+  HISTORY_STEPS_MAX,
+  HISTORY_SUMMARY_MAX,
   makeEntry,
   parseHistory,
   practisedModes,
@@ -76,6 +80,34 @@ describe("parseHistory", () => {
     expect(parsed).toHaveLength(HISTORY_MAX);
     expect(parsed[0]?.id).toBe("e5");
   });
+
+  it("preserves backward compatibility with legacy score-only entries and bounds feedback takeaways", () => {
+    const legacy = entry({ id: "legacy" });
+    const rich = {
+      ...entry({ id: "rich", date: "2026-11-02T10:00:00.000Z" }),
+      summary: "  " + "A".repeat(HISTORY_SUMMARY_MAX + 40),
+      comments: {
+        estructura: "B".repeat(HISTORY_COMMENT_MAX + 30),
+        inventado: "Debe ignorarse",
+        calculo: "   ",
+      },
+      nextSteps: [
+        "C".repeat(HISTORY_STEP_MAX + 25),
+        "Segundo paso",
+        "Tercer paso",
+        "Cuarto paso descartado",
+      ],
+    };
+    const parsed = parseHistory(JSON.stringify([legacy, rich]));
+    expect(parsed).toHaveLength(2);
+    expect(parsed[0]).toEqual(legacy);
+    expect(parsed[1]?.summary?.length).toBeLessThanOrEqual(HISTORY_SUMMARY_MAX);
+    expect(parsed[1]?.summary?.endsWith("…")).toBe(true);
+    expect(Object.keys(parsed[1]?.comments ?? {})).toEqual(["estructura"]);
+    expect(parsed[1]?.comments?.estructura?.length).toBeLessThanOrEqual(HISTORY_COMMENT_MAX);
+    expect(parsed[1]?.nextSteps).toHaveLength(HISTORY_STEPS_MAX);
+    expect(parsed[1]?.nextSteps?.[0]?.length).toBeLessThanOrEqual(HISTORY_STEP_MAX);
+  });
 });
 
 describe("makeEntry, addEntry, removeEntry", () => {
@@ -101,6 +133,35 @@ describe("makeEntry, addEntry, removeEntry", () => {
     expect(e.scores).toEqual({ estructura: 4, calculo: 2 });
     expect(e.seconds).toBe(62);
     expect(e.date).toBe("2026-11-29T09:00:00.000Z");
+    expect(e.summary).toBe("ok");
+    expect(e.comments).toBeUndefined();
+    expect(e.nextSteps).toBeUndefined();
+  });
+
+  it("stores bounded summary, per-criterion comments, and next steps from feedback", () => {
+    const richFeedback = parseFeedback(
+      JSON.stringify({
+        resumen: "Resumen claro y accionable.",
+        criterios: [
+          { id: "estructura", puntuacion: 4, comentario: "Buen árbol de rentabilidad." },
+          { id: "calculo", puntuacion: 3, comentario: "Revisa unidades al final." },
+        ],
+        siguientes_pasos: ["Paso 1", "Paso 2", "Paso 3", "Paso 4"],
+      }),
+      mode,
+    )!;
+    const e = makeEntry("consultoria", richFeedback, {
+      id: "rich",
+      now: new Date("2026-11-30T09:00:00Z"),
+      seconds: 300,
+      turns: 4,
+    })!;
+    expect(e.summary).toBe("Resumen claro y accionable.");
+    expect(e.comments).toEqual({
+      estructura: "Buen árbol de rentabilidad.",
+      calculo: "Revisa unidades al final.",
+    });
+    expect(e.nextSteps).toEqual(["Paso 1", "Paso 2", "Paso 3"]);
   });
 
   it("returns null when nothing was rated", () => {

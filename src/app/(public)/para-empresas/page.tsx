@@ -33,14 +33,12 @@ const VALUE_PILLARS = [
 const COLLABORATION_FORMATS = [
   {
     index: "1",
-    tag: "Máximo 3 plazas por industria",
     title: "Programa o evento destacado",
     body: "Presencia etiquetada como «Patrocinado» en la página de tu industria y en el calendario oficial durante la temporada de recruiting. Enlaza directamente a tu convocatoria oficial y se retira de forma automática al expirar.",
     detail: "Pensado para prácticas de verano, programas de graduados, jornadas abiertas y becas.",
   },
   {
     index: "2",
-    tag: "1 bloque por envío",
     title: "Espacio en Path Semanal",
     body: "Un único bloque patrocinado y claramente etiquetado por número en la newsletter semanal de procesos y oportunidades, con lectores que se suscriben voluntariamente y declaran las industrias que les interesan.",
     detail:
@@ -48,14 +46,12 @@ const COLLABORATION_FORMATS = [
   },
   {
     index: "3",
-    tag: "Con asociaciones universitarias",
     title: "Reto Path con asociaciones",
     body: "Competición de casos o taller práctico coorganizado con asociaciones universitarias colaboradoras. Tu firma plantea el caso, participa en el jurado y conoce en directo cómo trabajan los equipos.",
     detail: "Valor formativo real para estudiantes y visibilidad directa en campus.",
   },
   {
     index: "4",
-    tag: "5 firmas seleccionadas",
     title: "Piloto de primavera",
     body: "Formato de prueba sin coste esta primavera para cinco organizaciones seleccionadas. Publicamos tu programa o evento etiquetado, medimos el resultado en servidor y cerramos con un informe agregado.",
     detail:
@@ -67,7 +63,7 @@ const ALLOWED_ITEMS = [
   "Programas de prácticas, graduados, becas y eventos oficiales en su industria correspondiente.",
   "Un único espacio patrocinado y etiquetado por número en Path Semanal.",
   "Retos prácticos y talleres coorganizados con asociaciones universitarias colaboradoras.",
-  "Enlace directo a vuestra web oficial de empleo con fechas exactas de inicio y baja automática.",
+  "Enlace directo a tu web oficial de empleo con fechas exactas de inicio y baja automática.",
 ] as const;
 
 const RED_LINE_ITEMS = [
@@ -86,7 +82,7 @@ const REPORT_DELIVERABLES = [
   {
     index: "2",
     title: "Clics al enlace oficial medidos en servidor",
-    body: "Número total de clics hacia vuestra página oficial de convocatoria o evento, medidos de forma transparente en el salto saliente.",
+    body: "Número total de clics hacia tu página oficial de convocatoria o evento, medidos de forma transparente en el salto saliente.",
   },
   {
     index: "3",
@@ -111,7 +107,7 @@ export default function ParaEmpresasPage() {
       <PageHeader
         aside={<Scene kind="companies" />}
         eyebrow="Para empresas y organizaciones"
-        title="Llega a estudiantes que preparan vuestros procesos en España"
+        title="Llega a estudiantes que preparan tus procesos en España"
         lead="Path es una guía gratuita y con fuentes para empezar una carrera. Los estudiantes leen y practican siempre gratis; las empresas y organizaciones financian el proyecto con visibilidad contextual, etiquetada y separada del contenido editorial, sin cookies ni rastreo."
         actions={
           <>
@@ -191,7 +187,6 @@ export default function ParaEmpresasPage() {
                   <span className={styles.formatIndex} aria-hidden="true">
                     {format.index}
                   </span>
-                  <span className={styles.formatTag}>{format.tag}</span>
                 </div>
                 <h3 className={styles.formatTitle}>{format.title}</h3>
                 <p className={styles.formatBody}>{format.body}</p>
@@ -216,7 +211,6 @@ export default function ParaEmpresasPage() {
             <div className={`${styles.firewallPanel} ${styles.firewallAllowed}`}>
               <div className={styles.firewallHeading}>
                 <h3 className={styles.firewallTitle}>Qué puedes patrocinar</h3>
-                <span className={styles.firewallBadgeAllowed}>Etiquetado siempre</span>
               </div>
               <ul className={styles.firewallList}>
                 {ALLOWED_ITEMS.map((item) => (
@@ -233,7 +227,6 @@ export default function ParaEmpresasPage() {
             <div className={`${styles.firewallPanel} ${styles.firewallForbidden}`}>
               <div className={styles.firewallHeading}>
                 <h3 className={styles.firewallTitle}>Líneas rojas que nunca vendemos</h3>
-                <span className={styles.firewallBadgeForbidden}>Sin excepciones</span>
               </div>
               <ul className={styles.firewallList}>
                 {RED_LINE_ITEMS.map((item) => (
@@ -301,7 +294,7 @@ export default function ParaEmpresasPage() {
           <div className={styles.ctaInner}>
             <div className={styles.ctaCopy}>
               <h2 id="piloto-titulo" className={styles.ctaTitle}>
-                Hablamos 15 minutos sobre vuestra próxima convocatoria
+                Hablamos 15 minutos sobre tu próxima convocatoria
               </h2>
               <p className={styles.ctaLead}>
                 Revisamos contigo las cifras agregadas vigentes de tu industria, valoramos si encaja

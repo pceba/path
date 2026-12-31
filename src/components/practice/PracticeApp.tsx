@@ -1,21 +1,25 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useFocusOnTransition, useReturnFocus } from "@/lib/a11y/focus";
 import { downloadBlobFile } from "@/lib/browser/download";
 import { PROVIDERS } from "@/lib/byok/providers";
 import { ByokError, type ChatMessage, type ProviderId } from "@/lib/byok/types";
 import { useStoredKey } from "@/lib/byok/use-key";
 import { DEFAULT_DEMO, DEMO_LOADERS } from "@/lib/practice/demo-loader";
+import { countUserTurns, hasDraftProgress } from "@/lib/practice/draft";
+import { clearSessionDraft, saveSessionDraft, useSessionDraft } from "@/lib/practice/use-draft";
 import type { Feedback } from "@/lib/practice/feedback";
 import { getModeMeta, START_MESSAGE, type ModeId, type ModeMeta } from "@/lib/practice/mode-meta";
 import { loadModeRuntime } from "@/lib/practice/mode-runtime";
+import { formatClock } from "@/lib/practice/timer";
 import { recordSession, useHistory } from "@/lib/practice/use-history";
 import { KeyStep } from "@/components/byok/KeyStep";
 import { Button, Notice, Tag, toast, useDynamicModule } from "@/components/ui";
 import { Steps } from "@/components/tool-steps/Steps";
 import { Bubbles } from "./ChatPanel";
 import { ModePicker } from "./ModePicker";
+import { RubricDrawer } from "./RubricDrawer";
 import { SessionClock, useStopwatch } from "./SessionClock";
 import styles from "./practice.module.css";
 
@@ -82,9 +86,11 @@ export function resolveSelectedQuestionOnModeChange(
 }
 
 /**
- * The practice workspace. The conversation lives in this component's memory and is never stored;
- * the only thing kept in the browser is the score of each finished session (`HistoryPanel`). The
- * only thing that leaves the tab is the request to the provider the user chose.
+ * The practice workspace. Active sessions keep a tab-scoped draft in `sessionStorage` (without API
+ * keys) so an accidental reload can be recovered, and clear it on reset, completion, or tab close.
+ * Only scores and compact feedback takeaways are kept in `localStorage` (`HistoryPanel`) — never
+ * raw conversation transcripts. The only thing that leaves the tab is the request to the provider
+ * the user chose.
  */
 /** `initialMode` and `initialQuestion` come from `?modo=` / `?pregunta=` on the page. */
 export function PracticeApp({
@@ -117,16 +123,22 @@ export function PracticeApp({
   const [readAloud, setReadAloud] = useState(false);
   const [showSampleFeedback, setShowSampleFeedback] = useState(false);
   const [saved, setSaved] = useState<"yes" | "no" | null>(null);
+  const [notes, setNotes] = useState("");
+  const [rubricOpen, setRubricOpen] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
   const abort = useRef<AbortController | null>(null);
   const readAloudRef = useRef(false);
+  const notesRef = useRef("");
   const voiceModuleRef = useRef<typeof import("@/lib/practice/voice") | null>(null);
   const mountedRef = useRef(true);
   const sessionRef = useRef(0);
   const stageBodyRef = useRef<HTMLDivElement>(null);
   const resetTriggerRef = useRef<HTMLButtonElement>(null);
   const resetConfirmGroupRef = useRef<HTMLDivElement>(null);
+  const rubricDrawerId = useId();
   const clock = useStopwatch();
   const history = useHistory();
+  const pendingDraft = useSessionDraft();
 
   useFocusOnTransition(phase, stageBodyRef, { preventScroll: true });
   useReturnFocus(confirmingReset, resetTriggerRef, stageBodyRef, {
@@ -161,6 +173,22 @@ export function PracticeApp({
     voiceModuleRef.current?.stopSpeaking();
   }
 
+  const userTurns = countUserTurns(messages);
+  const lastIsUser = messages.at(-1)?.role === "user";
+  const shouldWarnUnload =
+    (phase === "chat" && userTurns >= 1) || (phase === "feedback" && !downloaded);
+
+  // Warn before reloading or leaving an active session or unsaved feedback view.
+  useEffect(() => {
+    if (!shouldWarnUnload) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [shouldWarnUnload]);
+
   // Leaving the page cancels any reply in flight and any speech that was started.
   useEffect(() => {
     mountedRef.current = true;
@@ -170,6 +198,58 @@ export function PracticeApp({
       voiceModuleRef.current?.stopSpeaking();
     };
   }, []);
+
+  function persistDraft(
+    draftMode: ModeId,
+    draftMessages: ChatMessage[],
+    draftSeconds = clock.read(),
+    draftNotes = notesRef.current,
+  ) {
+    if (!hasDraftProgress(draftMessages, draftNotes)) {
+      clearSessionDraft();
+      return;
+    }
+    saveSessionDraft({
+      mode: draftMode,
+      messages: draftMessages,
+      seconds: draftSeconds,
+      notes: draftNotes,
+    });
+  }
+
+  function handleNotesChange(next: string) {
+    notesRef.current = next;
+    setNotes(next);
+    if (phase === "chat") {
+      persistDraft(mode, messages, clock.read(), next);
+    }
+  }
+
+  function resumeDraft() {
+    if (!pendingDraft) return;
+    sessionRef.current += 1;
+    setMode(pendingDraft.mode);
+    setMessages(pendingDraft.messages);
+    notesRef.current = pendingDraft.notes;
+    setNotes(pendingDraft.notes);
+    setFeedback(null);
+    setRawFeedback(null);
+    setSaved(null);
+    setError(null);
+    setPendingAction(null);
+    setFailedAction(null);
+    setConfirmingReset(false);
+    setDownloaded(false);
+    stopSpeech();
+    clock.restore(pendingDraft.seconds);
+    setPhase("chat");
+    toast("Sesión recuperada");
+  }
+
+  function discardDraft() {
+    clearSessionDraft();
+    toast("Borrador descartado");
+  }
 
   function changeReadAloud(on: boolean) {
     readAloudRef.current = on;
@@ -231,7 +311,9 @@ export function PracticeApp({
           },
         },
       );
-      setMessages([...thread, { role: "assistant", content: reply }]);
+      const updated: ChatMessage[] = [...thread, { role: "assistant", content: reply }];
+      setMessages(updated);
+      persistDraft(mode, updated);
       if (readAloudRef.current) {
         void (voiceModuleRef.current ? Promise.resolve(voiceModuleRef.current) : loadVoice())
           .then((voice) => {
@@ -247,7 +329,11 @@ export function PracticeApp({
     } catch (e) {
       if (controller.signal.aborted) {
         // The user pressed "Detener": keep what had arrived so far.
-        if (partial.trim()) setMessages([...thread, { role: "assistant", content: partial }]);
+        if (partial.trim()) {
+          const updated: ChatMessage[] = [...thread, { role: "assistant", content: partial }];
+          setMessages(updated);
+          persistDraft(mode, updated);
+        }
       } else {
         setError(describe(e));
         setFailedAction("chat");
@@ -262,6 +348,11 @@ export function PracticeApp({
 
   function start() {
     sessionRef.current += 1;
+    clearSessionDraft();
+    notesRef.current = "";
+    setNotes("");
+    setRubricOpen(false);
+    setDownloaded(false);
     const first: ChatMessage[] = [{ role: "user", content: START_MESSAGE }];
     setMessages(first);
     setFeedback(null);
@@ -283,6 +374,7 @@ export function PracticeApp({
     const next: ChatMessage[] = [...messages, { role: "user", content: text }];
     stopSpeech();
     setMessages(next);
+    persistDraft(mode, next);
     void run(next);
     return true;
   }
@@ -334,7 +426,8 @@ export function PracticeApp({
       setRawFeedback(parsed ? null : text);
       stopSpeech();
       clock.stop();
-      // Only the scores are kept (never the conversation), and only if the model rated something.
+      clearSessionDraft();
+      // Only scores and compact feedback takeaways are kept (never the conversation).
       const recorded = parsed ? recordSession(mode, parsed, clock.read(), userTurns) : null;
       setSaved(recorded === null ? null : recorded ? "yes" : "no");
       setPhase("feedback");
@@ -355,6 +448,11 @@ export function PracticeApp({
     abort.current?.abort();
     stopSpeech();
     clock.reset();
+    clearSessionDraft();
+    notesRef.current = "";
+    setNotes("");
+    setRubricOpen(false);
+    setDownloaded(false);
     setSaved(null);
     setPhase("setup");
     setMessages([]);
@@ -370,7 +468,9 @@ export function PracticeApp({
     setError(null);
     setFailedAction(null);
     const ok = await downloadPracticeTranscript(mode, modeInfo, messages, feedback);
-    if (!ok) {
+    if (ok) {
+      setDownloaded(true);
+    } else {
       setError(
         "No se ha podido preparar la transcripción. Revisa tu conexión e inténtalo de nuevo.",
       );
@@ -381,9 +481,6 @@ export function PracticeApp({
     setMode(nextMode);
     setSelectedQuestion((current) => resolveSelectedQuestionOnModeChange(mode, nextMode, current));
   }
-
-  const userTurns = messages.filter((m) => m.role === "user" && m.content !== START_MESSAGE).length;
-  const lastIsUser = messages.at(-1)?.role === "user";
 
   return (
     <>
@@ -425,6 +522,33 @@ export function PracticeApp({
           >
             {phase === "setup" ? (
               <>
+                {pendingDraft ? (
+                  <div
+                    className={styles.recoveryBanner}
+                    role="region"
+                    aria-label="Recuperar sesión anterior"
+                  >
+                    <div className={styles.recoveryHead}>
+                      <Tag tone="accent" variant="mono">
+                        Borrador guardado
+                      </Tag>
+                      <p className={styles.recoveryTitle}>Tienes una sesión sin terminar</p>
+                    </div>
+                    <p className={styles.muted}>
+                      Modo «{getModeMeta(pendingDraft.mode).title}»,{" "}
+                      {formatClock(pendingDraft.seconds)}, {countUserTurns(pendingDraft.messages)}{" "}
+                      {countUserTurns(pendingDraft.messages) === 1 ? "respuesta" : "respuestas"}
+                      {pendingDraft.notes.trim() ? ", con notas" : ""}. Puedes retomarla donde la
+                      dejaste (el cronómetro empezará en pausa) o descartarla.
+                    </p>
+                    <div className={styles.recoveryActions}>
+                      <Button onClick={resumeDraft}>Retomar sesión</Button>
+                      <Button variant="ghost" onClick={discardDraft}>
+                        Descartar borrador
+                      </Button>
+                    </div>
+                  </div>
+                ) : null}
                 {selectedQuestion ? (
                   <section
                     className={styles.selectedQuestion}
@@ -546,56 +670,83 @@ export function PracticeApp({
 
             {phase === "chat" ? (
               <>
-                <SessionClock clock={clock} />
-                <Bubbles messages={messages} streaming={streaming} />
-                {pendingAction && !streaming ? (
-                  <p className={styles.muted} role="status">
-                    {pendingAction === "feedback"
-                      ? "Generando feedback…"
-                      : "El entrevistador está pensando…"}
-                  </p>
-                ) : null}
-                {error ? (
-                  <div className={styles.errorBox}>
-                    <Notice tone="alert">{error}</Notice>
-                    {failedAction === "feedback" ? (
-                      <Button variant="secondary" onClick={() => void finish()} disabled={busy}>
-                        Reintentar
-                      </Button>
-                    ) : failedAction === "chat" && lastIsUser ? (
-                      <Button
-                        variant="secondary"
-                        onClick={() => void run(messages)}
-                        disabled={busy}
-                      >
-                        Reintentar
-                      </Button>
-                    ) : null}
-                  </div>
-                ) : null}
-                {composer.value ? (
-                  <composer.value
-                    busy={busy}
-                    onSend={send}
-                    onStop={() => abort.current?.abort()}
-                    readAloud={readAloud}
-                    onReadAloud={changeReadAloud}
+                <div className={styles.chatHeader}>
+                  <SessionClock
+                    clock={clock}
+                    onPause={(pausedAt) => {
+                      persistDraft(mode, messages, pausedAt);
+                    }}
                   />
-                ) : composer.status === "error" ? (
-                  <div className={styles.errorBox}>
-                    <Notice tone="alert">
-                      No se ha podido cargar el editor de respuesta. Revisa tu conexión e inténtalo
-                      de nuevo.
-                    </Notice>
-                    <Button variant="secondary" onClick={composer.retry}>
-                      Reintentar
-                    </Button>
+                  <Button
+                    variant="secondary"
+                    aria-expanded={rubricOpen}
+                    aria-controls={rubricDrawerId}
+                    onClick={() => setRubricOpen((prev) => !prev)}
+                  >
+                    {rubricOpen ? "Ocultar rúbrica y notas" : "Rúbrica y notas"}
+                  </Button>
+                </div>
+                <div className={rubricOpen ? styles.chatWorkspaceOpen : styles.chatWorkspace}>
+                  <div className={styles.chatMain}>
+                    <Bubbles messages={messages} streaming={streaming} />
+                    {pendingAction && !streaming ? (
+                      <p className={styles.muted} role="status">
+                        {pendingAction === "feedback"
+                          ? "Generando feedback…"
+                          : "El entrevistador está pensando…"}
+                      </p>
+                    ) : null}
+                    {error ? (
+                      <div className={styles.errorBox}>
+                        <Notice tone="alert">{error}</Notice>
+                        {failedAction === "feedback" ? (
+                          <Button variant="secondary" onClick={() => void finish()} disabled={busy}>
+                            Reintentar
+                          </Button>
+                        ) : failedAction === "chat" && lastIsUser ? (
+                          <Button
+                            variant="secondary"
+                            onClick={() => void run(messages)}
+                            disabled={busy}
+                          >
+                            Reintentar
+                          </Button>
+                        ) : null}
+                      </div>
+                    ) : null}
+                    {composer.value ? (
+                      <composer.value
+                        busy={busy}
+                        onSend={send}
+                        onStop={() => abort.current?.abort()}
+                        readAloud={readAloud}
+                        onReadAloud={changeReadAloud}
+                      />
+                    ) : composer.status === "error" ? (
+                      <div className={styles.errorBox}>
+                        <Notice tone="alert">
+                          No se ha podido cargar el editor de respuesta. Revisa tu conexión e
+                          inténtalo de nuevo.
+                        </Notice>
+                        <Button variant="secondary" onClick={composer.retry}>
+                          Reintentar
+                        </Button>
+                      </div>
+                    ) : (
+                      <p className={styles.muted} role="status">
+                        Cargando editor de respuesta...
+                      </p>
+                    )}
                   </div>
-                ) : (
-                  <p className={styles.muted} role="status">
-                    Cargando editor de respuesta...
-                  </p>
-                )}
+                  {rubricOpen ? (
+                    <RubricDrawer
+                      id={rubricDrawerId}
+                      modeInfo={modeInfo}
+                      notes={notes}
+                      onNotesChange={handleNotesChange}
+                    />
+                  ) : null}
+                </div>
                 <div className={styles.toolbar}>
                   {confirmingReset ? (
                     <div

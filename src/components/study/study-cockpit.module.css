@@ -34,53 +34,10 @@
 
 /* ---- Band 1: Stats & Resume ------------------------------------------------ */
 
-.statGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--gap-cards);
-}
-
-@media (min-width: 56rem) {
-  .statGrid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-.statCard {
-  display: grid;
-  align-content: start;
-  gap: var(--space-1-5);
-  margin: 0;
-  padding: var(--space-4) var(--pad-card);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  min-inline-size: 0;
-}
-
-.statLabel {
-  font: 500 var(--text-xs) / 1.4 var(--font-sans);
-  color: var(--color-text-muted);
-}
-
-.statValue {
-  margin: 0;
-  font: var(--weight-display) var(--text-2xl) / 1.1 var(--font-display);
-  letter-spacing: var(--tracking-display);
-  font-variant-numeric: var(--numeric-tabular);
-  color: var(--color-text);
-}
-
 .statDenom {
   font-family: var(--font-sans);
   font-size: var(--text-sm);
   font-weight: 400;
-  color: var(--color-text-muted);
-}
-
-.statMeta {
-  margin: 0;
-  font: 400 var(--text-xs) / 1.4 var(--font-sans);
   color: var(--color-text-muted);
 }
 
@@ -130,9 +87,20 @@
   gap: var(--space-3);
 }
 
-/* Skeleton placeholders matching Band 1 height for Suspense fallback */
-.skeletonBlock {
-  min-block-size: 6.5rem;
+/* Skeleton placeholders matching StatBar and Band 1 height for Suspense fallback */
+.skeletonStatBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-border);
+  overflow: clip;
+}
+
+.skeletonStatCell {
+  flex: 1 1 7.5rem;
+  min-block-size: 5.75rem;
   background: var(--color-sunken);
 }
 
@@ -418,8 +386,7 @@
 }
 
 @media (44rem <= width < 68rem) {
-  .industryCard:last-child:nth-child(odd),
-  .gymCard:last-child:nth-child(odd) {
+  .industryCard:last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
 }
@@ -490,13 +457,10 @@
   }
 }
 
-.readinessBadge {
+.readinessPct {
   flex: none;
-  padding: var(--space-0-5) var(--space-2);
-  border-radius: var(--radius-full);
-  background: var(--color-sunken);
-  color: var(--color-text);
-  font: 600 var(--text-xs) / 1.4 var(--font-sans);
+  color: var(--color-text-muted);
+  font: 600 var(--text-sm) / 1.4 var(--font-sans);
   font-variant-numeric: var(--numeric-tabular);
 }
 
@@ -570,19 +534,17 @@
 
 .notesList {
   display: grid;
-  gap: var(--gap-cards);
   margin: 0;
   padding: 0;
   list-style: none;
+  border-block-start: 1px solid var(--color-rule);
 }
 
 .noteCard {
   display: grid;
   gap: var(--space-3);
-  padding: var(--pad-card);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  padding-block: var(--space-4);
+  border-block-end: 1px solid var(--color-border);
 }
 
 .noteTop {
@@ -605,13 +567,6 @@
   letter-spacing: var(--tracking-display);
 }
 
-.noteTags {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-}
-
 .noteDate {
   font: 400 var(--text-xs) / 1.4 var(--font-sans);
   color: var(--color-text-muted);
@@ -620,9 +575,9 @@
 
 .noteBody {
   margin: 0;
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-bg);
-  border-radius: var(--radius-lg);
+  padding-inline-start: var(--space-4);
+  border-inline-start: 2px solid var(--color-rule);
+  max-inline-size: var(--measure);
   font: 400 var(--text-sm) / 1.55 var(--font-sans);
   color: var(--color-text-body);
   white-space: pre-wrap;
@@ -631,47 +586,73 @@
 
 /* ---- Band 5: Gym summary & local data controls ---------------------------- */
 
-.gymGrid {
+.gymList {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
+  border-block-start: 1px solid var(--color-rule);
 }
 
-@media (min-width: 44rem) {
-  .gymGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.gymRow {
+  display: grid;
+  gap: var(--space-4);
+  padding-block: var(--space-5);
+  border-block-end: 1px solid var(--color-rule);
+  min-inline-size: 0;
 }
 
-/* Five tools: two and three. */
-@media (min-width: 68rem) {
-  .gymGrid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-  .gymCard {
-    grid-column: span 2;
-    padding: var(--pad-card);
-    border-radius: var(--radius-xl);
-  }
-  .gymCard:nth-child(-n + 2) {
-    grid-column: span 3;
-  }
-}
-
-.gymCard {
+.gymRowHead {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-5);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.gymRowTitle {
+  margin: 0;
+  font: var(--weight-display) var(--text-xl) / 1.2 var(--font-display);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-text);
+}
+
+.gymMetrics {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4) var(--space-6);
+  margin: 0;
+}
+
+@media (min-width: 48rem) {
+  .gymMetrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.gymMetric {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.gymToolRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+}
+
+.gymToolInfo {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
 }
 
 .gymEyebrow {
+  margin: 0;
   font: 600 var(--text-xs) / 1.3 var(--font-sans);
   color: var(--color-text-muted);
 }
@@ -686,18 +667,19 @@
 
 .gymDetail {
   margin: 0;
-  flex: 1;
   font: 400 var(--text-xs) / 1.5 var(--font-sans);
   color: var(--color-text-muted);
+}
+
+.gymMetricAction {
+  margin: 0;
 }
 
 .dataPanel {
   display: grid;
   gap: var(--space-4);
-  padding: var(--pad-panel);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  padding-block-start: var(--space-6);
+  border-block-start: 1px solid var(--color-rule);
 }
 
 .dataCopy {

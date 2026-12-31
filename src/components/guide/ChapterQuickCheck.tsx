@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, useSyncExternalStore } from "react";
+import { Tag } from "@/components/ui";
 import type { QuickCheckItem } from "@/lib/guide/quick-checks";
 import {
   getQuickCheckSnapshot,
@@ -24,9 +25,13 @@ function QuickCheckCard({ item }: { item: QuickCheckItem }) {
       <div className={styles.header}>
         <p className={styles.eyebrow}>Comprueba que lo tienes claro</p>
         {status === "mastered" ? (
-          <span className={`${styles.pill} ${styles.pillMastered}`}>Dominado</span>
+          <Tag tone="accent" variant="outline">
+            Dominado
+          </Tag>
         ) : status === "review" ? (
-          <span className={`${styles.pill} ${styles.pillReview}`}>Repasar luego</span>
+          <Tag tone="warning" variant="outline">
+            Repasar luego
+          </Tag>
         ) : null}
       </div>
 
