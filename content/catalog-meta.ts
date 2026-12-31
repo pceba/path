@@ -106,3 +106,17 @@ export const pageHref = (industry: string, page: string) => `/industrias/${indus
 export function getIndustryMeta(slug: string): IndustryMeta | undefined {
   return INDUSTRY_META.find((i) => i.slug === slug);
 }
+
+/**
+ * Resolves a `?industria=` query value against both Spanish site slugs (`consultoria`,
+ * `banca-de-inversion`, ...) and Rust engine identifiers (`consulting`, `investment-banking`, ...).
+ * Unknown, empty, or malformed values return `undefined`.
+ */
+export function resolveIndustryMeta(
+  value: string | string[] | undefined,
+): IndustryMeta | undefined {
+  const raw = Array.isArray(value) ? value[0] : value;
+  const normalized = raw?.trim().toLowerCase();
+  if (!normalized) return undefined;
+  return INDUSTRY_META.find((i) => i.slug === normalized || i.rust === normalized);
+}

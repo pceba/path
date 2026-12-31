@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Scene } from "@/components/art/Scene";
 import { StudyCockpit, StudyCockpitSkeleton } from "@/components/study/StudyCockpit";
 import { Page } from "@/components/ui/Page";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -17,7 +16,6 @@ export default function StudyPage() {
   return (
     <Page wide>
       <PageHeader
-        aside={<Scene kind="study" />}
         trail={[{ href: ROUTES.prep, label: "Preparación" }]}
         title="Mi estudio"
         lead="Reúne tu avance en las siete guías, organiza un plan para tu próxima entrevista y descarga tus apuntes cuando quieras."

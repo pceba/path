@@ -56,10 +56,8 @@ const KEYWORDS: Record<string, string> = {
   [ROUTES.calendar]: "plazos fechas programas",
   [ROUTES.tracker]: "kanban solicitudes tablero",
   [ROUTES.alerts]: "email avisos",
-  [ROUTES.peerPractice]: "pareja entrevistas compañero",
   [ROUTES.associations]: "clubes",
   [ROUTES.retoPath]: "reto competicion casos clubes campus",
-  [ROUTES.universities]: "campus universidad",
   [ROUTES.contribute]: "colaborar revisar fuentes",
   [ROUTES.editorialBoard]: "fuentes rigor revisores metodo",
   [ROUTES.companies]: "firmas perfiles fichas directorio empleadores",
@@ -201,13 +199,6 @@ export function buildPaletteItems(): PaletteItem[] {
     title: "Gestionar alertas",
     hint: "Ajusta o pausa los avisos de tu cuenta.",
     href: ROUTES.accountAlerts,
-  });
-  add({
-    id: "cuenta-practica",
-    group: "Cuenta",
-    title: "Perfil de práctica",
-    hint: "Tu perfil y tus franjas para practicar en pareja (18+).",
-    href: ROUTES.accountPractice,
   });
 
   for (const [id, title, href] of [

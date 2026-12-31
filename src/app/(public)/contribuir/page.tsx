@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
-import { Scene } from "@/components/art/Scene";
 import { ButtonLink } from "@/components/ui/Button";
 import { Callout } from "@/components/ui/Callout";
 import { Page } from "@/components/ui/Page";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { ROUTES } from "@/components/ui/site-data";
 import { Timeline } from "@/components/ui/Timeline";
 import { Heading, Text } from "@/components/ui/Typography";
+import { ROUTES } from "@/components/ui/site-data";
 import styles from "./contribuir.module.css";
+import { SubmissionForm } from "./SubmissionForm";
+import { resolveSubmissionKind } from "./submission-helpers";
 
 export const metadata: Metadata = {
   title: "Contribuir como profesional",
   description:
-    "Si trabajas en una de las industrias que cubrimos, puedes revisar una guía o proponer una fuente. Qué pedimos, cómo es el proceso y qué recibes.",
+    "Revisa una guía, propón una fuente o registra una asociación o evento en Path. Qué pedimos, cómo es el proceso y formulario directo de envío.",
 };
 
 const ASKS: readonly { title: string; body: string }[] = [
@@ -44,12 +45,12 @@ const STEPS = [
     body: "Abre la guía de tu industria y localiza lo que sepas de primera mano: acceso, proceso, día a día, sueldos.",
   },
   {
-    title: "Escríbenos",
-    body: "Cuéntanos qué está desfasado, incompleto o mal, y con qué fuente se corrige, o envíanos un enlace que deberíamos citar.",
+    title: "Envíalo en el formulario",
+    body: "Cuéntanos qué está desfasado, incompleto o mal, y con qué fuente se corrige, o registra un club, un evento o una consulta.",
   },
   {
     title: "Lo contrastamos",
-    body: "Comprobamos la fuente y te respondemos por correo. Si el cambio es tuyo, te mencionamos como revisor/a; si prefieres, lo aplicamos nosotros y tú das el visto bueno.",
+    body: "Comprobamos la fuente y, si nos dejaste correo, te respondemos. Si el cambio es tuyo, te mencionamos como revisor/a; si prefieres, lo aplicamos nosotros y tú das el visto bueno.",
   },
   {
     title: "Queda a tu nombre",
@@ -57,38 +58,54 @@ const STEPS = [
   },
 ];
 
-export default function ContribuirPage() {
+export default async function ContribuirPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ tipo?: string | string[] }>;
+}) {
+  const params = searchParams ? await searchParams : {};
+  const initialKind = resolveSubmissionKind(params.tipo);
   const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || "";
 
   return (
     <Page wide>
       <PageHeader
-        aside={<Scene kind="contribute" />}
         trail={[{ href: ROUTES.community, label: "Comunidad" }]}
         title="Contribuir a Path"
-        lead="Path es una guía gratuita para quienes empiezan su carrera en España. Las páginas las ha escrito una persona con fuentes públicas, pero nadie que trabaje en esas industrias las ha revisado todavía. Si eres tú, tu criterio vale más que cualquier búsqueda."
+        lead="Path es una guía gratuita para quienes empiezan su carrera en España. Puedes proponer correcciones con fuente, registrar una asociación universitaria, anunciar un evento o consultar sobre patrocinio directamente desde esta página."
         actions={
-          contactEmail ? (
-            <>
+          <>
+            <ButtonLink href="#enviar-contribucion" variant="primary" arrow>
+              Enviar una propuesta
+            </ButtonLink>
+            {contactEmail ? (
               <ButtonLink
-                href={`mailto:${contactEmail}?subject=${encodeURIComponent("Revisar una página en Path")}`}
-                variant="primary"
-                arrow
-              >
-                Revisar una página
-              </ButtonLink>
-              <ButtonLink
-                href={`mailto:${contactEmail}?subject=${encodeURIComponent("Proponer una fuente en Path")}`}
+                href={`mailto:${contactEmail}?subject=${encodeURIComponent("Contribuir a Path")}`}
                 variant="secondary"
               >
-                Proponer una fuente
+                Escribir por correo
               </ButtonLink>
-            </>
-          ) : undefined
+            ) : null}
+          </>
         }
       />
 
       <div className={styles.page}>
+        <section
+          id="enviar-contribucion"
+          aria-labelledby="formulario-titulo"
+          className={styles.section}
+        >
+          <Heading level="h2" as="h2" id="formulario-titulo">
+            Formulario de envíos
+          </Heading>
+          <SubmissionForm
+            key={initialKind}
+            initialKind={initialKind}
+            contactEmail={contactEmail || undefined}
+          />
+        </section>
+
         <section aria-labelledby="que-pedimos" className={styles.section}>
           <Heading level="h2" as="h2" id="que-pedimos">
             Qué pedimos
@@ -110,14 +127,15 @@ export default function ContribuirPage() {
             </Heading>
             <Timeline steps={STEPS.map((s) => ({ title: s.title, content: s.body }))} />
             <Text>
+              Usa el <a href="#enviar-contribucion">formulario de esta página</a> para enviarnos tu
+              corrección, asociación o evento.
               {contactEmail ? (
                 <>
-                  Escríbenos a <a href={`mailto:${contactEmail}`}>{contactEmail}</a> indicando la
-                  página que quieres revisar o la fuente que propones.
+                  {" "}
+                  Si lo prefieres, también puedes escribirnos a{" "}
+                  <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.
                 </>
-              ) : (
-                "Escríbenos desde la página de contacto que publicaremos en el lanzamiento."
-              )}
+              ) : null}
             </Text>
           </section>
 

@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { EmptyArt } from "@/components/art";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { StatBar, type StatBarItem } from "@/components/ui/StatBar";
@@ -70,12 +69,14 @@ function sessionLabel(e: HistoryEntry): string {
 }
 
 /**
- * "Tu progreso": the scores of past sessions in this browser, a small trend per rubric criterion,
- * and a way to delete one session or all of them. Never holds the conversation.
+ * "Tu progreso": the scores and compact feedback takeaways of past sessions in this browser,
+ * a small trend per rubric criterion, and a way to delete one session or all of them. Never holds
+ * the conversation.
  */
 export function HistoryPanel({ history }: { history: HistoryEntry[] }) {
   const [all, setAll] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
   const heading = useRef<HTMLHeadingElement>(null);
   const deleteBtnRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const clearTriggerRef = useRef<HTMLButtonElement>(null);
@@ -93,14 +94,30 @@ export function HistoryPanel({ history }: { history: HistoryEntry[] }) {
   );
   useReturnFocus(confirming, clearTriggerRef, heading, { initialFocusRef: confirmGroupRef });
 
+  function toggleExpanded(id: string) {
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
   function removeOne(e: HistoryEntry) {
     recordRemoval(e.id);
+    setExpandedIds((prev) => {
+      if (!prev.has(e.id)) return prev;
+      const next = new Set(prev);
+      next.delete(e.id);
+      return next;
+    });
     deleteSession(e.id);
     toast("Sesión borrada");
   }
 
   function removeAll() {
     clearHistory();
+    setExpandedIds(new Set());
     setConfirming(false);
     toast("Historial borrado de este navegador");
   }
@@ -119,12 +136,7 @@ export function HistoryPanel({ history }: { history: HistoryEntry[] }) {
       </div>
 
       {history.length === 0 ? (
-        <EmptyState
-          illustration={<EmptyArt kind="tracker" />}
-          title="Aún no hay sesiones"
-          headingLevel="h3"
-          compact
-        >
+        <EmptyState title="Aún no hay sesiones" headingLevel="h3" compact>
           Cuando termines una práctica y pidas el feedback, aquí verás cómo evolucionas en cada
           criterio.
         </EmptyState>
@@ -149,29 +161,105 @@ export function HistoryPanel({ history }: { history: HistoryEntry[] }) {
           <div className={styles.trendBlock}>
             <h3 className={styles.trendTitle}>Últimas sesiones</h3>
             <ul className={styles.sessions}>
-              {visible.map((e) => (
-                <li key={e.id} className={styles.session}>
-                  <div className={styles.sessionMain}>
-                    <p className={styles.sessionTitle}>{sessionLabel(e)}</p>
-                    <p className={styles.muted}>
-                      Media {scoreFmt.format(averageScore(e))}/5
-                      {e.seconds !== null ? `, ${formatClock(e.seconds)}` : ""}
-                      {e.turns ? `, ${e.turns} ${e.turns === 1 ? "respuesta" : "respuestas"}` : ""}
-                    </p>
-                  </div>
-                  <Button
-                    ref={(el) => {
-                      if (el) deleteBtnRefs.current.set(e.id, el);
-                      else deleteBtnRefs.current.delete(e.id);
-                    }}
-                    variant="ghost"
-                    onClick={() => removeOne(e)}
-                    aria-label={`Borrar la sesión del ${sessionLabel(e)}`}
-                  >
-                    Borrar
-                  </Button>
-                </li>
-              ))}
+              {visible.map((e) => {
+                const isExpanded = expandedIds.has(e.id);
+                const detailsId = `session-detail-${e.id}`;
+                const label = sessionLabel(e);
+                const modeRubric = getModeMeta(e.mode).rubric;
+                const hasQualitative =
+                  Boolean(e.summary) ||
+                  Boolean(e.comments && Object.keys(e.comments).length > 0) ||
+                  Boolean(e.nextSteps?.length);
+                return (
+                  <li key={e.id} className={styles.session}>
+                    <div className={styles.sessionRow}>
+                      <div className={styles.sessionMain}>
+                        <p className={styles.sessionTitle}>{label}</p>
+                        <p className={styles.muted}>
+                          Media {scoreFmt.format(averageScore(e))}/5
+                          {e.seconds !== null ? `, ${formatClock(e.seconds)}` : ""}
+                          {e.turns
+                            ? `, ${e.turns} ${e.turns === 1 ? "respuesta" : "respuestas"}`
+                            : ""}
+                        </p>
+                      </div>
+                      <div className={styles.sessionActions}>
+                        <Button
+                          variant="ghost"
+                          aria-expanded={isExpanded}
+                          aria-controls={detailsId}
+                          aria-label={
+                            isExpanded
+                              ? `Ocultar detalle de la sesión del ${label}`
+                              : `Ver detalle de la sesión del ${label}`
+                          }
+                          onClick={() => toggleExpanded(e.id)}
+                        >
+                          {isExpanded ? "Ocultar detalle" : "Ver detalle"}
+                        </Button>
+                        <Button
+                          ref={(el) => {
+                            if (el) deleteBtnRefs.current.set(e.id, el);
+                            else deleteBtnRefs.current.delete(e.id);
+                          }}
+                          variant="ghost"
+                          onClick={() => removeOne(e)}
+                          aria-label={`Borrar la sesión del ${label}`}
+                        >
+                          Borrar
+                        </Button>
+                      </div>
+                    </div>
+                    {isExpanded ? (
+                      <div
+                        id={detailsId}
+                        className={styles.sessionDetail}
+                        role="region"
+                        aria-label={`Detalle de la sesión del ${label}`}
+                      >
+                        {e.summary ? <p className={styles.sessionSummary}>{e.summary}</p> : null}
+                        <dl className={styles.sessionCriteria}>
+                          {modeRubric.map((criterion) => {
+                            const score = e.scores[criterion.id];
+                            const comment = e.comments?.[criterion.id];
+                            if (score === undefined && !comment) return null;
+                            return (
+                              <div key={criterion.id} className={styles.sessionCriterion}>
+                                <dt className={styles.sessionCriterionHead}>
+                                  <span className={styles.sessionCriterionLabel}>
+                                    {criterion.label}
+                                  </span>
+                                  <span className={styles.sessionCriterionScore}>
+                                    {score !== undefined ? `${score}/5` : "Sin evaluar"}
+                                  </span>
+                                </dt>
+                                {comment ? (
+                                  <dd className={styles.sessionCriterionComment}>{comment}</dd>
+                                ) : null}
+                              </div>
+                            );
+                          })}
+                        </dl>
+                        {e.nextSteps?.length ? (
+                          <div className={styles.sessionSteps}>
+                            <p className={styles.sessionStepsTitle}>Siguientes pasos</p>
+                            <ol className={styles.sessionStepsList}>
+                              {e.nextSteps.map((step, index) => (
+                                <li key={`${e.id}-step-${index}`}>{step}</li>
+                              ))}
+                            </ol>
+                          </div>
+                        ) : null}
+                        {!hasQualitative ? (
+                          <p className={styles.muted}>
+                            Esta sesión solo guardó puntuaciones numéricas.
+                          </p>
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </li>
+                );
+              })}
             </ul>
             {recent.length > SHOWN ? (
               <Button variant="ghost" onClick={() => setAll((v) => !v)} aria-expanded={all}>

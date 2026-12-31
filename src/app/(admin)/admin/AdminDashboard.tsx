@@ -345,17 +345,20 @@ export function AdminDashboard({
                   className={styles.filterRow}
                 >
                   {(["pending", "approved", "rejected", "archived", "all"] as const).map(
-                    (status) => (
-                      <button
-                        key={status}
-                        type="button"
-                        aria-pressed={statusFilter === status}
-                        className={`${styles.filterBtn} ${statusFilter === status ? styles.filterBtnActive : ""}`}
-                        onClick={() => setStatusFilter(status)}
-                      >
-                        {status === "all" ? "Todos" : SUBMISSION_STATUS_LABELS[status]}
-                      </button>
-                    ),
+                    (status) => {
+                      const label = status === "all" ? "Todos" : SUBMISSION_STATUS_LABELS[status];
+                      return (
+                        <button
+                          key={status}
+                          type="button"
+                          aria-pressed={statusFilter === status}
+                          className={`${styles.filterBtn} ${statusFilter === status ? styles.filterBtnActive : ""}`}
+                          onClick={() => setStatusFilter(status)}
+                        >
+                          {label}
+                        </button>
+                      );
+                    },
                   )}
                 </div>
 

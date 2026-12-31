@@ -9,6 +9,8 @@ import { Tag } from "@/components/ui/Tag";
 import { DeleteSubscription } from "@/components/alerts/DeleteSubscription";
 import { PreferencesForm, type FormValues } from "@/components/alerts/PreferencesForm";
 import { toUiIndustry } from "@/lib/alerts/industries";
+import { loadProgrammes } from "@/lib/calendar/programmes";
+import { programmeKey } from "@/lib/calendar/watchlist";
 import {
   deleteSubscription,
   giveConsent,
@@ -37,7 +39,15 @@ type Search = Promise<Record<string, string | undefined>>;
 
 export default async function AlertasPage({ searchParams }: { searchParams: Search }) {
   const sp = await searchParams;
-  const { supabase } = await requireOnboardedAccount("/cuenta/alertas");
+  const fromCalendar = sp.origen === "calendario";
+  const requestedIndustry = sp.industria ? toUiIndustry(sp.industria) : null;
+  const contextParams = new URLSearchParams();
+  if (fromCalendar) contextParams.set("origen", "calendario");
+  if (requestedIndustry) contextParams.set("industria", requestedIndustry);
+  const contextQs = contextParams.toString();
+  const nextPath = contextQs ? `/cuenta/alertas?${contextQs}` : "/cuenta/alertas";
+
+  const { supabase } = await requireOnboardedAccount(nextPath);
 
   const { data: sub } = await supabase
     .from("alert_subscriptions")
@@ -49,12 +59,25 @@ export default async function AlertasPage({ searchParams }: { searchParams: Sear
   const done = Object.keys(DONE).find((k) => sp[k]);
 
   const initial: FormValues = {
-    industries: (sub?.industries ?? []).flatMap((i: string) => toUiIndustry(i) ?? []),
+    industries: sub
+      ? (sub.industries ?? []).flatMap((i: string) => toUiIndustry(i) ?? [])
+      : requestedIndustry
+        ? [requestedIndustry]
+        : [],
     roles: (sub?.roles ?? []).join(", "),
     skills: (sub?.skills ?? []).join(", "),
     locations: (sub?.locations ?? []).join(", "),
     remote: (sub?.remote as FormValues["remote"]) ?? "any",
   };
+
+  const calendarProgrammes =
+    !sub && sp.paso === "2"
+      ? loadProgrammes().programmes.map((p) => ({
+          key: programmeKey(p),
+          firm: p.firm,
+          industry: p.industry,
+        }))
+      : [];
 
   return (
     <Page wide>
@@ -106,18 +129,29 @@ export default async function AlertasPage({ searchParams }: { searchParams: Sear
               action={subscribe}
               initial={initial}
               prefillFromProfile
+              calendarProgrammes={calendarProgrammes}
               submitLabel="Activar avisos"
               pendingLabel="Activando…"
             />
           </Panel>
         ) : (
           <Panel title="Paso 1: tu permiso">
+            {fromCalendar ? (
+              <p className={styles.note}>
+                En el siguiente paso preseleccionaremos las industrias de los programas que sigues
+                en este navegador.
+              </p>
+            ) : null}
             <ul className={styles.points}>
               <li>Un email por semana como máximo, y solo con ofertas nuevas que encajan.</li>
               <li>Usamos únicamente tus preferencias de aviso, nunca tu CV.</li>
               <li>Puedes pausar o borrar la suscripción cuando quieras.</li>
             </ul>
             <form action={giveConsent} className={styles.form}>
+              {fromCalendar ? <input type="hidden" name="origen" value="calendario" /> : null}
+              {requestedIndustry ? (
+                <input type="hidden" name="industria" value={requestedIndustry} />
+              ) : null}
               <Checkbox name="opt_in" required>
                 Quiero recibir avisos por email con ofertas nuevas.
               </Checkbox>

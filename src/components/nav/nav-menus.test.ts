@@ -42,14 +42,19 @@ describe("resolvePillars", () => {
       "/candidaturas",
       "/alertas",
       "/comunidad",
-      "/comunidad/preguntas",
-      "/comunidad/practica-en-pareja",
       "/comunidad/asociaciones",
       "/comunidad/reto-path",
-      "/comunidad/universidades",
       "/contribuir",
     ]) {
       expect(hrefs.has(href), href).toBe(true);
+    }
+    for (const stub of [
+      "/comunidad/preguntas",
+      "/comunidad/practica-en-pareja",
+      "/comunidad/universidades",
+      "/cuenta/practica",
+    ]) {
+      expect(hrefs.has(stub), stub).toBe(false);
     }
   });
 });

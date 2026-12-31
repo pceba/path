@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildRequest, explainNetwork, explainStatus, extractDelta, PROVIDERS } from "./providers";
-import { maskKey } from "./key-store";
+import { clearKey, loadKey, maskKey, saveKey } from "./key-store";
 import { createSseParser } from "./sse";
 import type { ChatRequest, ProviderId } from "./types";
 
@@ -103,5 +103,135 @@ describe("maskKey", () => {
   it("shows only the ends", () => {
     expect(maskKey(KEY)).toBe("SECR••••7890");
     expect(maskKey("short")).toBe("••••");
+  });
+});
+
+function createMemoryStorage(overrides?: Partial<Storage>): Storage {
+  const data = new Map<string, string>();
+  return {
+    get length() {
+      return data.size;
+    },
+    clear() {
+      data.clear();
+    },
+    getItem(key: string) {
+      return data.get(key) ?? null;
+    },
+    key(index: number) {
+      return Array.from(data.keys())[index] ?? null;
+    },
+    removeItem(key: string) {
+      data.delete(key);
+    },
+    setItem(key: string, value: string) {
+      data.set(key, value);
+    },
+    ...overrides,
+  };
+}
+
+function createThrowingStorage(): Storage {
+  const fail = (): never => {
+    throw new DOMException("Storage blocked", "SecurityError");
+  };
+  return {
+    get length() {
+      return fail();
+    },
+    clear: fail,
+    getItem: fail,
+    key: fail,
+    removeItem: fail,
+    setItem: fail,
+  };
+}
+
+describe("key-store", () => {
+  afterEach(() => {
+    for (const p of Object.keys(PROVIDERS) as ProviderId[]) {
+      clearKey(p);
+    }
+    vi.unstubAllGlobals();
+  });
+
+  it("falls back to in-memory storage when sessionStorage and localStorage throw", () => {
+    vi.stubGlobal("sessionStorage", createThrowingStorage());
+    vi.stubGlobal("localStorage", createThrowingStorage());
+
+    expect(saveKey("gemini", KEY, false)).toBe(false);
+    expect(loadKey("gemini")).toEqual({ key: KEY, storage: "memory" });
+
+    clearKey("gemini");
+    expect(loadKey("gemini")).toBeNull();
+  });
+
+  it("falls back to in-memory storage when remember is true and storage throws", () => {
+    vi.stubGlobal("sessionStorage", createThrowingStorage());
+    vi.stubGlobal("localStorage", createThrowingStorage());
+
+    expect(saveKey("anthropic", KEY, true)).toBe(false);
+    expect(loadKey("anthropic")).toEqual({ key: KEY, storage: "memory" });
+  });
+
+  it("clears the in-memory entry when Web Storage recovers later", () => {
+    vi.stubGlobal("sessionStorage", createThrowingStorage());
+    vi.stubGlobal("localStorage", createThrowingStorage());
+
+    expect(saveKey("gemini", "sk-TESTKEY-mem-1", false)).toBe(false);
+    expect(loadKey("gemini")).toEqual({ key: "sk-TESTKEY-mem-1", storage: "memory" });
+
+    const session = createMemoryStorage();
+    const local = createMemoryStorage();
+    vi.stubGlobal("sessionStorage", session);
+    vi.stubGlobal("localStorage", local);
+
+    expect(saveKey("gemini", KEY, true)).toBe(true);
+    expect(loadKey("gemini")).toEqual({ key: KEY, storage: "local" });
+
+    // Removing the persisted entry must not resurrect the stale in-memory key.
+    local.clear();
+    expect(loadKey("gemini")).toBeNull();
+  });
+
+  it("prefers Web Storage over a stale in-memory key in loadKey", () => {
+    vi.stubGlobal("sessionStorage", createThrowingStorage());
+    vi.stubGlobal("localStorage", createThrowingStorage());
+    saveKey("openai", "sk-TESTKEY-stale-1", false);
+
+    const session = createMemoryStorage();
+    session.setItem("path.byok.key.openai", KEY);
+    vi.stubGlobal("sessionStorage", session);
+    vi.stubGlobal("localStorage", createMemoryStorage());
+
+    expect(loadKey("openai")).toEqual({ key: KEY, storage: "session" });
+  });
+
+  it("does not trigger a false fallback when only the secondary removeItem throws", () => {
+    const session = createMemoryStorage();
+    const throwingLocal = createThrowingStorage();
+    vi.stubGlobal("sessionStorage", session);
+    vi.stubGlobal("localStorage", throwingLocal);
+
+    expect(saveKey("gemini", KEY, false)).toBe(true);
+    expect(loadKey("gemini")).toEqual({ key: KEY, storage: "session" });
+  });
+
+  it("stores and clears multiple providers independently in memory", () => {
+    vi.stubGlobal("sessionStorage", createThrowingStorage());
+    vi.stubGlobal("localStorage", createThrowingStorage());
+
+    expect(saveKey("gemini", "AIzaTESTKEY-gemini-1", false)).toBe(false);
+    expect(saveKey("anthropic", "sk-ant-TESTKEY-claude-1", true)).toBe(false);
+    expect(saveKey("openai", "sk-TESTKEY-openai-1", false)).toBe(false);
+
+    expect(loadKey("gemini")).toEqual({ key: "AIzaTESTKEY-gemini-1", storage: "memory" });
+    expect(loadKey("anthropic")).toEqual({ key: "sk-ant-TESTKEY-claude-1", storage: "memory" });
+    expect(loadKey("openai")).toEqual({ key: "sk-TESTKEY-openai-1", storage: "memory" });
+
+    clearKey("anthropic");
+    expect(loadKey("anthropic")).toBeNull();
+    expect(loadKey("gemini")).toEqual({ key: "AIzaTESTKEY-gemini-1", storage: "memory" });
+    expect(loadKey("openai")).toEqual({ key: "sk-TESTKEY-openai-1", storage: "memory" });
   });
 });

@@ -11,8 +11,9 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Segmented, type SegmentedOption } from "@/components/ui/Segmented";
-import { ROUTES } from "@/components/ui/site-data";
+import { StatBar } from "@/components/ui/StatBar";
 import { Tag } from "@/components/ui/Tag";
+import { ROUTES } from "@/components/ui/site-data";
 import { downloadBlobFile } from "@/lib/browser/download";
 import {
   aggregateStudyState,
@@ -113,9 +114,9 @@ export function StudyCockpitSkeleton() {
       aria-busy="true"
       aria-label="Cargando tu espacio de estudio"
     >
-      <div className={styles.statGrid} aria-hidden="true">
+      <div className={styles.skeletonStatBar} aria-hidden="true">
         {[0, 1, 2, 3].map((slot) => (
-          <div key={slot} className={`${styles.statCard} ${styles.skeletonBlock}`} />
+          <div key={slot} className={styles.skeletonStatCell} />
         ))}
       </div>
       <div className={`${styles.resumeCard} ${styles.skeletonBand}`} aria-hidden="true" />
@@ -364,50 +365,52 @@ export function StudyCockpit() {
           Resumen de avance y retoma
         </h2>
 
-        <div className={styles.statGrid}>
-          <figure className={styles.statCard}>
-            <figcaption className={styles.statLabel}>Capítulos leídos</figcaption>
-            <p className={styles.statValue}>
-              {snapshot.totalChaptersRead}
-              <span className={styles.statDenom}> / {snapshot.totalChapters}</span>
-            </p>
-            <p className={styles.statMeta}>En las 7 guías de industria</p>
-          </figure>
-
-          <figure className={styles.statCard}>
-            <figcaption className={styles.statLabel}>Simuladores hechos</figcaption>
-            <p className={styles.statValue}>
-              {snapshot.simulatorsDone}
-              <span className={styles.statDenom}> / {snapshot.totalSimulators}</span>
-            </p>
-            <p className={styles.statMeta}>Un ejercicio guiado por sector</p>
-          </figure>
-
-          <figure className={styles.statCard}>
-            <figcaption className={styles.statLabel}>Racha local</figcaption>
-            <p className={styles.statValue}>
-              {snapshot.streakDays}
-              <span className={styles.statDenom}>
-                {" "}
-                {snapshot.streakDays === 1 ? "día" : "días"}
-              </span>
-            </p>
-            <p className={styles.statMeta}>
-              {snapshot.activeLast7} {snapshot.activeLast7 === 1 ? "día activo" : "días activos"} en
-              los últimos 7
-            </p>
-          </figure>
-
-          <figure className={styles.statCard}>
-            <figcaption className={styles.statLabel}>Repasos pendientes</figcaption>
-            <p className={styles.statValue}>{snapshot.reviewQueueCount}</p>
-            <p className={styles.statMeta}>
-              {snapshot.reviewQueueCount === 0
-                ? "Todo al día en este navegador"
-                : "Conceptos, tarjetas y preguntas"}
-            </p>
-          </figure>
-        </div>
+        <StatBar
+          label="Resumen de avance"
+          items={[
+            {
+              label: "Capítulos leídos",
+              value: (
+                <>
+                  {snapshot.totalChaptersRead}
+                  <span className={styles.statDenom}> / {snapshot.totalChapters}</span>
+                </>
+              ),
+              hint: "En las 7 guías de industria",
+            },
+            {
+              label: "Simuladores hechos",
+              value: (
+                <>
+                  {snapshot.simulatorsDone}
+                  <span className={styles.statDenom}> / {snapshot.totalSimulators}</span>
+                </>
+              ),
+              hint: "Un ejercicio guiado por sector",
+            },
+            {
+              label: "Racha local",
+              value: (
+                <>
+                  {snapshot.streakDays}
+                  <span className={styles.statDenom}>
+                    {" "}
+                    {snapshot.streakDays === 1 ? "día" : "días"}
+                  </span>
+                </>
+              ),
+              hint: `${snapshot.activeLast7} ${snapshot.activeLast7 === 1 ? "día activo" : "días activos"} en los últimos 7`,
+            },
+            {
+              label: "Repasos pendientes",
+              value: snapshot.reviewQueueCount,
+              hint:
+                snapshot.reviewQueueCount === 0
+                  ? "Todo al día en este navegador"
+                  : "Conceptos, tarjetas y preguntas",
+            },
+          ]}
+        />
 
         <div className={styles.resumeCard}>
           <div className={styles.resumeCopy}>
@@ -628,7 +631,7 @@ export function StudyCockpit() {
                       {item.title}
                     </Link>
                   </h3>
-                  <span className={styles.readinessBadge}>{item.readinessPct}%</span>
+                  <span className={styles.readinessPct}>{item.readinessPct}%</span>
                 </div>
 
                 <div className={styles.industryBarWrap}>
@@ -636,9 +639,11 @@ export function StudyCockpit() {
                     <span className={styles.industryCount}>
                       {item.readCount} de {item.totalCount} capítulos
                     </span>
-                    <Tag tone={item.simulatorDone ? "success" : "muted"} variant="outline">
-                      {item.simulatorDone ? "Simulador hecho" : "Simulador pendiente"}
-                    </Tag>
+                    {item.simulatorDone ? (
+                      <Tag tone="success" variant="outline">
+                        Simulador hecho
+                      </Tag>
+                    ) : null}
                   </div>
                   <div
                     className={styles.progressTrack}
@@ -718,21 +723,9 @@ export function StudyCockpit() {
                           {entry.title}
                         </Link>
                       </h3>
-                      <div className={styles.noteTags}>
-                        {entry.bookmarked ? (
-                          <Tag tone="accent" variant="outline">
-                            Guardado
-                          </Tag>
-                        ) : null}
-                        {entry.note ? (
-                          <Tag tone="neutral" variant="outline">
-                            Con apuntes
-                          </Tag>
-                        ) : null}
-                        {formattedDate ? (
-                          <span className={styles.noteDate}>{formattedDate}</span>
-                        ) : null}
-                      </div>
+                      {formattedDate ? (
+                        <span className={styles.noteDate}>{formattedDate}</span>
+                      ) : null}
                     </div>
                     <Link href={entry.href} className={styles.inlineLink}>
                       Abrir capítulo <span aria-hidden="true">→</span>
@@ -760,69 +753,90 @@ export function StudyCockpit() {
           </div>
         </div>
 
-        <ul className={styles.gymGrid}>
-          <li className={styles.gymCard}>
-            <span className={styles.gymEyebrow}>Cálculo mental</span>
-            <p className={styles.gymFigure}>
-              {snapshot.gym.mathTotalAttempted > 0
-                ? `${snapshot.gym.mathTotalCorrect} / ${snapshot.gym.mathTotalAttempted}`
-                : "Sin intentos"}
-            </p>
-            <p className={styles.gymDetail}>
-              Mejor racha: {snapshot.gym.mathBestStreak}. Mejor sprint:{" "}
-              {snapshot.gym.mathBestSprint}.
-              {mathAccuracy !== null ? ` Precisión: ${mathAccuracy} %.` : ""}
-            </p>
-            <Link href={`${ROUTES.exercises}#gimnasio-h`} className={styles.inlineLink}>
-              Abrir cálculo mental <span aria-hidden="true">→</span>
-            </Link>
+        <ul className={styles.gymList}>
+          <li className={styles.gymRow}>
+            <div className={styles.gymRowHead}>
+              <h3 className={styles.gymRowTitle}>Ejercicios sin IA</h3>
+            </div>
+            <dl className={styles.gymMetrics}>
+              <div className={styles.gymMetric}>
+                <dt className={styles.gymEyebrow}>Cálculo mental</dt>
+                <dd className={styles.gymFigure}>
+                  {snapshot.gym.mathTotalAttempted > 0
+                    ? `${snapshot.gym.mathTotalCorrect} / ${snapshot.gym.mathTotalAttempted}`
+                    : "Sin intentos"}
+                </dd>
+                <dd className={styles.gymDetail}>
+                  Mejor racha: {snapshot.gym.mathBestStreak}. Mejor sprint:{" "}
+                  {snapshot.gym.mathBestSprint}.
+                  {mathAccuracy !== null ? ` Precisión: ${mathAccuracy} %.` : ""}
+                </dd>
+                <dd className={styles.gymMetricAction}>
+                  <Link href={`${ROUTES.exercises}#gimnasio-h`} className={styles.inlineLink}>
+                    Abrir cálculo mental <span aria-hidden="true">→</span>
+                  </Link>
+                </dd>
+              </div>
+
+              <div className={styles.gymMetric}>
+                <dt className={styles.gymEyebrow}>Lectura de gráficos</dt>
+                <dd className={styles.gymFigure}>{snapshot.gym.exhibitMastered} dominados</dd>
+                <dd className={styles.gymDetail}>
+                  Rondas completadas: {snapshot.gym.exhibitRounds}. Tablas y gráficos de entrevista.
+                </dd>
+                <dd className={styles.gymMetricAction}>
+                  <Link href={`${ROUTES.exercises}#exhibit-drill-h`} className={styles.inlineLink}>
+                    Abrir Exhibit Drill <span aria-hidden="true">→</span>
+                  </Link>
+                </dd>
+              </div>
+
+              <div className={styles.gymMetric}>
+                <dt className={styles.gymEyebrow}>Tarjetas de repaso</dt>
+                <dd className={styles.gymFigure}>{snapshot.gym.flashcardsMastered} dominadas</dd>
+                <dd className={styles.gymDetail}>
+                  Tarjetas repasadas en total: {snapshot.gym.flashcardsReviewed}.
+                </dd>
+                <dd className={styles.gymMetricAction}>
+                  <Link href={`${ROUTES.exercises}#flashcards-h`} className={styles.inlineLink}>
+                    Repasar tarjetas <span aria-hidden="true">→</span>
+                  </Link>
+                </dd>
+              </div>
+            </dl>
           </li>
 
-          <li className={styles.gymCard}>
-            <span className={styles.gymEyebrow}>Lectura de gráficos</span>
-            <p className={styles.gymFigure}>{snapshot.gym.exhibitMastered} dominados</p>
-            <p className={styles.gymDetail}>
-              Rondas completadas: {snapshot.gym.exhibitRounds}. Tablas y gráficos de entrevista.
-            </p>
-            <Link href={`${ROUTES.exercises}#exhibit-drill-h`} className={styles.inlineLink}>
-              Abrir Exhibit Drill <span aria-hidden="true">→</span>
-            </Link>
+          <li className={styles.gymRow}>
+            <div className={styles.gymToolRow}>
+              <div className={styles.gymToolInfo}>
+                <h3 className={styles.gymEyebrow}>Banco de preguntas</h3>
+                <p className={styles.gymFigure}>{snapshot.gym.questionsPracticed} ensayadas</p>
+                <p className={styles.gymDetail}>
+                  Autoevaluaciones guardadas con la rúbrica de entrevistas.
+                </p>
+              </div>
+              <Link href={ROUTES.questionBank} className={styles.inlineLink}>
+                Abrir banco de preguntas <span aria-hidden="true">→</span>
+              </Link>
+            </div>
           </li>
 
-          <li className={styles.gymCard}>
-            <span className={styles.gymEyebrow}>Tarjetas de repaso</span>
-            <p className={styles.gymFigure}>{snapshot.gym.flashcardsMastered} dominadas</p>
-            <p className={styles.gymDetail}>
-              Tarjetas repasadas en total: {snapshot.gym.flashcardsReviewed}.
-            </p>
-            <Link href={`${ROUTES.exercises}#flashcards-h`} className={styles.inlineLink}>
-              Repasar tarjetas <span aria-hidden="true">→</span>
-            </Link>
-          </li>
-
-          <li className={styles.gymCard}>
-            <span className={styles.gymEyebrow}>Banco de preguntas</span>
-            <p className={styles.gymFigure}>{snapshot.gym.questionsPracticed} ensayadas</p>
-            <p className={styles.gymDetail}>
-              Autoevaluaciones guardadas con la rúbrica de entrevistas.
-            </p>
-            <Link href={ROUTES.questionBank} className={styles.inlineLink}>
-              Abrir banco de preguntas <span aria-hidden="true">→</span>
-            </Link>
-          </li>
-
-          <li className={styles.gymCard}>
-            <span className={styles.gymEyebrow}>Práctica con IA (BYOK)</span>
-            <p className={styles.gymFigure}>
-              {snapshot.gym.aiPracticeSessions}{" "}
-              {snapshot.gym.aiPracticeSessions === 1 ? "sesión" : "sesiones"}
-            </p>
-            <p className={styles.gymDetail}>
-              Solo se guarda la puntuación de la rúbrica, nunca tu clave ni la conversación.
-            </p>
-            <Link href={ROUTES.practiceAi} className={styles.inlineLink}>
-              Abrir práctica con IA <span aria-hidden="true">→</span>
-            </Link>
+          <li className={styles.gymRow}>
+            <div className={styles.gymToolRow}>
+              <div className={styles.gymToolInfo}>
+                <h3 className={styles.gymEyebrow}>Práctica con IA (BYOK)</h3>
+                <p className={styles.gymFigure}>
+                  {snapshot.gym.aiPracticeSessions}{" "}
+                  {snapshot.gym.aiPracticeSessions === 1 ? "sesión" : "sesiones"}
+                </p>
+                <p className={styles.gymDetail}>
+                  Solo se guarda la puntuación de la rúbrica, nunca tu clave ni la conversación.
+                </p>
+              </div>
+              <Link href={ROUTES.practiceAi} className={styles.inlineLink}>
+                Abrir práctica con IA <span aria-hidden="true">→</span>
+              </Link>
+            </div>
           </li>
         </ul>
 

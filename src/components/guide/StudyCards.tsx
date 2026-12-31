@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from "react";
+import { Tag } from "@/components/ui/Tag";
 import styles from "./study-cards.module.css";
 
 type StudyCardItem = {
@@ -30,7 +31,11 @@ export function StudyCards({ items, headingLevel = "h3", columns = 2, label }: S
       {items.map((item) => (
         <li key={item.id ?? item.title} id={item.id} className={styles.card}>
           <div className={styles.cardHead}>
-            {item.badge ? <span className={styles.badge}>{item.badge}</span> : null}
+            {item.badge ? (
+              <Tag tone="neutral" variant="outline">
+                {item.badge}
+              </Tag>
+            ) : null}
             <Heading className={styles.title}>{item.title}</Heading>
           </div>
           <div className={styles.content}>{item.content}</div>
@@ -87,7 +92,11 @@ export function ComparisonTable({ columns, rows, caption }: ComparisonTableProps
                 <th scope="row" className={styles.rowHead}>
                   <span className={styles.rowHeadInner}>
                     <span>{row.label}</span>
-                    {row.badge ? <span className={styles.badge}>{row.badge}</span> : null}
+                    {row.badge ? (
+                      <Tag tone="neutral" variant="outline">
+                        {row.badge}
+                      </Tag>
+                    ) : null}
                   </span>
                 </th>
                 {valueColumns.map((col, colIndex) => (

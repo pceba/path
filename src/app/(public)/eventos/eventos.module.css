@@ -1,10 +1,30 @@
 /* What you can take with you from the list: it belongs to the filters above, one gap from the list. */
 .export {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
   margin-block: 0 var(--gap-intro);
   font-size: var(--text-sm);
 }
-.export a {
+.exportLink,
+.alertLink {
   display: inline-flex;
   align-items: center;
   min-block-size: var(--tap);
+  color: var(--color-accent);
+  font-weight: 500;
+  text-underline-offset: 3px;
+}
+.exportLink:focus-visible,
+.alertLink:focus-visible {
+  outline: var(--focus-ring-w) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+  border-radius: var(--radius-xs);
+}
+@media (hover: hover) and (pointer: fine) {
+  .exportLink:hover,
+  .alertLink:hover {
+    color: var(--color-accent-hover);
+  }
 }

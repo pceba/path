@@ -11,6 +11,23 @@
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
+.prefillNote {
+  display: grid;
+  gap: var(--space-1-5);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.watchedFirms {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+  color: var(--color-text);
+}
+.watchedFirmsLabel {
+  font-weight: 600;
+}
 .select {
   inline-size: 100%;
   min-block-size: 3rem;
@@ -35,5 +52,12 @@
 }
 .stack {
   display: grid;
-  gap: var(--gap-cards);
+  gap: var(--space-6);
+}
+.infoSection {
+  display: grid;
+  gap: var(--space-3);
+  max-inline-size: var(--measure);
+  padding-block-start: var(--space-5);
+  border-block-start: 1px solid var(--color-rule);
 }

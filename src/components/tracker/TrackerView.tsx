@@ -9,7 +9,6 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { RouteArt } from "@/components/data-views/RouteArt";
 import { useReturnFocus } from "@/lib/a11y/focus";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -20,6 +19,7 @@ import { usePageAction } from "@/components/ui/PageAction";
 import { Segmented, type SegmentedOption } from "@/components/ui/Segmented";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { StatBar } from "@/components/ui/StatBar";
+import { Tag } from "@/components/ui/Tag";
 import { groupByStage, localDate, upcomingSteps } from "@/lib/tracker/derive";
 import {
   computeStats,
@@ -53,7 +53,7 @@ import styles from "./tracker.module.css";
 export interface TrackerActions {
   add(draft: ApplicationDraft): Promise<string | null>;
   update(id: string, draft: ApplicationDraft): Promise<string | null>;
-  move(id: string, stage: Stage): Promise<string | null>;
+  move(id: string, stage: Stage, appliedOn?: string): Promise<string | null>;
   remove(id: string): Promise<string | null>;
 }
 
@@ -88,6 +88,7 @@ export function TrackerView({
   banner,
   companies = [],
   containerRef,
+  initialEditId,
 }: {
   /** `null` while the browser has not loaded yet. */
   items: Application[] | null;
@@ -100,8 +101,12 @@ export function TrackerView({
   companies?: readonly CompanyRef[];
   /** Optional ref to the tracker root container for parent banners to restore focus. */
   containerRef?: RefObject<HTMLDivElement | null>;
+  /** Optional application ID from `?editar=` to open its edit panel once loaded. */
+  initialEditId?: string;
 }) {
-  const [panel, setPanel] = useState<Panel>(null);
+  const [panel, setPanel] = useState<Panel>(() =>
+    initialEditId && initialEditId !== "new" ? initialEditId : null,
+  );
   const [error, setError] = useState<string | null>(null);
   const [sector, setSector] = useState<SectorFilter>("all");
   const [query, setQuery] = useState("");
@@ -264,12 +269,18 @@ export function TrackerView({
   async function moveTo(a: Application, stage: Stage) {
     if (a.stage === stage) return;
     focusId.current = a.id;
-    const message = await run(actions.move(a.id, stage));
+    const appliedOn = stage === "enviada" && a.applied_on === null ? today : undefined;
+    const message = await run(actions.move(a.id, stage, appliedOn));
     if (message) {
       focusId.current = null;
       return;
     }
-    announce(`${a.firm} movida a ${STAGE_LABELS[stage]}.`, "polite");
+    announce(
+      appliedOn
+        ? `${a.firm} movida a ${STAGE_LABELS[stage]}. Hemos guardado hoy como tu fecha de envío.`
+        : `${a.firm} movida a ${STAGE_LABELS[stage]}.`,
+      "polite",
+    );
   }
 
   function onDragStart(e: DragEvent, a: Application) {
@@ -349,7 +360,6 @@ export function TrackerView({
       {items.length === 0 && !form ? (
         <EmptyState
           headingLevel="h2"
-          illustration={<RouteArt kind="tracker" />}
           title="Aún no has añadido ninguna candidatura"
           action={
             <Button onClick={(e) => openPanel("new", e.currentTarget)}>Añadir la primera</Button>
@@ -380,17 +390,34 @@ export function TrackerView({
                     Próximos 14 días
                   </h2>
                   <ul className={styles.upcomingList}>
-                    {upcoming.map((a) => (
-                      <li key={a.id} className={styles.upcomingItem}>
-                        <time dateTime={a.next_step_on!} className={styles.date}>
-                          {formatDay(a.next_step_on!)}
-                        </time>
-                        <span>
-                          <strong>{a.firm}</strong>
-                          <span>{a.next_step ?? "Próximo paso"}</span>
-                        </span>
-                      </li>
-                    ))}
+                    {upcoming.map((a) => {
+                      const isOverdue = deadlineStatus(a, today) === "overdue";
+                      return (
+                        <li key={a.id} className={styles.upcomingItem}>
+                          <button
+                            type="button"
+                            className={styles.upcomingButton}
+                            onClick={(e) => openPanel(a.id, e.currentTarget)}
+                          >
+                            <time
+                              dateTime={a.next_step_on!}
+                              className={`${styles.date} ${isOverdue ? styles.dateOverdue : ""}`}
+                            >
+                              {formatDay(a.next_step_on!)}
+                            </time>
+                            <span className={styles.upcomingBody}>
+                              <span className={styles.upcomingMeta}>
+                                <strong>{a.firm}</strong>
+                                {isOverdue ? <Tag tone="danger">Vencido</Tag> : null}
+                              </span>
+                              <span className={styles.upcomingStep}>
+                                {a.next_step ?? "Próximo paso"}
+                              </span>
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </section>
               ) : null}
@@ -520,7 +547,12 @@ export function TrackerView({
               onEdit={(id, opener) => openPanel(id, opener)}
             />
           ) : (
-            <div className={styles.board}>
+            <div
+              className={styles.board}
+              tabIndex={0}
+              role="region"
+              aria-label="Tablero de candidaturas por fase"
+            >
               {STAGES.map(({ slug, label }) => {
                 const column = grouped[slug];
                 return (

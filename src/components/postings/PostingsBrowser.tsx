@@ -14,7 +14,6 @@ import { Segmented } from "@/components/ui/Segmented";
 import { Tag } from "@/components/ui/Tag";
 import { toast } from "@/components/ui/Toast";
 import { CompanyLogo } from "@/components/companies/CompanyLogo";
-import { RouteArt } from "@/components/data-views/RouteArt";
 import { matchCompany, type CompanyRef } from "@/lib/companies/match";
 import { loadProfile } from "@/components/match/profile-store";
 import { TrackedStatus } from "@/components/tracker/TrackedStatus";
@@ -492,7 +491,6 @@ export function PostingsBrowser({
         ) : shown.length === 0 ? (
           <EmptyState
             headingLevel="h2"
-            illustration={<RouteArt kind="postings" />}
             title={
               onlySaved && saves.refs.size === 0 && !searching
                 ? "Aún no has guardado ninguna oferta"

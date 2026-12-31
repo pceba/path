@@ -1,4 +1,3 @@
-import { Scene } from "@/components/art/Scene";
 import { Page } from "@/components/ui/Page";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -9,7 +8,6 @@ export default function Loading() {
   return (
     <Page wide>
       <PageHeader
-        aside={<Scene kind="alerts" />}
         eyebrow="Oportunidades"
         title="Alertas de ofertas por email"
         lead="Un resumen por semana con las ofertas junior nuevas que encajan con lo que buscas. Si esa semana no hay nada nuevo para ti, no te escribimos."

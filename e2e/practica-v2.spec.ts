@@ -394,15 +394,15 @@ test.describe("voice", () => {
     await box.fill("Primero");
     const before = calls.length;
     const mic = page.getByRole("button", { name: "Hablar" });
+    await expect(mic).not.toHaveAttribute("aria-pressed");
     await mic.click();
     // The click handler starts recognition after a state update: poll instead of reading once.
     await expect
       .poll(() => page.evaluate(() => (window as never as { __starts: number }).__starts))
       .toBe(1);
-    await expect(page.getByRole("button", { name: "Parar de hablar" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    const stopMic = page.getByRole("button", { name: "Parar de hablar" });
+    await expect(stopMic).toHaveAttribute("data-listening", "true");
+    await expect(stopMic).not.toHaveAttribute("aria-pressed");
     await expect(page.getByRole("status").filter({ hasText: "Escuchando" })).toBeVisible();
 
     await page.evaluate(() =>
@@ -654,5 +654,173 @@ test.describe("session state hardening", () => {
     await page.getByRole("button", { name: "Empezar de nuevo" }).click();
     await page.getByRole("button", { name: "Sí, empezar de nuevo" }).click();
     await expect(page.getByRole("button", { name: "Empezar la práctica" })).toBeDisabled();
+  });
+});
+
+test.describe("session recovery, rubric drawer, and history takeaways", () => {
+  const DRAFT_KEY = "path.practice.draft.v1";
+
+  test("warns on unload during active chat, restores draft on reload, and clears draft on discard or reset", async ({
+    page,
+  }) => {
+    await mockGemini(page);
+    await page.clock.install();
+    await page.goto("/preparacion/practica-ia");
+    await page
+      .getByRole("radiogroup", { name: "Tipo de caso" })
+      .getByRole("radio", { name: "Beneficio" })
+      .click();
+    await saveKey(page);
+    await page.getByRole("button", { name: "Empezar la práctica" }).click();
+    await expect(page.getByRole("log", { name: "Conversación" })).toContainText("gimnasio");
+
+    // Open the rubric drawer, verify all four criteria for rentabilidad, and jot notes.
+    const rubricToggle = page.getByRole("button", { name: "Rúbrica y notas" });
+    await expect(rubricToggle).toHaveAttribute("aria-expanded", "false");
+    await rubricToggle.click();
+    await expect(page.getByRole("button", { name: "Ocultar rúbrica y notas" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    const drawer = page.getByRole("complementary", { name: /Rúbrica: Caso de rentabilidad/ });
+    await expect(drawer).toBeVisible();
+    for (const criterion of ["Diagnóstico", "Hipótesis", "Cálculo", "Recomendación"]) {
+      await expect(drawer).toContainText(criterion);
+    }
+    await drawer.getByLabel("Notas rápidas").fill("Ingresos = socios x cuota mensual");
+
+    // Send a reply and advance the clock, then pause so elapsed time is captured.
+    await page.getByLabel("Tu respuesta").fill("Primero revisaría ingresos y costes fijos.");
+    await page.getByLabel("Tu respuesta").press("Enter");
+    await expect(page.getByRole("log", { name: "Conversación" })).toContainText("costes fijos");
+    await page.clock.runFor(5000);
+    await page.getByRole("button", { name: "Pausar cronómetro" }).click();
+
+    // Verify sessionStorage holds the draft without any API key, and localStorage has no transcript.
+    const savedDraft = await page.evaluate((k) => sessionStorage.getItem(k), DRAFT_KEY);
+    expect(savedDraft).not.toBeNull();
+    expect(savedDraft).toContain("costes fijos");
+    expect(savedDraft).toContain("Ingresos = socios");
+    expect(savedDraft).not.toContain(KEY);
+    const localDump = await page.evaluate(() => JSON.stringify({ ...localStorage }));
+    expect(localDump).not.toContain("costes fijos");
+
+    // Reloading during active chat triggers the browser beforeunload prompt.
+    let sawBeforeUnload = false;
+    page.once("dialog", async (dialog) => {
+      if (dialog.type() === "beforeunload") sawBeforeUnload = true;
+      await dialog.accept();
+    });
+    await page.reload();
+    expect(sawBeforeUnload).toBe(true);
+
+    // After reload, the Spanish recovery banner offers to resume or discard.
+    const banner = page.getByRole("region", { name: "Recuperar sesión anterior" });
+    await expect(banner).toBeVisible();
+    await expect(banner).toContainText("Tienes una sesión sin terminar");
+    await expect(banner).toContainText("Caso de rentabilidad");
+
+    const axeBanner = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+    expect(axeBanner.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+
+    // Resuming restores the transcript, mode, notes, and paused stopwatch.
+    await banner.getByRole("button", { name: "Retomar sesión" }).click();
+    await expect(page.getByRole("log", { name: "Conversación" })).toContainText("costes fijos");
+    await expect(page.getByText("Caso de rentabilidad")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Reanudar cronómetro" })).toBeVisible();
+    await expect(page.getByRole("timer", { name: "Tiempo de práctica" })).not.toHaveText("00:00");
+
+    // Reopen drawer to confirm scratchpad notes were restored.
+    await page.getByRole("button", { name: "Rúbrica y notas" }).click();
+    await expect(page.getByLabel("Notas rápidas")).toHaveValue("Ingresos = socios x cuota mensual");
+
+    const axeDrawer = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+    expect(axeDrawer.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+
+    // Confirming "Empezar de nuevo" clears the sessionStorage draft immediately.
+    await page.getByRole("button", { name: "Empezar de nuevo" }).click();
+    await page.getByRole("button", { name: "Sí, empezar de nuevo" }).click();
+    expect(await page.evaluate((k) => sessionStorage.getItem(k), DRAFT_KEY)).toBeNull();
+  });
+
+  test("discarding a recovery draft removes it from sessionStorage immediately", async ({
+    page,
+  }) => {
+    await page.addInitScript((k) => {
+      sessionStorage.setItem(
+        k,
+        JSON.stringify({
+          mode: "mercado",
+          messages: [
+            { role: "user", content: "[INICIO]" },
+            { role: "assistant", content: "Caso ficticio: bicicletas." },
+            { role: "user", content: "Segmentaría por ciudad." },
+          ],
+          seconds: 95,
+          notes: "Población 48M",
+          savedAt: "2026-12-30T10:00:00.000Z",
+        }),
+      );
+    }, DRAFT_KEY);
+
+    await page.goto("/preparacion/practica-ia");
+    const banner = page.getByRole("region", { name: "Recuperar sesión anterior" });
+    await expect(banner).toBeVisible();
+    await banner.getByRole("button", { name: "Descartar borrador" }).click();
+    await expect(banner).toHaveCount(0);
+    expect(await page.evaluate((k) => sessionStorage.getItem(k), DRAFT_KEY)).toBeNull();
+  });
+
+  test("expands past sessions in HistoryPanel for both rich takeaways and legacy score-only rows", async ({
+    page,
+  }) => {
+    await seedHistory(page);
+    await mockGemini(page);
+    await page.goto("/preparacion/practica-ia");
+
+    // Finish a new rentabilidad session so bounded takeaways are saved alongside legacy rows.
+    await page
+      .getByRole("radiogroup", { name: "Tipo de caso" })
+      .getByRole("radio", { name: "Beneficio" })
+      .click();
+    await saveKey(page);
+    await page.getByRole("button", { name: "Empezar la práctica" }).click();
+    await expect(page.getByRole("log", { name: "Conversación" })).toContainText("gimnasio");
+    await page.getByLabel("Tu respuesta").fill("Analizaría ingresos y costes.");
+    await page.getByLabel("Tu respuesta").press("Enter");
+    await expect(page.getByRole("log", { name: "Conversación" })).toContainText("Analizaría");
+    await page.getByRole("button", { name: "Terminar y pedir feedback" }).click();
+    await expect(page.getByRole("heading", { name: "Feedback de la sesión" })).toBeVisible();
+
+    const progress = page.getByRole("region", { name: "Tu progreso" });
+    // Expand the newest session (with qualitative takeaways) via keyboard.
+    const firstExpand = progress
+      .getByRole("button", { name: /^(Ver|Ocultar) detalle de la sesión/ })
+      .first();
+    await firstExpand.focus();
+    await page.keyboard.press("Enter");
+    await expect(firstExpand).toHaveAttribute("aria-expanded", "true");
+    await expect(firstExpand).toBeFocused();
+    await expect(progress.getByText("Buen ritmo.")).toBeVisible();
+    await expect(progress.getByText("Separaste ingresos y costes.")).toBeVisible();
+    await expect(progress.getByText("Respuesta primero.")).toBeVisible();
+
+    // Expand an older score-only legacy row: shows per-criterion scores and fallback copy.
+    const legacyExpand = progress
+      .getByRole("button", { name: /^(Ver|Ocultar) detalle de la sesión.*Caso de consultoría/ })
+      .first();
+    await legacyExpand.click();
+    await expect(legacyExpand).toHaveAttribute("aria-expanded", "true");
+    await expect(
+      progress.getByText("Esta sesión solo guardó puntuaciones numéricas."),
+    ).toBeVisible();
+
+    const axeExpanded = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+    expect(axeExpanded.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      ),
+    ).toBe(true);
   });
 });

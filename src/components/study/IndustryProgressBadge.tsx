@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { Tag } from "@/components/ui/Tag";
 import { subscribeStudyStorage } from "@/lib/study/activity";
 import {
   EMPTY_ENTRY_PROGRESS,
@@ -38,11 +39,15 @@ export function IndustryProgressBadge({
   return (
     <span className={styles.wrap} role="group" aria-label="Avance local en esta industria">
       {readCount > 0 ? (
-        <span className={styles.pill}>
+        <Tag tone="accent" variant="outline">
           {readCount}/{totalCount} leídos
-        </span>
+        </Tag>
       ) : null}
-      {simulatorDone ? <span className={styles.simPill}>Simulador hecho</span> : null}
+      {simulatorDone ? (
+        <Tag tone="success" variant="outline">
+          Simulador hecho
+        </Tag>
+      ) : null}
     </span>
   );
 }

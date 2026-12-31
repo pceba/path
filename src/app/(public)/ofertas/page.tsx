@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Scene } from "@/components/art/Scene";
 import { Page } from "@/components/ui/Page";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PostingsBrowser } from "@/components/postings/PostingsBrowser";
@@ -57,7 +56,6 @@ export default async function OffersPage({ searchParams }: { searchParams: Searc
   return (
     <Page wide>
       <PageHeader
-        aside={<Scene kind="offers" />}
         eyebrow="Oportunidades"
         title="Ofertas junior en España"
         lead="Prácticas, trainee y puestos junior de webs de empleo oficiales de empresas y de portales que permiten mostrar sus anuncios. Se actualizan una vez al día; cada oferta enlaza al anuncio original, que es donde se solicita."

@@ -12,7 +12,6 @@ import { announce } from "@/components/ui/LiveRegion";
 import { Tag } from "@/components/ui/Tag";
 import { toast } from "@/components/ui/Toast";
 import { useFilterParams } from "@/components/ui/useFilterParams";
-import { RouteArt } from "@/components/data-views/RouteArt";
 import { TrackedStatus } from "@/components/tracker/TrackedStatus";
 import { useTrackedRefs } from "@/components/tracker/useTrackedRefs";
 import { downloadBlobFile } from "@/lib/browser/download";
@@ -91,9 +90,14 @@ function WatchButton({
   onToggle: () => void;
 }) {
   return (
-    <button type="button" className={styles.watchBtn} aria-pressed={watched} onClick={onToggle}>
-      <Icon name={watched ? "check" : "alerts"} size={18} className={styles.watchIcon} />
-      {watched ? "Siguiendo" : "Avísame cuando abra"}
+    <button
+      type="button"
+      className={styles.watchBtn}
+      data-watched={watched ? "true" : undefined}
+      onClick={onToggle}
+    >
+      <Icon name={watched ? "check" : "bookmark"} size={18} className={styles.watchIcon} />
+      {watched ? "Siguiendo" : "Seguir programa"}
       <span className="sr-only">
         {" "}
         ({p.firm}, {PROGRAMME_LABELS[p.programme]})
@@ -414,7 +418,7 @@ function CalendarBody({
     if (result.watched) {
       if (result.persisted) {
         toast(
-          "Guardado en tus programas seguidos. Activa las alertas por email para recibir novedades.",
+          "Guardado solo en este navegador. Si quieres avisos por email, configura las alertas semanales.",
         );
       } else {
         toast(
@@ -493,11 +497,17 @@ function CalendarBody({
 
         {watchedCount > 0 ? (
           <div className={styles.watchBar} role="region" aria-label="Programas seguidos">
-            <p className={styles.watchSummary}>
-              {watchedCount === 1
-                ? "Sigues 1 programa en este navegador."
-                : `Sigues ${watchedCount} programas en este navegador.`}
-            </p>
+            <div className={styles.watchCopy}>
+              <p className={styles.watchSummary}>
+                {watchedCount === 1
+                  ? "Sigues 1 programa en este navegador."
+                  : `Sigues ${watchedCount} programas en este navegador.`}
+              </p>
+              <p className={styles.watchHint}>
+                Esta lista se guarda solo en tu navegador y no envía correos. Al configurar las
+                alertas semanales, preseleccionaremos tus industrias automáticamente.
+              </p>
+            </div>
             <div className={styles.watchBarActions}>
               <Chip
                 pressed={effectiveOnlyWatched}
@@ -510,7 +520,7 @@ function CalendarBody({
               >
                 Ver solo seguidos
               </Chip>
-              <ButtonLink href="/alertas" variant="secondary">
+              <ButtonLink href="/alertas?origen=calendario" variant="secondary">
                 Configurar avisos por email
               </ButtonLink>
             </div>
@@ -590,7 +600,6 @@ function CalendarBody({
             <EmptyState
               title="Aún no hay fechas publicadas"
               headingLevel="h2"
-              illustration={<RouteArt kind="dates" />}
               compact
               action={
                 industry !== null ? (

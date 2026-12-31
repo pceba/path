@@ -1,4 +1,3 @@
-import { Scene } from "@/components/art/Scene";
 import { Page } from "@/components/ui/Page";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -8,7 +7,6 @@ export default function Loading() {
   return (
     <Page wide>
       <PageHeader
-        aside={<Scene kind="fit" />}
         eyebrow="Oportunidades"
         title="Tu encaje"
         lead="Sube tu CV, revisa lo que detectamos y mira qué ofertas te conviene revisar primero. No necesitas cuenta."

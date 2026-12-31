@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { Button } from "@/components/ui/Button";
 import { Tag } from "@/components/ui/Tag";
+import { ROUTES } from "@/components/ui/site-data";
+import { withIndustry } from "@/components/industries/hub/tools";
 import { useFocusOnTransition } from "@/lib/a11y/focus";
-import { getIndustryMeta } from "../../../content/catalog-meta";
+import { industryHref } from "../../../content/catalog-meta";
 import { markStepDone } from "@/lib/onboarding/state";
 import { QUESTIONS, QUIZ_INDUSTRIES, type QuizIndustry } from "@/lib/quiz/questions";
 import { decodeAnswers, encodeAnswers, rank, reasons } from "@/lib/quiz/score";
@@ -28,7 +30,6 @@ function setHash(value: string) {
 }
 
 const labelOf = (slug: QuizIndustry) => QUIZ_INDUSTRIES.find((i) => i.slug === slug)!;
-const isLive = (slug: string) => getIndustryMeta(slug)?.status === "live";
 
 export function Quiz() {
   const hash = useSyncExternalStore(subscribe, readHash, () => "");
@@ -193,7 +194,6 @@ function Result({
         {ranked.map((r, i) => {
           const meta = labelOf(r.slug);
           const top = i < 2;
-          const live = isLive(r.slug);
           return (
             <li
               key={r.slug}
@@ -217,24 +217,35 @@ function Result({
                       <li key={text}>{text}</li>
                     ))}
                   </ul>
-                  <p className={styles.guide}>
-                    {live ? (
-                      <Link href={`/industrias/${r.slug}`}>Leer la guía de {meta.label}</Link>
-                    ) : (
-                      <>
-                        Sin datos citados.{" "}
-                        <Link href={`/ofertas?industria=${meta.offersSlug}`}>
-                          Ver ofertas de {meta.label}
-                        </Link>
-                      </>
-                    )}
-                  </p>
+                  <nav
+                    className={styles.topLinks}
+                    aria-label={`Herramientas y recursos para ${meta.label}`}
+                  >
+                    <Link href={industryHref(r.slug)} className={styles.topLinkPrimary}>
+                      Leer la guía de {meta.label}
+                    </Link>
+                    <Link
+                      href={withIndustry(ROUTES.offers, meta.offersSlug)}
+                      className={styles.topLink}
+                    >
+                      Ver ofertas
+                      <span className="sr-only"> de {meta.label}</span>
+                    </Link>
+                    <Link href={withIndustry(ROUTES.fit, r.slug)} className={styles.topLink}>
+                      Comprobar encaje
+                      <span className="sr-only"> para {meta.label}</span>
+                    </Link>
+                    <Link href={withIndustry(ROUTES.cvBlock, r.slug)} className={styles.topLink}>
+                      Guía de CV
+                      <span className="sr-only"> para {meta.label}</span>
+                    </Link>
+                  </nav>
                 </>
-              ) : live ? (
+              ) : (
                 <p className={styles.guide}>
-                  <Link href={`/industrias/${r.slug}`}>Guía de {meta.label}</Link>
+                  <Link href={industryHref(r.slug)}>Guía de {meta.label}</Link>
                 </p>
-              ) : null}
+              )}
             </li>
           );
         })}
@@ -246,8 +257,8 @@ function Result({
 
       <div className={styles.shareCard} data-testid="diagnostic-share-card">
         <div className={styles.shareHead}>
-          <Tag tone="neutral">Sin rastreo ni cookies</Tag>
           <p className={styles.shareTitle}>Comparte tu resumen en WhatsApp o LinkedIn</p>
+          <p className={styles.shareCaption}>Sin rastreo ni cookies</p>
         </div>
         <p className={styles.sharePreview}>{shareText}</p>
         <div className={styles.nav}>

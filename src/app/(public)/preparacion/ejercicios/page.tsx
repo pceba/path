@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { INDUSTRIES, pageHref } from "../../../../../content/catalog";
-import { Scene } from "@/components/art/Scene";
 import { SceneCards, type SceneCard } from "@/components/art/SceneCards";
 import { LazyExhibitDrill } from "@/components/exercises/LazyExhibitDrill";
 import { LazyFlashcardDrill } from "@/components/exercises/LazyFlashcardDrill";
@@ -12,7 +11,6 @@ import { HubExerciseStatus } from "@/components/study/HubExerciseStatus";
 import { Page } from "@/components/ui/Page";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ROUTES } from "@/components/ui/site-data";
-import { Tag } from "@/components/ui/Tag";
 import styles from "./ejercicios.module.css";
 
 export const metadata: Metadata = {
@@ -24,13 +22,11 @@ export const metadata: Metadata = {
 const CROSS_LINKS: readonly SceneCard[] = [
   {
     href: ROUTES.questionBank,
-    scene: "questions",
     title: "Banco de preguntas",
     text: "Preguntas de caso, técnicas y de comportamiento con rúbrica imprimible.",
   },
   {
     href: ROUTES.practiceAi,
-    scene: "practice",
     title: "Práctica con IA",
     text: "Simula una entrevista completa por escrito usando tu propia clave de IA.",
   },
@@ -44,10 +40,9 @@ export default function PageExercises() {
   return (
     <Page wide>
       <PageHeader
-        aside={<Scene kind="exercises" />}
         trail={[{ href: ROUTES.prep, label: "Preparación" }]}
         title="Ejercicios prácticos sin IA"
-        lead="Practica cálculo mental de entrevistas al instante y accede al ejercicio de cada industria. Todo corre en tu navegador: sin cuenta, sin clave de IA y con corrección inmediata."
+        lead="Practica cálculo mental, gráficos, flashcards y el ejercicio de cada industria. Todo corre y se guarda en tu navegador: sin cuenta, sin clave de IA y con corrección inmediata."
       />
 
       <div className={styles.stack}>
@@ -71,8 +66,7 @@ export default function PageExercises() {
             </h2>
             <p className={styles.sectionLead}>
               Interpreta tablas financieras y gráficos de negocio como en una entrevista de caso o
-              finanzas. Activa el sprint de 90 segundos por gráfico y guarda tu progreso en este
-              navegador sin crear cuenta.
+              finanzas. Entrena sin reloj o activa el sprint de 90 segundos por gráfico.
             </p>
           </div>
           <LazyExhibitDrill />
@@ -84,8 +78,8 @@ export default function PageExercises() {
               Flashcards de repaso activo (42 conceptos)
             </h2>
             <p className={styles.sectionLead}>
-              Repasa conceptos clave de las siete industrias con repetición espaciada en tu propio
-              navegador. Gira cada tarjeta, lee el consejo de respuesta y marca cuánto la dominas.
+              Repasa conceptos clave de las siete industrias con repetición espaciada. Gira cada
+              tarjeta, lee el consejo de respuesta y marca cuánto la dominas.
             </p>
           </div>
           <LazyFlashcardDrill />
@@ -98,8 +92,7 @@ export default function PageExercises() {
             </h2>
             <p className={styles.sectionLead}>
               Las siete industrias cuentan con su propio simulador interactivo paso a paso dentro de
-              la guía, con visualización en directo, corrección inmediata y guardado local en este
-              navegador.
+              la guía, con visualización en directo y corrección inmediata.
             </p>
           </div>
 
@@ -135,12 +128,7 @@ export default function PageExercises() {
                     ) : null}
                     <div className={styles.cardHead}>
                       <h3 className={styles.cardTitle}>{industry.title}</h3>
-                      <div className={styles.cardTags}>
-                        <Tag tone="accent" variant="solid">
-                          Interactivo
-                        </Tag>
-                        <HubExerciseStatus slug={industry.slug} compact />
-                      </div>
+                      <HubExerciseStatus slug={industry.slug} compact />
                     </div>
                     <p className={styles.cardSummary}>{summary}</p>
                     <span className={styles.cardAction}>

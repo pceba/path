@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { EmptyArt } from "@/components/art";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { formatDate } from "@/components/ui/Sources";
 import { Tag } from "@/components/ui/Tag";
@@ -32,11 +31,7 @@ export function SkillGaps({
         «Habilidades» e «Idiomas».
       </p>
       {industries.length === 0 ? (
-        <EmptyState
-          compact
-          illustration={<EmptyArt kind="postings" />}
-          title="Marca un sector para ver qué suele pedirse"
-        >
+        <EmptyState compact title="Marca un sector para ver qué suele pedirse">
           Elige uno o más en «Sectores que te interesan», arriba, y aquí verás qué habilidades
           aparecen en esa guía y por dónde empezar.
         </EmptyState>

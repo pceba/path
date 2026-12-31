@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { INDUSTRIES } from "../../../../content/catalog";
-import { Scene } from "@/components/art/Scene";
 import { ButtonLink } from "@/components/ui/Button";
 import { Page } from "@/components/ui/Page";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { ROUTES } from "@/components/ui/site-data";
 import { Heading } from "@/components/ui/Typography";
+import { ROUTES } from "@/components/ui/site-data";
 import buttonStyles from "@/components/ui/button.module.css";
 import styles from "./para-empresas.module.css";
 
@@ -37,14 +36,12 @@ const VALUE_PILLARS = [
 const COLLABORATION_FORMATS = [
   {
     index: "1",
-    tag: "Máximo 3 plazas por industria",
     title: "Programa o evento destacado",
     body: "Presencia etiquetada como «Patrocinado» en la página de tu industria y en el calendario oficial durante la temporada de recruiting. Enlaza directamente a tu convocatoria oficial y se retira de forma automática al expirar.",
     detail: "Pensado para prácticas de verano, programas de graduados, jornadas abiertas y becas.",
   },
   {
     index: "2",
-    tag: "1 bloque por envío",
     title: "Espacio en Path Semanal",
     body: "Un único bloque patrocinado y claramente etiquetado por número en la newsletter semanal de procesos y oportunidades, con lectores que se suscriben voluntariamente y declaran las industrias que les interesan.",
     detail:
@@ -52,14 +49,12 @@ const COLLABORATION_FORMATS = [
   },
   {
     index: "3",
-    tag: "Con asociaciones universitarias",
     title: "Reto Path con asociaciones",
     body: "Competición de casos o taller práctico coorganizado con asociaciones universitarias colaboradoras. Tu firma plantea el caso, participa en el jurado y conoce en directo cómo trabajan los equipos.",
     detail: "Valor formativo real para estudiantes y visibilidad directa en campus.",
   },
   {
     index: "4",
-    tag: "5 firmas seleccionadas",
     title: "Piloto de primavera",
     body: "Formato de prueba sin coste esta primavera para cinco organizaciones seleccionadas. Publicamos tu programa o evento etiquetado, medimos el resultado en servidor y cerramos con un informe agregado.",
     detail:
@@ -113,7 +108,6 @@ export default function ParaEmpresasPage() {
   return (
     <Page wide>
       <PageHeader
-        aside={<Scene kind="companies" />}
         eyebrow="Para empresas y organizaciones"
         title="Llega a estudiantes que preparan tus procesos en España"
         lead="Path es una guía gratuita y con fuentes para empezar una carrera. Los estudiantes leen y practican siempre gratis; las empresas y organizaciones financian el proyecto con visibilidad contextual, etiquetada y separada del contenido editorial, sin cookies ni rastreo."
@@ -195,7 +189,6 @@ export default function ParaEmpresasPage() {
                   <span className={styles.formatIndex} aria-hidden="true">
                     {format.index}
                   </span>
-                  <span className={styles.formatTag}>{format.tag}</span>
                 </div>
                 <h3 className={styles.formatTitle}>{format.title}</h3>
                 <p className={styles.formatBody}>{format.body}</p>
@@ -220,7 +213,6 @@ export default function ParaEmpresasPage() {
             <div className={`${styles.firewallPanel} ${styles.firewallAllowed}`}>
               <div className={styles.firewallHeading}>
                 <h3 className={styles.firewallTitle}>Qué puedes patrocinar</h3>
-                <span className={styles.firewallBadgeAllowed}>Etiquetado siempre</span>
               </div>
               <ul className={styles.firewallList}>
                 {ALLOWED_ITEMS.map((item) => (
@@ -237,7 +229,6 @@ export default function ParaEmpresasPage() {
             <div className={`${styles.firewallPanel} ${styles.firewallForbidden}`}>
               <div className={styles.firewallHeading}>
                 <h3 className={styles.firewallTitle}>Líneas rojas que nunca vendemos</h3>
-                <span className={styles.firewallBadgeForbidden}>Sin excepciones</span>
               </div>
               <ul className={styles.firewallList}>
                 {RED_LINE_ITEMS.map((item) => (

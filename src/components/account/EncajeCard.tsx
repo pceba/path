@@ -33,7 +33,7 @@ export function EncajeCard() {
     >
       {profile ? (
         <>
-          <p>Tu perfil guardado en este navegador:</p>
+          <p>Tu perfil local:</p>
           <p className={styles.row}>
             {profile.industries.length > 0 ? (
               profile.industries.map((i) => <Tag key={i}>{INDUSTRY_LABELS[i]}</Tag>)
@@ -46,10 +46,7 @@ export function EncajeCard() {
           </p>
         </>
       ) : (
-        <p>
-          Sube tu CV (se lee en tu navegador, no sale de él) y te ordenamos las ofertas según lo que
-          encaja contigo.
-        </p>
+        <p>Sube tu CV (se lee en local) y te ordenamos las ofertas según lo que encaja contigo.</p>
       )}
     </Card>
   );

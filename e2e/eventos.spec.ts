@@ -41,17 +41,30 @@ test("eventos: list from YAML with sources, honest dates and a calendar file", a
   expect((await page.request.get("/eventos/ics/uc3m-forempleo")).status()).toBe(404);
 });
 
-test("eventos: filters are plain links that keep working without JavaScript", async ({
+test("eventos: static fallback renders full catalog without JS and URL params filter on hydration", async ({
   browser,
+  page,
 }) => {
+  // With JavaScript off, the statically prerendered HTML displays the complete unfiltered catalog.
   const context = await browser.newContext({ javaScriptEnabled: false });
-  const page = await context.newPage();
+  const noJsPage = await context.newPage();
+  const res = await noJsPage.goto("/eventos");
+  expect(res?.status()).toBe(200);
+  const noJsCards = noJsPage.locator('section[aria-labelledby^="ev-"] li');
+  expect(await noJsCards.count()).toBeGreaterThanOrEqual(8);
+  await context.close();
+
+  // With JavaScript on, deep-linked URL params filter immediately on hydration and keep .ics synced.
   await page.goto("/eventos?industria=big-law");
   const cards = page.locator('section[aria-labelledby^="ev-"] li');
   await expect(cards.filter({ hasText: "Feria del Empleo ICAB" })).toHaveCount(1);
   await expect(cards.filter({ hasText: "HackUDC" })).toHaveCount(0);
   // An event open to every industry stays under any industry.
   await expect(cards.filter({ hasText: "Forempleo UC3M" })).toHaveCount(1);
+  await expect(page.getByRole("link", { name: /Descargar calendario \(\.ics\)/ })).toHaveAttribute(
+    "href",
+    "/eventos/ics/industria/big-law",
+  );
 
   await page.goto("/eventos?ciudad=Barcelona&formato=presencial");
   await expect(cards.filter({ hasText: "HackUPC" })).toHaveCount(1);
@@ -60,7 +73,29 @@ test("eventos: filters are plain links that keep working without JavaScript", as
   // Unknown values are ignored instead of emptying the page.
   await page.goto("/eventos?industria=nope&ciudad=Atlantis");
   expect(await cards.count()).toBeGreaterThanOrEqual(8);
-  await context.close();
+  // Secondary /alertas link carries active industry context and filtered .ics reflects active filters.
+  await page.goto("/eventos");
+  await expect(
+    page.getByRole("link", { name: "Activar alertas semanales por email" }),
+  ).toHaveAttribute("href", "/alertas");
+
+  await page.goto("/eventos?industria=consultoria&ciudad=Madrid&formato=presencial");
+  await expect(
+    page.getByRole("link", { name: "Activar alertas semanales de Consultoría" }),
+  ).toHaveAttribute("href", "/alertas?industria=consultoria");
+  const filteredIcsLink = page.getByRole("link", {
+    name: "Descargar calendario (.ics) de Consultoría (Madrid, presencial)",
+  });
+  await expect(filteredIcsLink).toHaveAttribute(
+    "href",
+    "/eventos/ics/industria/consultoria?ciudad=Madrid&formato=presencial",
+  );
+  const filteredRes = await page.request.get((await filteredIcsLink.getAttribute("href"))!);
+  expect(filteredRes.status()).toBe(200);
+  const filteredIcs = await filteredRes.text();
+  expect(filteredIcs).toContain("X-WR-CALNAME:Path: Eventos de Consultoría (Madrid\\, presencial)");
+  expect(filteredIcs).not.toContain("HackUDC");
+  expect(filteredIcs).not.toContain("South Summit");
 });
 
 test("eventos: chips navigate, mark the active filter and the empty state links back", async ({

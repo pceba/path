@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { AiDisclosure } from "@/components/byok/AiDisclosure";
 import { KeyStep } from "@/components/byok/KeyStep";
-import { EmptyArt } from "@/components/art";
 import { useFocusOnTransition, useReturnFocus } from "@/lib/a11y/focus";
 import { useHydrated } from "@/lib/browser/use-hydrated";
 import { ByokError, PROVIDERS, streamChat, type ProviderId } from "@/lib/byok";
@@ -43,6 +42,7 @@ import { toast } from "@/components/ui/Toast";
 import { CvDrop } from "@/components/match/CvDrop";
 import { Step, Steps } from "@/components/tool-steps/Steps";
 import { ReviewResult } from "./ReviewResult";
+import { CvIndustryParamSync } from "./CvReviewFromParams";
 import styles from "./cv-review.module.css";
 
 const MAX_CV_BYTES = 5 * 1024 * 1024;
@@ -104,9 +104,12 @@ function downloadMarkdownFile(markdown: string, filename: string): void {
 export function CvReview({
   industries,
   initialIndustry,
+  syncFromUrl = false,
 }: {
   industries: IndustryOption[];
   initialIndustry?: string;
+  /** When true, reads `?industria=` inside an internal `<Suspense>` boundary without remounting. */
+  syncFromUrl?: boolean;
 }) {
   const fileId = useId();
   const pasteId = useId();
@@ -129,6 +132,10 @@ export function CvReview({
   const validInitialIndustry =
     initialIndustry && industries.some((i) => i.slug === initialIndustry) ? initialIndustry : null;
   const [industrySlug, setIndustrySlug] = useState<string | null>(validInitialIndustry);
+  const userPickedIndustry = useRef(false);
+  const handleUrlIndustry = useCallback((slug: string) => {
+    if (!userPickedIndustry.current) setIndustrySlug(slug);
+  }, []);
   const [roleLabel, setRoleLabel] = useState("");
   const [jobDescription, setJobDescription] = useState("");
   const [include, setInclude] = useState<ReadonlySet<SectionId>>(new Set());
@@ -376,13 +383,17 @@ export function CvReview({
 
   return (
     <div className={styles.page} ref={pageRef} tabIndex={-1}>
+      {syncFromUrl ? (
+        <Suspense fallback={null}>
+          <CvIndustryParamSync industries={industries} onResolve={handleUrlIndustry} />
+        </Suspense>
+      ) : null}
       {!hasResult ? <AiDisclosure /> : null}
       <Steps label="Pasos de la revisión del CV">
-        <Step n={1} title="Tu CV" note="Súbelo o pega el texto. Se lee en esta pestaña.">
+        <Step n={1} title="Tu CV" note="Sube un PDF, DOCX o TXT, o pega el texto.">
           <p className={styles.privacy}>
-            <strong>Tu CV no se sube a Path.</strong> Lo leemos aquí, en tu navegador. Solo sale de
-            tu dispositivo cuando tú pulsas «Enviar», y va directo al proveedor de IA que elijas:
-            antes verás el texto exacto.
+            <strong>Tu CV se lee en este navegador y no se sube a Path.</strong> Solo sale de tu
+            dispositivo cuando pulsas «Enviar», directo al proveedor de IA que elijas.
           </p>
           <CvDrop
             id={fileId}
@@ -456,16 +467,16 @@ export function CvReview({
         {sections && hasText(sections) ? (
           <>
             <Step n={2} title="Sector" note="Cambia lo que se espera de cada sección.">
-              <p className={styles.muted}>
-                Elige para qué sector quieres revisar el CV: cambia lo que se espera de cada
-                sección.
-              </p>
+              <p className={styles.muted}>Elige para qué sector quieres revisar el CV.</p>
               <div className={styles.chips} role="group" aria-label="Sector">
                 {industries.map((i) => (
                   <Chip
                     key={i.slug}
                     pressed={i.slug === industrySlug}
-                    onClick={() => setIndustrySlug(i.slug)}
+                    onClick={() => {
+                      userPickedIndustry.current = true;
+                      setIndustrySlug(i.slug);
+                    }}
                     disabled={busy}
                   >
                     {i.title}
@@ -674,7 +685,6 @@ export function CvReview({
         ) : (
           <EmptyState
             title="Aquí aparecerá tu revisión"
-            illustration={<EmptyArt kind="saved" />}
             headingLevel="h2"
             headingRef={emptyHeadingRef}
             headingTabIndex={-1}
@@ -760,12 +770,12 @@ export function CvReview({
               </div>
               {isSaved ? (
                 <p className={styles.muted} role="status">
-                  Guardada en este navegador (solo el feedback, no tu CV ni la oferta).
+                  Guardada solo en este navegador (sin tu CV ni la oferta).
                 </p>
               ) : (
                 <p className={styles.muted}>
-                  Si no la guardas, desaparece al cerrar o recargar la página. Nunca guardamos tu CV
-                  ni el texto de la oferta.
+                  Si no la guardas, desaparece al cerrar la página; nunca guardamos tu CV ni la
+                  oferta.
                 </p>
               )}
             </>
@@ -855,9 +865,7 @@ function SavedBlock({
       <h2 id="cv-saved-title" className={styles.resultTitle}>
         Tu última revisión guardada: {titleLabel}
       </h2>
-      <p className={styles.muted}>
-        Guardada el {date} en este navegador. Solo el feedback, no tu CV ni la oferta.
-      </p>
+      <p className={styles.muted}>Guardada el {date} en este navegador (sin tu CV ni la oferta).</p>
       <ReviewResult review={active.review} industry={industry} headingId="cv-saved-title" />
       <div className={styles.actions}>
         <Button variant="secondary" onClick={() => void copyMarkdownToClipboard(markdown)}>

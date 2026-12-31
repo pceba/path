@@ -21,9 +21,9 @@ cp "$tmp_dir/match/"* src/lib/wasm/
 cp "$tmp_dir/cv/"* src/lib/wasm/
 cp "$tmp_dir/pdf/"* src/lib/wasm/
 
-git add -A crates config Cargo.toml Cargo.lock >/dev/null 2>&1 || true
 sh crates/cw-wasm/inputs-hash.sh > src/lib/wasm/INPUTS.sha256
 
 echo "cw_match_wasm: $(wc -c < src/lib/wasm/cw_match_wasm_bg.wasm) bytes, $(gzip -9 -c src/lib/wasm/cw_match_wasm_bg.wasm | wc -c) gzipped"
 echo "cw_cv_wasm:    $(wc -c < src/lib/wasm/cw_cv_wasm_bg.wasm) bytes, $(gzip -9 -c src/lib/wasm/cw_cv_wasm_bg.wasm | wc -c) gzipped"
 echo "cw_pdf_wasm:   $(wc -c < src/lib/wasm/cw_pdf_wasm_bg.wasm) bytes, $(gzip -9 -c src/lib/wasm/cw_pdf_wasm_bg.wasm | wc -c) gzipped"
+echo "Reminder: stage your Rust/config inputs first, then run this script and stage src/lib/wasm/."

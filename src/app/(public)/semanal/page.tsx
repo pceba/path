@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { INDUSTRIES } from "../../../../content/catalog";
 import { ISSUES, WEEKLY_SECTIONS } from "../../../../content/semanal/issues";
-import { Scene } from "@/components/art/Scene";
 import { NewsletterForm } from "@/components/newsletter/NewsletterForm";
+import { SemanalStatusNotice } from "@/components/newsletter/SemanalStatusNotice";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { Notice } from "@/components/ui/Notice";
 import { Page } from "@/components/ui/Page";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Tag } from "@/components/ui/Tag";
@@ -20,31 +20,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/semanal" },
 };
 
-const STATUS_MESSAGES: Record<string, { tone: "status" | "alert"; text: string }> = {
-  confirmado: {
-    tone: "status",
-    text: "Suscripción confirmada. Recibirás Path Semanal los domingos por la tarde cuando arranque la temporada.",
-  },
-  baja: {
-    tone: "status",
-    text: "Baja completada. Si estabas en la lista, hemos borrado tu correo y tus preferencias de forma permanente.",
-  },
-  "enlace-no-valido": {
-    tone: "alert",
-    text: "Ese enlace ya no es válido o ha caducado. Si quieres suscribirte, vuelve a enviar el formulario.",
-  },
-};
-
-export default async function SemanalPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ estado?: string }>;
-}) {
-  const { estado } = await searchParams;
-  const statusBanner =
-    typeof estado === "string" && Object.hasOwn(STATUS_MESSAGES, estado)
-      ? STATUS_MESSAGES[estado]
-      : undefined;
+export default function SemanalPage() {
   const enabled = isNewsletterEnabled();
   const industryOptions = INDUSTRIES.map((industry) => ({
     slug: industry.slug,
@@ -54,17 +30,14 @@ export default async function SemanalPage({
   return (
     <Page wide>
       <PageHeader
-        aside={<Scene kind="newsletter" />}
         eyebrow="Oportunidades"
         title="Path Semanal"
         lead="Un correo cada domingo por la tarde con lo que abre esa semana, eventos cercanos, un capítulo de guía, un dato con fuente y un consejo práctico."
       />
 
-      {statusBanner ? (
-        <div className={styles.banner}>
-          <Notice tone={statusBanner.tone}>{statusBanner.text}</Notice>
-        </div>
-      ) : null}
+      <Suspense fallback={null}>
+        <SemanalStatusNotice className={styles.banner} />
+      </Suspense>
 
       <div className={styles.layout}>
         <div className={styles.infoColumn}>

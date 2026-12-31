@@ -1,14 +1,7 @@
 import type { Metadata } from "next";
-import {
-  COVER_SIZES,
-  COVER_SLUGS,
-  EmptyArt,
-  EMPTY_ART_KINDS,
-  type EmptyArtKind,
-} from "@/components/art";
+import { COVER_SIZES, COVER_SLUGS } from "@/components/art";
 import { Icon, ICON_LABELS, ICON_NAMES } from "@/components/icons";
 import { CoverArt } from "@/components/marketing/CoverArt";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { Page } from "@/components/ui/Page";
 import { Heading, Text } from "@/components/ui/Typography";
 import { getIndustry } from "../../../../../content/catalog";
@@ -17,22 +10,6 @@ import styles from "./art-gallery.module.css";
 export const metadata: Metadata = {
   title: "Showcase de arte",
   robots: { index: false, follow: false },
-};
-
-const EMPTY_COPY: Record<EmptyArtKind, { title: string; text: string }> = {
-  postings: { title: "Aún no hay ofertas", text: "Vuelve pronto o prepárate con las guías." },
-  tracker: {
-    title: "Aún no has añadido ninguna candidatura",
-    text: "Apunta a qué empresas te presentas y en qué fase está cada una.",
-  },
-  saved: {
-    title: "Nada guardado",
-    text: "Usa «Guardar» en cualquier tarjeta y la encontrarás aquí.",
-  },
-  dates: {
-    title: "Aún no hay fechas publicadas",
-    text: "Cuando las webs oficiales las publiquen, aparecerán aquí.",
-  },
 };
 
 function Block({ name, children }: { name: string; children: React.ReactNode }) {
@@ -63,8 +40,7 @@ export default function ArtShowcase() {
     <Page>
       <Heading level="h1">Showcase de arte</Heading>
       <Text variant="muted">
-        Página interna: portadas, iconos e ilustraciones del sistema. Todo es SVG generado en
-        código, sin imágenes.
+        Página interna: portadas e iconos del sistema. Todo es SVG generado en código, sin imágenes.
       </Text>
 
       <Block name="Portadas">
@@ -117,25 +93,6 @@ export default function ArtShowcase() {
             </li>
           ))}
         </ul>
-      </Block>
-
-      <Block name="Estados vacíos">
-        <Both>
-          <div className={styles.empties}>
-            {EMPTY_ART_KINDS.map((kind) => (
-              <div key={kind} data-empty-kind={kind}>
-                <EmptyState
-                  title={EMPTY_COPY[kind].title}
-                  headingLevel="h3"
-                  illustration={<EmptyArt kind={kind} />}
-                  compact
-                >
-                  {EMPTY_COPY[kind].text}
-                </EmptyState>
-              </div>
-            ))}
-          </div>
-        </Both>
       </Block>
     </Page>
   );

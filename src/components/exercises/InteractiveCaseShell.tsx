@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Tag } from "@/components/ui/Tag";
 import { useFocusOnTransition } from "@/lib/a11y/focus";
 import {
   getDoneExercisesSnapshot,
@@ -115,9 +116,9 @@ export function InteractiveCaseShell({
         <div className={styles.headerTop}>
           <p className={styles.eyebrow}>{eyebrow}</p>
           {isDoneLocally ? (
-            <span className={styles.doneBadge}>
-              <span aria-hidden="true">✓</span> Completado en este navegador
-            </span>
+            <Tag tone="success" variant="outline">
+              Completado en este navegador
+            </Tag>
           ) : null}
         </div>
         <h3 className={styles.title}>{title}</h3>

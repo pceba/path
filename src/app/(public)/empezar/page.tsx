@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Scene } from "@/components/art/Scene";
 import { SceneCards, type SceneCard } from "@/components/art/SceneCards";
 import { ResumeStudyBanner } from "@/components/study/ResumeStudyBanner";
 import { Page } from "@/components/ui/Page";
@@ -25,35 +24,30 @@ const EXITS: readonly SceneCard[] = [
     eyebrow: "Diagnóstico",
     text: "Ocho preguntas para ordenar las industrias según tú. No guardamos tus respuestas.",
     href: ROUTES.diagnostic,
-    scene: "diagnostic",
   },
   {
     title: "Ya tengo CV y busco ofertas",
     eyebrow: "Encaje",
     text: "Tu CV frente a industrias y ofertas. Se procesa en tu navegador y no sale de él.",
     href: ROUTES.fit,
-    scene: "fit",
   },
   {
     title: "Quiero repasar pruebas y ejercicios",
     eyebrow: "Preparación",
     text: "Guías de las seis pruebas, ejercicios sin IA y práctica para preparar cada fase.",
     href: ROUTES.prep,
-    scene: "prep",
   },
   {
     title: "Quiero conocer gente o clubes",
     eyebrow: "Comunidad",
     text: "Preguntas de otros estudiantes, práctica en pareja (18+) y asociaciones.",
     href: ROUTES.community,
-    scene: "community",
   },
   {
     title: "Quiero un plan de estudio por fechas",
     eyebrow: "Mi estudio",
     text: "Elige tu industria, fija la fecha objetivo y guarda tu avance en este navegador.",
     href: ROUTES.study,
-    scene: "study",
   },
 ];
 
@@ -61,7 +55,6 @@ export default function EmpezarPage() {
   return (
     <Page wide>
       <PageHeader
-        aside={<Scene kind="start" />}
         eyebrow="Tu punto de partida"
         title="¿En qué punto estás?"
         lead="Elige lo que más se parece a tu situación hoy y te llevamos a la página que te sirve. No hace falta cuenta y no guardamos tu respuesta."

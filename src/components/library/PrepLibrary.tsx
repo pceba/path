@@ -8,7 +8,6 @@ import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FilterBar, FilterGroup, SearchField } from "@/components/ui/FilterBar";
 import { useFilterParams } from "@/components/ui/useFilterParams";
-import { EmptyArt } from "@/components/art";
 import { useSaved } from "./saved";
 import { LibraryEntry } from "./Entry";
 import styles from "./library.module.css";
@@ -96,7 +95,6 @@ function PrepView({
       {shown.length === 0 ? (
         <EmptyState
           title="Nada que mostrar"
-          illustration={onlySaved && !term && !industry ? <EmptyArt kind="saved" /> : undefined}
           compact
           live
           action={

@@ -17,7 +17,7 @@ const ROUTES = [
     eyebrow: "Oportunidades",
     title: "Tu encaje",
     lead: "Sube tu CV, revisa lo que detectamos y mira qué ofertas te conviene revisar primero. No necesitas cuenta.",
-    hasScene: true,
+    hasPublicHeader: true,
   },
   {
     name: "/candidaturas",
@@ -27,7 +27,7 @@ const ROUTES = [
     eyebrow: "Oportunidades",
     title: "Mis candidaturas",
     lead: "Un tablero sencillo para no perder el hilo de lo que has enviado y lo que toca hacer.",
-    hasScene: true,
+    hasPublicHeader: true,
   },
   {
     name: "/alertas",
@@ -37,17 +37,17 @@ const ROUTES = [
     eyebrow: "Oportunidades",
     title: "Alertas de ofertas por email",
     lead: "Un resumen por semana con las ofertas junior nuevas que encajan con lo que buscas. Si esa semana no hay nada nuevo para ti, no te escribimos.",
-    hasScene: true,
+    hasPublicHeader: true,
   },
   {
     name: "/cuenta",
     Component: CuentaLoading,
     ariaLabel: "Cargando tu cuenta",
     srText: "Cargando tu cuenta…",
-    eyebrow: "Mi cuenta",
+    eyebrow: null,
     title: "Mi cuenta",
     lead: null,
-    hasScene: false,
+    hasPublicHeader: false,
   },
   {
     name: "/admin",
@@ -57,7 +57,7 @@ const ROUTES = [
     eyebrow: null,
     title: null,
     lead: null,
-    hasScene: false,
+    hasPublicHeader: false,
   },
 ] as const;
 
@@ -77,19 +77,19 @@ describe("route loading skeletons", () => {
     });
   }
 
-  it("public loading skeletons preserve PageHeader eyebrow, title, lead, and Scene artwork", () => {
-    for (const route of ROUTES.filter((r) => r.hasScene)) {
+  it("public loading skeletons preserve PageHeader eyebrow, title, and lead without decorative SVG", () => {
+    for (const route of ROUTES.filter((r) => r.hasPublicHeader)) {
       const markup = render(<route.Component />);
       expect(markup).toContain(`>${route.eyebrow}</p>`);
       expect(markup).toContain(`>${route.title}</h1>`);
       expect(markup).toContain(`>${route.lead}</p>`);
-      expect(markup).toContain("<svg");
+      expect(markup).not.toContain("<svg");
     }
   });
 
   it("/cuenta loading skeleton renders neutral PageHeader without greeting or email", () => {
     const markup = render(<CuentaLoading />);
-    expect(markup).toContain(">Mi cuenta</p>");
+    expect(markup).not.toContain(">Mi cuenta</p>");
     expect(markup).toContain(">Mi cuenta</h1>");
     expect(markup).not.toContain("Sesión iniciada");
     expect(markup).not.toContain("Hola");

@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNod
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
 import { announce } from "@/components/ui/LiveRegion";
+import { Tag } from "@/components/ui/Tag";
 import { useReturnFocus } from "@/lib/a11y/focus";
 import {
   formatRehearsalScore,
@@ -148,7 +149,7 @@ export function QuestionRehearsal({
         <button
           type="button"
           className={styles.bookmarkBtn}
-          aria-pressed={bookmarked}
+          data-bookmarked={bookmarked ? "true" : undefined}
           data-testid={`bookmark-toggle-${questionId}`}
           onClick={handleToggleBookmark}
         >
@@ -157,8 +158,10 @@ export function QuestionRehearsal({
         </button>
 
         {practiced ? (
-          <span className={styles.pill} data-testid={`rehearsal-pill-${questionId}`}>
-            Ensayada: {formatRehearsalScore(practiced.avgScore)}/5
+          <span data-testid={`rehearsal-pill-${questionId}`}>
+            <Tag tone="accent" variant="outline">
+              Ensayada: {formatRehearsalScore(practiced.avgScore)}/5
+            </Tag>
           </span>
         ) : null}
         {children}
