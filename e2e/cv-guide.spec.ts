@@ -217,3 +217,42 @@ test("WCAG 2.2 AA check and zero horizontal overflow on desktop and 375 px", asy
     expect(summary, `axe violations at ${viewport.width}px`).toEqual([]);
   }
 });
+
+test("?industria= highlights matching sector advice, shows banner, forwards CTAs, and ignores invalid slugs", async ({
+  page,
+}) => {
+  await page.goto(`${PATH}?industria=banca-de-inversion`);
+  const main = page.getByRole("main");
+
+  const banner = main.getByRole("region", { name: "Sector activo" });
+  await expect(banner).toBeVisible();
+  await expect(banner).toContainText("Banca de inversión");
+
+  await expect(main.getByRole("link", { name: /^Revisar CV con IA/ })).toHaveAttribute(
+    "href",
+    "/preparacion/cv/revisar?industria=banca-de-inversion",
+  );
+  await expect(main.getByRole("link", { name: "Comprobar encaje" })).toHaveAttribute(
+    "href",
+    "/encaje?industria=banca-de-inversion",
+  );
+
+  const activeCard = main.locator('li[data-active="true"]');
+  await expect(activeCard).toHaveCount(1);
+  await expect(activeCard).toContainText("Banca de inversión y private equity");
+  await expect(activeCard).toContainText("Tu sector");
+
+  // Clearing the sector filter returns to the base guide URL.
+  await banner.getByRole("link", { name: "Quitar filtro de sector" }).click();
+  await expect(page).toHaveURL(/\/preparacion\/cv$/);
+  await expect(main.getByRole("region", { name: "Sector activo" })).toHaveCount(0);
+
+  // Unknown industry slug safely falls back to the unfiltered default view.
+  await page.goto(`${PATH}?industria=invalid-slug`);
+  await expect(main.getByRole("region", { name: "Sector activo" })).toHaveCount(0);
+  await expect(main.locator('li[data-active="true"]')).toHaveCount(0);
+  await expect(main.getByRole("link", { name: /^Revisar CV con IA/ })).toHaveAttribute(
+    "href",
+    "/preparacion/cv/revisar",
+  );
+});

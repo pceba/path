@@ -68,7 +68,7 @@ for (const stub of STUB_CASES) {
   });
 }
 
-test("/comunidad marks unbuilt destinations as En construcción and leaves live ones unmarked", async ({
+test("/comunidad lists only live destinations without En construcción markers", async ({
   page,
 }) => {
   await page.goto("/comunidad");
@@ -77,12 +77,12 @@ test("/comunidad marks unbuilt destinations as En construcción and leaves live 
   const cards = main.locator('section[aria-labelledby="dentro"] li');
 
   for (const unbuilt of ["Preguntas y respuestas", "Práctica en pareja (18+)", "Universidades"]) {
-    const card = cards.filter({ has: page.getByRole("link", { name: unbuilt, exact: true }) });
-    await expect(card.getByText("En construcción", { exact: true })).toBeVisible();
+    await expect(main.getByRole("link", { name: unbuilt, exact: true })).toHaveCount(0);
   }
 
   for (const live of ["Asociaciones y comunidades", "Reto Path", "Contribuir"]) {
     const card = cards.filter({ has: page.getByRole("link", { name: live, exact: true }) });
+    await expect(card).toHaveCount(1);
     await expect(card.getByText("En construcción", { exact: true })).toHaveCount(0);
   }
 });

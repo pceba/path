@@ -57,7 +57,8 @@ export default async function PracticaCuentaPage() {
       <div className={styles.stack}>
         <Notice live={false}>
           Esta sección está en construcción. Todavía no puedes guardar un perfil de práctica ni
-          reservar franjas; mientras tanto puedes practicar entrevistas con IA.
+          reservar franjas; mientras tanto puedes practicar entrevistas con IA o repasar preguntas
+          tipo con rúbrica.
         </Notice>
 
         {underAge ? (
@@ -77,8 +78,11 @@ export default async function PracticaCuentaPage() {
         </ul>
 
         <div className={styles.actions}>
-          <ButtonLink href={ROUTES.practice} variant="secondary">
+          <ButtonLink href={ROUTES.practiceAi} variant="primary">
             Practicar con IA
+          </ButtonLink>
+          <ButtonLink href={ROUTES.questionBank} variant="secondary">
+            Ir al banco de preguntas
           </ButtonLink>
           <ButtonLink href={ROUTES.account} variant="ghost">
             Volver a Mi cuenta

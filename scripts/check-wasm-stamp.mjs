@@ -46,13 +46,43 @@ const listing = execFileSync("git", ["ls-files", "-s", "--", ...paths], { encodi
   .map((l) => `${l}\n`)
   .join("");
 
+const staged = process.argv.includes("--staged");
+
 const actual = createHash("sha256").update(listing).digest("hex");
-const expected = readFileSync("src/lib/wasm/INPUTS.sha256", "utf8").trim();
+
+let expected;
+if (staged) {
+  try {
+    expected = execFileSync("git", ["show", ":src/lib/wasm/INPUTS.sha256"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    }).trim();
+  } catch {
+    console.error(
+      "Missing staged src/lib/wasm/INPUTS.sha256 in the Git index. Stage your Rust/config inputs, run 'sh crates/cw-wasm/build.sh', and stage 'src/lib/wasm/'.",
+    );
+    process.exit(1);
+  }
+} else {
+  if (!existsSync("src/lib/wasm/INPUTS.sha256")) {
+    console.error(
+      "Missing src/lib/wasm/INPUTS.sha256. Run 'sh crates/cw-wasm/build.sh' and commit the result.",
+    );
+    process.exit(1);
+  }
+  expected = readFileSync("src/lib/wasm/INPUTS.sha256", "utf8").trim();
+}
 
 if (actual !== expected) {
-  console.error(
-    "src/lib/wasm is stale: the Rust or engine config changed. Run 'sh crates/cw-wasm/build.sh' and commit the result.",
-  );
+  if (staged) {
+    console.error(
+      "Staged src/lib/wasm/INPUTS.sha256 is stale: the staged Rust or engine config inputs do not match the staged stamp. Stage your Rust/config inputs, run 'sh crates/cw-wasm/build.sh', and stage 'src/lib/wasm/' (including 'src/lib/wasm/INPUTS.sha256').",
+    );
+  } else {
+    console.error(
+      "src/lib/wasm is stale: the Rust or engine config changed. Run 'sh crates/cw-wasm/build.sh' and commit the result.",
+    );
+  }
   process.exit(1);
 }
 console.log("WASM stamp up to date.");

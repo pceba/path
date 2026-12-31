@@ -25,7 +25,7 @@
     color var(--dur-fast) var(--ease-standard),
     background-color var(--dur-fast) var(--ease-standard);
 }
-.toggle[aria-pressed="true"] .toggleInner {
+.toggle[data-hidden="true"] .toggleInner {
   color: var(--color-text);
   background: var(--color-sunken);
 }
@@ -44,7 +44,7 @@
     color: var(--color-text);
     background: var(--color-bg);
   }
-  .toggle[aria-pressed="true"]:hover .toggleInner {
+  .toggle[data-hidden="true"]:hover .toggleInner {
     background: var(--color-sunken);
   }
 }

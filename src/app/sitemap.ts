@@ -28,6 +28,7 @@ const STATIC_ROUTES = [
   "/diagnostico",
   "/comunidad",
   "/comunidad/asociaciones",
+  "/comunidad/reto-path",
   "/contribuir",
   "/consejo-editorial",
   "/empresas",

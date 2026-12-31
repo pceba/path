@@ -75,7 +75,8 @@ export async function requireAccountAuth(nextPath?: string) {
   if (!supabase) redirect("/entrar?error=config");
   if (!user) {
     const safeNext = sanitizeAccountNext(nextPath);
-    redirect(safeNext === ACCOUNT_ROOT ? "/entrar" : `/entrar?next=${safeNext}`);
+    const encodedNext = safeNext.includes("?") ? encodeURIComponent(safeNext) : safeNext;
+    redirect(safeNext === ACCOUNT_ROOT ? "/entrar" : `/entrar?next=${encodedNext}`);
   }
   return { supabase, user };
 }

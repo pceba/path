@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import type { AdminMfaGateState } from "./mfa";
 import type { AdminRole } from "./types";
 
 type AdminSessionResult =
@@ -49,4 +50,23 @@ export async function getAdminSession(
     role: roleRow.role as AdminRole,
     supabase,
   };
+}
+
+/**
+ * Checks whether the signed-in user already has a verified TOTP factor so the `/admin` gate can
+ * open directly on the 6-digit verification prompt or on the inline enrollment flow.
+ */
+export async function getAdminMfaGateState(): Promise<AdminMfaGateState> {
+  const supabase = await createClient();
+  if (!supabase) return { mode: "enroll", factorId: null };
+
+  const { data, error } = await supabase.auth.mfa.listFactors();
+  if (error || !data) return { mode: "enroll", factorId: null };
+
+  const verifiedTotp = data.totp.find((factor) => factor.status === "verified");
+  if (verifiedTotp) {
+    return { mode: "verify", factorId: verifiedTotp.id };
+  }
+
+  return { mode: "enroll", factorId: null };
 }

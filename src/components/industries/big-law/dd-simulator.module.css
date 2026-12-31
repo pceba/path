@@ -95,24 +95,6 @@
   color: var(--color-text);
 }
 
-.riskBadge {
-  padding: var(--space-0-5) var(--space-2);
-  border-radius: var(--radius-full);
-  font: 600 var(--text-2xs) / 1.2 var(--font-sans);
-  background: color-mix(in oklch, var(--color-danger) 12%, var(--color-surface));
-  color: var(--color-danger);
-}
-
-.riskItem[data-status="progress"] .riskBadge {
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-}
-
-.riskItem[data-status="mitigated"] .riskBadge {
-  background: color-mix(in oklch, var(--color-success) 14%, var(--color-surface));
-  color: var(--color-success);
-}
-
 .riskDetail {
   margin: 0;
   font: 400 var(--text-xs) / 1.4 var(--font-sans);

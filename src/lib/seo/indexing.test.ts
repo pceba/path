@@ -73,6 +73,7 @@ describe("SEO launch indexing scope", () => {
     expect(routes).not.toContain("/comunidad/universidades");
     expect(routes).toContain("/comunidad");
     expect(routes).toContain("/comunidad/asociaciones");
+    expect(routes).toContain("/comunidad/reto-path");
     for (const route of routes) {
       expect(isIndexablePath(route), route).toBe(true);
     }

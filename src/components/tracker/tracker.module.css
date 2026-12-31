@@ -45,19 +45,54 @@
   font-size: var(--text-sm);
 }
 .upcomingItem {
+  min-inline-size: 0;
+}
+.upcomingButton {
   display: flex;
+  align-items: flex-start;
   gap: var(--space-3);
+  inline-size: 100%;
+  min-block-size: var(--tap);
+  padding: var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
   line-height: 1.4;
+  text-align: start;
+  cursor: pointer;
   overflow-wrap: anywhere;
 }
-.upcomingItem strong,
-.upcomingItem strong + span {
-  display: block;
+.upcomingButton:focus-visible {
+  outline: var(--focus-ring-w) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
 }
-.upcomingItem strong {
+.upcomingButton:active {
+  background: var(--color-sunken);
+}
+@media (hover: hover) and (pointer: fine) {
+  .upcomingButton:hover {
+    border-color: var(--color-border);
+    background: var(--color-sunken);
+  }
+}
+.upcomingBody {
+  display: grid;
+  gap: var(--space-0-5);
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+.upcomingMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.upcomingMeta strong {
   font-weight: 600;
 }
-.upcomingItem strong + span {
+.upcomingStep {
   color: var(--color-text-muted);
 }
 .date {
@@ -72,6 +107,10 @@
   font-variant-numeric: var(--numeric-tabular);
   text-align: center;
   white-space: nowrap;
+}
+.dateOverdue {
+  background: color-mix(in oklch, var(--color-danger) 10%, transparent);
+  color: var(--color-danger);
 }
 
 /* One bar: search, sector filter, sort, view switcher, then add and export. */
@@ -135,6 +174,11 @@
 .board {
   display: grid;
   gap: var(--space-4);
+}
+.board:focus-visible {
+  outline: var(--focus-ring-w) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+  border-radius: var(--radius-xl);
 }
 .column {
   min-inline-size: 0;

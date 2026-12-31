@@ -2,6 +2,7 @@ import { parseProgrammes } from "../calendar/parse";
 import { INDUSTRIES, type IndustrySlug } from "../../../content/catalog";
 import {
   EVENT_KINDS,
+  FORMAT_LABELS,
   FORMATS,
   type CareerEvent,
   type EventFile,
@@ -176,4 +177,59 @@ export function filterHref(f: EventFilters): string {
   if (f.formato) q.set("formato", f.formato);
   const s = q.toString();
   return s ? `/eventos?${s}` : "/eventos";
+}
+
+function slugPart(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+/** `.ics` feed URL carrying active `industria`, `ciudad`, and `formato` filters. */
+export function eventsIcsHref(f: EventFilters): string {
+  const slug = f.industria ?? "todas";
+  const q = new URLSearchParams();
+  if (f.ciudad) q.set("ciudad", f.ciudad);
+  if (f.formato) q.set("formato", f.formato);
+  const qs = q.toString();
+  return qs ? `/eventos/ics/industria/${slug}?${qs}` : `/eventos/ics/industria/${slug}`;
+}
+
+/** ASCII-safe `.ics` filename matching the active filters. */
+export function eventsIcsFilename(f: EventFilters): string {
+  const parts = [f.industria ?? "todas"];
+  if (f.ciudad) {
+    const citySlug = slugPart(f.ciudad);
+    if (citySlug) parts.push(citySlug);
+  }
+  if (f.formato) parts.push(f.formato);
+  return `path-eventos-${parts.join("-")}.ics`;
+}
+
+/** Human-readable Spanish link label for the `.ics` download on `/eventos`. */
+export function eventsIcsLabel(f: EventFilters, industryTitle: string | null): string {
+  const extras = [f.ciudad, f.formato ? FORMAT_LABELS[f.formato].toLowerCase() : null].filter(
+    Boolean,
+  );
+  if (extras.length === 0) {
+    return industryTitle
+      ? `Descargar calendario (.ics) de ${industryTitle}`
+      : "Descargar calendario (.ics) de todos los próximos";
+  }
+  const base = industryTitle
+    ? `Descargar calendario (.ics) de ${industryTitle}`
+    : "Descargar calendario (.ics) de próximos eventos";
+  return `${base} (${extras.join(", ")})`;
+}
+
+/** `X-WR-CALNAME` calendar title for the filtered `.ics` feed. */
+export function eventsIcsCalendarName(f: EventFilters, industryTitle: string | null): string {
+  const base = industryTitle ? `Path: Eventos de ${industryTitle}` : "Path: Todos los eventos";
+  const extras = [f.ciudad, f.formato ? FORMAT_LABELS[f.formato].toLowerCase() : null].filter(
+    Boolean,
+  );
+  return extras.length > 0 ? `${base} (${extras.join(", ")})` : base;
 }

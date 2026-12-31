@@ -2,6 +2,7 @@
 
 use cw_domain::Posting;
 use cw_lexicon::Lexicon;
+use cw_match::PreparedPosting;
 use jiff::{SignedDuration, Timestamp};
 
 use crate::model::{Candidate, Recipient};
@@ -43,26 +44,42 @@ pub fn build<'a>(
     lexicon: &Lexicon,
     now: Timestamp,
 ) -> Vec<Digest<'a>> {
+    if recipients.is_empty() || candidates.is_empty() {
+        return Vec::new();
+    }
+    let prepared: Vec<PreparedPosting<'a>> = candidates
+        .iter()
+        .map(|c| PreparedPosting::new(&c.posting))
+        .collect();
+    let mut fresh: Vec<&PreparedPosting<'a>> = Vec::with_capacity(candidates.len());
+
     recipients
         .iter()
         .filter_map(|recipient| {
             let cutoff = since(recipient, now);
-            let fresh: Vec<&Candidate> = candidates
-                .iter()
-                .filter(|c| c.first_seen_at.unwrap_or(now) > cutoff)
-                .collect();
-            // `rank` wants a slice of postings and answers with positions into it.
-            let postings: Vec<Posting> = fresh.iter().map(|c| c.posting.clone()).collect();
-            let items: Vec<Item<'a>> = cw_match::rank(&recipient.profile(), &postings, lexicon)
-                .into_iter()
-                .filter(|r| r.score >= MIN_SCORE)
-                .take(MAX_ITEMS)
-                .map(|r| Item {
-                    posting: &fresh[r.index].posting,
-                    score: r.score,
-                    reasons: r.reasons,
-                })
-                .collect();
+            fresh.clear();
+            for (candidate, prepared_posting) in candidates.iter().zip(&prepared) {
+                if candidate.first_seen_at.unwrap_or(now) > cutoff {
+                    fresh.push(prepared_posting);
+                }
+            }
+            if fresh.is_empty() {
+                return None;
+            }
+            let items: Vec<Item<'a>> = cw_match::rank_top_k_prepared(
+                recipient.profile_ref(),
+                &fresh,
+                lexicon,
+                MIN_SCORE,
+                MAX_ITEMS,
+            )
+            .into_iter()
+            .map(|r| Item {
+                posting: fresh[r.index].posting(),
+                score: r.score,
+                reasons: r.reasons,
+            })
+            .collect();
             (!items.is_empty()).then_some(Digest { recipient, items })
         })
         .collect()
@@ -186,5 +203,244 @@ mod tests {
         let digests = build(&recipients, &candidates, &lexicon(), now());
         assert_eq!(digests.len(), 1);
         assert_eq!(digests[0].recipient.industries, vec![Industry::Consulting]);
+    }
+
+    /// Reference implementation mirroring the previous clone + `cw_match::rank` path.
+    fn legacy_build<'a>(
+        recipients: &'a [Recipient],
+        candidates: &'a [Candidate],
+        lexicon: &Lexicon,
+        now: Timestamp,
+    ) -> Vec<Digest<'a>> {
+        recipients
+            .iter()
+            .filter_map(|recipient| {
+                let cutoff = since(recipient, now);
+                let fresh: Vec<&Candidate> = candidates
+                    .iter()
+                    .filter(|c| c.first_seen_at.unwrap_or(now) > cutoff)
+                    .collect();
+                let postings: Vec<Posting> = fresh.iter().map(|c| c.posting.clone()).collect();
+                let items: Vec<Item<'a>> = cw_match::rank(&recipient.profile(), &postings, lexicon)
+                    .into_iter()
+                    .filter(|r| r.score >= MIN_SCORE)
+                    .take(MAX_ITEMS)
+                    .map(|r| Item {
+                        posting: &fresh[r.index].posting,
+                        score: r.score,
+                        reasons: r.reasons,
+                    })
+                    .collect();
+                (!items.is_empty()).then_some(Digest { recipient, items })
+            })
+            .collect()
+    }
+
+    type ItemSnapshot = (String, u8, Vec<String>);
+    type DigestSnapshot = (String, Vec<ItemSnapshot>);
+
+    fn digest_snapshot(digests: &[Digest<'_>]) -> Vec<DigestSnapshot> {
+        digests
+            .iter()
+            .map(|d| {
+                (
+                    d.recipient.subscription_id.clone(),
+                    d.items
+                        .iter()
+                        .map(|i| (i.posting.external_id.clone(), i.score, i.reasons.clone()))
+                        .collect(),
+                )
+            })
+            .collect()
+    }
+
+    fn make_synthetic_batch(
+        num_recipients: usize,
+        num_candidates: usize,
+        now: Timestamp,
+    ) -> (Vec<Recipient>, Vec<Candidate>) {
+        let industries = [
+            "consulting",
+            "ai",
+            "data-science",
+            "private-equity",
+            "investment-banking",
+            "big-law",
+            "entrepreneurship",
+        ];
+        let roles = [
+            "Analista de Inversión",
+            "Data Scientist",
+            "Junior Consultant",
+            "Abogado Junior",
+            "Venture Builder",
+            "Analista Financiero Inversiones",
+        ];
+        let skills = [
+            "SQL",
+            "Python",
+            "Estadística",
+            "DCF",
+            "SAP",
+            "R",
+            "Cobol",
+            "Power BI",
+        ];
+        let cities = [
+            "Madrid",
+            "Barcelona",
+            "A Coruña",
+            "Málaga",
+            "San Sebastián",
+            "Valencia",
+        ];
+        let remotes = ["any", "remote", "onsite"];
+
+        let recipients: Vec<Recipient> = (0..num_recipients)
+            .map(|i| {
+                let is_empty = i % 17 == 0;
+                let ind = if is_empty {
+                    vec![]
+                } else {
+                    vec![
+                        industries[i % industries.len()],
+                        industries[(i + 2) % industries.len()],
+                    ]
+                };
+                let r = if is_empty {
+                    vec![]
+                } else {
+                    vec![roles[i % roles.len()]]
+                };
+                let sk = if is_empty {
+                    vec![]
+                } else {
+                    vec![skills[i % skills.len()], skills[(i + 3) % skills.len()]]
+                };
+                let loc = if is_empty {
+                    vec![]
+                } else {
+                    vec![cities[i % cities.len()]]
+                };
+                let last_sent = if i % 5 == 0 {
+                    None
+                } else {
+                    Some((now - SignedDuration::from_hours(((i % 6) as i64 + 1) * 24)).to_string())
+                };
+                serde_json::from_value(json!({
+                    "subscription_id": format!("sub-{i}"),
+                    "email": format!("user{i}@example.com"),
+                    "industries": ind,
+                    "roles": r,
+                    "skills": sk,
+                    "locations": loc,
+                    "remote": remotes[i % remotes.len()],
+                    "last_sent_at": last_sent,
+                    "unsubscribe_token": format!("tok-{i}"),
+                }))
+                .unwrap()
+            })
+            .collect();
+
+        let titles = [
+            "Junior Data Analyst - SQL, Python",
+            "ANALISTA DE INVERSION (DCF, Excel)",
+            "Senior R & Cobol Developer - Estadística",
+            "Junior Consultant - SAP, SQL, SAS",
+            "Abogado Junior Mercantil",
+            "Junior Venture Builder",
+            "Analista Financiero (Python, Power BI)",
+            "Graduate Programme Strategy",
+        ];
+        let domain_industries = [
+            Industry::Consulting,
+            Industry::Ai,
+            Industry::DataScience,
+            Industry::PrivateEquity,
+            Industry::InvestmentBanking,
+            Industry::BigLaw,
+            Industry::Entrepreneurship,
+        ];
+
+        let candidates: Vec<Candidate> = (0..num_candidates)
+            .map(|i| {
+                let city = if i % 9 == 0 {
+                    None
+                } else {
+                    Some(cities[i % cities.len()].to_owned())
+                };
+                let location = if i % 11 == 0 {
+                    None
+                } else {
+                    Some(format!("{}, España", cities[i % cities.len()]))
+                };
+                let posted_at = if i % 4 == 0 {
+                    None
+                } else {
+                    Some(now - SignedDuration::from_hours(((i % 120) as i64) + 1))
+                };
+                Candidate {
+                    posting: Posting {
+                        source: Source::Greenhouse,
+                        external_id: format!("p-{i}"),
+                        source_url: format!("https://example.com/p-{i}"),
+                        company: format!("Empresa {}", i % 50),
+                        title: titles[i % titles.len()].to_owned(),
+                        location,
+                        city,
+                        remote: i % 3 == 0,
+                        level: Level::Junior,
+                        industry: domain_industries[i % domain_industries.len()],
+                        posted_at,
+                    },
+                    first_seen_at: Some(now - SignedDuration::from_hours(((i % 180) as i64) + 1)),
+                }
+            })
+            .collect();
+
+        (recipients, candidates)
+    }
+
+    #[test]
+    fn build_matches_legacy_rank_across_ties_accents_and_profiles() {
+        let now = now();
+        let lexicon = lexicon();
+        let (recipients, candidates) = make_synthetic_batch(25, 120, now);
+
+        let actual = build(&recipients, &candidates, &lexicon, now);
+        let expected = legacy_build(&recipients, &candidates, &lexicon, now);
+
+        assert!(!actual.is_empty());
+        assert_eq!(digest_snapshot(&actual), digest_snapshot(&expected));
+    }
+
+    #[test]
+    #[ignore = "benchmark: run with `cargo test --release -p cw-alerts bench_digest_build -- --ignored --nocapture`"]
+    fn bench_digest_build_200_recipients_2000_postings() {
+        use std::time::Instant;
+
+        let now = now();
+        let lexicon = lexicon();
+        let (recipients, candidates) = make_synthetic_batch(200, 2000, now);
+
+        let t0 = Instant::now();
+        let legacy = legacy_build(&recipients, &candidates, &lexicon, now);
+        let legacy_elapsed = t0.elapsed();
+
+        let t1 = Instant::now();
+        let optimized = build(&recipients, &candidates, &lexicon, now);
+        let optimized_elapsed = t1.elapsed();
+
+        assert_eq!(digest_snapshot(&optimized), digest_snapshot(&legacy));
+
+        let speedup = legacy_elapsed.as_secs_f64() / optimized_elapsed.as_secs_f64();
+        println!(
+            "digest::build (200 recipients x 2000 postings): legacy={legacy_elapsed:?}, optimized={optimized_elapsed:?}, speedup={speedup:.2}x, digests={}",
+            optimized.len()
+        );
+        assert!(
+            optimized_elapsed < legacy_elapsed,
+            "expected optimized ({optimized_elapsed:?}) to be faster than legacy ({legacy_elapsed:?})"
+        );
     }
 }

@@ -31,14 +31,14 @@
   cursor: pointer;
 }
 
-.bookmarkBtn[aria-pressed="true"] {
+.bookmarkBtn[data-bookmarked="true"] {
   background: var(--color-support);
   border-color: var(--color-border-control);
   color: var(--color-support-contrast);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .bookmarkBtn:not([aria-pressed="true"]):hover {
+  .bookmarkBtn:not([data-bookmarked="true"]):hover {
     border-color: var(--color-text);
     background: var(--color-sunken);
   }
@@ -49,18 +49,6 @@
 .textarea:focus-visible {
   outline: var(--focus-ring-w) solid var(--color-focus);
   outline-offset: var(--focus-ring-offset);
-}
-
-.pill {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--color-accent);
-  border-radius: var(--radius-full);
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-  font: 600 var(--text-xs) / 1.2 var(--font-sans);
-  font-variant-numeric: var(--numeric-tabular);
 }
 
 .panel {
