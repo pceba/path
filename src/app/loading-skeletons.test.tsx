@@ -16,7 +16,7 @@ const ROUTES = [
     srText: "Cargando Tu encaje…",
     eyebrow: "Oportunidades",
     title: "Tu encaje",
-    lead: "Sube tu CV, revisa lo que detectamos y mira qué ofertas te convienen mirar primero. No necesitas cuenta.",
+    lead: "Sube tu CV, revisa lo que detectamos y mira qué ofertas te conviene revisar primero. No necesitas cuenta.",
     hasScene: true,
   },
   {

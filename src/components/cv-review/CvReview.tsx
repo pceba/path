@@ -776,7 +776,7 @@ export function CvReview({
           ) : (
             <div className={styles.stack}>
               <Notice tone="alert">
-                No he podido convertir la respuesta en tarjetas. Aquí tienes el texto tal cual.
+                No hemos podido convertir la respuesta en tarjetas. Aquí tienes el texto tal cual.
               </Notice>
               <p className={styles.raw}>{rawReply}</p>
             </div>

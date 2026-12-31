@@ -1,5 +1,5 @@
 /**
- * Browser-local store for zero-AI solo question rehearsal self-assessments.
+ * Browser-local store for zero-AI solo question rehearsal self-assessments and bookmarks.
  * Uses `path:question-practice.v1` with CustomEvent + storage sync, safe SSR snapshots,
  * private-browsing try/catch guards, and corrupted-JSON sanitization.
  */
@@ -8,15 +8,46 @@ import { recordStudyActivity } from "@/lib/study/activity";
 
 export const QUESTION_PRACTICE_KEY = "path:question-practice.v1";
 export const QUESTION_PRACTICE_EVENT = "path:question-practice-change";
+export const REVIEW_SCORE_THRESHOLD = 3.5;
 
-type QuestionPracticeRecord = {
+export type QuestionPracticeRecord = {
+  avgScore?: number;
+  scores?: Record<string, number>;
+  practicedAt?: string;
+  attempts?: number;
+  bookmarked?: boolean;
+};
+
+export type PracticedQuestionRecord = QuestionPracticeRecord & {
   avgScore: number;
   scores: Record<string, number>;
   practicedAt: string;
   attempts: number;
 };
 
-type QuestionPracticeMap = Record<string, QuestionPracticeRecord>;
+export type QuestionPracticeMap = Record<string, QuestionPracticeRecord>;
+
+export type QuestionStatusFilter =
+  "todas" | "sin-ensayar" | "por-repasar" | "ensayadas" | "guardadas";
+
+export const QUESTION_STATUS_OPTIONS: readonly {
+  id: QuestionStatusFilter;
+  label: string;
+}[] = [
+  { id: "todas", label: "Todas" },
+  { id: "sin-ensayar", label: "Sin ensayar" },
+  { id: "por-repasar", label: "Por repasar" },
+  { id: "ensayadas", label: "Ensayadas" },
+  { id: "guardadas", label: "Guardadas" },
+];
+
+export type ReadinessSummary = {
+  total: number;
+  practiced: number;
+  needsReview: number;
+  bookmarked: number;
+  percent: number;
+};
 
 const EMPTY_QUESTION_PRACTICE_MAP: QuestionPracticeMap = Object.freeze({});
 
@@ -41,7 +72,98 @@ function sanitizeScores(raw: unknown): Record<string, number> {
   return clean;
 }
 
-/** Parses and sanitizes persisted question rehearsal JSON; malformed entries are dropped. */
+/** True when a record contains a valid saved self-assessment. */
+export function isQuestionPracticed(
+  record: QuestionPracticeRecord | undefined,
+): record is PracticedQuestionRecord {
+  return Boolean(
+    record &&
+    typeof record.avgScore === "number" &&
+    Number.isFinite(record.avgScore) &&
+    typeof record.practicedAt === "string" &&
+    record.scores &&
+    Object.keys(record.scores).length > 0,
+  );
+}
+
+/** True when a question is bookmarked for later review. */
+export function isQuestionBookmarked(record: QuestionPracticeRecord | undefined): boolean {
+  return record?.bookmarked === true;
+}
+
+/** True when a practiced question has an average score strictly below 3.5 out of 5. */
+export function isQuestionNeedsReview(record: QuestionPracticeRecord | undefined): boolean {
+  return isQuestionPracticed(record) && record.avgScore < REVIEW_SCORE_THRESHOLD;
+}
+
+/** Checks whether a question matches the active local status filter. */
+export function matchesQuestionStatus(
+  questionId: string,
+  status: QuestionStatusFilter,
+  practiceMap: QuestionPracticeMap,
+): boolean {
+  const record = practiceMap[questionId];
+  switch (status) {
+    case "todas":
+      return true;
+    case "sin-ensayar":
+      return !isQuestionPracticed(record);
+    case "por-repasar":
+      return isQuestionNeedsReview(record);
+    case "ensayadas":
+      return isQuestionPracticed(record);
+    case "guardadas":
+      return isQuestionBookmarked(record);
+  }
+}
+
+/** Counts how many questions in `questionIds` belong to each local status filter. */
+export function countByQuestionStatus(
+  questionIds: readonly string[],
+  practiceMap: QuestionPracticeMap,
+): Record<QuestionStatusFilter, number> {
+  const counts: Record<QuestionStatusFilter, number> = {
+    todas: questionIds.length,
+    "sin-ensayar": 0,
+    "por-repasar": 0,
+    ensayadas: 0,
+    guardadas: 0,
+  };
+  for (const id of questionIds) {
+    const record = practiceMap[id];
+    if (isQuestionPracticed(record)) {
+      counts.ensayadas += 1;
+      if (record.avgScore < REVIEW_SCORE_THRESHOLD) {
+        counts["por-repasar"] += 1;
+      }
+    } else {
+      counts["sin-ensayar"] += 1;
+    }
+    if (isQuestionBookmarked(record)) {
+      counts.guardadas += 1;
+    }
+  }
+  return counts;
+}
+
+/** Computes readiness progress for the current server-filtered subset of questions. */
+export function getReadinessSummary(
+  questionIds: readonly string[],
+  practiceMap: QuestionPracticeMap,
+): ReadinessSummary {
+  const counts = countByQuestionStatus(questionIds, practiceMap);
+  const total = counts.todas;
+  const practiced = counts.ensayadas;
+  return {
+    total,
+    practiced,
+    needsReview: counts["por-repasar"],
+    bookmarked: counts.guardadas,
+    percent: total > 0 ? Math.round((practiced / total) * 100) : 0,
+  };
+}
+
+/** Parses and sanitizes persisted question rehearsal & bookmark JSON; malformed entries are dropped. */
 export function parseQuestionPractice(raw: string | null | undefined): QuestionPracticeMap {
   if (!raw) return EMPTY_QUESTION_PRACTICE_MAP;
   let parsed: unknown;
@@ -55,26 +177,36 @@ export function parseQuestionPractice(raw: string | null | undefined): QuestionP
   const clean: QuestionPracticeMap = {};
   for (const [questionId, entry] of Object.entries(parsed)) {
     if (!questionId || !isRecord(entry)) continue;
+    const bookmarked = entry.bookmarked === true;
     const scores = sanitizeScores(entry.scores);
     const values = Object.values(scores);
-    if (values.length === 0) continue;
-
     const practicedAt =
       typeof entry.practicedAt === "string" && !Number.isNaN(Date.parse(entry.practicedAt))
         ? entry.practicedAt
         : null;
-    if (!practicedAt) continue;
 
-    const attemptsNum = Number(entry.attempts);
-    const attempts = Number.isFinite(attemptsNum) && attemptsNum >= 1 ? Math.floor(attemptsNum) : 1;
-
-    const avgScore = roundOneDecimal(values.reduce((sum, n) => sum + n, 0) / values.length);
-    clean[questionId] = {
-      avgScore,
-      scores,
-      practicedAt,
-      attempts,
-    };
+    if (values.length > 0 && practicedAt) {
+      const attemptsNum = Number(entry.attempts);
+      const attempts =
+        Number.isFinite(attemptsNum) && attemptsNum >= 1 ? Math.floor(attemptsNum) : 1;
+      const avgScore = roundOneDecimal(values.reduce((sum, n) => sum + n, 0) / values.length);
+      clean[questionId] = bookmarked
+        ? {
+            avgScore,
+            scores,
+            practicedAt,
+            attempts,
+            bookmarked: true,
+          }
+        : {
+            avgScore,
+            scores,
+            practicedAt,
+            attempts,
+          };
+    } else if (bookmarked) {
+      clean[questionId] = { bookmarked: true };
+    }
   }
   return clean;
 }
@@ -94,6 +226,19 @@ function readRawStorage(): string | null {
     return window.localStorage.getItem(QUESTION_PRACTICE_KEY);
   } catch {
     return null;
+  }
+}
+
+function writePracticeMap(next: QuestionPracticeMap): void {
+  if (typeof window === "undefined") return;
+  const serialized = JSON.stringify(next);
+  try {
+    window.localStorage.setItem(QUESTION_PRACTICE_KEY, serialized);
+    cachedRaw = serialized;
+    cachedMap = next;
+  } catch {
+    cachedRaw = null;
+    cachedMap = next;
   }
 }
 
@@ -139,14 +284,14 @@ export function subscribeQuestionPractice(listener: () => void): () => void {
 }
 
 /**
- * Saves one self-assessment for `questionId`, incrementing attempts and storing the rounded average.
- * Returns null if `scores` contains no valid ratings (1..5).
+ * Saves one self-assessment for `questionId`, incrementing attempts, preserving any bookmark flag,
+ * and storing the rounded average. Returns null if `scores` contains no valid ratings (1..5).
  */
 export function saveQuestionPractice(
   questionId: string,
   scores: Record<string, number>,
   now: Date = new Date(),
-): QuestionPracticeRecord | null {
+): PracticedQuestionRecord | null {
   if (!questionId) return null;
   const cleanScores = sanitizeScores(scores);
   const values = Object.values(cleanScores);
@@ -154,12 +299,15 @@ export function saveQuestionPractice(
 
   const current = getQuestionPracticeSnapshot();
   const prev = current[questionId];
-  const record: QuestionPracticeRecord = {
+  const baseRecord: PracticedQuestionRecord = {
     avgScore: roundOneDecimal(values.reduce((sum, n) => sum + n, 0) / values.length),
     scores: cleanScores,
     practicedAt: now.toISOString(),
     attempts: (prev?.attempts ?? 0) + 1,
   };
+  const record: PracticedQuestionRecord = isQuestionBookmarked(prev)
+    ? { ...baseRecord, bookmarked: true }
+    : baseRecord;
 
   const next: QuestionPracticeMap = {
     ...current,
@@ -167,18 +315,43 @@ export function saveQuestionPractice(
   };
 
   if (typeof window !== "undefined") {
-    const serialized = JSON.stringify(next);
-    try {
-      window.localStorage.setItem(QUESTION_PRACTICE_KEY, serialized);
-      cachedRaw = serialized;
-      cachedMap = next;
-    } catch {
-      cachedRaw = null;
-      cachedMap = next;
-    }
+    writePracticeMap(next);
     recordStudyActivity();
     emitChange();
   }
 
   return record;
+}
+
+/**
+ * Toggles the local bookmark flag for `questionId` without altering any saved rehearsal scores.
+ * Returns the new bookmarked state.
+ */
+export function toggleQuestionBookmark(questionId: string): boolean {
+  if (!questionId) return false;
+
+  const current = getQuestionPracticeSnapshot();
+  const prev = current[questionId];
+  const nextBookmarked = !isQuestionBookmarked(prev);
+  const next: QuestionPracticeMap = { ...current };
+
+  if (nextBookmarked) {
+    next[questionId] = prev ? { ...prev, bookmarked: true } : { bookmarked: true };
+  } else if (isQuestionPracticed(prev)) {
+    next[questionId] = {
+      avgScore: prev.avgScore,
+      scores: prev.scores,
+      practicedAt: prev.practicedAt,
+      attempts: prev.attempts,
+    };
+  } else {
+    delete next[questionId];
+  }
+
+  if (typeof window !== "undefined") {
+    writePracticeMap(next);
+    emitChange();
+  }
+
+  return nextBookmarked;
 }
