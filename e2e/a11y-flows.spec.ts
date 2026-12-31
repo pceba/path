@@ -87,6 +87,83 @@ test.describe("kanban", () => {
     await expect(page.getByRole("heading", { name: "Editar candidatura" })).toBeHidden();
     expect(await focusedName(page), "focus after submitting edit form").not.toBe("<body>");
   });
+
+  test("deleting an application focuses Deshacer, persists past 8s, and restores focus on dismiss or undo", async ({
+    page,
+  }) => {
+    await seedTracker(page);
+    await page.goto("/candidaturas");
+    await page.waitForLoadState("networkidle");
+
+    const trackerRoot = page.locator("main [tabindex='-1']").first();
+    const undoStatus = page.getByRole("status").filter({ hasText: "Has eliminado" });
+    const undoBtn = page.getByRole("button", { name: "Deshacer" });
+    const closeBtn = page.getByRole("button", { name: "Cerrar aviso" });
+
+    await page.clock.install();
+
+    // 1. Delete Gamma -> focuses "Deshacer", stays open past 8s, closes via "Cerrar aviso"
+    await page.getByRole("button", { name: "Editar Gamma" }).click();
+    await page.getByRole("button", { name: "Eliminar", exact: true }).click();
+    await page.getByRole("button", { name: "Sí, eliminar" }).click();
+
+    await expect(undoStatus).toContainText("Has eliminado Gamma.");
+    await expect(undoBtn).toBeFocused();
+    await expect(closeBtn).toBeVisible();
+
+    // UndoBar is mounted before the board cards in DOM order inside trackerRoot.
+    const undoBeforeBoard = await page.evaluate(() => {
+      const undo = Array.from(document.querySelectorAll('[role="status"]')).find((el) =>
+        el.textContent?.includes("Has eliminado"),
+      );
+      const firstCard = document.querySelector('[data-testid="application"]');
+      if (!undo || !firstCard) return false;
+      return Boolean(undo.compareDocumentPosition(firstCard) & Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+    expect(undoBeforeBoard, "UndoBar precedes board cards in DOM order").toBe(true);
+
+    // Persists beyond the old 8-second timer.
+    await page.clock.runFor(10_000);
+    await expect(undoStatus).toBeVisible();
+    await expect(undoBtn).toBeFocused();
+
+    // Manual dismiss via "Cerrar aviso" returns focus to trackerRoot (not <body>).
+    await closeBtn.click();
+    await expect(undoStatus).toBeHidden();
+    await expect(trackerRoot).toBeFocused();
+
+    // 2. Delete Beta -> focuses "Deshacer", Escape dismisses and returns focus to trackerRoot.
+    await page.getByRole("button", { name: "Editar Beta" }).click();
+    await page.getByRole("button", { name: "Eliminar", exact: true }).click();
+    await page.getByRole("button", { name: "Sí, eliminar" }).click();
+    await expect(undoStatus).toContainText("Has eliminado Beta.");
+    await expect(undoBtn).toBeFocused();
+
+    await page.keyboard.press("Escape");
+    await expect(undoStatus).toBeHidden();
+    await expect(trackerRoot).toBeFocused();
+
+    // 3. Delete Alfa -> undo via keyboard Enter restores Alfa and returns focus to trackerRoot.
+    await page.getByRole("button", { name: "Editar Alfa" }).click();
+    await page.getByRole("button", { name: "Eliminar", exact: true }).click();
+    await page.getByRole("button", { name: "Sí, eliminar" }).click();
+    await expect(undoStatus).toContainText("Has eliminado Alfa.");
+    await expect(undoBtn).toBeFocused();
+
+    await page.keyboard.press("Enter");
+    await expect(undoStatus).toBeHidden();
+    await expect(page.getByRole("heading", { level: 3, name: "Alfa" })).toBeVisible();
+    await expect(trackerRoot).toBeFocused();
+
+    // 4. Opening a new form while UndoBar is open clears stale UndoBar without stealing form focus.
+    await page.getByRole("button", { name: "Editar Alfa" }).click();
+    await page.getByRole("button", { name: "Eliminar", exact: true }).click();
+    await page.getByRole("button", { name: "Sí, eliminar" }).click();
+    await expect(undoStatus).toBeVisible();
+    await page.getByRole("button", { name: "Añadir la primera" }).click();
+    await expect(undoStatus).toBeHidden();
+    await expect(page.locator("#f-firm")).toBeFocused();
+  });
 });
 
 test.describe("initial page load focus", () => {
