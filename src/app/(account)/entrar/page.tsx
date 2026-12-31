@@ -13,7 +13,7 @@ import {
 } from "@/components/ui";
 import { AuthTabs } from "@/components/account/AuthTabs";
 import ui from "@/components/account/account-ui.module.css";
-import { sanitizeAuthRedirect } from "@/lib/supabase/redirect";
+import { buildEntrarHref, sanitizeAuthRedirect } from "@/lib/supabase/auth-redirect";
 import { requestMagicLink } from "./actions";
 import styles from "../account.module.css";
 
@@ -24,6 +24,8 @@ const ERRORS: Record<string, string> = {
   anio: "Escribe tu año de nacimiento con 4 cifras (por ejemplo, 2005).",
   edad: "Hay que tener 16 años o más para crear una cuenta. Toda la guía sigue siendo pública y gratis sin cuenta.",
   config: "El inicio de sesión aún no está configurado en este entorno.",
+  enlace:
+    "Este enlace ha caducado, ya se ha usado o se ha abierto en otro navegador. Pide uno nuevo aquí abajo.",
   servicio: "No hemos podido enviar el enlace. Inténtalo de nuevo en unos minutos.",
   limite: "Hemos enviado demasiados enlaces en poco tiempo. Espera una hora y vuelve a probar.",
 };
@@ -34,9 +36,9 @@ export default async function EntrarPage({
   searchParams: Promise<{ error?: string; enviado?: string; next?: string; modo?: string }>;
 }) {
   const { error, enviado, next, modo } = await searchParams;
-  const safeNext = sanitizeAuthRedirect(next);
   const mode = modo === "crear" ? "crear" : "entrar";
   const creating = mode === "crear";
+  const safeNext = sanitizeAuthRedirect(next);
 
   return (
     <Page wide>
@@ -68,7 +70,7 @@ export default async function EntrarPage({
                 {creating ? null : (
                   <li>
                     Si no llega nada, quizá aún no tienes cuenta:{" "}
-                    <Link href="/entrar?modo=crear">crea una</Link>.
+                    <Link href={buildEntrarHref({ mode: "crear", next: safeNext })}>crea una</Link>.
                   </li>
                 )}
               </ul>

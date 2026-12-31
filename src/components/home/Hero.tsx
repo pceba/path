@@ -1,8 +1,6 @@
 import Image from "next/image";
 import { ButtonLink, PathSymbol, ROUTES } from "@/components/ui";
 import skyline from "../../../public/photos/portada/madrid.webp";
-import { HeroHeadline } from "./HeroHeadline";
-import { HERO_WORDS } from "./sectors";
 import styles from "./hero.module.css";
 
 /*
@@ -20,19 +18,20 @@ export function Hero({ titleId = "titular" }: { titleId?: string }) {
   return (
     <section className={styles.hero} aria-labelledby={titleId}>
       <div className={styles.text}>
-        <HeroHeadline words={HERO_WORDS} titleId={titleId}>
-          <p className={styles.lead}>
-            Entiende el sector, prepara las entrevistas y encuentra por dónde empezar.
-          </p>
-          <div className={styles.actions}>
-            <ButtonLink href={ROUTES.industries} size="lg" arrow>
-              Elegir industria
-            </ButtonLink>
-            <ButtonLink href={ROUTES.cvReview} size="lg" variant="ghost">
-              Revisar mi CV
-            </ButtonLink>
-          </div>
-        </HeroHeadline>
+        <h1 id={titleId} className={styles.title}>
+          Tu carrera <span className={styles.accent}>profesional</span> empieza aquí
+        </h1>
+        <p className={styles.lead}>
+          Entiende el sector, prepara las entrevistas y encuentra por dónde empezar.
+        </p>
+        <div className={styles.actions}>
+          <ButtonLink href={ROUTES.industries} size="lg" arrow>
+            Elegir industria
+          </ButtonLink>
+          <ButtonLink href={ROUTES.cvReview} size="lg" variant="ghost">
+            Revisar mi CV
+          </ButtonLink>
+        </div>
       </div>
 
       <div className={styles.scene} aria-hidden="true" data-testid="hero-scene">

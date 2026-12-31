@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { isOldEnough, parseBirthYear } from "@/lib/supabase/age";
-import { sanitizeAuthRedirect } from "@/lib/supabase/redirect";
+import { buildEntrarHref, sanitizeAuthRedirect } from "@/lib/supabase/auth-redirect";
 import { authOrigin } from "@/lib/site";
 
 /**
@@ -14,18 +14,12 @@ import { authOrigin } from "@/lib/site";
  */
 export async function requestMagicLink(formData: FormData) {
   const creating = formData.get("mode") === "crear";
+  const mode = creating ? "crear" : "entrar";
   const email = String(formData.get("email") ?? "")
     .trim()
     .toLowerCase();
-  const next = String(formData.get("next") ?? "/cuenta");
-  const safeNext = sanitizeAuthRedirect(next);
-  const back = (error: string) => {
-    const q = new URLSearchParams();
-    if (creating) q.set("modo", "crear");
-    q.set("error", error);
-    if (safeNext !== "/cuenta") q.set("next", safeNext);
-    return `/entrar?${q.toString()}`;
-  };
+  const safeNext = sanitizeAuthRedirect(String(formData.get("next") ?? ""));
+  const back = (error: string) => buildEntrarHref({ mode, error, next: safeNext });
 
   if (!/^\S+@\S+\.\S+$/.test(email)) redirect(back("email"));
   const birthYear = creating ? parseBirthYear(formData.get("birth_year")) : null;
@@ -56,5 +50,5 @@ export async function requestMagicLink(formData: FormData) {
     if (error.status === 429) redirect(back("limite"));
     if (error.status && error.status >= 500) redirect(back("servicio"));
   }
-  redirect(creating ? "/entrar?modo=crear&enviado=1" : "/entrar?enviado=1");
+  redirect(buildEntrarHref({ mode, enviado: true, next: safeNext }));
 }
