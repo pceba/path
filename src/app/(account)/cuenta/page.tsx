@@ -72,6 +72,7 @@ export default async function CuentaPage({
     return checked.ok ? [checked.value] : [];
   });
   const alerts = alertsRes.data;
+  const hasTargetIndustries = (profile.target_industries?.length ?? 0) > 0;
   const greeting = profile.display_name ? `Hola, ${profile.display_name}` : "Hola";
 
   return (
@@ -86,9 +87,10 @@ export default async function CuentaPage({
       {error && MESSAGES[error] ? <Notice tone="alert">{MESSAGES[error]}</Notice> : null}
 
       <div className={ui.grid}>
-        <div className={ui.wide}>
-          <OnboardingCard remoteApplications={apps.length} />
-        </div>
+        <OnboardingCard
+          remoteApplications={apps.length}
+          hasTargetIndustries={hasTargetIndustries}
+        />
 
         <div className={ui.wide}>
           <Card
