@@ -56,9 +56,34 @@ test.describe("active learning reading workbench and /estudio cockpit", () => {
       .getByRole("group", { name: "Herramientas de lectura" })
       .getByRole("button", { name: /Guardar|Guardado/ })
       .click();
-    await expect(
-      page.getByRole("region", { name: "Notas y marcador del capítulo" }).getByRole("textbox"),
-    ).toHaveValue("Repasar cifra del 72 % primer empleo en AEC 2025.");
+    const reloadedPanel = page.getByRole("region", { name: "Notas y marcador del capítulo" });
+    const reloadedNoteBox = reloadedPanel.getByRole("textbox");
+    await expect(reloadedNoteBox).toHaveValue("Repasar cifra del 72 % primer empleo en AEC 2025.");
+
+    // Clearing a note requires inline confirmation; Cancel and typing preserve the note.
+    const clearTrigger = reloadedPanel.getByRole("button", { name: "Borrar nota" });
+    await clearTrigger.click();
+    const clearConfirm = reloadedPanel.getByRole("group", { name: "Confirmar borrado de nota" });
+    await expect(clearConfirm).toBeVisible();
+    await expect(reloadedNoteBox).toHaveValue("Repasar cifra del 72 % primer empleo en AEC 2025.");
+
+    await clearConfirm.getByRole("button", { name: "Cancelar" }).click();
+    await expect(clearConfirm).toHaveCount(0);
+    await expect(clearTrigger).toBeFocused();
+    await expect(reloadedNoteBox).toHaveValue("Repasar cifra del 72 % primer empleo en AEC 2025.");
+
+    await clearTrigger.click();
+    await expect(clearConfirm).toBeVisible();
+    await reloadedNoteBox.click();
+    await reloadedNoteBox.type(" Extra.");
+    await expect(clearConfirm).toHaveCount(0);
+    await expect(reloadedNoteBox).toBeFocused();
+
+    await clearTrigger.click();
+    await clearConfirm.getByRole("button", { name: "Sí, borrar nota" }).click();
+    await expect(reloadedNoteBox).toHaveValue("");
+    await expect(clearTrigger).toBeDisabled();
+    await expect(reloadedNoteBox).toBeFocused();
   });
 
   test("ChapterQuickCheck reveals key answer and persists review status locally", async ({
@@ -126,6 +151,133 @@ test.describe("active learning reading workbench and /estudio cockpit", () => {
     await page.reload();
     await expect(page.locator('input[type="checkbox"][id^="plan-task-"]').first()).toBeChecked();
     await expect(page.getByText("Mi apunte clave de consultoría")).toBeVisible();
+  });
+
+  test("/estudio supports JSON export/reset/restore round trip, rejects invalid JSON, auto-syncs sprint tasks, and deep-links gym cards", async ({
+    page,
+  }) => {
+    await page.goto("/estudio");
+    await expect(page.getByRole("heading", { level: 1, name: "Mi estudio" })).toBeVisible();
+
+    // Seed all 11 study keys in browser storage via evaluate, then reload so cockpit reads them.
+    await page.evaluate(() => {
+      localStorage.setItem(
+        "path:guide-read",
+        JSON.stringify({ consultoria: ["como-funciona", "proceso"] }),
+      );
+      localStorage.setItem("path:exercise-done.v1", JSON.stringify(["consultoria"]));
+      localStorage.setItem(
+        "path:flashcards.v1",
+        JSON.stringify({ "fc-1": { box: 3, dueAt: Date.now() + 86_400_000, reviews: 3 } }),
+      );
+      localStorage.setItem(
+        "path:math-drill.v1",
+        JSON.stringify({
+          bestStreak: 6,
+          bestSprintScore: 10,
+          totalAttempted: 15,
+          totalCorrect: 13,
+        }),
+      );
+      localStorage.setItem(
+        "path.exhibit-drill.v1",
+        JSON.stringify({ masteredIds: ["saas-retencion"], roundsCompleted: 1 }),
+      );
+      localStorage.setItem(
+        "path:study-notes.v1",
+        JSON.stringify({
+          "consultoria/proceso": {
+            bookmarked: true,
+            note: "Apunte restaurable de consultoría",
+            title: "Consultoría: Proceso",
+            href: "/industrias/consultoria/proceso",
+            updatedAt: "2026-12-28T10:00:00.000Z",
+          },
+        }),
+      );
+      localStorage.setItem("path:quick-check.v1", JSON.stringify({ "qc-1": "mastered" }));
+      localStorage.setItem(
+        "path:study-plan.v1",
+        JSON.stringify({
+          industry: "consultoria",
+          horizon: "1-semana",
+          interviewDate: "2099-01-10",
+          completedTaskIds: ["consultoria:cv"],
+        }),
+      );
+      localStorage.setItem("path:study-activity.v1", JSON.stringify(["2026-12-28"]));
+      localStorage.setItem(
+        "path:question-practice.v1",
+        JSON.stringify({ "qb-1": { avgScore: 4, scores: { estructura: 4 }, attempts: 1 } }),
+      );
+      localStorage.setItem(
+        "path.practice.history.v1",
+        JSON.stringify([
+          { id: "ai-1", mode: "case", date: "2026-12-28T10:00:00Z", scores: { claridad: 5 } },
+        ]),
+      );
+    });
+    await page.reload();
+
+    // Auto-synced sprint tasks are checked automatically (proceso, simulador, gimnasio, preguntas, practica-ia) plus manual cv = 6/6.
+    await expect(page.getByText("6 de 6 pasos completados")).toBeVisible();
+    await expect(page.locator("#plan-task-consultoria\\:proceso")).toBeChecked();
+    await expect(page.locator("#plan-task-consultoria\\:simulador")).toBeChecked();
+    await expect(page.locator("#plan-task-consultoria\\:gimnasio")).toBeChecked();
+    await expect(page.locator("#plan-task-consultoria\\:cv")).toBeChecked();
+
+    // Gym cards deep-link directly to their section anchors.
+    await expect(page.getByRole("link", { name: /Abrir cálculo mental/ })).toHaveAttribute(
+      "href",
+      "/preparacion/ejercicios#gimnasio-h",
+    );
+    await expect(page.getByRole("link", { name: /Abrir Exhibit Drill/ })).toHaveAttribute(
+      "href",
+      "/preparacion/ejercicios#exhibit-drill-h",
+    );
+    await expect(page.getByRole("link", { name: /Repasar tarjetas/ })).toHaveAttribute(
+      "href",
+      "/preparacion/ejercicios#flashcards-h",
+    );
+
+    // Download JSON backup.
+    const downloadPromise = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Descargar copia local (JSON)" }).click();
+    const download = await downloadPromise;
+    const downloadPath = await download.path();
+    expect(downloadPath).toBeTruthy();
+
+    // Reset local data.
+    await page.getByRole("button", { name: "Reiniciar estudio local" }).click();
+    await page.getByRole("button", { name: "Sí, borrar estudio local" }).click();
+    await expect(page.getByText("0 de 9 pasos completados")).toBeVisible();
+    await expect(page.getByText("Apunte restaurable de consultoría")).toBeHidden();
+
+    // Upload invalid JSON with prototype-pollution key -> rejected with Spanish error, data stays empty.
+    const fileInput = page.locator('input[type="file"][accept=".json,application/json"]');
+    await fileInput.setInputFiles({
+      name: "malicious.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(
+        '{"version":1,"exportedAt":"2026-12-28T10:00:00.000Z","__proto__":{"polluted":true},"keys":{}}',
+      ),
+    });
+    await expect(
+      page.getByRole("status").filter({ hasText: /claves no permitidas/i }),
+    ).toBeVisible();
+
+    // Upload the downloaded valid backup -> preview appears -> confirm restores immediately without reload.
+    await fileInput.setInputFiles(downloadPath!);
+    const restoreRegion = page.getByRole("region", { name: "Confirmar restauración local" });
+    await expect(restoreRegion).toBeVisible();
+    await expect(restoreRegion.getByText("Capítulos leídos", { exact: true })).toBeVisible();
+    await restoreRegion.getByRole("button", { name: "Sí, restaurar copia" }).click();
+
+    await expect(
+      page.getByRole("status").filter({ hasText: /Copia local restaurada/i }),
+    ).toBeVisible();
+    await expect(page.getByText("6 de 6 pasos completados")).toBeVisible();
+    await expect(page.getByText("Apunte restaurable de consultoría")).toBeVisible();
   });
 
   test("/estudio has zero horizontal overflow and zero WCAG 2.2 AA violations at 1280 px & 375 px", async ({

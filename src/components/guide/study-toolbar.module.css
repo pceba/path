@@ -214,3 +214,27 @@
 .secondaryBtn {
   composes: button secondary from "@/components/ui/button.module.css";
 }
+
+.confirmGroup {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.confirmGroup:focus-visible {
+  outline: var(--focus-ring-w) solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.confirmText {
+  margin: 0;
+  color: var(--color-text-body);
+  font: 400 var(--text-xs) / 1.4 var(--font-sans);
+}
+
+.confirmActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}

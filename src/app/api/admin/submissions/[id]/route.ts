@@ -26,15 +26,19 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   }
 
   const nowIso = new Date().toISOString();
+  const patch: Record<string, unknown> = {
+    status: validation.value.status,
+    reviewed_by: session.userId,
+    reviewed_at: nowIso,
+    updated_at: nowIso,
+  };
+  if (validation.value.reviewNote !== undefined) {
+    patch.review_note = validation.value.reviewNote;
+  }
+
   const { data, error } = await session.supabase
     .from("submissions")
-    .update({
-      status: validation.value.status,
-      review_note: validation.value.reviewNote,
-      reviewed_by: session.userId,
-      reviewed_at: nowIso,
-      updated_at: nowIso,
-    })
+    .update(patch)
     .eq("id", id)
     .select("id, status, review_note, reviewed_at, updated_at")
     .maybeSingle();
