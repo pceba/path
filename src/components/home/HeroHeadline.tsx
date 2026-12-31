@@ -157,11 +157,7 @@ export function HeroHeadline({
       {children}
       {words.length > 1 ? (
         <span className={styles.pauseWrap}>
-          <Button
-            variant="secondary"
-            aria-pressed={userPaused}
-            onClick={() => setUserPaused((value) => !value)}
-          >
+          <Button variant="secondary" onClick={() => setUserPaused((value) => !value)}>
             {userPaused ? "Reanudar el titular" : "Pausar el titular"}
           </Button>
         </span>

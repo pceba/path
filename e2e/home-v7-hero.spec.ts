@@ -103,7 +103,7 @@ test.describe("hero headline and conversion", () => {
     await page.mouse.move(1, 1);
     const pauseButton = hero(page).getByRole("button", { name: "Pausar el titular" });
     await expect(pauseButton).toBeVisible();
-    await expect(pauseButton).toHaveAttribute("aria-pressed", "false");
+    await expect(pauseButton).not.toHaveAttribute("aria-pressed");
     const first = await activeWord(page);
     await expect.poll(() => activeWord(page), { timeout: 5000 }).not.toBe(first);
 
@@ -115,7 +115,7 @@ test.describe("hero headline and conversion", () => {
     await pauseButton.click();
     const resumeButton = hero(page).getByRole("button", { name: "Reanudar el titular" });
     await expect(resumeButton).toBeVisible();
-    await expect(resumeButton).toHaveAttribute("aria-pressed", "true");
+    await expect(resumeButton).not.toHaveAttribute("aria-pressed");
     const pausedWord = await activeWord(page);
 
     // Move pointer out and blur focus: rotation must stay paused.
@@ -127,7 +127,7 @@ test.describe("hero headline and conversion", () => {
     // Resume from the same paused word, then allow rotation to continue.
     await resumeButton.click();
     await expect(pauseButton).toBeVisible();
-    await expect(pauseButton).toHaveAttribute("aria-pressed", "false");
+    await expect(pauseButton).not.toHaveAttribute("aria-pressed");
     expect(await activeWord(page)).toBe(pausedWord);
     await pauseButton.evaluate((el) => (el as HTMLElement).blur());
     await page.mouse.move(1, 1);

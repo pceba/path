@@ -122,6 +122,18 @@
 .bookmarkBtn {
   composes: chip from "@/components/ui/chip.module.css";
 }
+.bookmarkBtn[data-bookmarked="true"] {
+  background: var(--color-text);
+  border-color: var(--color-text);
+  color: var(--color-bg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .bookmarkBtn[data-bookmarked="true"]:hover {
+    background: var(--color-text);
+    border-color: var(--color-text);
+    color: var(--color-bg);
+  }
+}
 
 .closeBtn {
   display: inline-grid;

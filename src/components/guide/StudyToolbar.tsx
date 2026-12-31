@@ -138,8 +138,10 @@ export function StudyToolbar({ noteKey }: StudyToolbarProps) {
         onClick={() => toggleStudyFontSize()}
       >
         <span className={styles.controlInner}>
-          <span className={styles.sizeMark}>{isLarge ? "A+" : "A"}</span>
-          <span className="sr-only"> tamaño de texto</span>
+          <span className={styles.sizeMark} aria-hidden="true">
+            {isLarge ? "A+" : "A"}
+          </span>
+          <span className="sr-only">Tamaño de texto grande</span>
         </span>
       </button>
 
@@ -298,7 +300,7 @@ export function ChapterNotesPanel({ noteKey, title, href }: StudyToolbarProps) {
         <button
           type="button"
           className={styles.bookmarkBtn}
-          aria-pressed={isBookmarked}
+          data-bookmarked={isBookmarked ? "true" : undefined}
           onClick={handleToggleBookmark}
         >
           <Icon
