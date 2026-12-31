@@ -68,6 +68,9 @@ describe("validateSubmissionReview", () => {
     const missing = validateSubmissionReview({ status: "rejected", reviewNote: "" });
     expect(missing.ok).toBe(false);
 
+    const omitted = validateSubmissionReview({ status: "rejected" });
+    expect(omitted.ok).toBe(false);
+
     const valid = validateSubmissionReview({
       status: "rejected",
       reviewNote: "Enlace roto o duplicado.",
@@ -78,11 +81,39 @@ describe("validateSubmissionReview", () => {
     });
   });
 
-  it("allows approval without a note", () => {
+  it("omits reviewNote when not provided so existing stored notes are preserved", () => {
     const res = validateSubmissionReview({ status: "approved" });
     expect(res).toEqual({
       ok: true,
+      value: { status: "approved" },
+    });
+    if (res.ok) {
+      expect("reviewNote" in res.value).toBe(false);
+    }
+  });
+
+  it("clears reviewNote to null when an explicit empty string is provided on non-rejected statuses", () => {
+    const approved = validateSubmissionReview({ status: "approved", reviewNote: "   " });
+    expect(approved).toEqual({
+      ok: true,
       value: { status: "approved", reviewNote: null },
+    });
+
+    const archived = validateSubmissionReview({ status: "archived", review_note: "" });
+    expect(archived).toEqual({
+      ok: true,
+      value: { status: "archived", reviewNote: null },
+    });
+  });
+
+  it("trims and preserves non-empty reviewNote values", () => {
+    const res = validateSubmissionReview({
+      status: "archived",
+      reviewNote: "  Verificado con la asociación.  ",
+    });
+    expect(res).toEqual({
+      ok: true,
+      value: { status: "archived", reviewNote: "Verificado con la asociación." },
     });
   });
 });

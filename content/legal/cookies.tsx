@@ -4,6 +4,7 @@
  * set only after sign-in. No analytics cookies, no ads, no third-party tracking scripts.
  */
 import Link from "next/link";
+import styles from "@/app/(public)/legal/legal.module.css";
 
 export function CookiesBody() {
   return (
@@ -20,26 +21,34 @@ export function CookiesBody() {
         En Path solo usamos cookies <strong>estrictamente necesarias</strong>. Si navegas sin
         iniciar sesión, no instalamos ninguna cookie en tu dispositivo.
       </p>
-      <table tabIndex={0} aria-label="Cookies y almacenamiento técnico">
-        <thead>
-          <tr>
-            <th>Cookie</th>
-            <th>Para qué sirve</th>
-            <th>Cuándo se instala</th>
-            <th>Duración</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>
-              <code>sb-...-auth-token</code> (puede dividirse en varias partes)
-            </td>
-            <td>Mantener tu sesión iniciada (Supabase Auth)</td>
-            <td>Solo después de entrar con tu enlace de acceso</td>
-            <td>Sesión; se renueva mientras uses la cuenta y se borra al cerrar sesión</td>
-          </tr>
-        </tbody>
-      </table>
+      <div
+        className={styles.tableWrap}
+        tabIndex={0}
+        role="region"
+        aria-label="Cookies y almacenamiento técnico"
+      >
+        <table>
+          <caption className="sr-only">Cookies estrictamente necesarias</caption>
+          <thead>
+            <tr>
+              <th scope="col">Cookie</th>
+              <th scope="col">Para qué sirve</th>
+              <th scope="col">Cuándo se instala</th>
+              <th scope="col">Duración</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">
+                <code>sb-...-auth-token</code> (puede dividirse en varias partes)
+              </th>
+              <td>Mantener tu sesión iniciada (Supabase Auth)</td>
+              <td>Solo después de entrar con tu enlace de acceso</td>
+              <td>Sesión; se renueva mientras uses la cuenta y se borra al cerrar sesión</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2>3. Sin seguimiento y contadores agregados en servidor</h2>
       {/* [pendiente de revisión legal]: confirmar con la guía de cookies de la AEPD que los contadores agregados en servidor sin cookies, sin IP ni acceso al almacenamiento del dispositivo quedan exentos de consentimiento bajo el art. 22.2 LSSI (ver 05 §4). */}
