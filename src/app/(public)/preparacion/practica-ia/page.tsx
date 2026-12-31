@@ -61,9 +61,9 @@ export default async function PracticePage({ searchParams }: { searchParams: Sea
               Solo se quedan tus puntuaciones, en este navegador, para ver tu progreso.
             </li>
             <li>
-              <strong>Paga tu proveedor, no nosotros.</strong> En el EEE recomendamos usar una clave
-              de pago de Gemini (por privacidad y términos de datos); con Anthropic u OpenAI también
-              pagas por uso.
+              <strong>Pagas a tu proveedor, no a nosotros.</strong> En el EEE recomendamos usar una
+              clave de pago de Gemini (por privacidad y términos de datos); con Anthropic u OpenAI
+              también pagas por uso.
             </li>
           </ul>
         </PageHeader>
