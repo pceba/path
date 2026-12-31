@@ -18,12 +18,13 @@ select is(
   array[
     'bump_metric',
     'confirm_newsletter',
+    'is_feature_enabled',
     'published_interview_debriefs',
     'submit_public_submission',
     'unsubscribe_alerts',
     'unsubscribe_newsletter'
   ],
-  'anon can execute the six public functions and nothing else'
+  'anon can execute the seven public functions and nothing else'
 );
 
 select is(
@@ -40,13 +41,14 @@ select is(
     'delete_my_account',
     'is_admin_aal2',
     'is_adult_declared',
+    'is_feature_enabled',
     'is_old_enough',
     'published_interview_debriefs',
     'submit_public_submission',
     'unsubscribe_alerts',
     'unsubscribe_newsletter'
   ],
-  'authenticated adds the account, the two policy checks, the age check and the /admin summary'
+  'authenticated adds the account, the policy checks, the age check and the /admin summary'
 );
 
 select is_empty(
