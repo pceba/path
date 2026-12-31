@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { elapsedSeconds, formatClock, milestoneMessage } from "@/lib/practice/timer";
-import { Button } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
 import styles from "./practice.module.css";
 
 /**

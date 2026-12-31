@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { Button, Tag } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Tag } from "@/components/ui/Tag";
 import { nextRovingIndex } from "@/lib/a11y/focus";
 import { useHydrated } from "@/lib/browser/use-hydrated";
 import {

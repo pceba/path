@@ -1,4 +1,4 @@
-import type { TimelineStep } from "@/components/ui";
+import type { TimelineStep } from "@/components/ui/Timeline";
 import styles from "./guide-visuals.module.css";
 
 /** A deal in four stages, left to right on desktop and top to bottom on phones. */

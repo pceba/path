@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { Scene } from "@/components/art/Scene";
-import { ButtonLink, Notice, Page, PageHeader, Panel, Text } from "@/components/ui";
+import { ButtonLink } from "@/components/ui/Button";
+import { Panel } from "@/components/ui/Form";
+import { Notice } from "@/components/ui/Notice";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Text } from "@/components/ui/Typography";
 import { createClient } from "@/lib/supabase/server";
 import styles from "@/components/alerts/alerts.module.css";
 

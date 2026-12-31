@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRef, useState, useSyncExternalStore, type RefObject } from "react";
-import { Button, Tag } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Tag } from "@/components/ui/Tag";
 import { useFocusOnTransition } from "@/lib/a11y/focus";
 import { getIndustryMeta } from "../../../content/catalog-meta";
 import { QUESTIONS, QUIZ_INDUSTRIES, type QuizIndustry } from "@/lib/quiz/questions";

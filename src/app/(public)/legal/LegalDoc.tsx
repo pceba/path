@@ -5,7 +5,10 @@
 import type { ReactNode } from "react";
 import { hasUnresolvedPlaceholders } from "../../../../content/legal/controller";
 import styles from "./legal.module.css";
-import { Callout, Page, PageHeader, Prose } from "@/components/ui";
+import { Callout } from "@/components/ui/Callout";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Prose } from "@/components/ui/Typography";
 
 export function LegalDoc({
   kicker,

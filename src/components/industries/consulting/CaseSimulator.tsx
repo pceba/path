@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { Callout } from "@/components/ui";
+import { Callout } from "@/components/ui/Callout";
 import { useFocusOnTransition } from "@/lib/a11y/focus";
 import { markExerciseDone } from "@/lib/exercises/done-store";
 import {

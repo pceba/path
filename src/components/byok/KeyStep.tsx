@@ -4,7 +4,10 @@ import { useRef, useState, type ReactNode } from "react";
 import { useFocusOnTransition } from "@/lib/a11y/focus";
 import { maskKey, PROVIDER_IDS, PROVIDERS, type ProviderId } from "@/lib/byok";
 import { removeKey, storeKey, type StoredKey } from "@/lib/byok/use-key";
-import { Button, Checkbox, Field, Input, Segmented, toast } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Checkbox, Field, Input } from "@/components/ui/Form";
+import { Segmented } from "@/components/ui/Segmented";
+import { toast } from "@/components/ui/Toast";
 import { Step } from "@/components/tool-steps/Steps";
 import styles from "./key-step.module.css";
 

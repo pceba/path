@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatDate } from "@/components/ui";
+import { formatDate } from "@/components/ui/Sources";
 import { getIndustry, RESOURCE_TYPES, resourcesFor, type Resource } from "../../../content/catalog";
 import styles from "./nav.module.css";
 

@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Bubbles } from "@/components/practice/ChatPanel";
 import { announce, clearAnnouncements, LiveRegionHost } from "./LiveRegion";
-import { Notice } from "./Form";
+import { Notice } from "./Notice";
 
 const html = (el: React.ReactElement) => renderToStaticMarkup(el);
 

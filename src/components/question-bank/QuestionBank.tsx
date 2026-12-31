@@ -1,17 +1,13 @@
 import Link from "next/link";
 import { Scene } from "@/components/art/Scene";
-import {
-  Button,
-  ButtonLink,
-  Chip,
-  EmptyState,
-  FilterBar,
-  FilterGroup,
-  Notice,
-  Page,
-  PageHeader,
-  ROUTES,
-} from "@/components/ui";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { FilterBar, FilterGroup } from "@/components/ui/FilterBar";
+import { Notice } from "@/components/ui/Notice";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { ROUTES } from "@/components/ui/site-data";
 import {
   bankHref,
   countByType,

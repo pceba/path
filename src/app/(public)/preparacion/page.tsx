@@ -4,7 +4,9 @@ import { SceneCards, type SceneCard } from "@/components/art/SceneCards";
 import { PREP_PHOTOS } from "@/components/guide/prep-photos";
 import { PrepLibrary, type PrepCard } from "@/components/library/PrepLibrary";
 import { ResumeStudyBanner } from "@/components/study/ResumeStudyBanner";
-import { Page, PageHeader, ROUTES } from "@/components/ui";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { ROUTES } from "@/components/ui/site-data";
 import styles from "./preparacion.module.css";
 import { getIndustry, INDUSTRIES, PREP_GUIDES, prepHref } from "../../../../content/catalog";
 

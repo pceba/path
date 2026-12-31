@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { Scene } from "@/components/art/Scene";
 import { CalendarView } from "@/components/calendar/CalendarView";
-import { Colophon, Page, PageHeader, ReviewedBy, SourceList } from "@/components/ui";
+import { Colophon } from "@/components/ui/Colophon";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { SourceList } from "@/components/ui/SourceList";
+import { ReviewedBy } from "@/components/ui/Sources";
 import { loadProgrammes } from "@/lib/calendar/programmes";
 import { COMPANY_REFS } from "@/lib/companies/data";
 

@@ -1,4 +1,4 @@
-import { Skeleton } from "@/components/ui";
+import { Skeleton } from "@/components/ui/Skeleton";
 import admin from "./admin.module.css";
 import styles from "./loading.module.css";
 

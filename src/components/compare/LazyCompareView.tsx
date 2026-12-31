@@ -1,6 +1,7 @@
 "use client";
 
-import { Button, useDynamicModule } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { useDynamicModule } from "@/components/ui/useDynamicModule";
 import type { IndustrySlug } from "../../../content/catalog-meta";
 
 const loadCompareView = () => import("./CompareView").then((m) => m.CompareView);

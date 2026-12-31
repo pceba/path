@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Tag } from "@/components/ui";
+import { Tag } from "@/components/ui/Tag";
 import {
   practiceHref,
   QUESTION_TYPES,

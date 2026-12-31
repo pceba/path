@@ -6,17 +6,14 @@ import { ErrorReportLink } from "@/components/guide/ErrorReportLink";
 import { GuideToc } from "@/components/guide/GuideToc";
 import { ReadingProgress } from "@/components/guide/ReadingProgress";
 import { JsonLd } from "@/components/seo/JsonLd";
-import {
-  ButtonLink,
-  Callout,
-  Colophon,
-  formatDate,
-  Page,
-  PageHeader,
-  ReviewedBy,
-  ROUTES,
-  Tag,
-} from "@/components/ui";
+import { ButtonLink } from "@/components/ui/Button";
+import { Callout } from "@/components/ui/Callout";
+import { Colophon } from "@/components/ui/Colophon";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { ROUTES } from "@/components/ui/site-data";
+import { formatDate, ReviewedBy } from "@/components/ui/Sources";
+import { Tag } from "@/components/ui/Tag";
 import { articleJsonLd, breadcrumbJsonLd, canonicalUrl } from "@/lib/seo/structured-data";
 import styles from "./cv.module.css";
 

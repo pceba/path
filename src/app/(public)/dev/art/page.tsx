@@ -8,7 +8,9 @@ import {
 } from "@/components/art";
 import { Icon, ICON_LABELS, ICON_NAMES } from "@/components/icons";
 import { CoverArt } from "@/components/marketing/CoverArt";
-import { EmptyState, Heading, Page, Text } from "@/components/ui";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Page } from "@/components/ui/Page";
+import { Heading, Text } from "@/components/ui/Typography";
 import { getIndustry } from "../../../../../content/catalog";
 import styles from "./art-gallery.module.css";
 

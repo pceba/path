@@ -3,15 +3,11 @@
 import type { StaticImageData } from "next/image";
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
-import {
-  Button,
-  Chip,
-  EmptyState,
-  FilterBar,
-  FilterGroup,
-  SearchField,
-  useFilterParams,
-} from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { FilterBar, FilterGroup, SearchField } from "@/components/ui/FilterBar";
+import { useFilterParams } from "@/components/ui/useFilterParams";
 import { EmptyArt } from "@/components/art";
 import { useSaved } from "./saved";
 import { LibraryEntry } from "./Entry";

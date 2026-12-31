@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { INDUSTRIES } from "../../../../content/catalog";
 import { Scene } from "@/components/art/Scene";
-import { ButtonLink, Heading, Page, PageHeader, ROUTES } from "@/components/ui";
+import { ButtonLink } from "@/components/ui/Button";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { ROUTES } from "@/components/ui/site-data";
+import { Heading } from "@/components/ui/Typography";
 import buttonStyles from "@/components/ui/button.module.css";
 import styles from "./para-empresas.module.css";
 

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Button, toast } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { toast } from "@/components/ui/Toast";
 import { hasSessionCookie } from "@/components/ui/session-state";
 import { firmToApplication, type TrackedFirm } from "@/lib/companies/tracker";
 import { addPostingApplication } from "@/lib/tracker/actions";

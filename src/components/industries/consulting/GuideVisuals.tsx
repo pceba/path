@@ -1,4 +1,4 @@
-import type { TimelineStep } from "@/components/ui";
+import type { TimelineStep } from "@/components/ui/Timeline";
 import styles from "./guide-visuals.module.css";
 
 /**

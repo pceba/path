@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { Scene } from "@/components/art/Scene";
 import { PracticeApp } from "@/components/practice/PracticeApp";
 import { MODE_META, type ModeId } from "@/lib/practice/mode-meta";
-import { Page, PageActionSlot, PageHeader, ROUTES } from "@/components/ui";
+import { Page } from "@/components/ui/Page";
+import { PageActionSlot } from "@/components/ui/PageAction";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { ROUTES } from "@/components/ui/site-data";
 import styles from "./practica.module.css";
 
 export const metadata: Metadata = {

@@ -3,22 +3,16 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { Icon } from "@/components/icons";
-import {
-  announce,
-  Button,
-  ButtonLink,
-  Chip,
-  Dialog,
-  EmptyState,
-  FilterBar,
-  FilterGroup,
-  Notice,
-  SearchField,
-  Segmented,
-  SortSelect,
-  Tag,
-  toast,
-} from "@/components/ui";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
+import { Dialog } from "@/components/ui/Dialog";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { FilterBar, FilterGroup, SearchField, SortSelect } from "@/components/ui/FilterBar";
+import { announce } from "@/components/ui/LiveRegion";
+import { Notice } from "@/components/ui/Notice";
+import { Segmented } from "@/components/ui/Segmented";
+import { Tag } from "@/components/ui/Tag";
+import { toast } from "@/components/ui/Toast";
 import { CompanyLogo } from "@/components/companies/CompanyLogo";
 import { RouteArt } from "@/components/data-views/RouteArt";
 import { matchCompany, type CompanyRef } from "@/lib/companies/match";

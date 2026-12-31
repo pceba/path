@@ -25,7 +25,11 @@ import {
   updateActive,
   type ProfileBook,
 } from "@/lib/match/profiles";
-import { Button, Checkbox, Field, Fieldset, Input, Notice, Tag, toast } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Checkbox, Field, Fieldset, Input } from "@/components/ui/Form";
+import { Notice } from "@/components/ui/Notice";
+import { Tag } from "@/components/ui/Tag";
+import { toast } from "@/components/ui/Toast";
 import { Step, Steps } from "@/components/tool-steps/Steps";
 import { CvDrop } from "./CvDrop";
 import { cvKind, hasActiveCriteria, parseCv, rankPostings } from "./engine";

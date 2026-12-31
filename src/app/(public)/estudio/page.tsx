@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Scene } from "@/components/art/Scene";
 import { StudyCockpit, StudyCockpitSkeleton } from "@/components/study/StudyCockpit";
-import { Page, PageHeader, ROUTES } from "@/components/ui";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { ROUTES } from "@/components/ui/site-data";
 import styles from "@/components/study/study-cockpit.module.css";
 
 export const metadata: Metadata = {

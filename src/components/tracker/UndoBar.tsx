@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { Button } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
 import styles from "./tracker.module.css";
 
 const SECONDS = 8;

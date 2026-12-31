@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Card, Chip } from "@/components/ui";
+import { Card } from "@/components/ui/Card";
+import { Chip } from "@/components/ui/Chip";
 import {
   INDUSTRY_META,
   pageHref,

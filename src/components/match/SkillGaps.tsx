@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { EmptyArt } from "@/components/art";
-import { EmptyState, formatDate, Tag } from "@/components/ui";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { formatDate } from "@/components/ui/Sources";
+import { Tag } from "@/components/ui/Tag";
 import type { Industry } from "@/lib/generated/Industry";
 import { skillGaps, type GapItem } from "@/lib/match/gaps";
 import { gapKey, type ResolvedLink } from "@/lib/match/gap-links";

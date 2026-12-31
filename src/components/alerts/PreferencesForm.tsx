@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useSyncExternalStore } from "react";
-import { Checkbox, Field, Fieldset, Input, SubmitButton } from "@/components/ui";
+import { Checkbox, Field, Fieldset, Input } from "@/components/ui/Form";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 import { loadProfile } from "@/components/match/profile-store";
 import { ALERT_INDUSTRIES, toUiIndustry } from "@/lib/alerts/industries";
 import { LIMITS } from "@/lib/alerts/validate";

@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Encaje } from "@/components/match/Encaje";
 import { SAMPLE_POSTINGS } from "@/components/match/sample-postings";
-import { Page, PageHeader, Shell } from "@/components/ui";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Shell } from "@/components/ui/Shell";
 import { fetchPostings } from "@/lib/postings/query";
 
 export const metadata: Metadata = { title: "Tu encaje (desarrollo)", robots: { index: false } };

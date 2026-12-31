@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Children, type ComponentProps, type ReactNode } from "react";
 import type { MDXComponents } from "mdx/types";
 import { CompanyLogo } from "@/components/companies/CompanyLogo";
-import { uiMdxComponents } from "@/components/ui";
+import { uiMdxComponents } from "@/components/ui/mdx";
 import { companyByName, companyHref, companyLogo } from "@/lib/companies/data";
 import { ComparisonTable, StudyCards } from "./StudyCards";
 import { textOf } from "./headings";

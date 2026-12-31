@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { OutlinePage } from "@/components/outline/Outline";
-import { ROUTES } from "@/components/ui";
+import { ROUTES } from "@/components/ui/site-data";
 
 export const metadata: Metadata = {
   title: "Práctica en pareja",

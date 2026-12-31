@@ -12,7 +12,11 @@ import { getModeMeta, START_MESSAGE, type ModeId, type ModeMeta } from "@/lib/pr
 import { loadModeRuntime } from "@/lib/practice/mode-runtime";
 import { recordSession, useHistory } from "@/lib/practice/use-history";
 import { KeyStep } from "@/components/byok/KeyStep";
-import { Button, Notice, Tag, toast, useDynamicModule } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Notice } from "@/components/ui/Notice";
+import { Tag } from "@/components/ui/Tag";
+import { toast } from "@/components/ui/Toast";
+import { useDynamicModule } from "@/components/ui/useDynamicModule";
 import { Steps } from "@/components/tool-steps/Steps";
 import { Bubbles } from "./ChatPanel";
 import { ModePicker } from "./ModePicker";

@@ -1,4 +1,4 @@
-import type { Source } from "@/components/ui";
+import type { Source } from "@/components/ui/Sources";
 
 /** Front matter shared by every investment-banking section (AGENTS.md rule 8). */
 export const meta = {

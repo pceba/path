@@ -1,16 +1,13 @@
 import type { Metadata } from "next";
 import { Scene } from "@/components/art/Scene";
 import { EventList } from "@/components/events/EventList";
-import {
-  Chip,
-  Colophon,
-  FilterBar,
-  FilterGroup,
-  Page,
-  PageHeader,
-  ReviewedBy,
-  SourceList,
-} from "@/components/ui";
+import { Chip } from "@/components/ui/Chip";
+import { Colophon } from "@/components/ui/Colophon";
+import { FilterBar, FilterGroup } from "@/components/ui/FilterBar";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { SourceList } from "@/components/ui/SourceList";
+import { ReviewedBy } from "@/components/ui/Sources";
 import {
   citiesOf,
   filterEvents,

@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
 import { downloadBlobFile } from "@/lib/browser/download";
 import { INDUSTRY_LABELS } from "@/lib/postings/types";
 import { nextStepsIcs, toCsv } from "@/lib/tracker/insights";

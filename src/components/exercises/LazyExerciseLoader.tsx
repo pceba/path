@@ -9,7 +9,9 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
-import { Button, Notice, useDynamicModule } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Notice } from "@/components/ui/Notice";
+import { useDynamicModule } from "@/components/ui/useDynamicModule";
 
 const LOADING_SHELL_STYLE: CSSProperties = {
   padding: "var(--space-6)",

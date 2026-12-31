@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { Scene } from "@/components/art/Scene";
-import { Chip, FilterGroup, formatDate, Page, PageHeader, ROUTES } from "@/components/ui";
+import { Chip } from "@/components/ui/Chip";
+import { FilterGroup } from "@/components/ui/FilterBar";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { ROUTES } from "@/components/ui/site-data";
+import { formatDate } from "@/components/ui/Sources";
 import { ResourceLibrary, type ResourceCard } from "@/components/library/ResourceLibrary";
 import { getIndustry, INDUSTRIES, RESOURCE_TYPES, resourcesFor } from "../../../../content/catalog";
 import styles from "./recursos.module.css";

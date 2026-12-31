@@ -1,18 +1,14 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getServerAuth } from "@/lib/supabase/server";
-import {
-  ButtonLink,
-  Card,
-  Field,
-  Input,
-  Notice,
-  Page,
-  PageHeader,
-  Panel,
-  SubmitButton,
-  Tag,
-} from "@/components/ui";
+import { ButtonLink } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Field, Input, Panel } from "@/components/ui/Form";
+import { Notice } from "@/components/ui/Notice";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { SubmitButton } from "@/components/ui/SubmitButton";
+import { Tag } from "@/components/ui/Tag";
 import { EncajeCard } from "@/components/account/EncajeCard";
 import { IndustryCheckboxes } from "@/components/account/IndustryCheckboxes";
 import { OnboardingCard } from "@/components/account/OnboardingCard";

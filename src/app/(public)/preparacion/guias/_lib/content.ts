@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { MDXComponents } from "mdx/types";
 import type { ComponentType } from "react";
-import type { Source } from "@/components/ui";
+import type { Source } from "@/components/ui/Sources";
 import type { PrepSlug } from "../../../../../../content/catalog";
 
 /**

@@ -2,18 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import {
-  Checkbox,
-  Field,
-  Fieldset,
-  Input,
-  Notice,
-  Page,
-  PageHeader,
-  Panel,
-  ROUTES,
-  SubmitButton,
-} from "@/components/ui";
+import { Checkbox, Field, Fieldset, Input, Panel } from "@/components/ui/Form";
+import { Notice } from "@/components/ui/Notice";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { ROUTES } from "@/components/ui/site-data";
+import { SubmitButton } from "@/components/ui/SubmitButton";
 import { IndustryCheckboxes } from "@/components/account/IndustryCheckboxes";
 import { completeOnboarding } from "../actions";
 import styles from "../../account.module.css";

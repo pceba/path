@@ -9,7 +9,10 @@ import { LazyFlashcardDrill } from "@/components/exercises/LazyFlashcardDrill";
 import { LazyMathDrill } from "@/components/exercises/LazyMathDrill";
 import { INDUSTRY_NOTES } from "@/components/home/industries/notes";
 import { HubExerciseStatus } from "@/components/study/HubExerciseStatus";
-import { Page, PageHeader, ROUTES, Tag } from "@/components/ui";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { ROUTES } from "@/components/ui/site-data";
+import { Tag } from "@/components/ui/Tag";
 import styles from "./ejercicios.module.css";
 
 export const metadata: Metadata = {

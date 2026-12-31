@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Callout } from "./Callout";
 import { PullQuote, uiMdxComponents } from "./mdx";
-import { SourceList } from "./Sources";
+import { SourceList } from "./SourceList";
 
 const html = (el: React.ReactElement) => renderToStaticMarkup(el);
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { toast } from "@/components/ui";
+import { toast } from "@/components/ui/Toast";
 import { savePosting, unsavePosting } from "@/lib/saved/actions";
 import { withoutSaved, withSaved } from "@/lib/saved/store";
 import { draftFromPosting } from "@/lib/saved/validate";

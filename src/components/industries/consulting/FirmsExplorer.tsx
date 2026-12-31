@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import { CompanyLogo } from "@/components/companies/CompanyLogo";
-import { Chip, Cite, FilterGroup } from "@/components/ui";
+import { Chip } from "@/components/ui/Chip";
+import { FilterGroup } from "@/components/ui/FilterBar";
+import { Cite } from "@/components/ui/Sources";
 import type { Firm } from "../../../../content/industrias/consultoria/firms";
 import styles from "./firms.module.css";
 

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Scene } from "@/components/art/Scene";
-import { Page, PageHeader, ROUTES } from "@/components/ui";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { ROUTES } from "@/components/ui/site-data";
 import { Quiz } from "@/components/quiz/Quiz";
 
 export const metadata: Metadata = {

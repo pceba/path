@@ -1,16 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Button,
-  Chip,
-  FilterBar,
-  FilterGroup,
-  Input,
-  Segmented,
-  Sheet,
-  Text,
-} from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
+import { FilterBar, FilterGroup } from "@/components/ui/FilterBar";
+import { Input } from "@/components/ui/Form";
+import { Segmented } from "@/components/ui/Segmented";
+import { Sheet } from "@/components/ui/Sheet";
+import { Text } from "@/components/ui/Typography";
 
 /** Interactive demos for `/dev/ui`: the primitives that hold state need a client wrapper. */
 

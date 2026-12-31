@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { announce, Button } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { announce } from "@/components/ui/LiveRegion";
 import { useReturnFocus } from "@/lib/a11y/focus";
 import {
   formatRehearsalScore,

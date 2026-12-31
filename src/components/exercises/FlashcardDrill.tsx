@@ -8,7 +8,8 @@ import {
   useSyncExternalStore,
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
-import { Button, Tag } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Tag } from "@/components/ui/Tag";
 import { nextRovingIndex, useFocusOnTransition } from "@/lib/a11y/focus";
 import {
   countMastered,

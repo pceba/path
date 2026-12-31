@@ -1,5 +1,5 @@
 import { Icon } from "@/components/icons";
-import { EmptyState } from "@/components/ui";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { formatDate } from "@/components/ui/Sources";
 import { formatRange } from "@/lib/events/events";
 import { FORMAT_LABELS, KIND_LABELS, type CareerEvent, type EventStatus } from "@/lib/events/types";

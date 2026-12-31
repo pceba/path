@@ -22,7 +22,13 @@ import {
   type CvSections,
   type SectionId,
 } from "@/lib/cv-review/sections";
-import { Button, Checkbox, Chip, EmptyState, Field, Notice, Tag, toast } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Checkbox, Field } from "@/components/ui/Form";
+import { Notice } from "@/components/ui/Notice";
+import { Tag } from "@/components/ui/Tag";
+import { toast } from "@/components/ui/Toast";
 import { CvDrop } from "@/components/match/CvDrop";
 import { Step, Steps } from "@/components/tool-steps/Steps";
 import { ReviewResult } from "./ReviewResult";

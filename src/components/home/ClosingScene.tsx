@@ -1,5 +1,7 @@
 import Image from "next/image";
-import { ButtonLink, PathSymbol, ROUTES } from "@/components/ui";
+import { ButtonLink } from "@/components/ui/Button";
+import { PathSymbol } from "@/components/ui/PathSymbol";
+import { ROUTES } from "@/components/ui/site-data";
 import library from "../../../public/photos/capitulos/perfiles.webp";
 import styles from "./closing.module.css";
 

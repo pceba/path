@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { ButtonLink, Notice, Page, PageHeader, Panel, ROUTES, Text } from "@/components/ui";
+import { ButtonLink } from "@/components/ui/Button";
+import { Panel } from "@/components/ui/Form";
+import { Notice } from "@/components/ui/Notice";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { ROUTES } from "@/components/ui/site-data";
+import { Text } from "@/components/ui/Typography";
 import styles from "../../account.module.css";
 
 export const metadata: Metadata = { title: "Práctica en pareja", robots: { index: false } };

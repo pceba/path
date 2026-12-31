@@ -1,4 +1,6 @@
-import { Page, PageHeader, Skeleton } from "@/components/ui";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Skeleton } from "@/components/ui/Skeleton";
 import ui from "@/components/account/account-ui.module.css";
 import styles from "./loading.module.css";
 

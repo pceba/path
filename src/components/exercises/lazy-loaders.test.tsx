@@ -1,7 +1,7 @@
 import { Children, isValidElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Button } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
 import type { DynamicModuleState } from "@/components/ui/useDynamicModule";
 
 interface HookHarness {
@@ -79,8 +79,8 @@ vi.mock("react", async (importOriginal) => {
 
 const mockUseDynamicModule = vi.fn();
 
-vi.mock("@/components/ui", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/components/ui")>();
+vi.mock("@/components/ui/useDynamicModule", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/components/ui/useDynamicModule")>();
   return {
     ...actual,
     useDynamicModule: (...args: unknown[]) => mockUseDynamicModule(...args),

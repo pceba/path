@@ -3,7 +3,13 @@ import { INDUSTRIES } from "../../../../content/catalog";
 import { ISSUES, WEEKLY_SECTIONS } from "../../../../content/semanal/issues";
 import { Scene } from "@/components/art/Scene";
 import { NewsletterForm } from "@/components/newsletter/NewsletterForm";
-import { Card, EmptyState, Heading, Notice, Page, PageHeader, Tag } from "@/components/ui";
+import { Card } from "@/components/ui/Card";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Notice } from "@/components/ui/Notice";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Tag } from "@/components/ui/Tag";
+import { Heading } from "@/components/ui/Typography";
 import { isNewsletterEnabled } from "@/lib/newsletter/validation";
 import styles from "./semanal.module.css";
 

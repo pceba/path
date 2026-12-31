@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Button, Field, Input, Notice } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
+import { Field, Input } from "@/components/ui/Form";
+import { Notice } from "@/components/ui/Notice";
 import { INDUSTRY_LABELS } from "@/lib/postings/types";
 import {
   EMPTY_DRAFT,

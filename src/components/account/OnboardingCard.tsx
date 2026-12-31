@@ -1,7 +1,9 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { ButtonLink, Card, Progress } from "@/components/ui";
+import { ButtonLink } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Progress } from "@/components/ui/Progress";
 import { loadProfile } from "@/components/match/profile-store";
 import { loadLocal } from "@/lib/tracker/store";
 import {

@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { Scene } from "@/components/art/Scene";
 import { SceneCards, type SceneCard } from "@/components/art/SceneCards";
-import { Callout, Heading, Page, PageHeader, ROUTES } from "@/components/ui";
+import { Callout } from "@/components/ui/Callout";
+import { Page } from "@/components/ui/Page";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { ROUTES } from "@/components/ui/site-data";
+import { Heading } from "@/components/ui/Typography";
 import styles from "./comunidad.module.css";
 
 export const metadata: Metadata = {
