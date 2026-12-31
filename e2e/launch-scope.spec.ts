@@ -17,6 +17,11 @@ test("sitemap includes consultoria and excludes non-indexed industries", async (
   expect(xml).not.toContain("/industrias/banca-de-inversion</loc>");
   expect(xml).not.toContain("/industrias/banca-de-inversion/proceso</loc>");
   expect(xml).not.toContain("/industrias/big-law</loc>");
+  expect(xml).not.toContain("/comunidad/preguntas</loc>");
+  expect(xml).not.toContain("/comunidad/practica-en-pareja</loc>");
+  expect(xml).not.toContain("/comunidad/universidades</loc>");
+  expect(xml).toContain("/comunidad/asociaciones</loc>");
+  expect(xml).toContain("/comunidad/reto-path</loc>");
 });
 
 test("non-indexed chapter carries noindex meta and non-indexed hub shows status line", async ({
