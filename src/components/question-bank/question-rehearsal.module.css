@@ -17,10 +17,38 @@
   composes: button secondary from "@/components/ui/button.module.css";
 }
 
+.bookmarkBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-block-size: var(--tap);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: 600 var(--text-xs) / 1 var(--font-sans);
+  cursor: pointer;
+}
+
+.bookmarkBtn[aria-pressed="true"] {
+  background: var(--color-support);
+  border-color: var(--color-border-control);
+  color: var(--color-support-contrast);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bookmarkBtn:not([aria-pressed="true"]):hover {
+    border-color: var(--color-text);
+    background: var(--color-sunken);
+  }
+}
+
+.bookmarkBtn:focus-visible,
 .scoreBtn:focus-visible,
 .textarea:focus-visible {
   outline: var(--focus-ring-w) solid var(--color-focus);
-  outline-offset: 2px;
+  outline-offset: var(--focus-ring-offset);
 }
 
 .panel {
@@ -191,6 +219,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .bookmarkBtn,
   .scoreBtn {
     transition:
       background-color var(--dur-fast) var(--ease-standard),

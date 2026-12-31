@@ -1,14 +1,18 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Icon } from "@/components/icons";
 import { announce, Button, Tag } from "@/components/ui";
 import { useReturnFocus } from "@/lib/a11y/focus";
 import {
   formatRehearsalScore,
   getQuestionPracticeServerSnapshot,
   getQuestionPracticeSnapshot,
+  isQuestionBookmarked,
+  isQuestionPracticed,
   saveQuestionPractice,
   subscribeQuestionPractice,
+  toggleQuestionBookmark,
 } from "@/lib/question-bank/rehearsal-store";
 import styles from "./question-rehearsal.module.css";
 
@@ -47,6 +51,8 @@ export function QuestionRehearsal({
     getQuestionPracticeServerSnapshot,
   );
   const saved = practiceMap[questionId];
+  const practiced = isQuestionPracticed(saved) ? saved : undefined;
+  const bookmarked = isQuestionBookmarked(saved);
 
   const [open, setOpen] = useState(false);
   const toggleBtnRef = useRef<HTMLButtonElement>(null);
@@ -79,8 +85,8 @@ export function QuestionRehearsal({
   function handleToggleOpen() {
     setOpen((prev) => {
       const next = !prev;
-      if (next && saved && Object.keys(scores).length === 0) {
-        setScores(saved.scores);
+      if (next && practiced && Object.keys(scores).length === 0) {
+        setScores(practiced.scores);
       }
       if (!next) {
         setRunning(false);
@@ -88,6 +94,14 @@ export function QuestionRehearsal({
       }
       return next;
     });
+  }
+
+  function handleToggleBookmark() {
+    const nextBookmarked = toggleQuestionBookmark(questionId);
+    announce(
+      nextBookmarked ? "Pregunta guardada en este navegador." : "Pregunta quitada de guardadas.",
+      "polite",
+    );
   }
 
   function handleResetTimer() {
@@ -130,10 +144,21 @@ export function QuestionRehearsal({
           {open ? "Cerrar ensayo" : "Ensayar sin IA (2 min)"}
         </button>
 
-        {saved ? (
+        <button
+          type="button"
+          className={styles.bookmarkBtn}
+          aria-pressed={bookmarked}
+          data-testid={`bookmark-toggle-${questionId}`}
+          onClick={handleToggleBookmark}
+        >
+          <Icon name={bookmarked ? "bookmark-filled" : "bookmark"} size={16} />
+          {bookmarked ? "Guardada" : "Guardar"}
+        </button>
+
+        {practiced ? (
           <span data-testid={`rehearsal-pill-${questionId}`}>
             <Tag tone="accent" variant="outline">
-              Ensayada: {formatRehearsalScore(saved.avgScore)}/5
+              Ensayada: {formatRehearsalScore(practiced.avgScore)}/5
             </Tag>
           </span>
         ) : null}

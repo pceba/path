@@ -16,10 +16,16 @@ type ReviewSection = {
   guide: string | null;
 };
 
+export type JobMatch = {
+  matchedRequirements: string[];
+  missingKeywords: string[];
+};
+
 export type Review = {
   summary: string;
   sections: ReviewSection[];
   nextSteps: string[];
+  jobMatch?: JobMatch;
 };
 
 export const LEVEL_LABELS: Record<Level, string> = {
@@ -35,6 +41,9 @@ const MAX_COMMENT = 700;
 const MAX_FIX = 300;
 const MAX_FIXES = 4;
 const MAX_STEPS = 3;
+const MAX_TERM = 160;
+const MAX_MATCHED = 6;
+const MAX_MISSING = 8;
 
 function text(value: unknown, max: number): string {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -46,6 +55,35 @@ function strings(value: unknown, max: number, count: number): string[] {
     .map((v) => text(v, max))
     .filter(Boolean)
     .slice(0, count);
+}
+
+function uniqueStrings(value: unknown, max: number, count: number): string[] {
+  if (!Array.isArray(value)) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const item of value) {
+    const cleaned = text(item, max);
+    if (!cleaned) continue;
+    const key = cleaned.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(cleaned);
+    if (out.length >= count) break;
+  }
+  return out;
+}
+
+function parseJobMatch(
+  value: unknown,
+  matchedKey: string,
+  missingKey: string,
+): JobMatch | undefined {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return undefined;
+  const o = value as Record<string, unknown>;
+  const matchedRequirements = uniqueStrings(o[matchedKey], MAX_TERM, MAX_MATCHED);
+  const missingKeywords = uniqueStrings(o[missingKey], MAX_TERM, MAX_MISSING);
+  if (matchedRequirements.length === 0 && missingKeywords.length === 0) return undefined;
+  return { matchedRequirements, missingKeywords };
 }
 
 function extractJson(raw: string): unknown {
@@ -98,11 +136,18 @@ export function parseReview(
   if (sections.length === 0) return null;
   // Show them in the order we sent them, whatever order the model used.
   sections.sort((a, b) => asked.indexOf(a.id) - asked.indexOf(b.id));
-  return {
+  const jobMatch = parseJobMatch(
+    o.ajuste_oferta,
+    "requisitos_cubiertos",
+    "palabras_clave_faltantes",
+  );
+  const result: Review = {
     summary: text(o.resumen, MAX_COMMENT),
     sections,
     nextSteps: strings(o.siguientes_pasos, MAX_FIX, MAX_STEPS),
   };
+  if (jobMatch) result.jobMatch = jobMatch;
+  return result;
 }
 
 /** Re-validates a review read back from storage (our own shape, not the model's). */
@@ -123,9 +168,12 @@ export function sanitizeReview(value: unknown): Review | null {
     sections.push({ id: s.id as SectionId, level, comment, fixes, guide });
   }
   if (sections.length === 0) return null;
-  return {
+  const jobMatch = parseJobMatch(o.jobMatch, "matchedRequirements", "missingKeywords");
+  const result: Review = {
     summary: text(o.summary, MAX_COMMENT),
     sections,
     nextSteps: strings(o.nextSteps, MAX_FIX, MAX_STEPS),
   };
+  if (jobMatch) result.jobMatch = jobMatch;
+  return result;
 }

@@ -297,6 +297,63 @@ describe("useReturnFocus", () => {
 
     expect(lazy.focus).toHaveBeenCalledTimes(1);
   });
+
+  it("skips focus restoration when shouldReturnFocus returns false (route-suppression no-op)", () => {
+    const lazy = makeFakeElement();
+    const emptyRef: RefObject<HTMLElement | null> = { current: null };
+    const getFallback = vi.fn(() => lazy);
+
+    renderHook(() =>
+      useReturnFocus(true, emptyRef, undefined, {
+        preventScroll: true,
+        shouldReturnFocus: () => false,
+        getFallback,
+      }),
+    );
+    renderHook(() =>
+      useReturnFocus(false, emptyRef, undefined, {
+        preventScroll: true,
+        shouldReturnFocus: () => false,
+        getFallback,
+      }),
+    );
+
+    expect(getFallback).not.toHaveBeenCalled();
+    expect(lazy.focus).not.toHaveBeenCalled();
+  });
+
+  it("forwards preventScroll to getFallback when shouldReturnFocus returns true", () => {
+    const lazy = makeFakeElement();
+    const emptyRef: RefObject<HTMLElement | null> = { current: null };
+    let dismissedByUser = false;
+
+    const shouldReturnFocus = () => {
+      if (!dismissedByUser) return false;
+      dismissedByUser = false;
+      return true;
+    };
+
+    renderHook(() =>
+      useReturnFocus(true, emptyRef, undefined, {
+        preventScroll: true,
+        shouldReturnFocus,
+        getFallback: () => lazy,
+      }),
+    );
+
+    dismissedByUser = true;
+    renderHook(() =>
+      useReturnFocus(false, emptyRef, undefined, {
+        preventScroll: true,
+        shouldReturnFocus,
+        getFallback: () => lazy,
+      }),
+    );
+
+    expect(lazy.focus).toHaveBeenCalledTimes(1);
+    expect(lazy.focus).toHaveBeenCalledWith({ preventScroll: true });
+    expect(dismissedByUser).toBe(false);
+  });
 });
 
 describe("useListRemovalFocus", () => {

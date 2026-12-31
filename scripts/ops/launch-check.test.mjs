@@ -3,7 +3,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
 import { runLaunchChecks } from "./launch-check.mjs";
+
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
 const tempDirs = [];
 
@@ -57,13 +60,18 @@ function seedPassingRepo(rootDir) {
 
   writeFixture(
     rootDir,
+    "src/components/byok/AiDisclosure.tsx",
+    `export function AiDisclosure() { return <p>Estás hablando con una IA: modelo BYOK</p>; }\n`,
+  );
+  writeFixture(
+    rootDir,
     "src/components/practice/ChatPanel.tsx",
-    `export function ChatPanel() { return <p>Estás hablando con una IA: modelo BYOK</p>; }\n`,
+    `import { AiDisclosure } from "@/components/byok/AiDisclosure";\nexport function ChatPanel() { return <AiDisclosure />; }\n`,
   );
   writeFixture(
     rootDir,
     "src/components/cv-review/CvReview.tsx",
-    `export function CvReview() { return <p>Estás hablando con una IA: modelo BYOK</p>; }\n`,
+    `import { AiDisclosure } from "@/components/byok/AiDisclosure";\nexport function CvReview() { return <AiDisclosure />; }\n`,
   );
 
   writeFixture(
@@ -201,5 +209,47 @@ describe("runLaunchChecks", () => {
     assert.equal(result.checks.find((c) => c.name === "legal-pages")?.status, "fail");
     assert.equal(result.checks.find((c) => c.name === "security-headers")?.status, "fail");
     assert.equal(result.checks.find((c) => c.name === "editorial-punctuation")?.status, "fail");
+  });
+
+  it("fails when AiDisclosure.tsx is missing the AI Act label or file", () => {
+    const rootDir = makeTempRoot();
+    seedPassingRepo(rootDir);
+
+    writeFixture(
+      rootDir,
+      "src/components/byok/AiDisclosure.tsx",
+      `export function AiDisclosure() { return <p>Aviso genérico</p>; }\n`,
+    );
+
+    const missingLabelResult = runLaunchChecks(rootDir, {});
+    assert.equal(missingLabelResult.ok, false);
+    assert.equal(missingLabelResult.checks.find((c) => c.name === "ai-act-label")?.status, "fail");
+
+    fs.rmSync(path.join(rootDir, "src/components/byok/AiDisclosure.tsx"));
+
+    const missingFileResult = runLaunchChecks(rootDir, {});
+    assert.equal(missingFileResult.ok, false);
+    assert.equal(missingFileResult.checks.find((c) => c.name === "ai-act-label")?.status, "fail");
+  });
+
+  it("fails when ChatPanel.tsx does not render <AiDisclosure", () => {
+    const rootDir = makeTempRoot();
+    seedPassingRepo(rootDir);
+
+    writeFixture(
+      rootDir,
+      "src/components/practice/ChatPanel.tsx",
+      `import { AiDisclosure } from "@/components/byok/AiDisclosure";\nexport function ChatPanel() { return <div />; }\n`,
+    );
+
+    const result = runLaunchChecks(rootDir, {});
+    assert.equal(result.ok, false);
+    assert.equal(result.checks.find((c) => c.name === "ai-act-label")?.status, "fail");
+  });
+
+  it("passes in normal mode against the real repository root", () => {
+    const result = runLaunchChecks(REPO_ROOT, {});
+    assert.equal(result.ok, true);
+    assert.equal(result.checks.find((c) => c.name === "ai-act-label")?.status, "pass");
   });
 });
