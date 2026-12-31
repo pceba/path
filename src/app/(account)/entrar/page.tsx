@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  ButtonLink,
   Checkbox,
   Field,
   Fieldset,
@@ -25,6 +26,7 @@ const ERRORS: Record<string, string> = {
   config: "El inicio de sesión aún no está configurado en este entorno.",
   servicio: "No hemos podido enviar el enlace. Inténtalo de nuevo en unos minutos.",
   limite: "Hemos enviado demasiados enlaces en poco tiempo. Espera una hora y vuelve a probar.",
+  enlace: "Este enlace ha caducado, ya se usó o se ha abierto en otro navegador. Pide uno nuevo.",
 };
 
 export default async function EntrarPage({
@@ -35,6 +37,16 @@ export default async function EntrarPage({
   const { error, enviado, next, modo } = await searchParams;
   const mode = modo === "crear" ? "crear" : "entrar";
   const creating = mode === "crear";
+  const safeNext = next && next.startsWith("/cuenta") ? next : "/cuenta";
+
+  const retryParams = new URLSearchParams();
+  if (creating) retryParams.set("modo", "crear");
+  if (safeNext !== "/cuenta") retryParams.set("next", safeNext);
+  const retryHref = retryParams.size > 0 ? `/entrar?${retryParams.toString()}` : "/entrar";
+
+  const createParams = new URLSearchParams({ modo: "crear" });
+  if (safeNext !== "/cuenta") createParams.set("next", safeNext);
+  const createHref = `/entrar?${createParams.toString()}`;
 
   return (
     <Page wide>
@@ -52,7 +64,7 @@ export default async function EntrarPage({
         </PageHeader>
 
         <Panel>
-          <AuthTabs mode={mode} next={next} />
+          <AuthTabs mode={mode} next={safeNext} />
           {enviado ? (
             <div className={styles.form}>
               <Notice>
@@ -66,15 +78,20 @@ export default async function EntrarPage({
                 {creating ? null : (
                   <li>
                     Si no llega nada, quizá aún no tienes cuenta:{" "}
-                    <Link href="/entrar?modo=crear">crea una</Link>.
+                    <Link href={createHref}>crea una</Link>.
                   </li>
                 )}
               </ul>
+              <div className={styles.actions}>
+                <ButtonLink href={retryHref} variant="secondary">
+                  Probar con otro correo o pedir otro enlace
+                </ButtonLink>
+              </div>
             </div>
           ) : (
             <form action={requestMagicLink} className={styles.form}>
               {error && ERRORS[error] ? <Notice tone="alert">{ERRORS[error]}</Notice> : null}
-              <input type="hidden" name="next" value={next ?? "/cuenta"} />
+              <input type="hidden" name="next" value={safeNext} />
               <input type="hidden" name="mode" value={mode} />
               <Field id="email" label="Correo electrónico">
                 <Input id="email" name="email" type="email" autoComplete="email" required />

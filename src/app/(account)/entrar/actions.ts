@@ -55,5 +55,9 @@ export async function requestMagicLink(formData: FormData) {
     if (error.status === 429) redirect(back("limite"));
     if (error.status && error.status >= 500) redirect(back("servicio"));
   }
-  redirect(creating ? "/entrar?modo=crear&enviado=1" : "/entrar?enviado=1");
+  const sent = new URLSearchParams();
+  if (creating) sent.set("modo", "crear");
+  sent.set("enviado", "1");
+  if (safeNext !== "/cuenta") sent.set("next", safeNext);
+  redirect(`/entrar?${sent.toString()}`);
 }

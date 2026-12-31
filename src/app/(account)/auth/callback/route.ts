@@ -8,10 +8,17 @@ export async function GET(request: NextRequest) {
   const next = searchParams.get("next") ?? "/cuenta";
   const target = next.startsWith("/cuenta") ? next : "/cuenta";
 
+  const fail = (error: "config" | "enlace") => {
+    const q = new URLSearchParams({ error });
+    if (target !== "/cuenta") q.set("next", target);
+    return `${origin}/entrar?${q.toString()}`;
+  };
+
   const supabase = await createClient();
-  if (supabase && code) {
+  if (!supabase) return NextResponse.redirect(fail("config"));
+  if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) return NextResponse.redirect(`${origin}${target}`);
   }
-  return NextResponse.redirect(`${origin}/entrar?error=servicio`);
+  return NextResponse.redirect(fail("enlace"));
 }
