@@ -117,7 +117,7 @@ jobs:
             next-${{ runner.os }}-${{ hashFiles('package-lock.json', 'next.config.mjs') }}-
             next-${{ runner.os }}-
       - run: npm run build
-      - name: Bundle budget (First Load JS ≤ 200 kB gzip per route, WASM only on /encaje)
+      - name: Bundle budget (First Load JS ≤ 200 kB, CSS ≤ 35 kB gzip per route, WASM only on /encaje)
         run: node scripts/bundle-budget.mjs
       - name: Sponsorship disclosure, expiry, flag, and RLS guardrails
         run: node scripts/ops/check-sponsorships.mjs
