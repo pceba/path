@@ -241,7 +241,7 @@ export default function CvGuidePage() {
 
               <ol className={styles.rulesGrid}>
                 {QUICK_RULES.map((rule) => (
-                  <li key={rule.number} className={styles.ruleCard}>
+                  <li key={rule.number} className={styles.ruleItem}>
                     <span className={styles.ruleNumber} aria-hidden="true">
                       {rule.number}
                     </span>
@@ -266,7 +266,7 @@ export default function CvGuidePage() {
 
               <div className={styles.examplesList}>
                 {BEFORE_AFTER.map((example) => (
-                  <div key={example.context} className={styles.exampleCard}>
+                  <div key={example.context} className={styles.exampleRow}>
                     <div className={styles.exampleHead}>
                       <h3 className={styles.cardTitle}>{example.context}</h3>
                     </div>
@@ -304,7 +304,7 @@ export default function CvGuidePage() {
 
               <ul className={styles.sectorGrid}>
                 {SECTOR_DIFFERENCES.map((item) => (
-                  <li key={item.sector} className={styles.sectorCard}>
+                  <li key={item.sector} className={styles.sectorItem}>
                     <div className={styles.sectorHead}>
                       <h3 className={styles.cardTitle}>{item.sector}</h3>
                       <p className={styles.sectorFocus}>{item.focus}</p>
@@ -342,11 +342,11 @@ export default function CvGuidePage() {
                   <div key={row.topic} className={styles.comparisonRow}>
                     <h3 className={styles.comparisonTopic}>{row.topic}</h3>
                     <div className={styles.comparisonCols}>
-                      <div className={styles.comparisonCol}>
+                      <div className={styles.comparisonCell}>
                         <p className={styles.colLabel}>En España</p>
                         <p className={styles.cardText}>{row.spain}</p>
                       </div>
-                      <div className={styles.comparisonCol}>
+                      <div className={styles.comparisonCell}>
                         <p className={styles.colLabel}>En Londres o procesos en inglés</p>
                         <p className={styles.cardText}>{row.london}</p>
                       </div>
