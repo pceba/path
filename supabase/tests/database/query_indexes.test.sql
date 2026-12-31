@@ -447,7 +447,7 @@ select is(
       and tablename = 'postings'
       and indexname = 'postings_active_company_trgm_idx'
   ),
-  'CREATE INDEX postings_active_company_trgm_idx ON public.postings USING gin (company extensions.gin_trgm_ops) WHERE active',
+  'CREATE INDEX postings_active_company_trgm_idx ON public.postings USING gin (company gin_trgm_ops) WHERE active',
   'postings_active_company_trgm_idx exists with exact partial gin_trgm_ops definition'
 );
 
