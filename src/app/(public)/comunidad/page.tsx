@@ -7,22 +7,10 @@ import styles from "./comunidad.module.css";
 export const metadata: Metadata = {
   title: "Comunidad",
   description:
-    "Preguntas y respuestas entre estudiantes, práctica en pareja, asociaciones y universidades.",
+    "Asociaciones universitarias, Reto Path y formas de contribuir a las guías y al directorio de Path.",
 };
 
 const PLACES: readonly SceneCard[] = [
-  {
-    href: ROUTES.communityQuestions,
-    scene: "questions",
-    title: "Preguntas y respuestas",
-    text: "Dudas de estudiantes por industria y por tema, sin mensajes privados.",
-  },
-  {
-    href: ROUTES.peerPractice,
-    scene: "practice",
-    title: "Práctica en pareja (18+)",
-    text: "Encuentra a otra persona para simular entrevistas. Solo para mayores de 18 años.",
-  },
   {
     href: ROUTES.associations,
     scene: "community",
@@ -34,12 +22,6 @@ const PLACES: readonly SceneCard[] = [
     scene: "challenge",
     title: "Reto Path",
     text: "Competiciones de casos co-organizadas con clubes, gratis y con rúbrica pública.",
-  },
-  {
-    href: ROUTES.universities,
-    scene: "university",
-    title: "Universidades",
-    text: "Los clubes, comunidades y eventos de cada universidad, en una sola vista.",
   },
   {
     href: ROUTES.contribute,
@@ -54,9 +36,9 @@ export default function CommunityPage() {
     <Page wide>
       <PageHeader
         aside={<Scene kind="community" />}
-        eyebrow="Estudiantes, clubes y universidades"
+        eyebrow="Estudiantes, clubes y colaboraciones"
         title="Comunidad"
-        lead="Aprende de otros estudiantes, encuentra clubes y comunidades cerca de ti y practica entrevistas en pareja."
+        lead="Encuentra clubes universitarios cerca de ti, participa en Reto Path o ayúdanos a mejorar las guías y el directorio."
       />
       <section aria-labelledby="dentro" className={styles.places}>
         <Heading level="h2" id="dentro">

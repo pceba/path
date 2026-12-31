@@ -32,12 +32,14 @@ test("renders H1, interactive drill, industry exercise links and cross-links", a
   const consultingLink = page.locator('a[href="/industrias/consultoria/ejercicio"]').first();
   await expect(consultingLink).toBeVisible();
   await expect(consultingLink).toContainText("Consultoría");
-  await expect(consultingLink).toContainText("Interactivo");
+  await expect(consultingLink).toContainText("Abrir caso interactivo");
+  await expect(consultingLink).not.toContainText("Interactivo");
 
   for (const href of INDUSTRY_EXERCISE_HREFS) {
     const link = page.locator(`a[href="${href}"]`).first();
     await expect(link).toBeVisible();
-    await expect(link).toContainText("Interactivo");
+    await expect(link).toContainText(/interactivo/);
+    await expect(link).not.toContainText("Interactivo");
   }
 
   // Cross-links to question bank and BYOK AI practice.
@@ -251,4 +253,32 @@ test("FlashcardDrill renders 42 cards, flips on click, scopes 1/2/3 shortcuts to
   await expect(answer).toBeVisible();
   await drill.getByRole("button", { name: /Lo domino/ }).click();
   await expect(page.getByTestId("flashcards-mastered")).toHaveText("2 / 42 dominadas");
+
+  // Resetting progress requires inline two-step confirmation; Escape and Cancel preserve progress.
+  const resetTrigger = drill.getByRole("button", { name: "Reiniciar progreso" });
+  await expect(resetTrigger).toBeVisible();
+  await resetTrigger.click();
+
+  const confirmGroup = drill.getByRole("group", { name: "Confirmar reinicio de progreso" });
+  await expect(confirmGroup).toBeVisible();
+  await expect(confirmGroup).toBeFocused();
+  await expect(page.getByTestId("flashcards-mastered")).toHaveText("2 / 42 dominadas");
+
+  await page.keyboard.press("Escape");
+  await expect(confirmGroup).toHaveCount(0);
+  await expect(resetTrigger).toBeFocused();
+  await expect(page.getByTestId("flashcards-mastered")).toHaveText("2 / 42 dominadas");
+
+  await resetTrigger.click();
+  await expect(confirmGroup).toBeVisible();
+  await confirmGroup.getByRole("button", { name: "Cancelar" }).click();
+  await expect(confirmGroup).toHaveCount(0);
+  await expect(resetTrigger).toBeFocused();
+  await expect(page.getByTestId("flashcards-mastered")).toHaveText("2 / 42 dominadas");
+
+  await resetTrigger.click();
+  await confirmGroup.getByRole("button", { name: "Sí, reiniciar progreso" }).click();
+  await expect(page.getByTestId("flashcards-mastered")).toHaveText("0 / 42 dominadas");
+  await expect(resetTrigger).toHaveCount(0);
+  await expect(surface).toBeFocused();
 });

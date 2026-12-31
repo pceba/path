@@ -40,3 +40,9 @@
   line-height: 1.5;
   color: var(--color-text-muted);
 }
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block-start: var(--space-3);
+}

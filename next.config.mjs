@@ -99,6 +99,15 @@ const GUIDE_SLUGS = [
 const nextConfig = {
   pageExtensions: ["ts", "tsx", "md", "mdx"],
   reactStrictMode: true,
+  experimental: {
+    // Cost-based graph chunking (Turbopack-only) splits route-specific CSS modules out of shared
+    // chunks without enabling inlineCss or changing root error/not-found boundaries.
+    cssChunking: {
+      type: "graph",
+      requestCost: 12000,
+      weightDistribution: 0.5,
+    },
+  },
   async redirects() {
     // `permanent: true` is a 308: method and query string survive the move.
     return [

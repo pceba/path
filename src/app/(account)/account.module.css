@@ -46,6 +46,10 @@
   flex-wrap: wrap;
   gap: var(--space-3);
 }
+.shortcuts {
+  display: grid;
+  gap: var(--gap-head);
+}
 .stack {
   display: grid;
   gap: var(--space-4);

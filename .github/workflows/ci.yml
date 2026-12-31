@@ -18,14 +18,18 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
     outputs:
       web: ${{ steps.filter.outputs.web }}
+      docs: ${{ steps.filter.outputs.docs }}
       rust: ${{ steps.filter.outputs.rust }}
       supabase: ${{ steps.filter.outputs.supabase }}
     steps:
@@ -35,30 +39,70 @@ jobs:
       - name: Detect changed paths
         id: filter
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          EVENT_BEFORE: ${{ github.event.before }}
         run: |
           set -euo pipefail
-          if [ "${{ github.event_name }}" = "schedule" ]; then
+          if [ "$EVENT_NAME" = "schedule" ]; then
             echo "Scheduled nightly run; running web check and full E2E only."
             {
               echo "web=true"
+              echo "docs=false"
               echo "rust=false"
               echo "supabase=false"
             } >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            BASE="${{ github.event.pull_request.base.sha }}"
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            BASE="$PR_BASE_SHA"
             HEAD="HEAD"
+          elif [ "$EVENT_NAME" = "push" ] && [ "${GITHUB_REF:-}" = "refs/heads/main" ]; then
+            HEAD="${GITHUB_SHA}"
+            LAST_RUN_SHA=""
+            if runs_json="$(gh api -H "Accept: application/vnd.github+json" \
+              "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?branch=main&event=push&status=completed&per_page=100")"; then
+              LAST_RUN_SHA="$(printf '%s\n' "$runs_json" | jq -r --arg run_id "${GITHUB_RUN_ID:-}" '
+                [.workflow_runs[]?
+                  | select(
+                      .status == "completed"
+                      and .conclusion != null
+                      and .conclusion != "cancelled"
+                      and .conclusion != "skipped"
+                      and .conclusion != "startup_failure"
+                      and .conclusion != "stale"
+                      and ((.id | tostring) != $run_id)
+                    )
+                ][0].head_sha // empty
+              ' || true)"
+            else
+              echo "Warning: failed to query completed CI runs; falling back to github.event.before."
+            fi
+
+            if [[ "$LAST_RUN_SHA" =~ ^[0-9a-fA-F]{40}$ ]] \
+              && git cat-file -e "${LAST_RUN_SHA}^{commit}" 2>/dev/null \
+              && git merge-base --is-ancestor "$LAST_RUN_SHA" "$HEAD" 2>/dev/null; then
+              BASE="$LAST_RUN_SHA"
+              echo "Resolved main push diff base from last completed CI run: BASE=$BASE HEAD=$HEAD"
+            else
+              BASE="$EVENT_BEFORE"
+              echo "Falling back to github.event.before for main push diff base: BASE=$BASE HEAD=$HEAD (API candidate: ${LAST_RUN_SHA:-none})"
+            fi
           else
-            BASE="${{ github.event.before }}"
-            HEAD="${{ github.sha }}"
+            BASE="$EVENT_BEFORE"
+            HEAD="${GITHUB_SHA}"
           fi
+
+          echo "Diff base and head: BASE=$BASE HEAD=$HEAD"
 
           if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "${BASE}^{commit}" 2>/dev/null; then
             echo "Base commit unavailable ($BASE); running all CI jobs."
             {
               echo "web=true"
+              echo "docs=false"
               echo "rust=true"
               echo "supabase=true"
             } >> "$GITHUB_OUTPUT"
@@ -66,13 +110,15 @@ jobs:
           fi
 
           web=false
+          docs=false
           rust=false
           supabase=false
 
           while IFS= read -r file; do
             [ -z "$file" ] && continue
             case "$file" in
-              docs/*|notes/*|README.md|PROGRESS.md|AGENTS.md|LICENSE) ;;
+              docs/*|notes/*|README.md|PROGRESS.md|AGENTS.md) docs=true ;;
+              LICENSE) ;;
               *) web=true ;;
             esac
             case "$file" in
@@ -83,9 +129,10 @@ jobs:
             esac
           done < <(git -c core.quotePath=false diff --name-only "$BASE" "$HEAD")
 
-          echo "Changed outputs: web=$web rust=$rust supabase=$supabase"
+          echo "Changed outputs: web=$web docs=$docs rust=$rust supabase=$supabase"
           {
             echo "web=$web"
+            echo "docs=$docs"
             echo "rust=$rust"
             echo "supabase=$supabase"
           } >> "$GITHUB_OUTPUT"
@@ -117,33 +164,34 @@ jobs:
             next-${{ runner.os }}-${{ hashFiles('package-lock.json', 'next.config.mjs') }}-
             next-${{ runner.os }}-
       - run: npm run build
-      - name: Bundle budget (First Load JS ≤ 200 kB gzip per route, WASM only on /encaje)
+      - name: Bundle budget (First Load JS ≤ 200 kB, CSS ≤ 35 kB gzip per route, WASM only on /encaje)
         run: node scripts/bundle-budget.mjs
       - name: Sponsorship disclosure, expiry, flag, and RLS guardrails
         run: node scripts/ops/check-sponsorships.mjs
       - name: GitHub Actions SHA pinning guardrail
         run: node scripts/ops/pin-actions.mjs --check
+      - name: Pre-launch compliance and security guardrails
+        run: node scripts/ops/launch-check.mjs
       - name: Lint shell scripts (ShellCheck)
         run: shellcheck .githooks/pre-commit .githooks/pre-push crates/cw-wasm/build.sh crates/cw-wasm/inputs-hash.sh
       - name: Lint GitHub Actions workflows (actionlint)
         env:
           GH_TOKEN: ${{ github.token }}
           ACTIONLINT_VERSION: "v1.7.12"
+          ACTIONLINT_SHA256: "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
         run: |
           set -euo pipefail
-          tag="${ACTIONLINT_VERSION}"
+          tag="${ACTIONLINT_VERSION:?ACTIONLINT_VERSION must be set}"
           ver="${tag#v}"
           ASSET="actionlint_${ver}_linux_amd64.tar.gz"
-          CHECKSUMS="actionlint_${ver}_checksums.txt"
           dir="$RUNNER_TEMP/actionlint"
           mkdir -p "$dir"
           gh release download "$tag" --repo rhysd/actionlint \
             --pattern "$ASSET" \
-            --pattern "$CHECKSUMS" \
             --dir "$dir"
           (
             cd "$dir"
-            grep -E "[[:space:]]${ASSET}$" "$CHECKSUMS" | sha256sum -c -
+            echo "${ACTIONLINT_SHA256:?ACTIONLINT_SHA256 must be set}  ${ASSET}" | sha256sum -c -
             tar -xzf "$ASSET" actionlint
           )
           "$dir/actionlint" .github/workflows/*.yml
@@ -182,6 +230,20 @@ jobs:
       - name: Playwright smoke (PRs)
         if: ${{ github.event_name == 'pull_request' }}
         run: npm run e2e:smoke
+
+  format-docs:
+    needs: changes
+    if: ${{ needs.changes.outputs.web != 'true' && needs.changes.outputs.docs == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
 
   # Full browser suite, in two halves at the same time (one per Playwright project: desktop, phone).
   # In one job it had grown to the 30-minute limit. Same tests, about half the wait.
@@ -345,23 +407,28 @@ jobs:
             echo "::error::src/lib/wasm is stale. Run 'sh crates/cw-wasm/build.sh' and commit the result."
             exit 1
           fi
-      - name: Both WASM bundles build, expose the committed APIs and stay within gzip budgets
+      - name: All WASM bundles build, expose the committed APIs and stay within gzip budgets
         run: |
           wasm-pack build crates/cw-match-wasm --release --target web --out-dir "$RUNNER_TEMP/wasm-match" --out-name cw_match_wasm
           wasm-pack build crates/cw-cv-wasm --release --target web --out-dir "$RUNNER_TEMP/wasm-cv" --out-name cw_cv_wasm
+          wasm-pack build crates/cw-pdf-wasm --release --target web --out-dir "$RUNNER_TEMP/wasm-pdf" --out-name cw_pdf_wasm
           diff "$RUNNER_TEMP/wasm-match/cw_match_wasm.d.ts" src/lib/wasm/cw_match_wasm.d.ts
           diff "$RUNNER_TEMP/wasm-cv/cw_cv_wasm.d.ts" src/lib/wasm/cw_cv_wasm.d.ts
+          diff "$RUNNER_TEMP/wasm-pdf/cw_pdf_wasm.d.ts" src/lib/wasm/cw_pdf_wasm.d.ts
           match_size="$(gzip -9 -c "$RUNNER_TEMP/wasm-match/cw_match_wasm_bg.wasm" | wc -c)"
           cv_size="$(gzip -9 -c "$RUNNER_TEMP/wasm-cv/cw_cv_wasm_bg.wasm" | wc -c)"
+          pdf_size="$(gzip -9 -c "$RUNNER_TEMP/wasm-pdf/cw_pdf_wasm_bg.wasm" | wc -c)"
           echo "gzipped cw_match_wasm: $match_size bytes (cap 163840)"
-          echo "gzipped cw_cv_wasm:    $cv_size bytes (cap 819200)"
+          echo "gzipped cw_cv_wasm:    $cv_size bytes (cap 256000)"
+          echo "gzipped cw_pdf_wasm:   $pdf_size bytes (cap 716800)"
           [ "$match_size" -lt 163840 ]
-          [ "$cv_size" -lt 819200 ]
+          [ "$cv_size" -lt 256000 ]
+          [ "$pdf_size" -lt 716800 ]
 
   # Always-run aggregator gate so branch protection can require a single status check without
   # stalling pull requests that legitimately skip conditional jobs.
   ci-gate:
-    needs: [changes, check, supabase-rls, rust, wasm, e2e]
+    needs: [changes, check, format-docs, supabase-rls, rust, wasm, e2e]
     if: ${{ always() && !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -371,6 +438,7 @@ jobs:
         env:
           CHANGES_RESULT: ${{ needs.changes.result }}
           CHECK_RESULT: ${{ needs.check.result }}
+          FORMAT_DOCS_RESULT: ${{ needs.format-docs.result }}
           SUPABASE_RLS_RESULT: ${{ needs.supabase-rls.result }}
           RUST_RESULT: ${{ needs.rust.result }}
           WASM_RESULT: ${{ needs.wasm.result }}
@@ -380,6 +448,7 @@ jobs:
           echo "Job results:"
           echo "  changes:      $CHANGES_RESULT"
           echo "  check:        $CHECK_RESULT"
+          echo "  format-docs:  $FORMAT_DOCS_RESULT"
           echo "  supabase-rls: $SUPABASE_RLS_RESULT"
           echo "  rust:         $RUST_RESULT"
           echo "  wasm:         $WASM_RESULT"
@@ -393,6 +462,7 @@ jobs:
           failed=0
           for entry in \
             "check:$CHECK_RESULT" \
+            "format-docs:$FORMAT_DOCS_RESULT" \
             "supabase-rls:$SUPABASE_RLS_RESULT" \
             "rust:$RUST_RESULT" \
             "wasm:$WASM_RESULT" \

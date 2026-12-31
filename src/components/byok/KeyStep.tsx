@@ -82,7 +82,7 @@ export function KeyStep({
       n={n}
       size={size}
       title="Tu clave de IA"
-      note="Usas tu propia clave. Se queda en tu navegador."
+      note="Elige proveedor, pega tu clave de API y ajusta el modelo si quieres."
     >
       <div className={styles.segWrap}>
         <Segmented
@@ -125,7 +125,7 @@ export function KeyStep({
           <Field
             id={keyId}
             label={`Clave de ${info.label}`}
-            hint="Se queda en tu navegador. Path no la ve ni la guarda."
+            hint="Pégala desde la consola de tu proveedor y pulsa Guardar clave para activarla."
           >
             <Input
               ref={keyInputRef}

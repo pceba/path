@@ -28,7 +28,10 @@ export function Footer() {
               Quién hay detrás
             </h2>
             <p className={styles.whoText}>
-              Path es una guía gratuita hecha desde España. Cada dato lleva su fuente.
+              Proyecto editorial independiente con verificación por niveles y fechas de revisión
+              visibles. Consulta el <Link href={ROUTES.editorialBoard}>consejo editorial</Link>, el{" "}
+              <Link href={ROUTES.legalNotice}>aviso legal</Link> y nuestra{" "}
+              <Link href={ROUTES.sponsorship}>política de patrocinio</Link>.
             </p>
           </section>
         </div>

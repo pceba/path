@@ -1,3 +1,4 @@
+import { Tag } from "@/components/ui";
 import styles from "./sponsored-card.module.css";
 
 type SponsoredKind = "programa" | "evento" | "reto";
@@ -40,7 +41,9 @@ export function SponsoredCard({ placement, className }: SponsoredCardProps) {
           <span role="note" className={styles.badge} aria-label="Contenido patrocinado">
             Patrocinado
           </span>
-          <span className={styles.kind}>{KIND_LABELS[placement.kind]}</span>
+          <Tag tone="neutral" variant="outline">
+            {KIND_LABELS[placement.kind]}
+          </Tag>
         </div>
       </div>
 

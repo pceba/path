@@ -68,12 +68,12 @@ export async function POST(request: Request) {
   }
 
   if (!isValidUuid(token)) {
-    return new Response("Invalid token", { status: 400, headers: NO_STORE });
+    return new Response("Enlace no válido", { status: 400, headers: NO_STORE });
   }
 
   const ok = await runUnsubscribe(token);
   if (!ok) {
-    return new Response("Try again later", { status: 503, headers: NO_STORE });
+    return new Response("Inténtalo de nuevo más tarde", { status: 503, headers: NO_STORE });
   }
 
   return new Response("OK", { status: 200, headers: NO_STORE });

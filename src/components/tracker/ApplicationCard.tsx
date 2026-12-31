@@ -16,7 +16,7 @@ export function formatDay(iso: string): string {
 
 type CardApplication = Pick<
   Application,
-  "firm" | "industry" | "role" | "applied_on" | "next_step" | "next_step_on" | "url"
+  "firm" | "industry" | "role" | "applied_on" | "next_step" | "next_step_on" | "url" | "notes"
 >;
 
 /**
@@ -40,6 +40,7 @@ export function ApplicationCard({
 }) {
   const company = matchCompany(a.firm, companies);
   const hasNext = Boolean(a.next_step || a.next_step_on);
+  const notePreview = a.notes?.trim() ? a.notes.trim().replace(/\s+/g, " ") : null;
   return (
     <>
       <div className={styles.who}>
@@ -89,6 +90,13 @@ export function ApplicationCard({
           <p className={styles.nextText}>Sin apuntar</p>
         )}
       </div>
+      {notePreview ? (
+        <p className={styles.notes} title={notePreview} data-testid="card-notes">
+          <Icon name="type-guide" size={14} />
+          <span className="sr-only">Notas: </span>
+          <span className={styles.notesText}>{notePreview}</span>
+        </p>
+      ) : null}
       {actions ? <div className={styles.actions}>{actions}</div> : null}
     </>
   );
