@@ -64,7 +64,7 @@ test("CalendarView announces industry and watched filter counts politely", async
   await expect(polite).toContainText(/Mostrando \d+ programas? en Big Law\./);
   await closeFilters(page);
 
-  const watchBtn = page.getByRole("button", { name: /Avísame cuando abra/ }).first();
+  const watchBtn = page.getByRole("button", { name: /Seguir programa/ }).first();
   await watchBtn.click();
   await expect(polite).toHaveText("Sigues 1 programa en este navegador.");
 
