@@ -71,7 +71,7 @@ export function OnboardingCard({ remoteApplications }: { remoteApplications: num
         <p className={styles.onboardText}>
           <strong>{ready ? `${done.size} de ${STEP_IDS.length} pasos hechos` : " "}</strong>
           <span className={styles.muted}>
-            Diagnóstico, guía, Encaje y tu primera candidatura. Se guarda en este navegador.
+            Diagnóstico, guía, Encaje y tu primera candidatura (progreso local).
           </span>
         </p>
       </div>

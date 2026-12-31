@@ -44,7 +44,7 @@ export default function PageExercises() {
         aside={<Scene kind="exercises" />}
         trail={[{ href: ROUTES.prep, label: "Preparación" }]}
         title="Ejercicios prácticos sin IA"
-        lead="Practica cálculo mental de entrevistas al instante y accede al ejercicio de cada industria. Todo corre en tu navegador: sin cuenta, sin clave de IA y con corrección inmediata."
+        lead="Practica cálculo mental, gráficos, flashcards y el ejercicio de cada industria. Todo corre y se guarda en tu navegador: sin cuenta, sin clave de IA y con corrección inmediata."
       />
 
       <div className={styles.stack}>
@@ -68,8 +68,7 @@ export default function PageExercises() {
             </h2>
             <p className={styles.sectionLead}>
               Interpreta tablas financieras y gráficos de negocio como en una entrevista de caso o
-              finanzas. Activa el sprint de 90 segundos por gráfico y guarda tu progreso en este
-              navegador sin crear cuenta.
+              finanzas. Entrena sin reloj o activa el sprint de 90 segundos por gráfico.
             </p>
           </div>
           <LazyExhibitDrill />
@@ -81,8 +80,8 @@ export default function PageExercises() {
               Flashcards de repaso activo (42 conceptos)
             </h2>
             <p className={styles.sectionLead}>
-              Repasa conceptos clave de las siete industrias con repetición espaciada en tu propio
-              navegador. Gira cada tarjeta, lee el consejo de respuesta y marca cuánto la dominas.
+              Repasa conceptos clave de las siete industrias con repetición espaciada. Gira cada
+              tarjeta, lee el consejo de respuesta y marca cuánto la dominas.
             </p>
           </div>
           <LazyFlashcardDrill />
@@ -95,8 +94,7 @@ export default function PageExercises() {
             </h2>
             <p className={styles.sectionLead}>
               Las siete industrias cuentan con su propio simulador interactivo paso a paso dentro de
-              la guía, con visualización en directo, corrección inmediata y guardado local en este
-              navegador.
+              la guía, con visualización en directo y corrección inmediata.
             </p>
           </div>
 
