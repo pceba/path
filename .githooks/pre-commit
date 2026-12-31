@@ -51,7 +51,7 @@ for file in $ALL_STAGED; do
   case "$file" in
     */tests/*|*inputs-hash.sh|*build.sh)
       ;;
-    crates/cw-domain/*|crates/cw-classify/*|crates/cw-lexicon/*|crates/cw-match/*|crates/cw-cv/*|crates/cw-match-wasm/*|crates/cw-cv-wasm/*|Cargo.toml|Cargo.lock|config/rules.yaml|config/lexicon.yaml|config/companies.yaml|src/lib/wasm/INPUTS.sha256)
+    crates/cw-domain/*|crates/cw-classify/*|crates/cw-lexicon/*|crates/cw-match/*|crates/cw-cv/*|crates/cw-match-wasm/*|crates/cw-cv-wasm/*|crates/cw-pdf-wasm/*|Cargo.toml|Cargo.lock|config/rules.yaml|config/lexicon.yaml|config/companies.yaml|src/lib/wasm/INPUTS.sha256)
       CHECK_WASM=1
       break
       ;;
