@@ -44,7 +44,7 @@ const ROUTES = [
     Component: CuentaLoading,
     ariaLabel: "Cargando tu cuenta",
     srText: "Cargando tu cuenta…",
-    eyebrow: "Mi cuenta",
+    eyebrow: null,
     title: "Mi cuenta",
     lead: null,
     hasScene: false,
@@ -89,7 +89,7 @@ describe("route loading skeletons", () => {
 
   it("/cuenta loading skeleton renders neutral PageHeader without greeting or email", () => {
     const markup = render(<CuentaLoading />);
-    expect(markup).toContain(">Mi cuenta</p>");
+    expect(markup).not.toContain(">Mi cuenta</p>");
     expect(markup).toContain(">Mi cuenta</h1>");
     expect(markup).not.toContain("Sesión iniciada");
     expect(markup).not.toContain("Hola");

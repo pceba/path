@@ -85,10 +85,7 @@ export default async function EntrarPage({
               </Field>
               {creating ? (
                 <Fieldset legend="Edad mínima">
-                  <p className={styles.note}>
-                    Solo pedimos tu año de nacimiento para comprobar la edad mínima; no guardamos tu
-                    fecha completa.
-                  </p>
+                  <p className={styles.note}>No guardamos tu fecha de nacimiento completa.</p>
                   <Field id="birth_year" label="Año de nacimiento">
                     <Input
                       id="birth_year"
@@ -110,9 +107,6 @@ export default async function EntrarPage({
                   {creating ? "Crear mi cuenta" : "Enviarme el enlace"}
                 </SubmitButton>
               </div>
-              <p className={styles.note}>
-                No usamos contraseñas: te mandamos un enlace de un solo uso.
-              </p>
             </form>
           )}
         </Panel>

@@ -131,7 +131,7 @@ export function OnboardingCard({
             <span className={styles.muted}>
               {ready && view.completed
                 ? "Ya has completado los cuatro pasos. Puedes ocultar esta tarjeta para ver tus candidaturas arriba."
-                : "Diagnóstico, guía, Encaje y tu primera candidatura. Se guarda en este navegador."}
+                : "Diagnóstico, guía, Encaje y tu primera candidatura (progreso local)."}
             </span>
           </p>
         </div>
