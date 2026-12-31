@@ -1,7 +1,7 @@
 /*
  * Home hero. The scene is a 1240 x 657 drawing pinned to the bottom right corner, as tall as the
  * hero, so the towers, the route and the star keep their places at any width. The headline takes
- * its size from the same height, so the longest word never reaches the towers.
+ * its size from the same height, so it never reaches the towers.
  */
 .hero {
   position: relative;
@@ -27,60 +27,9 @@
   color: var(--color-text);
 }
 
-/* The rotating word: its own line. Sizers and word share one cell, so nothing below ever moves. */
-.rotator {
-  display: grid;
-  align-items: center;
-  white-space: nowrap;
+.accent {
+  display: block;
   color: var(--color-accent);
-}
-.sizer,
-.out,
-.word {
-  grid-area: 1 / 1;
-}
-/* A long name steps down instead of breaking into two lines. */
-.rotator [data-long] {
-  font-size: 0.76em;
-}
-.sizer {
-  visibility: hidden;
-}
-.sizer::before {
-  content: attr(data-word);
-}
-.part {
-  display: inline-block;
-  white-space: nowrap;
-}
-.ch {
-  display: inline-block;
-  white-space: pre;
-}
-.out {
-  pointer-events: none;
-}
-
-/* Only after the first change, so the first paint (the LCP) is never held back by an animation. */
-@media (prefers-reduced-motion: no-preference) {
-  .rotator[data-moved] .out {
-    animation: word-out 200ms var(--ease-exit) both;
-  }
-  .rotator[data-moved] .ch {
-    animation: letter-in 520ms var(--ease-spring) calc(120ms + var(--i) * 30ms) both;
-  }
-}
-@keyframes word-out {
-  to {
-    opacity: 0;
-    translate: 0 -0.18em;
-  }
-}
-@keyframes letter-in {
-  from {
-    opacity: 0;
-    translate: 0 0.45em;
-  }
 }
 
 .lead {
@@ -96,14 +45,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-4);
-}
-.pauseWrap {
-  display: inline-flex;
-}
-@media (prefers-reduced-motion: reduce) {
-  .pauseWrap {
-    display: none;
-  }
 }
 
 /* --- The scene ------------------------------------------------------------------------------- */
