@@ -14,6 +14,9 @@ import {
 
 export type MatchWasmEngine = typeof import("@/lib/wasm/cw_match_wasm");
 export type CvWasmEngine = typeof import("@/lib/wasm/cw_cv_wasm");
+export type PdfWasmEngine = typeof import("@/lib/wasm/cw_pdf_wasm");
+
+const textEncoder = new TextEncoder();
 
 export interface WorkerLike {
   onmessage: ((event: MessageEvent<WasmWorkerResponse>) => void) | null;
@@ -32,6 +35,8 @@ export interface WasmWorkerClientOptions {
   loadFallbackMatchEngine?: () => Promise<MatchWasmEngine>;
   /** Fallback main-thread CV WASM loader; defaults to dynamic `import("@/lib/wasm/cw_cv_wasm")`. */
   loadFallbackCvEngine?: () => Promise<CvWasmEngine>;
+  /** Fallback main-thread PDF WASM loader; defaults to dynamic `import("@/lib/wasm/cw_pdf_wasm")`. */
+  loadFallbackPdfEngine?: () => Promise<PdfWasmEngine>;
 }
 
 interface PendingRequest {
@@ -86,11 +91,28 @@ function createFallbackCvLoader(): () => Promise<CvWasmEngine> {
   };
 }
 
+function createFallbackPdfLoader(): () => Promise<PdfWasmEngine> {
+  let loading: Promise<PdfWasmEngine> | null = null;
+  return () => {
+    loading ??= import("@/lib/wasm/cw_pdf_wasm")
+      .then(async (engine) => {
+        await engine.default();
+        return engine;
+      })
+      .catch((error: unknown) => {
+        loading = null; // let the next call retry (e.g. after a network blip)
+        throw error;
+      });
+    return loading;
+  };
+}
+
 export function createWasmWorkerClient(options: WasmWorkerClientOptions = {}): WasmWorkerClient {
   const createWorker = options.createWorker ?? defaultCreateWorker;
   const hasWorker = options.hasWorker ?? defaultHasWorker;
   const loadFallbackMatchEngine = options.loadFallbackMatchEngine ?? createFallbackMatchLoader();
   const loadFallbackCvEngine = options.loadFallbackCvEngine ?? createFallbackCvLoader();
+  const loadFallbackPdfEngine = options.loadFallbackPdfEngine ?? createFallbackPdfLoader();
 
   let worker: WorkerLike | null = null;
   let nextId = 1;
@@ -201,6 +223,18 @@ export function createWasmWorkerClient(options: WasmWorkerClientOptions = {}): W
       const buffer = toTransferableBuffer(bytes);
       return callWorker(instance, { id: nextId++, op: "parse_cv", buffer, kind }, [buffer]);
     }
+    if (kind === "pdf") {
+      const [pdfEngine, cvEngine] = await Promise.all([
+        loadFallbackPdfEngine(),
+        loadFallbackCvEngine(),
+      ]);
+      try {
+        const text = pdfEngine.extract_pdf_text(bytes);
+        return cvEngine.parse_cv(textEncoder.encode(text), "txt");
+      } catch (error) {
+        throw new Error(formatCvError(error));
+      }
+    }
     const engine = await loadFallbackCvEngine();
     try {
       return engine.parse_cv(bytes, kind);
@@ -214,6 +248,18 @@ export function createWasmWorkerClient(options: WasmWorkerClientOptions = {}): W
     if (instance) {
       const buffer = toTransferableBuffer(bytes);
       return callWorker(instance, { id: nextId++, op: "cv_sections", buffer, kind }, [buffer]);
+    }
+    if (kind === "pdf") {
+      const [pdfEngine, cvEngine] = await Promise.all([
+        loadFallbackPdfEngine(),
+        loadFallbackCvEngine(),
+      ]);
+      try {
+        const text = pdfEngine.extract_pdf_text(bytes);
+        return cvEngine.cv_sections(textEncoder.encode(text), "txt");
+      } catch (error) {
+        throw new Error(formatCvError(error));
+      }
     }
     const engine = await loadFallbackCvEngine();
     try {

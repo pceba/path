@@ -120,3 +120,120 @@ test("Exportar CSV is disabled when the tracker has zero applications", async ({
   const calendarBtn = page.getByRole("button", { name: "Añadir pasos al calendario" });
   await expect(calendarBtn).toBeDisabled();
 });
+
+test("search, sort, board/table toggle, note previews, focus preservation, and filter reset", async ({
+  page,
+}) => {
+  const items = [
+    {
+      id: "a1",
+      firm: "Zeta Consulting",
+      role: "Business Analyst",
+      stage: "enviada",
+      industry: "consulting",
+      applied_on: day(-10),
+      next_step: "Caso práctico",
+      next_step_on: day(4),
+      notes: "Preparar estimación de mercado con Sofía",
+      created_at: "2026-01-01T10:00:00Z",
+    },
+    {
+      id: "b2",
+      firm: "Ávila Capital",
+      role: "Summer Analyst",
+      stage: "enviada",
+      industry: "investment-banking",
+      applied_on: day(-2),
+      next_step: "Entrevista técnica",
+      next_step_on: day(-1),
+      notes: "Repasar valoración DCF y múltiplos",
+      created_at: "2026-01-02T10:00:00Z",
+    },
+    {
+      id: "c3",
+      firm: "Beta Legal",
+      role: "Abogado Júnior",
+      stage: "interes",
+      industry: "big-law",
+      applied_on: null,
+      next_step: null,
+      next_step_on: null,
+      notes: null,
+      created_at: "2026-01-03T10:00:00Z",
+    },
+  ];
+  await page.addInitScript((data) => {
+    if (!localStorage.getItem("path.applications.v1")) {
+      localStorage.setItem("path.applications.v1", JSON.stringify({ version: 1, items: data }));
+    }
+  }, items);
+
+  await page.goto("/candidaturas");
+
+  // Note preview appears on cards with non-empty notes and is omitted when notes are empty.
+  const zetaCard = page.getByTestId("application").filter({ hasText: "Zeta Consulting" });
+  await expect(zetaCard.getByTestId("card-notes")).toContainText(
+    "Preparar estimación de mercado con Sofía",
+  );
+  const betaCard = page.getByTestId("application").filter({ hasText: "Beta Legal" });
+  await expect(betaCard.getByTestId("card-notes")).toHaveCount(0);
+
+  // Instant search matches accent-insensitively inside notes and announces result count.
+  const search = page.getByLabel("Buscar candidaturas");
+  await search.fill("sofia");
+  await expect(page.getByTestId("application")).toHaveCount(1);
+  await expect(page.getByRole("main").getByText("1 de 3")).toBeVisible();
+  await expect(
+    page.getByRole("status").filter({ hasText: "1 de 3 candidaturas coinciden con tu búsqueda." }),
+  ).toBeAttached();
+
+  // Switching to Tabla via Segmented keyboard arrow keeps active search filter.
+  const boardRadio = page.getByRole("radio", { name: "Tablero" });
+  await boardRadio.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("radio", { name: "Tabla" })).toBeChecked();
+  await expect(page.getByRole("table", { name: "Listado de candidaturas" })).toBeVisible();
+  await expect(page.getByTestId("application")).toHaveCount(1);
+  await expect(
+    page.getByRole("status").filter({ hasText: "Vista de tabla activada." }),
+  ).toBeAttached();
+
+  // Clearing search via empty state "Quitar filtros".
+  await search.fill("sin-coincidencias");
+  await expect(
+    page.getByRole("heading", { name: "Ninguna candidatura coincide con tus filtros" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Quitar filtros" }).click();
+  await expect(page.getByTestId("application")).toHaveCount(3);
+
+  // Sorting by Próximo paso puts overdue (Ávila Capital) first, upcoming (Zeta) second, undated (Beta) last.
+  await page.getByLabel("Ordenar por").selectOption("next_step");
+  const rows = page.locator("tbody tr[data-testid='application']");
+  await expect(rows).toHaveCount(3);
+  await expect(rows.nth(0)).toContainText("Ávila Capital");
+  await expect(rows.nth(0)).toContainText("Vencido");
+  await expect(rows.nth(1)).toContainText("Zeta Consulting");
+  await expect(rows.nth(1)).toContainText("Esta semana");
+  await expect(rows.nth(2)).toContainText("Beta Legal");
+
+  // Sorting by Empresa (A-Z) orders Spanish names alphabetically.
+  await page.getByLabel("Ordenar por").selectOption("firm");
+  await expect(rows.nth(0)).toContainText("Ávila Capital");
+  await expect(rows.nth(1)).toContainText("Beta Legal");
+  await expect(rows.nth(2)).toContainText("Zeta Consulting");
+
+  // Changing stage in Tabla persists, announces move, and keeps keyboard focus on that row's stage select.
+  const betaStage = page.getByLabel("Fase de Beta Legal");
+  await betaStage.focus();
+  await betaStage.selectOption("entrevista");
+  await expect(betaStage).toHaveValue("entrevista");
+  await expect(betaStage).toBeFocused();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Beta Legal movida a Entrevista." }),
+  ).toBeAttached();
+
+  // No horizontal overflow on the page itself (table scrolls inside its own container).
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+    page.viewportSize()!.width,
+  );
+});

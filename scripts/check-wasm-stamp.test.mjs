@@ -17,6 +17,9 @@ const REQUIRED_ARTIFACTS = [
   "src/lib/wasm/cw_cv_wasm.js",
   "src/lib/wasm/cw_cv_wasm.d.ts",
   "src/lib/wasm/cw_cv_wasm_bg.wasm",
+  "src/lib/wasm/cw_pdf_wasm.js",
+  "src/lib/wasm/cw_pdf_wasm.d.ts",
+  "src/lib/wasm/cw_pdf_wasm_bg.wasm",
 ];
 
 function git(cwd, args) {
