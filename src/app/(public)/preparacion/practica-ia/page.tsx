@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Scene } from "@/components/art/Scene";
-import { PracticeApp } from "@/components/practice/PracticeApp";
+import { PracticeApp, type SelectedQuestion } from "@/components/practice/PracticeApp";
 import { MODE_META, type ModeId } from "@/lib/practice/mode-meta";
+import { findQuestion } from "@/lib/question-bank/questions";
 import { Page, PageActionSlot, PageHeader, ROUTES } from "@/components/ui";
 import styles from "./practica.module.css";
 
@@ -11,7 +12,11 @@ export const metadata: Metadata = {
     "Practica casos de consultoría, M&A, legal y startup, preguntas técnicas de finanzas o IA y datos, o comportamiento con tu propia clave de IA. La clave no sale de tu navegador.",
 };
 
-type Search = Promise<{ modo?: string | string[]; industria?: string | string[] }>;
+type Search = Promise<{
+  modo?: string | string[];
+  industria?: string | string[];
+  pregunta?: string | string[];
+}>;
 
 const INDUSTRY_MODE: Record<string, ModeId> = {
   consultoria: "consultoria",
@@ -41,7 +46,18 @@ function modeFrom(
 }
 
 export default async function PracticePage({ searchParams }: { searchParams: Search }) {
-  const { modo, industria } = await searchParams;
+  const { modo, industria, pregunta } = await searchParams;
+  const questionId = Array.isArray(pregunta) ? pregunta[0] : pregunta;
+  const resolved = findQuestion(questionId);
+  const initialQuestion: SelectedQuestion | undefined = resolved
+    ? {
+        id: resolved.id,
+        topic: resolved.topic,
+        text: resolved.text,
+        mode: resolved.mode,
+      }
+    : undefined;
+  const initialMode = initialQuestion ? initialQuestion.mode : modeFrom(modo, industria);
   return (
     <>
       <Page wide>
@@ -67,7 +83,7 @@ export default async function PracticePage({ searchParams }: { searchParams: Sea
             </li>
           </ul>
         </PageHeader>
-        <PracticeApp initialMode={modeFrom(modo, industria)} />
+        <PracticeApp initialMode={initialMode} initialQuestion={initialQuestion} />
         <section className={styles.fine} aria-label="Límites">
           <p>
             El entrevistador es una IA: puede equivocarse y no conoce los procesos reales de ninguna

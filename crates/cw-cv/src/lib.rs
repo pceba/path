@@ -46,7 +46,13 @@ pub fn extract_text(bytes: &[u8], kind: CvKind) -> Result<String, CvError> {
         // Lossy: a stray byte in a pasted CV must not make the whole file unreadable.
         CvKind::Txt => Ok(String::from_utf8_lossy(bytes).into_owned()),
         CvKind::Docx => docx_text(bytes).map_err(|e| CvError::Unreadable(kind, e)),
-        CvKind::Pdf => pdf_text(bytes).map_err(|e| CvError::Unreadable(kind, e)),
+        #[cfg(feature = "pdf")]
+        CvKind::Pdf => extract_pdf_text(bytes),
+        #[cfg(not(feature = "pdf"))]
+        CvKind::Pdf => Err(CvError::Unreadable(
+            CvKind::Pdf,
+            "PDF extraction is not enabled in this build".to_owned(),
+        )),
     }
 }
 
@@ -100,6 +106,12 @@ fn docx_text(bytes: &[u8]) -> Result<String, String> {
 
 /// Text of every page of a PDF. Works for PDFs that carry real text; a scanned image has none,
 /// which the caller sees as an empty draft (the UI then asks for a TXT or DOCX).
+#[cfg(feature = "pdf")]
+pub fn extract_pdf_text(bytes: &[u8]) -> Result<String, CvError> {
+    pdf_text(bytes).map_err(|e| CvError::Unreadable(CvKind::Pdf, e))
+}
+
+#[cfg(feature = "pdf")]
 fn pdf_text(bytes: &[u8]) -> Result<String, String> {
     let doc = lopdf::Document::load_mem(bytes).map_err(|e| e.to_string())?;
     let pages: Vec<u32> = doc.get_pages().keys().copied().collect();
@@ -468,6 +480,7 @@ mod tests {
     }
 
     /// Build a one-page PDF whose lines are drawn with the standard Helvetica font.
+    #[cfg(feature = "pdf")]
     fn pdf_from(lines: &[&str]) -> Vec<u8> {
         use lopdf::content::{Content, Operation};
         use lopdf::{Document, Object, Stream, dictionary};
@@ -565,9 +578,16 @@ mod tests {
         assert_eq!(from_docx, from_txt);
         // PDF text extraction keeps the words but not our exact line structure, so compare the
         // dictionary-driven fields only.
-        let from_pdf = parse_cv(&pdf_from(&lines), CvKind::Pdf, &lexicon).unwrap();
-        assert_eq!(from_pdf.skills, from_txt.skills);
-        assert_eq!(from_pdf.languages, from_txt.languages);
-        assert_eq!(from_pdf.locations, from_txt.locations);
+        #[cfg(feature = "pdf")]
+        {
+            let pdf_bytes = pdf_from(&lines);
+            let from_pdf = parse_cv(&pdf_bytes, CvKind::Pdf, &lexicon).unwrap();
+            assert_eq!(from_pdf.skills, from_txt.skills);
+            assert_eq!(from_pdf.languages, from_txt.languages);
+            assert_eq!(from_pdf.locations, from_txt.locations);
+
+            let extracted = extract_pdf_text(&pdf_bytes).unwrap();
+            assert!(extracted.contains("SQL") && extracted.contains("Madrid"));
+        }
     }
 }
