@@ -43,12 +43,13 @@ Shared files (`package.json`, `tokens.css`, root layout) change only in WS0 or a
   When changing Rust crates, engine config, or WASM/generated files (`crates/*`, `config/*`,
   `.cargo/*`, `Cargo.toml`, `Cargo.lock`, `deny.toml`, `rust-toolchain.toml`, `src/lib/wasm/*`,
   `src/lib/generated/*`), run `npm run verify:rust` (`cargo fmt --all --check`,
-  `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo test --workspace`).
-  `cargo test --workspace` also regenerates TypeScript bindings in `src/lib/generated`; check
-  `git status --porcelain -- src/lib/generated` and commit any updates so CI's staleness check
-  stays green. To rebuild the committed browser WASM bundle and refresh
-  `src/lib/wasm/INPUTS.sha256`, run `sh crates/cw-wasm/build.sh` (requires the
-  `wasm32-unknown-unknown` target and `wasm-pack`).
+  `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`, and
+  `node scripts/check-rust-generated.mjs`). `cargo test --workspace` also regenerates TypeScript
+  bindings in `src/lib/generated`, and `node scripts/check-rust-generated.mjs` automatically fails
+  if `git status --porcelain -- src/lib/generated` is non-empty so CI's staleness check stays
+  green. To rebuild the committed browser WASM bundle and refresh `src/lib/wasm/INPUTS.sha256`,
+  stage your Rust/config inputs first, run `sh crates/cw-wasm/build.sh` (requires the
+  `wasm32-unknown-unknown` target and `wasm-pack`), and then stage `src/lib/wasm/`.
   For local security parity with `.github/workflows/security.yml`, run:
   `gitleaks git --config=.gitleaks.toml --redact .` (secret scan),
   `osv-scanner scan source --config=.osv-scanner.toml --lockfile=package-lock.json --lockfile=Cargo.lock`
@@ -64,8 +65,9 @@ Shared files (`package.json`, `tokens.css`, root layout) change only in WS0 or a
   whenever `.git` is present (and exits cleanly in non-git environments such as Vercel).
   `.githooks/pre-commit` checks staged files with Prettier and ESLint (failing on warnings, matching
   `npm run lint`), runs `cargo fmt --all --check` when `.rs` files under `crates/` are staged
-  (printing a warning if `cargo` is not in `PATH`), and runs `node scripts/check-wasm-stamp.mjs`
-  when Rust or engine config inputs are staged.
+  (printing a warning if `cargo` is not in `PATH`), and runs
+  `node scripts/check-wasm-stamp.mjs --staged` when Rust or engine config inputs are staged (so
+  the staged `src/lib/wasm/INPUTS.sha256` must match the staged inputs).
   `.githooks/pre-push` runs `npm run verify` (matching CI's `check` job static checks, including
   `node scripts/ops/check-sponsorships.mjs` and `node scripts/check-wasm-stamp.mjs`), and when
   commits since upstream (falling back to `origin/main` if no upstream is set) touch Rust paths

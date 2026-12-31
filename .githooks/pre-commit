@@ -61,5 +61,5 @@ set +f
 IFS="$OLD_IFS"
 
 if [ "$CHECK_WASM" -eq 1 ]; then
-  node scripts/check-wasm-stamp.mjs
+  node scripts/check-wasm-stamp.mjs --staged
 fi
