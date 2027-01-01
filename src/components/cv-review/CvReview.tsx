@@ -2,17 +2,15 @@
 
 import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { AiDisclosure } from "@/components/byok/AiDisclosure";
-import { KeyStep } from "@/components/byok/KeyStep";
 import { useFocusOnTransition, useReturnFocus } from "@/lib/a11y/focus";
 import { useHydrated } from "@/lib/browser/use-hydrated";
-import { ByokError, PROVIDERS, streamChat, type ProviderId } from "@/lib/byok";
+import { PROVIDERS } from "@/lib/byok/providers";
+import { ByokError, type ProviderId } from "@/lib/byok/types";
 import { useStoredKey } from "@/lib/byok/use-key";
 import { mapWasmError } from "@/lib/cv-wasm-errors";
+import type { ExportReviewInput } from "@/lib/cv-review/export";
 import type { IndustryOption } from "@/lib/cv-review/industries";
-import { formatReviewMarkdown, reviewFilename } from "@/lib/cv-review/export";
-import { buildPayload, MAX_JOB_DESCRIPTION_CHARS, sectionsToSend } from "@/lib/cv-review/payload";
-import { describeRemovals } from "@/lib/cv-review/redact";
-import { parseReview, type Review } from "@/lib/cv-review/review";
+import type { Review } from "@/lib/cv-review/review";
 import {
   addSavedReview,
   clearSavedReviews,
@@ -27,8 +25,10 @@ import {
 import {
   cvFileKind,
   hasText,
+  MAX_JOB_DESCRIPTION_CHARS,
   SECTION_IDS,
   SECTION_LABELS,
+  sectionsToSend,
   type CvSections,
   type SectionId,
 } from "@/lib/cv-review/sections";
@@ -39,14 +39,30 @@ import { Checkbox, Field, Input } from "@/components/ui/Form";
 import { Notice } from "@/components/ui/Notice";
 import { Tag } from "@/components/ui/Tag";
 import { toast } from "@/components/ui/Toast";
+import { useDynamicModule, type DynamicModuleState } from "@/components/ui/useDynamicModule";
 import { CvDrop } from "@/components/match/CvDrop";
 import { Step, Steps } from "@/components/tool-steps/Steps";
-import { ReviewResult } from "./ReviewResult";
 import { CvIndustryParamSync } from "./CvReviewFromParams";
 import styles from "./cv-review.module.css";
 
 const MAX_CV_BYTES = 5 * 1024 * 1024;
 const MAX_PASTE_CHARS = 60_000;
+
+const loadKeyStep = () => import("@/components/byok/KeyStep").then((m) => m.KeyStep);
+const loadPayloadModule = () =>
+  Promise.all([import("@/lib/cv-review/payload"), import("@/lib/cv-review/redact")]).then(
+    ([payloadMod, redactMod]) => ({
+      buildPayload: payloadMod.buildPayload,
+      describeRemovals: redactMod.describeRemovals,
+    }),
+  );
+const loadReviewResult = () => import("./ReviewResult").then((m) => m.ReviewResult);
+const loadChat = () => import("@/lib/byok/chat");
+const loadReviewParser = () => import("@/lib/cv-review/review");
+const loadExport = () => import("@/lib/cv-review/export");
+
+type PayloadModule = Awaited<ReturnType<typeof loadPayloadModule>>;
+type ReviewResultComponent = Awaited<ReturnType<typeof loadReviewResult>>;
 
 type Status = { tone: "status" | "alert"; text: string } | null;
 
@@ -66,21 +82,43 @@ function shortDateEs(iso: string): string {
   });
 }
 
-async function copyMarkdownToClipboard(markdown: string): Promise<void> {
+/**
+ * Dynamically imports the Markdown formatter and copies the formatted review to the clipboard.
+ * Returns `false` without throwing if the clipboard API is unavailable or the chunk import fails.
+ */
+export async function copyReviewMarkdown(
+  input: ExportReviewInput,
+  loadExportModule: () => Promise<typeof import("@/lib/cv-review/export")> = loadExport,
+): Promise<boolean> {
   if (typeof navigator === "undefined" || !navigator.clipboard?.writeText) {
     toast("Tu navegador no permite copiar automáticamente. Usa «Descargar (.md)».");
-    return;
+    return false;
   }
   try {
+    const { formatReviewMarkdown } = await loadExportModule();
+    const markdown = formatReviewMarkdown(input);
     await navigator.clipboard.writeText(markdown);
     toast("Revisión copiada al portapapeles");
+    return true;
   } catch {
     toast("No se ha podido copiar al portapapeles. Prueba con «Descargar (.md)».");
+    return false;
   }
 }
 
-function downloadMarkdownFile(markdown: string, filename: string): void {
+/**
+ * Dynamically imports the Markdown formatter and triggers a `.md` download.
+ * Returns `false` without throwing if the chunk import or download fails.
+ */
+export async function downloadReviewMarkdown(
+  input: ExportReviewInput,
+  industrySlug: string,
+  loadExportModule: () => Promise<typeof import("@/lib/cv-review/export")> = loadExport,
+): Promise<boolean> {
   try {
+    const { formatReviewMarkdown, reviewFilename } = await loadExportModule();
+    const markdown = formatReviewMarkdown(input);
+    const filename = reviewFilename(industrySlug, input.roleLabel, input.savedAt);
     const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -91,9 +129,77 @@ function downloadMarkdownFile(markdown: string, filename: string): void {
     link.remove();
     URL.revokeObjectURL(url);
     toast("Revisión descargada en Markdown");
+    return true;
   } catch {
     toast("No se ha podido descargar el archivo.");
+    return false;
   }
+}
+
+export function PayloadPreviewFallback({
+  status,
+  onRetry,
+}: {
+  status: DynamicModuleState<PayloadModule>["status"];
+  onRetry: () => void;
+}) {
+  if (status === "error") {
+    return (
+      <div className={styles.stack}>
+        <Notice tone="alert">
+          No se ha podido preparar la vista previa del envío. Revisa tu conexión e inténtalo de
+          nuevo.
+        </Notice>
+        <div className={styles.actions}>
+          <Button variant="secondary" onClick={onRetry}>
+            Reintentar
+          </Button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <p className={styles.muted} role="status">
+      Preparando la vista previa del envío...
+    </p>
+  );
+}
+
+export function ReviewResultSlot({
+  module,
+  review,
+  industry,
+  headingId,
+}: {
+  module: DynamicModuleState<ReviewResultComponent>;
+  review: Review;
+  industry: IndustryOption;
+  headingId: string;
+}) {
+  if (module.value) {
+    const LoadedReviewResult = module.value;
+    return <LoadedReviewResult review={review} industry={industry} headingId={headingId} />;
+  }
+  if (module.status === "error") {
+    return (
+      <div className={styles.stack}>
+        <Notice tone="alert">
+          No se ha podido cargar el resultado de la revisión. Revisa tu conexión e inténtalo de
+          nuevo.
+        </Notice>
+        <div className={styles.actions}>
+          <Button variant="secondary" onClick={module.retry}>
+            Reintentar
+          </Button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <p className={styles.muted} role="status">
+      Cargando resultado de la revisión...
+    </p>
+  );
 }
 
 /**
@@ -188,12 +294,26 @@ export function CvReview({
     ? (industryBySlug.get(activeSaved.industry) ?? null)
     : null;
 
+  const hasCvText = Boolean(sections && hasText(sections));
+  // Lazy-load KeyStep only after CV text is loaded (Step 3 is hidden until then).
+  const keyStepModule = useDynamicModule(loadKeyStep, {
+    enabled: hasCvText,
+  });
+  // Lazy-load payload builder + PII redaction only after CV text is loaded and a sector is chosen.
+  const payloadModule = useDynamicModule(loadPayloadModule, {
+    enabled: Boolean(hasCvText && industry),
+  });
+  // Lazy-load ReviewResult only when displaying an active or saved review.
+  const reviewResultModule = useDynamicModule(loadReviewResult, {
+    enabled: Boolean(review || (activeSaved && activeSavedIndustry)),
+  });
+
   const payload = useMemo(
     () =>
-      sections && industry
-        ? buildPayload({ sections, include, redact, industry, jobDescription })
+      sections && industry && payloadModule.value
+        ? payloadModule.value.buildPayload({ sections, include, redact, industry, jobDescription })
         : null,
-    [sections, industry, include, redact, jobDescription],
+    [sections, industry, include, redact, jobDescription, payloadModule.value],
   );
   const sendable = sections ? sectionsToSend(sections, include) : [];
   const canSend = Boolean(payload && sendable.length > 0 && stored && !busy);
@@ -295,6 +415,22 @@ export function CvReview({
     abort.current = controller;
     const roleSnapshot = roleLabel.trim().slice(0, MAX_ROLE_LABEL);
     try {
+      let streamChat: Awaited<ReturnType<typeof loadChat>>["streamChat"];
+      let parseReview: Awaited<ReturnType<typeof loadReviewParser>>["parseReview"];
+      try {
+        const [chatMod, reviewMod] = await Promise.all([loadChat(), loadReviewParser()]);
+        streamChat = chatMod.streamChat;
+        parseReview = reviewMod.parseReview;
+      } catch {
+        if (!controller.signal.aborted) {
+          setError(
+            "No se ha podido cargar el módulo de revisión. Revisa tu conexión e inténtalo de nuevo.",
+          );
+        }
+        return;
+      }
+      if (controller.signal.aborted) return;
+
       const reply = await streamChat(
         {
           provider,
@@ -548,23 +684,45 @@ export function CvReview({
               </details>
             </Step>
 
-            <KeyStep
-              n={3}
-              idPrefix="cv-"
-              provider={provider}
-              onProvider={setProvider}
-              model={models[provider]}
-              onModel={(m) => setModels((s) => ({ ...s, [provider]: m }))}
-              stored={stored}
-              disabled={busy}
-              cost={
-                <>
-                  tu proveedor te factura la llamada según el modelo. Una revisión es una sola
-                  petición con un CV; pon un límite de gasto en la consola y borra la clave cuando
-                  termines.
-                </>
-              }
-            />
+            {keyStepModule.value ? (
+              <keyStepModule.value
+                n={3}
+                idPrefix="cv-"
+                provider={provider}
+                onProvider={setProvider}
+                model={models[provider]}
+                onModel={(m) => setModels((s) => ({ ...s, [provider]: m }))}
+                stored={stored}
+                disabled={busy}
+                cost={
+                  <>
+                    tu proveedor te factura la llamada según el modelo. Una revisión es una sola
+                    petición con un CV; pon un límite de gasto en la consola y borra la clave cuando
+                    termines.
+                  </>
+                }
+              />
+            ) : keyStepModule.status === "error" ? (
+              <Step n={3} title="Tu clave de IA" note="Se guarda solo en este navegador.">
+                <div className={styles.stack}>
+                  <Notice tone="alert">
+                    No se ha podido cargar la configuración de clave. Revisa tu conexión e inténtalo
+                    de nuevo.
+                  </Notice>
+                  <div className={styles.actions}>
+                    <Button variant="secondary" onClick={keyStepModule.retry}>
+                      Reintentar
+                    </Button>
+                  </div>
+                </div>
+              </Step>
+            ) : (
+              <Step n={3} title="Tu clave de IA" note="Se guarda solo en este navegador.">
+                <p className={styles.muted} role="status">
+                  Cargando configuración de clave...
+                </p>
+              </Step>
+            )}
 
             <Step
               n={4}
@@ -593,16 +751,16 @@ export function CvReview({
               >
                 Quitar datos personales (nombre, email, teléfono, enlaces, dirección)
               </Checkbox>
-              {redact && payload ? (
+              {redact && payload && payloadModule.value ? (
                 <p className={styles.muted} role="status">
-                  {describeRemovals(payload.counts)} Es una ayuda, no una garantía: lee la vista
-                  previa.
+                  {payloadModule.value.describeRemovals(payload.counts)} Es una ayuda, no una
+                  garantía: lee la vista previa.
                 </p>
-              ) : (
+              ) : !redact ? (
                 <p className={styles.muted}>
                   Sin este paso, el proveedor recibirá tu CV tal cual, con tus datos de contacto.
                 </p>
-              )}
+              ) : null}
 
               {payload ? (
                 <>
@@ -635,6 +793,11 @@ export function CvReview({
                     directo desde tu navegador, con tu clave; Path no lo ve.
                   </p>
                 </>
+              ) : industry ? (
+                <PayloadPreviewFallback
+                  status={payloadModule.status}
+                  onRetry={payloadModule.retry}
+                />
               ) : (
                 <p className={styles.muted}>Elige un sector para ver el texto que se enviaría.</p>
               )}
@@ -678,6 +841,7 @@ export function CvReview({
             active={activeSaved}
             industry={activeSavedIndustry}
             industryBySlug={industryBySlug}
+            reviewResultModule={reviewResultModule}
             onSelect={setSelectedSavedId}
             onForget={forgetSavedById}
             onForgetAll={forgetAllSaved}
@@ -706,37 +870,39 @@ export function CvReview({
           <AiDisclosure />
           {review ? (
             <>
-              <ReviewResult review={review} industry={reviewedFor} headingId="cv-result-title" />
+              <ReviewResultSlot
+                module={reviewResultModule}
+                review={review}
+                industry={reviewedFor}
+                headingId="cv-result-title"
+              />
               <div className={styles.actions}>
                 <Button
                   variant="secondary"
                   onClick={() =>
-                    void copyMarkdownToClipboard(
-                      formatReviewMarkdown({
-                        review,
-                        industryTitle: reviewedFor.title,
-                        roleLabel: reviewedRoleLabel || undefined,
-                        savedAt: new Date().toISOString(),
-                      }),
-                    )
+                    void copyReviewMarkdown({
+                      review,
+                      industryTitle: reviewedFor.title,
+                      roleLabel: reviewedRoleLabel || undefined,
+                      savedAt: new Date().toISOString(),
+                    })
                   }
                 >
                   Copiar revisión
                 </Button>
                 <Button
                   variant="secondary"
-                  onClick={() => {
-                    const nowIso = new Date().toISOString();
-                    downloadMarkdownFile(
-                      formatReviewMarkdown({
+                  onClick={() =>
+                    void downloadReviewMarkdown(
+                      {
                         review,
                         industryTitle: reviewedFor.title,
                         roleLabel: reviewedRoleLabel || undefined,
-                        savedAt: nowIso,
-                      }),
-                      reviewFilename(reviewedFor.slug, reviewedRoleLabel || undefined, nowIso),
-                    );
-                  }}
+                        savedAt: new Date().toISOString(),
+                      },
+                      reviewedFor.slug,
+                    )
+                  }
                 >
                   Descargar (.md)
                 </Button>
@@ -796,6 +962,7 @@ export function CvReview({
           active={activeSaved}
           industry={activeSavedIndustry}
           industryBySlug={industryBySlug}
+          reviewResultModule={reviewResultModule}
           onSelect={setSelectedSavedId}
           onForget={forgetSavedById}
           onForgetAll={forgetAllSaved}
@@ -811,6 +978,7 @@ function SavedBlock({
   active,
   industry,
   industryBySlug,
+  reviewResultModule,
   onSelect,
   onForget,
   onForgetAll,
@@ -819,6 +987,7 @@ function SavedBlock({
   active: SavedReview;
   industry: IndustryOption;
   industryBySlug: ReadonlyMap<string, IndustryOption>;
+  reviewResultModule: DynamicModuleState<ReviewResultComponent>;
   onSelect: (id: string) => void;
   onForget: (id: string) => void;
   onForgetAll: () => void;
@@ -829,12 +998,12 @@ function SavedBlock({
     year: "numeric",
   });
   const titleLabel = active.roleLabel ? `${active.roleLabel} (${industry.title})` : industry.title;
-  const markdown = formatReviewMarkdown({
+  const exportInput: ExportReviewInput = {
     review: active.review,
     industryTitle: industry.title,
     roleLabel: active.roleLabel,
     savedAt: active.savedAt,
-  });
+  };
 
   return (
     <section className={styles.resultPanel} aria-labelledby="cv-saved-title">
@@ -866,19 +1035,19 @@ function SavedBlock({
         Tu última revisión guardada: {titleLabel}
       </h2>
       <p className={styles.muted}>Guardada el {date} en este navegador (sin tu CV ni la oferta).</p>
-      <ReviewResult review={active.review} industry={industry} headingId="cv-saved-title" />
+      <ReviewResultSlot
+        module={reviewResultModule}
+        review={active.review}
+        industry={industry}
+        headingId="cv-saved-title"
+      />
       <div className={styles.actions}>
-        <Button variant="secondary" onClick={() => void copyMarkdownToClipboard(markdown)}>
+        <Button variant="secondary" onClick={() => void copyReviewMarkdown(exportInput)}>
           Copiar revisión
         </Button>
         <Button
           variant="secondary"
-          onClick={() =>
-            downloadMarkdownFile(
-              markdown,
-              reviewFilename(active.industry, active.roleLabel, active.savedAt),
-            )
-          }
+          onClick={() => void downloadReviewMarkdown(exportInput, active.industry)}
         >
           Descargar (.md)
         </Button>

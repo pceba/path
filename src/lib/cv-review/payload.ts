@@ -6,9 +6,16 @@
 import type { IndustryOption } from "./industries";
 import { reviewPromptV2 } from "./prompts/review.v2";
 import { redactSections, type RedactionCounts, NO_REMOVALS } from "./redact";
-import { SECTION_IDS, SECTION_LABELS, type CvSections, type SectionId } from "./sections";
+import {
+  MAX_JOB_DESCRIPTION_CHARS,
+  SECTION_IDS,
+  SECTION_LABELS,
+  sectionsToSend,
+  type CvSections,
+  type SectionId,
+} from "./sections";
 
-export const MAX_JOB_DESCRIPTION_CHARS = 12_000;
+export { MAX_JOB_DESCRIPTION_CHARS, sectionsToSend };
 
 type ReviewInput = {
   sections: CvSections;
@@ -40,11 +47,6 @@ function sanitizeJobDescription(raw: string | undefined): string {
     .slice(0, MAX_JOB_DESCRIPTION_CHARS)
     .replace(/<<<(?:FIN_)?OFERTA>>>/gi, "")
     .trim();
-}
-
-/** Sections that exist and are ticked: the ones the model is asked about. */
-export function sectionsToSend(sections: CvSections, include: ReadonlySet<SectionId>): SectionId[] {
-  return SECTION_IDS.filter((id) => include.has(id) && sections[id].length > 0);
 }
 
 export function buildPayload(input: ReviewInput): ReviewPayload {
