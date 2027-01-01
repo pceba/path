@@ -115,11 +115,11 @@
   color: var(--color-text);
 }
 
-/* --- ComparisonTable: crisp table on desktop, stacked labeled cards on mobile ---------------- */
-/* Zero horizontal scroll containers so 375 px has no overflow and axe stays clean. */
+/* --- ComparisonTable: native table inside a focusable horizontal scroll region --------------- */
+/* Preserves native table semantics across all viewports without document-level overflow. */
 .tableWrap {
   margin: 0;
-  min-width: 0;
+  min-inline-size: 0;
 }
 
 .caption {
@@ -130,48 +130,62 @@
 }
 
 .tableFrame {
-  min-width: 0;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.tableFrame:focus-visible {
+  outline: var(--focus-ring-w) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
 }
 
 .table {
-  display: block;
+  display: table;
   inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
   color: var(--color-text-body);
   font-size: var(--text-sm);
   line-height: 1.58;
 }
 
 .thead {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  background: var(--color-sunken);
 }
 
-.tbody {
-  display: grid;
-  gap: var(--space-3);
+.colHead {
+  min-inline-size: 13rem;
+  padding: var(--space-3);
+  border-block-end: 1px solid var(--color-rule);
+  text-align: start;
+  vertical-align: bottom;
+  color: var(--color-text);
+  font: 600 var(--text-xs) / 1.35 var(--font-sans);
+  letter-spacing: var(--tracking-eyebrow);
 }
 
-.row {
-  display: grid;
-  gap: var(--space-3);
-  min-width: 0;
-  padding: var(--space-4);
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+.colHead:first-child {
+  min-inline-size: 10rem;
+}
+
+.row + .row > .rowHead,
+.row + .row > .cell {
+  border-block-start: 1px solid var(--color-border);
 }
 
 .rowHead {
-  display: block;
-  padding: 0 0 var(--space-2);
-  border-block-end: 1px solid var(--color-border);
+  min-inline-size: 10rem;
+  padding: var(--space-3);
   text-align: start;
+  vertical-align: top;
   font-family: var(--font-display);
-  font-size: var(--text-lg);
+  font-size: var(--text-base);
   font-weight: var(--weight-display);
   line-height: 1.25;
   letter-spacing: var(--tracking-display);
@@ -180,27 +194,16 @@
 }
 
 .rowHeadInner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-1-5) var(--space-2);
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
 }
 
 .cell {
-  display: block;
-  min-width: 0;
-  padding: 0;
+  min-inline-size: 13rem;
+  padding: var(--space-3);
+  vertical-align: top;
   overflow-wrap: break-word;
-}
-
-.cell::before {
-  content: attr(data-label);
-  display: block;
-  margin-block-end: var(--space-1);
-  color: var(--color-text-muted);
-  font: 600 var(--text-xs) / 1.3 var(--font-sans);
-  letter-spacing: var(--tracking-eyebrow);
 }
 
 .cell strong {
@@ -209,89 +212,16 @@
 }
 
 @media (min-width: 42rem) {
-  .tableFrame {
-    background: var(--color-bg);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    overflow: clip;
-  }
-
-  .table {
-    display: table;
-    table-layout: fixed;
-    border-collapse: separate;
-    border-spacing: 0;
-  }
-
-  .thead {
-    position: static;
-    inline-size: auto;
-    block-size: auto;
-    overflow: visible;
-    clip-path: none;
-    white-space: normal;
-    display: table-header-group;
-    background: var(--color-sunken);
-  }
-
-  .tbody {
-    display: table-row-group;
-  }
-
-  .headRow {
-    display: table-row;
-  }
-
   .colHead {
-    display: table-cell;
     padding: var(--space-3) var(--space-4);
-    border-block-end: 1px solid var(--color-rule);
-    text-align: start;
-    vertical-align: bottom;
-    color: var(--color-text);
-    font: 600 var(--text-xs) / 1.35 var(--font-sans);
-    letter-spacing: var(--tracking-eyebrow);
   }
 
   .colHead:first-child {
     inline-size: 26%;
   }
 
-  .row {
-    display: table-row;
-    padding: 0;
-    background: transparent;
-    border: 0;
-    border-radius: 0;
-  }
-
-  .row + .row > .rowHead,
-  .row + .row > .cell {
-    border-block-start: 1px solid var(--color-border);
-  }
-
-  .rowHead {
-    display: table-cell;
-    padding: var(--space-4);
-    border-block-end: 0;
-    vertical-align: top;
-    font-size: var(--text-base);
-  }
-
-  .rowHeadInner {
-    display: grid;
-    justify-items: start;
-    gap: var(--space-1);
-  }
-
+  .rowHead,
   .cell {
-    display: table-cell;
     padding: var(--space-4);
-    vertical-align: top;
-  }
-
-  .cell::before {
-    content: none;
-    display: none;
   }
 }
