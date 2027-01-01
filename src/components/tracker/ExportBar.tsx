@@ -8,16 +8,13 @@ import type { Application } from "@/lib/tracker/types";
 
 /** Everything is generated in the browser from the entries on screen; nothing is uploaded. */
 export function ExportBar({ items }: { items: Application[] }) {
-  const hasItems = items.length > 0;
+  if (items.length === 0) return null;
   const hasDated = nextStepsIcs(items) !== null;
   return (
     <>
       <Button
         variant="secondary"
-        disabled={!hasItems}
-        title={hasItems ? undefined : "Añade al menos una candidatura"}
         onClick={() => {
-          if (items.length === 0) return;
           downloadBlobFile(
             "candidaturas.csv",
             `\uFEFF${toCsv(items, (i) => INDUSTRY_LABELS[i])}`,

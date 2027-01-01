@@ -424,105 +424,100 @@ export function TrackerView({
             </div>
           ) : null}
 
-          <div className={styles.bar}>
-            <div className={styles.filter}>
-              {items.length > 0 ? (
-                <>
-                  <div className={styles.searchWrap}>
-                    <SearchField
-                      label="Buscar candidaturas"
-                      hideLabel={false}
-                      value={query}
-                      onChange={handleSearchChange}
-                      placeholder="Empresa, puesto, paso o notas…"
-                    />
-                  </div>
-                  <SortSelect
-                    label="Filtrar por sector"
-                    value={sector}
-                    onChange={(v) => {
-                      cancelSearchAnnouncement();
-                      const next = v as SectorFilter;
-                      setSector(next);
-                      const nextVisible = filterApplications(items, { sector: next, query });
-                      if (next === "all") {
-                        announce(
-                          query.trim()
-                            ? `${nextVisible.length} de ${items.length} ${items.length === 1 ? "candidatura" : "candidaturas"} coinciden con tu búsqueda.`
-                            : `Mostrando todas las candidaturas (${items.length}).`,
-                          "polite",
-                        );
-                      } else {
-                        const sectorLabel = next === "none" ? "Sin sector" : INDUSTRY_LABELS[next];
-                        announce(
-                          nextVisible.length === 0
-                            ? `Ninguna candidatura en ${sectorLabel}.`
-                            : `${nextVisible.length} de ${items.length} ${items.length === 1 ? "candidatura" : "candidaturas"} en ${sectorLabel}.`,
-                          "polite",
-                        );
-                      }
-                    }}
-                    options={[
-                      { value: "all", label: "Todos" },
-                      ...INDUSTRY_SLUGS.map((slug) => ({
-                        value: slug,
-                        label: INDUSTRY_LABELS[slug],
-                      })),
-                      { value: "none", label: "Sin sector" },
-                    ]}
+          {items.length > 0 ? (
+            <div className={styles.bar}>
+              <div className={styles.filter}>
+                <div className={styles.searchWrap}>
+                  <SearchField
+                    label="Buscar candidaturas"
+                    hideLabel={false}
+                    value={query}
+                    onChange={handleSearchChange}
+                    placeholder="Empresa, puesto, paso o notas…"
                   />
-                  <SortSelect
-                    label="Ordenar por"
-                    value={sort}
-                    onChange={(v) => {
-                      const next = v as TrackerSort;
-                      setSort(next);
+                </div>
+                <SortSelect
+                  label="Filtrar por sector"
+                  value={sector}
+                  onChange={(v) => {
+                    cancelSearchAnnouncement();
+                    const next = v as SectorFilter;
+                    setSector(next);
+                    const nextVisible = filterApplications(items, { sector: next, query });
+                    if (next === "all") {
                       announce(
-                        `Candidaturas ordenadas por ${TRACKER_SORT_LABELS[next]}.`,
+                        query.trim()
+                          ? `${nextVisible.length} de ${items.length} ${items.length === 1 ? "candidatura" : "candidaturas"} coinciden con tu búsqueda.`
+                          : `Mostrando todas las candidaturas (${items.length}).`,
+                        "polite",
+                      );
+                    } else {
+                      const sectorLabel = next === "none" ? "Sin sector" : INDUSTRY_LABELS[next];
+                      announce(
+                        nextVisible.length === 0
+                          ? `Ninguna candidatura en ${sectorLabel}.`
+                          : `${nextVisible.length} de ${items.length} ${items.length === 1 ? "candidatura" : "candidaturas"} en ${sectorLabel}.`,
+                        "polite",
+                      );
+                    }
+                  }}
+                  options={[
+                    { value: "all", label: "Todos" },
+                    ...INDUSTRY_SLUGS.map((slug) => ({
+                      value: slug,
+                      label: INDUSTRY_LABELS[slug],
+                    })),
+                    { value: "none", label: "Sin sector" },
+                  ]}
+                />
+                <SortSelect
+                  label="Ordenar por"
+                  value={sort}
+                  onChange={(v) => {
+                    const next = v as TrackerSort;
+                    setSort(next);
+                    announce(`Candidaturas ordenadas por ${TRACKER_SORT_LABELS[next]}.`, "polite");
+                  }}
+                  options={TRACKER_SORT_OPTIONS}
+                />
+                <div className={styles.viewControl}>
+                  <span className={styles.controlLabel} aria-hidden="true">
+                    Vista
+                  </span>
+                  <Segmented
+                    label="Vista"
+                    options={VIEW_OPTIONS}
+                    value={view}
+                    onChange={(next) => {
+                      setView(next);
+                      announce(
+                        next === "table"
+                          ? "Vista de tabla activada."
+                          : "Vista de tablero activada.",
                         "polite",
                       );
                     }}
-                    options={TRACKER_SORT_OPTIONS}
                   />
-                  <div className={styles.viewControl}>
-                    <span className={styles.controlLabel} aria-hidden="true">
-                      Vista
-                    </span>
-                    <Segmented
-                      label="Vista"
-                      options={VIEW_OPTIONS}
-                      value={view}
-                      onChange={(next) => {
-                        setView(next);
-                        announce(
-                          next === "table"
-                            ? "Vista de tabla activada."
-                            : "Vista de tablero activada.",
-                          "polite",
-                        );
-                      }}
-                    />
-                  </div>
-                  {hasActiveFilters ? (
-                    <span className={styles.filterCount}>
-                      {visible.length} de {items.length}
-                    </span>
-                  ) : null}
-                </>
-              ) : null}
+                </div>
+                {hasActiveFilters ? (
+                  <span className={styles.filterCount}>
+                    {visible.length} de {items.length}
+                  </span>
+                ) : null}
+              </div>
+              <div className={styles.barActions}>
+                <span className={styles.addInline}>
+                  <Button
+                    onClick={(e) => openPanel("new", e.currentTarget)}
+                    disabled={panel === "new"}
+                  >
+                    Añadir candidatura
+                  </Button>
+                </span>
+                <ExportBar items={items} />
+              </div>
             </div>
-            <div className={styles.barActions}>
-              <span className={styles.addInline}>
-                <Button
-                  onClick={(e) => openPanel("new", e.currentTarget)}
-                  disabled={panel === "new"}
-                >
-                  Añadir candidatura
-                </Button>
-              </span>
-              <ExportBar items={items} />
-            </div>
-          </div>
+          ) : null}
 
           {form}
 

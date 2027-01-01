@@ -109,16 +109,85 @@ test("CSV and .ics exports, delete with undo", async ({ page }) => {
   );
 });
 
-test("Exportar CSV is disabled when the tracker has zero applications", async ({ page }) => {
+test("toolbar actions stay hidden when the tracker has zero applications", async ({ page }) => {
   await page.goto("/candidaturas");
   await page.getByRole("button", { name: "Añadir la primera" }).click();
 
-  const csvBtn = page.getByRole("button", { name: "Exportar CSV" });
-  await expect(csvBtn).toBeDisabled();
-  await expect(csvBtn).toHaveAttribute("title", "Añade al menos una candidatura");
+  await expect(page.getByRole("heading", { name: "Añadir candidatura" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Añadir candidatura" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Exportar CSV" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Añadir pasos al calendario" })).toHaveCount(0);
 
+  // Once an undated application exists, Exportar CSV enables and the calendar button stays disabled with its tooltip.
+  await page.getByLabel("Empresa").fill("McKinsey & Company");
+  await page.getByRole("button", { name: "Guardar" }).click();
+
+  await expect(page.getByRole("button", { name: "Exportar CSV" })).toBeEnabled();
   const calendarBtn = page.getByRole("button", { name: "Añadir pasos al calendario" });
+  await expect(calendarBtn).toBeVisible();
   await expect(calendarBtn).toBeDisabled();
+  await expect(calendarBtn).toHaveAttribute("title", "Añade fechas a tus próximos pasos");
+});
+
+test("desktop empty column badges stay inside column bounds and toolbar labels align vertically", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "desktop board and toolbar layout only");
+  await page.addInitScript(() => {
+    if (!localStorage.getItem("path.applications.v1")) {
+      localStorage.setItem(
+        "path.applications.v1",
+        JSON.stringify({
+          version: 1,
+          items: [{ id: "m1", firm: "McKinsey & Company", stage: "interes" }],
+        }),
+      );
+    }
+  });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/candidaturas");
+
+  // All four toolbar labels share the same top baseline.
+  const labelLocators = [
+    page.locator("label").filter({ hasText: "Buscar candidaturas" }).locator("span").first(),
+    page.locator("label").filter({ hasText: "Filtrar por sector" }).locator("span").first(),
+    page.locator("label").filter({ hasText: "Ordenar por" }).locator("span").first(),
+    page.locator("main span").filter({ hasText: /^Vista$/ }),
+  ];
+  const labelTops = await Promise.all(
+    labelLocators.map(async (loc) => {
+      await expect(loc).toBeVisible();
+      const box = await loc.boundingBox();
+      expect(box).not.toBeNull();
+      return box!.y;
+    }),
+  );
+  const [firstTop, ...otherTops] = labelTops;
+  expect(firstTop).toBeDefined();
+  for (const top of otherTops) {
+    expect(Math.abs(top - firstTop!)).toBeLessThanOrEqual(1);
+  }
+
+  // Every empty column badge stays inside its column bounds (including longer Spanish labels).
+  const checkEmptyColumnBadges = async (expectedEmptyStages: string[]) => {
+    for (const stage of expectedEmptyStages) {
+      const section = page.getByRole("region", { name: new RegExp(`^${stage}\\b`) });
+      await expect(section).toBeVisible();
+      const colBox = await section.boundingBox();
+      const badge = section.locator("h2 span");
+      const badgeBox = await badge.boundingBox();
+      expect(colBox).not.toBeNull();
+      expect(badgeBox).not.toBeNull();
+      expect(badgeBox!.x).toBeGreaterThanOrEqual(colBox!.x);
+      expect(badgeBox!.x + badgeBox!.width).toBeLessThanOrEqual(colBox!.x + colBox!.width + 0.5);
+    }
+  };
+
+  await checkEmptyColumnBadges(["Enviada", "Pruebas", "Entrevista", "Oferta", "Descartada"]);
+
+  // Move the card to Enviada so Me interesa is also checked as an empty column.
+  await page.getByLabel("Fase de McKinsey & Company").selectOption("enviada");
+  await checkEmptyColumnBadges(["Me interesa", "Pruebas", "Entrevista", "Oferta", "Descartada"]);
 });
 
 test("desktop board region is keyboard-focusable and scrolls horizontally with ArrowRight", async ({
