@@ -21,4 +21,4 @@ thiserror = "2.0.21"
 zip = { version = "9.8.2", default-features = false, features = ["deflate-flate2"] }
 
 [dev-dependencies]
-lopdf = { version = "0.47.0", default-features = false }
+lopdf = { version = "0.48.0", default-features = false }
