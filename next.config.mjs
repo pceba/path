@@ -104,7 +104,7 @@ const nextConfig = {
     // chunks without enabling inlineCss or changing root error/not-found boundaries.
     cssChunking: {
       type: "graph",
-      requestCost: 12000,
+      requestCost: 16000,
       weightDistribution: 0.5,
     },
   },
