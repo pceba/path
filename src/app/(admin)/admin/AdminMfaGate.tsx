@@ -35,6 +35,7 @@ export function AdminMfaGate({ initialMode, initialFactorId }: AdminMfaGateProps
   const [secret, setSecret] = useState<string | null>(null);
   const [loadingSetup, setLoadingSetup] = useState<boolean>(initialMode === "enroll");
   const [code, setCode] = useState<string>("");
+  const [codeError, setCodeError] = useState<string | null>(null);
   const [verifying, setVerifying] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<{
     message: string;
@@ -47,6 +48,7 @@ export function AdminMfaGate({ initialMode, initialFactorId }: AdminMfaGateProps
   const startEnrollment = useCallback(async () => {
     setLoadingSetup(true);
     setFeedback(null);
+    setCodeError(null);
     try {
       const res = await fetch("/api/admin/mfa/enroll", {
         method: "POST",
@@ -122,13 +124,11 @@ export function AdminMfaGate({ initialMode, initialFactorId }: AdminMfaGateProps
   async function handleVerify(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFeedback(null);
+    setCodeError(null);
 
     const normalized = normalizeTotpCode(code);
     if (!normalized) {
-      setFeedback({
-        tone: "alert",
-        message: "Introduce un código de 6 dígitos de tu aplicación de autenticación.",
-      });
+      setCodeError("Introduce un código de 6 dígitos de tu aplicación de autenticación.");
       codeInputRef.current?.focus();
       return;
     }
@@ -150,12 +150,10 @@ export function AdminMfaGate({ initialMode, initialFactorId }: AdminMfaGateProps
       });
       const body = (await res.json()) as VerifyResponse;
       if (!res.ok || !body.ok) {
-        setFeedback({
-          tone: "alert",
-          message:
-            body.error ??
+        setCodeError(
+          body.error ??
             "El código no es válido o ya ha caducado. Comprueba los 6 dígitos e inténtalo de nuevo.",
-        });
+        );
         codeInputRef.current?.focus();
         return;
       }
@@ -173,7 +171,6 @@ export function AdminMfaGate({ initialMode, initialFactorId }: AdminMfaGateProps
   }
 
   const isEnrolling = mode === "enroll";
-  const hasError = feedback?.tone === "alert";
 
   return (
     <div className={styles.mfaGate}>
@@ -191,7 +188,9 @@ export function AdminMfaGate({ initialMode, initialFactorId }: AdminMfaGateProps
 
       {isEnrolling ? (
         loadingSetup ? (
-          <p className={styles.meta}>Preparando el código QR y la clave manual…</p>
+          <p className={styles.meta} role="status">
+            Preparando el código QR y la clave manual…
+          </p>
         ) : qrCode && secret ? (
           <div className={styles.mfaSetup}>
             <ol className={styles.mfaSteps}>
@@ -246,6 +245,7 @@ export function AdminMfaGate({ initialMode, initialFactorId }: AdminMfaGateProps
             id="admin-totp-code"
             label="Código de verificación"
             hint="Introduce los 6 dígitos que muestra tu aplicación de autenticación."
+            error={codeError}
           >
             <Input
               ref={codeInputRef}
@@ -256,8 +256,10 @@ export function AdminMfaGate({ initialMode, initialFactorId }: AdminMfaGateProps
               autoComplete="one-time-code"
               maxLength={7}
               value={code}
-              onChange={(event) => setCode(event.target.value)}
-              aria-invalid={hasError ? true : undefined}
+              onChange={(event) => {
+                setCode(event.target.value);
+                if (codeError) setCodeError(null);
+              }}
               disabled={verifying}
               required
             />
