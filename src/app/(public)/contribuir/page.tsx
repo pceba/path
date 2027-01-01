@@ -31,7 +31,7 @@ const ASKS: readonly { title: string; body: string }[] = [
   },
   {
     title: "Sin pagos por empresa",
-    body: "Los sueldos se dan por nivel y de estudios con nombre, nunca por firma. No publicamos rankings pagados ni contenido patrocinado.",
+    body: "Los sueldos se dan por nivel y de estudios con nombre, nunca por firma. No publicamos rankings pagados ni guías editoriales pagadas; los espacios patrocinados van siempre separados y etiquetados como «Patrocinado» según nuestra política de patrocinio.",
   },
   {
     title: "España primero",

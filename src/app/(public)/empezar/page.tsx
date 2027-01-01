@@ -40,7 +40,7 @@ const EXITS: readonly SceneCard[] = [
   {
     title: "Quiero conocer gente o clubes",
     eyebrow: "Comunidad",
-    text: "Preguntas de otros estudiantes, práctica en pareja (18+) y asociaciones.",
+    text: "Asociaciones y comunidades universitarias, Reto Path y formas de contribuir a las guías.",
     href: ROUTES.community,
   },
   {
