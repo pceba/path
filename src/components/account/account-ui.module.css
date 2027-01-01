@@ -137,3 +137,36 @@
   display: grid;
   gap: var(--space-1);
 }
+
+.sectorList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sectorLink {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tap);
+  padding: var(--space-1-5) var(--space-4);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-full);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+.sectorLink:focus-visible {
+  outline: var(--focus-ring-w) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sectorLink:hover {
+    border-color: var(--color-accent);
+    background: var(--color-sunken);
+    color: var(--color-accent);
+  }
+}

@@ -175,4 +175,67 @@ describe("watchlist prefill", () => {
     });
     expect(merged.watchedFirms).toEqual(["Boston Consulting Group (BCG)", "Alantra"]);
   });
+
+  it("prefills from saved onboarding sectors when no URL industry or browser data exists", () => {
+    const merged = mergeAlertPrefill({
+      initial: emptyInitial,
+      accountIndustries: ["consultoria", "investment-banking", "unknown"],
+      profile: null,
+      watchedKeys: [],
+      programmes,
+    });
+    expect(merged).toEqual({
+      values: {
+        ...emptyInitial,
+        industries: ["consultoria", "banca-de-inversion"],
+      },
+      source: "account",
+      watchedFirms: [],
+    });
+  });
+
+  it("honors explicit URL initial industries over saved onboarding sectors", () => {
+    const initialWithUrl: AlertFormValues = {
+      ...emptyInitial,
+      industries: ["big-law"],
+    };
+    const merged = mergeAlertPrefill({
+      initial: initialWithUrl,
+      accountIndustries: ["consultoria", "banca-de-inversion"],
+      profile: null,
+      watchedKeys: [],
+      programmes,
+    });
+    expect(merged).toEqual({
+      values: initialWithUrl,
+      source: "none",
+      watchedFirms: [],
+    });
+  });
+
+  it("merges saved onboarding sectors with Encaje profile and calendar watchlist without duplicates", () => {
+    const merged = mergeAlertPrefill({
+      initial: emptyInitial,
+      accountIndustries: ["consultoria", "big-law"],
+      profile: {
+        industries: ["consulting", "ai"],
+        roles: ["analista"],
+        skills: ["SQL"],
+        languages: ["es"],
+        education: [],
+        locations: ["Madrid"],
+        remote: "any",
+      },
+      watchedKeys: ["Alantra::internship"],
+      programmes,
+    });
+    expect(merged.source).toBe("all");
+    expect(merged.values.industries).toEqual([
+      "consultoria",
+      "big-law",
+      "inteligencia-artificial",
+      "banca-de-inversion",
+    ]);
+    expect(merged.watchedFirms).toEqual(["Alantra"]);
+  });
 });

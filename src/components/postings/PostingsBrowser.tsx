@@ -34,6 +34,7 @@ import {
 import {
   buildHref,
   DENSITY_KEY,
+  filterByIndustries,
   isCompanyBoard,
   isNew,
   orderByRanking,
@@ -137,6 +138,8 @@ export function PostingsBrowser({
   signedIn = false,
   savedRefs = [],
   trackedRefs = [],
+  targetIndustries = [],
+  initialOnlyMySectors = false,
   onlySaved = false,
   companies = [],
 }: {
@@ -153,6 +156,10 @@ export function PostingsBrowser({
   savedRefs?: string[];
   /** Signed in: compact tracker refs hydrated on the server. */
   trackedRefs?: TrackedRef[];
+  /** Signed in: normalized Rust engine industries saved in the user's account profile. */
+  targetIndustries?: readonly Industry[];
+  /** `?mis_sectores=1`: start with the user's saved onboarding sectors filter active. */
+  initialOnlyMySectors?: boolean;
   /** `?guardadas=1`: show only the saved postings among the ones loaded. */
   onlySaved?: boolean;
   /** Firms with a profile: their postings carry the logo and link to it. */
@@ -161,6 +168,23 @@ export function PostingsBrowser({
   const [retrying, setRetrying] = useState(false);
   const [query, setQuery] = useState(initialQuery);
   const [sort, setSort] = useState<SortMode>(initialSort);
+  const [onlyMySectors, setOnlyMySectors] = useState(
+    Boolean(initialOnlyMySectors && signedIn && targetIndustries.length > 0 && !filters.industry),
+  );
+  const [prevIndustry, setPrevIndustry] = useState(filters.industry);
+  const [prevInitialMySectors, setPrevInitialMySectors] = useState(initialOnlyMySectors);
+  if (prevIndustry !== filters.industry) {
+    setPrevIndustry(filters.industry);
+    if (filters.industry) setOnlyMySectors(false);
+  }
+  if (prevInitialMySectors !== initialOnlyMySectors) {
+    setPrevInitialMySectors(initialOnlyMySectors);
+    setOnlyMySectors(
+      Boolean(initialOnlyMySectors && signedIn && targetIndustries.length > 0 && !filters.industry),
+    );
+  }
+  const showMySectorsToggle = signedIn && targetIndustries.length > 0 && !filters.industry;
+  const mySectorsActive = showMySectorsToggle && onlyMySectors;
   const [hasProfile, setHasProfile] = useState(false);
   const [ranking, setRanking] = useState<{ index: number }[] | null>(null);
   const [rankError, setRankError] = useState(false);
@@ -185,13 +209,19 @@ export function PostingsBrowser({
     });
   }, []);
 
-  // Keep search and sort in the URL without a server round trip.
+  // Keep search, sort, and Mis sectores in the URL without a server round trip.
   useEffect(() => {
-    const href = buildHref({ ...filters, q: query, sort, saved: onlySaved });
+    const href = buildHref({
+      ...filters,
+      q: query,
+      sort,
+      saved: onlySaved,
+      mySectors: mySectorsActive,
+    });
     if (href !== window.location.pathname + window.location.search) {
       window.history.replaceState(window.history.state, "", href);
     }
-  }, [filters, query, sort, onlySaved]);
+  }, [filters, query, sort, onlySaved, mySectorsActive]);
 
   const effectiveSort: SortMode = sort === "encaje" && hasProfile ? "encaje" : "recientes";
 
@@ -223,14 +253,37 @@ export function PostingsBrowser({
       effectiveSort === "encaje" && ranking && !rankError
         ? orderByRanking(postings, ranking)
         : postings;
-    const found = searchPostings(ordered, query);
+    const bySectors = mySectorsActive ? filterByIndustries(ordered, targetIndustries) : ordered;
+    const found = searchPostings(bySectors, query);
     return onlySaved ? found.filter((p) => saves.refs.has(p.source_url)) : found;
-  }, [postings, ranking, rankError, effectiveSort, query, onlySaved, saves.refs]);
+  }, [
+    postings,
+    ranking,
+    rankError,
+    effectiveSort,
+    mySectorsActive,
+    targetIndustries,
+    query,
+    onlySaved,
+    saves.refs,
+  ]);
 
-  const hrefWith = (patch: Partial<Filters> & { saved?: boolean }) =>
-    buildHref({ saved: onlySaved, ...filters, ...patch, q: query, sort });
+  const hrefWith = (patch: Partial<Filters> & { saved?: boolean; mySectors?: boolean }) =>
+    buildHref({
+      saved: onlySaved,
+      mySectors: mySectorsActive,
+      ...filters,
+      ...patch,
+      q: query,
+      sort,
+    });
   const filtered = Boolean(
-    filters.industry || filters.level || filters.city || filters.remote || onlySaved,
+    filters.industry ||
+    mySectorsActive ||
+    filters.level ||
+    filters.city ||
+    filters.remote ||
+    onlySaved,
   );
   const searching = query.trim() !== "";
 
@@ -242,6 +295,7 @@ export function PostingsBrowser({
     const loadingSaved = onlySaved && !saves.ready;
     const statusKey = [
       filters.industry ?? "",
+      mySectorsActive,
       filters.level ?? "",
       filters.city ?? "",
       Boolean(filters.remote),
@@ -273,7 +327,7 @@ export function PostingsBrowser({
             : filtered
               ? "Ninguna oferta con esos filtros."
               : "Aún no hay ofertas."
-        : postings.length >= pageSize && !searching && !onlySaved
+        : postings.length >= pageSize && !searching && !onlySaved && !mySectorsActive
           ? `Mostrando las ${pageSize} ofertas más recientes.`
           : `${shown.length === 1 ? "1 oferta" : `${shown.length} ofertas`}.`;
 
@@ -284,6 +338,7 @@ export function PostingsBrowser({
     announce(message, "polite");
   }, [
     filters.industry,
+    mySectorsActive,
     filters.level,
     filters.city,
     filters.remote,
@@ -372,6 +427,7 @@ export function PostingsBrowser({
           activeCount={
             [
               filters.industry,
+              mySectorsActive,
               filters.level,
               filters.city,
               filters.remote,
@@ -380,7 +436,10 @@ export function PostingsBrowser({
             ].filter(Boolean).length
           }
           resetHref="/ofertas"
-          onReset={() => setQuery("")}
+          onReset={() => {
+            setQuery("");
+            setOnlyMySectors(false);
+          }}
           search={
             <SearchField
               label="Buscar"
@@ -403,15 +462,31 @@ export function PostingsBrowser({
             />
           }
         >
-          <Chips<Industry>
-            label="Industria"
-            items={Object.entries(INDUSTRY_LABELS).map(([value, label]) => ({
-              value: value as Industry,
-              label,
-            }))}
-            active={filters.industry}
-            hrefFor={(v) => hrefWith({ industry: v })}
-          />
+          <FilterGroup label="Industria">
+            <Chip
+              href={hrefWith({ industry: undefined, mySectors: false })}
+              scroll={false}
+              pressed={!filters.industry && !mySectorsActive}
+              onClick={mySectorsActive ? () => setOnlyMySectors(false) : undefined}
+            >
+              Todas
+            </Chip>
+            {showMySectorsToggle ? (
+              <Chip pressed={mySectorsActive} onClick={() => setOnlyMySectors((prev) => !prev)}>
+                Mis sectores
+              </Chip>
+            ) : null}
+            {Object.entries(INDUSTRY_LABELS).map(([value, label]) => (
+              <Chip
+                key={value}
+                href={hrefWith({ industry: value as Industry, mySectors: false })}
+                scroll={false}
+                pressed={filters.industry === value}
+              >
+                {label}
+              </Chip>
+            ))}
+          </FilterGroup>
           <Chips<Level>
             label="Nivel"
             allLabel="Todos"
@@ -456,6 +531,12 @@ export function PostingsBrowser({
         data-first={showFilters ? undefined : ""}
         aria-label="Resultados"
       >
+        {mySectorsActive ? (
+          <p className={styles.note}>
+            Filtrando por tus sectores:{" "}
+            {targetIndustries.map((i) => INDUSTRY_LABELS[i] ?? i).join(", ")}.
+          </p>
+        ) : null}
         {effectiveSort === "encaje" && ranking && !rankError ? (
           <p className={styles.note}>
             Orden según tu perfil, solo por los títulos: es un orden, no un veredicto.
@@ -502,7 +583,14 @@ export function PostingsBrowser({
             }
             action={
               filtered || searching ? (
-                <Link href="/ofertas" className={styles.reset} onClick={() => setQuery("")}>
+                <Link
+                  href="/ofertas"
+                  className={styles.reset}
+                  onClick={() => {
+                    setQuery("");
+                    setOnlyMySectors(false);
+                  }}
+                >
                   Quitar filtros
                 </Link>
               ) : (
@@ -539,7 +627,7 @@ export function PostingsBrowser({
           <>
             <div className={styles.listHead}>
               <p className={styles.count}>
-                {postings.length >= pageSize && !searching && !onlySaved
+                {postings.length >= pageSize && !searching && !onlySaved && !mySectorsActive
                   ? `Las ${pageSize} más recientes`
                   : `${shown.length} ${shown.length === 1 ? "oferta" : "ofertas"}`}
               </p>

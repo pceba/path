@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Posting } from "@/lib/postings/types";
 import {
   buildHref,
+  filterByIndustries,
   isCompanyBoard,
   isNew,
   orderByRanking,
@@ -52,6 +53,21 @@ describe("orderByRanking", () => {
   });
 });
 
+describe("filterByIndustries", () => {
+  const list = [
+    mk({ id: "1", industry: "consulting" }),
+    mk({ id: "2", industry: "ai" }),
+    mk({ id: "3", industry: "investment-banking" }),
+  ];
+  it("filters postings matching any of the saved sectors", () => {
+    expect(filterByIndustries(list, ["consulting", "investment-banking"]).map((p) => p.id)).toEqual(
+      ["1", "3"],
+    );
+    expect(filterByIndustries(list, ["big-law"])).toEqual([]);
+    expect(filterByIndustries(list, [])).toHaveLength(3);
+  });
+});
+
 describe("buildHref", () => {
   it("keeps only set values", () => {
     expect(buildHref({})).toBe("/ofertas");
@@ -63,6 +79,14 @@ describe("buildHref", () => {
     expect(buildHref({ saved: true })).toBe("/ofertas?guardadas=1");
     expect(buildHref({ saved: true, level: "intern" })).toBe("/ofertas?nivel=intern&guardadas=1");
     expect(buildHref({ saved: false })).toBe("/ofertas");
+  });
+  it("carries mis_sectores=1 only when no single industry overrides it", () => {
+    expect(buildHref({ mySectors: true })).toBe("/ofertas?mis_sectores=1");
+    expect(buildHref({ mySectors: true, level: "junior" })).toBe(
+      "/ofertas?mis_sectores=1&nivel=junior",
+    );
+    expect(buildHref({ mySectors: true, industry: "ai" })).toBe("/ofertas?industria=ai");
+    expect(buildHref({ mySectors: false })).toBe("/ofertas");
   });
 });
 

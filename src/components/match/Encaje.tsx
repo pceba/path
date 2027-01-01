@@ -46,6 +46,7 @@ import {
   INDUSTRIES,
   loadProfile,
   parseList,
+  resolveInitialIndustries,
   saveProfile,
 } from "./profile-store";
 import styles from "./encaje.module.css";
@@ -110,6 +111,7 @@ export function Encaje({
   trackedRefs = [],
   gapLinks = {},
   initialIndustry,
+  initialIndustries = [],
 }: {
   postings: Posting[];
   /** True when the backend postings query failed (Steps 1-3 stay usable; Step 4 shows retry). */
@@ -122,13 +124,22 @@ export function Encaje({
   gapLinks?: Record<string, ResolvedLink>;
   /** Engine industry pre-selected from `?industria=` when no saved profile exists yet. */
   initialIndustry?: Industry;
+  /** Engine industries saved during onboarding, used when `?industria=` and local storage are absent. */
+  initialIndustries?: readonly Industry[];
 }) {
   const [retrying, setRetrying] = useState(false);
   const hydrated = useHydrated();
   const tracked = useTrackedRefs({ signedIn, initialRefs: trackedRefs });
+  const seededIndustries = useMemo(
+    () => resolveInitialIndustries(initialIndustry, initialIndustries),
+    [initialIndustry, initialIndustries],
+  );
   const defaultProfile = useMemo<Profile>(
-    () => (initialIndustry ? { ...EMPTY_PROFILE, industries: [initialIndustry] } : EMPTY_PROFILE),
-    [initialIndustry],
+    () =>
+      seededIndustries.length > 0
+        ? { ...EMPTY_PROFILE, industries: seededIndustries }
+        : EMPTY_PROFILE,
+    [seededIndustries],
   );
   // Read the saved profile only after hydration (localStorage does not exist on the server).
   // The working profile (`carrera-web.profile.v1`) is the truth; the book of named profiles only

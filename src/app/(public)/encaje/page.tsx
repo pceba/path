@@ -3,8 +3,10 @@ import { connection } from "next/server";
 import { Encaje } from "@/components/match/Encaje";
 import { Page } from "@/components/ui/Page";
 import { PageHeader } from "@/components/ui/PageHeader";
+import type { Industry } from "@/lib/generated/Industry";
 import { resolveAllLinks } from "@/lib/match/links";
 import { fetchPostings } from "@/lib/postings/query";
+import { fetchTargetIndustries } from "@/lib/profile/target-industries";
 import { createClient } from "@/lib/supabase/server";
 import { fetchTrackedRefs } from "@/lib/tracker/query";
 import type { TrackedRef } from "@/lib/tracker/tracked-refs";
@@ -18,14 +20,21 @@ export const metadata: Metadata = {
 
 type Search = Promise<{ industria?: string | string[] }>;
 
-/** Whether a session exists and which applications are already tracked. Never blocks the page. */
-async function accountState(): Promise<{ signedIn: boolean; trackedRefs: TrackedRef[] }> {
+/** Whether a session exists, which applications are tracked, and saved onboarding sectors. Never blocks the page. */
+async function accountState(): Promise<{
+  signedIn: boolean;
+  trackedRefs: TrackedRef[];
+  targetIndustries: Industry[];
+}> {
   const supabase = await createClient();
-  if (!supabase) return { signedIn: false, trackedRefs: [] };
+  if (!supabase) return { signedIn: false, trackedRefs: [], targetIndustries: [] };
   const { data } = await supabase.auth.getUser();
-  if (!data.user) return { signedIn: false, trackedRefs: [] };
-  const trackedRefs = await fetchTrackedRefs(supabase);
-  return { signedIn: true, trackedRefs };
+  if (!data.user) return { signedIn: false, trackedRefs: [], targetIndustries: [] };
+  const [trackedRefs, targetIndustries] = await Promise.all([
+    fetchTrackedRefs(supabase),
+    fetchTargetIndustries(supabase, data.user.id),
+  ]);
+  return { signedIn: true, trackedRefs, targetIndustries: targetIndustries.engine };
 }
 
 export default async function EncajePage({ searchParams }: { searchParams: Search }) {
@@ -52,6 +61,7 @@ export default async function EncajePage({ searchParams }: { searchParams: Searc
         trackedRefs={account.trackedRefs}
         gapLinks={resolveAllLinks()}
         initialIndustry={initialIndustry}
+        initialIndustries={account.targetIndustries}
       />
     </Page>
   );

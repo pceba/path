@@ -21,6 +21,26 @@ export const EMPTY_PROFILE: Profile = {
 
 export const INDUSTRIES = Object.keys(INDUSTRY_LABELS) as Industry[];
 
+/**
+ * Resolves the initial industries for a new Encaje profile when `localStorage` has no saved
+ * profile. An explicit `?industria=` URL parameter takes precedence over saved onboarding sectors.
+ */
+export function resolveInitialIndustries(
+  urlIndustry: Industry | undefined,
+  savedIndustries: readonly Industry[] = [],
+): Industry[] {
+  if (urlIndustry && INDUSTRIES.includes(urlIndustry)) {
+    return [urlIndustry];
+  }
+  const out: Industry[] = [];
+  for (const industry of savedIndustries) {
+    if (INDUSTRIES.includes(industry) && !out.includes(industry)) {
+      out.push(industry);
+    }
+  }
+  return out;
+}
+
 /** "SQL, Python ,, " -> ["SQL", "Python"]; also splits on new lines and semicolons. */
 export function parseList(text: string): string[] {
   const seen = new Set<string>();

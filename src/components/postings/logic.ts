@@ -1,7 +1,7 @@
 /** Pure helpers for the postings browser: no React, so they are unit-tested directly. */
 import { newId } from "@/lib/tracker/store";
 import { INDUSTRY_SLUGS, type Application } from "@/lib/tracker/types";
-import { SOURCES, type Filters, type Posting } from "@/lib/postings/types";
+import { SOURCES, type Filters, type Industry, type Posting } from "@/lib/postings/types";
 
 export type SortMode = "recientes" | "encaje";
 
@@ -52,13 +52,24 @@ export function orderByRanking(postings: Posting[], ranking: { index: number }[]
   return out;
 }
 
+/** Keeps postings matching any of the given engine industries; empty list leaves postings unchanged. */
+export function filterByIndustries(
+  postings: Posting[],
+  industries: readonly Industry[],
+): Posting[] {
+  if (industries.length === 0) return postings;
+  const allowed = new Set(industries);
+  return postings.filter((p) => allowed.has(p.industry));
+}
+
 /** Query string for the page URL; empty values are left out so `/ofertas` stays clean. */
 export function buildHref(
-  state: Filters & { q?: string; sort?: SortMode; saved?: boolean },
+  state: Filters & { q?: string; sort?: SortMode; saved?: boolean; mySectors?: boolean },
   base = "/ofertas",
 ): string {
   const q = new URLSearchParams();
   if (state.industry) q.set("industria", state.industry);
+  else if (state.mySectors) q.set("mis_sectores", "1");
   if (state.level) q.set("nivel", state.level);
   if (state.city) q.set("ciudad", state.city);
   if (state.remote) q.set("remoto", "1");

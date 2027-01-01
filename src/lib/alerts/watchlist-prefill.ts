@@ -16,7 +16,15 @@ export interface AlertFormValues {
   remote: "any" | "remote" | "onsite";
 }
 
-export type PrefillSource = "none" | "profile" | "watchlist" | "both";
+export type PrefillSource =
+  | "none"
+  | "account"
+  | "profile"
+  | "watchlist"
+  | "both"
+  | "account-profile"
+  | "account-watchlist"
+  | "all";
 
 export interface WatchlistPrefill {
   industries: string[];
@@ -75,32 +83,40 @@ export function deriveWatchlistPrefill(
 }
 
 /**
- * Merges Encaje profile data and calendar watchlist industries into initial alert form values.
- * Deduplicates industries while preserving order, and falls back cleanly to `initial` when
- * neither browser source has data.
+ * Merges saved onboarding sectors, Encaje profile data, and calendar watchlist industries into
+ * initial alert form values. An explicit `initial.industries` value (e.g. `?industria=`) takes
+ * priority over `accountIndustries`. Deduplicates industries while preserving order.
  */
 export function mergeAlertPrefill({
   initial,
+  accountIndustries = [],
   profile,
   watchedKeys,
   programmes,
 }: {
   initial: AlertFormValues;
+  accountIndustries?: readonly string[];
   profile: Profile | null;
   watchedKeys: readonly string[];
   programmes: readonly CalendarProgrammeRef[];
 }): MergedAlertPrefill {
   const watchlist = deriveWatchlistPrefill(watchedKeys, programmes);
+  const effectiveAccountIndustries =
+    initial.industries.length === 0
+      ? dedupeStrings(accountIndustries.flatMap((i) => toUiIndustry(i) ?? []))
+      : [];
+  const hasAccount = effectiveAccountIndustries.length > 0;
   const hasProfile = profile !== null;
   const hasWatchlist = watchlist.industries.length > 0;
 
-  if (!hasProfile && !hasWatchlist) {
+  if (!hasAccount && !hasProfile && !hasWatchlist) {
     return { values: initial, source: "none", watchedFirms: [] };
   }
 
   const profileIndustries = profile ? profile.industries.flatMap((i) => toUiIndustry(i) ?? []) : [];
   const mergedIndustries = dedupeStrings([
     ...initial.industries,
+    ...effectiveAccountIndustries,
     ...profileIndustries,
     ...watchlist.industries,
   ]);
@@ -114,7 +130,19 @@ export function mergeAlertPrefill({
   };
 
   const source: PrefillSource =
-    hasProfile && hasWatchlist ? "both" : hasProfile ? "profile" : "watchlist";
+    hasAccount && hasProfile && hasWatchlist
+      ? "all"
+      : hasAccount && hasProfile
+        ? "account-profile"
+        : hasAccount && hasWatchlist
+          ? "account-watchlist"
+          : hasProfile && hasWatchlist
+            ? "both"
+            : hasAccount
+              ? "account"
+              : hasProfile
+                ? "profile"
+                : "watchlist";
 
   return { values, source, watchedFirms: watchlist.firms };
 }

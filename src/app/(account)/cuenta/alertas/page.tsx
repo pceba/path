@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { requireOnboardedAccount } from "../onboarding";
+import { assertOnboarded, requireAccountAuth } from "../onboarding";
 import { Checkbox, Panel } from "@/components/ui/Form";
 import { Notice } from "@/components/ui/Notice";
 import { Page } from "@/components/ui/Page";
@@ -11,6 +11,7 @@ import { PreferencesForm, type FormValues } from "@/components/alerts/Preference
 import { toUiIndustry } from "@/lib/alerts/industries";
 import { loadProgrammes } from "@/lib/calendar/programmes";
 import { programmeKey } from "@/lib/calendar/watchlist";
+import { normalizeTargetIndustries } from "@/lib/profile/target-industries";
 import {
   deleteSubscription,
   giveConsent,
@@ -47,16 +48,30 @@ export default async function AlertasPage({ searchParams }: { searchParams: Sear
   const contextQs = contextParams.toString();
   const nextPath = contextQs ? `/cuenta/alertas?${contextQs}` : "/cuenta/alertas";
 
-  const { supabase } = await requireOnboardedAccount(nextPath);
+  const { supabase, user } = await requireAccountAuth(nextPath);
 
-  const { data: sub } = await supabase
-    .from("alert_subscriptions")
-    .select("industries, roles, skills, locations, remote, active")
-    .maybeSingle();
+  const [profileRes, subRes] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("onboarded_at, target_industries")
+      .eq("id", user.id)
+      .maybeSingle(),
+    supabase
+      .from("alert_subscriptions")
+      .select("industries, roles, skills, locations, remote, active")
+      .maybeSingle(),
+  ]);
+
+  const profile = profileRes.data;
+  assertOnboarded(profile, nextPath);
+  const sub = subRes.data;
 
   const live = process.env.ALERTS_LIVE === "true";
   const error = sp.error ? (ERRORS[sp.error] ?? null) : null;
   const done = Object.keys(DONE).find((k) => sp[k]);
+
+  const accountIndustries =
+    !sub && !requestedIndustry ? normalizeTargetIndustries(profile.target_industries).slugs : [];
 
   const initial: FormValues = {
     industries: sub
@@ -129,6 +144,7 @@ export default async function AlertasPage({ searchParams }: { searchParams: Sear
               action={subscribe}
               initial={initial}
               prefillFromProfile
+              accountIndustries={accountIndustries}
               calendarProgrammes={calendarProgrammes}
               submitLabel="Activar avisos"
               pendingLabel="Activando…"

@@ -33,6 +33,7 @@ vi.mock("@/lib/supabase/env", () => ({
   getSupabaseEnv: () => ({ url: "https://example.supabase.co", anonKey: "anon-key" }),
 }));
 
+import AlertasPage from "./alertas/page";
 import CuentaPage from "./page";
 import GuardadosPage from "./guardados/page";
 import { importSaved, savePosting, unsavePosting } from "@/lib/saved/actions";
@@ -209,6 +210,11 @@ describe("CuentaPage query batching", () => {
     expect(html).toContain("Associate Intern");
     expect(html).not.toContain("Invalid row");
     expect(html).toContain("Activas");
+    expect(html).toContain("Tus sectores");
+    expect(html).toContain('href="/industrias/consultoria"');
+    expect(html).toContain('href="/ofertas?mis_sectores=1"');
+    expect(html).toContain('href="/encaje"');
+    expect(html).toContain('href="/cuenta/alertas"');
   });
 
   it("redirects to /cuenta/bienvenida when profile.onboarded_at is missing", async () => {
@@ -255,6 +261,97 @@ describe("CuentaPage query batching", () => {
     expect(html).toContain("Añadir la primera");
     expect(html).toContain("Ver guardadas");
     expect(html).toContain("Activar alertas");
+    expect(html).not.toContain("Tus sectores");
+  });
+});
+
+describe("AlertasPage onboarding sector hydration", () => {
+  beforeEach(() => {
+    createServerClientMock.mockReset();
+    redirectMock.mockClear();
+  });
+
+  it("pre-checks saved onboarding sectors with a Spanish notice on Step 2 when no subscription or URL industry exists", async () => {
+    const fake = createFakeSupabase({
+      user: { id: "user-1", email: "ana@example.test" },
+      barrierCount: 2,
+      tables: {
+        profiles: {
+          data: {
+            onboarded_at: "2026-10-01T10:00:00.000Z",
+            target_industries: ["consultoria", "banca-de-inversion"],
+          },
+          error: null,
+        },
+        alert_subscriptions: { data: null, error: null },
+      },
+    });
+    createServerClientMock.mockReturnValue(fake.client);
+
+    const html = renderToStaticMarkup(
+      await AlertasPage({ searchParams: Promise.resolve({ paso: "2" }) }),
+    );
+    expect(fake.getMaxConcurrent()).toBe(2);
+    expect(html).toContain("Hemos preseleccionado los sectores que elegiste en tu perfil.");
+    expect(html).toContain('checked="" value="consultoria"');
+    expect(html).toContain('checked="" value="banca-de-inversion"');
+    expect(html).not.toContain('checked="" value="big-law"');
+  });
+
+  it("honors ?industria= over saved onboarding sectors on Step 2", async () => {
+    const fake = createFakeSupabase({
+      user: { id: "user-1", email: "ana@example.test" },
+      tables: {
+        profiles: {
+          data: {
+            onboarded_at: "2026-10-01T10:00:00.000Z",
+            target_industries: ["consultoria", "banca-de-inversion"],
+          },
+          error: null,
+        },
+        alert_subscriptions: { data: null, error: null },
+      },
+    });
+    createServerClientMock.mockReturnValue(fake.client);
+
+    const html = renderToStaticMarkup(
+      await AlertasPage({ searchParams: Promise.resolve({ paso: "2", industria: "big-law" }) }),
+    );
+    expect(html).not.toContain("Hemos preseleccionado los sectores que elegiste en tu perfil.");
+    expect(html).toContain('checked="" value="big-law"');
+    expect(html).not.toContain('checked="" value="consultoria"');
+  });
+
+  it("keeps existing alert subscription industries unchanged", async () => {
+    const fake = createFakeSupabase({
+      user: { id: "user-1", email: "ana@example.test" },
+      tables: {
+        profiles: {
+          data: {
+            onboarded_at: "2026-10-01T10:00:00.000Z",
+            target_industries: ["consultoria", "banca-de-inversion"],
+          },
+          error: null,
+        },
+        alert_subscriptions: {
+          data: {
+            industries: ["ai"],
+            roles: [],
+            skills: [],
+            locations: [],
+            remote: "any",
+            active: true,
+          },
+          error: null,
+        },
+      },
+    });
+    createServerClientMock.mockReturnValue(fake.client);
+
+    const html = renderToStaticMarkup(await AlertasPage({ searchParams: Promise.resolve({}) }));
+    expect(html).toContain('checked="" value="inteligencia-artificial"');
+    expect(html).not.toContain('checked="" value="consultoria"');
+    expect(html).not.toContain("Hemos preseleccionado los sectores que elegiste en tu perfil.");
   });
 });
 

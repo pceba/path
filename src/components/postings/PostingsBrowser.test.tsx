@@ -93,6 +93,89 @@ describe("PostingsBrowser", () => {
     expect(out.match(/data-testid="tracked-status"/g)).toHaveLength(1);
     expect(out).toContain("Añadir a candidaturas");
   });
+
+  it("shows Mis sectores only for signed-in users with saved sectors and no single industry filter", () => {
+    const postings = [
+      row(1),
+      { ...row(2), industry: "investment-banking" as const },
+      { ...row(3), industry: "big-law" as const },
+    ];
+
+    const signedOut = renderToStaticMarkup(
+      <PostingsBrowser
+        postings={postings}
+        filters={{}}
+        initialQuery=""
+        initialSort="recientes"
+        pageSize={60}
+        signedIn={false}
+        targetIndustries={["consulting", "investment-banking"]}
+      />,
+    );
+    expect(signedOut).not.toContain("Mis sectores");
+
+    const emptySectors = renderToStaticMarkup(
+      <PostingsBrowser
+        postings={postings}
+        filters={{}}
+        initialQuery=""
+        initialSort="recientes"
+        pageSize={60}
+        signedIn
+        targetIndustries={[]}
+      />,
+    );
+    expect(emptySectors).not.toContain("Mis sectores");
+
+    const overriddenByUrl = renderToStaticMarkup(
+      <PostingsBrowser
+        postings={postings}
+        filters={{ industry: "big-law" }}
+        initialQuery=""
+        initialSort="recientes"
+        pageSize={60}
+        signedIn
+        targetIndustries={["consulting", "investment-banking"]}
+        initialOnlyMySectors
+      />,
+    );
+    expect(overriddenByUrl).not.toContain("Mis sectores");
+
+    const defaultBoard = renderToStaticMarkup(
+      <PostingsBrowser
+        postings={postings}
+        filters={{}}
+        initialQuery=""
+        initialSort="recientes"
+        pageSize={60}
+        signedIn
+        targetIndustries={["consulting", "investment-banking"]}
+      />,
+    );
+    expect(defaultBoard).toContain("Mis sectores");
+    expect(defaultBoard.match(/data-testid="posting"/g)).toHaveLength(3);
+
+    const activeMySectors = renderToStaticMarkup(
+      <PostingsBrowser
+        postings={postings}
+        filters={{}}
+        initialQuery=""
+        initialSort="recientes"
+        pageSize={60}
+        signedIn
+        targetIndustries={["consulting", "investment-banking"]}
+        initialOnlyMySectors
+      />,
+    );
+    expect(activeMySectors).toContain("Mis sectores");
+    expect(activeMySectors).toContain(
+      "Filtrando por tus sectores: Consultoría, Banca de inversión.",
+    );
+    expect(activeMySectors.match(/data-testid="posting"/g)).toHaveLength(2);
+    expect(activeMySectors).toContain("Analista 1");
+    expect(activeMySectors).toContain("Analista 2");
+    expect(activeMySectors).not.toContain("Analista 3");
+  });
 });
 
 describe("parseDensity", () => {

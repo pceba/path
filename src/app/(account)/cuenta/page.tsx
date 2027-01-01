@@ -14,11 +14,13 @@ import { Heading } from "@/components/ui/Typography";
 import { EncajeCard } from "@/components/account/EncajeCard";
 import { IndustryCheckboxes } from "@/components/account/IndustryCheckboxes";
 import { OnboardingCard } from "@/components/account/OnboardingCard";
+import { normalizeTargetIndustries } from "@/lib/profile/target-industries";
 import { validateSaved } from "@/lib/saved/validate";
 import { groupByStage, localDate, upcomingSteps } from "@/lib/tracker/derive";
 import { deadlineStatus } from "@/lib/tracker/insights";
 import { STAGES, type Application } from "@/lib/tracker/types";
 import ui from "@/components/account/account-ui.module.css";
+import { getIndustryMeta, industryHref, type IndustryMeta } from "../../../../content/catalog-meta";
 import { deleteAccount, signOut, updateProfile } from "./actions";
 import styles from "../account.module.css";
 
@@ -70,7 +72,13 @@ export default async function CuentaPage({
     return checked.ok ? [checked.value] : [];
   });
   const alerts = alertsRes.data;
-  const hasTargetIndustries = (profile.target_industries?.length ?? 0) > 0;
+  const savedSectors: IndustryMeta[] = normalizeTargetIndustries(
+    profile.target_industries,
+  ).slugs.flatMap((slug) => {
+    const meta = getIndustryMeta(slug);
+    return meta ? [meta] : [];
+  });
+  const hasTargetIndustries = savedSectors.length > 0;
   const greeting = profile.display_name ? `Hola, ${profile.display_name}` : "Hola";
 
   return (
@@ -89,6 +97,42 @@ export default async function CuentaPage({
           remoteApplications={apps.length}
           hasTargetIndustries={hasTargetIndustries}
         />
+
+        {savedSectors.length > 0 ? (
+          <div className={ui.wide}>
+            <Card
+              headingLevel="h2"
+              title="Tus sectores"
+              footer={
+                <div className={ui.row}>
+                  <ButtonLink href="/ofertas?mis_sectores=1" variant="primary">
+                    Ver ofertas en tus sectores
+                  </ButtonLink>
+                  <ButtonLink href="/encaje" variant="secondary">
+                    Ver tu encaje
+                  </ButtonLink>
+                  <ButtonLink href="/cuenta/alertas" variant="secondary">
+                    {alerts ? "Gestionar alertas" : "Activar alertas"}
+                  </ButtonLink>
+                </div>
+              }
+            >
+              <p className={ui.muted}>
+                Accesos directos a las guías de los sectores que elegiste. Puedes actualizarlos más
+                abajo en Mi perfil.
+              </p>
+              <ul className={ui.sectorList} aria-label="Guías de tus sectores">
+                {savedSectors.map((sector) => (
+                  <li key={sector.slug}>
+                    <Link href={industryHref(sector.slug)} className={ui.sectorLink}>
+                      {sector.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          </div>
+        ) : null}
 
         <div className={ui.wide}>
           <Card

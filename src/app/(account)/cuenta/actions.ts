@@ -55,6 +55,9 @@ export async function updateProfile(formData: FormData) {
   const { error } = await supabase.from("profiles").update(parsed.data).eq("id", user.id);
   if (error) redirect("/cuenta?error=guardar");
   revalidatePath("/cuenta");
+  revalidatePath("/cuenta/alertas");
+  revalidatePath("/ofertas");
+  revalidatePath("/encaje");
   redirect("/cuenta?guardado=1");
 }
 
