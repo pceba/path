@@ -1,8 +1,6 @@
-import { NextResponse } from "next/server";
+import { requireSignedInSupabase } from "@/lib/admin/api";
 import { normalizeTotpQrCode } from "@/lib/admin/mfa";
-import { createClient } from "@/lib/supabase/server";
-
-const NO_STORE = { "cache-control": "no-store" } as const;
+import { failure, success } from "@/lib/http/json";
 
 /**
  * Starts inline TOTP enrollment for a signed-in user at the `/admin` gate.
@@ -10,39 +8,21 @@ const NO_STORE = { "cache-control": "no-store" } as const;
  * and falls back to `"verify"` mode if a verified TOTP factor already exists.
  */
 export async function POST() {
-  const supabase = await createClient();
-  if (!supabase) {
-    return NextResponse.json(
-      { ok: false, error: "El servicio de acceso no está disponible en este entorno." },
-      { status: 503, headers: NO_STORE },
-    );
-  }
-
-  const { data: userData, error: userError } = await supabase.auth.getUser();
-  if (userError || !userData.user) {
-    return NextResponse.json(
-      { ok: false, error: "Tu sesión ha caducado. Vuelve a iniciar sesión para continuar." },
-      { status: 401, headers: NO_STORE },
-    );
-  }
+  const auth = await requireSignedInSupabase();
+  if (!auth.ok) return auth.response;
+  const { supabase } = auth;
 
   const { data: factorsData, error: listError } = await supabase.auth.mfa.listFactors();
   if (listError) {
-    return NextResponse.json(
-      {
-        ok: false,
-        error: "No hemos podido comprobar tu configuración de verificación. Inténtalo de nuevo.",
-      },
-      { status: 500, headers: NO_STORE },
+    return failure(
+      500,
+      "No hemos podido comprobar tu configuración de verificación. Inténtalo de nuevo.",
     );
   }
 
   const verifiedTotp = factorsData?.totp.find((factor) => factor.status === "verified");
   if (verifiedTotp) {
-    return NextResponse.json(
-      { ok: true, mode: "verify" as const, factorId: verifiedTotp.id },
-      { status: 200, headers: NO_STORE },
-    );
+    return success({ mode: "verify" as const, factorId: verifiedTotp.id });
   }
 
   const staleUnverified = (factorsData?.all ?? []).filter(
@@ -59,24 +39,16 @@ export async function POST() {
   });
 
   if (enrollError || !enrolled?.id || !enrolled.totp?.qr_code || !enrolled.totp?.secret) {
-    return NextResponse.json(
-      {
-        ok: false,
-        error:
-          "No hemos podido preparar el código de configuración ahora mismo. Inténtalo de nuevo.",
-      },
-      { status: 500, headers: NO_STORE },
+    return failure(
+      500,
+      "No hemos podido preparar el código de configuración ahora mismo. Inténtalo de nuevo.",
     );
   }
 
-  return NextResponse.json(
-    {
-      ok: true,
-      mode: "enroll" as const,
-      factorId: enrolled.id,
-      qrCode: normalizeTotpQrCode(enrolled.totp.qr_code),
-      secret: enrolled.totp.secret,
-    },
-    { status: 200, headers: NO_STORE },
-  );
+  return success({
+    mode: "enroll" as const,
+    factorId: enrolled.id,
+    qrCode: normalizeTotpQrCode(enrolled.totp.qr_code),
+    secret: enrolled.totp.secret,
+  });
 }

@@ -1,8 +1,8 @@
 import { revalidateTag } from "next/cache";
-import { getAdminSession } from "@/lib/admin/session";
+import { requireAdminJsonMutation } from "@/lib/admin/api";
 import { isValidFlagKey, validateFlagUpdate } from "@/lib/admin/validation";
 import { COMMUNITY_FLAGS_CACHE_TAG } from "@/lib/community/flags";
-import { failure, readJsonObject, success } from "@/lib/http/json";
+import { failure, success } from "@/lib/http/json";
 
 export const dynamic = "force-dynamic";
 
@@ -12,17 +12,11 @@ export async function PATCH(request: Request, context: { params: Promise<{ key: 
     return failure(400, "Clave de flag no válida.");
   }
 
-  const session = await getAdminSession(["owner"]);
-  if (!session.ok) {
-    const status =
-      session.reason === "unconfigured" ? 503 : session.reason === "unauthenticated" ? 401 : 403;
-    return failure(status, "Acceso denegado.", { reason: session.reason });
-  }
+  const guard = await requireAdminJsonMutation(request, ["owner"]);
+  if (!guard.ok) return guard.response;
+  const { session, body } = guard;
 
-  const read = await readJsonObject(request);
-  if (!read.ok) return read.response;
-
-  const validation = validateFlagUpdate(read.body);
+  const validation = validateFlagUpdate(body);
   if (!validation.ok) {
     return failure(400, validation.error);
   }
