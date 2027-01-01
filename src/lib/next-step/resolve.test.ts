@@ -57,7 +57,12 @@ describe("resolveNextSteps", () => {
   });
 
   it("suppresses hubs and the exercises page where on-page grids already link next steps", () => {
-    for (const path of ["/preparacion", "/preparacion/ejercicios", "/comunidad"]) {
+    for (const path of [
+      "/preparacion",
+      "/preparacion/ejercicios",
+      "/comunidad",
+      "/comunidad/asociaciones",
+    ]) {
       expect(resolveNextSteps(path), path).toEqual([]);
     }
     for (const industry of INDUSTRIES) {
@@ -113,7 +118,6 @@ describe("resolveNextSteps", () => {
       "/alertas",
       "/comunidad/preguntas",
       "/comunidad/practica-en-pareja",
-      "/comunidad/asociaciones",
       "/comunidad/universidades",
       "/contribuir",
     ]) {

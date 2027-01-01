@@ -28,7 +28,6 @@ const SKELETON = [
   "/eventos",
   "/comunidad/preguntas",
   "/comunidad/practica-en-pareja",
-  "/comunidad/asociaciones",
   "/comunidad/universidades",
 ];
 
@@ -79,6 +78,7 @@ test("next step: pages without an entry, suppressed hubs, and industry chapters 
     "/preparacion",
     "/preparacion/ejercicios",
     "/comunidad",
+    "/comunidad/asociaciones",
     "/industrias/consultoria",
     "/industrias/consultoria/como-funciona",
     "/industrias/banca-de-inversion/proceso",

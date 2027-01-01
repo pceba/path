@@ -212,17 +212,6 @@ const MAP: Entry[] = [
 
   { pattern: ROUTES.communityQuestions, actions: [QUESTION_BANK, ASSOCIATIONS] },
   { pattern: ROUTES.peerPractice, actions: [QUESTION_BANK, PRACTICE_AI] },
-  {
-    pattern: ROUTES.associations,
-    actions: [
-      {
-        href: ROUTES.retoPath,
-        label: "Conocer Reto Path",
-        text: "Competiciones de casos co-organizadas con clubes.",
-      },
-      EVENTS,
-    ],
-  },
   { pattern: ROUTES.universities, actions: [ASSOCIATIONS, EVENTS] },
   { pattern: `${ROUTES.universities}/[slug]`, actions: [ASSOCIATIONS, EVENTS] },
   {

@@ -210,7 +210,7 @@ export default function ParaEmpresasPage() {
           </div>
 
           <div className={styles.firewallGrid}>
-            <div className={`${styles.firewallPanel} ${styles.firewallAllowed}`}>
+            <div className={styles.firewallPanel}>
               <div className={styles.firewallHeading}>
                 <h3 className={styles.firewallTitle}>Qué puedes patrocinar</h3>
               </div>
@@ -226,7 +226,7 @@ export default function ParaEmpresasPage() {
               </ul>
             </div>
 
-            <div className={`${styles.firewallPanel} ${styles.firewallForbidden}`}>
+            <div className={styles.firewallPanel}>
               <div className={styles.firewallHeading}>
                 <h3 className={styles.firewallTitle}>Líneas rojas que nunca vendemos</h3>
               </div>
@@ -292,7 +292,6 @@ export default function ParaEmpresasPage() {
           aria-labelledby="piloto-titulo"
           className={`inverse ${styles.ctaBand}`}
         >
-          <div className={styles.ctaRoute} aria-hidden="true" />
           <div className={styles.ctaInner}>
             <div className={styles.ctaCopy}>
               <h2 id="piloto-titulo" className={styles.ctaTitle}>

@@ -89,10 +89,9 @@
 .industriesBand {
   display: grid;
   gap: var(--space-5);
-  padding: var(--pad-panel);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  padding-block: var(--space-6);
+  border-block-start: 1px solid var(--color-rule);
+  border-block-end: 1px solid var(--color-rule);
 }
 
 .industriesIntro {
@@ -158,7 +157,7 @@
 .formatsGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--gap-cards);
+  gap: var(--space-6) var(--space-8);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -175,19 +174,8 @@
   flex-direction: column;
   gap: var(--space-3);
   min-width: 0;
-  padding: var(--pad-panel);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--elevation-0);
-  transition:
-    border-color var(--dur-fast) var(--ease-standard),
-    box-shadow var(--dur-fast) var(--ease-standard);
-}
-
-.formatCard:hover {
-  border-color: var(--elevation-2-border);
-  box-shadow: var(--elevation-2);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--color-rule);
 }
 
 .formatTop {
@@ -232,7 +220,7 @@
 .firewallGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--gap-cards);
+  gap: var(--space-6) var(--space-8);
 }
 
 @media (min-width: 56rem) {
@@ -246,18 +234,8 @@
   flex-direction: column;
   gap: var(--space-4);
   min-width: 0;
-  padding: var(--pad-panel);
-  border-radius: var(--radius-xl);
-  border: 1px solid var(--color-border);
-}
-
-.firewallAllowed {
-  background: color-mix(in oklch, var(--color-support) 20%, var(--color-surface));
-  border-color: color-mix(in oklch, var(--color-support) 55%, var(--color-surface));
-}
-
-.firewallForbidden {
-  background: var(--color-surface);
+  padding-block-start: var(--space-5);
+  border-block-start: 1px solid var(--color-rule);
 }
 
 .firewallHeading {
@@ -295,25 +273,17 @@
 
 .markerAllowed,
 .markerForbidden {
-  display: inline-grid;
-  place-items: center;
-  width: var(--space-6);
-  height: var(--space-6);
-  border-radius: var(--radius-full);
-  font: 700 var(--text-caption) / 1 var(--font-sans);
+  font: 700 var(--text-sm) / 1.55 var(--font-sans);
   flex-shrink: 0;
-  margin-block-start: var(--space-0-5);
+  min-inline-size: var(--space-4);
 }
 
 .markerAllowed {
-  background: var(--color-support);
-  color: var(--color-support-contrast);
+  color: var(--color-accent);
 }
 
 .markerForbidden {
-  background: var(--color-bg);
-  border: 1px solid var(--color-rule);
-  color: var(--color-text);
+  color: var(--color-text-muted);
 }
 
 .firewallFoot {
@@ -430,31 +400,12 @@
 /* ---- 5. Inverse Closing CTA Band ---- */
 
 .ctaBand {
-  position: relative;
-  overflow: hidden;
   padding: var(--pad-band);
   border-radius: var(--radius-xl);
   border: 1px solid var(--color-border);
 }
 
-.ctaRoute {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-end: 0;
-  width: min(36rem, 90%);
-  height: 100%;
-  pointer-events: none;
-  opacity: 0.55;
-  background-color: var(--texture-route-ink);
-  mask-image: var(--texture-route);
-  mask-repeat: no-repeat;
-  mask-position: right center;
-  mask-size: cover;
-}
-
 .ctaInner {
-  position: relative;
-  z-index: var(--z-raised);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-8);
