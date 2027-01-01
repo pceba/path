@@ -1,13 +1,13 @@
 import { INDUSTRY_META, type IndustrySlug } from "../../../../content/catalog-meta";
 import { toUiIndustry } from "@/lib/alerts/industries";
 
-export const MAX_TARGET_INDUSTRIES = 12;
+const MAX_TARGET_INDUSTRIES = 12;
 
-export const CANONICAL_INDUSTRY_SLUGS: ReadonlySet<IndustrySlug> = new Set(
+const CANONICAL_INDUSTRY_SLUGS: ReadonlySet<IndustrySlug> = new Set(
   INDUSTRY_META.map((industry) => industry.slug),
 );
 
-export type ProfileFormData = {
+type ProfileFormData = {
   display_name: string | null;
   degree: string | null;
   target_industries: IndustrySlug[];

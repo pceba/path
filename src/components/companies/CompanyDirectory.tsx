@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { FilterBar, FilterGroup, SearchField, SortSelect } from "@/components/ui/FilterBar";
 import { useFilterParams } from "@/components/ui/useFilterParams";
 import { CompanyCard, type CompanyCardData } from "./CompanyCard";
+import { useFollowedCompanies, type FollowableCompany } from "./useFollowedCompanies";
 import styles from "./directory.module.css";
 
 type DirectoryCompany = CompanyCardData & {
@@ -24,7 +25,7 @@ const fold = (s: string) =>
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase();
 
-type Filters = { industry: string | null; city: string | null; q: string };
+type Filters = { industry: string | null; city: string | null; q: string; followedOnly: boolean };
 
 function View({
   companies,
@@ -42,6 +43,8 @@ function View({
   const [industry, setIndustry] = useState(initial.industry);
   const [city, setCity] = useState(initial.city);
   const [q, setQ] = useState(initial.q);
+  const [followedOnly, setFollowedOnly] = useState(initial.followedOnly);
+  const followed = useFollowedCompanies();
 
   const shown = useMemo(() => {
     const words = fold(q).split(/\s+/).filter(Boolean);
@@ -49,29 +52,36 @@ function View({
       (c) =>
         (!industry || c.industries.includes(industry)) &&
         (!city || c.cities.includes(city)) &&
+        (!followedOnly || followed.slugs.has(c.slug)) &&
         words.every((w) => c.haystack.includes(w)),
     );
-  }, [companies, industry, city, q]);
+  }, [companies, industry, city, q, followedOnly, followed.slugs]);
 
   const pick = (slug: string | null) => {
     setIndustry(slug);
     onChange({ industria: slug });
   };
+  const toggleFollowed = () => {
+    const next = !followedOnly;
+    setFollowedOnly(next);
+    onChange({ seguidas: next ? "1" : null });
+  };
   const clear = () => {
     setIndustry(null);
     setCity(null);
     setQ("");
-    onChange({ industria: null, ciudad: null, q: null });
+    setFollowedOnly(false);
+    onChange({ industria: null, ciudad: null, q: null, seguidas: null });
   };
   // Grouped by industry while browsing; one plain grid once something narrows the list.
-  const filtered = Boolean(industry || city || q.trim());
+  const filtered = Boolean(industry || city || q.trim() || followedOnly);
   const count = shown.length;
 
   return (
     <div className={styles.directory}>
       <FilterBar
         label="Filtros de empresas"
-        activeCount={[industry, city, q.trim()].filter(Boolean).length}
+        activeCount={[industry, city, q.trim(), followedOnly ? "1" : ""].filter(Boolean).length}
         onReset={clear}
         search={
           <SearchField
@@ -111,6 +121,15 @@ function View({
             </Chip>
           ))}
         </FilterGroup>
+        <FilterGroup label="Seguimiento">
+          <Chip
+            pressed={followedOnly}
+            count={followed.slugs.size > 0 ? followed.slugs.size : undefined}
+            onClick={toggleFollowed}
+          >
+            Solo seguidas
+          </Chip>
+        </FilterGroup>
       </FilterBar>
 
       <p className={styles.count} role="status">
@@ -119,18 +138,37 @@ function View({
       </p>
 
       {count === 0 ? (
-        <EmptyState
-          title="Ninguna empresa con esos filtros"
-          action={
-            <Button variant="secondary" onClick={clear}>
-              Quitar filtros
-            </Button>
-          }
-        >
-          Prueba con otra ciudad o busca por el nombre completo.
-        </EmptyState>
+        followedOnly && followed.slugs.size === 0 ? (
+          <EmptyState
+            title="Todavía no sigues ninguna empresa"
+            action={
+              <Button variant="secondary" onClick={clear}>
+                Ver todas las empresas
+              </Button>
+            }
+          >
+            Pulsa «Seguir empresa» en las fichas que te interesen para montar tu lista y recibir sus
+            novedades.
+          </EmptyState>
+        ) : (
+          <EmptyState
+            title="Ninguna empresa con esos filtros"
+            action={
+              <Button variant="secondary" onClick={clear}>
+                Quitar filtros
+              </Button>
+            }
+          >
+            Prueba con otra ciudad o busca por el nombre completo.
+          </EmptyState>
+        )
       ) : filtered ? (
-        <Grid companies={shown} />
+        <Grid
+          companies={shown}
+          followedSlugs={followed.slugs}
+          followBusy={followed.busy}
+          onToggleFollow={followed.toggle}
+        />
       ) : (
         industries.map((i) => {
           const rows = shown.filter((c) => c.industries[0] === i.slug);
@@ -149,7 +187,12 @@ function View({
                   <span className="sr-only"> de {i.title}</span>
                 </Link>
               </div>
-              <Grid companies={rows} />
+              <Grid
+                companies={rows}
+                followedSlugs={followed.slugs}
+                followBusy={followed.busy}
+                onToggleFollow={followed.toggle}
+              />
             </section>
           );
         })
@@ -158,11 +201,27 @@ function View({
   );
 }
 
-function Grid({ companies }: { companies: readonly DirectoryCompany[] }) {
+function Grid({
+  companies,
+  followedSlugs,
+  followBusy,
+  onToggleFollow,
+}: {
+  companies: readonly DirectoryCompany[];
+  followedSlugs: ReadonlySet<string>;
+  followBusy: string | null;
+  onToggleFollow: (company: FollowableCompany) => void;
+}) {
   return (
     <div className={styles.grid}>
       {companies.map((c) => (
-        <CompanyCard key={c.slug} company={c} />
+        <CompanyCard
+          key={c.slug}
+          company={c}
+          following={followedSlugs.has(c.slug)}
+          followBusy={followBusy === c.slug}
+          onToggleFollow={onToggleFollow}
+        />
       ))}
     </div>
   );
@@ -182,6 +241,7 @@ function WithParams(props: Props) {
     industry: props.industries.some((i) => i.slug === industry) ? industry : null,
     city: city && props.cities.includes(city) ? city : null,
     q: (get("q") ?? "").slice(0, 60),
+    followedOnly: get("seguidas") === "1",
   };
   return <View {...props} initial={initial} onChange={set} />;
 }
@@ -191,7 +251,11 @@ export function CompanyDirectory(props: Props) {
   return (
     <Suspense
       fallback={
-        <View {...props} initial={{ industry: null, city: null, q: "" }} onChange={() => {}} />
+        <View
+          {...props}
+          initial={{ industry: null, city: null, q: "", followedOnly: false }}
+          onChange={() => {}}
+        />
       }
     >
       <WithParams {...props} />

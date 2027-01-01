@@ -11,7 +11,7 @@ import type { PrepSlug } from "../../../../../../content/catalog";
  * time, so file reads never run on a live request.
  */
 
-type PrepMdxModule = {
+export type PrepMdxModule = {
   default: ComponentType<{ components?: MDXComponents }>;
   /** Extra source numbers cited by custom components, not by inline `<Cite>`. */
   cites?: number[];
@@ -22,12 +22,24 @@ type PrepMeta = {
   sources: Source[];
 };
 
-export async function loadPrepGuide(slug: PrepSlug): Promise<PrepMdxModule> {
-  return import(`../../../../../../content/preparacion/${slug}.mdx`);
-}
+export type ContentPrepSlug = Exclude<PrepSlug, "cv-y-carta">;
 
-export async function loadPrepMeta(slug: PrepSlug): Promise<PrepMeta> {
-  return import(`../../../../../../content/preparacion/${slug}.meta.ts`);
+const PREP_META: Record<ContentPrepSlug, () => Promise<PrepMeta>> = {
+  "entrevistas-de-caso": () =>
+    import("../../../../../../content/preparacion/entrevistas-de-caso.meta"),
+  "entrevistas-tecnicas": () =>
+    import("../../../../../../content/preparacion/entrevistas-tecnicas.meta"),
+  "pruebas-de-modelizacion": () =>
+    import("../../../../../../content/preparacion/pruebas-de-modelizacion.meta"),
+  "assessment-centres": () =>
+    import("../../../../../../content/preparacion/assessment-centres.meta"),
+  "fit-y-comportamiento": () =>
+    import("../../../../../../content/preparacion/fit-y-comportamiento.meta"),
+  networking: () => import("../../../../../../content/preparacion/networking.meta"),
+};
+
+export async function loadPrepMeta(slug: ContentPrepSlug): Promise<PrepMeta> {
+  return PREP_META[slug]();
 }
 
 /** Raw MDX source of a preparation guide, for the table of contents and reading time. */

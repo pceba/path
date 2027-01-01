@@ -64,8 +64,8 @@ type ComparisonTableProps = {
 };
 
 /**
- * Responsive comparison matrix: renders as a structured table on desktop and stacks cleanly
- * into labeled comparison blocks on narrow screens with zero horizontal overflow.
+ * Accessible comparison matrix: preserves native HTML table semantics across all viewports inside
+ * a keyboard-focusable horizontal scroll region with zero page-level horizontal overflow.
  */
 export function ComparisonTable({ columns, rows, caption }: ComparisonTableProps) {
   const captionId = useId();
@@ -75,10 +75,10 @@ export function ComparisonTable({ columns, rows, caption }: ComparisonTableProps
       <figcaption id={captionId} className={styles.caption}>
         {caption}
       </figcaption>
-      <div className={styles.tableFrame}>
+      <div className={styles.tableFrame} role="region" tabIndex={0} aria-labelledby={captionId}>
         <table className={styles.table} aria-labelledby={captionId}>
           <thead className={styles.thead}>
-            <tr className={styles.headRow}>
+            <tr>
               {columns.map((col) => (
                 <th key={col} scope="col" className={styles.colHead}>
                   {col}
@@ -86,7 +86,7 @@ export function ComparisonTable({ columns, rows, caption }: ComparisonTableProps
               ))}
             </tr>
           </thead>
-          <tbody className={styles.tbody}>
+          <tbody>
             {rows.map((row, rowIndex) => (
               <tr key={row.id ?? String(rowIndex)} id={row.id} className={styles.row}>
                 <th scope="row" className={styles.rowHead}>
@@ -100,7 +100,7 @@ export function ComparisonTable({ columns, rows, caption }: ComparisonTableProps
                   </span>
                 </th>
                 {valueColumns.map((col, colIndex) => (
-                  <td key={col} className={styles.cell} data-label={col}>
+                  <td key={col} className={styles.cell}>
                     {row.cells[colIndex] ?? null}
                   </td>
                 ))}

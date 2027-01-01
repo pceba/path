@@ -109,8 +109,8 @@ test("revealing shortcut, switching categories and toggling 60 s sprint work smo
   await expect(estimacion).toHaveAttribute("aria-checked", "true");
   await expect(page.getByTestId("math-drill")).toContainText("Margen admitido");
 
-  // Toggle 60 s sprint mode on and off.
-  const sprintBtn = page.getByRole("button", { name: /Sprint 60 s/ });
+  // Toggle 60 s contrarreloj mode on and off.
+  const sprintBtn = page.getByRole("button", { name: /Contrarreloj 60 s/ });
   await expect(sprintBtn).toHaveAttribute("aria-pressed", "false");
   await sprintBtn.click();
   await expect(sprintBtn).toHaveAttribute("aria-pressed", "true");
@@ -174,8 +174,8 @@ test("Exhibit Drill renders chart, grades answer, filters sectors, toggles 90 s 
   await expect(drill.getByTestId("exhibit-chart")).toBeVisible();
   await expect(drill.getByTestId("exhibit-progress")).toHaveText("Gráfico 1 de 10");
 
-  // Toggle 90 s sprint timer on and off.
-  const sprintBtn = drill.getByRole("button", { name: /Sprint 90 s/ });
+  // Toggle 90 s contrarreloj timer on and off.
+  const sprintBtn = drill.getByRole("button", { name: /Contrarreloj 90 s/ });
   await expect(sprintBtn).toHaveAttribute("aria-pressed", "false");
   await sprintBtn.click();
   await expect(sprintBtn).toHaveAttribute("aria-pressed", "true");
@@ -281,4 +281,102 @@ test("FlashcardDrill renders 42 cards, flips on click, scopes 1/2/3 shortcuts to
   await expect(page.getByTestId("flashcards-mastered")).toHaveText("0 / 42 dominadas");
   await expect(resetTrigger).toHaveCount(0);
   await expect(surface).toBeFocused();
+});
+
+test("60 s sprint shows average pace, post-sprint review list, weakest-category launch, and Study Cockpit category breakdown", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(PATH);
+
+  // Start a 60 s sprint.
+  await page.getByRole("button", { name: /Contrarreloj 60 s/ }).click();
+  await expect(page.getByTestId("drill-timer")).toBeVisible();
+
+  // 1) Submit an intentionally wrong answer after 4 s.
+  await page.clock.runFor(4000);
+  await page.getByLabel(/^Tu respuesta/).fill("999999");
+  await page.getByRole("button", { name: "Comprobar" }).click();
+  await expect(page.getByTestId("drill-feedback")).toBeVisible();
+  await page.getByRole("button", { name: "Siguiente ejercicio" }).click();
+
+  // 2) Reveal shortcut without answering after 3 s.
+  await page.clock.runFor(3000);
+  await page.getByRole("button", { name: "Ver truco sin responder" }).click();
+  await expect(page.getByTestId("drill-feedback")).toContainText("Truco mostrado");
+
+  // Finish the 60 s sprint timer.
+  await page.clock.runFor(55000);
+
+  const summary = page.getByTestId("sprint-summary");
+  await expect(summary).toBeVisible();
+  await expect(summary).toContainText("Ritmo medio");
+  await expect(summary).toContainText(/s\/preg\./);
+
+  // Review list displays both attempted and revealed items with shortcuts and formulas.
+  const review = page.getByTestId("sprint-review");
+  await expect(review).toBeVisible();
+  const items = review.getByTestId("sprint-review-item");
+  await expect(items).toHaveCount(2);
+  await expect(review).toContainText("Truco mostrado sin responder");
+  await expect(review).toContainText("Truco de cálculo mental");
+  await expect(review).toContainText("Fórmula:");
+
+  // Verify localStorage persisted byCategory counters.
+  const stored = await page.evaluate(() => window.localStorage.getItem("path:math-drill.v1"));
+  expect(stored).toBeTruthy();
+  const parsed = JSON.parse(stored!);
+  expect(parsed.totalAttempted).toBe(1);
+  expect(parsed.byCategory).toBeTruthy();
+  expect(Object.keys(parsed.byCategory).length).toBeGreaterThanOrEqual(1);
+
+  // Clicking weakest-category CTA launches targeted untimed practice on that category.
+  const practiceWeakest = page.getByTestId("sprint-practice-weakest");
+  await expect(practiceWeakest).toBeVisible();
+  await practiceWeakest.click();
+  await expect(summary).toBeHidden();
+  await expect(page.getByLabel(/^Tu respuesta/)).toBeFocused();
+
+  // Seed multi-category data and verify Study Cockpit displays per-category accuracy, pace, and weak-area CTA.
+  await page.evaluate(() => {
+    window.localStorage.setItem(
+      "path:math-drill.v1",
+      JSON.stringify({
+        bestStreak: 5,
+        bestSprintScore: 8,
+        totalAttempted: 10,
+        totalCorrect: 7,
+        byCategory: {
+          margenes: { attempted: 4, correct: 4, totalMs: 16000 },
+          breakeven: { attempted: 4, correct: 1, totalMs: 32000 },
+          estimacion: { attempted: 2, correct: 2, totalMs: 10000 },
+        },
+      }),
+    );
+  });
+
+  await page.goto("/estudio");
+  const catList = page.getByTestId("cockpit-math-categories");
+  await expect(catList).toBeVisible();
+  await expect(catList).toContainText("Márgenes");
+  await expect(catList).toContainText("100 %");
+  await expect(catList).toContainText("Punto de equilibrio");
+  await expect(catList).toContainText("25 %");
+  await expect(catList).toContainText("8 s/preg.");
+  await expect(catList).toContainText("A reforzar");
+
+  const weakestLink = page.getByTestId("cockpit-math-weakest-link");
+  await expect(weakestLink).toHaveAttribute(
+    "href",
+    "/preparacion/ejercicios?categoria=breakeven#gimnasio-h",
+  );
+  await weakestLink.click();
+
+  await expect(page).toHaveURL(/\/preparacion\/ejercicios\?categoria=breakeven/);
+  const categories = page.getByRole("radiogroup", { name: "Categoría de ejercicio" });
+  await expect(categories.getByRole("radio", { name: "Punto de equilibrio" })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
 });

@@ -3,13 +3,16 @@ import { INDUSTRIES, SECTION_SLUGS } from "../../../content/catalog";
 import {
   aggregateStudyState,
   ALL_STUDY_KEYS,
+  buildPlanAutoSyncProgress,
+  STUDY_STORAGE_KEY_LIST,
+} from "./aggregate";
+import {
   exportAllStudyData,
   exportStudyNotesMarkdown,
   importAllStudyData,
   parseStudyBackup,
   resetAllStudyData,
-  STUDY_STORAGE_KEY_LIST,
-} from "./aggregate";
+} from "./backup";
 import type { StorageLike } from "./planner";
 
 function createMemoryStorage(initial: Record<string, string> = {}): StorageLike & {
@@ -182,9 +185,10 @@ describe("aggregateStudyState: rich state across all 11 keys", () => {
       aiPracticeSessions: 2,
     });
 
-    // Resume target picks next unchecked task of active study plan ("consultoria:simulador").
+    // Resume target skips auto-completed tasks (simulador, gimnasio, preguntas, practica-ia)
+    // and picks the next incomplete manual task of the active study plan ("consultoria:cv").
     expect(snap.resumeTarget?.eyebrow).toBe("Siguiente paso de tu plan");
-    expect(snap.resumeTarget?.href).toBe("/industrias/consultoria/ejercicio");
+    expect(snap.resumeTarget?.href).toBe("/preparacion/cv");
   });
 });
 
@@ -290,6 +294,101 @@ describe("resumeTarget priority ladder", () => {
     expect(snap.resumeTarget?.eyebrow).toBe("Capítulo guardado");
     expect(snap.resumeTarget?.href).toBe("/industrias/inteligencia-artificial/sueldos");
   });
+
+  it("skips auto-completed chapter, simulator, gym, question, and AI tasks in active plan", () => {
+    const snap = aggregateStudyState(
+      {
+        [ALL_STUDY_KEYS.studyPlan]: JSON.stringify({
+          industry: "consultoria",
+          horizon: "2-semanas",
+          interviewDate: null,
+          completedTaskIds: [],
+        }),
+        [ALL_STUDY_KEYS.guideRead]: JSON.stringify({
+          consultoria: ["como-funciona", "subsectores", "proceso"],
+        }),
+        [ALL_STUDY_KEYS.exerciseDone]: JSON.stringify(["consultoria"]),
+        [ALL_STUDY_KEYS.mathDrill]: JSON.stringify({ totalAttempted: 5, totalCorrect: 4 }),
+      },
+      { todayIso: "2026-12-28", nowMs: 1_000_000 },
+    );
+
+    // Phase 1 (como-funciona, subsectores, proceso) and Phase 2 (simulador, gimnasio) are all auto-done.
+    expect(snap.resumeTarget?.eyebrow).toBe("Siguiente paso de tu plan");
+    expect(snap.resumeTarget?.href).toBe("/preparacion/cv");
+
+    const autoSync = buildPlanAutoSyncProgress(snap);
+    expect(autoSync).toEqual({
+      readChaptersByIndustry: { consultoria: ["como-funciona", "subsectores", "proceso"] },
+      completedSimulators: ["consultoria"],
+      hasGymPractice: true,
+      questionsPracticed: 0,
+      aiPracticeSessions: 0,
+    });
+  });
+
+  it("falls through to the next priority rule when all plan tasks are complete via manual + auto progress", () => {
+    const snap = aggregateStudyState(
+      {
+        [ALL_STUDY_KEYS.studyPlan]: JSON.stringify({
+          industry: "consultoria",
+          horizon: "1-semana",
+          interviewDate: null,
+          completedTaskIds: ["consultoria:cv"],
+        }),
+        [ALL_STUDY_KEYS.guideRead]: JSON.stringify({
+          consultoria: ["proceso"],
+        }),
+        [ALL_STUDY_KEYS.exerciseDone]: JSON.stringify(["consultoria"]),
+        [ALL_STUDY_KEYS.exhibitDrill]: JSON.stringify({
+          masteredIds: ["saas-retencion"],
+          roundsCompleted: 1,
+        }),
+        [ALL_STUDY_KEYS.questionPractice]: JSON.stringify({
+          "qb-1": { avgScore: 4.0, scores: { estructura: 4 }, attempts: 1 },
+        }),
+        [ALL_STUDY_KEYS.practiceHistory]: JSON.stringify([
+          { id: "ai-1", mode: "case", date: "2026-12-28T10:00:00Z", scores: { claridad: 4 } },
+        ]),
+      },
+      { todayIso: "2026-12-28", nowMs: 1_000_000 },
+    );
+
+    // All 6 tasks of consultoria/1-semana are complete (1 manual + 5 auto),
+    // so resumeTarget falls through to the next unread chapter of consultoria.
+    expect(snap.resumeTarget?.eyebrow).toBe("Retoma tu guía");
+    expect(snap.resumeTarget?.href).toBe("/industrias/consultoria/como-funciona");
+  });
+
+  it("counts practiced questions with avgScore in [3.0, 3.5) as pending review and excludes 3.5", () => {
+    const snapBelow = aggregateStudyState(
+      {
+        [ALL_STUDY_KEYS.questionPractice]: JSON.stringify({
+          "qb-30": { avgScore: 3.0, scores: { estructura: 3 }, attempts: 1 },
+          "qb-34": { avgScore: 3.4, scores: { estructura: 3, claridad: 4 }, attempts: 1 },
+          "qb-35": { avgScore: 3.5, scores: { estructura: 4, claridad: 3 }, attempts: 1 },
+        }),
+      },
+      { todayIso: "2026-12-28", nowMs: 1_000_000 },
+    );
+
+    expect(snapBelow.gym.questionsPracticed).toBe(3);
+    expect(snapBelow.reviewQueueCount).toBe(2);
+    expect(snapBelow.resumeTarget?.eyebrow).toBe("Repasos pendientes");
+
+    const snapAtThreshold = aggregateStudyState(
+      {
+        [ALL_STUDY_KEYS.questionPractice]: JSON.stringify({
+          "qb-35": { avgScore: 3.5, scores: { estructura: 4, claridad: 3 }, attempts: 1 },
+        }),
+      },
+      { todayIso: "2026-12-28", nowMs: 1_000_000 },
+    );
+
+    expect(snapAtThreshold.gym.questionsPracticed).toBe(1);
+    expect(snapAtThreshold.reviewQueueCount).toBe(0);
+    expect(snapAtThreshold.resumeTarget?.eyebrow).toBe("Sigue practicando");
+  });
 });
 
 describe("exportAllStudyData, exportStudyNotesMarkdown, and resetAllStudyData", () => {
@@ -330,6 +429,77 @@ describe("exportAllStudyData, exportStudyNotesMarkdown, and resetAllStudyData", 
     expect(populatedMd).toContain("## Consultoría: Ejercicio");
     expect(populatedMd).toContain("- Ruta: /industrias/consultoria/ejercicio");
     expect(populatedMd).toContain("Estructurar primero ingresos y costes.");
+    expect(populatedMd).not.toContain("## Esquemas de ensayo");
+  });
+
+  it("collects rehearsal outlines without changing practiced counts and includes them in Markdown exports", () => {
+    const store = {
+      [ALL_STUDY_KEYS.studyNotes]: JSON.stringify({
+        "consultoria/caso": {
+          bookmarked: true,
+          note: "Estructurar primero ingresos y costes.",
+          title: "Consultoría: Ejercicio",
+          href: "/industrias/consultoria/ejercicio",
+          updatedAt: "2026-12-28T10:00:00.000Z",
+        },
+      }),
+      [ALL_STUDY_KEYS.questionPractice]: JSON.stringify({
+        "fit-historia": {
+          outline: "  1. Situación 2. Acción 3. Resultado cuantificado  ",
+        },
+        "tecnica-dcf": {
+          avgScore: 4.5,
+          scores: { precision: 5, claridad: 4 },
+          practicedAt: "2026-12-28T09:00:00.000Z",
+          attempts: 1,
+          outline: "FCF a 5 años + valor terminal descontado al WACC.",
+        },
+        "invalid-outline": {
+          outline: 42,
+        },
+      }),
+    };
+
+    const snap = aggregateStudyState(store, { todayIso: "2026-12-28", nowMs: 1_798_500_000_000 });
+    expect(snap.gym.questionsPracticed).toBe(1);
+    expect(snap.reviewQueueCount).toBe(0);
+    expect(snap.rehearsalOutlines).toEqual([
+      {
+        questionId: "tecnica-dcf",
+        outline: "FCF a 5 años + valor terminal descontado al WACC.",
+        avgScore: 4.5,
+        practicedAt: "2026-12-28T09:00:00.000Z",
+      },
+      {
+        questionId: "fit-historia",
+        outline: "1. Situación 2. Acción 3. Resultado cuantificado",
+        avgScore: null,
+        practicedAt: "",
+      },
+    ]);
+
+    const md = exportStudyNotesMarkdown(store, "2026-12-28T12:00:00.000Z");
+    expect(md).toContain("## Consultoría: Ejercicio");
+    expect(md).toContain("## Esquemas de ensayo");
+    expect(md).toContain("### tecnica-dcf");
+    expect(md).toContain("- Autoevaluación: 4,5/5");
+    expect(md).toContain("FCF a 5 años + valor terminal descontado al WACC.");
+    expect(md).toContain("### fit-historia");
+    expect(md).toContain("1. Situación 2. Acción 3. Resultado cuantificado");
+
+    // Outlines-only export (no chapter notes) still exports the rehearsal outlines section
+    const outlinesOnlyMd = exportStudyNotesMarkdown(
+      {
+        [ALL_STUDY_KEYS.questionPractice]: JSON.stringify({
+          "fit-apertura": { outline: "Tesis en 30 segundos." },
+        }),
+      },
+      "2026-12-28T12:00:00.000Z",
+    );
+    expect(outlinesOnlyMd).not.toContain("Todavía no tienes capítulos guardados");
+    expect(outlinesOnlyMd).toContain("## Esquemas de ensayo");
+    expect(outlinesOnlyMd).toContain("### fit-apertura");
+    expect(outlinesOnlyMd).toContain("Tesis en 30 segundos.");
   });
 
   it("resets all 11 localStorage study keys without touching unrelated keys", () => {
@@ -385,7 +555,12 @@ describe("parseStudyBackup and importAllStudyData", () => {
     }),
     [ALL_STUDY_KEYS.studyActivity]: JSON.stringify(["2026-12-27", "2026-12-28"]),
     [ALL_STUDY_KEYS.questionPractice]: JSON.stringify({
-      "qb-1": { avgScore: 4, scores: { estructura: 4 }, attempts: 1 },
+      "qb-1": {
+        avgScore: 4,
+        scores: { estructura: 4 },
+        attempts: 1,
+        outline: "Estructura en tres bloques: mercado, cliente y margen.",
+      },
     }),
     [ALL_STUDY_KEYS.practiceHistory]: JSON.stringify([
       { id: "ai-1", mode: "case", date: "2026-12-28T10:00:00Z", scores: { claridad: 5 } },
@@ -511,6 +686,13 @@ describe("parseStudyBackup and importAllStudyData", () => {
         ...validBackup,
         keys: { ...validBackup.keys, [ALL_STUDY_KEYS.practiceHistory]: [{ mode: "case" }] },
       }),
+      JSON.stringify({
+        ...validBackup,
+        keys: {
+          ...validBackup.keys,
+          [ALL_STUDY_KEYS.questionPractice]: { "qb-1": { outline: 123 } },
+        },
+      }),
     ];
 
     for (const raw of invalidInputs) {
@@ -546,5 +728,93 @@ describe("parseStudyBackup and importAllStudyData", () => {
     expect(backing.map.get(ALL_STUDY_KEYS.guideRead)).toBe(initial[ALL_STUDY_KEYS.guideRead]);
     expect(backing.map.get(ALL_STUDY_KEYS.exerciseDone)).toBe(initial[ALL_STUDY_KEYS.exerciseDone]);
     expect(backing.map.has(ALL_STUDY_KEYS.mathDrill)).toBe(false);
+  });
+
+  it("aggregates per-category math accuracy and pace, identifies weakest category, and round-trips in version 1 backups", () => {
+    const storeWithCategories: Record<string, string> = {
+      ...fullValidStore,
+      [ALL_STUDY_KEYS.mathDrill]: JSON.stringify({
+        bestStreak: 7,
+        bestSprintScore: 12,
+        totalAttempted: 10,
+        totalCorrect: 7,
+        byCategory: {
+          margenes: { attempted: 4, correct: 4, totalMs: 16000 },
+          crecimiento: { attempted: 2, correct: 1, totalMs: 12000 },
+          breakeven: { attempted: 4, correct: 2, totalMs: 30000 },
+        },
+      }),
+    };
+
+    const snap = aggregateStudyState(storeWithCategories, {
+      todayIso: "2026-12-28",
+      nowMs: 1_798_500_000_000,
+    });
+
+    expect(snap.gym.mathByCategory).toEqual([
+      {
+        category: "margenes",
+        label: "Márgenes",
+        attempted: 4,
+        correct: 4,
+        accuracyPct: 100,
+        avgPaceSec: 4,
+      },
+      {
+        category: "crecimiento",
+        label: "Crecimiento",
+        attempted: 2,
+        correct: 1,
+        accuracyPct: 50,
+        avgPaceSec: 6,
+      },
+      {
+        category: "breakeven",
+        label: "Punto de equilibrio",
+        attempted: 4,
+        correct: 2,
+        accuracyPct: 50,
+        avgPaceSec: 7.5,
+      },
+    ]);
+    // Tie at 50 % accuracy breaks by slower average pace (7.5 s > 6 s).
+    expect(snap.gym.mathWeakestCategory?.category).toBe("breakeven");
+
+    // Export -> reset -> import round trip preserves byCategory cleanly.
+    const storage = createMemoryStorage(storeWithCategories);
+    const exported = exportAllStudyData(storage, "2026-12-28T16:00:00.000Z");
+    const parsed = parseStudyBackup(JSON.stringify(exported));
+    expect(parsed.ok).toBe(true);
+
+    resetAllStudyData(storage);
+    const imported = importAllStudyData(JSON.stringify(exported), storage);
+    expect(imported.ok).toBe(true);
+
+    const restoredSnap = aggregateStudyState(storage, {
+      todayIso: "2026-12-28",
+      nowMs: 1_798_500_000_000,
+    });
+    expect(restoredSnap.gym.mathByCategory).toEqual(snap.gym.mathByCategory);
+    expect(restoredSnap.gym.mathWeakestCategory).toEqual(snap.gym.mathWeakestCategory);
+
+    // Rejects malformed byCategory payloads in version 1 backups.
+    const invalidByCategoryPayloads = [
+      { ...(exported.keys[ALL_STUDY_KEYS.mathDrill] as Record<string, unknown>), byCategory: [] },
+      {
+        ...(exported.keys[ALL_STUDY_KEYS.mathDrill] as Record<string, unknown>),
+        byCategory: { unknownCat: { attempted: 1, correct: 1, totalMs: 1000 } },
+      },
+      {
+        ...(exported.keys[ALL_STUDY_KEYS.mathDrill] as Record<string, unknown>),
+        byCategory: { margenes: { attempted: -2, correct: 0, totalMs: 1000 } },
+      },
+    ];
+    for (const badMath of invalidByCategoryPayloads) {
+      const badBackup = {
+        ...exported,
+        keys: { ...exported.keys, [ALL_STUDY_KEYS.mathDrill]: badMath },
+      };
+      expect(parseStudyBackup(JSON.stringify(badBackup)).ok).toBe(false);
+    }
   });
 });

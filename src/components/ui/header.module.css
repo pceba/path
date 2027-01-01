@@ -415,10 +415,18 @@
 
 /* Mobile menu content inside Sheet (`placement="fullscreen"`). */
 .sheetHead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-raised);
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: space-between;
   min-height: var(--header-h);
+  margin-inline: calc(-1 * var(--gutter));
+  padding-inline: var(--gutter);
+  border-block-end: 1px solid var(--color-border);
+  background: var(--color-bg);
 }
 
 .closeButton {

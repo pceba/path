@@ -70,7 +70,7 @@ function watchOwnOrigin(page: Page) {
 
 async function saveKey(page: Page, remember = false) {
   await page.getByLabel("Clave de Google Gemini").fill(KEY);
-  if (remember) await page.getByLabel("Recordar en este navegador").check();
+  if (remember) await page.getByLabel("Recordar entre visitas").check();
   await page.getByRole("button", { name: "Guardar clave" }).click();
 }
 
@@ -167,7 +167,7 @@ test("remember puts the key in local storage and Borrar clave removes it everywh
 }) => {
   await page.goto("/preparacion/practica-ia");
   await saveKey(page, true);
-  await expect(page.getByText("recordada en este navegador")).toBeVisible();
+  await expect(page.getByText("recordada entre visitas")).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("path.byok.key.gemini"))).toBe(KEY);
   expect(await page.evaluate(() => sessionStorage.getItem("path.byok.key.gemini"))).toBeNull();
 

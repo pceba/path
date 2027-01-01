@@ -69,24 +69,32 @@ describe("ComparisonTable", () => {
     />,
   );
 
-  it("renders an accessible table with caption, scope headers, and mobile data-labels", () => {
+  it("renders a native table inside a focusable named scroll region without data-label", () => {
+    const captionIdMatch = html.match(/<figcaption id="([^"]+)"/);
+    expect(captionIdMatch).not.toBeNull();
+    const captionId = captionIdMatch?.[1] ?? "";
+
     expect(html).toContain("<figure");
-    expect(html).toContain("<figcaption");
     expect(html).toContain("Pruebas digitales y reglas sobre IA");
-    expect(html).toContain("<table");
-    expect(html).toContain('aria-labelledby="');
+    expect(html).toMatch(
+      new RegExp(
+        `<div[^>]*role="region"[^>]*tabindex="0"[^>]*aria-labelledby="${captionId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"[^>]*><table[^>]*>`,
+      ),
+    );
+    expect(html).toContain(`<table class="`);
+    expect(html).toContain(`aria-labelledby="${captionId}"`);
+    expect(html).not.toMatch(/<table[^>]*tabindex=/);
     expect(html).toContain('scope="col"');
     expect(html).toContain('scope="row"');
-    expect(html).toContain('data-label="Prueba online"');
-    expect(html).toContain('data-label="Uso de IA"');
+    expect(html).not.toContain("data-label=");
     expect(html).toContain("Sova o TestGorilla");
     expect(html).toContain("30 a 40 min");
   });
 
-  it("is exported in guideMdxComponents alongside StudyCards", () => {
+  it("is imported explicitly by MDX files instead of eagerly registered in guideMdxComponents", () => {
     const map = guideMdxComponents((s) => s);
-    expect(map.StudyCards).toBe(StudyCards);
-    expect(map.ComparisonTable).toBe(ComparisonTable);
+    expect(map.StudyCards).toBeUndefined();
+    expect(map.ComparisonTable).toBeUndefined();
   });
 
   it("avoids em dashes and middle dots", () => {

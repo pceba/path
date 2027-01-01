@@ -52,6 +52,13 @@ export function parseSections(raw: unknown): CvSections {
   return out;
 }
 
+export const MAX_JOB_DESCRIPTION_CHARS = 12_000;
+
 export function hasText(sections: CvSections): boolean {
   return SECTION_IDS.some((id) => sections[id].length > 0);
+}
+
+/** Sections that exist and are ticked: the ones the model is asked about. */
+export function sectionsToSend(sections: CvSections, include: ReadonlySet<SectionId>): SectionId[] {
+  return SECTION_IDS.filter((id) => include.has(id) && sections[id].length > 0);
 }

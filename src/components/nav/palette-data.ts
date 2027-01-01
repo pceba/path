@@ -135,7 +135,7 @@ export function buildPaletteItems(): PaletteItem[] {
         id: "path-semanal",
         group,
         title: "Path Semanal",
-        hint: "Newsletter semanal de ventanas, eventos y datos con fuente.",
+        hint: "Boletín semanal de ventanas, eventos y datos con fuente.",
         href: ROUTES.semanal,
         keywords: "newsletter boletin domingo semanal",
       });

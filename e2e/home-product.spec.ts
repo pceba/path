@@ -10,7 +10,9 @@ test.describe("home", () => {
   }) => {
     await page.goto("/");
     await expect(
-      page.getByRole("link", { name: /Tracker de candidaturas/i }).first(),
+      page.getByRole("complementary", { name: "Aviso destacado" }).getByRole("link", {
+        name: /^Candidaturas/i,
+      }),
     ).toHaveAttribute("href", "/candidaturas");
     await expect(
       page.getByRole("heading", {

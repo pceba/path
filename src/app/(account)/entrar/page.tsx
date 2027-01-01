@@ -40,7 +40,7 @@ export default async function EntrarPage({
         <PageHeader
           eyebrow="Tu cuenta"
           title={creating ? "Crear cuenta" : "Entrar"}
-          lead="Toda la guía es pública. La cuenta solo sirve para guardar tu progreso, recibir alertas de ofertas y practicar con tu propia clave de IA."
+          lead="Todas las guías y las herramientas de IA con tu propia clave funcionan sin cuenta. La cuenta solo sirve para sincronizar tu progreso guardado y recibir alertas de ofertas por correo."
         >
           <ul className={styles.points}>
             <li>Sin contraseñas: te mandamos un enlace de un solo uso.</li>

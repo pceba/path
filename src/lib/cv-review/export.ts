@@ -91,6 +91,17 @@ export function formatReviewMarkdown(input: ExportReviewInput): string {
         lines.push(`- ${fix}`);
       }
     }
+    if (section.rewrites && section.rewrites.length > 0) {
+      lines.push("", "#### Propuestas de reescritura");
+      for (const rw of section.rewrites) {
+        lines.push(
+          "",
+          `- **Antes:** ${rw.before}`,
+          `- **Después:** ${rw.after}`,
+          `- **Por qué mejora:** ${rw.why}`,
+        );
+      }
+    }
   }
 
   lines.push("", "---", "", "*Revisión orientativa generada con IA a partir de tu CV en Path.*");

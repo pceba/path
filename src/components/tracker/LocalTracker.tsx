@@ -1,10 +1,11 @@
 "use client";
 
 import { useMemo } from "react";
+import { toggleChecklistItem } from "@/lib/tracker/derive";
 import { newId } from "@/lib/tracker/store";
 import type { CompanyRef } from "@/lib/companies/match";
-import type { Application } from "@/lib/tracker/types";
-import { isValidDate } from "@/lib/tracker/validate";
+import { MAX_IMPORT, type Application } from "@/lib/tracker/types";
+import { isValidDate, validateDraft } from "@/lib/tracker/validate";
 import { TrackerView, type TrackerActions } from "./TrackerView";
 import { useLocalApplications } from "./useLocalApplications";
 
@@ -27,6 +28,22 @@ export function LocalTracker({
         save([...current(), { ...draft, id: newId(), created_at: now, updated_at: now }]);
         return null;
       },
+      async importBatch(drafts) {
+        const valid = drafts
+          .slice(0, MAX_IMPORT)
+          .map((d) => validateDraft(d))
+          .flatMap((r) => (r.ok ? [r.value] : []));
+        if (valid.length === 0) return { error: null, count: 0 };
+        const now = new Date().toISOString();
+        const added: Application[] = valid.map((draft) => ({
+          ...draft,
+          id: newId(),
+          created_at: now,
+          updated_at: now,
+        }));
+        save([...current(), ...added]);
+        return { error: null, count: added.length };
+      },
       async update(id, draft) {
         save(current().map((a) => (a.id === id ? touch({ ...a, ...draft }) : a)));
         return null;
@@ -44,6 +61,22 @@ export function LocalTracker({
                 })
               : a,
           ),
+        );
+        return null;
+      },
+      async toggleStep(id, itemId) {
+        save(
+          current().map((a) => {
+            if (a.id !== id) return a;
+            const updated = toggleChecklistItem(a.checklist ?? [], itemId);
+            if (!updated.toggled) return a;
+            return touch({
+              ...a,
+              checklist: updated.checklist,
+              next_step: updated.next_step,
+              next_step_on: updated.next_step_on,
+            });
+          }),
         );
         return null;
       },

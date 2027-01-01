@@ -8,6 +8,7 @@
   border-radius: var(--radius-sm);
   color: var(--color-text);
   background: var(--color-surface);
+  letter-spacing: 0;
   white-space: nowrap;
   vertical-align: middle;
 }
@@ -41,6 +42,16 @@
 .danger {
   color: var(--color-danger);
   border-color: color-mix(in oklch, var(--color-danger) 45%, transparent);
+}
+.support {
+  color: var(--color-text);
+  border-color: color-mix(in oklch, var(--color-support) 60%, transparent);
+  background: var(--color-support-soft);
+}
+.wrap {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-inline-size: 100%;
 }
 
 /* Shapes. */

@@ -29,6 +29,19 @@ const focusedName = (page: Page) =>
     return label ?? el.getAttribute("aria-label") ?? el.textContent?.trim() ?? el.tagName;
   });
 
+const assertFocusedAndConnected = async (page: Page, context: string) => {
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const el = document.activeElement;
+          return Boolean(el && el !== document.body && el.isConnected);
+        }),
+      { message: `activeElement should not drop to document.body (${context})` },
+    )
+    .toBe(true);
+};
+
 test.describe("kanban", () => {
   test("columns are named regions and each card is a heading with a named stage select", async ({
     page,
@@ -176,6 +189,7 @@ test.describe("initial page load focus", () => {
     "/preparacion/cv/revisar",
     "/preparacion/preguntas",
     "/encaje",
+    "/recursos",
   ];
 
   test("leaves focus at document start without premature focus jumps", async ({ page }) => {
@@ -298,22 +312,18 @@ test.describe("interactive tools focus retention", () => {
 
   test("StudyCockpit local reset confirmation transfers and returns focus", async ({ page }) => {
     await page.goto("/estudio");
-    const resetTrigger = page.getByRole("button", { name: "Reiniciar estudio local" });
+    const resetTrigger = page.getByRole("button", { name: "Reiniciar estudio" });
     await resetTrigger.click();
     expect(await focusedName(page), "focus inside study reset confirmation").toBe(
       "Confirmar borrado local",
     );
 
     await page.getByRole("button", { name: "Cancelar" }).click();
-    expect(await focusedName(page), "focus after cancelling study reset").toBe(
-      "Reiniciar estudio local",
-    );
+    expect(await focusedName(page), "focus after cancelling study reset").toBe("Reiniciar estudio");
 
     await resetTrigger.click();
-    await page.getByRole("button", { name: "Sí, borrar estudio local" }).click();
-    expect(await focusedName(page), "focus after confirming study reset").toBe(
-      "Reiniciar estudio local",
-    );
+    await page.getByRole("button", { name: "Sí, borrar estudio" }).click();
+    expect(await focusedName(page), "focus after confirming study reset").toBe("Reiniciar estudio");
   });
 
   test("QuestionRehearsal inner close button returns focus to toggle button", async ({ page }) => {
@@ -451,5 +461,220 @@ test.describe("interactive tools focus retention", () => {
     expect(await focusedName(page), "focus after returning to setup phase").toBe(
       "Preparación de la práctica",
     );
+  });
+});
+
+test.describe("self-unmounting controls preserve keyboard focus", () => {
+  test("FilterBar desktop Quitar filtros moves focus into the toolbar on /recursos", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/recursos");
+    const search = page.getByRole("searchbox").first();
+    await expect(search).toBeVisible();
+    await search.fill("caso");
+
+    const resetBtn = page.getByRole("button", { name: "Quitar filtros" }).first();
+    await expect(resetBtn).toBeVisible();
+    await resetBtn.focus();
+    await page.keyboard.press("Enter");
+
+    await expect(resetBtn).toBeHidden();
+    await assertFocusedAndConnected(page, "FilterBar desktop Quitar filtros");
+    await expect(search).toBeFocused();
+  });
+
+  test("QuestionBankInteractive resets and QuestionRehearsal un-bookmark preserve focus on /preparacion/preguntas", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/preparacion/preguntas");
+
+    // Bookmark two questions so Guardadas has two cards
+    const bookmarkButtons = page.locator('[data-testid^="bookmark-toggle-"]');
+    await bookmarkButtons.nth(0).click();
+    await bookmarkButtons.nth(1).click();
+
+    const statusGroup = page.getByRole("group", { name: "Estado" });
+    await statusGroup.getByRole("button", { name: /Guardadas/ }).click();
+
+    // Un-bookmark first card via Enter -> focuses next remaining card's bookmark button
+    const firstSavedBookmark = page.locator('[data-testid^="bookmark-toggle-"]').first();
+    await expect(firstSavedBookmark).toBeVisible();
+    await firstSavedBookmark.focus();
+    await page.keyboard.press("Enter");
+    await assertFocusedAndConnected(page, "QuestionRehearsal un-bookmark next card");
+    await expect(page.locator('[data-testid^="bookmark-toggle-"]').first()).toBeFocused();
+
+    // Un-bookmark last card via Enter -> focuses empty-state "Ver todas las preguntas" button
+    await page.keyboard.press("Enter");
+    const showAllBtn = page.getByRole("button", { name: "Ver todas las preguntas" });
+    await expect(showAllBtn).toBeVisible();
+    await assertFocusedAndConnected(page, "QuestionRehearsal un-bookmark last card to empty state");
+    await expect(showAllBtn).toBeFocused();
+
+    // Activate "Ver todas las preguntas" via Enter -> focuses Estado chip group
+    await page.keyboard.press("Enter");
+    await expect(showAllBtn).toBeHidden();
+    await assertFocusedAndConnected(page, "QuestionBankInteractive Ver todas las preguntas");
+    await expect(statusGroup.getByRole("button").first()).toBeFocused();
+
+    // Filter again so summary "Quitar filtros" appears -> Enter moves focus to Estado chip group
+    await statusGroup.getByRole("button", { name: /Sin ensayar/ }).click();
+    const clearBtn = page.getByRole("button", { name: "Quitar filtros" });
+    await expect(clearBtn).toBeVisible();
+    await clearBtn.focus();
+    await page.keyboard.press("Enter");
+    await expect(clearBtn).toBeHidden();
+    await assertFocusedAndConnected(page, "QuestionBankInteractive Quitar filtros");
+    await expect(statusGroup.getByRole("button").first()).toBeFocused();
+  });
+
+  test("Encaje incoming-industry prompt moves focus to the industry checkboxes on /encaje?industria=consultoria", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        "carrera-web.profile.v1",
+        JSON.stringify({
+          industries: ["big-law"],
+          roles: ["abogado junior"],
+          skills: ["mercantil"],
+          languages: ["español", "inglés"],
+          locations: ["Madrid"],
+          remote: "any",
+          education: [],
+        }),
+      );
+    });
+    await page.goto("/encaje?industria=consultoria");
+
+    const promptRegion = page.getByRole("region", { name: "Sector del enlace" });
+    await expect(promptRegion).toBeVisible();
+    const keepBtn = promptRegion.getByRole("button", { name: "Mantener mi perfil" });
+    await keepBtn.focus();
+    await page.keyboard.press("Enter");
+
+    await expect(promptRegion).toBeHidden();
+    await assertFocusedAndConnected(page, "Encaje incoming-industry prompt dismiss");
+    const firstIndustryCheckbox = page
+      .getByRole("group", { name: "Sectores que te interesan" })
+      .locator('input[type="checkbox"]')
+      .first();
+    await expect(firstIndustryCheckbox).toBeFocused();
+  });
+
+  test("StudyCockpit Quitar fecha returns focus to the date input on /estudio", async ({
+    page,
+  }) => {
+    await page.goto("/estudio");
+    const dateInput = page.getByLabel("Fecha de entrevista (opcional)");
+    await dateInput.fill("2027-06-15");
+
+    const clearDateBtn = page.getByRole("button", { name: "Quitar fecha" });
+    await expect(clearDateBtn).toBeVisible();
+    await clearDateBtn.focus();
+    await page.keyboard.press("Enter");
+
+    await expect(clearDateBtn).toBeHidden();
+    await assertFocusedAndConnected(page, "StudyCockpit Quitar fecha");
+    await expect(dateInput).toBeFocused();
+  });
+
+  test("TrackerView filtered EmptyState Quitar filtros moves focus to the filter bar on /candidaturas", async ({
+    page,
+  }) => {
+    await seedTracker(page);
+    await page.goto("/candidaturas");
+
+    const search = page.getByLabel("Buscar candidaturas");
+    await search.fill("ninguna-empresa-coincide");
+
+    const resetBtn = page.getByRole("button", { name: "Quitar filtros" });
+    await expect(resetBtn).toBeVisible();
+    await resetBtn.focus();
+    await page.keyboard.press("Enter");
+
+    await expect(resetBtn).toBeHidden();
+    await assertFocusedAndConnected(page, "TrackerView EmptyState Quitar filtros");
+    await expect(search).toBeFocused();
+  });
+
+  test("CvReview Quitar este CV and Limpiar oferta restore focus on /preparacion/cv/revisar", async ({
+    page,
+  }) => {
+    await page.goto("/preparacion/cv/revisar");
+
+    // Paste a minimal CV so Step 2 and Quitar este CV render
+    await page.getByText("¿Prefieres pegar el texto?").click();
+    await page
+      .getByLabel("Texto de tu CV")
+      .fill("Formación\nGrado en ADE, UC3M\nExperiencia\nPrácticas en consultoría estratégica");
+    await page.getByRole("button", { name: "Usar este texto" }).click();
+
+    const removeCvBtn = page.getByRole("button", { name: "Quitar este CV" });
+    await expect(removeCvBtn).toBeVisible();
+
+    // Open optional job offer details and test Limpiar oferta
+    await page.getByText("¿Quieres ajustarlo a una oferta concreta? (opcional)").click();
+    const roleInput = page.getByLabel("Nombre del puesto (opcional)");
+    await roleInput.fill("Analista junior");
+
+    const clearOfferBtn = page.getByRole("button", { name: "Limpiar oferta" });
+    await expect(clearOfferBtn).toBeVisible();
+    await clearOfferBtn.focus();
+    await page.keyboard.press("Enter");
+
+    await expect(clearOfferBtn).toBeHidden();
+    await assertFocusedAndConnected(page, "CvReview Limpiar oferta");
+    await expect(roleInput).toBeFocused();
+
+    // Test Quitar este CV -> focuses file input
+    await removeCvBtn.focus();
+    await page.keyboard.press("Enter");
+    await expect(removeCvBtn).toBeHidden();
+    await assertFocusedAndConnected(page, "CvReview Quitar este CV");
+    await expect(page.locator('input[type="file"]').first()).toBeFocused();
+  });
+
+  test("PracticeApp Descartar borrador and Practicar en modo libre move focus to stageBodyRef on /preparacion/practica-ia", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      sessionStorage.setItem(
+        "path.practice.draft.v1",
+        JSON.stringify({
+          mode: "consultoria",
+          messages: [
+            { role: "user", content: "[INICIO]" },
+            { role: "assistant", content: "Caso de prueba." },
+            { role: "user", content: "Mi respuesta inicial." },
+          ],
+          seconds: 45,
+          notes: "Notas rápidas",
+          savedAt: "2027-01-01T10:00:00.000Z",
+        }),
+      );
+    });
+
+    await page.goto("/preparacion/practica-ia?pregunta=caso-rentabilidad-panaderias");
+
+    const discardBtn = page.getByRole("button", { name: "Descartar borrador" });
+    await expect(discardBtn).toBeVisible();
+    await discardBtn.focus();
+    await page.keyboard.press("Enter");
+
+    await expect(discardBtn).toBeHidden();
+    await assertFocusedAndConnected(page, "PracticeApp Descartar borrador");
+    expect(await focusedName(page)).toBe("Preparación de la práctica");
+
+    const freeModeBtn = page.getByTestId("clear-selected-question");
+    await expect(freeModeBtn).toBeVisible();
+    await freeModeBtn.focus();
+    await page.keyboard.press("Enter");
+
+    await expect(freeModeBtn).toBeHidden();
+    await assertFocusedAndConnected(page, "PracticeApp Practicar en modo libre");
+    expect(await focusedName(page)).toBe("Preparación de la práctica");
   });
 });

@@ -1,8 +1,7 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { announce } from "@/components/ui/LiveRegion";
 import { Progress } from "@/components/ui/Progress";
 import { ROUTES } from "@/components/ui/site-data";
@@ -16,6 +15,7 @@ import {
   doneSteps,
   loadState,
   ONBOARDING_EVENT,
+  restoreOnboarding,
   STEP_IDS,
   type OnboardingState,
   type StepId,
@@ -93,37 +93,64 @@ export function OnboardingCard({
     ? (JSON.parse(snapshot) as { state: OnboardingState; detected: OnboardingState })
     : { state: {}, detected: {} };
   const view = getOnboardingViewModel(state, detected);
+  const [fallbackDismissed, setFallbackDismissed] = useState<boolean | null>(null);
+  const dismissButtonRef = useRef<HTMLButtonElement | null>(null);
+  const restoreButtonRef = useRef<HTMLButtonElement | null>(null);
+  const pendingFocusRef = useRef<"restore" | "dismiss" | null>(null);
+  const dismissed = fallbackDismissed ?? view.dismissed;
 
-  if (ready && view.dismissed) return null;
+  useEffect(() => {
+    if (!ready) return;
+    if (pendingFocusRef.current === "restore" && dismissed) {
+      pendingFocusRef.current = null;
+      restoreButtonRef.current?.focus();
+    } else if (pendingFocusRef.current === "dismiss" && !dismissed) {
+      pendingFocusRef.current = null;
+      dismissButtonRef.current?.focus();
+    }
+  }, [ready, dismissed]);
 
   function handleDismiss() {
+    pendingFocusRef.current = "restore";
     dismissOnboarding();
+    setFallbackDismissed(loadState().dismissed === true ? null : true);
     announce("Tarjeta Tu camino ocultada.");
   }
 
+  function handleRestore() {
+    pendingFocusRef.current = "dismiss";
+    restoreOnboarding();
+    setFallbackDismissed(loadState().dismissed === true ? false : null);
+    announce("Tarjeta Tu camino restaurada.");
+  }
+
+  if (ready && dismissed) {
+    return (
+      <div className={styles.wide}>
+        <div className={styles.onboardRestore}>
+          <p className={styles.onboardRestoreText}>Tu camino está oculto.</p>
+          <Button
+            ref={restoreButtonRef}
+            variant="ghost"
+            onClick={handleRestore}
+            aria-label="Mostrar Tu camino"
+          >
+            Mostrar
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className={styles.wide}>
-      <Card
-        headingLevel="h2"
-        title="Tu camino"
-        action={ready && view.completed ? <Tag tone="success">Completado</Tag> : undefined}
-        footer={
-          <div className={styles.row}>
-            {view.nextAction ? (
-              <ButtonLink href={view.nextAction.href} variant="accent" arrow>
-                {view.nextAction.label}
-              </ButtonLink>
-            ) : null}
-            <Button
-              variant={view.completed ? "secondary" : "ghost"}
-              onClick={handleDismiss}
-              aria-label="Ocultar Tu camino"
-            >
-              Ocultar
-            </Button>
-          </div>
-        }
-      >
+    <section aria-labelledby="onboarding-heading" className={styles.section}>
+      <div className={styles.sectionHead}>
+        <h2 id="onboarding-heading" className={styles.sectionTitle}>
+          Tu camino
+        </h2>
+        {ready && view.completed ? <Tag tone="success">Completado</Tag> : null}
+      </div>
+      <div className={styles.sectionBody}>
         <div className={styles.onboard}>
           <Progress
             variant="ring"
@@ -140,7 +167,22 @@ export function OnboardingCard({
             </span>
           </p>
         </div>
-      </Card>
-    </div>
+      </div>
+      <div className={styles.row}>
+        {view.nextAction ? (
+          <ButtonLink href={view.nextAction.href} variant="accent" arrow>
+            {view.nextAction.label}
+          </ButtonLink>
+        ) : null}
+        <Button
+          ref={dismissButtonRef}
+          variant={view.completed ? "secondary" : "ghost"}
+          onClick={handleDismiss}
+          aria-label="Ocultar Tu camino"
+        >
+          Ocultar
+        </Button>
+      </div>
+    </section>
   );
 }

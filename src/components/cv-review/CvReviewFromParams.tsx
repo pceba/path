@@ -1,28 +1,35 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
+import { parseCvReviewParams, type CvReviewUrlParams } from "@/lib/cv-review/application-link";
 import type { IndustryOption } from "@/lib/cv-review/industries";
 
 /**
- * Reads `?industria=<slug>` inside a `<Suspense fallback={null}>` boundary so
- * `/preparacion/cv/revisar` stays statically prerendered without remounting `CvReview` on
- * hydration. Unknown slugs are ignored so `CvReview` keeps its default state.
+ * Reads `?candidatura=`, `?empresa=`, `?puesto=`, and `?industria=` inside a
+ * `<Suspense fallback={null}>` boundary so `/preparacion/cv/revisar` stays statically prerendered
+ * without remounting `CvReview` on hydration. Unknown or invalid values are ignored.
  */
 export function CvIndustryParamSync({
   industries,
   onResolve,
 }: {
   industries: IndustryOption[];
-  onResolve: (slug: string) => void;
+  onResolve: (params: CvReviewUrlParams) => void;
 }) {
   const searchParams = useSearchParams();
-  const raw = searchParams.get("industria");
-  const resolved = raw && industries.some((i) => i.slug === raw) ? raw : null;
+  const allowedSlugs = useMemo(() => new Set(industries.map((i) => i.slug)), [industries]);
+  const parsed = useMemo(
+    () => parseCvReviewParams(searchParams, allowedSlugs),
+    [searchParams, allowedSlugs],
+  );
+  const { applicationId, firmLabel, roleLabel, industrySlug } = parsed;
 
   useEffect(() => {
-    if (resolved) onResolve(resolved);
-  }, [resolved, onResolve]);
+    if (applicationId || firmLabel || roleLabel || industrySlug) {
+      onResolve({ applicationId, firmLabel, roleLabel, industrySlug });
+    }
+  }, [applicationId, firmLabel, roleLabel, industrySlug, onResolve]);
 
   return null;
 }

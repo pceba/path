@@ -2,7 +2,7 @@ import type { Source } from "@/components/ui/Sources";
 
 /** Front matter for the cross-industry case interview preparation guide (AGENTS.md rule 8). */
 export const meta = {
-  reviewer: "founder",
+  reviewer: "el equipo fundador",
   reviewed_at: "2026-12-03",
   next_review: "2027-06-03",
 } as const;

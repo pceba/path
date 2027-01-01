@@ -17,19 +17,19 @@ import {
 import {
   activeDaysLast7,
   computeStudyStreak,
+  deriveAutoCompletedTaskIds,
   generateStudyPlan,
   isValidIndustrySlug,
-  isValidIsoDate,
-  isValidStudyHorizon,
   parseStudyActivity,
   parseStudyPlan,
   STUDY_ACTIVITY_KEY,
   STUDY_PLAN_KEY,
-  STUDY_WATCHED_EVENTS,
   toLocalIsoDate,
+  type PlanAutoSyncProgress,
   type StorageLike,
   type StudyPlanState,
 } from "./planner";
+import { REVIEW_SCORE_THRESHOLD } from "../question-bank/rehearsal-store";
 
 export const ALL_STUDY_KEYS = {
   guideRead: "path:guide-read",
@@ -47,7 +47,7 @@ export const ALL_STUDY_KEYS = {
 
 export const STUDY_STORAGE_KEY_LIST: readonly string[] = Object.values(ALL_STUDY_KEYS);
 
-type StorageSource = StorageLike | Record<string, string | null | undefined>;
+export type StorageSource = StorageLike | Record<string, string | null | undefined>;
 
 type IndustryStudyProgress = {
   slug: IndustrySlug;
@@ -72,11 +72,31 @@ type SavedChapterEntry = {
   updatedAt: string;
 };
 
+export type MathDrillCategorySlug = "margenes" | "crecimiento" | "breakeven" | "estimacion";
+
+export type MathCategorySummary = {
+  category: MathDrillCategorySlug;
+  label: string;
+  attempted: number;
+  correct: number;
+  accuracyPct: number;
+  avgPaceSec: number | null;
+};
+
+export type SavedRehearsalOutline = {
+  questionId: string;
+  outline: string;
+  avgScore: number | null;
+  practicedAt: string;
+};
+
 type GymStats = {
   mathBestStreak: number;
   mathBestSprint: number;
   mathTotalAttempted: number;
   mathTotalCorrect: number;
+  mathByCategory?: MathCategorySummary[];
+  mathWeakestCategory?: MathCategorySummary | null;
   exhibitMastered: number;
   exhibitRounds: number;
   flashcardsMastered: number;
@@ -104,57 +124,20 @@ export type StudySnapshot = {
   hasAnyProgress: boolean;
   byIndustry: IndustryStudyProgress[];
   savedChapters: SavedChapterEntry[];
+  rehearsalOutlines: SavedRehearsalOutline[];
   gym: GymStats;
   plan: StudyPlanState | null;
   resumeTarget: ResumeTarget | null;
 };
 
-export type StudyDataBackup = {
-  version: 1;
-  exportedAt: string;
-  keys: Record<string, unknown>;
-};
+export const UNSAFE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+export const VALID_SECTIONS = new Set<string>(SECTION_SLUGS);
 
-export type StudyBackupSummary = {
-  exportedAt: string;
-  chaptersRead: number;
-  simulatorsDone: number;
-  notesCount: number;
-  planIndustry: IndustrySlug | null;
-  populatedKeyCount: number;
-};
-
-export type StudyBackupValidationResult =
-  | {
-      ok: true;
-      backup: StudyDataBackup;
-      summary: StudyBackupSummary;
-    }
-  | {
-      ok: false;
-      error: string;
-    };
-
-export type ImportStudyDataResult =
-  | {
-      ok: true;
-      summary: StudyBackupSummary;
-    }
-  | {
-      ok: false;
-      error: string;
-    };
-
-const UNSAFE_KEYS = new Set(["__proto__", "constructor", "prototype"]);
-const VALID_SECTIONS = new Set<string>(SECTION_SLUGS);
-const ALLOWED_BACKUP_TOP_KEYS = new Set(["version", "exportedAt", "keys"]);
-const ALLOWED_STUDY_KEY_SET = new Set<string>(STUDY_STORAGE_KEY_LIST);
-
-function isSafeKey(key: string): boolean {
+export function isSafeKey(key: string): boolean {
   return key.length > 0 && !UNSAFE_KEYS.has(key);
 }
 
-function isPlainObject(value: unknown): value is Record<string, unknown> {
+export function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
@@ -163,7 +146,7 @@ function toNonNegInt(value: unknown): number {
   return Math.floor(value);
 }
 
-function getBrowserStorage(): StorageLike | null {
+export function getBrowserStorage(): StorageLike | null {
   if (typeof window === "undefined") return null;
   try {
     return window.localStorage;
@@ -176,7 +159,7 @@ function isStorageLike(source: StorageSource): source is StorageLike {
   return typeof (source as StorageLike).getItem === "function";
 }
 
-function readRaw(source: StorageSource | null, key: string): string | null {
+export function readRaw(source: StorageSource | null, key: string): string | null {
   if (!source) return null;
   try {
     if (isStorageLike(source)) {
@@ -189,7 +172,7 @@ function readRaw(source: StorageSource | null, key: string): string | null {
   }
 }
 
-function safeJsonParse(raw: string | null): unknown {
+export function safeJsonParse(raw: string | null): unknown {
   if (!raw) return null;
   try {
     return JSON.parse(raw);
@@ -276,25 +259,91 @@ function parseFlashcards(raw: string | null, nowMs: number): ParsedFlashcards {
   return { mastered, reviewed, due, totalEntries };
 }
 
+const MATH_CATEGORY_ORDER: readonly MathDrillCategorySlug[] = [
+  "margenes",
+  "crecimiento",
+  "breakeven",
+  "estimacion",
+];
+
+const MATH_CATEGORY_LABELS: Record<MathDrillCategorySlug, string> = {
+  margenes: "Márgenes",
+  crecimiento: "Crecimiento",
+  breakeven: "Punto de equilibrio",
+  estimacion: "Estimación",
+};
+
 type ParsedMathDrill = {
   bestStreak: number;
   bestSprintScore: number;
   totalAttempted: number;
   totalCorrect: number;
+  byCategory: MathCategorySummary[];
+  weakestCategory: MathCategorySummary | null;
 };
 
 function parseMathDrill(raw: string | null): ParsedMathDrill {
   const parsed = safeJsonParse(raw);
   if (!isPlainObject(parsed)) {
-    return { bestStreak: 0, bestSprintScore: 0, totalAttempted: 0, totalCorrect: 0 };
+    return {
+      bestStreak: 0,
+      bestSprintScore: 0,
+      totalAttempted: 0,
+      totalCorrect: 0,
+      byCategory: [],
+      weakestCategory: null,
+    };
   }
   const totalAttempted = toNonNegInt(parsed.totalAttempted);
   const totalCorrect = Math.min(toNonNegInt(parsed.totalCorrect), totalAttempted || Infinity);
+
+  const byCategory: MathCategorySummary[] = [];
+  if (isPlainObject(parsed.byCategory)) {
+    for (const cat of MATH_CATEGORY_ORDER) {
+      if (!Object.hasOwn(parsed.byCategory, cat)) continue;
+      const entry = parsed.byCategory[cat];
+      if (!isPlainObject(entry)) continue;
+      const attempted = toNonNegInt(entry.attempted);
+      if (attempted <= 0) continue;
+      const correct = Math.min(attempted, toNonNegInt(entry.correct));
+      const totalMs = toNonNegInt(entry.totalMs);
+      const accuracyPct = Math.round((correct / attempted) * 100);
+      const avgPaceSec = totalMs > 0 ? Math.round((totalMs / attempted / 1000) * 10) / 10 : null;
+      byCategory.push({
+        category: cat,
+        label: MATH_CATEGORY_LABELS[cat],
+        attempted,
+        correct,
+        accuracyPct,
+        avgPaceSec,
+      });
+    }
+  }
+
+  let weakestCategory: MathCategorySummary | null = null;
+  for (const item of byCategory) {
+    if (!weakestCategory) {
+      weakestCategory = item;
+      continue;
+    }
+    const itemRatio = item.correct / item.attempted;
+    const weakRatio = weakestCategory.correct / weakestCategory.attempted;
+    if (
+      itemRatio < weakRatio - 1e-9 ||
+      (Math.abs(itemRatio - weakRatio) <= 1e-9 &&
+        (item.avgPaceSec ?? 0) > (weakestCategory.avgPaceSec ?? 0))
+    ) {
+      weakestCategory = item;
+    }
+  }
+
   return {
     bestStreak: toNonNegInt(parsed.bestStreak),
     bestSprintScore: toNonNegInt(parsed.bestSprintScore),
     totalAttempted,
     totalCorrect: Number.isFinite(totalCorrect) ? totalCorrect : 0,
+    byCategory,
+    weakestCategory,
   };
 }
 
@@ -379,17 +428,21 @@ function parseQuickCheck(raw: string | null): ParsedQuickCheck {
   return { mastered, review };
 }
 
+const MAX_REHEARSAL_OUTLINE_LENGTH = 4000;
+
 type ParsedQuestionPractice = {
   practicedCount: number;
   pendingReviewCount: number;
+  outlines: SavedRehearsalOutline[];
 };
 
 function parseQuestionPractice(raw: string | null): ParsedQuestionPractice {
   const parsed = safeJsonParse(raw);
-  if (!isPlainObject(parsed)) return { practicedCount: 0, pendingReviewCount: 0 };
+  if (!isPlainObject(parsed)) return { practicedCount: 0, pendingReviewCount: 0, outlines: [] };
 
   let practicedCount = 0;
   let pendingReviewCount = 0;
+  const outlines: SavedRehearsalOutline[] = [];
 
   for (const [key, value] of Object.entries(parsed)) {
     if (!isSafeKey(key) || !isPlainObject(value)) continue;
@@ -397,15 +450,36 @@ function parseQuestionPractice(raw: string | null): ParsedQuestionPractice {
     const avgScore =
       typeof value.avgScore === "number" && Number.isFinite(value.avgScore) ? value.avgScore : null;
     const hasScores = isPlainObject(value.scores) && Object.keys(value.scores).length > 0;
+    const practicedAt = typeof value.practicedAt === "string" ? value.practicedAt : "";
+
+    const rawOutline = typeof value.outline === "string" ? value.outline.trim() : "";
+    if (rawOutline.length > 0) {
+      outlines.push({
+        questionId: key,
+        outline:
+          rawOutline.length > MAX_REHEARSAL_OUTLINE_LENGTH
+            ? rawOutline.slice(0, MAX_REHEARSAL_OUTLINE_LENGTH)
+            : rawOutline,
+        avgScore,
+        practicedAt,
+      });
+    }
+
     if (attempts === 0 && avgScore === null && !hasScores) continue;
 
     practicedCount += 1;
-    if (avgScore !== null && avgScore > 0 && avgScore < 3) {
+    if (avgScore !== null && avgScore > 0 && avgScore < REVIEW_SCORE_THRESHOLD) {
       pendingReviewCount += 1;
     }
   }
 
-  return { practicedCount, pendingReviewCount };
+  outlines.sort((a, b) => {
+    const timeDiff = (Date.parse(b.practicedAt) || 0) - (Date.parse(a.practicedAt) || 0);
+    if (timeDiff !== 0) return timeDiff;
+    return a.questionId.localeCompare(b.questionId);
+  });
+
+  return { practicedCount, pendingReviewCount, outlines };
 }
 
 function parsePracticeHistoryCount(raw: string | null): number {
@@ -434,20 +508,65 @@ function computeReadinessPct(
   return Math.min(100, Math.max(0, Math.round(chapterShare + simulatorShare)));
 }
 
+/**
+ * Derives `PlanAutoSyncProgress` from aggregated industry and gym stats so both
+ * `aggregateStudyState` and `StudyCockpit` share a single source of truth for auto-synced tasks.
+ */
+export function buildPlanAutoSyncProgress(
+  snapshot: Pick<StudySnapshot, "byIndustry" | "gym">,
+): PlanAutoSyncProgress {
+  const readChaptersByIndustry: Partial<Record<IndustrySlug, readonly string[]>> = {};
+  const completedSimulators: IndustrySlug[] = [];
+
+  for (const item of snapshot.byIndustry) {
+    if (item.readSlugs.length > 0) {
+      readChaptersByIndustry[item.slug] = item.readSlugs;
+    }
+    if (item.simulatorDone) {
+      completedSimulators.push(item.slug);
+    }
+  }
+
+  const hasGymPractice =
+    snapshot.gym.mathTotalAttempted > 0 ||
+    snapshot.gym.mathBestStreak > 0 ||
+    snapshot.gym.mathBestSprint > 0 ||
+    snapshot.gym.exhibitMastered > 0 ||
+    snapshot.gym.exhibitRounds > 0 ||
+    snapshot.gym.flashcardsReviewed > 0 ||
+    snapshot.gym.flashcardsMastered > 0;
+
+  return {
+    readChaptersByIndustry,
+    completedSimulators,
+    hasGymPractice,
+    questionsPracticed: snapshot.gym.questionsPracticed,
+    aiPracticeSessions: snapshot.gym.aiPracticeSessions,
+  };
+}
+
 function computeResumeTarget(params: {
   hasAnyProgress: boolean;
   plan: StudyPlanState | null;
+  autoCompletedTaskIds: readonly string[];
   byIndustry: readonly IndustryStudyProgress[];
   reviewQueueCount: number;
   savedChapters: readonly SavedChapterEntry[];
 }): ResumeTarget | null {
-  const { hasAnyProgress, plan, byIndustry, reviewQueueCount, savedChapters } = params;
+  const {
+    hasAnyProgress,
+    plan,
+    autoCompletedTaskIds,
+    byIndustry,
+    reviewQueueCount,
+    savedChapters,
+  } = params;
   if (!hasAnyProgress) return null;
 
-  // 1. Active study plan with an unchecked task.
+  // 1. Active study plan with an unchecked task (excluding manual and auto-completed tasks).
   if (plan) {
     const phases = generateStudyPlan(plan.industry, plan.horizon);
-    const doneSet = new Set(plan.completedTaskIds);
+    const doneSet = new Set([...plan.completedTaskIds, ...autoCompletedTaskIds]);
     for (const phase of phases) {
       const nextTask = phase.tasks.find((task) => !doneSet.has(task.id));
       if (nextTask) {
@@ -601,6 +720,12 @@ export function aggregateStudyState(
     mathBestSprint: mathDrill.bestSprintScore,
     mathTotalAttempted: mathDrill.totalAttempted,
     mathTotalCorrect: mathDrill.totalCorrect,
+    ...(mathDrill.byCategory.length > 0
+      ? {
+          mathByCategory: mathDrill.byCategory,
+          mathWeakestCategory: mathDrill.weakestCategory,
+        }
+      : {}),
     exhibitMastered: exhibitDrill.masteredIds.length,
     exhibitRounds: exhibitDrill.roundsCompleted,
     flashcardsMastered: flashcards.mastered,
@@ -632,9 +757,15 @@ export function aggregateStudyState(
     hasGymProgress ||
     hasPlanProgress;
 
+  const autoSyncProgress = buildPlanAutoSyncProgress({ byIndustry, gym });
+  const autoCompletedTaskIds = plan
+    ? deriveAutoCompletedTaskIds(plan.industry, plan.horizon, autoSyncProgress)
+    : [];
+
   const resumeTarget = computeResumeTarget({
     hasAnyProgress,
     plan,
+    autoCompletedTaskIds,
     byIndustry,
     reviewQueueCount,
     savedChapters,
@@ -651,6 +782,7 @@ export function aggregateStudyState(
     hasAnyProgress,
     byIndustry,
     savedChapters,
+    rehearsalOutlines: questionPractice.outlines,
     gym,
     plan,
     resumeTarget,
@@ -666,505 +798,4 @@ export function getStudyStorageFingerprint(source?: StorageSource): string {
   if (!store) return "";
   const parts = STUDY_STORAGE_KEY_LIST.map((key) => readRaw(store, key) ?? "");
   return `1|${parts.join("\u001e")}`;
-}
-
-/** Builds a clean JSON-serializable backup object of all Path local study keys. */
-export function exportAllStudyData(
-  source?: StorageSource,
-  exportedAt: string = new Date().toISOString(),
-): StudyDataBackup {
-  const store: StorageSource | null = source ?? getBrowserStorage();
-  const keys: Record<string, unknown> = {};
-
-  for (const key of STUDY_STORAGE_KEY_LIST) {
-    const raw = readRaw(store, key);
-    if (raw === null) {
-      keys[key] = null;
-      continue;
-    }
-    const parsed = safeJsonParse(raw);
-    keys[key] = parsed;
-  }
-
-  return {
-    version: 1,
-    exportedAt,
-    keys,
-  };
-}
-
-function containsUnsafeKey(value: unknown, depth = 0): boolean {
-  if (depth > 20 || value === null || typeof value !== "object") return false;
-  if (Array.isArray(value)) {
-    return value.some((item) => containsUnsafeKey(item, depth + 1));
-  }
-  for (const key of Object.getOwnPropertyNames(value)) {
-    if (UNSAFE_KEYS.has(key)) return true;
-    const nested = (value as Record<string, unknown>)[key];
-    if (containsUnsafeKey(nested, depth + 1)) return true;
-  }
-  return false;
-}
-
-function isNonNegFiniteNumber(value: unknown): boolean {
-  return typeof value === "number" && Number.isFinite(value) && value >= 0;
-}
-
-function isValidKeyPayload(key: string, value: unknown): boolean {
-  if (value === null) return true;
-
-  switch (key) {
-    case ALL_STUDY_KEYS.guideRead: {
-      if (!isPlainObject(value)) return false;
-      for (const [industry, chapters] of Object.entries(value)) {
-        if (!isValidIndustrySlug(industry) || !Array.isArray(chapters)) return false;
-        if (!chapters.every((item) => typeof item === "string" && VALID_SECTIONS.has(item))) {
-          return false;
-        }
-      }
-      return true;
-    }
-
-    case ALL_STUDY_KEYS.exerciseDone: {
-      return Array.isArray(value) && value.every((item) => isValidIndustrySlug(item));
-    }
-
-    case ALL_STUDY_KEYS.flashcards: {
-      if (!isPlainObject(value)) return false;
-      for (const entry of Object.values(value)) {
-        if (!isPlainObject(entry)) return false;
-        if (
-          entry.box !== undefined &&
-          (typeof entry.box !== "number" || !Number.isFinite(entry.box))
-        ) {
-          return false;
-        }
-        if (
-          entry.dueAt !== undefined &&
-          (typeof entry.dueAt !== "number" || !Number.isFinite(entry.dueAt))
-        ) {
-          return false;
-        }
-        if (entry.reviews !== undefined && !isNonNegFiniteNumber(entry.reviews)) {
-          return false;
-        }
-        if (entry.mastered !== undefined && typeof entry.mastered !== "boolean") {
-          return false;
-        }
-      }
-      return true;
-    }
-
-    case ALL_STUDY_KEYS.mathDrill: {
-      if (!isPlainObject(value)) return false;
-      const numericFields = [
-        "bestStreak",
-        "bestSprintScore",
-        "totalAttempted",
-        "totalCorrect",
-      ] as const;
-      for (const field of numericFields) {
-        if (value[field] !== undefined && !isNonNegFiniteNumber(value[field])) {
-          return false;
-        }
-      }
-      return true;
-    }
-
-    case ALL_STUDY_KEYS.exhibitDrill: {
-      if (!isPlainObject(value)) return false;
-      if (
-        value.masteredIds !== undefined &&
-        (!Array.isArray(value.masteredIds) ||
-          !value.masteredIds.every((item) => typeof item === "string"))
-      ) {
-        return false;
-      }
-      if (value.roundsCompleted !== undefined && !isNonNegFiniteNumber(value.roundsCompleted)) {
-        return false;
-      }
-      return true;
-    }
-
-    case ALL_STUDY_KEYS.studyNotes: {
-      if (!isPlainObject(value)) return false;
-      for (const entry of Object.values(value)) {
-        if (!isPlainObject(entry)) return false;
-        if (entry.bookmarked !== undefined && typeof entry.bookmarked !== "boolean") return false;
-        if (entry.note !== undefined && typeof entry.note !== "string") return false;
-        if (entry.title !== undefined && typeof entry.title !== "string") return false;
-        if (entry.href !== undefined && typeof entry.href !== "string") return false;
-        if (entry.updatedAt !== undefined && typeof entry.updatedAt !== "string") return false;
-      }
-      return true;
-    }
-
-    case ALL_STUDY_KEYS.quickCheck: {
-      if (!isPlainObject(value)) return false;
-      for (const rating of Object.values(value)) {
-        if (rating !== "mastered" && rating !== "review") return false;
-      }
-      return true;
-    }
-
-    case ALL_STUDY_KEYS.studyPlan: {
-      if (!isPlainObject(value)) return false;
-      if (!isValidIndustrySlug(value.industry)) return false;
-      if (!isValidStudyHorizon(value.horizon)) return false;
-      if (
-        value.interviewDate !== undefined &&
-        value.interviewDate !== null &&
-        !isValidIsoDate(value.interviewDate)
-      ) {
-        return false;
-      }
-      if (
-        value.completedTaskIds !== undefined &&
-        (!Array.isArray(value.completedTaskIds) ||
-          !value.completedTaskIds.every((item) => typeof item === "string"))
-      ) {
-        return false;
-      }
-      return true;
-    }
-
-    case ALL_STUDY_KEYS.studyActivity: {
-      return Array.isArray(value) && value.every((item) => isValidIsoDate(item));
-    }
-
-    case ALL_STUDY_KEYS.questionPractice: {
-      if (!isPlainObject(value)) return false;
-      for (const entry of Object.values(value)) {
-        if (!isPlainObject(entry)) return false;
-        if (entry.attempts !== undefined && !isNonNegFiniteNumber(entry.attempts)) return false;
-        if (
-          entry.avgScore !== undefined &&
-          (typeof entry.avgScore !== "number" || !Number.isFinite(entry.avgScore))
-        ) {
-          return false;
-        }
-        if (entry.scores !== undefined && !isPlainObject(entry.scores)) return false;
-      }
-      return true;
-    }
-
-    case ALL_STUDY_KEYS.practiceHistory: {
-      if (!Array.isArray(value)) return false;
-      for (const item of value) {
-        if (!isPlainObject(item)) return false;
-        if (typeof item.id !== "string" || item.id.length === 0) return false;
-        if (typeof item.mode !== "string" || item.mode.length === 0) return false;
-        if (!isPlainObject(item.scores)) return false;
-      }
-      return true;
-    }
-
-    default:
-      return false;
-  }
-}
-
-function summarizeValidatedBackup(backup: StudyDataBackup): StudyBackupSummary {
-  const virtualStore: Record<string, string> = {};
-  let populatedKeyCount = 0;
-
-  for (const key of STUDY_STORAGE_KEY_LIST) {
-    const value = backup.keys[key];
-    if (value !== null && value !== undefined) {
-      populatedKeyCount += 1;
-      virtualStore[key] = JSON.stringify(value);
-    }
-  }
-
-  const snapshot = aggregateStudyState(virtualStore);
-  return {
-    exportedAt: backup.exportedAt,
-    chaptersRead: snapshot.totalChaptersRead,
-    simulatorsDone: snapshot.simulatorsDone,
-    notesCount: snapshot.savedChapters.length,
-    planIndustry: snapshot.plan?.industry ?? null,
-    populatedKeyCount,
-  };
-}
-
-/**
- * Validates an already-parsed object against the Path `version: 1` backup schema.
- * Rejects unknown keys, prototype-pollution keys, partial key maps, and malformed per-key payloads.
- */
-export function validateStudyBackup(parsed: unknown): StudyBackupValidationResult {
-  if (!isPlainObject(parsed)) {
-    return {
-      ok: false,
-      error:
-        "El archivo no contiene una copia válida de Path. Selecciona un JSON descargado desde «Mi estudio».",
-    };
-  }
-
-  if (containsUnsafeKey(parsed)) {
-    return {
-      ok: false,
-      error:
-        "El archivo contiene claves no permitidas y se ha rechazado por seguridad. Tus datos actuales siguen intactos.",
-    };
-  }
-
-  for (const topKey of Object.getOwnPropertyNames(parsed)) {
-    if (!ALLOWED_BACKUP_TOP_KEYS.has(topKey)) {
-      return {
-        ok: false,
-        error:
-          "El archivo incluye campos desconocidos y no parece una copia de Path. Elige un archivo path-estudio-*.json válido.",
-      };
-    }
-  }
-
-  if (parsed.version !== 1) {
-    return {
-      ok: false,
-      error:
-        "Esta versión de copia no es compatible con Path (se esperaba versión 1). Descarga una copia nueva desde tu otro navegador.",
-    };
-  }
-
-  if (typeof parsed.exportedAt !== "string" || Number.isNaN(Date.parse(parsed.exportedAt))) {
-    return {
-      ok: false,
-      error:
-        "La fecha de exportación del archivo no es válida. Selecciona una copia descargada desde «Mi estudio».",
-    };
-  }
-
-  if (!isPlainObject(parsed.keys)) {
-    return {
-      ok: false,
-      error:
-        "La copia está incompleta o dañada (falta el bloque de datos). Selecciona un archivo path-estudio-*.json válido.",
-    };
-  }
-
-  const rawKeys = parsed.keys;
-  const keyNames = Object.getOwnPropertyNames(rawKeys);
-
-  for (const key of keyNames) {
-    if (!ALLOWED_STUDY_KEY_SET.has(key)) {
-      return {
-        ok: false,
-        error:
-          "El archivo contiene claves desconocidas que no pertenecen a Path. Tus datos actuales no se han modificado.",
-      };
-    }
-  }
-
-  if (keyNames.length !== STUDY_STORAGE_KEY_LIST.length) {
-    return {
-      ok: false,
-      error:
-        "La copia está incompleta (faltan claves de estudio). Selecciona un archivo path-estudio-*.json completo.",
-    };
-  }
-
-  const cleanKeys: Record<string, unknown> = {};
-  for (const key of STUDY_STORAGE_KEY_LIST) {
-    if (!Object.prototype.hasOwnProperty.call(rawKeys, key)) {
-      return {
-        ok: false,
-        error:
-          "La copia está incompleta (faltan claves de estudio). Selecciona un archivo path-estudio-*.json completo.",
-      };
-    }
-    const value = rawKeys[key];
-    if (!isValidKeyPayload(key, value)) {
-      return {
-        ok: false,
-        error:
-          "Algunos datos de la copia tienen un formato no válido y no se han aplicado. Elige una copia sin modificar.",
-      };
-    }
-    cleanKeys[key] = value;
-  }
-
-  const backup: StudyDataBackup = {
-    version: 1,
-    exportedAt: parsed.exportedAt,
-    keys: cleanKeys,
-  };
-
-  return {
-    ok: true,
-    backup,
-    summary: summarizeValidatedBackup(backup),
-  };
-}
-
-/** Parses raw JSON text and validates it as a Path `version: 1` study backup without touching storage. */
-export function parseStudyBackup(rawText: string): StudyBackupValidationResult {
-  if (typeof rawText !== "string" || rawText.trim().length === 0) {
-    return {
-      ok: false,
-      error: "El archivo está vacío. Selecciona una copia local de Path en formato JSON (.json).",
-    };
-  }
-
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(rawText);
-  } catch {
-    return {
-      ok: false,
-      error:
-        "No se pudo leer el archivo porque no es un JSON válido. Selecciona tu archivo path-estudio-*.json.",
-    };
-  }
-
-  return validateStudyBackup(parsed);
-}
-
-/**
- * Validates and atomically restores all 11 Path study keys to `localStorage` (removing keys set to `null`).
- * Rolls back to previous values if storage throws (e.g. quota exceeded) and broadcasts all `STUDY_WATCHED_EVENTS`.
- */
-export function importAllStudyData(
-  backupOrRaw: StudyDataBackup | string,
-  storage?: StorageLike,
-): ImportStudyDataResult {
-  const validated =
-    typeof backupOrRaw === "string"
-      ? parseStudyBackup(backupOrRaw)
-      : validateStudyBackup(backupOrRaw);
-
-  if (!validated.ok) {
-    return validated;
-  }
-
-  const store = storage ?? getBrowserStorage();
-  if (!store) {
-    return {
-      ok: false,
-      error:
-        "No se puede acceder al almacenamiento local en este navegador (modo privado o bloqueado).",
-    };
-  }
-
-  const previous = new Map<string, string | null>();
-  for (const key of STUDY_STORAGE_KEY_LIST) {
-    try {
-      previous.set(key, store.getItem(key));
-    } catch {
-      previous.set(key, null);
-    }
-  }
-
-  try {
-    for (const key of STUDY_STORAGE_KEY_LIST) {
-      const value = validated.backup.keys[key];
-      if (value === null) {
-        store.removeItem(key);
-      } else {
-        store.setItem(key, JSON.stringify(value));
-      }
-    }
-  } catch {
-    for (const key of STUDY_STORAGE_KEY_LIST) {
-      const prev = previous.get(key) ?? null;
-      try {
-        if (prev === null) {
-          store.removeItem(key);
-        } else {
-          store.setItem(key, prev);
-        }
-      } catch {
-        // Best-effort rollback if storage remains unavailable.
-      }
-    }
-    return {
-      ok: false,
-      error:
-        "No se pudo guardar la copia en este navegador (espacio lleno o modo privado). Tus datos anteriores siguen intactos.",
-    };
-  }
-
-  if (!storage && typeof window !== "undefined") {
-    for (const eventName of STUDY_WATCHED_EVENTS) {
-      try {
-        window.dispatchEvent(new CustomEvent(eventName));
-      } catch {
-        // Ignore environments without CustomEvent support.
-      }
-    }
-  }
-
-  return {
-    ok: true,
-    summary: validated.summary,
-  };
-}
-
-function formatIsoDay(iso: string): string {
-  if (!iso) return "";
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "";
-  return date.toISOString().slice(0, 10);
-}
-
-/** Renders saved chapters and personal notes as a clean Spanish Markdown document. */
-export function exportStudyNotesMarkdown(
-  source?: StorageSource,
-  generatedAt: string = new Date().toISOString(),
-): string {
-  const snapshot = aggregateStudyState(source);
-  const dateLabel = formatIsoDay(generatedAt) || toLocalIsoDate();
-  const lines: string[] = [
-    "# Mis apuntes de estudio en Path",
-    "",
-    `Exportado el ${dateLabel}. Avance local: ${snapshot.totalChaptersRead} de ${snapshot.totalChapters} capítulos leídos y ${snapshot.simulatorsDone} de ${snapshot.totalSimulators} simuladores completados.`,
-    "",
-  ];
-
-  if (snapshot.savedChapters.length === 0) {
-    lines.push("Todavía no tienes capítulos guardados ni apuntes personales en este navegador.");
-    lines.push("");
-    return lines.join("\n");
-  }
-
-  for (const entry of snapshot.savedChapters) {
-    lines.push(`## ${entry.title}`);
-    lines.push("");
-    lines.push(`- Ruta: ${entry.href}`);
-    lines.push(`- Estado: ${entry.bookmarked ? "Guardado" : "Con apuntes"}`);
-    const updatedDay = formatIsoDay(entry.updatedAt);
-    if (updatedDay) {
-      lines.push(`- Actualizado: ${updatedDay}`);
-    }
-    if (entry.note) {
-      lines.push("");
-      lines.push(entry.note);
-    }
-    lines.push("");
-  }
-
-  return lines.join("\n");
-}
-
-/** Removes all 11 Path local study keys and broadcasts sync events so all islands refresh. */
-export function resetAllStudyData(storage?: StorageLike): void {
-  const store = storage ?? getBrowserStorage();
-  if (store) {
-    for (const key of STUDY_STORAGE_KEY_LIST) {
-      try {
-        store.removeItem(key);
-      } catch {
-        // Private browsing or storage error: continue clearing the rest.
-      }
-    }
-  }
-
-  if (!storage && typeof window !== "undefined") {
-    for (const eventName of STUDY_WATCHED_EVENTS) {
-      try {
-        window.dispatchEvent(new CustomEvent(eventName));
-      } catch {
-        // Ignore environments without CustomEvent support.
-      }
-    }
-  }
 }

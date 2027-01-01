@@ -88,7 +88,7 @@ function readRaw(source: EntryStorageSource | null, key: string): string | null 
     if (isStorageLike(source)) {
       return source.getItem(key);
     }
-    if (!Object.prototype.hasOwnProperty.call(source, key)) return null;
+    if (!Object.hasOwn(source, key)) return null;
     const value = source[key];
     return typeof value === "string" ? value : null;
   } catch {
@@ -251,9 +251,7 @@ export function getIndustryEntryProgress(
     return { readCount: 0, simulatorDone: false };
   }
   return {
-    readCount: Object.prototype.hasOwnProperty.call(snapshot.readCounts, slug)
-      ? (snapshot.readCounts[slug] ?? 0)
-      : 0,
-    simulatorDone: Object.prototype.hasOwnProperty.call(snapshot.simulatorDone, slug),
+    readCount: Object.hasOwn(snapshot.readCounts, slug) ? (snapshot.readCounts[slug] ?? 0) : 0,
+    simulatorDone: Object.hasOwn(snapshot.simulatorDone, slug),
   };
 }

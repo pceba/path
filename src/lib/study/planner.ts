@@ -194,7 +194,7 @@ const INDUSTRY_NUANCES: Record<IndustrySlug, IndustryNuance> = {
     simulatorTitle: "Completa la lectura de resultados y valoración",
     simulatorDetail: "Recorre múltiplos, cuenta de resultados y fundamentos de DCF paso a paso.",
     gymTitle: "Entrena cálculo rápido de márgenes y múltiplos",
-    gymDetail: "Haz un sprint de cálculo mental y practica lectura ejecutiva de tablas.",
+    gymDetail: "Haz un contrarreloj de cálculo mental y practica lectura ejecutiva de tablas.",
     questionsDetail: "Ensaya preguntas técnicas de contabilidad, valoración y motivación.",
     aiDetail: "Simula una entrevista de banca de inversión por escrito con tu propia clave.",
   },

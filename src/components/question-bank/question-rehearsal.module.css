@@ -45,6 +45,7 @@
 }
 
 .bookmarkBtn:focus-visible,
+.presetBtn:focus-visible,
 .scoreBtn:focus-visible,
 .textarea:focus-visible {
   outline: var(--focus-ring-w) solid var(--color-focus);
@@ -92,6 +93,41 @@
 
 .timerClock[data-urgent="true"] {
   color: var(--color-danger);
+}
+
+.presetGroup {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.presetBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--tap);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: 600 var(--text-xs) / 1 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
+  cursor: pointer;
+}
+
+.presetBtn[aria-pressed="true"] {
+  background: var(--color-text);
+  border-color: var(--color-text);
+  color: var(--color-bg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .presetBtn:not([aria-pressed="true"]):hover {
+    border-color: var(--color-text);
+    background: var(--color-sunken);
+  }
 }
 
 .timerActions {
@@ -220,6 +256,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .bookmarkBtn,
+  .presetBtn,
   .scoreBtn {
     transition:
       background-color var(--dur-fast) var(--ease-standard),

@@ -1,0 +1,100 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1-5);
+  min-block-size: var(--tap);
+  padding: var(--space-2) var(--space-5);
+  font: 600 var(--text-sm) / 1.2 var(--font-sans);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: var(--border-w) solid var(--color-border-control);
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+.card {
+  position: relative;
+  z-index: var(--z-raised);
+  padding: var(--space-1-5) var(--space-3);
+  font-size: var(--text-xs);
+}
+
+.active {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.button:focus-visible {
+  outline: var(--focus-ring-w) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.button:active {
+  scale: 0.98;
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.button:disabled:active {
+  scale: 1;
+}
+
+.button svg {
+  flex: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:not(.active, :disabled):hover {
+    border-color: var(--color-text);
+    background: var(--color-sunken);
+  }
+  .active:not(:disabled):hover {
+    background: color-mix(in oklch, var(--color-accent) 16%, transparent);
+    border-color: var(--color-accent-hover);
+    color: var(--color-accent-hover);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button {
+    transition:
+      background-color var(--dur-fast) var(--ease-enter),
+      border-color var(--dur-fast) var(--ease-enter),
+      color var(--dur-fast) var(--ease-enter),
+      scale var(--dur-fast) var(--ease-enter);
+  }
+}
+
+.hint {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1-5);
+  margin: 0;
+  font: 400 var(--text-xs) / 1.45 var(--font-sans);
+  color: var(--color-text-muted);
+}
+
+.hint svg {
+  flex: none;
+  margin-block-start: 0.15em;
+  color: var(--color-text-muted);
+}
+
+.hint a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hint a:hover {
+    color: var(--color-accent-hover);
+  }
+}

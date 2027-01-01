@@ -3,8 +3,9 @@ import { feedbackRequest, parseFeedback } from "./feedback";
 import { DEMO } from "./demo";
 import { DEFAULT_DEMO, DEMO_LOADERS } from "./demo-loader";
 import { DEMO_FEEDBACK } from "./demo-feedback";
+import { modesOf } from "./mode-meta";
 import { loadModeRuntime } from "./mode-runtime";
-import { getMode, MODES, modesOf, START_MESSAGE } from "./modes";
+import { getMode, MODES, START_MESSAGE } from "./modes";
 import { transcriptText } from "./transcript";
 
 const mode = getMode("consultoria");

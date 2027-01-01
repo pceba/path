@@ -6,30 +6,40 @@ import {
   useMemo,
   useRef,
   useState,
-  type FormEvent,
   type KeyboardEvent,
+  type SubmitEvent,
 } from "react";
 import { Button } from "@/components/ui/Button";
 import { Tag } from "@/components/ui/Tag";
 import { nextRovingIndex } from "@/lib/a11y/focus";
 import { useHydrated } from "@/lib/browser/use-hydrated";
 import {
+  CATEGORY_LABELS,
   checkAnswer,
+  clampQuestionElapsedMs,
+  computeAveragePaceSeconds,
   DIFFICULTY_OPTIONS,
   DRILL_CATEGORIES,
   EMPTY_MATH_DRILL_RECORD,
+  findWeakestSprintCategory,
   formatMathSprintShareText,
+  formatPaceSeconds,
   formatSpanishNumber,
   generateNextQuestion,
   generateQuestion,
+  isDrillCategory,
   loadMathDrillRecord,
   saveMathDrillRecord,
+  sortSprintAttemptsForReview,
   updateMathDrillRecord,
   type CheckResult,
+  type DrillCategory,
   type DrillDifficulty,
   type DrillMode,
   type DrillQuestion,
   type MathDrillRecord,
+  type SprintAttempt,
+  type SprintAttemptVerdict,
 } from "@/lib/exercises/math-drill";
 import { recordStudyActivity } from "@/lib/study/activity";
 import { DrillSummary } from "./DrillSummary";
@@ -38,9 +48,16 @@ import styles from "./math-drill.module.css";
 
 const SPRINT_DURATION = 60;
 const DEFAULT_INITIAL_SEED = 101;
+const TRACKED_CATEGORIES: readonly DrillCategory[] = [
+  "margenes",
+  "crecimiento",
+  "breakeven",
+  "estimacion",
+];
 
 type Phase = "idle" | "answered" | "revealed";
 type SprintState = "idle" | "running" | "finished";
+type ReviewFilter = "all" | "missed";
 
 type Stats = {
   correct: number;
@@ -58,6 +75,11 @@ const EMPTY_STATS: Stats = {
 
 function nextClientSeed(): number {
   return (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0 || 1;
+}
+
+function measureElapsedMs(startedAt: number | null): number {
+  if (startedAt === null) return 0;
+  return clampQuestionElapsedMs(Date.now() - startedAt);
 }
 
 function formatClock(totalSeconds: number): string {
@@ -137,9 +159,27 @@ function sprintFeedbackCopy(stats: Stats): string {
     return "Buen ritmo y precisión. Puedes subir la dificultad eligiendo una categoría concreta para pulir puntos débiles.";
   }
   if (pct >= 60) {
-    return "Base sólida. Revisa los atajos mentales donde hayas dudado y repite el sprint para ganar velocidad.";
+    return "Base sólida. Revisa los atajos mentales donde hayas dudado y repite el contrarreloj para ganar velocidad.";
   }
-  return "En cálculo mental prima la precisión antes que la prisa. Practica unos minutos sin reloj y vuelve al sprint.";
+  return "En cálculo mental prima la precisión antes que la prisa. Practica unos minutos sin reloj y vuelve al contrarreloj.";
+}
+
+function verdictTagMeta(verdict: SprintAttemptVerdict): {
+  tone: "success" | "neutral" | "danger" | "accent";
+  label: string;
+} {
+  switch (verdict) {
+    case "exact":
+      return { tone: "success", label: "Exacto" };
+    case "tolerance":
+      return { tone: "success", label: "Dentro del margen" };
+    case "close":
+      return { tone: "neutral", label: "Cerca" };
+    case "wrong":
+      return { tone: "danger", label: "No coincide" };
+    case "revealed":
+      return { tone: "accent", label: "Truco mostrado" };
+  }
 }
 
 /**
@@ -155,19 +195,32 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
   const catRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const diffRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const focusTargetRef = useRef<"none" | "input" | "next" | "summary">("none");
+  const questionStartedAtRef = useRef<number | null>(null);
 
-  const [mode, setMode] = useState<DrillMode>("mixto");
+  const hydrated = useHydrated();
+  const initialQueryCategory = useMemo<DrillCategory | null>(() => {
+    if (!hydrated || typeof window === "undefined") return null;
+    const raw = new URLSearchParams(window.location.search).get("categoria");
+    return isDrillCategory(raw) ? raw : null;
+  }, [hydrated]);
+
+  const [modeOverride, setModeOverride] = useState<DrillMode | null>(null);
+  const mode: DrillMode = modeOverride ?? initialQueryCategory ?? "mixto";
+
   const [difficulty, setDifficulty] = useState<DrillDifficulty>("entrevista");
-  const [question, setQuestion] = useState<DrillQuestion>(() =>
-    generateQuestion("mixto", initialSeed),
+  const [questionOverride, setQuestionOverride] = useState<DrillQuestion | null>(null);
+  const initialQuestion = useMemo(
+    () => generateQuestion(initialQueryCategory ?? "mixto", initialSeed),
+    [initialQueryCategory, initialSeed],
   );
+  const question = questionOverride ?? initialQuestion;
+
   const [input, setInput] = useState("");
   const [inputError, setInputError] = useState<string | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
   const [result, setResult] = useState<CheckResult | null>(null);
 
   const [sessionStats, setSessionStats] = useState<Stats>(EMPTY_STATS);
-  const hydrated = useHydrated();
   const [recordOverride, setRecordOverride] = useState<MathDrillRecord | null>(null);
   const initialRecord = useMemo(
     () => (hydrated ? loadMathDrillRecord() : EMPTY_MATH_DRILL_RECORD),
@@ -178,7 +231,13 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
   const [sprintState, setSprintState] = useState<SprintState>("idle");
   const [secondsLeft, setSecondsLeft] = useState(SPRINT_DURATION);
   const [sprintStats, setSprintStats] = useState<Stats>(EMPTY_STATS);
+  const [sprintAttempts, setSprintAttempts] = useState<SprintAttempt[]>([]);
+  const [reviewFilter, setReviewFilter] = useState<ReviewFilter>("all");
   const [announcement, setAnnouncement] = useState("");
+
+  useEffect(() => {
+    questionStartedAtRef.current = Date.now();
+  }, [question.id, sprintMode, sprintState]);
 
   // Manage focus after user-initiated transitions (never on initial page load).
   useEffect(() => {
@@ -207,13 +266,13 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
       setSecondsLeft(remaining);
       if (remaining <= 10 && remaining > 0 && !announcedTen) {
         announcedTen = true;
-        setAnnouncement("Quedan 10 segundos en el sprint.");
+        setAnnouncement("Quedan 10 segundos en el contrarreloj.");
       }
       if (remaining === 0) {
         window.clearInterval(timer);
         focusTargetRef.current = "summary";
         setSprintState("finished");
-        setAnnouncement("Tiempo agotado. Sprint de 60 segundos completado.");
+        setAnnouncement("Tiempo agotado. Contrarreloj de 60 segundos completado.");
       }
     }, 250);
 
@@ -226,7 +285,7 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
     shouldFocusInput: boolean,
   ) {
     const next = generateNextQuestion(nextMode, question.id, nextClientSeed(), nextDifficulty);
-    setQuestion(next);
+    setQuestionOverride(next);
     setInput("");
     setInputError(null);
     setResult(null);
@@ -236,13 +295,19 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
     }
   }
 
+  function clearSprintLog() {
+    setSprintAttempts([]);
+    setReviewFilter("all");
+  }
+
   function handleModeChange(nextMode: DrillMode) {
-    setMode(nextMode);
+    setModeOverride(nextMode);
+    clearSprintLog();
     if (sprintMode && sprintState === "finished") {
       setSprintState("running");
       setSecondsLeft(SPRINT_DURATION);
       setSprintStats(EMPTY_STATS);
-      setAnnouncement("Sprint de 60 segundos reiniciado.");
+      setAnnouncement("Contrarreloj de 60 segundos reiniciado.");
     }
     resetQuestion(nextMode, difficulty, false);
   }
@@ -275,6 +340,7 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
   }
 
   function handleToggleSprint() {
+    clearSprintLog();
     if (sprintMode) {
       setSprintMode(false);
       setSprintState("idle");
@@ -286,25 +352,37 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
     setSprintState("running");
     setSecondsLeft(SPRINT_DURATION);
     setSprintStats(EMPTY_STATS);
-    setAnnouncement("Sprint de 60 segundos iniciado.");
+    setAnnouncement("Contrarreloj de 60 segundos iniciado.");
     resetQuestion(mode, difficulty, true);
   }
 
   function handleRestartSprint() {
+    clearSprintLog();
     setSprintMode(true);
     setSprintState("running");
     setSecondsLeft(SPRINT_DURATION);
     setSprintStats(EMPTY_STATS);
-    setAnnouncement("Nuevo sprint de 60 segundos iniciado.");
+    setAnnouncement("Nuevo contrarreloj de 60 segundos iniciado.");
     resetQuestion(mode, difficulty, true);
   }
 
   function handleExitSprint() {
+    clearSprintLog();
     setSprintMode(false);
     setSprintState("idle");
     setSecondsLeft(SPRINT_DURATION);
     setAnnouncement("De vuelta al modo sin reloj.");
     resetQuestion(mode, difficulty, true);
+  }
+
+  function handlePracticeWeakestCategory(category: DrillCategory) {
+    clearSprintLog();
+    setModeOverride(category);
+    setSprintMode(false);
+    setSprintState("idle");
+    setSecondsLeft(SPRINT_DURATION);
+    setAnnouncement(`Práctica enfocada en ${CATEGORY_LABELS[category]}.`);
+    resetQuestion(category, difficulty, true);
   }
 
   function applyStatUpdate(prev: Stats, isCorrect: boolean): Stats {
@@ -321,7 +399,7 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
     resetQuestion(mode, difficulty, true);
   }
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     if (phase !== "idle") {
       handleNext();
@@ -335,6 +413,7 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
       return;
     }
 
+    const elapsedMs = measureElapsedMs(questionStartedAtRef.current);
     setInputError(null);
     setResult(graded);
     setPhase("answered");
@@ -347,6 +426,25 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
       const nextSprint = applyStatUpdate(sprintStats, graded.correct);
       setSprintStats(nextSprint);
       nextSprintCorrect = nextSprint.correct;
+      const attemptVerdict = verdictMeta("answered", graded).key;
+      setSprintAttempts((prev) => [
+        ...prev,
+        {
+          questionId: question.id,
+          prompt: question.prompt,
+          category: question.category,
+          categoryLabel: question.categoryLabel,
+          unit: question.unit,
+          userValue: graded.userValue,
+          exactAnswer: question.exactAnswer,
+          verdict: attemptVerdict,
+          correct: graded.correct,
+          revealed: false,
+          shortcut: question.shortcut,
+          formula: question.formula,
+          elapsedMs,
+        },
+      ]);
     }
 
     setRecordOverride((prev) => {
@@ -356,6 +454,8 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
         correctDelta: graded.correct ? 1 : 0,
         streak: nextSession.bestStreak,
         sprintScore: nextSprintCorrect,
+        category: question.category,
+        elapsedMs,
       });
       saveMathDrillRecord(next);
       return next;
@@ -367,12 +467,31 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
 
   function handleReveal() {
     if (phase !== "idle") return;
+    const elapsedMs = measureElapsedMs(questionStartedAtRef.current);
     setInputError(null);
     setResult(null);
     setPhase("revealed");
     setSessionStats((prev) => ({ ...prev, streak: 0 }));
     if (sprintMode && sprintState === "running") {
       setSprintStats((prev) => ({ ...prev, streak: 0 }));
+      setSprintAttempts((prev) => [
+        ...prev,
+        {
+          questionId: question.id,
+          prompt: question.prompt,
+          category: question.category,
+          categoryLabel: question.categoryLabel,
+          unit: question.unit,
+          userValue: null,
+          exactAnswer: question.exactAnswer,
+          verdict: "revealed",
+          correct: false,
+          revealed: true,
+          shortcut: question.shortcut,
+          formula: question.formula,
+          elapsedMs,
+        },
+      ]);
     }
     focusTargetRef.current = "next";
   }
@@ -396,6 +515,55 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
     modeLabel,
     difficultyLabel,
   });
+
+  const gradedSprintAttempts = sprintAttempts.filter((a) => !a.revealed);
+  const sprintTotalMs = gradedSprintAttempts.reduce((sum, a) => sum + a.elapsedMs, 0);
+  const sprintAvgPaceSec = computeAveragePaceSeconds(sprintTotalMs, gradedSprintAttempts.length);
+  const sprintPaceLabel =
+    sprintAvgPaceSec !== null ? `${formatPaceSeconds(sprintAvgPaceSec)}/preg.` : "Sin datos";
+
+  const sortedSprintAttempts = useMemo(
+    () => sortSprintAttemptsForReview(sprintAttempts),
+    [sprintAttempts],
+  );
+  const missedSprintAttempts = useMemo(
+    () => sortedSprintAttempts.filter((a) => !a.correct || a.revealed),
+    [sortedSprintAttempts],
+  );
+  const hasBothReviewGroups =
+    missedSprintAttempts.length > 0 && missedSprintAttempts.length < sortedSprintAttempts.length;
+  const visibleReviewAttempts =
+    reviewFilter === "missed" && hasBothReviewGroups ? missedSprintAttempts : sortedSprintAttempts;
+  const weakestSprintCategory = useMemo(
+    () => findWeakestSprintCategory(sprintAttempts),
+    [sprintAttempts],
+  );
+
+  const categoryBreakdowns = useMemo(() => {
+    if (!record.byCategory) return [];
+    const items: {
+      category: DrillCategory;
+      label: string;
+      attempted: number;
+      accuracyPct: number;
+      paceLabel: string | null;
+    }[] = [];
+    for (const cat of TRACKED_CATEGORIES) {
+      const entry = record.byCategory[cat];
+      if (!entry || entry.attempted <= 0) continue;
+      const accuracyPct = Math.round((entry.correct / entry.attempted) * 100);
+      const paceSec =
+        entry.totalMs > 0 ? computeAveragePaceSeconds(entry.totalMs, entry.attempted) : null;
+      items.push({
+        category: cat,
+        label: CATEGORY_LABELS[cat],
+        attempted: entry.attempted,
+        accuracyPct,
+        paceLabel: paceSec !== null ? formatPaceSeconds(paceSec) : null,
+      });
+    }
+    return items;
+  }, [record.byCategory]);
 
   return (
     <div ref={cardRef} className={drill.card} data-testid="math-drill">
@@ -464,7 +632,7 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
             onClick={handleToggleSprint}
           >
             <span className={styles.sprintDot} aria-hidden="true" />
-            Sprint 60 s
+            Contrarreloj 60 s
           </button>
         </div>
       </div>
@@ -497,7 +665,7 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
               data-testid="drill-personal-record"
             >
               {record.bestSprintScore > 0
-                ? `${record.bestStreak} racha / ${record.bestSprintScore} sprint`
+                ? `${record.bestStreak} racha / ${record.bestSprintScore} contrarreloj`
                 : `${record.bestStreak} racha`}
             </dd>
           </div>
@@ -524,19 +692,124 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
         <DrillSummary
           testId="sprint-summary"
           shareTestId="math-share-card"
-          tag="Sprint completado"
+          tag="Contrarreloj completado"
           title="60 segundos terminados"
           text={sprintFeedbackCopy(sprintStats)}
           stats={[
             ["Aciertos", `${sprintStats.correct} / ${sprintStats.attempted}`],
             ["Precisión", `${accuracyPct ?? 0} %`],
             ["Mejor racha", sprintStats.bestStreak],
+            ["Ritmo medio", sprintPaceLabel],
           ]}
+          details={
+            sprintAttempts.length > 0 ? (
+              <section
+                aria-label="Repaso de respuestas de la contrarreloj"
+                className={styles.reviewSection}
+                data-testid="sprint-review"
+              >
+                <div className={styles.reviewHead}>
+                  <div className={styles.reviewTitleGroup}>
+                    <h4 className={styles.reviewTitle}>Repaso de la ronda</h4>
+                    <p className={styles.reviewHint}>
+                      Fallos y trucos mostrados aparecen primero para fijar cada atajo mental.
+                    </p>
+                  </div>
+                  {hasBothReviewGroups ? (
+                    <div
+                      className={styles.reviewFilter}
+                      role="group"
+                      aria-label="Filtrar repaso de la contrarreloj"
+                    >
+                      <button
+                        type="button"
+                        className={styles.filterBtn}
+                        aria-pressed={reviewFilter === "all"}
+                        onClick={() => setReviewFilter("all")}
+                      >
+                        Todas ({sprintAttempts.length})
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.filterBtn}
+                        aria-pressed={reviewFilter === "missed"}
+                        onClick={() => setReviewFilter("missed")}
+                      >
+                        Fallos y trucos ({missedSprintAttempts.length})
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
+
+                <ol className={styles.reviewList}>
+                  {visibleReviewAttempts.map((attempt, idx) => {
+                    const badge = verdictTagMeta(attempt.verdict);
+                    const isMissed = !attempt.correct || attempt.revealed;
+                    return (
+                      <li
+                        key={`${attempt.questionId}-${idx}`}
+                        className={styles.reviewItem}
+                        data-verdict={attempt.verdict}
+                        data-missed={isMissed ? "true" : undefined}
+                        data-testid="sprint-review-item"
+                      >
+                        <div className={styles.reviewItemHead}>
+                          <div className={styles.reviewTags}>
+                            <Tag tone="accent" variant="mono">
+                              {attempt.categoryLabel}
+                            </Tag>
+                            <Tag tone={badge.tone} variant="outline">
+                              {badge.label}
+                            </Tag>
+                          </div>
+                          <span className={styles.reviewTime}>
+                            {formatPaceSeconds(attempt.elapsedMs / 1000)}
+                          </span>
+                        </div>
+
+                        <p className={styles.reviewPrompt}>{attempt.prompt}</p>
+
+                        <dl className={styles.reviewAnswers}>
+                          <div className={styles.reviewAnswerPair}>
+                            <dt>Tu respuesta</dt>
+                            <dd>
+                              {attempt.revealed || attempt.userValue === null
+                                ? "Truco mostrado sin responder"
+                                : formatWithUnit(attempt.userValue, attempt.unit)}
+                            </dd>
+                          </div>
+                          <div className={styles.reviewAnswerPair}>
+                            <dt>Resultado exacto</dt>
+                            <dd>{formatWithUnit(attempt.exactAnswer, attempt.unit)}</dd>
+                          </div>
+                        </dl>
+
+                        <div className={styles.shortcutBox}>
+                          <p className={styles.shortcutTitle}>Truco de cálculo mental</p>
+                          <p className={styles.shortcutText}>{attempt.shortcut}</p>
+                          <p className={styles.formula}>Fórmula: {attempt.formula}</p>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </section>
+            ) : null
+          }
           shareText={shareText}
           onAnnounce={setAnnouncement}
         >
+          {weakestSprintCategory ? (
+            <Button
+              variant="primary"
+              data-testid="sprint-practice-weakest"
+              onClick={() => handlePracticeWeakestCategory(weakestSprintCategory.category)}
+            >
+              Practicar {weakestSprintCategory.label}
+            </Button>
+          ) : null}
           <Button variant="secondary" data-sprint-restart="true" onClick={handleRestartSprint}>
-            Repetir sprint de 60 s
+            Repetir contrarreloj de 60 s
           </Button>
           <Button variant="ghost" onClick={handleExitSprint}>
             Volver al modo sin reloj
@@ -654,6 +927,23 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
           ) : null}
         </div>
       )}
+
+      {categoryBreakdowns.length > 0 ? (
+        <ul
+          className={styles.categoryStrip}
+          aria-label="Precisión y ritmo por categoría"
+          data-testid="math-category-strip"
+        >
+          {categoryBreakdowns.map((item) => (
+            <li key={item.category} className={styles.categoryChip}>
+              <span className={styles.categoryChipName}>{item.label}</span>
+              <span className={styles.categoryChipStat}>
+                {item.accuracyPct} %{item.paceLabel ? ` (${item.paceLabel})` : ""}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   );
 }

@@ -86,3 +86,59 @@ test("page renders empty when storage throws", async ({ page }) => {
   await page.goto("/candidaturas");
   await expect(page.getByRole("button", { name: "Añadir la primera" })).toBeVisible();
 });
+
+test("primary contact: validate, save, display in board and table, search, and export CSV", async ({
+  page,
+}) => {
+  await page.goto("/candidaturas");
+  await page.getByRole("button", { name: "Añadir la primera" }).click();
+
+  await page.getByLabel("Empresa *").fill("Bain & Company");
+  await page.getByLabel("Nombre del contacto").fill("Ana López");
+  await page.getByLabel("Rol o relación").fill("Recruiter Campus");
+  await page.getByLabel("Correo o perfil").fill("http://insecure.test");
+  await page.getByRole("button", { name: "Guardar", exact: true }).click();
+  await expect(
+    page.getByText("Introduce un correo válido o un enlace que empiece por https://"),
+  ).toBeVisible();
+
+  await page.getByLabel("Correo o perfil").fill("ana.lopez@bain.test");
+  await page.getByRole("button", { name: "Guardar", exact: true }).click();
+
+  const card = page.getByTestId("application").filter({ hasText: "Bain & Company" });
+  const cardContact = card.getByTestId("card-contact");
+  await expect(cardContact).toContainText("Ana López");
+  await expect(cardContact).toContainText("Recruiter Campus");
+  await expect(cardContact.getByRole("link", { name: "ana.lopez@bain.test" })).toHaveAttribute(
+    "href",
+    "mailto:ana.lopez@bain.test",
+  );
+
+  // Search by contact name and role
+  const search = page.getByLabel("Buscar candidaturas");
+  await search.fill("ana lopez");
+  await expect(page.getByTestId("application")).toHaveCount(1);
+  await search.fill("recruiter");
+  await expect(page.getByTestId("application")).toHaveCount(1);
+  await search.fill("");
+
+  // Switch to table view and verify Contacto column
+  await page.getByRole("radio", { name: "Tabla" }).click();
+  await expect(page.getByRole("columnheader", { name: "Contacto" })).toBeVisible();
+  const row = page.locator("tbody tr[data-testid='application']").first();
+  await expect(row).toContainText("Ana López");
+  await expect(row).toContainText("Recruiter Campus");
+  await expect(row.getByRole("link", { name: "ana.lopez@bain.test" })).toHaveAttribute(
+    "href",
+    "mailto:ana.lopez@bain.test",
+  );
+
+  // Edit contact to an https:// profile link and verify target/rel
+  await page.getByRole("button", { name: "Editar Bain & Company" }).click();
+  await page.getByLabel("Correo o perfil").fill("https://www.linkedin.com/in/ana-lopez");
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  const profileLink = row.getByRole("link", { name: /Ver perfil/ });
+  await expect(profileLink).toHaveAttribute("href", "https://www.linkedin.com/in/ana-lopez");
+  await expect(profileLink).toHaveAttribute("target", "_blank");
+  await expect(profileLink).toHaveAttribute("rel", "noopener noreferrer");
+});

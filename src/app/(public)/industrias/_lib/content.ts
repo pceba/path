@@ -8,7 +8,7 @@ import type { ComponentType } from "react";
  * prerendered at build time, so the file reads below never run on a request.
  */
 
-type MdxModule = {
+export type MdxModule = {
   default: ComponentType<{ components?: MDXComponents }>;
   /** Extra source numbers cited by components (e.g. a table), not by inline <Cite>. */
   cites?: number[];
@@ -17,10 +17,6 @@ type MdxModule = {
 };
 
 export { loadMeta } from "./meta";
-
-export async function loadPage(industry: string, page: string): Promise<MdxModule> {
-  return import(`../../../../../content/industrias/${industry}/${page}.mdx`);
-}
 
 /** Source numbers cited on a page: inline `<Cite n={k} />` plus the module's `cites` export. */
 export function citedOn(industry: string, page: string, mod?: MdxModule): number[] {

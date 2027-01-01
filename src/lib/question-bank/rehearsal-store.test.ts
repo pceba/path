@@ -9,10 +9,12 @@ import {
   isQuestionNeedsReview,
   isQuestionPracticed,
   matchesQuestionStatus,
+  MAX_OUTLINE_LENGTH,
   parseQuestionPractice,
   QUESTION_PRACTICE_EVENT,
   QUESTION_PRACTICE_KEY,
   REVIEW_SCORE_THRESHOLD,
+  saveQuestionOutline,
   saveQuestionPractice,
   subscribeQuestionPractice,
   toggleQuestionBookmark,
@@ -307,5 +309,134 @@ describe("status filtering and readiness summary", () => {
       bookmarked: 0,
       percent: 0,
     });
+  });
+});
+
+describe("rehearsal-store outline persistence", () => {
+  it("parses valid outlines, truncates oversized text, drops non-strings, and accepts legacy records", () => {
+    expect(MAX_OUTLINE_LENGTH).toBe(4000);
+    const oversized = `  ${"a".repeat(MAX_OUTLINE_LENGTH + 250)}  `;
+
+    const parsed = parseQuestionPractice(
+      JSON.stringify({
+        "legacy-practiced": {
+          scores: { estructura: 4 },
+          practicedAt: "2026-12-28T10:00:00.000Z",
+          attempts: 1,
+        },
+        "outline-only": {
+          outline: "  1. Contexto\n2. Acción\n3. Resultado  ",
+        },
+        "outline-oversized": {
+          outline: oversized,
+        },
+        "outline-non-string": {
+          outline: 12345,
+        },
+        "practiced-bad-outline": {
+          scores: { claridad: 5 },
+          practicedAt: "2026-12-28T11:00:00.000Z",
+          attempts: 2,
+          outline: { nested: true },
+        },
+        "bookmarked-with-outline": {
+          bookmarked: true,
+          outline: "Abrir con la tesis en 30 s",
+        },
+      }),
+    );
+
+    expect(parsed["legacy-practiced"]).toEqual({
+      avgScore: 4,
+      scores: { estructura: 4 },
+      practicedAt: "2026-12-28T10:00:00.000Z",
+      attempts: 1,
+    });
+    expect(parsed["outline-only"]).toEqual({
+      outline: "1. Contexto\n2. Acción\n3. Resultado",
+    });
+    expect(parsed["outline-oversized"]?.outline).toHaveLength(MAX_OUTLINE_LENGTH);
+    expect(parsed["outline-non-string"]).toBeUndefined();
+    expect(parsed["practiced-bad-outline"]).toEqual({
+      avgScore: 5,
+      scores: { claridad: 5 },
+      practicedAt: "2026-12-28T11:00:00.000Z",
+      attempts: 2,
+    });
+    expect(parsed["bookmarked-with-outline"]).toEqual({
+      bookmarked: true,
+      outline: "Abrir con la tesis en 30 s",
+    });
+    expect(isQuestionPracticed(parsed["outline-only"])).toBe(false);
+    expect(isQuestionBookmarked(parsed["outline-only"])).toBe(false);
+  });
+
+  it("saves outline-only entries, preserves outlines across bookmark toggles, and deletes empty entries on clear", () => {
+    installMockWindow();
+
+    const saved = saveQuestionOutline("fit-por-que-consultoria", "  Punto 1 y punto 2  ");
+    expect(saved).toBe("Punto 1 y punto 2");
+    expect(getQuestionPracticeSnapshot()["fit-por-que-consultoria"]).toEqual({
+      outline: "Punto 1 y punto 2",
+    });
+
+    // Bookmarking and unbookmarking preserves the outline
+    expect(toggleQuestionBookmark("fit-por-que-consultoria")).toBe(true);
+    expect(getQuestionPracticeSnapshot()["fit-por-que-consultoria"]).toEqual({
+      outline: "Punto 1 y punto 2",
+      bookmarked: true,
+    });
+    expect(toggleQuestionBookmark("fit-por-que-consultoria")).toBe(false);
+    expect(getQuestionPracticeSnapshot()["fit-por-que-consultoria"]).toEqual({
+      outline: "Punto 1 y punto 2",
+    });
+
+    // Clearing an outline on an unpracticed, unbookmarked question removes the entry
+    expect(saveQuestionOutline("fit-por-que-consultoria", "   ")).toBeNull();
+    expect(getQuestionPracticeSnapshot()["fit-por-que-consultoria"]).toBeUndefined();
+
+    // Truncates oversized outlines on save
+    const truncated = saveQuestionOutline("fit-liderazgo", "x".repeat(MAX_OUTLINE_LENGTH + 50));
+    expect(truncated).toHaveLength(MAX_OUTLINE_LENGTH);
+    expect(getQuestionPracticeSnapshot()["fit-liderazgo"]?.outline).toHaveLength(
+      MAX_OUTLINE_LENGTH,
+    );
+  });
+
+  it("saves, preserves, and clears outlines in saveQuestionPractice and keeps them when unbookmarking practiced questions", () => {
+    installMockWindow();
+
+    const first = saveQuestionPractice(
+      "tecnica-dcf",
+      { precision: 4, claridad: 5 },
+      new Date("2026-12-28T10:00:00.000Z"),
+      "  Proyectar FCF, descontar al WACC y sumar valor terminal.  ",
+    );
+    expect(first?.outline).toBe("Proyectar FCF, descontar al WACC y sumar valor terminal.");
+
+    // Omitting outline argument preserves the existing outline
+    const second = saveQuestionPractice(
+      "tecnica-dcf",
+      { precision: 5, claridad: 5 },
+      new Date("2026-12-28T11:00:00.000Z"),
+    );
+    expect(second?.outline).toBe("Proyectar FCF, descontar al WACC y sumar valor terminal.");
+
+    // Bookmark then unbookmark keeps both scores and outline
+    expect(toggleQuestionBookmark("tecnica-dcf")).toBe(true);
+    expect(toggleQuestionBookmark("tecnica-dcf")).toBe(false);
+    expect(getQuestionPracticeSnapshot()["tecnica-dcf"]?.outline).toBe(
+      "Proyectar FCF, descontar al WACC y sumar valor terminal.",
+    );
+
+    // Passing empty outline explicitly clears it while keeping scores
+    const third = saveQuestionPractice(
+      "tecnica-dcf",
+      { precision: 5, claridad: 5 },
+      new Date("2026-12-28T12:00:00.000Z"),
+      "",
+    );
+    expect(third?.outline).toBeUndefined();
+    expect(getQuestionPracticeSnapshot()["tecnica-dcf"]?.outline).toBeUndefined();
   });
 });
