@@ -315,6 +315,7 @@ function mountGuideStudy(initialNoteKey: string) {
 
   return {
     triggerEl,
+    getToolbarTree: () => toolbarTree,
     clickGuardar: () => {
       const onClick = getGuardarButton().props.onClick as () => void;
       onClick();
@@ -339,6 +340,112 @@ function mountGuideStudy(initialNoteKey: string) {
     },
   };
 }
+
+describe("StudyToolbar controls", () => {
+  const originalWindow = globalThis.window;
+  const originalDocument = globalThis.document;
+
+  beforeEach(() => {
+    vi.stubGlobal("window", makeFakeWindow());
+    vi.stubGlobal("document", {
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      querySelector: () => null,
+    });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    if (originalWindow === undefined) {
+      delete (globalThis as { window?: unknown }).window;
+    }
+    if (originalDocument === undefined) {
+      delete (globalThis as { document?: unknown }).document;
+    }
+  });
+
+  it("renders a visible Texto grande label beside aria-hidden A/A+ and toggles aria-pressed", () => {
+    const mounted = mountGuideStudy("consultoria/text-size-label");
+    try {
+      const findTextSizeButton = () =>
+        findElement(
+          mounted.getToolbarTree(),
+          (el) =>
+            el.type === "button" &&
+            Boolean(
+              findElement(
+                el,
+                (child) => child.type === "span" && child.props.children === "Texto grande",
+              ),
+            ),
+        );
+
+      const sizeBtn = findTextSizeButton();
+      expect(sizeBtn).not.toBeNull();
+      expect(sizeBtn!.props["aria-pressed"]).toBe(false);
+
+      const labelSpan = findElement(
+        sizeBtn,
+        (child) => child.type === "span" && child.props.children === "Texto grande",
+      );
+      expect(labelSpan).not.toBeNull();
+      expect(labelSpan!.props.className).toBeUndefined();
+
+      const srOnlySpan = findElement(
+        sizeBtn,
+        (child) => child.type === "span" && child.props.className === "sr-only",
+      );
+      expect(srOnlySpan).toBeNull();
+
+      const markBefore = findElement(
+        sizeBtn,
+        (child) => child.type === "span" && child.props["aria-hidden"] === "true",
+      );
+      expect(markBefore).not.toBeNull();
+      expect(markBefore!.props.children).toBe("A");
+
+      (sizeBtn!.props.onClick as () => void)();
+
+      const sizeBtnAfter = findTextSizeButton();
+      expect(sizeBtnAfter!.props["aria-pressed"]).toBe(true);
+      const markAfter = findElement(
+        sizeBtnAfter,
+        (child) => child.type === "span" && child.props["aria-hidden"] === "true",
+      );
+      expect(markAfter!.props.children).toBe("A+");
+    } finally {
+      mounted.unmount();
+    }
+  });
+
+  it("marks Foco with the desktop-only responsive class and persists focusMode in localStorage", () => {
+    const mounted = mountGuideStudy("consultoria/focus-responsive");
+    try {
+      const findFocusButton = () =>
+        findElement(
+          mounted.getToolbarTree(),
+          (el) =>
+            el.type === "button" &&
+            Boolean(
+              findElement(el, (child) => child.type === "span" && child.props.children === "Foco"),
+            ),
+        );
+
+      const focusBtn = findFocusButton();
+      expect(focusBtn).not.toBeNull();
+      expect(focusBtn!.props["aria-pressed"]).toBe(false);
+      expect(String(focusBtn!.props.className)).toContain("focusControl");
+
+      (focusBtn!.props.onClick as () => void)();
+
+      const focusBtnAfter = findFocusButton();
+      expect(focusBtnAfter!.props["aria-pressed"]).toBe(true);
+      expect(window.localStorage.getItem("path:study-prefs.v1")).toContain('"focusMode":true');
+    } finally {
+      mounted.unmount();
+    }
+  });
+});
 
 describe("StudyToolbar focus return", () => {
   const originalWindow = globalThis.window;

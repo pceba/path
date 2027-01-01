@@ -76,8 +76,8 @@ type StudyToolbarProps = {
 
 /**
  * Compact chapter-header reading controls:
- * - `A` / `A+` reading text size toggle (`path:study-prefs.v1`)
- * - `Foco` distraction-free reading mode toggle (`Escape` exits)
+ * - `A` / `A+` (`Texto grande`) reading text size toggle (`path:study-prefs.v1`)
+ * - `Foco` desktop-only (>= 60rem) distraction-free reading mode toggle (`Escape` exits)
  * - `Guardar` / `Guardado` toggle opening the sibling `ChapterNotesPanel`
  */
 export function StudyToolbar({ noteKey }: StudyToolbarProps) {
@@ -142,13 +142,13 @@ export function StudyToolbar({ noteKey }: StudyToolbarProps) {
           <span className={styles.sizeMark} aria-hidden="true">
             {isLarge ? "A+" : "A"}
           </span>
-          <span className="sr-only">Tamaño de texto grande</span>
+          <span>Texto grande</span>
         </span>
       </button>
 
       <button
         type="button"
-        className={styles.control}
+        className={`${styles.control} ${styles.focusControl}`}
         aria-pressed={prefs.focusMode}
         title={prefs.focusMode ? "Salir del modo foco (Esc)" : "Activar modo foco"}
         onClick={() => toggleStudyFocusMode()}
