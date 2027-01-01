@@ -92,4 +92,18 @@ describe("SubmissionForm SSR markup", () => {
     expect(html).toContain('name="website"');
     expect(html).toContain('tabindex="-1"');
   });
+
+  it("sets standard autocomplete tokens on personal inputs without marking non-personal source URLs", () => {
+    const html = renderToStaticMarkup(<SubmissionForm initialKind="correccion" />);
+    const inputById = (id: string) => {
+      const match = html.match(new RegExp(`<input\\b[^>]*\\bid="${id}"[^>]*>`));
+      expect(match, `expected input#${id} in rendered markup`).not.toBeNull();
+      return match![0];
+    };
+
+    expect(inputById("sub-organization")).toMatch(/\bautocomplete="organization"/i);
+    expect(inputById("sub-email")).toMatch(/\bautocomplete="email"/i);
+    expect(inputById("sub-website")).toMatch(/\bautocomplete="off"/i);
+    expect(inputById("sub-url")).not.toMatch(/\bautocomplete=/i);
+  });
 });

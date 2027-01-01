@@ -237,6 +237,7 @@ export function SubmissionForm({ initialKind, contactEmail }: SubmissionFormProp
               id="sub-organization"
               name="organization"
               type="text"
+              autoComplete="organization"
               value={organization}
               onChange={(e) => {
                 setOrganization(e.target.value);
@@ -279,6 +280,7 @@ export function SubmissionForm({ initialKind, contactEmail }: SubmissionFormProp
             id="sub-email"
             name="contactEmail"
             type="email"
+            autoComplete="email"
             inputMode="email"
             value={email}
             onChange={(e) => {
