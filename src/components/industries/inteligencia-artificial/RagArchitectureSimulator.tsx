@@ -6,9 +6,12 @@ import {
   VerdictBanner,
   type SimulatorStepMeta,
 } from "@/components/exercises/InteractiveCaseShell";
-import { RadioQuestion, SelectField } from "@/components/exercises/SimulatorFields";
+import {
+  CheckboxQuestion,
+  RadioQuestion,
+  SelectField,
+} from "@/components/exercises/SimulatorFields";
 import sim from "@/components/exercises/simulator.module.css";
-import { Icon } from "@/components/icons";
 import styles from "./rag-simulator.module.css";
 
 const STEPS: readonly SimulatorStepMeta[] = [
@@ -451,63 +454,18 @@ export function RagArchitectureSimulator() {
             </p>
           </div>
 
-          <fieldset
-            className={sim.fieldset}
-            aria-invalid={s2Checked && !s2Done ? true : undefined}
-            aria-describedby={s2Checked ? `${uid}-retrieval-status` : undefined}
-          >
-            <legend>Marca exactamente los 4 componentes que incluirías:</legend>
-            {RETRIEVAL_BLOCKS.map((b) => {
-              const checked = blocks.includes(b.id);
-              const state = s2Checked
-                ? checked
-                  ? b.good
-                    ? "good"
-                    : "bad"
-                  : b.good
-                    ? "bad"
-                    : undefined
-                : undefined;
-              return (
-                <label key={b.id} className={sim.option} data-state={state}>
-                  <input type="checkbox" checked={checked} onChange={() => toggleBlock(b.id)} />
-                  <span className={sim.optionContent}>
-                    <span>{b.label}</span>
-                    {state ? (
-                      <span className={sim.optionCue} data-state={state}>
-                        <Icon
-                          name={state === "good" ? "success" : "danger"}
-                          size={14}
-                          className={sim.fieldStatusIcon}
-                        />
-                        <span>
-                          {state === "good" ? "Correcto" : checked ? "No incluir" : "Falta marcar"}
-                        </span>
-                      </span>
-                    ) : null}
-                  </span>
-                </label>
-              );
-            })}
-            {s2Checked ? (
-              <p
-                id={`${uid}-retrieval-status`}
-                className={sim.fieldStatus}
-                data-state={s2Done ? "good" : "bad"}
-              >
-                <Icon
-                  name={s2Done ? "success" : "danger"}
-                  size={14}
-                  className={sim.fieldStatusIcon}
-                />
-                <span>
-                  {s2Done
-                    ? "Correcto: 4 bloques clave seleccionados"
-                    : "Revisa los bloques marcados y los que faltan"}
-                </span>
-              </p>
-            ) : null}
-          </fieldset>
+          <CheckboxQuestion
+            id={`${uid}-retrieval`}
+            legend="Marca exactamente los 4 componentes que incluirías:"
+            choices={RETRIEVAL_BLOCKS}
+            checked={s2Checked}
+            values={blocks}
+            onToggle={toggleBlock}
+            statusText={{
+              good: "Correcto: 4 bloques clave seleccionados",
+              bad: "Revisa los bloques marcados y los que faltan",
+            }}
+          />
 
           <button type="submit" className={sim.checkBtn}>
             Comprobar paso 2

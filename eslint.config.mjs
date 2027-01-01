@@ -48,6 +48,12 @@ export default defineConfig([
         },
         {
           selector:
+            'JSXOpeningElement[name.type="JSXIdentifier"][name.name="fieldset"]:has(JSXAttribute[name.name="aria-invalid"]):not(:has(JSXAttribute[name.name="role"]:matches([value.value="radiogroup"], [value.expression.value="radiogroup"])))',
+          message:
+            'Do not set aria-invalid on <fieldset> without role="radiogroup" (WAI-ARIA 1.2 / WCAG 2.2 SC 4.1.2). Add role="radiogroup" for radio groups, or place aria-invalid on each erroneous form control (e.g. CheckboxQuestion).',
+        },
+        {
+          selector:
             'JSXAttribute[name.name="aria-pressed"] ~ JSXAttribute[name.name="aria-label"] ConditionalExpression',
           message: ARIA_PRESSED_LABEL_MESSAGE,
         },
