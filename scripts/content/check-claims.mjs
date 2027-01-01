@@ -394,7 +394,7 @@ export function validateClaims(claims, options = {}) {
     const label = typeof entry?.id === "string" && entry.id ? entry.id : `entry[${idx}]`;
 
     for (const field of REQUIRED_FIELDS) {
-      if (!Object.prototype.hasOwnProperty.call(entry, field)) {
+      if (!Object.hasOwn(entry, field)) {
         errors.push(`${label}: missing required field "${field}".`);
       } else if (field !== "reviewed_by") {
         const val = entry[field];

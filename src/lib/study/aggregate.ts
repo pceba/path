@@ -965,7 +965,7 @@ export function validateStudyBackup(parsed: unknown): StudyBackupValidationResul
 
   const cleanKeys: Record<string, unknown> = {};
   for (const key of STUDY_STORAGE_KEY_LIST) {
-    if (!Object.prototype.hasOwnProperty.call(rawKeys, key)) {
+    if (!Object.hasOwn(rawKeys, key)) {
       return {
         ok: false,
         error:

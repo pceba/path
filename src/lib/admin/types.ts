@@ -141,9 +141,7 @@ function formatFallbackLabel(value: string): string {
 }
 
 function lookupLabel(map: Record<string, string>, value: string): string {
-  return Object.prototype.hasOwnProperty.call(map, value)
-    ? map[value]!
-    : formatFallbackLabel(value);
+  return Object.hasOwn(map, value) ? map[value]! : formatFallbackLabel(value);
 }
 
 export function formatAdminRole(role: string): string {

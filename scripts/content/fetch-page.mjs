@@ -209,9 +209,7 @@ function decodeHtmlEntities(text) {
       const code = Number.parseInt(entity.slice(1), 10);
       return Number.isFinite(code) ? String.fromCodePoint(code) : full;
     }
-    return Object.prototype.hasOwnProperty.call(NAMED_ENTITIES, entity)
-      ? NAMED_ENTITIES[entity]
-      : full;
+    return Object.hasOwn(NAMED_ENTITIES, entity) ? NAMED_ENTITIES[entity] : full;
   });
 }
 
