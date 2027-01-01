@@ -805,6 +805,22 @@ test.describe("session recovery, rubric drawer, and history takeaways", () => {
     await expect(progress.getByText("Separaste ingresos y costes.")).toBeVisible();
     await expect(progress.getByText("Respuesta primero.")).toBeVisible();
 
+    const richDetailId = await firstExpand.getAttribute("aria-controls");
+    expect(richDetailId).toBeTruthy();
+    const richDetail = page.locator(`#${richDetailId}`);
+    const richGroups = richDetail.locator("dl > div");
+    await expect(richGroups).toHaveCount(4);
+    await expect(richDetail.locator("dl dt")).toHaveCount(4);
+    await expect(richDetail.locator("dl dd")).toHaveCount(8);
+    for (let i = 0; i < 4; i++) {
+      const group = richGroups.nth(i);
+      await expect(group.locator("dt")).toHaveCount(1);
+      await expect(group.locator("dt")).not.toContainText(/\/5|Sin evaluar/);
+      await expect(group.locator("dd")).toHaveCount(2);
+      await expect(group.locator("dd").first()).toHaveText(/^[1-5]\/5$/);
+      await expect(group.locator("dd").nth(1)).not.toBeEmpty();
+    }
+
     // Expand an older score-only legacy row: shows per-criterion scores and fallback copy.
     const legacyExpand = progress
       .getByRole("button", { name: /^(Ver|Ocultar) detalle de la sesión.*Caso de consultoría/ })
@@ -814,6 +830,21 @@ test.describe("session recovery, rubric drawer, and history takeaways", () => {
     await expect(
       progress.getByText("Esta sesión solo guardó puntuaciones numéricas."),
     ).toBeVisible();
+
+    const legacyDetailId = await legacyExpand.getAttribute("aria-controls");
+    expect(legacyDetailId).toBeTruthy();
+    const legacyDetail = page.locator(`#${legacyDetailId}`);
+    const legacyGroups = legacyDetail.locator("dl > div");
+    await expect(legacyGroups).toHaveCount(4);
+    await expect(legacyDetail.locator("dl dt")).toHaveCount(4);
+    await expect(legacyDetail.locator("dl dd")).toHaveCount(4);
+    for (let i = 0; i < 4; i++) {
+      const group = legacyGroups.nth(i);
+      await expect(group.locator("dt")).toHaveCount(1);
+      await expect(group.locator("dt")).not.toContainText(/\/5|Sin evaluar/);
+      await expect(group.locator("dd")).toHaveCount(1);
+      await expect(group.locator("dd").first()).toHaveText(/^[1-5]\/5$/);
+    }
 
     const axeExpanded = await new AxeBuilder({ page }).withTags(TAGS).analyze();
     expect(axeExpanded.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);

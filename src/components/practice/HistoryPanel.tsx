@@ -225,14 +225,10 @@ export function HistoryPanel({ history }: { history: HistoryEntry[] }) {
                             if (score === undefined && !comment) return null;
                             return (
                               <div key={criterion.id} className={styles.sessionCriterion}>
-                                <dt className={styles.sessionCriterionHead}>
-                                  <span className={styles.sessionCriterionLabel}>
-                                    {criterion.label}
-                                  </span>
-                                  <span className={styles.sessionCriterionScore}>
-                                    {score !== undefined ? `${score}/5` : "Sin evaluar"}
-                                  </span>
-                                </dt>
+                                <dt className={styles.sessionCriterionLabel}>{criterion.label}</dt>
+                                <dd className={styles.sessionCriterionScore}>
+                                  {score !== undefined ? `${score}/5` : "Sin evaluar"}
+                                </dd>
                                 {comment ? (
                                   <dd className={styles.sessionCriterionComment}>{comment}</dd>
                                 ) : null}
