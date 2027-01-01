@@ -117,7 +117,7 @@ export function formatMathSprintShareText(input: {
 }): string {
   const pct = input.attempted > 0 ? Math.round((input.correct / input.attempted) * 100) : 0;
   return [
-    `He completado un sprint de 60 s de cálculo mental en Path: ${input.correct}/${input.attempted} aciertos (${pct} %), mejor racha ${input.bestStreak} en ${input.modeLabel} (${input.difficultyLabel}).`,
+    `He completado un contrarreloj de 60 s de cálculo mental en Path: ${input.correct}/${input.attempted} aciertos (${pct} %), mejor racha ${input.bestStreak} en ${input.modeLabel} (${input.difficultyLabel}).`,
     "Entrena cálculo rápido para entrevistas gratis y sin cuenta en https://pathcareers.app/preparacion/ejercicios",
   ].join("\n");
 }

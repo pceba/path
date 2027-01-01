@@ -109,8 +109,8 @@ test("revealing shortcut, switching categories and toggling 60 s sprint work smo
   await expect(estimacion).toHaveAttribute("aria-checked", "true");
   await expect(page.getByTestId("math-drill")).toContainText("Margen admitido");
 
-  // Toggle 60 s sprint mode on and off.
-  const sprintBtn = page.getByRole("button", { name: /Sprint 60 s/ });
+  // Toggle 60 s contrarreloj mode on and off.
+  const sprintBtn = page.getByRole("button", { name: /Contrarreloj 60 s/ });
   await expect(sprintBtn).toHaveAttribute("aria-pressed", "false");
   await sprintBtn.click();
   await expect(sprintBtn).toHaveAttribute("aria-pressed", "true");
@@ -174,8 +174,8 @@ test("Exhibit Drill renders chart, grades answer, filters sectors, toggles 90 s 
   await expect(drill.getByTestId("exhibit-chart")).toBeVisible();
   await expect(drill.getByTestId("exhibit-progress")).toHaveText("Gráfico 1 de 10");
 
-  // Toggle 90 s sprint timer on and off.
-  const sprintBtn = drill.getByRole("button", { name: /Sprint 90 s/ });
+  // Toggle 90 s contrarreloj timer on and off.
+  const sprintBtn = drill.getByRole("button", { name: /Contrarreloj 90 s/ });
   await expect(sprintBtn).toHaveAttribute("aria-pressed", "false");
   await sprintBtn.click();
   await expect(sprintBtn).toHaveAttribute("aria-pressed", "true");

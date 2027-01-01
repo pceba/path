@@ -14,7 +14,11 @@ import {
 import { validateSubmissionInput } from "@/lib/admin/validation";
 import { INDUSTRY_META } from "../../../../content/catalog-meta";
 import styles from "./contribuir.module.css";
-import { parseSubmissionResponse, type SubmissionFieldErrors } from "./submission-helpers";
+import {
+  getLengthCounterState,
+  parseSubmissionResponse,
+  type SubmissionFieldErrors,
+} from "./submission-helpers";
 
 const INDUSTRY_LABELS = new Map<string, string>(
   INDUSTRY_META.map((item) => [item.slug, item.title]),
@@ -44,9 +48,24 @@ export function SubmissionForm({ initialKind, contactEmail }: SubmissionFormProp
   const [website, setWebsite] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
+  const [titleTouched, setTitleTouched] = useState(false);
+  const [detailsTouched, setDetailsTouched] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<SubmissionFieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  const titleCounter = getLengthCounterState(title, {
+    min: 3,
+    max: 160,
+    touched: titleTouched,
+    minWarning: "Añade al menos 3 caracteres para enviar un título claro.",
+  });
+  const detailsCounter = getLengthCounterState(details, {
+    min: 10,
+    max: 2000,
+    touched: detailsTouched,
+    minWarning: "Añade al menos 10 caracteres con el contexto o la fuente.",
+  });
 
   const clearFieldError = (field: keyof SubmissionFieldErrors) => {
     setFieldErrors((prev) => {
@@ -104,6 +123,8 @@ export function SubmissionForm({ initialKind, contactEmail }: SubmissionFormProp
         setSuccessMessage(outcome.message);
         setTitle("");
         setDetails("");
+        setTitleTouched(false);
+        setDetailsTouched(false);
         setOrganization("");
         setIndustrySlug("");
         setUrl("");
@@ -188,7 +209,7 @@ export function SubmissionForm({ initialKind, contactEmail }: SubmissionFormProp
         <Field
           id="sub-title"
           label="Título"
-          hint="Entre 3 y 160 caracteres."
+          hint="Resume tu propuesta en una frase clara."
           error={fieldErrors.title}
         >
           <Input
@@ -196,20 +217,35 @@ export function SubmissionForm({ initialKind, contactEmail }: SubmissionFormProp
             name="title"
             type="text"
             value={title}
+            aria-describedby="sub-title-counter"
             onChange={(e) => {
               setTitle(e.target.value);
               clearFieldError("title");
             }}
+            onBlur={() => setTitleTouched(true)}
             maxLength={160}
             placeholder={TITLE_PLACEHOLDERS[kind]}
             required
           />
+          <div className={styles.fieldMeta}>
+            <span
+              role="status"
+              aria-live="polite"
+              className={styles.counterStatus}
+              data-tone={titleCounter.tone}
+            >
+              {!fieldErrors.title ? titleCounter.statusMessage : ""}
+            </span>
+            <span id="sub-title-counter" className={styles.counter} data-tone={titleCounter.tone}>
+              {titleCounter.trimmedLength} / {titleCounter.max}
+            </span>
+          </div>
         </Field>
 
         <Field
           id="sub-details"
           label="Detalles y fuentes"
-          hint="Entre 10 y 2000 caracteres. Indica qué cambiar, qué club registras o qué fuente respalda el dato."
+          hint="Indica qué cambiar, qué club registras o qué fuente respalda el dato."
           error={fieldErrors.details}
         >
           <textarea
@@ -218,13 +254,32 @@ export function SubmissionForm({ initialKind, contactEmail }: SubmissionFormProp
             className={styles.textarea}
             rows={5}
             value={details}
+            aria-describedby="sub-details-counter"
             onChange={(e) => {
               setDetails(e.target.value);
               clearFieldError("details");
             }}
+            onBlur={() => setDetailsTouched(true)}
             maxLength={2000}
             required
           />
+          <div className={styles.fieldMeta}>
+            <span
+              role="status"
+              aria-live="polite"
+              className={styles.counterStatus}
+              data-tone={detailsCounter.tone}
+            >
+              {!fieldErrors.details ? detailsCounter.statusMessage : ""}
+            </span>
+            <span
+              id="sub-details-counter"
+              className={styles.counter}
+              data-tone={detailsCounter.tone}
+            >
+              {detailsCounter.trimmedLength} / {detailsCounter.max}
+            </span>
+          </div>
         </Field>
 
         <div className={styles.formGrid}>

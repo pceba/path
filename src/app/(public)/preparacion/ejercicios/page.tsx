@@ -53,7 +53,7 @@ export default function PageExercises() {
             </h2>
             <p className={styles.sectionLead}>
               Entrena márgenes, crecimiento compuesto, punto de equilibrio y estimación de mercado
-              con trucos paso a paso. Empieza sin reloj o activa el sprint de 60 segundos.
+              con trucos paso a paso. Empieza sin reloj o activa el contrarreloj de 60 segundos.
             </p>
           </div>
           <LazyMathDrill />
@@ -66,7 +66,7 @@ export default function PageExercises() {
             </h2>
             <p className={styles.sectionLead}>
               Interpreta tablas financieras y gráficos de negocio como en una entrevista de caso o
-              finanzas. Entrena sin reloj o activa el sprint de 90 segundos por gráfico.
+              finanzas. Entrena sin reloj o activa el contrarreloj de 90 segundos por gráfico.
             </p>
           </div>
           <LazyExhibitDrill />

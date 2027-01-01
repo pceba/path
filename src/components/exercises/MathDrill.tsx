@@ -137,9 +137,9 @@ function sprintFeedbackCopy(stats: Stats): string {
     return "Buen ritmo y precisión. Puedes subir la dificultad eligiendo una categoría concreta para pulir puntos débiles.";
   }
   if (pct >= 60) {
-    return "Base sólida. Revisa los atajos mentales donde hayas dudado y repite el sprint para ganar velocidad.";
+    return "Base sólida. Revisa los atajos mentales donde hayas dudado y repite el contrarreloj para ganar velocidad.";
   }
-  return "En cálculo mental prima la precisión antes que la prisa. Practica unos minutos sin reloj y vuelve al sprint.";
+  return "En cálculo mental prima la precisión antes que la prisa. Practica unos minutos sin reloj y vuelve al contrarreloj.";
 }
 
 /**
@@ -207,13 +207,13 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
       setSecondsLeft(remaining);
       if (remaining <= 10 && remaining > 0 && !announcedTen) {
         announcedTen = true;
-        setAnnouncement("Quedan 10 segundos en el sprint.");
+        setAnnouncement("Quedan 10 segundos en el contrarreloj.");
       }
       if (remaining === 0) {
         window.clearInterval(timer);
         focusTargetRef.current = "summary";
         setSprintState("finished");
-        setAnnouncement("Tiempo agotado. Sprint de 60 segundos completado.");
+        setAnnouncement("Tiempo agotado. Contrarreloj de 60 segundos completado.");
       }
     }, 250);
 
@@ -242,7 +242,7 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
       setSprintState("running");
       setSecondsLeft(SPRINT_DURATION);
       setSprintStats(EMPTY_STATS);
-      setAnnouncement("Sprint de 60 segundos reiniciado.");
+      setAnnouncement("Contrarreloj de 60 segundos reiniciado.");
     }
     resetQuestion(nextMode, difficulty, false);
   }
@@ -286,7 +286,7 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
     setSprintState("running");
     setSecondsLeft(SPRINT_DURATION);
     setSprintStats(EMPTY_STATS);
-    setAnnouncement("Sprint de 60 segundos iniciado.");
+    setAnnouncement("Contrarreloj de 60 segundos iniciado.");
     resetQuestion(mode, difficulty, true);
   }
 
@@ -295,7 +295,7 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
     setSprintState("running");
     setSecondsLeft(SPRINT_DURATION);
     setSprintStats(EMPTY_STATS);
-    setAnnouncement("Nuevo sprint de 60 segundos iniciado.");
+    setAnnouncement("Nuevo contrarreloj de 60 segundos iniciado.");
     resetQuestion(mode, difficulty, true);
   }
 
@@ -464,7 +464,7 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
             onClick={handleToggleSprint}
           >
             <span className={styles.sprintDot} aria-hidden="true" />
-            Sprint 60 s
+            Contrarreloj 60 s
           </button>
         </div>
       </div>
@@ -497,7 +497,7 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
               data-testid="drill-personal-record"
             >
               {record.bestSprintScore > 0
-                ? `${record.bestStreak} racha / ${record.bestSprintScore} sprint`
+                ? `${record.bestStreak} racha / ${record.bestSprintScore} contrarreloj`
                 : `${record.bestStreak} racha`}
             </dd>
           </div>
@@ -524,7 +524,7 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
         <DrillSummary
           testId="sprint-summary"
           shareTestId="math-share-card"
-          tag="Sprint completado"
+          tag="Contrarreloj completado"
           title="60 segundos terminados"
           text={sprintFeedbackCopy(sprintStats)}
           stats={[
@@ -536,7 +536,7 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
           onAnnounce={setAnnouncement}
         >
           <Button variant="secondary" data-sprint-restart="true" onClick={handleRestartSprint}>
-            Repetir sprint de 60 s
+            Repetir contrarreloj de 60 s
           </Button>
           <Button variant="ghost" onClick={handleExitSprint}>
             Volver al modo sin reloj

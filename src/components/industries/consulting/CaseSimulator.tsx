@@ -130,7 +130,7 @@ function DemandFunnelVisual({
   return (
     <div className={styles.visualGrid}>
       <div className={styles.visualCol}>
-        <h4 className={styles.visualHeading}>Exhibit 1: Datos de la estación (ficticios)</h4>
+        <h4 className={styles.visualHeading}>Tabla 1: Datos de la estación (ficticios)</h4>
         <dl className={styles.exhibitCard}>
           {exhibitRows.map((row) => (
             <div key={row.label} className={styles.exhibitRow}>
@@ -255,7 +255,7 @@ export function CaseSimulator({ initialStep = 0 }: { initialStep?: number } = {}
     } else if (nextResult.status === "close") {
       setAnnouncement("Muy cerca: se acepta, pero revisa el redondeo en cada paso.");
     } else {
-      setAnnouncement("No coincide. Pista: multiplica los cuatro datos del exhibit, en orden.");
+      setAnnouncement("No coincide. Pista: multiplica los cuatro datos de la tabla, en orden.");
     }
   }
 
@@ -277,7 +277,7 @@ export function CaseSimulator({ initialStep = 0 }: { initialStep?: number } = {}
       industrySlug="consultoria"
       eyebrow="Simulador interactivo (datos ficticios para practicar)"
       title="Estimación de mercado: cafetería en estación de tren"
-      subtitle="Exhibit 1 y el embudo de demanda permanecen visibles mientras calculas."
+      subtitle="Tabla 1 y el embudo de demanda permanecen visibles mientras calculas."
       steps={STEPS}
       currentStep={step}
       completedSteps={completedSteps}
@@ -341,7 +341,7 @@ export function CaseSimulator({ initialStep = 0 }: { initialStep?: number } = {}
       {step === 3 && (
         <table className={styles.table}>
           <caption>
-            <span className={styles.exhibitN}>Exhibit 1</span> Datos de la estación (ficticios)
+            <span className={styles.exhibitN}>Tabla 1</span> Datos de la estación (ficticios)
           </caption>
           <thead>
             <tr>
@@ -419,7 +419,7 @@ export function CaseSimulator({ initialStep = 0 }: { initialStep?: number } = {}
                 {result.status === "close" &&
                   "Muy cerca: se acepta, pero revisa el redondeo en cada paso."}
                 {result.status === "wrong" &&
-                  "No coincide. Pista: multiplica los cuatro datos del exhibit, en orden."}
+                  "No coincide. Pista: multiplica los cuatro datos de la tabla, en orden."}
               </p>
             </div>
           ) : null}

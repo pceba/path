@@ -314,7 +314,7 @@ describe("math-drill local persistence and share formatter", () => {
     expect(loadMathDrillRecord()).toEqual(rec);
   });
 
-  it("formats a plain-text sprint share message without tracking parameters", () => {
+  it("formats a plain-text contrarreloj share message without tracking parameters", () => {
     const text = formatMathSprintShareText({
       correct: 8,
       attempted: 10,
@@ -322,8 +322,10 @@ describe("math-drill local persistence and share formatter", () => {
       modeLabel: "Mixto",
       difficultyLabel: "Experto",
     });
+    expect(text).toContain("contrarreloj de 60 s");
     expect(text).toContain("8/10 aciertos (80 %)");
     expect(text).toContain("Experto");
+    expect(text).not.toMatch(/\bsprint\b/i);
     expect(text).not.toContain("utm_");
   });
 });

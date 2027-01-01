@@ -845,7 +845,8 @@ export function PracticeApp({
                 ) : (
                   <div className={styles.rawFeedback}>
                     <Notice tone="alert">
-                      No pude convertir el feedback en tarjetas. Aquí tienes el texto tal cual.
+                      No hemos podido convertir la respuesta en tarjetas. Aquí tienes el texto tal
+                      cual.
                     </Notice>
                     <p className={styles.said}>{rawFeedback}</p>
                   </div>

@@ -4,6 +4,7 @@ import { SUBMISSION_KINDS, VALID_INDUSTRY_SLUGS } from "@/lib/admin/types";
 import { SubmissionForm } from "./SubmissionForm";
 import {
   DEFAULT_SUBMISSION_KIND,
+  getLengthCounterState,
   parseSubmissionResponse,
   resolveSubmissionKind,
 } from "./submission-helpers";
@@ -79,8 +80,67 @@ describe("parseSubmissionResponse", () => {
   });
 });
 
+describe("getLengthCounterState", () => {
+  it("tracks trimmed length and stays neutral before interaction or within safe bounds", () => {
+    const initial = getLengthCounterState("  ", {
+      min: 3,
+      max: 160,
+      touched: false,
+      minWarning: "Añade al menos 3 caracteres.",
+    });
+    expect(initial).toEqual({
+      trimmedLength: 0,
+      max: 160,
+      tone: "neutral",
+      statusMessage: "",
+    });
+
+    const valid = getLengthCounterState("  Hola mundo  ", {
+      min: 3,
+      max: 160,
+      touched: true,
+      minWarning: "Añade al menos 3 caracteres.",
+    });
+    expect(valid).toEqual({
+      trimmedLength: 10,
+      max: 160,
+      tone: "neutral",
+      statusMessage: "",
+    });
+  });
+
+  it("warns politely when below minimum after interaction or approaching/at max limit", () => {
+    const tooShort = getLengthCounterState("AB", {
+      min: 3,
+      max: 160,
+      touched: true,
+      minWarning: "Añade al menos 3 caracteres.",
+    });
+    expect(tooShort.tone).toBe("warn");
+    expect(tooShort.statusMessage).toBe("Añade al menos 3 caracteres.");
+
+    const approaching = getLengthCounterState("a".repeat(145), {
+      min: 3,
+      max: 160,
+      touched: true,
+      minWarning: "Añade al menos 3 caracteres.",
+    });
+    expect(approaching.tone).toBe("warn");
+    expect(approaching.statusMessage).toContain("acercando al límite de 160");
+
+    const atLimit = getLengthCounterState("a".repeat(160), {
+      min: 3,
+      max: 160,
+      touched: true,
+      minWarning: "Añade al menos 3 caracteres.",
+    });
+    expect(atLimit.tone).toBe("warn");
+    expect(atLimit.statusMessage).toContain("alcanzado el límite de 160");
+  });
+});
+
 describe("SubmissionForm SSR markup", () => {
-  it("renders all five submission kinds, all valid industries, the honeypot, and pre-selects initialKind", () => {
+  it("renders all five submission kinds, all valid industries, the honeypot, natural Spanish hints, and live counters", () => {
     const html = renderToStaticMarkup(<SubmissionForm initialKind="asociacion" />);
     for (const kind of SUBMISSION_KINDS) {
       expect(html).toContain(`value="${kind}"`);
@@ -91,5 +151,15 @@ describe("SubmissionForm SSR markup", () => {
     }
     expect(html).toContain('name="website"');
     expect(html).toContain('tabindex="-1"');
+    expect(html).toContain("Resume tu propuesta en una frase clara.");
+    expect(html).toContain("Indica qué cambiar, qué club registras o qué fuente respalda el dato.");
+    expect(html).not.toContain("Entre 3 y 160 caracteres.");
+    expect(html).not.toContain("Entre 10 y 2000 caracteres.");
+    expect(html).toContain('id="sub-title-counter"');
+    expect(html).toContain("0 / 160");
+    expect(html).toContain('id="sub-details-counter"');
+    expect(html).toContain("0 / 2000");
+    expect(html).toContain('aria-describedby="sub-title-counter sub-title-hint"');
+    expect(html).toContain('aria-describedby="sub-details-counter sub-details-hint"');
   });
 });

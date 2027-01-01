@@ -141,7 +141,7 @@ export default function PageRetoPath() {
                 Consultar radar de eventos
               </ButtonLink>
               <ButtonLink href={ROUTES.exercises} variant="secondary">
-                Practicar Exhibit Drill
+                Practicar lectura de gráficos
               </ButtonLink>
             </div>
           </article>

@@ -767,7 +767,7 @@ export function StudyCockpit() {
                     : "Sin intentos"}
                 </dd>
                 <dd className={styles.gymDetail}>
-                  Mejor racha: {snapshot.gym.mathBestStreak}. Mejor sprint:{" "}
+                  Mejor racha: {snapshot.gym.mathBestStreak}. Mejor contrarreloj:{" "}
                   {snapshot.gym.mathBestSprint}.
                   {mathAccuracy !== null ? ` Precisión: ${mathAccuracy} %.` : ""}
                 </dd>
@@ -786,7 +786,7 @@ export function StudyCockpit() {
                 </dd>
                 <dd className={styles.gymMetricAction}>
                   <Link href={`${ROUTES.exercises}#exhibit-drill-h`} className={styles.inlineLink}>
-                    Abrir Exhibit Drill <span aria-hidden="true">→</span>
+                    Abrir lectura de gráficos <span aria-hidden="true">→</span>
                   </Link>
                 </dd>
               </div>
@@ -824,7 +824,7 @@ export function StudyCockpit() {
           <li className={styles.gymRow}>
             <div className={styles.gymToolRow}>
               <div className={styles.gymToolInfo}>
-                <h3 className={styles.gymEyebrow}>Práctica con IA (BYOK)</h3>
+                <h3 className={styles.gymEyebrow}>Práctica con IA (tu clave)</h3>
                 <p className={styles.gymFigure}>
                   {snapshot.gym.aiPracticeSessions}{" "}
                   {snapshot.gym.aiPracticeSessions === 1 ? "sesión" : "sesiones"}
