@@ -1,11 +1,19 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useId, useMemo, useState, type FormEvent } from "react";
 import {
   InteractiveCaseShell,
   VerdictBanner,
+  type CaseShellDraftConfig,
   type SimulatorStepMeta,
 } from "@/components/exercises/InteractiveCaseShell";
+import {
+  isDraftRecord,
+  readDraftBoolean,
+  readDraftNullableString,
+  readDraftNumber,
+  readDraftString,
+} from "@/lib/exercises/simulator-draft";
 import {
   computeValuationBridge,
   formatSpanishNumber,
@@ -227,6 +235,45 @@ function ValuationBridgeSvg({
 }
 
 /** 4-step interactive EV/EBITDA valuation & equity bridge simulator for Ibérica de Componentes S.A. */
+type ValuationDraftPayload = {
+  ebitdaInput: string;
+  ebitdaReason: string | null;
+  step1Checked: boolean;
+  multipleInput: string;
+  rangeChoice: string | null;
+  step2Checked: boolean;
+  evInput: string;
+  evLowInput: string;
+  evHighInput: string;
+  step3Checked: boolean;
+  netDebtInput: string;
+  equityInput: string;
+  sharePriceInput: string;
+  step4Checked: boolean;
+  sliderMultiple: number;
+};
+
+function validateValuationDraft(raw: unknown): ValuationDraftPayload | null {
+  if (!isDraftRecord(raw)) return null;
+  return {
+    ebitdaInput: readDraftString(raw.ebitdaInput),
+    ebitdaReason: readDraftNullableString(raw.ebitdaReason),
+    step1Checked: readDraftBoolean(raw.step1Checked),
+    multipleInput: readDraftString(raw.multipleInput),
+    rangeChoice: readDraftNullableString(raw.rangeChoice),
+    step2Checked: readDraftBoolean(raw.step2Checked),
+    evInput: readDraftString(raw.evInput),
+    evLowInput: readDraftString(raw.evLowInput),
+    evHighInput: readDraftString(raw.evHighInput),
+    step3Checked: readDraftBoolean(raw.step3Checked),
+    netDebtInput: readDraftString(raw.netDebtInput),
+    equityInput: readDraftString(raw.equityInput),
+    sharePriceInput: readDraftString(raw.sharePriceInput),
+    step4Checked: readDraftBoolean(raw.step4Checked),
+    sliderMultiple: readDraftNumber(raw.sliderMultiple, 9.0, 7.5, 11.0),
+  };
+}
+
 export function ValuationSimulator({ initialStep = 0 }: { initialStep?: number } = {}) {
   const uid = useId();
   const [step, setStep] = useState(initialStep);
@@ -383,9 +430,87 @@ export function ValuationSimulator({ initialStep = 0 }: { initialStep?: number }
     );
   }
 
+  const draft = useMemo<CaseShellDraftConfig<ValuationDraftPayload>>(
+    () => ({
+      payload: {
+        ebitdaInput,
+        ebitdaReason,
+        step1Checked,
+        multipleInput,
+        rangeChoice,
+        step2Checked,
+        evInput,
+        evLowInput,
+        evHighInput,
+        step3Checked,
+        netDebtInput,
+        equityInput,
+        sharePriceInput,
+        step4Checked,
+        sliderMultiple,
+      },
+      hasProgress:
+        step > 0 ||
+        ebitdaInput.trim().length > 0 ||
+        ebitdaReason !== null ||
+        step1Checked ||
+        multipleInput.trim().length > 0 ||
+        rangeChoice !== null ||
+        step2Checked ||
+        evInput.trim().length > 0 ||
+        evLowInput.trim().length > 0 ||
+        evHighInput.trim().length > 0 ||
+        step3Checked ||
+        netDebtInput.trim().length > 0 ||
+        equityInput.trim().length > 0 ||
+        sharePriceInput.trim().length > 0 ||
+        step4Checked ||
+        sliderMultiple !== 9.0,
+      validatePayload: validateValuationDraft,
+      onRestore(restoredStep, p) {
+        setStep(restoredStep);
+        setEbitdaInput(p.ebitdaInput);
+        setEbitdaReason(p.ebitdaReason);
+        setStep1Checked(p.step1Checked);
+        setMultipleInput(p.multipleInput);
+        setRangeChoice(p.rangeChoice);
+        setStep2Checked(p.step2Checked);
+        setEvInput(p.evInput);
+        setEvLowInput(p.evLowInput);
+        setEvHighInput(p.evHighInput);
+        setStep3Checked(p.step3Checked);
+        setNetDebtInput(p.netDebtInput);
+        setEquityInput(p.equityInput);
+        setSharePriceInput(p.sharePriceInput);
+        setStep4Checked(p.step4Checked);
+        setSliderMultiple(p.sliderMultiple);
+        setAnnouncement("Sesión recuperada.");
+      },
+    }),
+    [
+      step,
+      ebitdaInput,
+      ebitdaReason,
+      step1Checked,
+      multipleInput,
+      rangeChoice,
+      step2Checked,
+      evInput,
+      evLowInput,
+      evHighInput,
+      step3Checked,
+      netDebtInput,
+      equityInput,
+      sharePriceInput,
+      step4Checked,
+      sliderMultiple,
+    ],
+  );
+
   return (
     <InteractiveCaseShell
       industrySlug="banca-de-inversion"
+      draft={draft}
       eyebrow="Simulador interactivo (datos ficticios para practicar)"
       title="Valoración por múltiplos y puente a Equity Value: Ibérica de Componentes S.A."
       subtitle="Completa los cuatro pasos con cálculo mental o papel. El puente visual se actualiza en directo y, al terminar, podrás jugar con la sensibilidad del múltiplo."

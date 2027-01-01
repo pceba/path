@@ -1,10 +1,19 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useId, useMemo, useState, type FormEvent } from "react";
 import {
   InteractiveCaseShell,
+  type CaseShellDraftConfig,
   type SimulatorStepMeta,
 } from "@/components/exercises/InteractiveCaseShell";
+import {
+  isDraftRecord,
+  readDraftBoolean,
+  readDraftBooleanArray,
+  readDraftNullableString,
+  readDraftString,
+  readDraftStringArray,
+} from "@/lib/exercises/simulator-draft";
 import { Callout } from "@/components/ui/Callout";
 import {
   CHECKLIST,
@@ -177,6 +186,31 @@ function DemandFunnelVisual({
   );
 }
 
+type CaseDraftPayload = {
+  enunciadoDone: boolean;
+  datosDone: boolean;
+  questions: string[];
+  structure: string | null;
+  answer: string;
+  checked: boolean;
+  synthesis: string | null;
+  ticks: boolean[];
+};
+
+function validateCaseDraft(raw: unknown): CaseDraftPayload | null {
+  if (!isDraftRecord(raw)) return null;
+  return {
+    enunciadoDone: readDraftBoolean(raw.enunciadoDone),
+    datosDone: readDraftBoolean(raw.datosDone),
+    questions: readDraftStringArray(raw.questions, CLARIFYING.length),
+    structure: readDraftNullableString(raw.structure),
+    answer: readDraftString(raw.answer),
+    checked: readDraftBoolean(raw.checked),
+    synthesis: readDraftNullableString(raw.synthesis),
+    ticks: readDraftBooleanArray(raw.ticks, CHECKLIST.length),
+  };
+}
+
 /** Step-by-step market-sizing case. Plain React state, no server, no AI. */
 export function CaseSimulator({ initialStep = 0 }: { initialStep?: number } = {}) {
   const uid = useId();
@@ -272,12 +306,52 @@ export function CaseSimulator({ initialStep = 0 }: { initialStep?: number } = {}
     `- Autoevaluación: ${pct(selfScore)}`,
   ].join("\n");
 
+  const draft = useMemo<CaseShellDraftConfig<CaseDraftPayload>>(
+    () => ({
+      payload: {
+        enunciadoDone,
+        datosDone,
+        questions,
+        structure,
+        answer,
+        checked,
+        synthesis,
+        ticks,
+      },
+      hasProgress:
+        step > 0 ||
+        enunciadoDone ||
+        datosDone ||
+        questions.length > 0 ||
+        structure !== null ||
+        answer.trim().length > 0 ||
+        checked ||
+        synthesis !== null ||
+        ticks.some(Boolean),
+      validatePayload: validateCaseDraft,
+      onRestore(restoredStep, p) {
+        setStep(restoredStep);
+        setEnunciadoDone(p.enunciadoDone);
+        setDatosDone(p.datosDone);
+        setQuestions(p.questions);
+        setStructure(p.structure);
+        setAnswer(p.answer);
+        setChecked(p.checked);
+        setSynthesis(p.synthesis);
+        setTicks(p.ticks);
+        setAnnouncement("Sesión recuperada.");
+      },
+    }),
+    [step, enunciadoDone, datosDone, questions, structure, answer, checked, synthesis, ticks],
+  );
+
   return (
     <InteractiveCaseShell
       industrySlug="consultoria"
       eyebrow="Simulador interactivo (datos ficticios para practicar)"
       title="Estimación de mercado: cafetería en estación de tren"
       subtitle="Exhibit 1 y el embudo de demanda permanecen visibles mientras calculas."
+      draft={draft}
       steps={STEPS}
       currentStep={step}
       completedSteps={completedSteps}

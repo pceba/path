@@ -1,11 +1,19 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useId, useMemo, useState, type FormEvent } from "react";
 import {
   InteractiveCaseShell,
   VerdictBanner,
+  type CaseShellDraftConfig,
   type SimulatorStepMeta,
 } from "@/components/exercises/InteractiveCaseShell";
+import {
+  isDraftRecord,
+  readDraftBoolean,
+  readDraftNullableString,
+  readDraftNumber,
+  readDraftString,
+} from "@/lib/exercises/simulator-draft";
 import {
   computeSeedCapTable,
   formatSpanishNumber,
@@ -210,6 +218,55 @@ function CapTableVisual({
   );
 }
 
+type StartupDraftPayload = {
+  gmInput: string;
+  lifeInput: string;
+  ltvInput: string;
+  ratioInput: string;
+  paybackInput: string;
+  s1Checked: boolean;
+  burnInput: string;
+  runwayInput: string;
+  runwayTiming: string | null;
+  s2Checked: boolean;
+  burnMultInput: string;
+  burnMultChoice: string | null;
+  s3Checked: boolean;
+  postMoneyInput: string;
+  invPctInput: string;
+  esopPctInput: string;
+  cofounderPctInput: string;
+  s4Checked: boolean;
+  preMoneyM: number;
+  esopPostPct: number;
+};
+
+function validateStartupDraft(raw: unknown): StartupDraftPayload | null {
+  if (!isDraftRecord(raw)) return null;
+  return {
+    gmInput: readDraftString(raw.gmInput),
+    lifeInput: readDraftString(raw.lifeInput),
+    ltvInput: readDraftString(raw.ltvInput),
+    ratioInput: readDraftString(raw.ratioInput),
+    paybackInput: readDraftString(raw.paybackInput),
+    s1Checked: readDraftBoolean(raw.s1Checked),
+    burnInput: readDraftString(raw.burnInput),
+    runwayInput: readDraftString(raw.runwayInput),
+    runwayTiming: readDraftNullableString(raw.runwayTiming),
+    s2Checked: readDraftBoolean(raw.s2Checked),
+    burnMultInput: readDraftString(raw.burnMultInput),
+    burnMultChoice: readDraftNullableString(raw.burnMultChoice),
+    s3Checked: readDraftBoolean(raw.s3Checked),
+    postMoneyInput: readDraftString(raw.postMoneyInput),
+    invPctInput: readDraftString(raw.invPctInput),
+    esopPctInput: readDraftString(raw.esopPctInput),
+    cofounderPctInput: readDraftString(raw.cofounderPctInput),
+    s4Checked: readDraftBoolean(raw.s4Checked),
+    preMoneyM: readDraftNumber(raw.preMoneyM, 4.0, 1.0, 15.0),
+    esopPostPct: readDraftNumber(raw.esopPostPct, 10, 0, 30),
+  };
+}
+
 /** 4-step interactive SaaS Unit Economics, Runway, Burn Multiple & Seed Cap Table simulator. */
 export function StartupMetricsSimulator() {
   const uid = useId();
@@ -371,9 +428,107 @@ export function StartupMetricsSimulator() {
     );
   }
 
+  const draft = useMemo<CaseShellDraftConfig<StartupDraftPayload>>(
+    () => ({
+      payload: {
+        gmInput,
+        lifeInput,
+        ltvInput,
+        ratioInput,
+        paybackInput,
+        s1Checked,
+        burnInput,
+        runwayInput,
+        runwayTiming,
+        s2Checked,
+        burnMultInput,
+        burnMultChoice,
+        s3Checked,
+        postMoneyInput,
+        invPctInput,
+        esopPctInput,
+        cofounderPctInput,
+        s4Checked,
+        preMoneyM,
+        esopPostPct,
+      },
+      hasProgress:
+        step > 0 ||
+        gmInput.trim().length > 0 ||
+        lifeInput.trim().length > 0 ||
+        ltvInput.trim().length > 0 ||
+        ratioInput.trim().length > 0 ||
+        paybackInput.trim().length > 0 ||
+        s1Checked ||
+        burnInput.trim().length > 0 ||
+        runwayInput.trim().length > 0 ||
+        runwayTiming !== null ||
+        s2Checked ||
+        burnMultInput.trim().length > 0 ||
+        burnMultChoice !== null ||
+        s3Checked ||
+        postMoneyInput.trim().length > 0 ||
+        invPctInput.trim().length > 0 ||
+        esopPctInput.trim().length > 0 ||
+        cofounderPctInput.trim().length > 0 ||
+        s4Checked ||
+        preMoneyM !== 4.0 ||
+        esopPostPct !== 10,
+      validatePayload: validateStartupDraft,
+      onRestore(restoredStep, p) {
+        setStep(restoredStep);
+        setGmInput(p.gmInput);
+        setLifeInput(p.lifeInput);
+        setLtvInput(p.ltvInput);
+        setRatioInput(p.ratioInput);
+        setPaybackInput(p.paybackInput);
+        setS1Checked(p.s1Checked);
+        setBurnInput(p.burnInput);
+        setRunwayInput(p.runwayInput);
+        setRunwayTiming(p.runwayTiming);
+        setS2Checked(p.s2Checked);
+        setBurnMultInput(p.burnMultInput);
+        setBurnMultChoice(p.burnMultChoice);
+        setS3Checked(p.s3Checked);
+        setPostMoneyInput(p.postMoneyInput);
+        setInvPctInput(p.invPctInput);
+        setEsopPctInput(p.esopPctInput);
+        setCofounderPctInput(p.cofounderPctInput);
+        setS4Checked(p.s4Checked);
+        setPreMoneyM(p.preMoneyM);
+        setEsopPostPct(p.esopPostPct);
+        setAnnouncement("Sesión recuperada.");
+      },
+    }),
+    [
+      step,
+      gmInput,
+      lifeInput,
+      ltvInput,
+      ratioInput,
+      paybackInput,
+      s1Checked,
+      burnInput,
+      runwayInput,
+      runwayTiming,
+      s2Checked,
+      burnMultInput,
+      burnMultChoice,
+      s3Checked,
+      postMoneyInput,
+      invPctInput,
+      esopPctInput,
+      cofounderPctInput,
+      s4Checked,
+      preMoneyM,
+      esopPostPct,
+    ],
+  );
+
   return (
     <InteractiveCaseShell
       industrySlug="emprendimiento"
+      draft={draft}
       eyebrow="Simulador interactivo (datos ficticios para practicar)"
       title="Unit Economics, Runway y Cap Table Seed: NubeTaller SaaS S.L."
       subtitle="Practica las cuatro métricas que pregunta cualquier inversor Seed en España y explora al final cómo el pre-money y el ESOP diluyen tu participación."

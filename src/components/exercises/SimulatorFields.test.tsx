@@ -187,4 +187,33 @@ describe("InteractiveCaseShell step completion semantics", () => {
     );
     expect(html).toContain("<span>Paso 2</span></button>");
   });
+
+  it("renders stopwatch timer outside live regions and a collapsed Notas rápidas toggle", () => {
+    const html = renderToStaticMarkup(
+      <InteractiveCaseShell
+        industrySlug="consultoria"
+        title="Estimación de mercado"
+        steps={[
+          { id: "s1", label: "Paso 1" },
+          { id: "resumen", label: "Resumen" },
+        ]}
+        currentStep={0}
+        completedSteps={[false]}
+        onStepChange={() => {}}
+        canNext={true}
+        isSummaryStep={false}
+        summaryText="Resumen"
+        onReset={() => {}}
+      >
+        <p>Contenido</p>
+      </InteractiveCaseShell>,
+    );
+
+    expect(html).toContain('role="timer" aria-label="Tiempo de práctica"');
+    expect(html).toContain(">00:00</span>");
+    expect(html).toContain("Iniciar cronómetro");
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain(">Notas rápidas</button>");
+    expect(html).not.toContain("<textarea");
+  });
 });

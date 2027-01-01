@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Tag } from "@/components/ui/Tag";
 import { useFocusOnTransition } from "@/lib/a11y/focus";
 import {
@@ -9,6 +9,14 @@ import {
   splitDoneExercisesSnapshot,
   subscribeExerciseDone,
 } from "@/lib/exercises/simulators";
+import { SIMULATOR_NOTES_MAX } from "@/lib/exercises/simulator-draft";
+import {
+  clearSimulatorDraft,
+  saveSimulatorDraft,
+  useSimulatorDraft,
+} from "@/lib/exercises/use-simulator-draft";
+import { formatClock } from "@/lib/practice/timer";
+import { useStopwatch } from "@/lib/practice/use-stopwatch";
 import styles from "./interactive-case.module.css";
 
 export type SimulatorStepMeta = {
@@ -16,7 +24,18 @@ export type SimulatorStepMeta = {
   label: string;
 };
 
-type InteractiveCaseShellProps = {
+export type CaseShellDraftConfig<TPayload = Record<string, unknown>> = {
+  /** Current serializable simulator state (answers, selections, validation flags). */
+  payload: TPayload;
+  /** True when the candidate has entered any answer, selection, or advanced past step 0. */
+  hasProgress: boolean;
+  /** Validates a parsed payload loaded from sessionStorage. Returns null if invalid. */
+  validatePayload: (raw: unknown) => TPayload | null;
+  /** Restores step and simulator payload when the candidate chooses "Reanudar sesión". */
+  onRestore: (step: number, payload: TPayload) => void;
+};
+
+type InteractiveCaseShellProps<TPayload = Record<string, unknown>> = {
   industrySlug: string;
   eyebrow?: string;
   title: string;
@@ -29,6 +48,7 @@ type InteractiveCaseShellProps = {
   isSummaryStep: boolean;
   summaryText: string;
   onReset: () => void;
+  draft?: CaseShellDraftConfig<TPayload>;
   visual?: ReactNode;
   statusAnnouncement?: string;
   children: ReactNode;
@@ -38,10 +58,10 @@ const EMPTY_SERVER_SNAPSHOT = "";
 
 /**
  * Reusable editorial container for industry interactive simulators.
- * Handles step progress, accessible step pills, local completion persistence,
- * zero-tracking copyable result summary, and reset controls.
+ * Handles step progress, accessible step pills, drift-free stopwatch, local scratchpad,
+ * tab-scoped draft recovery, local completion persistence, copyable result summary, and reset controls.
  */
-export function InteractiveCaseShell({
+export function InteractiveCaseShell<TPayload = Record<string, unknown>>({
   industrySlug,
   eyebrow = "Simulador interactivo (datos ficticios)",
   title,
@@ -54,10 +74,16 @@ export function InteractiveCaseShell({
   isSummaryStep,
   summaryText,
   onReset,
+  draft,
   visual,
   statusAnnouncement,
   children,
-}: InteractiveCaseShellProps) {
+}: InteractiveCaseShellProps<TPayload>) {
+  const uid = useId();
+  const notesPanelId = `${uid}-notes-panel`;
+  const notesInputId = `${uid}-notes-input`;
+  const notesHintId = `${uid}-notes-hint`;
+
   const doneSnapshot = useSyncExternalStore(
     subscribeExerciseDone,
     getDoneExercisesSnapshot,
@@ -65,9 +91,22 @@ export function InteractiveCaseShell({
   );
   const isDoneLocally = splitDoneExercisesSnapshot(doneSnapshot).includes(industrySlug);
 
+  const maxStep = Math.max(0, steps.length - 1);
+  const storedDraft = useSimulatorDraft(industrySlug, maxStep, draft?.validatePayload);
+
+  const clock = useStopwatch();
+  const { read: readClock } = clock;
+  const pausedByUserRef = useRef(false);
+  const [notes, setNotes] = useState("");
+  const [notesOpen, setNotesOpen] = useState(false);
+  const [recoveryDismissed, setRecoveryDismissed] = useState(false);
   const [copyStatus, setCopyStatus] = useState<string>("");
   const [resetCount, setResetCount] = useState(0);
   const bodyRef = useRef<HTMLDivElement>(null);
+
+  const showRecoveryBanner = Boolean(draft && storedDraft && !recoveryDismissed);
+  const hasAnyProgress = Boolean(draft?.hasProgress || notes.trim().length > 0 || currentStep > 0);
+  const shouldWarnUnload = !isSummaryStep && !showRecoveryBanner && hasAnyProgress;
 
   useFocusOnTransition(`${currentStep}-${resetCount}`, bodyRef, { preventScroll: true });
 
@@ -77,6 +116,74 @@ export function InteractiveCaseShell({
     }
   }, [industrySlug, isSummaryStep]);
 
+  // Auto-save tab-scoped draft whenever active simulator state, step, or notes change.
+  const latestDraftRef = useRef<{
+    industrySlug: string;
+    currentStep: number;
+    notes: string;
+    payload: TPayload | undefined;
+    canPersist: boolean;
+  }>({
+    industrySlug,
+    currentStep,
+    notes,
+    payload: draft?.payload,
+    canPersist: false,
+  });
+
+  useEffect(() => {
+    const canPersist = Boolean(draft && !showRecoveryBanner && hasAnyProgress);
+    latestDraftRef.current = {
+      industrySlug,
+      currentStep,
+      notes,
+      payload: draft?.payload,
+      canPersist,
+    };
+    if (canPersist && draft) {
+      saveSimulatorDraft(industrySlug, {
+        currentStep,
+        seconds: readClock(),
+        notes,
+        payload: draft.payload,
+      });
+    }
+  }, [industrySlug, currentStep, notes, draft, showRecoveryBanner, hasAnyProgress, readClock]);
+
+  // Flush the latest elapsed seconds when the tab hides or unloads.
+  useEffect(() => {
+    const flushDraft = () => {
+      const latest = latestDraftRef.current;
+      if (!latest.canPersist || latest.payload === undefined) return;
+      saveSimulatorDraft(latest.industrySlug, {
+        currentStep: latest.currentStep,
+        seconds: readClock(),
+        notes: latest.notes,
+        payload: latest.payload,
+      });
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "hidden") flushDraft();
+    };
+    window.addEventListener("pagehide", flushDraft);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      window.removeEventListener("pagehide", flushDraft);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, [readClock]);
+
+  // Warn before reloading or leaving mid-case with unsaved progress.
+  useEffect(() => {
+    if (!shouldWarnUnload) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [shouldWarnUnload]);
+
   const totalWorkSteps = Math.max(1, steps.length - 1);
   const doneWorkSteps = completedSteps.slice(0, totalWorkSteps).filter(Boolean).length;
   const allWorkDone = doneWorkSteps >= totalWorkSteps;
@@ -84,10 +191,91 @@ export function InteractiveCaseShell({
     ? 100
     : Math.round(((doneWorkSteps + (currentStep > 0 ? 0.2 : 0.1)) / totalWorkSteps) * 90);
 
+  function ensureTimerStarted() {
+    if (isSummaryStep || clock.running || pausedByUserRef.current) return;
+    if (clock.read() > 0) {
+      clock.resume();
+    } else {
+      clock.start();
+    }
+  }
+
+  function handleBodyInteraction() {
+    if (showRecoveryBanner) {
+      setRecoveryDismissed(true);
+    }
+    ensureTimerStarted();
+  }
+
+  function handleShellStepChange(nextStep: number) {
+    if (showRecoveryBanner) {
+      setRecoveryDismissed(true);
+    }
+    if (nextStep === steps.length - 1) {
+      clock.stop();
+    } else {
+      ensureTimerStarted();
+    }
+    onStepChange(nextStep);
+  }
+
+  function handleClockToggle() {
+    if (isSummaryStep) return;
+    if (clock.running) {
+      const pausedAt = clock.pause();
+      pausedByUserRef.current = true;
+      if (draft && !showRecoveryBanner && hasAnyProgress) {
+        saveSimulatorDraft(industrySlug, {
+          currentStep,
+          seconds: pausedAt,
+          notes,
+          payload: draft.payload,
+        });
+      }
+    } else {
+      pausedByUserRef.current = false;
+      clock.resume();
+    }
+  }
+
+  function handleNotesChange(nextNotes: string) {
+    if (showRecoveryBanner) {
+      setRecoveryDismissed(true);
+    }
+    ensureTimerStarted();
+    setNotes(nextNotes.slice(0, SIMULATOR_NOTES_MAX));
+  }
+
+  function handleResumeDraft() {
+    if (!draft || !storedDraft) return;
+    setRecoveryDismissed(true);
+    setNotes(storedDraft.notes);
+    if (storedDraft.notes.trim().length > 0) {
+      setNotesOpen(true);
+    }
+    clock.restore(storedDraft.seconds);
+    pausedByUserRef.current = true;
+    draft.onRestore(storedDraft.currentStep, storedDraft.payload);
+  }
+
+  function handleDiscardDraft() {
+    setRecoveryDismissed(true);
+    clearSimulatorDraft(industrySlug);
+    setNotes("");
+    setNotesOpen(false);
+    setCopyStatus("");
+    clock.reset();
+    pausedByUserRef.current = false;
+    setResetCount((n) => n + 1);
+    onReset();
+  }
+
   async function handleCopySummary() {
+    const elapsedLine = `- Tiempo empleado: ${formatClock(clock.read())}`;
+    const fullSummary = summaryText ? `${summaryText}\n${elapsedLine}` : elapsedLine;
     try {
       if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(summaryText);
+        await navigator.clipboard.writeText(fullSummary);
         setCopyStatus("Resumen copiado al portapapeles.");
       } else {
         setCopyStatus("No se pudo acceder al portapapeles en este navegador.");
@@ -98,7 +286,13 @@ export function InteractiveCaseShell({
   }
 
   function handleReset() {
+    setRecoveryDismissed(true);
+    clearSimulatorDraft(industrySlug);
+    setNotes("");
+    setNotesOpen(false);
     setCopyStatus("");
+    clock.reset();
+    pausedByUserRef.current = false;
     setResetCount((n) => n + 1);
     onReset();
   }
@@ -125,6 +319,61 @@ export function InteractiveCaseShell({
         {subtitle ? <p className={styles.subtitle}>{subtitle}</p> : null}
       </header>
 
+      <div className={styles.sessionBar}>
+        <div className={styles.clockGroup}>
+          <span role="timer" aria-label="Tiempo de práctica" className={styles.clockTime}>
+            {formatClock(clock.seconds)}
+          </span>
+          {isSummaryStep ? (
+            <span className={styles.clockFinal}>Tiempo final</span>
+          ) : (
+            <button type="button" className={styles.toolbarBtn} onClick={handleClockToggle}>
+              {clock.running
+                ? "Pausar cronómetro"
+                : clock.seconds > 0
+                  ? "Reanudar cronómetro"
+                  : "Iniciar cronómetro"}
+            </button>
+          )}
+        </div>
+
+        <button
+          type="button"
+          className={styles.toolbarBtn}
+          aria-expanded={notesOpen}
+          aria-controls={notesPanelId}
+          onClick={() => setNotesOpen((open) => !open)}
+        >
+          {notes.trim().length > 0 ? "Notas rápidas (con apuntes)" : "Notas rápidas"}
+        </button>
+      </div>
+
+      {notesOpen ? (
+        <div id={notesPanelId} className={styles.notesPanel}>
+          <div className={styles.notesHeader}>
+            <label htmlFor={notesInputId} className={styles.notesLabel}>
+              Notas rápidas
+            </label>
+            <span className={styles.notesCount} aria-hidden="true">
+              {notes.length.toLocaleString("es-ES")} / {SIMULATOR_NOTES_MAX.toLocaleString("es-ES")}
+            </span>
+          </div>
+          <textarea
+            id={notesInputId}
+            className={styles.notesTextarea}
+            value={notes}
+            maxLength={SIMULATOR_NOTES_MAX}
+            rows={4}
+            placeholder="Estructura, supuestos, cálculos rápidos…"
+            aria-describedby={notesHintId}
+            onChange={(e) => handleNotesChange(e.target.value)}
+          />
+          <p id={notesHintId} className={styles.notesHint}>
+            Solo se guardan temporalmente en esta pestaña y se borran al cerrarla.
+          </p>
+        </div>
+      ) : null}
+
       <nav aria-label={`Pasos de ${title}`}>
         <ol className={styles.stepsNav}>
           {steps.map((step, index) => {
@@ -142,7 +391,7 @@ export function InteractiveCaseShell({
                   aria-current={index === currentStep ? "step" : undefined}
                   data-done={isStepDone ? "true" : undefined}
                   disabled={isDisabled}
-                  onClick={() => onStepChange(index)}
+                  onClick={() => handleShellStepChange(index)}
                 >
                   {isStepDone ? (
                     <span className={styles.stepCheck} aria-hidden="true">
@@ -158,6 +407,32 @@ export function InteractiveCaseShell({
         </ol>
       </nav>
 
+      {showRecoveryBanner && storedDraft ? (
+        <div className={styles.recoveryBanner} role="region" aria-label="Recuperar sesión anterior">
+          <div className={styles.recoveryHead}>
+            <Tag tone="accent" variant="mono">
+              Borrador guardado
+            </Tag>
+            <p className={styles.recoveryTitle}>Tienes una sesión sin terminar</p>
+          </div>
+          <p className={styles.recoveryCopy}>
+            Guardado en{" "}
+            {steps[storedDraft.currentStep]?.label ?? `paso ${storedDraft.currentStep + 1}`}, tiempo{" "}
+            {formatClock(storedDraft.seconds)}
+            {storedDraft.notes.trim() ? ", con notas rápidas" : ""}. Puedes reanudarla donde la
+            dejaste (el cronómetro empezará en pausa) o empezar de cero.
+          </p>
+          <div className={styles.recoveryActions}>
+            <button type="button" className={styles.btnPrimary} onClick={handleResumeDraft}>
+              Reanudar sesión
+            </button>
+            <button type="button" className={styles.btnGhost} onClick={handleDiscardDraft}>
+              Empezar de cero
+            </button>
+          </div>
+        </div>
+      ) : null}
+
       <div className={styles.workspace}>
         {visual ? <div className={styles.visualPanel}>{visual}</div> : null}
         <div
@@ -166,6 +441,8 @@ export function InteractiveCaseShell({
           tabIndex={-1}
           role="region"
           aria-label={steps[currentStep]?.label || undefined}
+          onInputCapture={handleBodyInteraction}
+          onChangeCapture={handleBodyInteraction}
         >
           {children}
         </div>
@@ -177,7 +454,7 @@ export function InteractiveCaseShell({
             <button
               type="button"
               className={styles.btnGhost}
-              onClick={() => onStepChange(currentStep - 1)}
+              onClick={() => handleShellStepChange(currentStep - 1)}
             >
               Atrás
             </button>
@@ -197,7 +474,7 @@ export function InteractiveCaseShell({
               type="button"
               className={styles.btnPrimary}
               disabled={!canNext}
-              onClick={() => onStepChange(currentStep + 1)}
+              onClick={() => handleShellStepChange(currentStep + 1)}
             >
               {currentStep === steps.length - 2 ? "Ver resumen" : "Siguiente paso"}
             </button>
@@ -210,6 +487,10 @@ export function InteractiveCaseShell({
           {copyStatus}
         </p>
       ) : null}
+
+      <p role="status" className="sr-only">
+        {clock.announcement}
+      </p>
 
       <p role="status" className="sr-only">
         {statusAnnouncement ?? ""}

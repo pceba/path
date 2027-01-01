@@ -1,11 +1,18 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useId, useMemo, useState, type FormEvent } from "react";
 import {
   InteractiveCaseShell,
   VerdictBanner,
+  type CaseShellDraftConfig,
   type SimulatorStepMeta,
 } from "@/components/exercises/InteractiveCaseShell";
+import {
+  isDraftRecord,
+  readDraftBoolean,
+  readDraftNullableString,
+  readDraftString,
+} from "@/lib/exercises/simulator-draft";
 import { gradeNumeric, type NumericGradeResult } from "@/lib/exercises/simulators";
 import { NumberField, RadioQuestion, SelectField } from "@/components/exercises/SimulatorFields";
 import sim from "@/components/exercises/simulator.module.css";
@@ -197,6 +204,39 @@ function GuardrailChartSvg({ highlightAlert }: { highlightAlert: boolean }) {
   );
 }
 
+type AbTestDraftPayload = {
+  sqlJoin: string;
+  sqlAgg: string;
+  sqlMature: string;
+  s1Checked: boolean;
+  liftInput: string;
+  zInput: string;
+  sigChoice: string | null;
+  s2Checked: boolean;
+  guardrailChoice: string | null;
+  s3Checked: boolean;
+  decisionChoice: string | null;
+  s4Checked: boolean;
+};
+
+function validateAbTestDraft(raw: unknown): AbTestDraftPayload | null {
+  if (!isDraftRecord(raw)) return null;
+  return {
+    sqlJoin: readDraftString(raw.sqlJoin),
+    sqlAgg: readDraftString(raw.sqlAgg),
+    sqlMature: readDraftString(raw.sqlMature),
+    s1Checked: readDraftBoolean(raw.s1Checked),
+    liftInput: readDraftString(raw.liftInput),
+    zInput: readDraftString(raw.zInput),
+    sigChoice: readDraftNullableString(raw.sigChoice),
+    s2Checked: readDraftBoolean(raw.s2Checked),
+    guardrailChoice: readDraftNullableString(raw.guardrailChoice),
+    s3Checked: readDraftBoolean(raw.s3Checked),
+    decisionChoice: readDraftNullableString(raw.decisionChoice),
+    s4Checked: readDraftBoolean(raw.s4Checked),
+  };
+}
+
 /** 4-step interactive SQL + A/B Experimentation lab for BiciSur. */
 export function AbTestSqlSimulator() {
   const uid = useId();
@@ -342,9 +382,75 @@ export function AbTestSqlSimulator() {
     );
   }
 
+  const draft = useMemo<CaseShellDraftConfig<AbTestDraftPayload>>(
+    () => ({
+      payload: {
+        sqlJoin,
+        sqlAgg,
+        sqlMature,
+        s1Checked,
+        liftInput,
+        zInput,
+        sigChoice,
+        s2Checked,
+        guardrailChoice,
+        s3Checked,
+        decisionChoice,
+        s4Checked,
+      },
+      hasProgress:
+        step > 0 ||
+        sqlJoin !== "" ||
+        sqlAgg !== "" ||
+        sqlMature !== "" ||
+        s1Checked ||
+        liftInput.trim().length > 0 ||
+        zInput.trim().length > 0 ||
+        sigChoice !== null ||
+        s2Checked ||
+        guardrailChoice !== null ||
+        s3Checked ||
+        decisionChoice !== null ||
+        s4Checked,
+      validatePayload: validateAbTestDraft,
+      onRestore(restoredStep, p) {
+        setStep(restoredStep);
+        setSqlJoin(p.sqlJoin);
+        setSqlAgg(p.sqlAgg);
+        setSqlMature(p.sqlMature);
+        setS1Checked(p.s1Checked);
+        setLiftInput(p.liftInput);
+        setZInput(p.zInput);
+        setSigChoice(p.sigChoice);
+        setS2Checked(p.s2Checked);
+        setGuardrailChoice(p.guardrailChoice);
+        setS3Checked(p.s3Checked);
+        setDecisionChoice(p.decisionChoice);
+        setS4Checked(p.s4Checked);
+        setAnnouncement("Sesión recuperada.");
+      },
+    }),
+    [
+      step,
+      sqlJoin,
+      sqlAgg,
+      sqlMature,
+      s1Checked,
+      liftInput,
+      zInput,
+      sigChoice,
+      s2Checked,
+      guardrailChoice,
+      s3Checked,
+      decisionChoice,
+      s4Checked,
+    ],
+  );
+
   return (
     <InteractiveCaseShell
       industrySlug="data-science"
+      draft={draft}
       eyebrow="Simulador interactivo (datos ficticios para practicar)"
       title="Laboratorio SQL y evaluación de test A/B: BiciSur"
       subtitle="Construye la consulta sin sesgos, calcula el estadístico z, detecta el guardrail roto en el gráfico y formula tu recomendación al equipo de producto."
