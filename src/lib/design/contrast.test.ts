@@ -209,6 +209,13 @@ export const PAIRS: Pair[] = [
   U("--color-focus", "--color-surface"),
   U("--color-border-control", "--color-bg", "input, select, textarea edge"),
   U("--color-border-control", "--color-surface"),
+  U("--color-chart-axis", "--color-bg", "chart baseline axis"),
+  U("--color-chart-axis", "--color-surface"),
+  U("--color-chart-border", "--color-bg", "chart bar border"),
+  U("--color-chart-border", "--color-sunken"),
+  U("--color-chart-support-border", "--color-bg", "salvia chart border"),
+  U("--color-chart-support-border", "--color-surface"),
+  U("--color-chart-separator", "--color-text", "adjacent chart segment separator"),
 ];
 
 /** Alpha of the tint used by each translucent background (matches the CSS that uses it). */
@@ -250,6 +257,13 @@ describe("contrast: tokens.css (light, .inverse)", () => {
         const label = `${p.fg} on ${p.bg}${p.under ? ` over ${p.under}` : ""}`;
         it(`${label} >= ${p.min}:1`, () => {
           expect(measure(p, theme)).toBeGreaterThanOrEqual(p.min);
+        });
+      }
+      if (theme === "light") {
+        it("--color-chart-support-border on --color-support >= 3:1", () => {
+          expect(
+            measure(U("--color-chart-support-border", "--color-support"), "light"),
+          ).toBeGreaterThanOrEqual(3);
         });
       }
     });

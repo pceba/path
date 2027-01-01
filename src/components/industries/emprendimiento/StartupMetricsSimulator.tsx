@@ -119,6 +119,9 @@ function CapTableVisual({
             <g clipPath={`url(#${clipId})`}>
               <rect x={xA} y={barY} width={wA} height={barH} className={styles.segCofounderA} />
               <rect x={xB} y={barY} width={wB} height={barH} className={styles.segCofounderB} />
+              {wA > 0 && wB > 0 ? (
+                <line x1={xB} y1={barY} x2={xB} y2={barY + barH} className={styles.segSeparator} />
+              ) : null}
               <rect x={xEsop} y={barY} width={wEsop} height={barH} className={styles.segEsop} />
               <rect x={xInv} y={barY} width={wInv} height={barH} className={styles.segInvestor} />
             </g>

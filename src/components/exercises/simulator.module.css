@@ -32,12 +32,12 @@
   overflow: visible;
 }
 .svgAxis {
-  stroke: var(--color-rule);
+  stroke: var(--color-chart-axis);
   stroke-width: 1;
 }
 .svgBarPending {
   fill: var(--color-sunken);
-  stroke: var(--color-rule);
+  stroke: var(--color-chart-border);
   stroke-width: 1;
   stroke-dasharray: 4 3;
 }

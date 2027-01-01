@@ -144,12 +144,16 @@ covered by the same test.
 
 ### Borders: pick by role, not by look
 
-| Token                    | Role                                                                                                                                                     |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--color-border`         | hairline between regions (card, header, table row). Decorative, no 3:1 duty.                                                                             |
-| `--color-rule`           | stronger divider and hover border.                                                                                                                       |
-| `--color-border-control` | edge of an interactive control (input, select, textarea). ≥ 3:1 (WCAG 1.4.11).                                                                           |
-| `--color-border-dashed`  | **every** dashed edge (empty state, "not yet" tag, muted card). One token, so the same empty state looks the same on every page. Today = `--color-rule`. |
+| Token                          | Role                                                                                                                                                     |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--color-border`               | hairline between regions (card, header, table row). Decorative, no 3:1 duty.                                                                             |
+| `--color-rule`                 | stronger divider and hover border.                                                                                                                       |
+| `--color-border-control`       | edge of an interactive control (input, select, textarea). ≥ 3:1 (WCAG 1.4.11).                                                                           |
+| `--color-border-dashed`        | **every** dashed edge (empty state, "not yet" tag, muted card). One token, so the same empty state looks the same on every page. Today = `--color-rule`. |
+| `--color-chart-axis`           | chart baseline axes (≥ 3:1 against bg and surface, WCAG 1.4.11). Today = `--color-border-control`.                                                       |
+| `--color-chart-border`         | pending and neutral chart bar borders (≥ 3:1 against bg and sunken, WCAG 1.4.11). Today = `--color-border-control`.                                      |
+| `--color-chart-support-border` | deep olive border for salvia (`--color-support`) chart bars and legend swatches (≥ 3:1 against bg, surface and light support fill).                      |
+| `--color-chart-separator`      | panel-colored separator dividing adjacent dark chart segments (≥ 3:1 against `--color-text`). Today = `--color-bg`.                                      |
 
 ### Primary button: ink or teal
 
@@ -217,6 +221,13 @@ the surface named after "over" (in sRGB: a close approximation of the oklch mix)
 | `--color-focus` | `--color-surface` | 3 | 7.33 | 6.90 | |
 | `--color-border-control` | `--color-bg` | 3 | 3.37 | 4.48 | input, select, textarea edge |
 | `--color-border-control` | `--color-surface` | 3 | 3.86 | 3.74 | |
+| `--color-chart-axis` | `--color-bg` | 3 | 3.37 | 4.48 | chart baseline axis |
+| `--color-chart-axis` | `--color-surface` | 3 | 3.86 | 3.74 | |
+| `--color-chart-border` | `--color-bg` | 3 | 3.37 | 4.48 | chart bar border |
+| `--color-chart-border` | `--color-sunken` | 3 | 3.09 | 4.75 | |
+| `--color-chart-support-border` | `--color-bg` | 3 | 5.40 | 5.72 | salvia chart border |
+| `--color-chart-support-border` | `--color-surface` | 3 | 6.18 | 4.77 | |
+| `--color-chart-separator` | `--color-text` | 3 | 15.10 | 14.66 | adjacent chart segment separator |
 
 Decorative, no minimum: `--color-border` on `--color-bg` is about 1.1:1 and `--color-rule` about
 1.4:1 in light. That is deliberate (hairlines, not content); anything the user must find uses

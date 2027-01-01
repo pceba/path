@@ -12,7 +12,7 @@
 
 .svgBarMultPos {
   fill: var(--color-support);
-  stroke: var(--color-rule);
+  stroke: var(--color-chart-support-border);
   stroke-width: 1;
 }
 
@@ -22,7 +22,7 @@
 
 .svgBarMultZero {
   fill: var(--color-sunken);
-  stroke: var(--color-rule);
+  stroke: var(--color-chart-border);
   stroke-width: 1;
 }
 
