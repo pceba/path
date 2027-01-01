@@ -7,11 +7,22 @@ import { nextStepsIcs, toCsv } from "@/lib/tracker/insights";
 import type { Application } from "@/lib/tracker/types";
 
 /** Everything is generated in the browser from the entries on screen; nothing is uploaded. */
-export function ExportBar({ items }: { items: Application[] }) {
+export function ExportBar({
+  items,
+  onImport,
+}: {
+  items: Application[];
+  onImport?: (opener: HTMLElement) => void;
+}) {
   const hasItems = items.length > 0;
   const hasDated = nextStepsIcs(items) !== null;
   return (
     <>
+      {onImport ? (
+        <Button variant="secondary" onClick={(e) => onImport(e.currentTarget)}>
+          Importar CSV
+        </Button>
+      ) : null}
       <Button
         variant="secondary"
         disabled={!hasItems}

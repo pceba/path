@@ -51,6 +51,18 @@ export function RemoteTracker({
           return SAVE_ERROR;
         }
       },
+      async importBatch(drafts) {
+        try {
+          const r = await importApplications(drafts);
+          if (r.error || !r.items) {
+            return { error: r.error ?? SAVE_ERROR, count: 0 };
+          }
+          setItems((cur) => [...cur, ...r.items!].sort(byCreated));
+          return { error: null, count: r.items.length };
+        } catch {
+          return { error: SAVE_ERROR, count: 0 };
+        }
+      },
       async update(id, draft) {
         try {
           const r = await updateApplication(id, draft);

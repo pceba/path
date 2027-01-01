@@ -37,6 +37,9 @@ export const LIMITS = {
   notes: 2000,
 } as const;
 
+/** Maximum number of applications accepted in a single batch import. */
+export const MAX_IMPORT = 200;
+
 /** What the user types / what is stored, minus bookkeeping. Empty optionals are `null`. */
 export interface ApplicationDraft {
   firm: string;

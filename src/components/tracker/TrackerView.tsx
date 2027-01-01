@@ -44,6 +44,7 @@ import { Icon } from "@/components/icons";
 import type { CompanyRef } from "@/lib/companies/match";
 import { ApplicationCard, applicationCardClass, formatDay } from "./ApplicationCard";
 import { ApplicationForm } from "./ApplicationForm";
+import CsvImportDialog from "./CsvImportDialog";
 import { ExportBar } from "./ExportBar";
 import { TrackerTable } from "./TrackerTable";
 import { UndoBar } from "./UndoBar";
@@ -52,6 +53,7 @@ import styles from "./tracker.module.css";
 /** Where the data lives and how to change it. Returns an error message, or null on success. */
 export interface TrackerActions {
   add(draft: ApplicationDraft): Promise<string | null>;
+  importBatch(drafts: ApplicationDraft[]): Promise<{ error: string | null; count: number }>;
   update(id: string, draft: ApplicationDraft): Promise<string | null>;
   move(id: string, stage: Stage, appliedOn?: string): Promise<string | null>;
   remove(id: string): Promise<string | null>;
@@ -107,6 +109,8 @@ export function TrackerView({
   const [panel, setPanel] = useState<Panel>(() =>
     initialEditId && initialEditId !== "new" ? initialEditId : null,
   );
+  const [importOpen, setImportOpen] = useState(false);
+  const [importSummary, setImportSummary] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [sector, setSector] = useState<SectorFilter>("all");
   const [query, setQuery] = useState("");
@@ -128,6 +132,17 @@ export function TrackerView({
   const internalRootRef = useRef<HTMLDivElement>(null);
   const rootRef = containerRef ?? internalRootRef;
   const openerRef = useRef<HTMLElement | null>(null);
+  const importOpenerRef = useRef<HTMLElement | null>(null);
+
+  const openImporter = useCallback((opener?: HTMLElement | null) => {
+    importOpenerRef.current =
+      opener ??
+      (typeof document !== "undefined" ? (document.activeElement as HTMLElement | null) : null);
+    setImportSummary(null);
+    setImportOpen(true);
+  }, []);
+
+  useReturnFocus(importOpen, importOpenerRef, rootRef, { preventScroll: true });
 
   const openPanel = useCallback((next: Panel, opener?: HTMLElement | null) => {
     openerRef.current =
@@ -356,13 +371,19 @@ export function TrackerView({
       ) : null}
       {banner}
       {error ? <Notice tone="alert">{error}</Notice> : null}
+      {importSummary ? <Notice tone="status">{importSummary}</Notice> : null}
 
       {items.length === 0 && !form ? (
         <EmptyState
           headingLevel="h2"
           title="Aún no has añadido ninguna candidatura"
           action={
-            <Button onClick={(e) => openPanel("new", e.currentTarget)}>Añadir la primera</Button>
+            <>
+              <Button onClick={(e) => openPanel("new", e.currentTarget)}>Añadir la primera</Button>
+              <Button variant="secondary" onClick={(e) => openImporter(e.currentTarget)}>
+                Importar desde CSV
+              </Button>
+            </>
           }
         >
           Apunta a qué empresas te presentas y en qué fase está cada una. Así ves de un vistazo qué
@@ -520,7 +541,7 @@ export function TrackerView({
                   Añadir candidatura
                 </Button>
               </span>
-              <ExportBar items={items} />
+              <ExportBar items={items} onImport={(opener) => openImporter(opener)} />
             </div>
           </div>
 
@@ -629,6 +650,22 @@ export function TrackerView({
           )}
         </>
       )}
+      {importOpen ? (
+        <CsvImportDialog
+          open={importOpen}
+          onClose={() => setImportOpen(false)}
+          existingItems={items}
+          onImport={async (drafts, summaryMessage) => {
+            const result = await actions.importBatch(drafts);
+            if (result.error) {
+              return result;
+            }
+            setError(null);
+            setImportSummary(summaryMessage);
+            return result;
+          }}
+        />
+      ) : null}
     </div>
   );
 }

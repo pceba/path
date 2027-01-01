@@ -3,7 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { fetchTrackedRefs } from "./query";
 import type { TrackedRef } from "./tracked-refs";
-import { STAGE_SLUGS, type Application, type Stage } from "./types";
+import { MAX_IMPORT, STAGE_SLUGS, type Application, type Stage } from "./types";
 import { isValidDate, validateDraft } from "./validate";
 
 /** Result of a write. `item(s)` are the rows as stored, so the client shows what the DB holds. */
@@ -12,7 +12,6 @@ type ItemsResult = { error: string | null; items?: Application[] };
 
 const COLUMNS =
   "id, firm, industry, role, stage, applied_on, next_step, next_step_on, url, notes, created_at, updated_at";
-const MAX_IMPORT = 200;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const NOT_SIGNED_IN = "Inicia sesión para guardar en tu cuenta.";

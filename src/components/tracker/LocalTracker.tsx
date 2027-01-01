@@ -3,8 +3,8 @@
 import { useMemo } from "react";
 import { newId } from "@/lib/tracker/store";
 import type { CompanyRef } from "@/lib/companies/match";
-import type { Application } from "@/lib/tracker/types";
-import { isValidDate } from "@/lib/tracker/validate";
+import { MAX_IMPORT, type Application } from "@/lib/tracker/types";
+import { isValidDate, validateDraft } from "@/lib/tracker/validate";
 import { TrackerView, type TrackerActions } from "./TrackerView";
 import { useLocalApplications } from "./useLocalApplications";
 
@@ -26,6 +26,22 @@ export function LocalTracker({
         const now = new Date().toISOString();
         save([...current(), { ...draft, id: newId(), created_at: now, updated_at: now }]);
         return null;
+      },
+      async importBatch(drafts) {
+        const valid = drafts
+          .slice(0, MAX_IMPORT)
+          .map((d) => validateDraft(d))
+          .flatMap((r) => (r.ok ? [r.value] : []));
+        if (valid.length === 0) return { error: null, count: 0 };
+        const now = new Date().toISOString();
+        const added: Application[] = valid.map((draft) => ({
+          ...draft,
+          id: newId(),
+          created_at: now,
+          updated_at: now,
+        }));
+        save([...current(), ...added]);
+        return { error: null, count: added.length };
       },
       async update(id, draft) {
         save(current().map((a) => (a.id === id ? touch({ ...a, ...draft }) : a)));

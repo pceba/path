@@ -606,3 +606,207 @@
   inline-size: var(--tap);
   text-align: end;
 }
+
+/* CSV import dialog */
+.csvRoot {
+  display: grid;
+  gap: var(--space-5);
+  min-inline-size: 0;
+}
+.csvIntro {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.csvPicker {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px dashed var(--color-border-dashed);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg);
+}
+.csvFileLabel {
+  display: grid;
+  gap: var(--space-2);
+  inline-size: 100%;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+.csvFileInput {
+  inline-size: 100%;
+  min-block-size: var(--tap);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+.csvFileInput:focus-visible {
+  outline: var(--focus-ring-w) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+.csvHint {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.csvFileBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+}
+.csvFileMeta {
+  display: grid;
+  gap: var(--space-0-5);
+  min-inline-size: 0;
+}
+.csvFileName {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+.csvFileStats {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  font-variant-numeric: var(--numeric-tabular);
+}
+.csvSection {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+.csvSectionTitle {
+  margin: 0;
+  font: 600 var(--text-sm) / 1.4 var(--font-sans);
+  color: var(--color-text);
+}
+.csvMappingGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: var(--space-3);
+}
+.csvMappingCard {
+  display: grid;
+  gap: var(--space-1-5);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+  min-inline-size: 0;
+}
+.csvMappingHeader {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+.csvMappingSample {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.csvControlsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.csvCheckboxLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--tap);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  cursor: pointer;
+}
+.csvCheckbox {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+.csvSummaryTags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.csvPreviewWrap {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  max-block-size: 18rem;
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+.csvPreviewTable {
+  inline-size: 100%;
+  min-inline-size: 38rem;
+  border-collapse: collapse;
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+.csvPreviewTable thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-raised);
+  padding: var(--space-2) var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+  background: var(--color-sunken);
+  color: var(--color-text);
+  font-weight: 600;
+  text-align: start;
+  white-space: nowrap;
+}
+.csvPreviewTable tbody td {
+  padding: var(--space-2) var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+  color: var(--color-text-body);
+  vertical-align: top;
+}
+.csvPreviewTable tbody tr:last-child td {
+  border-block-end: 0;
+}
+.csvRowInvalid td {
+  background: color-mix(in oklch, var(--color-danger) 6%, var(--color-surface));
+}
+.csvRowMuted td {
+  background: var(--color-bg);
+}
+.csvRowFirm {
+  font-weight: 600;
+  color: var(--color-text);
+}
+.csvRowDetail {
+  color: var(--color-text-muted);
+}
+.csvRowError {
+  color: var(--color-danger);
+}
+.csvFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border);
+}
