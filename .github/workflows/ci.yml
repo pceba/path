@@ -64,32 +64,28 @@ jobs:
             HEAD="${GITHUB_SHA}"
             LAST_RUN_SHA=""
             if runs_json="$(gh api -H "Accept: application/vnd.github+json" \
-              "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?branch=main&event=push&status=completed&per_page=100")"; then
+              "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=100")"; then
               LAST_RUN_SHA="$(printf '%s\n' "$runs_json" | jq -r --arg run_id "${GITHUB_RUN_ID:-}" '
                 [.workflow_runs[]?
                   | select(
                       .status == "completed"
-                      and .conclusion != null
-                      and .conclusion != "cancelled"
-                      and .conclusion != "skipped"
-                      and .conclusion != "startup_failure"
-                      and .conclusion != "stale"
+                      and .conclusion == "success"
                       and ((.id | tostring) != $run_id)
                     )
                 ][0].head_sha // empty
               ' || true)"
             else
-              echo "Warning: failed to query completed CI runs; falling back to github.event.before."
+              echo "Warning: failed to query successful CI runs; falling back to full CI verification."
             fi
 
             if [[ "$LAST_RUN_SHA" =~ ^[0-9a-fA-F]{40}$ ]] \
               && git cat-file -e "${LAST_RUN_SHA}^{commit}" 2>/dev/null \
               && git merge-base --is-ancestor "$LAST_RUN_SHA" "$HEAD" 2>/dev/null; then
               BASE="$LAST_RUN_SHA"
-              echo "Resolved main push diff base from last completed CI run: BASE=$BASE HEAD=$HEAD"
+              echo "Resolved main push diff base from last successful CI run: BASE=$BASE HEAD=$HEAD"
             else
-              BASE="$EVENT_BEFORE"
-              echo "Falling back to github.event.before for main push diff base: BASE=$BASE HEAD=$HEAD (API candidate: ${LAST_RUN_SHA:-none})"
+              BASE=""
+              echo "No valid successful CI run base found for main push; running all CI jobs (API candidate: ${LAST_RUN_SHA:-none})."
             fi
           else
             BASE="$EVENT_BEFORE"
