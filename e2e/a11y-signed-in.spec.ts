@@ -560,7 +560,7 @@ test.describe("signed in", () => {
 
   test("/alertas points a signed-in visitor straight to their alerts", async ({ page }) => {
     await page.goto("/alertas");
-    await expect(page.getByRole("link", { name: "Gestionar alertas" })).toHaveAttribute(
+    await expect(page.getByRole("link", { name: "Activar alertas" })).toHaveAttribute(
       "href",
       "/cuenta/alertas",
     );
