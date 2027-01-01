@@ -5,9 +5,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { fileURLToPath } from "node:url";
 
-const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 const SCRIPT_PATH = path.join(REPO_ROOT, "scripts/check-wasm-stamp.mjs");
 
 const REQUIRED_ARTIFACTS = [
