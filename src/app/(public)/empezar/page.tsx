@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { SceneCards, type SceneCard } from "@/components/art/SceneCards";
 import { ResumeStudyBanner } from "@/components/study/ResumeStudyBanner";
+import { LinkList, type LinkListItem } from "@/components/ui/LinkList";
 import { Page } from "@/components/ui/Page";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ROUTES } from "@/components/ui/site-data";
@@ -18,33 +18,33 @@ export const metadata: Metadata = {
  * answer is the destination, so nothing is stored, no JavaScript is needed, and a keyboard or
  * screen reader gets a list of five links. Order follows how far along someone is.
  */
-const EXITS: readonly SceneCard[] = [
+const EXITS: readonly LinkListItem[] = [
   {
-    title: "No sé qué industria encaja conmigo",
+    label: "No sé qué industria encaja conmigo",
     eyebrow: "Diagnóstico",
     text: "Ocho preguntas para ordenar las industrias según tú. No guardamos tus respuestas.",
     href: ROUTES.diagnostic,
   },
   {
-    title: "Ya tengo CV y busco ofertas",
+    label: "Ya tengo CV y busco ofertas",
     eyebrow: "Encaje",
     text: "Tu CV frente a industrias y ofertas. Se procesa en tu navegador y no sale de él.",
     href: ROUTES.fit,
   },
   {
-    title: "Quiero repasar pruebas y ejercicios",
+    label: "Quiero repasar pruebas y ejercicios",
     eyebrow: "Preparación",
     text: "Guías de las seis pruebas, ejercicios sin IA y práctica para preparar cada fase.",
     href: ROUTES.prep,
   },
   {
-    title: "Quiero conocer gente o clubes",
+    label: "Quiero conocer gente o clubes",
     eyebrow: "Comunidad",
     text: "Preguntas de otros estudiantes, práctica en pareja (18+) y asociaciones.",
     href: ROUTES.community,
   },
   {
-    title: "Quiero un plan de estudio por fechas",
+    label: "Quiero un plan de estudio por fechas",
     eyebrow: "Mi estudio",
     text: "Elige tu industria, fija la fecha objetivo y guarda tu avance en este navegador.",
     href: ROUTES.study,
@@ -64,7 +64,7 @@ export default function EmpezarPage() {
         <Heading level="h2" id="empezar-question">
           Hoy me pasa esto
         </Heading>
-        <SceneCards items={EXITS} />
+        <LinkList items={EXITS} columns />
       </section>
     </Page>
   );

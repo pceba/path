@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { SceneCards, type SceneCard } from "@/components/art/SceneCards";
 import { PREP_PHOTOS } from "@/components/guide/prep-photos";
 import { PrepLibrary, type PrepCard } from "@/components/library/PrepLibrary";
 import { ResumeStudyBanner } from "@/components/study/ResumeStudyBanner";
+import { LinkList, type LinkListItem } from "@/components/ui/LinkList";
 import { Page } from "@/components/ui/Page";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ROUTES } from "@/components/ui/site-data";
@@ -16,35 +16,35 @@ export const metadata: Metadata = {
 };
 
 /** Everything inside Preparación but the guides, which have their own section below. */
-const AREAS: readonly SceneCard[] = [
+const AREAS: readonly LinkListItem[] = [
   {
     href: ROUTES.study,
-    title: "Mi estudio y plan",
+    label: "Mi estudio y plan",
     text: "Plan para tu entrevista, progreso por sector, apuntes y cola de repaso.",
   },
   {
     href: ROUTES.cvBlock,
-    title: "CV y carta",
+    label: "CV y carta",
     text: "Guía, reglas por sector y plantillas, con la revisión del CV con IA.",
   },
   {
     href: ROUTES.exercises,
-    title: "Ejercicios sin IA",
+    label: "Ejercicios sin IA",
     text: "Gimnasio de cálculo mental, lectura de gráficos y un ejercicio guiado por industria.",
   },
   {
     href: ROUTES.questionBank,
-    title: "Banco de preguntas",
+    label: "Banco de preguntas",
     text: "Preguntas tipo y una rúbrica que puedes imprimir.",
   },
   {
     href: ROUTES.practiceAi,
-    title: "Práctica con IA",
+    label: "Práctica con IA",
     text: "Entrevistas simuladas con tu propia clave, que no sale de tu navegador.",
   },
   {
     href: ROUTES.resources,
-    title: "Recursos",
+    label: "Recursos",
     text: "Biblioteca de material externo revisado, con la fecha de revisión.",
   },
 ];
@@ -80,7 +80,7 @@ export default function PreparationIndex() {
           <h2 id="areas" className={styles.title}>
             Qué hay en Preparación
           </h2>
-          <SceneCards items={AREAS} />
+          <LinkList items={AREAS} columns />
         </section>
 
         <section aria-labelledby="guias-titulo" id="guias" className={styles.section}>

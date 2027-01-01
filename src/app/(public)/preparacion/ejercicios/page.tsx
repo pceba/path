@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { INDUSTRIES, pageHref } from "../../../../../content/catalog";
-import { SceneCards, type SceneCard } from "@/components/art/SceneCards";
 import { LazyExhibitDrill } from "@/components/exercises/LazyExhibitDrill";
 import { LazyFlashcardDrill } from "@/components/exercises/LazyFlashcardDrill";
 import { LazyMathDrill } from "@/components/exercises/LazyMathDrill";
 import { INDUSTRY_NOTES } from "@/components/home/industries/notes";
 import { HubExerciseStatus } from "@/components/study/HubExerciseStatus";
+import { LinkList, type LinkListItem } from "@/components/ui/LinkList";
 import { Page } from "@/components/ui/Page";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ROUTES } from "@/components/ui/site-data";
@@ -19,15 +19,15 @@ export const metadata: Metadata = {
     "Gimnasio interactivo de cálculo mental para casos y finanzas, y los ejercicios guiados de cada industria. Sin cuenta y sin clave.",
 };
 
-const CROSS_LINKS: readonly SceneCard[] = [
+const CROSS_LINKS: readonly LinkListItem[] = [
   {
     href: ROUTES.questionBank,
-    title: "Banco de preguntas",
+    label: "Banco de preguntas",
     text: "Preguntas de caso, técnicas y de comportamiento con rúbrica imprimible.",
   },
   {
     href: ROUTES.practiceAi,
-    title: "Práctica con IA",
+    label: "Práctica con IA",
     text: "Simula una entrevista completa por escrito usando tu propia clave de IA.",
   },
 ];
@@ -146,7 +146,7 @@ export default function PageExercises() {
           <h2 id="otras-practicas-h" className={styles.sectionTitle}>
             Otras formas de practicar
           </h2>
-          <SceneCards items={CROSS_LINKS} />
+          <LinkList items={CROSS_LINKS} columns />
         </section>
       </div>
     </Page>
