@@ -33,16 +33,18 @@ export async function completeOnboarding(formData: FormData) {
   const parsed = parseProfileForm(formData);
   if (!parsed.ok) redirect(onboardingRedirectUrl(safeNext, parsed.error));
 
-  const { error: consentError } = await supabase.from("consents").insert({
-    user_id: user.id,
-    privacy_version: LEGAL_VERSIONS.privacy,
-    terms_version: LEGAL_VERSIONS.terms,
-    marketing_opt_in: formData.get("marketing_opt_in") === "on",
-  });
-  const { error } = await supabase
-    .from("profiles")
-    .update({ ...parsed.data, onboarded_at: new Date().toISOString() })
-    .eq("id", user.id);
+  const [{ error: consentError }, { error }] = await Promise.all([
+    supabase.from("consents").insert({
+      user_id: user.id,
+      privacy_version: LEGAL_VERSIONS.privacy,
+      terms_version: LEGAL_VERSIONS.terms,
+      marketing_opt_in: formData.get("marketing_opt_in") === "on",
+    }),
+    supabase
+      .from("profiles")
+      .update({ ...parsed.data, onboarded_at: new Date().toISOString() })
+      .eq("id", user.id),
+  ]);
   if (consentError || error) redirect(onboardingRedirectUrl(safeNext, "guardar"));
   redirect(safeNext);
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { requireOnboardedAccount } from "../onboarding";
+import { requireOnboardedAccountWith } from "../onboarding";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Notice } from "@/components/ui/Notice";
@@ -19,12 +19,11 @@ export const metadata: Metadata = { title: "Ofertas guardadas", robots: { index:
  * /cuenta to sign-in).
  */
 export default async function GuardadosPage() {
-  const { supabase } = await requireOnboardedAccount("/cuenta/guardados");
-
-  const [items, trackedRefs] = await Promise.all([
-    fetchSavedItems(supabase),
-    fetchTrackedRefs(supabase),
-  ]);
+  const {
+    data: [items, trackedRefs],
+  } = await requireOnboardedAccountWith("/cuenta/guardados", ({ supabase }) =>
+    Promise.all([fetchSavedItems(supabase), fetchTrackedRefs(supabase)]),
+  );
 
   return (
     <Page wide>

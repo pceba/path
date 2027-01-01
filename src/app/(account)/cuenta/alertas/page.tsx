@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { requireOnboardedAccount } from "../onboarding";
+import { requireOnboardedAccountWith } from "../onboarding";
 import { Checkbox, Panel } from "@/components/ui/Form";
 import { Notice } from "@/components/ui/Notice";
 import { Page } from "@/components/ui/Page";
@@ -47,12 +47,14 @@ export default async function AlertasPage({ searchParams }: { searchParams: Sear
   const contextQs = contextParams.toString();
   const nextPath = contextQs ? `/cuenta/alertas?${contextQs}` : "/cuenta/alertas";
 
-  const { supabase } = await requireOnboardedAccount(nextPath);
-
-  const { data: sub } = await supabase
-    .from("alert_subscriptions")
-    .select("industries, roles, skills, locations, remote, active")
-    .maybeSingle();
+  const {
+    data: { data: sub },
+  } = await requireOnboardedAccountWith(nextPath, ({ supabase }) =>
+    supabase
+      .from("alert_subscriptions")
+      .select("industries, roles, skills, locations, remote, active")
+      .maybeSingle(),
+  );
 
   const live = process.env.ALERTS_LIVE === "true";
   const error = sp.error ? (ERRORS[sp.error] ?? null) : null;
