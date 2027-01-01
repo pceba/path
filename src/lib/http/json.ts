@@ -116,7 +116,10 @@ function getAllowedOrigins(request: Request): Set<string> {
  * Defense-in-depth CSRF and media-type guard for mutating JSON route handlers.
  * Rejects cross-origin / sibling-subdomain requests with 403 and non-JSON media types with 415.
  */
-function validateJsonRequest(request: Request, options: ReadJsonOptions = {}): Response | null {
+export function validateJsonRequest(
+  request: Request,
+  options: ReadJsonOptions = {},
+): Response | null {
   const secFetchSite = request.headers.get("sec-fetch-site");
   if (secFetchSite !== null && secFetchSite.trim().toLowerCase() !== "same-origin") {
     return failure(403, "Origen de solicitud no permitido.");
@@ -165,7 +168,7 @@ export async function readJsonObject(
   } catch {
     return { ok: false, response: failure(400, "La solicitud no tiene un formato JSON válido.") };
   }
-  if (!body || typeof body !== "object") {
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
     return { ok: false, response: failure(400, "La solicitud no tiene un formato válido.") };
   }
   return { ok: true, body: body as Record<string, unknown> };

@@ -2,27 +2,29 @@ import type { NextRequest } from "next/server";
 import { requireSignedInSupabase } from "@/lib/admin/api";
 import { mapMfaError, normalizeTotpCode } from "@/lib/admin/mfa";
 import { isValidUuid } from "@/lib/admin/validation";
-import { failure, success } from "@/lib/http/json";
+import { failure, readJsonObject, success } from "@/lib/http/json";
 
 /**
- * Verifies a 6-digit TOTP code for the active signed-in user through the cookie-bound server
+ * Verifies a 6-digit TOTP code for the active signed-in admin through the cookie-bound server
  * Supabase client, upgrading the session cookie to `aal2` on success.
  */
 export async function POST(request: NextRequest) {
+  const read = await readJsonObject(request);
+  if (!read.ok) return read.response;
+
   const auth = await requireSignedInSupabase();
   if (!auth.ok) return auth.response;
   const { supabase } = auth;
 
-  let body: Record<string, unknown>;
-  try {
-    const parsed = (await request.json()) as unknown;
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      return failure(400, "La solicitud no tiene un formato válido.");
-    }
-    body = parsed as Record<string, unknown>;
-  } catch {
-    return failure(400, "La solicitud no tiene un formato válido.");
+  const { data: hasAdminRole, error: roleError } = await supabase.rpc("has_admin_role");
+  if (roleError) {
+    return failure(500, "No hemos podido comprobar tus permisos de acceso. Inténtalo de nuevo.");
   }
+  if (hasAdminRole !== true) {
+    return failure(403, "Tu cuenta no tiene un rol de administración asignado en Path.");
+  }
+
+  const { body } = read;
 
   const factorId = typeof body.factorId === "string" ? body.factorId.trim() : "";
   if (!isValidUuid(factorId)) {

@@ -1,16 +1,28 @@
+import type { NextRequest } from "next/server";
 import { requireSignedInSupabase } from "@/lib/admin/api";
 import { normalizeTotpQrCode } from "@/lib/admin/mfa";
-import { failure, success } from "@/lib/http/json";
+import { failure, success, validateJsonRequest } from "@/lib/http/json";
 
 /**
- * Starts inline TOTP enrollment for a signed-in user at the `/admin` gate.
+ * Starts inline TOTP enrollment for a signed-in admin at the `/admin` gate.
  * Cleans up any stale unverified TOTP factors so an abandoned setup never blocks a retry,
  * and falls back to `"verify"` mode if a verified TOTP factor already exists.
  */
-export async function POST() {
+export async function POST(request: NextRequest) {
+  const guardResponse = validateJsonRequest(request);
+  if (guardResponse) return guardResponse;
+
   const auth = await requireSignedInSupabase();
   if (!auth.ok) return auth.response;
   const { supabase } = auth;
+
+  const { data: hasAdminRole, error: roleError } = await supabase.rpc("has_admin_role");
+  if (roleError) {
+    return failure(500, "No hemos podido comprobar tus permisos de acceso. Inténtalo de nuevo.");
+  }
+  if (hasAdminRole !== true) {
+    return failure(403, "Tu cuenta no tiene un rol de administración asignado en Path.");
+  }
 
   const { data: factorsData, error: listError } = await supabase.auth.mfa.listFactors();
   if (listError) {
