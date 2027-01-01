@@ -1,15 +1,15 @@
 # PROGRESS
 
-Last updated: 2026-12-31 (PR batch `#152`–`#210`, 57 merged, 29/29 Supabase migrations live)
+Last updated: 2027-01-01 (Spanish UI copy cleanup & CI guardrail)
 
 ## Current step
 
-Integrated 57 PRs across `#152`–`#210` (closing `#155` and `#174` as superseded by `#171` and
-`#199`) with `main` CI (`check`, `supabase-rls`, `ci-gate`) and `Security` green. Highlights:
-Vercel `main`-only deploys + CI/hooks hardening (`#152`–`#162`), lazy `cw_pdf_wasm` split &
-`cw-match` top-K (`#186`, `#196`, `#208`), 6 Supabase migrations (`#164`, `#178`, `#195`, `#198`,
-`#200`, `#204`) applied in prod, inline `/admin` TOTP (`#183`), UI leaf imports + Turbopack CSS
-chunking + 6 static public routes (`#202`, `#206`, `#210`), and a11y/copy/UX cleanup.
+Rewrote leaked English UI copy (`Tracker`, `Exhibit Drill`, `BYOK`, `Newsletter`, `Flags`/`flag`,
+`MFA`, raw `founder` reviewer slugs) across public UI components, routes, share formatter, admin
+panel/API, 7 metadata files, and 16 MDX guides to plain Spanish (`tú`, direct, no hype). Added
+zero-dependency `scripts/ops/check-spanish-copy.mjs` + unit tests and wired it into `npm run verify`
+and `.github/workflows/ci.yml`. Updated Vitest and Playwright specs; `npm run verify`, `next build`,
+bundle budget, and `e2e:smoke` are green.
 
 ## Next task
 

@@ -6,7 +6,7 @@ test("announcement: shown on a landing, dismissible, stays dismissed without a f
   await page.goto("/");
   const banner = page.getByRole("complementary", { name: "Aviso destacado" });
   await expect(banner).toBeVisible();
-  const link = banner.getByRole("link", { name: /Tracker de candidaturas/ });
+  const link = banner.getByRole("link", { name: /^Candidaturas/ });
   await expect(link).toBeVisible();
   await banner.getByRole("button", { name: "Cerrar el aviso" }).click();
   await expect(banner).toHaveCount(0);

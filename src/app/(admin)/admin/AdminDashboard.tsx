@@ -218,20 +218,20 @@ export function AdminDashboard({
       };
       if (!res.ok || !json.ok || !json.flag) {
         setFeedback({
-          message: json.error ?? "No se pudo actualizar el flag.",
+          message: json.error ?? "No se pudo actualizar el indicador.",
           tone: "alert",
         });
         return;
       }
       setFlags((prev) => prev.map((item) => (item.key === flag.key ? json.flag! : item)));
       setFeedback({
-        message: `Flag "${flag.key}" ${json.flag.enabled ? "activado" : "desactivado"} y registrado en auditoría.`,
+        message: `Indicador "${flag.key}" ${json.flag.enabled ? "activado" : "desactivado"} y registrado en auditoría.`,
         tone: "status",
       });
       router.refresh();
     } catch {
       setFeedback({
-        message: "Error de red al actualizar el flag.",
+        message: "Error de red al actualizar el indicador.",
         tone: "alert",
       });
     } finally {
@@ -297,7 +297,7 @@ export function AdminDashboard({
         <div>
           <h1 className={styles.title}>Panel interno</h1>
           <p className={styles.subtitle}>
-            Sesión MFA verificada ({formatAdminRole(role)}
+            Verificación en dos pasos activa ({formatAdminRole(role)}
             {email ? `, ${email}` : ""}). Toda acción queda registrada en auditoría.
           </p>
         </div>
@@ -313,7 +313,7 @@ export function AdminDashboard({
           <p className={styles.statValue}>{submissions.length}</p>
         </div>
         <div className={styles.statCard}>
-          <p className={styles.statLabel}>Flags activos</p>
+          <p className={styles.statLabel}>Indicadores activos</p>
           <p className={styles.statValue}>
             {enabledFlagsCount} / {flags.length}
           </p>
@@ -627,7 +627,7 @@ export function AdminDashboard({
           },
           {
             id: "flags",
-            label: `Flags (${flags.length})`,
+            label: `Indicadores (${flags.length})`,
             content: (
               <div
                 className={styles.tableWrap}

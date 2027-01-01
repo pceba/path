@@ -439,7 +439,11 @@ export default async function CvGuidePage({ searchParams }: { searchParams: Sear
             </section>
 
             <Colophon flush>
-              <ReviewedBy reviewer="founder" reviewedAt={REVIEWED_AT} nextReview={NEXT_REVIEW} />
+              <ReviewedBy
+                reviewer="el equipo fundador"
+                reviewedAt={REVIEWED_AT}
+                nextReview={NEXT_REVIEW}
+              />
               <ErrorReportLink pagePath={ROUTES.cvBlock} pageTitle="Preparación: CV y carta" />
             </Colophon>
           </article>

@@ -19,6 +19,8 @@ describe("share formatters", () => {
       sectorLabel: "Consultoría",
       timedMode: true,
     });
+    expect(timed).toContain("ronda de lectura de gráficos en Path");
+    expect(timed).not.toContain("Exhibit Drill");
     expect(timed).toContain("5/6 aciertos (83 %)");
     expect(timed).toContain("Consultoría (Sprint 90 s)");
     expect(timed).toContain("https://pathcareers.app/preparacion/ejercicios");

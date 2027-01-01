@@ -166,6 +166,8 @@ jobs:
       - run: npm run build
       - name: Bundle budget (First Load JS ≤ 200 kB, CSS ≤ 35 kB gzip per route, WASM only on /encaje)
         run: node scripts/bundle-budget.mjs
+      - name: Spanish UI copy guardrail
+        run: node scripts/ops/check-spanish-copy.mjs
       - name: Sponsorship disclosure, expiry, flag, and RLS guardrails
         run: node scripts/ops/check-sponsorships.mjs
       - name: GitHub Actions SHA pinning guardrail

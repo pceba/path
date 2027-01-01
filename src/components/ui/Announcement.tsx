@@ -96,7 +96,7 @@ export function Announcement({
     >
       <script dangerouslySetInnerHTML={{ __html: EARLY_SCRIPT }} />
       <Link href={ROUTES.tracker} className={styles.link}>
-        <span className={styles.text}>Tracker de candidaturas</span>
+        <span className={styles.text}>Candidaturas</span>
         <span aria-hidden="true" className={styles.arrow}>
           →
         </span>

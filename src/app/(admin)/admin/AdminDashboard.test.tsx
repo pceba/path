@@ -171,7 +171,12 @@ describe("AdminDashboard Field labels and hints", () => {
     );
 
     // Header role
-    expect(out).toContain("Sesión MFA verificada (Editor, editor@example.org)");
+    expect(out).toContain("Verificación en dos pasos activa (Editor, editor@example.org)");
+    expect(out).not.toContain("Sesión MFA verificada");
+    expect(out).toContain("Indicadores activos");
+    expect(out).toContain("Indicadores (1)");
+    expect(out).not.toContain("Flags activos");
+    expect(out).not.toContain("Flags (1)");
 
     // Moderation badges and history in Spanish
     expect(out).toContain("Perfil de práctica");

@@ -42,7 +42,7 @@ export function formatExhibitShareText({
   const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
   const modeNote = timedMode ? " (Sprint 90 s)" : "";
   return [
-    `He completado una ronda de Exhibit Drill en Path: ${correct}/${total} aciertos (${pct} %) en ${sectorLabel}${modeNote}.`,
+    `He completado una ronda de lectura de gráficos en Path: ${correct}/${total} aciertos (${pct} %) en ${sectorLabel}${modeNote}.`,
     `Entrena interpretación de gráficos, tablas y cálculo rápido gratis y sin cuenta en ${base}/preparacion/ejercicios`,
   ].join("\n");
 }

@@ -43,7 +43,7 @@ const COLLABORATION_FORMATS = [
   {
     index: "2",
     title: "Espacio en Path Semanal",
-    body: "Un único bloque patrocinado y claramente etiquetado por número en la newsletter semanal de procesos y oportunidades, con lectores que se suscriben voluntariamente y declaran las industrias que les interesan.",
+    body: "Un único bloque patrocinado y claramente etiquetado por número en el boletín semanal de procesos y oportunidades, con lectores que se suscriben voluntariamente y declaran las industrias que les interesan.",
     detail:
       "Informamos del número de suscriptores activos en el segmento, sin píxeles de apertura.",
   },

@@ -231,7 +231,7 @@ test.describe("active learning reading workbench and /estudio cockpit", () => {
       "href",
       "/preparacion/ejercicios#gimnasio-h",
     );
-    await expect(page.getByRole("link", { name: /Abrir Exhibit Drill/ })).toHaveAttribute(
+    await expect(page.getByRole("link", { name: /Abrir lectura de gráficos/ })).toHaveAttribute(
       "href",
       "/preparacion/ejercicios#exhibit-drill-h",
     );

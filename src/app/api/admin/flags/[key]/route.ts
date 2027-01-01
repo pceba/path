@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export async function PATCH(request: Request, context: { params: Promise<{ key: string }> }) {
   const { key } = await context.params;
   if (!isValidFlagKey(key)) {
-    return failure(400, "Clave de flag no válida.");
+    return failure(400, "Clave de indicador no válida.");
   }
 
   const session = await getAdminSession(["owner"]);
@@ -43,11 +43,11 @@ export async function PATCH(request: Request, context: { params: Promise<{ key: 
     .maybeSingle();
 
   if (error) {
-    return failure(500, "No se pudo actualizar el flag.");
+    return failure(500, "No se pudo actualizar el indicador.");
   }
 
   if (!data) {
-    return failure(404, "Flag no encontrado.");
+    return failure(404, "Indicador no encontrado.");
   }
 
   revalidateTag(COMMUNITY_FLAGS_CACHE_TAG, { expire: 0 });

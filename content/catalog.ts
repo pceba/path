@@ -555,7 +555,7 @@ export const RESOURCE_TYPES: readonly { slug: ResourceType; label: string; one: 
   { slug: "libro", label: "Libros", one: "Libro" },
   { slug: "curso", label: "Cursos", one: "Curso" },
   { slug: "podcast", label: "Podcasts", one: "Podcast" },
-  { slug: "newsletter", label: "Newsletters", one: "Newsletter" },
+  { slug: "newsletter", label: "Boletines", one: "Boletín" },
   { slug: "comunidad", label: "Comunidades", one: "Comunidad" },
 ];
 
