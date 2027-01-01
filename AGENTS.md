@@ -64,7 +64,12 @@ Shared files (`package.json`, `tokens.css`, root layout) change only in WS0 or a
   (lockfile vulnerabilities), and `cargo deny check` (Rust advisories, licenses, and sources).
   CI also runs `supabase-rls` (needs Docker, not run locally) whenever changes touch
   `supabase/*`, `src/lib/supabase/*`, `src/lib/admin/*`, `src/lib/community/*`,
-  `src/app/(account)/*`, `src/app/api/*`, `src/proxy.ts`, `e2e/a11y-signed-in.spec.ts`,
+  `src/lib/alerts/*`, `src/lib/saved/*`, `src/lib/tracker/*`, `src/app/(account)/*`,
+  `src/app/(admin)/*`, `src/app/(public)/alertas/*`, `src/app/(public)/candidaturas/*`,
+  `src/components/account/*`, `src/components/alerts/*`, `src/components/tracker/*`,
+  `src/components/postings/SavedImportBanner.tsx`, `src/components/postings/SavedList.tsx`,
+  `src/components/postings/useLocalSaved.ts`, `src/components/postings/postings.module.css`,
+  `src/app/api/*`, `src/proxy.ts`, `e2e/a11y-signed-in.spec.ts`,
   `package.json`, `package-lock.json`, or `.github/workflows/ci.yml`. Docs-only pull requests
   run `npm run format:check` via the lightweight `format-docs` job instead of the full `check`
   job. `ci-gate` is the always-run aggregate CI status check (combining `changes`, `check`,
