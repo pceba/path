@@ -49,7 +49,7 @@ jobs:
       - name: Start local Supabase and apply repo migrations
         run: |
           set -euo pipefail
-          supabase start
+          supabase start --exclude studio,mailpit,edge-runtime,logflare,vector,realtime,storage-api,imgproxy,postgres-meta,supavisor
           # Apply all repo migrations cleanly (authoritative schema including auth.users triggers
           # such as the 16+ age-gate trigger on_auth_user_created). Never DROP SCHEMA public CASCADE.
           supabase db reset --no-seed

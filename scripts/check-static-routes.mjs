@@ -5,7 +5,6 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 export const STATIC_PUBLIC_ROUTES = [
   "/preparacion/cv/revisar",
@@ -51,7 +50,7 @@ export function verifyStaticRoutes(nextDir = ".next", routes = STATIC_PUBLIC_ROU
   return errors;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {
   const nextDir = process.argv[2] ?? ".next";
   const errors = verifyStaticRoutes(nextDir);
   if (errors.length > 0) {

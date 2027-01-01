@@ -3,17 +3,20 @@ title = "Path secret scanning configuration"
 [extend]
 useDefault = true
 
-[allowlist]
-description = "Ignore lockfile integrity hashes, compiled WASM outputs, and synthetic test key fixtures"
+[[allowlists]]
+description = "Ignore lockfile integrity hashes and compiled WASM outputs"
 paths = [
   '''^package-lock\.json$''',
   '''^Cargo\.lock$''',
   '''^src/lib/wasm/''',
-  '''^e2e/cv\.spec\.ts$''',
-  '''^e2e/practica\.spec\.ts$''',
-  '''^e2e/practica-v2\.spec\.ts$''',
-  '''^e2e/security\.spec\.ts$''',
-  '''^e2e/shell\.spec\.ts$''',
+]
+
+[[allowlists]]
+description = "Ignore synthetic test key fixtures in E2E and unit tests"
+condition = "AND"
+paths = [
+  '''^e2e/.*\.spec\.ts$''',
+  '''^src/.*\.test\.tsx?$''',
 ]
 regexes = [
   '''AIza(?:Sy)?TESTKEY-[A-Za-z0-9_-]+''',

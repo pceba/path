@@ -63,26 +63,6 @@ impl Store {
             .context("parsing postings")
     }
 
-    /// Move the window forward once an email has really gone out.
-    pub async fn mark_sent(&self, subscription_id: &str, now: Timestamp) -> anyhow::Result<()> {
-        let sent_at = Timestamp::from_second(now.as_second())
-            .expect("timestamp seconds are in range")
-            .to_string();
-        self.client
-            .send(
-                self.client
-                    .patch("alert_subscriptions")
-                    .query(&[("id", format!("eq.{subscription_id}"))])
-                    .header("Prefer", "return=minimal")
-                    .json(&serde_json::json!({
-                        "last_sent_at": sent_at
-                    })),
-            )
-            .await
-            .context("marking digest as sent")?;
-        Ok(())
-    }
-
     /// Move `last_sent_at` forward for all confirmed subscription IDs in chunked PostgREST
     /// `PATCH` requests (`id=in.(...)`). Empty slices are a no-op.
     pub async fn mark_sent_batch<S: AsRef<str>>(
@@ -132,7 +112,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn reads_recipients_and_postings_and_marks_sent() {
+    async fn reads_recipients_and_postings() {
         let server = MockServer::start().await;
         Mock::given(method("POST"))
             .and(path("/rest/v1/rpc/alert_recipients"))
@@ -155,14 +135,6 @@ mod tests {
             }])))
             .mount(&server)
             .await;
-        Mock::given(method("PATCH"))
-            .and(path("/rest/v1/alert_subscriptions"))
-            .and(query_param("id", "eq.s1"))
-            .and(body_json(json!({"last_sent_at": "2026-11-27T08:00:00Z"})))
-            .respond_with(ResponseTemplate::new(204))
-            .expect(1)
-            .mount(&server)
-            .await;
 
         let store = Store::new(&server.uri(), "svc").unwrap();
         let recipients = store.recipients().await.unwrap();
@@ -170,7 +142,6 @@ mod tests {
         let since = now() - SignedDuration::from_hours(24);
         let candidates = store.candidates(since).await.unwrap();
         assert_eq!(candidates[0].posting.title, "Analista");
-        store.mark_sent("s1", now()).await.unwrap();
     }
 
     #[tokio::test]
