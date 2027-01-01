@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { groupByStage, upcomingSteps } from "./derive";
-import { sanitizeStored } from "./store";
+import { parseStored, sanitizeStored } from "./store";
 import type { Application } from "./types";
 import { validateDraft } from "./validate";
 
@@ -55,6 +55,17 @@ describe("sanitizeStored", () => {
   it("returns [] for garbage", () => {
     expect(sanitizeStored("x")).toEqual([]);
     expect(sanitizeStored({ items: "no" })).toEqual([]);
+  });
+});
+
+describe("parseStored", () => {
+  it("parses valid JSON and returns [] for null, empty, or malformed input", () => {
+    expect(parseStored(null)).toEqual([]);
+    expect(parseStored("")).toEqual([]);
+    expect(parseStored("{not json")).toEqual([]);
+    const parsed = parseStored(JSON.stringify({ version: 1, items: [{ firm: "A", id: "id-1" }] }));
+    expect(parsed.map((i) => i.firm)).toEqual(["A"]);
+    expect(parsed[0]?.id).toBe("id-1");
   });
 });
 
