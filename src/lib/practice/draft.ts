@@ -12,7 +12,7 @@ export const DRAFT_KEY = "path.practice.draft.v1";
 export const DRAFT_NOTES_MAX = 8000;
 
 /** Maximum number of messages persisted in a single tab draft. */
-export const DRAFT_MESSAGES_MAX = 200;
+const DRAFT_MESSAGES_MAX = 200;
 
 export type SessionDraft = {
   mode: ModeId;
@@ -103,15 +103,6 @@ export function serializeDraft(draft: SessionDraft): string {
     savedAt: draft.savedAt,
   };
   return JSON.stringify(clean);
-}
-
-/** Reads the active tab draft from `sessionStorage`, degrading cleanly if storage is unavailable. */
-export function loadDraft(): SessionDraft | null {
-  try {
-    return parseDraft(sessionStorage.getItem(DRAFT_KEY));
-  } catch {
-    return null;
-  }
 }
 
 /** Saves the active tab draft to `sessionStorage`. Returns false on invalid input or storage error. */

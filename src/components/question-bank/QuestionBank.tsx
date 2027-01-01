@@ -23,8 +23,6 @@ import { QuestionBankInteractive } from "./QuestionBankInteractive";
 import { QuestionBlock } from "./QuestionBlock";
 import styles from "./question-bank.module.css";
 
-export type BankParams = { industria?: string; tipo?: string; q?: string };
-
 const label = (i: Industry) => i.short ?? i.title;
 
 /**
