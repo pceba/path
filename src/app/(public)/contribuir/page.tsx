@@ -8,7 +8,6 @@ import { Heading, Text } from "@/components/ui/Typography";
 import { ROUTES } from "@/components/ui/site-data";
 import styles from "./contribuir.module.css";
 import { SubmissionForm } from "./SubmissionForm";
-import { resolveSubmissionKind } from "./submission-helpers";
 
 export const metadata: Metadata = {
   title: "Contribuir como profesional",
@@ -58,13 +57,7 @@ const STEPS = [
   },
 ];
 
-export default async function ContribuirPage({
-  searchParams,
-}: {
-  searchParams?: Promise<{ tipo?: string | string[] }>;
-}) {
-  const params = searchParams ? await searchParams : {};
-  const initialKind = resolveSubmissionKind(params.tipo);
+export default function ContribuirPage() {
   const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || "";
 
   return (
@@ -99,11 +92,7 @@ export default async function ContribuirPage({
           <Heading level="h2" as="h2" id="formulario-titulo">
             Formulario de envíos
           </Heading>
-          <SubmissionForm
-            key={initialKind}
-            initialKind={initialKind}
-            contactEmail={contactEmail || undefined}
-          />
+          <SubmissionForm contactEmail={contactEmail || undefined} syncFromUrl />
         </section>
 
         <section aria-labelledby="que-pedimos" className={styles.section}>

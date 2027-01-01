@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Field, Input, Panel } from "@/components/ui/Form";
 import { Notice } from "@/components/ui/Notice";
@@ -14,7 +15,12 @@ import {
 import { validateSubmissionInput } from "@/lib/admin/validation";
 import { INDUSTRY_META } from "../../../../content/catalog-meta";
 import styles from "./contribuir.module.css";
-import { parseSubmissionResponse, type SubmissionFieldErrors } from "./submission-helpers";
+import {
+  DEFAULT_SUBMISSION_KIND,
+  parseSubmissionResponse,
+  resolveSubmissionKind,
+  type SubmissionFieldErrors,
+} from "./submission-helpers";
 
 const INDUSTRY_LABELS = new Map<string, string>(
   INDUSTRY_META.map((item) => [item.slug, item.title]),
@@ -29,12 +35,38 @@ const TITLE_PLACEHOLDERS: Record<SubmissionKind, string> = {
 };
 
 interface SubmissionFormProps {
-  initialKind: SubmissionKind;
+  initialKind?: SubmissionKind;
   contactEmail?: string;
+  /** When true, reads `?tipo=` inside a `<Suspense fallback={null}>` boundary without remounting. */
+  syncFromUrl?: boolean;
 }
 
-export function SubmissionForm({ initialKind, contactEmail }: SubmissionFormProps) {
+/**
+ * Reads `?tipo=<kind>` inside a `<Suspense fallback={null}>` boundary so `/contribuir`
+ * stays statically prerendered without replacing the form with a loading skeleton.
+ */
+function SubmissionKindParamSync({ onResolve }: { onResolve: (kind: SubmissionKind) => void }) {
+  const searchParams = useSearchParams();
+  const raw = searchParams.get("tipo");
+  const resolved = resolveSubmissionKind(raw ?? undefined);
+
+  useEffect(() => {
+    onResolve(resolved);
+  }, [resolved, onResolve]);
+
+  return null;
+}
+
+export function SubmissionForm({
+  initialKind = DEFAULT_SUBMISSION_KIND,
+  contactEmail,
+  syncFromUrl = false,
+}: SubmissionFormProps) {
   const [kind, setKind] = useState<SubmissionKind>(initialKind);
+  const userPickedKind = useRef(false);
+  const handleUrlKind = useCallback((nextKind: SubmissionKind) => {
+    if (!userPickedKind.current) setKind(nextKind);
+  }, []);
   const [title, setTitle] = useState("");
   const [details, setDetails] = useState("");
   const [organization, setOrganization] = useState("");
@@ -124,6 +156,11 @@ export function SubmissionForm({ initialKind, contactEmail }: SubmissionFormProp
 
   return (
     <Panel title="Enviar una propuesta o corrección">
+      {syncFromUrl ? (
+        <Suspense fallback={null}>
+          <SubmissionKindParamSync onResolve={handleUrlKind} />
+        </Suspense>
+      ) : null}
       <p>
         Todos los envíos entran en la bandeja de revisión editorial. No hace falta tener cuenta ni
         dejar correo, salvo que quieras que te respondamos.
@@ -151,6 +188,7 @@ export function SubmissionForm({ initialKind, contactEmail }: SubmissionFormProp
               className={styles.select}
               value={kind}
               onChange={(e) => {
+                userPickedKind.current = true;
                 setKind(e.target.value as SubmissionKind);
                 clearFieldError("kind");
               }}

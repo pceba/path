@@ -1,21 +1,26 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Suspense } from "react";
 import { CvTemplates } from "@/components/cv/CvTemplates";
 import { ErrorReportLink } from "@/components/guide/ErrorReportLink";
 import { GuideToc } from "@/components/guide/GuideToc";
 import { ReadingProgress } from "@/components/guide/ReadingProgress";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { ButtonLink } from "@/components/ui/Button";
 import { Callout } from "@/components/ui/Callout";
 import { Colophon } from "@/components/ui/Colophon";
 import { Page } from "@/components/ui/Page";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ROUTES } from "@/components/ui/site-data";
 import { formatDate, ReviewedBy } from "@/components/ui/Sources";
-import { Tag } from "@/components/ui/Tag";
 import { articleJsonLd, breadcrumbJsonLd, canonicalUrl } from "@/lib/seo/structured-data";
-import { withIndustry } from "@/components/industries/hub/tools";
-import { resolveIndustryMeta, type IndustrySlug } from "../../../../../content/catalog-meta";
+import type { IndustrySlug } from "../../../../../content/catalog-meta";
+import {
+  CvGuideHeaderActions,
+  CvGuideHeaderActionsFallback,
+  CvGuideSectorBanner,
+  CvGuideSectorCards,
+  CvGuideSectorCardsList,
+  type CvGuideSectorCardItem,
+} from "./CvGuideIndustryIslands";
 import styles from "./cv.module.css";
 
 const REVIEWED_AT = "2026-12-04";
@@ -88,14 +93,7 @@ const BEFORE_AFTER = [
   },
 ] as const;
 
-const SECTOR_DIFFERENCES: readonly {
-  sector: string;
-  focus: string;
-  href: string;
-  linkLabel: string;
-  slugs: readonly IndustrySlug[];
-  points: readonly string[];
-}[] = [
+const SECTOR_DIFFERENCES: readonly CvGuideSectorCardItem[] = [
   {
     sector: "Consultoría estratégica y de gestión",
     focus: "Estructura, impacto y liderazgo",
@@ -184,19 +182,9 @@ const SPAIN_VS_LONDON = [
   },
 ] as const;
 
-type Search = Promise<{ industria?: string | string[] }>;
+const SECTOR_CARD_SLUGS: readonly IndustrySlug[] = SECTOR_DIFFERENCES.flatMap((item) => item.slugs);
 
-export default async function CvGuidePage({ searchParams }: { searchParams: Search }) {
-  const { industria } = await searchParams;
-  const activeIndustry = resolveIndustryMeta(industria);
-  const cvReviewHref = activeIndustry
-    ? withIndustry(ROUTES.cvReview, activeIndustry.slug)
-    : ROUTES.cvReview;
-  const fitHref = activeIndustry ? withIndustry(ROUTES.fit, activeIndustry.slug) : ROUTES.fit;
-  const hasMatchingSectorCard =
-    activeIndustry !== undefined &&
-    SECTOR_DIFFERENCES.some((item) => item.slugs.includes(activeIndustry.slug));
-
+export default function CvGuidePage() {
   return (
     <Page wide>
       <JsonLd
@@ -222,14 +210,9 @@ export default async function CvGuidePage({ searchParams }: { searchParams: Sear
         titleId="titulo"
         lead="Todo lo que necesitas para superar el primer filtro con claridad: qué poner, cómo reescribir logros con impacto, qué cambia por sector y tres plantillas listas para editar."
         actions={
-          <>
-            <ButtonLink href={cvReviewHref} variant="primary" arrow>
-              Revisar CV con IA
-            </ButtonLink>
-            <ButtonLink href={fitHref} variant="secondary">
-              Comprobar encaje
-            </ButtonLink>
-          </>
+          <Suspense fallback={<CvGuideHeaderActionsFallback />}>
+            <CvGuideHeaderActions />
+          </Suspense>
         }
       >
         <ul className={styles.facts}>
@@ -239,25 +222,9 @@ export default async function CvGuidePage({ searchParams }: { searchParams: Sear
             Revisada el <time dateTime={REVIEWED_AT}>{formatDate(REVIEWED_AT)}</time>
           </li>
         </ul>
-        {activeIndustry ? (
-          <div className={styles.sectorBanner} role="region" aria-label="Sector activo">
-            <Tag tone="accent">{activeIndustry.title}</Tag>
-            <p className={styles.sectorBannerText}>
-              Viendo la guía enfocada en <strong>{activeIndustry.title}</strong>. La revisión con IA
-              y Encaje abrirán con este sector.
-            </p>
-            <div className={styles.sectorBannerLinks}>
-              {hasMatchingSectorCard ? (
-                <a href="#que-cambia-segun-el-sector" className={styles.sectorBannerLink}>
-                  Ver consejos de {activeIndustry.title}
-                </a>
-              ) : null}
-              <Link href={ROUTES.cvBlock} className={styles.sectorBannerClear}>
-                Quitar filtro de sector
-              </Link>
-            </div>
-          </div>
-        ) : null}
+        <Suspense fallback={null}>
+          <CvGuideSectorBanner matchingSlugs={SECTOR_CARD_SLUGS} />
+        </Suspense>
       </PageHeader>
 
       <div className={styles.layout}>
@@ -342,46 +309,9 @@ export default async function CvGuidePage({ searchParams }: { searchParams: Sear
                 </p>
               </div>
 
-              <ul className={styles.sectorGrid}>
-                {SECTOR_DIFFERENCES.map((item) => {
-                  const active =
-                    activeIndustry !== undefined && item.slugs.includes(activeIndustry.slug);
-                  return (
-                    <li
-                      key={item.sector}
-                      className={
-                        active
-                          ? `${styles.sectorItem} ${styles.sectorCardActive}`
-                          : styles.sectorItem
-                      }
-                      data-active={active ? "true" : undefined}
-                    >
-                      <div className={styles.sectorHead}>
-                        <div className={styles.sectorTitleRow}>
-                          <h3 className={styles.cardTitle}>{item.sector}</h3>
-                          {active ? (
-                            <Tag tone="accent" variant="solid">
-                              Tu sector
-                            </Tag>
-                          ) : null}
-                        </div>
-                        <p className={styles.sectorFocus}>{item.focus}</p>
-                      </div>
-
-                      <ul className={styles.bulletList}>
-                        {item.points.map((point) => (
-                          <li key={point}>{point}</li>
-                        ))}
-                      </ul>
-
-                      <Link href={item.href} className={styles.sectorLink}>
-                        <span>{item.linkLabel}</span>
-                        <span aria-hidden="true">→</span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
+              <Suspense fallback={<CvGuideSectorCardsList items={SECTOR_DIFFERENCES} />}>
+                <CvGuideSectorCards items={SECTOR_DIFFERENCES} />
+              </Suspense>
             </section>
 
             <section aria-labelledby="espana-frente-a-londres" className={styles.section}>
