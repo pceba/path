@@ -62,10 +62,13 @@ Shared files (`package.json`, `tokens.css`, root layout) change only in WS0 or a
   `gitleaks git --config=.gitleaks.toml --redact --verbose .` (secret scan),
   `osv-scanner scan source --config=.osv-scanner.toml --lockfile=package-lock.json --lockfile=Cargo.lock`
   (lockfile vulnerabilities), and `cargo deny check` (Rust advisories, licenses, and sources).
-  CI also runs `supabase-rls` (needs Docker, not run locally) whenever changes touch
-  `supabase/*`, `src/lib/supabase/*`, `src/lib/admin/*`, `src/lib/community/*`,
-  `src/app/(account)/*`, `src/app/api/*`, `src/proxy.ts`, `e2e/a11y-signed-in.spec.ts`,
-  `package.json`, `package-lock.json`, or `.github/workflows/ci.yml`. Docs-only pull requests
+  CI also runs `supabase-rls` (needs Docker, not run locally; for local CI parity, start only the
+  required containers with
+  `npx supabase start --exclude studio,mailpit,edge-runtime,logflare,vector,realtime,storage-api,imgproxy,postgres-meta,supavisor`)
+  whenever changes touch `supabase/*`, `src/lib/supabase/*`, `src/lib/admin/*`,
+  `src/lib/community/*`, `src/app/(account)/*`, `src/app/api/*`, `src/proxy.ts`,
+  `e2e/a11y-signed-in.spec.ts`, `package.json`, `package-lock.json`, or `.github/workflows/ci.yml`.
+  Docs-only pull requests
   run `npm run format:check` via the lightweight `format-docs` job instead of the full `check`
   job. `ci-gate` is the always-run aggregate CI status check (combining `changes`, `check`,
   `format-docs`, `supabase-rls`, `rust`, `wasm`, and `e2e`): after every push, check
