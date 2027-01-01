@@ -891,7 +891,7 @@ function summarizeValidatedBackup(backup: StudyDataBackup): StudyBackupSummary {
  * Validates an already-parsed object against the Path `version: 1` backup schema.
  * Rejects unknown keys, prototype-pollution keys, partial key maps, and malformed per-key payloads.
  */
-export function validateStudyBackup(parsed: unknown): StudyBackupValidationResult {
+function validateStudyBackup(parsed: unknown): StudyBackupValidationResult {
   if (!isPlainObject(parsed)) {
     return {
       ok: false,

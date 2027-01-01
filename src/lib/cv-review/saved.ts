@@ -6,8 +6,8 @@
  */
 import { sanitizeReview, type Review } from "./review";
 
-export const SAVED_V1_KEY = "path.cvreview.v1";
-export const SAVED_V2_KEY = "path.cvreview.v2";
+const SAVED_V1_KEY = "path.cvreview.v1";
+const SAVED_V2_KEY = "path.cvreview.v2";
 export const MAX_SAVED_REVIEWS = 10;
 export const MAX_ROLE_LABEL = 80;
 

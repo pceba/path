@@ -12,7 +12,7 @@ export const DRAFT_KEY = "path.practice.draft.v1";
 export const DRAFT_NOTES_MAX = 8000;
 
 /** Maximum number of messages persisted in a single tab draft. */
-export const DRAFT_MESSAGES_MAX = 200;
+const DRAFT_MESSAGES_MAX = 200;
 
 export type SessionDraft = {
   mode: ModeId;

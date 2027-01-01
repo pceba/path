@@ -16,7 +16,7 @@ export interface AlertFormValues {
   remote: "any" | "remote" | "onsite";
 }
 
-export type PrefillSource = "none" | "profile" | "watchlist" | "both";
+type PrefillSource = "none" | "profile" | "watchlist" | "both";
 
 export interface WatchlistPrefill {
   industries: string[];

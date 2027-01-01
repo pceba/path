@@ -1,7 +1,7 @@
 export type AdminRole = "owner" | "editor" | "moderator" | "support";
-export type AuditRole = AdminRole | "service";
+type AuditRole = AdminRole | "service";
 
-export const ADMIN_ROLE_LABELS: Record<AuditRole, string> = {
+const ADMIN_ROLE_LABELS: Record<AuditRole, string> = {
   owner: "Propietario",
   editor: "Editor",
   moderator: "Moderador",
@@ -47,7 +47,7 @@ export const VALID_INDUSTRY_SLUGS = [
 ] as const;
 export type ValidIndustrySlug = (typeof VALID_INDUSTRY_SLUGS)[number];
 
-export const INDUSTRY_LABELS: Record<ValidIndustrySlug, string> = {
+const INDUSTRY_LABELS: Record<ValidIndustrySlug, string> = {
   consultoria: "Consultoría",
   "banca-de-inversion": "Banca de inversión",
   "big-law": "Big Law",
@@ -60,16 +60,13 @@ export const INDUSTRY_LABELS: Record<ValidIndustrySlug, string> = {
 export const FLAG_ENVIRONMENTS = ["development", "preview", "production"] as const;
 export type FlagEnvironment = (typeof FLAG_ENVIRONMENTS)[number];
 
-export const FLAG_ENVIRONMENT_LABELS: Record<FlagEnvironment, string> = {
+const FLAG_ENVIRONMENT_LABELS: Record<FlagEnvironment, string> = {
   development: "Desarrollo",
   preview: "Vista previa",
   production: "Producción",
 };
 
-export const REPORT_TARGET_TYPE_LABELS: Record<
-  CommunityReportRecord["target_type"] | "user",
-  string
-> = {
+const REPORT_TARGET_TYPE_LABELS: Record<CommunityReportRecord["target_type"] | "user", string> = {
   question: "Pregunta",
   answer: "Respuesta",
   debrief: "Experiencia de entrevista",
@@ -77,10 +74,7 @@ export const REPORT_TARGET_TYPE_LABELS: Record<
   user: "Usuario",
 };
 
-export const REPORT_CATEGORY_LABELS: Record<
-  CommunityReportRecord["category"] | "off_topic",
-  string
-> = {
+const REPORT_CATEGORY_LABELS: Record<CommunityReportRecord["category"] | "off_topic", string> = {
   spam: "Publicidad no deseada",
   harassment: "Acoso",
   misinformation: "Desinformación",
@@ -90,13 +84,13 @@ export const REPORT_CATEGORY_LABELS: Record<
   other: "Otro motivo",
 };
 
-export const REPORT_STATUS_LABELS: Record<CommunityReportRecord["status"], string> = {
+const REPORT_STATUS_LABELS: Record<CommunityReportRecord["status"], string> = {
   open: "Abierto",
   resolved: "Resuelto",
   dismissed: "Descartado",
 };
 
-export const MODERATION_ACTION_LABELS: Record<
+const MODERATION_ACTION_LABELS: Record<
   "hide" | "remove" | "restore" | "dismiss" | "restrict_user",
   string
 > = {
@@ -107,7 +101,7 @@ export const MODERATION_ACTION_LABELS: Record<
   restrict_user: "Restringir usuario",
 };
 
-export const AUDIT_TARGET_TABLE_LABELS: Record<string, string> = {
+const AUDIT_TARGET_TABLE_LABELS: Record<string, string> = {
   submissions: "Envío",
   feature_flags: "Indicador de funcionalidad",
   moderation_actions: "Moderación DSA",
@@ -120,7 +114,7 @@ export const AUDIT_TARGET_TABLE_LABELS: Record<string, string> = {
   admin_roles: "Rol de administración",
 };
 
-export const AUDIT_ACTION_LABELS: Record<string, string> = {
+const AUDIT_ACTION_LABELS: Record<string, string> = {
   "submission.pending": "Envío marcado como pendiente",
   "submission.approved": "Envío aprobado",
   "submission.rejected": "Envío rechazado",

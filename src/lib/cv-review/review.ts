@@ -16,7 +16,7 @@ type ReviewSection = {
   guide: string | null;
 };
 
-export type JobMatch = {
+type JobMatch = {
   matchedRequirements: string[];
   missingKeywords: string[];
 };

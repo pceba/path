@@ -20,7 +20,7 @@ import styles from "./mobile-guide-bar.module.css";
  * Inside `<Sheet>`, the `<dialog>` keeps its `<nav aria-label="En esta página">` links in the DOM
  * even while closed so anchor-integrity checks see every heading target.
  */
-export type MobileGuideBarPage = {
+type MobileGuideBarPage = {
   slug: string;
   title: string;
 };
