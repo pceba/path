@@ -18,14 +18,15 @@ Operational documentation for Path's GitHub Actions workflows, security scanners
 
 To stay within Vercel Hobby's free-tier daily deployment quota (`AGENTS.md` Hard Rule 2), `vercel.json` at the repository root restricts both **which branches** create deployments and **which commits** on `main` run a Next.js build:
 
-- **Branch rule (`git.deploymentEnabled`)**: Automatic deployments are enabled **only for `main`** (`"*": false`, `"main": true`). Pushes to feature branches and `dependabot/*` branches do not create automatic Vercel preview deployments; pull requests are validated by GitHub Actions `ci-gate` (`.github/workflows/ci.yml`).
-- **Path filter (`ignoreCommand`)**: On `main`, Vercel runs `node scripts/ops/vercel-ignore.mjs` before installing dependencies:
-  - **Skips build (exit `0`)** when every changed file since `VERCEL_GIT_PREVIOUS_SHA` (or `HEAD^` locally) is non-web:
+- **Branch rule (`git.deploymentEnabled`)**: Automatic deployments are enabled **only for `main`** (`"**": false`, `"main": true`). Vercel evaluates `git.deploymentEnabled` keys with minimatch syntax where `*` does not match `/` but `**` matches across `/`, and a matching `true` rule takes precedence over `false`. Blocking non-`main` branches here is critical because builds canceled later by `ignoreCommand` still count against Vercel Hobby's 100 deployments/day quota. Pushes to slash-delimited feature branches and `dependabot/*` branches do not create automatic Vercel preview deployments (existing branches created before this change must rebase onto `main` to pick up `vercel.json`); pull requests are validated by GitHub Actions `ci-gate` (`.github/workflows/ci.yml`).
+- **Path filter & branch guard (`ignoreCommand`)**: Vercel runs `node scripts/ops/vercel-ignore.mjs` before installing dependencies:
+  - **Defense-in-depth branch/environment guard (exit `0`)**: Before inspecting git history or `VERCEL_GIT_PREVIOUS_SHA`, the script skips the build whenever `VERCEL_ENV` is set and is not `"production"`, or `VERCEL_GIT_COMMIT_REF` is set and is not `"main"`.
+  - **Skips build (exit `0`)** on `main` when every changed file since `VERCEL_GIT_PREVIOUS_SHA` (or `HEAD^` locally) is non-web:
     - Docs & repo metadata (aligned with `.github/workflows/ci.yml`): `docs/*`, `notes/*`, `README.md`, `PROGRESS.md`, `AGENTS.md`, `LICENSE`
     - Workflow-only files: `.github/*`
     - Rust-only files (when committed WASM/generated artifacts did not change): `crates/*`, `.cargo/*`, `Cargo.toml`, `Cargo.lock`, `deny.toml`, `rust-toolchain.toml`
-  - **Runs build (exit `1`)** when any web-impacting path changes (including `src/*`, `src/lib/wasm/*`, `src/lib/generated/*`, `config/*`, `content/*`, `public/*`, `package.json`, `package-lock.json`, `next.config.mjs`, `vercel.json`, or `scripts/*`).
-  - **Fails open (exit `1`)** whenever the base commit cannot be resolved (initial deployments, shallow clones, or missing `VERCEL_GIT_PREVIOUS_SHA`).
+  - **Runs build (exit `1`)** on `main` when any web-impacting path changes (including `src/*`, `src/lib/wasm/*`, `src/lib/generated/*`, `config/*`, `content/*`, `public/*`, `package.json`, `package-lock.json`, `next.config.mjs`, `vercel.json`, or `scripts/*`).
+  - **Fails open (exit `1`)** on `main` whenever the base commit cannot be resolved (initial deployments, shallow clones, or missing/all-zeros `VERCEL_GIT_PREVIOUS_SHA`).
 - **Manual preview workflow**: When a maintainer explicitly needs a live preview URL for a non-`main` branch (for example, to test a visual change on a mobile device), trigger an ad-hoc preview deployment manually via the Vercel CLI (`npx vercel` from the branch) or from the Vercel dashboard (_Deployments → Create Deployment_ for that branch/commit).
 - **Run unit tests locally**:
 
