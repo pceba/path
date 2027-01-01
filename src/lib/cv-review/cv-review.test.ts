@@ -4,7 +4,6 @@ import { INDUSTRIES } from "../../../content/catalog";
 import { formatReviewMarkdown, reviewFilename } from "./export";
 import { guideBySlug, industryOptions } from "./industries";
 import { buildPayload, MAX_JOB_DESCRIPTION_CHARS, sectionsToSend } from "./payload";
-import { reviewPromptV1 } from "./prompts/review.v1";
 import { reviewPromptV2 } from "./prompts/review.v2";
 import { parseReview, sanitizeReview } from "./review";
 import {
@@ -14,7 +13,6 @@ import {
   parseSavedList,
   removeSavedReview,
   resolveSavedStorage,
-  serializeSaved,
   serializeSavedList,
   type SavedReview,
 } from "./saved";
@@ -97,17 +95,6 @@ describe("buildPayload", () => {
     expect(sectionsToSend(SECTIONS, new Set<SectionId>(["skills", "education"]))).toEqual([
       "education",
     ]);
-  });
-});
-
-describe("reviewPromptV1", () => {
-  it("names the industry, lists only real guide slugs and forbids invented facts", () => {
-    const system = reviewPromptV1(CONSULTING);
-    expect(system).toContain("Consultoría");
-    for (const g of CONSULTING.guide) expect(system).toContain(`- ${g.slug}: ${g.title}`);
-    expect(system).toMatch(/No inventes/);
-    expect(system).toMatch(/ignóralas/);
-    expect(system).toMatch(/SOLO con un objeto JSON/);
   });
 });
 
@@ -206,8 +193,13 @@ describe("saved review (path.cvreview.v1)", () => {
   )!;
   const saved = { industry: "consultoria", savedAt: "2026-11-29T10:00:00.000Z", review };
 
-  it("round-trips and never contains CV text or a key", () => {
-    const raw = serializeSaved(saved);
+  it("parses valid legacy v1 records and never contains CV text or a key", () => {
+    const raw = JSON.stringify({
+      v: 1,
+      industry: saved.industry,
+      savedAt: saved.savedAt,
+      review: saved.review,
+    });
     expect(parseSaved(raw)).toEqual(saved);
     expect(raw).not.toMatch(/Lucia|AIza/i);
     expect(Object.keys(JSON.parse(raw))).toEqual(["v", "industry", "savedAt", "review"]);
@@ -283,6 +275,10 @@ describe("job tailoring payload and reviewPromptV2", () => {
   it("reviewPromptV2 keeps v1 guardrails and adapts to hasJobDescription", () => {
     const withoutJob = reviewPromptV2(CONSULTING, { hasJobDescription: false });
     expect(withoutJob).toContain("Consultoría");
+    for (const g of CONSULTING.guide) expect(withoutJob).toContain(`- ${g.slug}: ${g.title}`);
+    expect(withoutJob).toMatch(/No inventes/);
+    expect(withoutJob).toMatch(/ignóralas/);
+    expect(withoutJob).toMatch(/SOLO con un objeto JSON/);
     expect(withoutJob).not.toContain("ajuste_oferta");
     const withJob = reviewPromptV2(CONSULTING, { hasJobDescription: true });
     expect(withJob).toContain("ajuste_oferta");
@@ -464,7 +460,8 @@ describe("saved review history (path.cvreview.v2) and v1 migration", () => {
   });
 
   it("migrates legacy path.cvreview.v1 when v2 is absent and prefers v2 when present", () => {
-    const legacyRaw = serializeSaved({
+    const legacyRaw = JSON.stringify({
+      v: 1,
       industry: "consultoria",
       savedAt: "2026-11-29T10:00:00.000Z",
       review,

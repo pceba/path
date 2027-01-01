@@ -82,16 +82,6 @@ export function parseSaved(raw: string | null): LegacySavedReview | null {
   }
 }
 
-/** Pure: legacy v1 serializer kept for backwards-compatibility tests. */
-export function serializeSaved(saved: LegacySavedReview): string {
-  return JSON.stringify({
-    v: 1,
-    industry: saved.industry,
-    savedAt: saved.savedAt,
-    review: saved.review,
-  });
-}
-
 /** Pure: raw `path.cvreview.v2` string -> validated, deduplicated, capped list of saved reviews. */
 export function parseSavedList(raw: string | null): SavedReview[] {
   if (!raw) return [];
