@@ -88,10 +88,27 @@ test("phone: sticky guide bar opens the index sheet and jumps to the heading", a
   const toc = dialog.getByRole("navigation", { name: "En esta página" });
   const link = toc.getByRole("link", { name: "Despachos españoles" });
   await expect(link).toBeVisible();
-  await link.click();
+  await link.focus();
+  await page.keyboard.press("Enter");
   await expect(dialog).toBeHidden();
   await expect(page).toHaveURL(/#despachos-espanoles$/);
-  await expect(page.getByRole("heading", { name: "Despachos españoles" })).toBeInViewport();
+  const targetHeading = page.locator("#despachos-espanoles");
+  await expect(targetHeading).toHaveAttribute("tabindex", "-1");
+  await expect(targetHeading).toBeFocused();
+  await expect(targetHeading).toBeInViewport();
+  // Subsequent Tab press continues forward inside the target section instead of jumping back up.
+  await page.keyboard.press("Tab");
+  const nextFocusInSection = await page.evaluate(() => {
+    const active = document.activeElement;
+    const section = document.getElementById("despachos-espanoles")?.closest("section");
+    return Boolean(
+      active &&
+      section &&
+      active !== document.getElementById("despachos-espanoles") &&
+      section.contains(active),
+    );
+  });
+  expect(nextFocusInSection).toBe(true);
   // Wait for smooth scrolling to land below the sticky header + guide bar before reopening the sheet.
   await expect
     .poll(() =>
@@ -111,13 +128,35 @@ test("phone: sticky guide bar opens the index sheet and jumps to the heading", a
   await expect(dialog).toBeVisible();
   await expect(link).toHaveAttribute("aria-current", "location");
   await expect(toc.getByRole("link").first()).not.toHaveAttribute("aria-current", "location");
-  await dialog.getByRole("button", { name: "Cerrar" }).click();
+
+  // Verify reduced-motion scrolling, hash update, and heading focus on another TOC jump.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const thirdLink = toc.getByRole("link", { name: "Despachos internacionales en Madrid" });
+  await thirdLink.focus();
+  await page.keyboard.press("Enter");
   await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(/#despachos-internacionales-en-madrid$/);
+  const thirdHeading = page.locator("#despachos-internacionales-en-madrid");
+  await expect(thirdHeading).toBeFocused();
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const heading = document.getElementById("despachos-internacionales-en-madrid");
+        const header = document.querySelector("header")?.getBoundingClientRect().height ?? 0;
+        const bar =
+          document.querySelector("[data-mobile-guide-bar]")?.getBoundingClientRect().height ?? 0;
+        return heading ? heading.getBoundingClientRect().top - (header + bar + 24) : Infinity;
+      }),
+    )
+    .toBeLessThanOrEqual(0);
 
   await page.evaluate(() => window.scrollTo(0, 0));
   await trigger.click();
   await expect(dialog).toBeVisible();
   await expect(link).not.toHaveAttribute("aria-current", "location");
+  await dialog.getByRole("button", { name: "Cerrar" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
 });
 
 test("reading progress bar fills from 0 to 1 over the article", async ({ page }) => {

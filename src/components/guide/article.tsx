@@ -66,7 +66,7 @@ export function guideMdxComponents(slugFor: (text: string) => string): MDXCompon
       const title = textOf(p.children);
       const id = slugFor(title);
       return (
-        <h2 id={id} className={styles.h2}>
+        <h2 id={id} tabIndex={-1} className={styles.h2}>
           <span>{withExperienceTag(p.children)}</span>
         </h2>
       );

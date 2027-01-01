@@ -63,6 +63,7 @@ vi.mock("react", () => ({
 
 import {
   focusElement,
+  focusHeading,
   focusHeadingFallback,
   isFocusableElement,
   nextRovingIndex,
@@ -115,6 +116,47 @@ describe("focus helpers", () => {
     const disabled = makeFakeElement({ disabled: true });
     expect(focusElement(disabled)).toBe(false);
     expect(disabled.focus).not.toHaveBeenCalled();
+  });
+
+  it("focusHeading sets tabindex='-1' when missing on a non-tabbable element and forwards options", () => {
+    const attrs = new Map<string, string>();
+    const heading = {
+      ...makeFakeElement(),
+      tabIndex: -1,
+      hasAttribute: vi.fn((name: string) => attrs.has(name)),
+      setAttribute: vi.fn((name: string, value: string) => {
+        attrs.set(name, value);
+      }),
+    };
+
+    expect(focusHeading(heading, { preventScroll: true })).toBe(true);
+    expect(heading.setAttribute).toHaveBeenCalledWith("tabindex", "-1");
+    expect(heading.focus).toHaveBeenCalledWith({ preventScroll: true });
+  });
+
+  it("focusHeading preserves existing tabindex and skips non-negative tabIndex or invalid targets", () => {
+    const withAttr = {
+      ...makeFakeElement(),
+      tabIndex: -1,
+      hasAttribute: vi.fn(() => true),
+      setAttribute: vi.fn(),
+    };
+    expect(focusHeading(withAttr, { preventScroll: true })).toBe(true);
+    expect(withAttr.setAttribute).not.toHaveBeenCalled();
+    expect(withAttr.focus).toHaveBeenCalledWith({ preventScroll: true });
+
+    const nativelyFocusable = {
+      ...makeFakeElement(),
+      tabIndex: 0,
+      hasAttribute: vi.fn(() => false),
+      setAttribute: vi.fn(),
+    };
+    expect(focusHeading(nativelyFocusable)).toBe(true);
+    expect(nativelyFocusable.setAttribute).not.toHaveBeenCalled();
+    expect(nativelyFocusable.focus).toHaveBeenCalledWith();
+
+    expect(focusHeading(null)).toBe(false);
+    expect(focusHeading(makeFakeElement({ isConnected: false }))).toBe(false);
   });
 
   it("focusHeadingFallback is SSR-safe in Node", () => {

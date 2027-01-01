@@ -37,6 +37,34 @@ export function focusElement(
   return true;
 }
 
+export interface FocusableHeadingElement extends FocusableElement {
+  tabIndex?: number;
+  hasAttribute?(qualifiedName: string): boolean;
+  setAttribute?(qualifiedName: string, value: string): void;
+}
+
+/**
+ * Programmatically focuses a heading element, ensuring `tabindex="-1"` when its `tabIndex` is
+ * negative and no `tabindex` attribute exists so it can receive focus without entering sequential
+ * `Tab` order. Returns true when focus was invoked. SSR-safe.
+ */
+export function focusHeading(
+  el: FocusableHeadingElement | null | undefined,
+  options?: FocusOptions,
+): boolean {
+  if (!isFocusableElement(el)) return false;
+  if (
+    typeof el.hasAttribute === "function" &&
+    typeof el.setAttribute === "function" &&
+    !el.hasAttribute("tabindex") &&
+    typeof el.tabIndex === "number" &&
+    el.tabIndex < 0
+  ) {
+    el.setAttribute("tabindex", "-1");
+  }
+  return focusElement(el, options);
+}
+
 /**
  * Fallback for server-rendered pages (e.g. PageHeader h1) when no explicit React ref was passed.
  * Ensures the heading is programmatically focusable (`tabindex="-1"`) without altering tab order.
