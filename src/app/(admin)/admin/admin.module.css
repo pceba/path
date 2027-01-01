@@ -201,6 +201,32 @@
   margin: 0;
 }
 
+.metaLine {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  font-size: var(--text-caption);
+  color: var(--color-text-muted);
+}
+
+.metaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.metaItem + .metaItem::before {
+  content: "";
+  inline-size: 0.2rem;
+  block-size: 0.2rem;
+  border-radius: var(--radius-full);
+  background: currentcolor;
+  opacity: 0.65;
+  flex: none;
+}
+
 .details {
   margin: 0;
   font-size: var(--text-base);

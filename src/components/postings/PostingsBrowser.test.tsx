@@ -93,6 +93,15 @@ describe("PostingsBrowser", () => {
     expect(out.match(/data-testid="tracked-status"/g)).toHaveLength(1);
     expect(out).toContain("Añadir a candidaturas");
   });
+
+  it("renders level and industry as inline metadata rather than Tag pills", () => {
+    const out = render([row(1)]);
+    expect(out).toContain("Junior");
+    expect(out).toContain("Consultoría");
+    expect(out.match(/metaItem/g)).toHaveLength(2);
+    expect(out).not.toMatch(/class="[^"]*tag[^"]*"[^>]*>Junior</);
+    expect(out).not.toMatch(/class="[^"]*tag[^"]*"[^>]*>Consultoría</);
+  });
 });
 
 describe("parseDensity", () => {

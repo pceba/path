@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Field, Input } from "@/components/ui/Form";
 import { Notice } from "@/components/ui/Notice";
 import { Tabs } from "@/components/ui/Tabs";
+import { Tag, type TagTone } from "@/components/ui/Tag";
 import { focusElement, focusHeadingFallback, useListRemovalFocus } from "@/lib/a11y/focus";
 import {
   formatAdminRole,
@@ -41,6 +42,19 @@ interface AdminDashboardProps {
   initialModActions: ModerationActionRecord[];
   initialSponsorships: SponsorshipSummaryRecord[];
 }
+
+const SUBMISSION_STATUS_TONE: Record<SubmissionStatus, TagTone> = {
+  pending: "warning",
+  approved: "success",
+  rejected: "danger",
+  archived: "muted",
+};
+
+const REPORT_STATUS_TONE: Record<CommunityReportRecord["status"], TagTone> = {
+  open: "warning",
+  resolved: "success",
+  dismissed: "muted",
+};
 
 function formatDateTime(iso: string): string {
   try {
@@ -379,16 +393,22 @@ export function AdminDashboard({
                         className={styles.card}
                       >
                         <div className={styles.cardTop}>
-                          <span className={styles.tag}>{SUBMISSION_KIND_LABELS[item.kind]}</span>
-                          <span className={styles.tag}>
+                          <Tag tone={SUBMISSION_STATUS_TONE[item.status]}>
                             {SUBMISSION_STATUS_LABELS[item.status]}
-                          </span>
-                          {item.industry_slug ? (
-                            <span className={styles.tag}>
-                              {formatIndustrySlug(item.industry_slug)}
+                          </Tag>
+                          <p className={styles.metaLine}>
+                            <span className={styles.metaItem}>
+                              {SUBMISSION_KIND_LABELS[item.kind]}
                             </span>
-                          ) : null}
-                          <span className={styles.meta}>{formatDateTime(item.created_at)}</span>
+                            {item.industry_slug ? (
+                              <span className={styles.metaItem}>
+                                {formatIndustrySlug(item.industry_slug)}
+                              </span>
+                            ) : null}
+                            <span className={styles.metaItem}>
+                              {formatDateTime(item.created_at)}
+                            </span>
+                          </p>
                         </div>
                         <h2 className={styles.cardTitle}>{item.title}</h2>
                         {item.organization || item.contact_email || item.url ? (
@@ -486,12 +506,20 @@ export function AdminDashboard({
                       className={styles.card}
                     >
                       <div className={styles.cardTop}>
-                        <span className={styles.tag}>
-                          {formatReportTargetType(report.target_type)}
-                        </span>
-                        <span className={styles.tag}>{formatReportCategory(report.category)}</span>
-                        <span className={styles.tag}>{formatReportStatus(report.status)}</span>
-                        <span className={styles.meta}>{formatDateTime(report.created_at)}</span>
+                        <Tag tone={REPORT_STATUS_TONE[report.status] ?? "neutral"}>
+                          {formatReportStatus(report.status)}
+                        </Tag>
+                        <p className={styles.metaLine}>
+                          <span className={styles.metaItem}>
+                            {formatReportTargetType(report.target_type)}
+                          </span>
+                          <span className={styles.metaItem}>
+                            {formatReportCategory(report.category)}
+                          </span>
+                          <span className={styles.metaItem}>
+                            {formatDateTime(report.created_at)}
+                          </span>
+                        </p>
                       </div>
                       <p className={styles.meta}>Objetivo: {report.target_id}</p>
                       <p className={styles.details}>{report.details}</p>

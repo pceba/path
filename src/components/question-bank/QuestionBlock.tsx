@@ -1,11 +1,6 @@
 import Link from "next/link";
 import { Tag } from "@/components/ui/Tag";
-import {
-  practiceHref,
-  QUESTION_TYPES,
-  rubricOf,
-  type BankQuestion,
-} from "@/lib/question-bank/questions";
+import { practiceHref, rubricOf, type BankQuestion } from "@/lib/question-bank/questions";
 import { QuestionRehearsal } from "./QuestionRehearsal";
 import styles from "./question-bank.module.css";
 
@@ -14,16 +9,16 @@ import styles from "./question-bank.module.css";
  * checklist with a 1 to 5 box per criterion, and the «Practicar con IA» link disappears.
  */
 export function QuestionBlock({ q, n }: { q: BankQuestion; n: number }) {
-  const type = QUESTION_TYPES.find((t) => t.id === q.type);
   const rubric = rubricOf(q);
   return (
     <li id={q.id} className={styles.block}>
       <article aria-labelledby={`${q.id}-t`} className={styles.inner}>
         <div>
-          <div className={styles.meta}>
-            <Tag tone="accent">{type?.label}</Tag>
-            {q.fictional ? <Tag tone="muted">Ejemplo inventado</Tag> : null}
-          </div>
+          {q.fictional ? (
+            <div className={styles.meta}>
+              <Tag tone="muted">Ejemplo inventado</Tag>
+            </div>
+          ) : null}
           <h3 className={styles.topic} id={`${q.id}-t`}>
             <span className={styles.num}>{n}.</span> {q.topic}
           </h3>

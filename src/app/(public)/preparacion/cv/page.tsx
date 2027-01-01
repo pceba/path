@@ -241,7 +241,6 @@ export default async function CvGuidePage({ searchParams }: { searchParams: Sear
         </ul>
         {activeIndustry ? (
           <div className={styles.sectorBanner} role="region" aria-label="Sector activo">
-            <Tag tone="accent">{activeIndustry.title}</Tag>
             <p className={styles.sectorBannerText}>
               Viendo la guía enfocada en <strong>{activeIndustry.title}</strong>. La revisión con IA
               y Encaje abrirán con este sector.

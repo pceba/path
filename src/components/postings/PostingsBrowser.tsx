@@ -584,9 +584,11 @@ export function PostingsBrowser({
                           <Firm name={p.company} company={company} />
                         </p>
                         <p className={styles.rowMeta}>
-                          <Tag tone="accent">{LEVELS[p.level] ?? p.level}</Tag>
+                          <span className={styles.metaLine}>
+                            <span className={styles.metaItem}>{LEVELS[p.level] ?? p.level}</span>
+                            {where ? <span className={styles.metaItem}>{where}</span> : null}
+                          </span>
                           {fresh ? <Tag tone="success">Nueva</Tag> : null}
-                          {where ? <span>{where}</span> : null}
                         </p>
                         <div className={styles.rowActions}>
                           <SaveButton
@@ -636,8 +638,12 @@ export function PostingsBrowser({
                           {where ? <span className={styles.where}>{where}</span> : null}
                         </p>
                         <p className={styles.chipsRow}>
-                          <Tag tone="accent">{LEVELS[p.level] ?? p.level}</Tag>
-                          <Tag>{INDUSTRY_LABELS[p.industry] ?? INDUSTRY_LABELS.other}</Tag>
+                          <span className={styles.metaLine}>
+                            <span className={styles.metaItem}>{LEVELS[p.level] ?? p.level}</span>
+                            <span className={styles.metaItem}>
+                              {INDUSTRY_LABELS[p.industry] ?? INDUSTRY_LABELS.other}
+                            </span>
+                          </span>
                           {fresh ? <Tag tone="success">Nueva</Tag> : null}
                         </p>
                       </div>
@@ -698,10 +704,12 @@ export function PostingsBrowser({
               />
               <Firm name={open.company} company={matchCompany(open.company, companies)} />
             </div>
-            <p className={styles.chipsRow}>
-              <Tag tone="accent">{LEVELS[open.level] ?? open.level}</Tag>
-              <Tag>{INDUSTRY_LABELS[open.industry] ?? INDUSTRY_LABELS.other}</Tag>
-              {open.remote ? <Tag tone="muted">Remoto</Tag> : null}
+            <p className={styles.metaLine}>
+              <span className={styles.metaItem}>{LEVELS[open.level] ?? open.level}</span>
+              <span className={styles.metaItem}>
+                {INDUSTRY_LABELS[open.industry] ?? INDUSTRY_LABELS.other}
+              </span>
+              {open.remote ? <span className={styles.metaItem}>Remoto</span> : null}
             </p>
             {open.location ? <p className={styles.where}>{open.location}</p> : null}
             <p className={styles.meta}>

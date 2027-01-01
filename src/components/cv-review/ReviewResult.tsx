@@ -37,10 +37,7 @@ export function ReviewResult({
           <div className={styles.jobMatchGrid}>
             {review.jobMatch.matchedRequirements.length > 0 ? (
               <div className={styles.jobMatchGroup}>
-                <div className={styles.jobMatchHead}>
-                  <h4 className={styles.jobMatchSub}>Requisitos cubiertos</h4>
-                  <Tag tone="success">En tu CV</Tag>
-                </div>
+                <h4 className={styles.jobMatchSub}>Requisitos cubiertos</h4>
                 <ul className={styles.jobMatchList}>
                   {review.jobMatch.matchedRequirements.map((req) => (
                     <li key={req}>{req}</li>
@@ -50,10 +47,7 @@ export function ReviewResult({
             ) : null}
             {review.jobMatch.missingKeywords.length > 0 ? (
               <div className={styles.jobMatchGroup}>
-                <div className={styles.jobMatchHead}>
-                  <h4 className={styles.jobMatchSub}>Palabras clave faltantes</h4>
-                  <Tag tone="warning">Por reforzar</Tag>
-                </div>
+                <h4 className={styles.jobMatchSub}>Palabras clave faltantes</h4>
                 <ul className={styles.keywordTags}>
                   {review.jobMatch.missingKeywords.map((kw) => (
                     <li key={kw} className={styles.keywordTag}>
