@@ -217,6 +217,7 @@ the surface named after "over" (in sRGB: a close approximation of the oklch mix)
 | `--color-focus` | `--color-surface` | 3 | 7.33 | 6.90 | |
 | `--color-border-control` | `--color-bg` | 3 | 3.37 | 4.48 | input, select, textarea edge |
 | `--color-border-control` | `--color-surface` | 3 | 3.86 | 3.74 | |
+| `--color-accent` | `--color-sunken` | 3 | 5.88 | 8.78 | progress bar fill on track |
 
 Decorative, no minimum: `--color-border` on `--color-bg` is about 1.1:1 and `--color-rule` about
 1.4:1 in light. That is deliberate (hairlines, not content); anything the user must find uses

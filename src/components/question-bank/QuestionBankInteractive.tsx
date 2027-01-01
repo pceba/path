@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FilterBar, FilterGroup } from "@/components/ui/FilterBar";
+import { Progress } from "@/components/ui/Progress";
 import {
   countByQuestionStatus,
   getQuestionPracticeServerSnapshot,
@@ -182,19 +183,11 @@ export function QuestionBankInteractive({
                 </span>
               </div>
             </div>
-            <div
-              className={styles.readinessTrack}
-              role="progressbar"
-              aria-label="Progreso de preguntas ensayadas"
-              aria-valuemin={0}
-              aria-valuemax={readiness.total}
-              aria-valuenow={readiness.practiced}
-            >
-              <div
-                className={styles.readinessFill}
-                style={{ inlineSize: `${readiness.percent}%` }}
-              />
-            </div>
+            <Progress
+              value={readiness.practiced}
+              max={readiness.total}
+              label="Progreso de preguntas ensayadas"
+            />
           </section>
         ) : null}
 

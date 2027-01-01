@@ -209,6 +209,7 @@ export const PAIRS: Pair[] = [
   U("--color-focus", "--color-surface"),
   U("--color-border-control", "--color-bg", "input, select, textarea edge"),
   U("--color-border-control", "--color-surface"),
+  U("--color-accent", "--color-sunken", "progress bar fill on track"),
 ];
 
 /** Alpha of the tint used by each translucent background (matches the CSS that uses it). */

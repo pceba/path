@@ -45,7 +45,8 @@
   --color-accent-contrast: #f6f7f3;
   --color-accent-soft: color-mix(in oklch, var(--color-accent) 10%, transparent);
   /*
-   * Support: salvia. A FILL for highlights, markers and progress only, never a text colour.
+   * Support: salvia. A FILL for highlights and markers only, never a text colour and never an
+   * unbordered progress fill on --color-sunken (1.48:1; use --color-accent for progress bars).
    * Text on the solid fill is --color-support-contrast (dark ink); text on the
    * soft tint is --color-text. Both pairs are proved in contrast.test.ts.
    */
