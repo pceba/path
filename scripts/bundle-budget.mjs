@@ -28,7 +28,7 @@ const WASM_ALLOWED = new Set(["/encaje", "/dev/encaje"]); // /dev/* only exists 
 const WASM_BUDGETS = [
   { file: "src/lib/wasm/cw_match_wasm_bg.wasm", maxKb: 160 },
   { file: "src/lib/wasm/cw_cv_wasm_bg.wasm", maxKb: 250 },
-  { file: "src/lib/wasm/cw_pdf_wasm_bg.wasm", maxKb: 700 },
+  { file: "src/lib/wasm/cw_pdf_wasm_bg.wasm", maxKb: 150 },
 ];
 
 const gz = new Map();
