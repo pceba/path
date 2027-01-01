@@ -1,15 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { MDXComponents } from "mdx/types";
-import { Accordion } from "./Accordion";
 import { Callout } from "./Callout";
 import { ButtonLink } from "./Button";
 import { Cite, ReviewedBy } from "./Sources";
 import { SourceList } from "./SourceList";
-import { Stat } from "./Stat";
-import { Tabs } from "./Tabs";
-import { Tag } from "./Tag";
-import { Timeline } from "./Timeline";
 import { Heading, Prose } from "./Typography";
 import styles from "./mdx.module.css";
 
@@ -56,7 +51,6 @@ export const uiMdxComponents: MDXComponents = {
         {children}
       </a>
     ),
-  Accordion,
   Button: ButtonLink,
   Callout,
   Cite,
@@ -64,8 +58,4 @@ export const uiMdxComponents: MDXComponents = {
   PullQuote,
   ReviewedBy,
   SourceList,
-  Stat,
-  Tabs,
-  Tag,
-  Timeline,
 };

@@ -83,10 +83,10 @@ describe("ComparisonTable", () => {
     expect(html).toContain("30 a 40 min");
   });
 
-  it("is exported in guideMdxComponents alongside StudyCards", () => {
+  it("is imported explicitly by MDX files instead of eagerly registered in guideMdxComponents", () => {
     const map = guideMdxComponents((s) => s);
-    expect(map.StudyCards).toBe(StudyCards);
-    expect(map.ComparisonTable).toBe(ComparisonTable);
+    expect(map.StudyCards).toBeUndefined();
+    expect(map.ComparisonTable).toBeUndefined();
   });
 
   it("avoids em dashes and middle dots", () => {

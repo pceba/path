@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
+import { notFound, permanentRedirect } from "next/navigation";
 import { KeyFacts } from "@/components/ui/Block";
 import { Page } from "@/components/ui/Page";
 import { ROUTES } from "@/components/ui/site-data";
 import { Cite, formatDate } from "@/components/ui/Sources";
-import { notFound, permanentRedirect } from "next/navigation";
 import { GuideArticleBody, guideMdxComponents } from "@/components/guide/article";
 import { CHAPTER_PHOTOS } from "@/components/guide/chapter-photos";
 import { ChapterEnd } from "@/components/guide/ChapterEnd";
@@ -25,42 +25,46 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import {
   getIndustry,
   getPage,
-  INDUSTRIES,
   industryHref,
   legacySection,
   legacySectionParams,
   neighbours,
   pageHref,
   related,
+  type IndustrySlug,
   type SectionSlug,
-} from "../../../../../../content/catalog";
-import { guideFacts } from "../../../../../../content/industrias/facts";
+} from "../../../../../content/catalog";
+import { guideFacts } from "../../../../../content/industrias/facts";
 import { isIndexablePath } from "@/lib/seo/indexing";
 import { getQuickChecksForChapter } from "@/lib/guide/quick-checks";
 import { articleJsonLd, breadcrumbJsonLd, canonicalUrl } from "@/lib/seo/structured-data";
-import { citedOn, loadMeta, loadPage } from "../../_lib/content";
+import { citedOn, loadMeta, type MdxModule } from "./content";
 
-type Params = Promise<{ slug: string; seccion: string }>;
-
-export const dynamicParams = false;
+export type ChapterLoader = (section: SectionSlug) => Promise<MdxModule>;
 
 /**
- * The ten chapters of every industry, plus the old slugs that now redirect (so they prerender as
- * 308s instead of 404). Anything else 404s.
+ * The ten chapters of one industry, plus any legacy slugs for that industry so they prerender as
+ * 308 redirects instead of 404.
  */
-export function generateStaticParams() {
+export function generateIndustrySectionParams(industrySlug: IndustrySlug): { seccion: string }[] {
+  const industry = getIndustry(industrySlug);
+  if (!industry) return [];
   return [
-    ...INDUSTRIES.flatMap((i) => i.sections.map((p) => ({ slug: i.slug, seccion: p.slug }))),
-    ...legacySectionParams(),
+    ...industry.sections.map((p) => ({ seccion: p.slug })),
+    ...legacySectionParams()
+      .filter((p) => p.slug === industrySlug)
+      .map(({ seccion }) => ({ seccion })),
   ];
 }
 
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const { slug, seccion } = await params;
-  const industry = getIndustry(slug);
-  const found = industry && !legacySection(slug, seccion) && getPage(industry, seccion);
+export async function generateIndustrySectionMetadata(
+  industrySlug: IndustrySlug,
+  seccion: string,
+): Promise<Metadata> {
+  const industry = getIndustry(industrySlug);
+  const found = industry && !legacySection(industrySlug, seccion) && getPage(industry, seccion);
   if (!industry || !found) return {};
-  const path = pageHref(slug, found.page.slug);
+  const path = pageHref(industrySlug, found.page.slug);
   return {
     title: `${found.page.title} (${industry.title})`,
     description: found.page.summary,
@@ -69,18 +73,21 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
-export default async function IndustrySection({ params }: { params: Params }) {
-  const { slug, seccion } = await params;
+export async function renderIndustrySection(
+  industrySlug: IndustrySlug,
+  seccion: string,
+  loadChapter: ChapterLoader,
+) {
   // A chapter that moved (`estrategia`, `caso-practico`) keeps working: 308 to its new home.
-  const moved = legacySection(slug, seccion);
-  if (moved) permanentRedirect(pageHref(slug, moved));
-  const industry = getIndustry(slug);
+  const moved = legacySection(industrySlug, seccion);
+  if (moved) permanentRedirect(pageHref(industrySlug, moved));
+  const industry = getIndustry(industrySlug);
   const found = industry && getPage(industry, seccion);
   if (!industry || !found) notFound();
 
   const { page } = found;
   const [mod, { meta, sources }] = await Promise.all([
-    loadPage(industry.slug, page.slug),
+    loadChapter(page.slug as SectionSlug),
     loadMeta(industry.slug),
   ]);
   const Content = mod.default;
@@ -104,7 +111,7 @@ export default async function IndustrySection({ params }: { params: Params }) {
       ? { by: meta.reviewer, at: meta.reviewed_at, next: meta.next_review ?? undefined }
       : null;
 
-  const path = pageHref(slug, page.slug);
+  const path = pageHref(industrySlug, page.slug);
   const quickChecks = getQuickChecksForChapter(industry.slug, page.slug);
 
   return (

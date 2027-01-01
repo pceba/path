@@ -4,7 +4,6 @@ import type { MDXComponents } from "mdx/types";
 import { CompanyLogo } from "@/components/companies/CompanyLogo";
 import { uiMdxComponents } from "@/components/ui/mdx";
 import { companyByName, companyHref, companyLogo } from "@/lib/companies/data";
-import { ComparisonTable, StudyCards } from "./StudyCards";
 import { textOf } from "./headings";
 import styles from "./article.module.css";
 
@@ -59,8 +58,6 @@ function Term(props: ComponentProps<"div">) {
 export function guideMdxComponents(slugFor: (text: string) => string): MDXComponents {
   return {
     ...uiMdxComponents,
-    StudyCards,
-    ComparisonTable,
     div: (p) => ("data-term" in p ? <Term {...p} /> : <div {...p} />),
     h2: (p) => {
       const title = textOf(p.children);
