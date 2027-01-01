@@ -662,6 +662,12 @@ test.describe("admin accessibility", () => {
     };
 
     await cleanBetoFactors();
+    // Inline MFA enrollment is restricted to accounts with a row in public.admin_roles.
+    await rest("/rest/v1/admin_roles", {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates" },
+      body: JSON.stringify({ user_id: BETO, role: "editor", granted_by: ANA }),
+    });
     try {
       await signIn(context, betoSession, baseURL!);
       await page.goto("/admin");
@@ -681,6 +687,7 @@ test.describe("admin accessibility", () => {
       await expect(page.getByRole("img", { name: /Código QR/ })).toBeVisible();
       await expect(page.getByLabel("Código de verificación")).toBeVisible();
     } finally {
+      await rest(`/rest/v1/admin_roles?user_id=eq.${BETO}`, { method: "DELETE" });
       await cleanBetoFactors();
     }
   });
