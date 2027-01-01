@@ -359,6 +359,10 @@ test("inputs-hash.sh produces the exact same digest as computeWasmInputsHash", (
     cwd: repo,
     encoding: "utf8",
   });
+  if (shResult.error?.code === "ENOENT" && process.platform === "win32") {
+    t.skip("sh is not available in PATH on Windows");
+    return;
+  }
   assert.equal(shResult.status, 0, shResult.stderr);
   assert.equal(shResult.stdout.trim(), computeWasmInputsHash(repo));
 });

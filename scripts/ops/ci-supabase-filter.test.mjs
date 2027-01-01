@@ -3,10 +3,8 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { fileURLToPath } from "node:url";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = path.resolve(__dirname, "../..");
+const REPO_ROOT = path.resolve(import.meta.dirname, "../..");
 const CI_WORKFLOW_PATH = path.join(REPO_ROOT, ".github/workflows/ci.yml");
 
 function extractSupabaseCaseBlock(workflowContent) {
@@ -19,7 +17,7 @@ function extractSupabaseCaseBlock(workflowContent) {
   throw new Error("Could not find supabase case block in .github/workflows/ci.yml");
 }
 
-function evaluateSupabaseFilter(caseBlock, files) {
+function evaluateSupabaseFilter(t, caseBlock, files) {
   const script = [
     "set -euo pipefail",
     "while IFS= read -r file; do",
@@ -33,6 +31,10 @@ function evaluateSupabaseFilter(caseBlock, files) {
     input: script,
     encoding: "utf8",
   });
+  if (syntaxCheck.error?.code === "ENOENT" && process.platform === "win32") {
+    t.skip("bash is not available in PATH on Windows");
+    return null;
+  }
   assert.equal(
     syntaxCheck.status,
     0,
@@ -53,7 +55,7 @@ function evaluateSupabaseFilter(caseBlock, files) {
   return outputs;
 }
 
-test("CI supabase path filter triggers for backend, admin, and signed-in UI paths", () => {
+test("CI supabase path filter triggers for backend, admin, and signed-in UI paths", (t) => {
   const workflow = fs.readFileSync(CI_WORKFLOW_PATH, "utf8");
   const caseBlock = extractSupabaseCaseBlock(workflow);
 
@@ -90,7 +92,8 @@ test("CI supabase path filter triggers for backend, admin, and signed-in UI path
     ".github/workflows/ci.yml",
   ];
 
-  const results = evaluateSupabaseFilter(caseBlock, shouldTrigger);
+  const results = evaluateSupabaseFilter(t, caseBlock, shouldTrigger);
+  if (!results) return;
   for (const filePath of shouldTrigger) {
     assert.equal(
       results.get(filePath),
@@ -100,7 +103,7 @@ test("CI supabase path filter triggers for backend, admin, and signed-in UI path
   }
 });
 
-test("CI supabase path filter skips unrelated public-only, content, and docs paths", () => {
+test("CI supabase path filter skips unrelated public-only, content, and docs paths", (t) => {
   const workflow = fs.readFileSync(CI_WORKFLOW_PATH, "utf8");
   const caseBlock = extractSupabaseCaseBlock(workflow);
 
@@ -120,7 +123,8 @@ test("CI supabase path filter skips unrelated public-only, content, and docs pat
     "e2e/home.spec.ts",
   ];
 
-  const results = evaluateSupabaseFilter(caseBlock, shouldSkip);
+  const results = evaluateSupabaseFilter(t, caseBlock, shouldSkip);
+  if (!results) return;
   for (const filePath of shouldSkip) {
     assert.equal(
       results.get(filePath),
