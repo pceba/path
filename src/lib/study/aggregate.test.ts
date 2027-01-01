@@ -3,6 +3,7 @@ import { INDUSTRIES, SECTION_SLUGS } from "../../../content/catalog";
 import {
   aggregateStudyState,
   ALL_STUDY_KEYS,
+  buildPlanAutoSyncProgress,
   exportAllStudyData,
   exportStudyNotesMarkdown,
   importAllStudyData,
@@ -182,9 +183,10 @@ describe("aggregateStudyState: rich state across all 11 keys", () => {
       aiPracticeSessions: 2,
     });
 
-    // Resume target picks next unchecked task of active study plan ("consultoria:simulador").
+    // Resume target skips auto-completed tasks (simulador, gimnasio, preguntas, practica-ia)
+    // and picks the next incomplete manual task of the active study plan ("consultoria:cv").
     expect(snap.resumeTarget?.eyebrow).toBe("Siguiente paso de tu plan");
-    expect(snap.resumeTarget?.href).toBe("/industrias/consultoria/ejercicio");
+    expect(snap.resumeTarget?.href).toBe("/preparacion/cv");
   });
 });
 
@@ -289,6 +291,101 @@ describe("resumeTarget priority ladder", () => {
 
     expect(snap.resumeTarget?.eyebrow).toBe("Capítulo guardado");
     expect(snap.resumeTarget?.href).toBe("/industrias/inteligencia-artificial/sueldos");
+  });
+
+  it("skips auto-completed chapter, simulator, gym, question, and AI tasks in active plan", () => {
+    const snap = aggregateStudyState(
+      {
+        [ALL_STUDY_KEYS.studyPlan]: JSON.stringify({
+          industry: "consultoria",
+          horizon: "2-semanas",
+          interviewDate: null,
+          completedTaskIds: [],
+        }),
+        [ALL_STUDY_KEYS.guideRead]: JSON.stringify({
+          consultoria: ["como-funciona", "subsectores", "proceso"],
+        }),
+        [ALL_STUDY_KEYS.exerciseDone]: JSON.stringify(["consultoria"]),
+        [ALL_STUDY_KEYS.mathDrill]: JSON.stringify({ totalAttempted: 5, totalCorrect: 4 }),
+      },
+      { todayIso: "2026-12-28", nowMs: 1_000_000 },
+    );
+
+    // Phase 1 (como-funciona, subsectores, proceso) and Phase 2 (simulador, gimnasio) are all auto-done.
+    expect(snap.resumeTarget?.eyebrow).toBe("Siguiente paso de tu plan");
+    expect(snap.resumeTarget?.href).toBe("/preparacion/cv");
+
+    const autoSync = buildPlanAutoSyncProgress(snap);
+    expect(autoSync).toEqual({
+      readChaptersByIndustry: { consultoria: ["como-funciona", "subsectores", "proceso"] },
+      completedSimulators: ["consultoria"],
+      hasGymPractice: true,
+      questionsPracticed: 0,
+      aiPracticeSessions: 0,
+    });
+  });
+
+  it("falls through to the next priority rule when all plan tasks are complete via manual + auto progress", () => {
+    const snap = aggregateStudyState(
+      {
+        [ALL_STUDY_KEYS.studyPlan]: JSON.stringify({
+          industry: "consultoria",
+          horizon: "1-semana",
+          interviewDate: null,
+          completedTaskIds: ["consultoria:cv"],
+        }),
+        [ALL_STUDY_KEYS.guideRead]: JSON.stringify({
+          consultoria: ["proceso"],
+        }),
+        [ALL_STUDY_KEYS.exerciseDone]: JSON.stringify(["consultoria"]),
+        [ALL_STUDY_KEYS.exhibitDrill]: JSON.stringify({
+          masteredIds: ["saas-retencion"],
+          roundsCompleted: 1,
+        }),
+        [ALL_STUDY_KEYS.questionPractice]: JSON.stringify({
+          "qb-1": { avgScore: 4.0, scores: { estructura: 4 }, attempts: 1 },
+        }),
+        [ALL_STUDY_KEYS.practiceHistory]: JSON.stringify([
+          { id: "ai-1", mode: "case", date: "2026-12-28T10:00:00Z", scores: { claridad: 4 } },
+        ]),
+      },
+      { todayIso: "2026-12-28", nowMs: 1_000_000 },
+    );
+
+    // All 6 tasks of consultoria/1-semana are complete (1 manual + 5 auto),
+    // so resumeTarget falls through to the next unread chapter of consultoria.
+    expect(snap.resumeTarget?.eyebrow).toBe("Retoma tu guía");
+    expect(snap.resumeTarget?.href).toBe("/industrias/consultoria/como-funciona");
+  });
+
+  it("counts practiced questions with avgScore in [3.0, 3.5) as pending review and excludes 3.5", () => {
+    const snapBelow = aggregateStudyState(
+      {
+        [ALL_STUDY_KEYS.questionPractice]: JSON.stringify({
+          "qb-30": { avgScore: 3.0, scores: { estructura: 3 }, attempts: 1 },
+          "qb-34": { avgScore: 3.4, scores: { estructura: 3, claridad: 4 }, attempts: 1 },
+          "qb-35": { avgScore: 3.5, scores: { estructura: 4, claridad: 3 }, attempts: 1 },
+        }),
+      },
+      { todayIso: "2026-12-28", nowMs: 1_000_000 },
+    );
+
+    expect(snapBelow.gym.questionsPracticed).toBe(3);
+    expect(snapBelow.reviewQueueCount).toBe(2);
+    expect(snapBelow.resumeTarget?.eyebrow).toBe("Repasos pendientes");
+
+    const snapAtThreshold = aggregateStudyState(
+      {
+        [ALL_STUDY_KEYS.questionPractice]: JSON.stringify({
+          "qb-35": { avgScore: 3.5, scores: { estructura: 4, claridad: 3 }, attempts: 1 },
+        }),
+      },
+      { todayIso: "2026-12-28", nowMs: 1_000_000 },
+    );
+
+    expect(snapAtThreshold.gym.questionsPracticed).toBe(1);
+    expect(snapAtThreshold.reviewQueueCount).toBe(0);
+    expect(snapAtThreshold.resumeTarget?.eyebrow).toBe("Sigue practicando");
   });
 });
 

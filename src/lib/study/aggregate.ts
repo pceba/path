@@ -17,6 +17,7 @@ import {
 import {
   activeDaysLast7,
   computeStudyStreak,
+  deriveAutoCompletedTaskIds,
   generateStudyPlan,
   isValidIndustrySlug,
   isValidIsoDate,
@@ -27,9 +28,11 @@ import {
   STUDY_PLAN_KEY,
   STUDY_WATCHED_EVENTS,
   toLocalIsoDate,
+  type PlanAutoSyncProgress,
   type StorageLike,
   type StudyPlanState,
 } from "./planner";
+import { REVIEW_SCORE_THRESHOLD } from "../question-bank/rehearsal-store";
 
 export const ALL_STUDY_KEYS = {
   guideRead: "path:guide-read",
@@ -400,7 +403,7 @@ function parseQuestionPractice(raw: string | null): ParsedQuestionPractice {
     if (attempts === 0 && avgScore === null && !hasScores) continue;
 
     practicedCount += 1;
-    if (avgScore !== null && avgScore > 0 && avgScore < 3) {
+    if (avgScore !== null && avgScore > 0 && avgScore < REVIEW_SCORE_THRESHOLD) {
       pendingReviewCount += 1;
     }
   }
@@ -434,20 +437,65 @@ function computeReadinessPct(
   return Math.min(100, Math.max(0, Math.round(chapterShare + simulatorShare)));
 }
 
+/**
+ * Derives `PlanAutoSyncProgress` from aggregated industry and gym stats so both
+ * `aggregateStudyState` and `StudyCockpit` share a single source of truth for auto-synced tasks.
+ */
+export function buildPlanAutoSyncProgress(
+  snapshot: Pick<StudySnapshot, "byIndustry" | "gym">,
+): PlanAutoSyncProgress {
+  const readChaptersByIndustry: Partial<Record<IndustrySlug, readonly string[]>> = {};
+  const completedSimulators: IndustrySlug[] = [];
+
+  for (const item of snapshot.byIndustry) {
+    if (item.readSlugs.length > 0) {
+      readChaptersByIndustry[item.slug] = item.readSlugs;
+    }
+    if (item.simulatorDone) {
+      completedSimulators.push(item.slug);
+    }
+  }
+
+  const hasGymPractice =
+    snapshot.gym.mathTotalAttempted > 0 ||
+    snapshot.gym.mathBestStreak > 0 ||
+    snapshot.gym.mathBestSprint > 0 ||
+    snapshot.gym.exhibitMastered > 0 ||
+    snapshot.gym.exhibitRounds > 0 ||
+    snapshot.gym.flashcardsReviewed > 0 ||
+    snapshot.gym.flashcardsMastered > 0;
+
+  return {
+    readChaptersByIndustry,
+    completedSimulators,
+    hasGymPractice,
+    questionsPracticed: snapshot.gym.questionsPracticed,
+    aiPracticeSessions: snapshot.gym.aiPracticeSessions,
+  };
+}
+
 function computeResumeTarget(params: {
   hasAnyProgress: boolean;
   plan: StudyPlanState | null;
+  autoCompletedTaskIds: readonly string[];
   byIndustry: readonly IndustryStudyProgress[];
   reviewQueueCount: number;
   savedChapters: readonly SavedChapterEntry[];
 }): ResumeTarget | null {
-  const { hasAnyProgress, plan, byIndustry, reviewQueueCount, savedChapters } = params;
+  const {
+    hasAnyProgress,
+    plan,
+    autoCompletedTaskIds,
+    byIndustry,
+    reviewQueueCount,
+    savedChapters,
+  } = params;
   if (!hasAnyProgress) return null;
 
-  // 1. Active study plan with an unchecked task.
+  // 1. Active study plan with an unchecked task (excluding manual and auto-completed tasks).
   if (plan) {
     const phases = generateStudyPlan(plan.industry, plan.horizon);
-    const doneSet = new Set(plan.completedTaskIds);
+    const doneSet = new Set([...plan.completedTaskIds, ...autoCompletedTaskIds]);
     for (const phase of phases) {
       const nextTask = phase.tasks.find((task) => !doneSet.has(task.id));
       if (nextTask) {
@@ -632,9 +680,15 @@ export function aggregateStudyState(
     hasGymProgress ||
     hasPlanProgress;
 
+  const autoSyncProgress = buildPlanAutoSyncProgress({ byIndustry, gym });
+  const autoCompletedTaskIds = plan
+    ? deriveAutoCompletedTaskIds(plan.industry, plan.horizon, autoSyncProgress)
+    : [];
+
   const resumeTarget = computeResumeTarget({
     hasAnyProgress,
     plan,
+    autoCompletedTaskIds,
     byIndustry,
     reviewQueueCount,
     savedChapters,

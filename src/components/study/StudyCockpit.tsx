@@ -17,6 +17,7 @@ import { ROUTES } from "@/components/ui/site-data";
 import { downloadBlobFile } from "@/lib/browser/download";
 import {
   aggregateStudyState,
+  buildPlanAutoSyncProgress,
   exportAllStudyData,
   exportStudyNotesMarkdown,
   getStudyStorageFingerprint,
@@ -39,7 +40,6 @@ import {
   TASK_KIND_LABELS,
   togglePlanTask,
   toLocalIsoDate,
-  type PlanAutoSyncProgress,
   type StudyHorizon,
 } from "@/lib/study/planner";
 import styles from "./study-cockpit.module.css";
@@ -167,34 +167,7 @@ export function StudyCockpit() {
   const activeHorizon: StudyHorizon = snapshot.plan?.horizon ?? "2-semanas";
   const activeDate: string = snapshot.plan?.interviewDate ?? "";
 
-  const autoSyncProgress = useMemo<PlanAutoSyncProgress>(() => {
-    const readChaptersByIndustry: Partial<Record<IndustrySlug, readonly string[]>> = {};
-    const completedSimulators: IndustrySlug[] = [];
-    for (const item of snapshot.byIndustry) {
-      if (item.readSlugs.length > 0) {
-        readChaptersByIndustry[item.slug] = item.readSlugs;
-      }
-      if (item.simulatorDone) {
-        completedSimulators.push(item.slug);
-      }
-    }
-    const hasGymPractice =
-      snapshot.gym.mathTotalAttempted > 0 ||
-      snapshot.gym.mathBestStreak > 0 ||
-      snapshot.gym.mathBestSprint > 0 ||
-      snapshot.gym.exhibitMastered > 0 ||
-      snapshot.gym.exhibitRounds > 0 ||
-      snapshot.gym.flashcardsReviewed > 0 ||
-      snapshot.gym.flashcardsMastered > 0;
-
-    return {
-      readChaptersByIndustry,
-      completedSimulators,
-      hasGymPractice,
-      questionsPracticed: snapshot.gym.questionsPracticed,
-      aiPracticeSessions: snapshot.gym.aiPracticeSessions,
-    };
-  }, [snapshot]);
+  const autoSyncProgress = useMemo(() => buildPlanAutoSyncProgress(snapshot), [snapshot]);
 
   const autoCompletedTaskIds = useMemo(
     () => new Set(deriveAutoCompletedTaskIds(activeIndustry, activeHorizon, autoSyncProgress)),
