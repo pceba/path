@@ -3,6 +3,14 @@ import { getIndustry, INDUSTRIES } from "../../../content/catalog";
 import { INDUSTRY_LABELS } from "../postings/types";
 import { QUIZ_INDUSTRIES } from "../quiz/questions";
 import { ALERT_INDUSTRIES, toDbIndustries, toDbIndustry, toUiIndustry } from "./industries";
+import {
+  alertCityLabel,
+  formatAlertCriteria,
+  hasOfferCriteria,
+  parseAlertFormData,
+  parseAlertSearchParams,
+  toAlertSearchParams,
+} from "./search-params";
 import { isToken, LIMITS, splitList, validatePreferences } from "./validate";
 import {
   deriveWatchlistPrefill,
@@ -181,5 +189,166 @@ describe("watchlist prefill", () => {
       remote: "remote",
     });
     expect(merged.watchedFirms).toEqual(["Boston Consulting Group (BCG)", "Alantra"]);
+  });
+
+  it("lets explicit URL initial values override local Encaje profile for roles, locations, and remote while merging industries", () => {
+    const merged = mergeAlertPrefill({
+      initial: {
+        industries: ["consultoria"],
+        roles: "analista",
+        skills: "",
+        locations: "Madrid",
+        remote: "remote",
+      },
+      profile: {
+        industries: ["consulting", "ai"],
+        roles: ["becario"],
+        skills: ["SQL", "Excel"],
+        languages: ["es", "en"],
+        education: [],
+        locations: ["Barcelona"],
+        remote: "onsite",
+      },
+      watchedKeys: ["Alantra::internship"],
+      programmes,
+    });
+    expect(merged.source).toBe("both");
+    expect(merged.values).toEqual({
+      industries: ["consultoria", "inteligencia-artificial", "banca-de-inversion"],
+      roles: "analista",
+      skills: "SQL, Excel",
+      locations: "Madrid",
+      remote: "remote",
+    });
+  });
+
+  it("prefills from saved onboarding sectors when no URL industry or browser data exists", () => {
+    const merged = mergeAlertPrefill({
+      initial: emptyInitial,
+      accountIndustries: ["consultoria", "investment-banking", "unknown"],
+      profile: null,
+      watchedKeys: [],
+      programmes,
+    });
+    expect(merged).toEqual({
+      values: {
+        ...emptyInitial,
+        industries: ["consultoria", "banca-de-inversion"],
+      },
+      source: "account",
+      watchedFirms: [],
+    });
+  });
+
+  it("honors explicit URL initial industries over saved onboarding sectors", () => {
+    const initialWithUrl: AlertFormValues = {
+      ...emptyInitial,
+      industries: ["big-law"],
+    };
+    const merged = mergeAlertPrefill({
+      initial: initialWithUrl,
+      accountIndustries: ["consultoria", "banca-de-inversion"],
+      profile: null,
+      watchedKeys: [],
+      programmes,
+    });
+    expect(merged).toEqual({
+      values: initialWithUrl,
+      source: "none",
+      watchedFirms: [],
+    });
+  });
+
+  it("merges saved onboarding sectors with Encaje profile and calendar watchlist without duplicates", () => {
+    const merged = mergeAlertPrefill({
+      initial: emptyInitial,
+      accountIndustries: ["consultoria", "big-law"],
+      profile: {
+        industries: ["consulting", "ai"],
+        roles: ["analista"],
+        skills: ["SQL"],
+        languages: ["es"],
+        education: [],
+        locations: ["Madrid"],
+        remote: "any",
+      },
+      watchedKeys: ["Alantra::internship"],
+      programmes,
+    });
+    expect(merged.source).toBe("all");
+    expect(merged.values.industries).toEqual([
+      "consultoria",
+      "big-law",
+      "inteligencia-artificial",
+      "banca-de-inversion",
+    ]);
+    expect(merged.watchedFirms).toEqual(["Alantra"]);
+  });
+});
+
+describe("alert query sanitization", () => {
+  it("parses, validates, formats, and serializes valid /ofertas search params", () => {
+    const ctx = parseAlertSearchParams({
+      origen: "ofertas",
+      industria: "consulting",
+      ciudad: "Malaga",
+      remoto: "1",
+      puesto: "  analista  ",
+    });
+    expect(ctx).toEqual({
+      origin: "ofertas",
+      industry: "consultoria",
+      city: "Malaga",
+      remote: true,
+      role: "analista",
+    });
+    expect(hasOfferCriteria(ctx)).toBe(true);
+    expect(alertCityLabel(ctx.city)).toBe("Málaga");
+    expect(formatAlertCriteria(ctx)).toEqual(["Consultoría", "Málaga", "Solo remoto", "analista"]);
+    expect(toAlertSearchParams(ctx).toString()).toBe(
+      "origen=ofertas&industria=consultoria&ciudad=Malaga&remoto=1&puesto=analista",
+    );
+  });
+
+  it("falls back safely to empty values on malformed or oversized params", () => {
+    const ctx = parseAlertSearchParams({
+      origen: "unknown",
+      industria: "invalid-sector",
+      ciudad: "Atlantis",
+      remoto: "yes",
+      puesto: "x".repeat(LIMITS.item + 1),
+    });
+    expect(ctx).toEqual({
+      origin: null,
+      industry: null,
+      city: null,
+      remote: false,
+      role: null,
+    });
+    expect(hasOfferCriteria(ctx)).toBe(false);
+    expect(toAlertSearchParams(ctx).toString()).toBe("");
+  });
+
+  it("drops puesto values with control chars or more than LIMITS.roles comma-separated items", () => {
+    expect(parseAlertSearchParams({ puesto: "analista\n\x00" }).role).toBeNull();
+    const tooMany = Array.from({ length: LIMITS.roles + 1 }, (_, i) => `r${i}`).join(",");
+    expect(parseAlertSearchParams({ puesto: tooMany }).role).toBeNull();
+  });
+
+  it("parses Step 1 FormData hidden fields identically", () => {
+    const fd = new FormData();
+    fd.set("origen", "ofertas");
+    fd.set("industria", "inteligencia-artificial");
+    fd.set("ciudad", "Madrid");
+    fd.set("remoto", "1");
+    fd.set("puesto", "Junior");
+    const ctx = parseAlertFormData(fd);
+    expect(ctx).toEqual({
+      origin: "ofertas",
+      industry: "inteligencia-artificial",
+      city: "Madrid",
+      remote: true,
+      role: "Junior",
+    });
   });
 });

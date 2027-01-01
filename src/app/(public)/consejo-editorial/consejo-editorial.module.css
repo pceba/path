@@ -41,7 +41,10 @@
 }
 
 .tierGrid {
-  composes: cards from "@/components/ui/section.module.css";
+  display: grid;
+  gap: var(--space-6) var(--space-8);
+  margin: 0;
+  padding: 0;
 }
 
 @media (min-width: 48rem) {
@@ -54,10 +57,9 @@
   display: grid;
   gap: var(--space-4);
   align-content: start;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  padding: var(--pad-card);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--color-rule);
+  min-width: 0;
 }
 
 .tierTop {
@@ -110,10 +112,10 @@
 .seatCard {
   display: grid;
   gap: var(--space-3);
-  padding: var(--pad-panel);
-  background: var(--color-surface);
-  border: 1px dashed var(--color-border-dashed);
-  border-radius: var(--radius-xl);
+  max-width: var(--measure);
+  padding-block: var(--space-5);
+  border-block-start: 1px solid var(--color-rule);
+  border-block-end: 1px solid var(--color-rule);
 }
 
 .seatEyebrow {
@@ -188,10 +190,9 @@
 .ctaPanel {
   display: grid;
   gap: var(--space-4);
-  padding: var(--pad-panel);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  max-width: var(--measure);
+  padding-block-start: var(--space-6);
+  border-block-start: 1px solid var(--color-rule);
 }
 
 .ctaActions {

@@ -124,10 +124,10 @@ function PrepView({
                   action={
                     <Chip
                       pressed={isSaved}
-                      ariaLabel={`${isSaved ? "Quitar de guardados" : "Guardar"}: ${g.title}`}
+                      ariaLabel={`Guardar: ${g.title}`}
                       onClick={() => toggle(`p:${g.slug}`)}
                     >
-                      {isSaved ? "Guardado" : "Guardar"}
+                      Guardar
                     </Chip>
                   }
                   title={<Link href={g.href}>{g.title}</Link>}

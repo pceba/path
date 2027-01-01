@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Field, Input } from "@/components/ui/Form";
 import { Notice } from "@/components/ui/Notice";
 import { Tabs } from "@/components/ui/Tabs";
+import { Tag, type TagTone } from "@/components/ui/Tag";
 import { focusElement, focusHeadingFallback, useListRemovalFocus } from "@/lib/a11y/focus";
 import {
   formatAdminRole,
@@ -41,6 +42,19 @@ interface AdminDashboardProps {
   initialModActions: ModerationActionRecord[];
   initialSponsorships: SponsorshipSummaryRecord[];
 }
+
+const SUBMISSION_STATUS_TONE: Record<SubmissionStatus, TagTone> = {
+  pending: "warning",
+  approved: "success",
+  rejected: "danger",
+  archived: "muted",
+};
+
+const REPORT_STATUS_TONE: Record<CommunityReportRecord["status"], TagTone> = {
+  open: "warning",
+  resolved: "success",
+  dismissed: "muted",
+};
 
 function formatDateTime(iso: string): string {
   try {
@@ -218,20 +232,20 @@ export function AdminDashboard({
       };
       if (!res.ok || !json.ok || !json.flag) {
         setFeedback({
-          message: json.error ?? "No se pudo actualizar el flag.",
+          message: json.error ?? "No se pudo actualizar el indicador.",
           tone: "alert",
         });
         return;
       }
       setFlags((prev) => prev.map((item) => (item.key === flag.key ? json.flag! : item)));
       setFeedback({
-        message: `Flag "${flag.key}" ${json.flag.enabled ? "activado" : "desactivado"} y registrado en auditoría.`,
+        message: `Indicador "${flag.key}" ${json.flag.enabled ? "activado" : "desactivado"} y registrado en auditoría.`,
         tone: "status",
       });
       router.refresh();
     } catch {
       setFeedback({
-        message: "Error de red al actualizar el flag.",
+        message: "Error de red al actualizar el indicador.",
         tone: "alert",
       });
     } finally {
@@ -297,28 +311,28 @@ export function AdminDashboard({
         <div>
           <h1 className={styles.title}>Panel interno</h1>
           <p className={styles.subtitle}>
-            Sesión MFA verificada ({formatAdminRole(role)}
+            Verificación en dos pasos activa ({formatAdminRole(role)}
             {email ? `, ${email}` : ""}). Toda acción queda registrada en auditoría.
           </p>
         </div>
       </div>
 
-      <section aria-label="Resumen operativo" className={styles.summaryGrid}>
-        <div className={styles.statCard}>
+      <section aria-label="Resumen operativo" className={styles.statBar}>
+        <div className={styles.statItem}>
           <p className={styles.statLabel}>Envíos pendientes</p>
           <p className={styles.statValue}>{pendingCount}</p>
         </div>
-        <div className={styles.statCard}>
+        <div className={styles.statItem}>
           <p className={styles.statLabel}>Envíos totales</p>
           <p className={styles.statValue}>{submissions.length}</p>
         </div>
-        <div className={styles.statCard}>
-          <p className={styles.statLabel}>Flags activos</p>
+        <div className={styles.statItem}>
+          <p className={styles.statLabel}>Indicadores activos</p>
           <p className={styles.statValue}>
             {enabledFlagsCount} / {flags.length}
           </p>
         </div>
-        <div className={styles.statCard}>
+        <div className={styles.statItem}>
           <p className={styles.statLabel}>Eventos agregados (14 días)</p>
           <p className={styles.statValue}>{totalMetricHits}</p>
         </div>
@@ -376,19 +390,25 @@ export function AdminDashboard({
                           else submissionCardRefs.current.delete(item.id);
                         }}
                         tabIndex={-1}
-                        className={styles.card}
+                        className={styles.queueItem}
                       >
                         <div className={styles.cardTop}>
-                          <span className={styles.tag}>{SUBMISSION_KIND_LABELS[item.kind]}</span>
-                          <span className={styles.tag}>
+                          <Tag tone={SUBMISSION_STATUS_TONE[item.status]}>
                             {SUBMISSION_STATUS_LABELS[item.status]}
-                          </span>
-                          {item.industry_slug ? (
-                            <span className={styles.tag}>
-                              {formatIndustrySlug(item.industry_slug)}
+                          </Tag>
+                          <p className={styles.metaLine}>
+                            <span className={styles.metaItem}>
+                              {SUBMISSION_KIND_LABELS[item.kind]}
                             </span>
-                          ) : null}
-                          <span className={styles.meta}>{formatDateTime(item.created_at)}</span>
+                            {item.industry_slug ? (
+                              <span className={styles.metaItem}>
+                                {formatIndustrySlug(item.industry_slug)}
+                              </span>
+                            ) : null}
+                            <span className={styles.metaItem}>
+                              {formatDateTime(item.created_at)}
+                            </span>
+                          </p>
                         </div>
                         <h2 className={styles.cardTitle}>{item.title}</h2>
                         {item.organization || item.contact_email || item.url ? (
@@ -483,15 +503,23 @@ export function AdminDashboard({
                         else reportCardRefs.current.delete(report.id);
                       }}
                       tabIndex={-1}
-                      className={styles.card}
+                      className={styles.queueItem}
                     >
                       <div className={styles.cardTop}>
-                        <span className={styles.tag}>
-                          {formatReportTargetType(report.target_type)}
-                        </span>
-                        <span className={styles.tag}>{formatReportCategory(report.category)}</span>
-                        <span className={styles.tag}>{formatReportStatus(report.status)}</span>
-                        <span className={styles.meta}>{formatDateTime(report.created_at)}</span>
+                        <Tag tone={REPORT_STATUS_TONE[report.status] ?? "neutral"}>
+                          {formatReportStatus(report.status)}
+                        </Tag>
+                        <p className={styles.metaLine}>
+                          <span className={styles.metaItem}>
+                            {formatReportTargetType(report.target_type)}
+                          </span>
+                          <span className={styles.metaItem}>
+                            {formatReportCategory(report.category)}
+                          </span>
+                          <span className={styles.metaItem}>
+                            {formatDateTime(report.created_at)}
+                          </span>
+                        </p>
                       </div>
                       <p className={styles.meta}>Objetivo: {report.target_id}</p>
                       <p className={styles.details}>{report.details}</p>
@@ -612,7 +640,7 @@ export function AdminDashboard({
                           <td>{sp.sponsor}</td>
                           <td>{sp.title}</td>
                           <td>
-                            <span className={styles.tag}>{sp.disclosure_label}</span>
+                            <Tag>{sp.disclosure_label}</Tag>
                           </td>
                           <td>{sp.industry_slugs.map(formatIndustrySlug).join(", ")}</td>
                           <td>
@@ -627,7 +655,7 @@ export function AdminDashboard({
           },
           {
             id: "flags",
-            label: `Flags (${flags.length})`,
+            label: `Indicadores (${flags.length})`,
             content: (
               <div
                 className={styles.tableWrap}

@@ -1,6 +1,6 @@
-import { getAdminSession } from "@/lib/admin/session";
+import { requireAdminJsonMutation } from "@/lib/admin/api";
 import { validateModerationDecision } from "@/lib/community/validation";
-import { failure, readJsonObject, success } from "@/lib/http/json";
+import { failure, success } from "@/lib/http/json";
 
 export const dynamic = "force-dynamic";
 
@@ -69,17 +69,11 @@ function resolveModerationUpdate(
  * Runs under the signed-in moderator/owner's RLS session (requires MFA aal2).
  */
 export async function POST(request: Request) {
-  const session = await getAdminSession(["owner", "moderator"]);
-  if (!session.ok) {
-    const status =
-      session.reason === "unconfigured" ? 503 : session.reason === "unauthenticated" ? 401 : 403;
-    return failure(status, "Acceso denegado.", { reason: session.reason });
-  }
+  const guard = await requireAdminJsonMutation(request, ["owner", "moderator"]);
+  if (!guard.ok) return guard.response;
+  const { session, body } = guard;
 
-  const read = await readJsonObject(request);
-  if (!read.ok) return read.response;
-
-  const validation = validateModerationDecision(read.body);
+  const validation = validateModerationDecision(body);
   if (!validation.ok) {
     return failure(400, validation.error);
   }

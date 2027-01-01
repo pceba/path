@@ -66,7 +66,7 @@ test("CalendarView announces industry and watched filter counts politely", async
 
   const watchBtn = page.getByRole("button", { name: /Seguir programa/ }).first();
   await watchBtn.click();
-  await expect(polite).toHaveText("Sigues 1 programa en este navegador.");
+  await expect(polite).toHaveText("Sigues 1 programa.");
 
   await page.getByRole("button", { name: /Ver solo seguidos/ }).click();
   await expect(polite).toContainText(/Mostrando 1 programa seguido en Big Law\./);
@@ -91,7 +91,7 @@ test("QuestionRehearsal announces timer expiration at 0:00 once and save confirm
   const firstScore = page.locator('[data-testid^="rehearsal-panel-"] fieldset button').first();
   await firstScore.click();
   await page.getByRole("button", { name: "Guardar autoevaluación" }).click();
-  await expect(polite).toHaveText("Autoevaluación guardada en este navegador.");
+  await expect(polite).toHaveText("Autoevaluación guardada.");
   await expect(page.locator('[data-testid^="rehearsal-panel-"] [aria-live]')).toHaveCount(0);
 });
 

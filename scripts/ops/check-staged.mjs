@@ -7,20 +7,19 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { ESLint } from "eslint";
 import * as prettier from "prettier";
 
 const MAX_BUFFER = 50 * 1024 * 1024;
 const REGULAR_FILE_MODES = new Set(["100644", "100755"]);
-export const LINT_EXT_RE = /\.(?:js|jsx|mjs|cjs|ts|tsx|mts|cts)$/i;
+const LINT_EXT_RE = /\.(?:js|jsx|mjs|cjs|ts|tsx|mts|cts)$/i;
 
 /**
  * Return staged file paths (Added, Copied, Modified, Renamed) using NUL-delimited Git output.
  * @param {string} cwd
  * @returns {string[]}
  */
-export function getStagedPaths(cwd) {
+function getStagedPaths(cwd) {
   const output = execFileSync(
     "git",
     ["diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z"],
@@ -34,7 +33,7 @@ export function getStagedPaths(cwd) {
  * @param {string} cwd
  * @returns {Map<string, string>}
  */
-export function getIndexModes(cwd) {
+function getIndexModes(cwd) {
   const output = execFileSync("git", ["ls-files", "-s", "-z"], {
     cwd,
     encoding: "utf8",
@@ -66,7 +65,7 @@ export function getIndexModes(cwd) {
  * @param {string} cwd
  * @returns {Buffer}
  */
-export function readStagedBlob(filePath, cwd) {
+function readStagedBlob(filePath, cwd) {
   return execFileSync("git", ["show", `:${filePath}`], {
     cwd,
     maxBuffer: MAX_BUFFER,
@@ -220,8 +219,7 @@ async function runCli() {
   }
 }
 
-const isMain =
-  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename;
 
 if (isMain) {
   runCli().catch((error) => {

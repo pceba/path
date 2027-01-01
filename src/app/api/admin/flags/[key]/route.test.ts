@@ -92,6 +92,10 @@ describe("PATCH /api/admin/flags/[key]", () => {
     });
 
     expect(res.status).toBe(500);
+    await expect(res.json()).resolves.toMatchObject({
+      ok: false,
+      error: "No se pudo actualizar el indicador.",
+    });
     expect(revalidateTagMock).not.toHaveBeenCalled();
   });
 
@@ -109,6 +113,10 @@ describe("PATCH /api/admin/flags/[key]", () => {
     });
 
     expect(res.status).toBe(404);
+    await expect(res.json()).resolves.toMatchObject({
+      ok: false,
+      error: "Indicador no encontrado.",
+    });
     expect(revalidateTagMock).not.toHaveBeenCalled();
   });
 
@@ -117,6 +125,10 @@ describe("PATCH /api/admin/flags/[key]", () => {
       params: Promise.resolve({ key: "INVALID KEY!" }),
     });
     expect(invalidRes.status).toBe(400);
+    await expect(invalidRes.json()).resolves.toMatchObject({
+      ok: false,
+      error: "Clave de indicador no válida.",
+    });
     expect(revalidateTagMock).not.toHaveBeenCalled();
 
     getAdminSessionMock.mockResolvedValue({ ok: false, reason: "unauthenticated" });

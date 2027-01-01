@@ -132,6 +132,63 @@ test.describe("interactive industry simulators (7/7)", () => {
     await expect(bancaCard).toContainText("Completado en este navegador");
   });
 
+  test("stopwatch, Notas rápidas scratchpad, mid-case reload recovery, and clean reset work end-to-end", async ({
+    page,
+  }) => {
+    await page.goto("/industrias/banca-de-inversion/ejercicio");
+
+    // Stopwatch and collapsed Notas rápidas toggle are visible on load.
+    const timer = page.getByRole("timer", { name: "Tiempo de práctica" });
+    await expect(timer).toHaveText("00:00");
+    const notesToggle = page.getByRole("button", { name: /Notas rápidas/ });
+    await expect(notesToggle).toHaveAttribute("aria-expanded", "false");
+
+    // Solve Step 1 and advance to Step 2; stopwatch auto-starts on interaction.
+    await page.getByLabel("EBITDA anual").fill("18");
+    await expect(page.getByRole("button", { name: "Pausar cronómetro" })).toBeVisible();
+    await page
+      .getByLabel(/Porque el Enterprise Value corresponde a acreedores y accionistas/)
+      .check();
+    await page.getByRole("button", { name: /Comprobar/ }).click();
+    await page.getByRole("button", { name: /Siguiente paso/ }).click();
+
+    // Open Notas rápidas and write a quick note, then pause the stopwatch.
+    await notesToggle.click();
+    await expect(notesToggle).toHaveAttribute("aria-expanded", "true");
+    const notesBox = page.getByLabel("Notas rápidas");
+    await notesBox.fill("Mediana comparables = 9,0x");
+    await page.getByLabel(/Mediana EV\/EBITDA/i).fill("9,0");
+    await page.getByRole("button", { name: "Pausar cronómetro" }).click();
+    await expect(
+      page.getByRole("button", { name: /Reanudar cronómetro|Iniciar cronómetro/ }),
+    ).toBeVisible();
+
+    // Reload the tab mid-case (dismissing beforeunload dialog automatically via Playwright).
+    page.on("dialog", (dialog) => dialog.accept());
+    await page.reload();
+
+    // Recovery banner appears with Spanish tú copy.
+    const recovery = page.getByRole("region", { name: "Recuperar sesión anterior" });
+    await expect(recovery).toBeVisible();
+    await expect(recovery).toContainText("Tienes una sesión sin terminar");
+
+    // Clicking "Reanudar sesión" restores step 2, inputs, notes, and keeps stopwatch paused.
+    await page.getByRole("button", { name: "Reanudar sesión" }).click();
+    await expect(recovery).toBeHidden();
+    await expect(page.getByLabel(/Mediana EV\/EBITDA/i)).toHaveValue("9,0");
+    await expect(page.getByLabel("Notas rápidas")).toHaveValue("Mediana comparables = 9,0x");
+    await expect(page.getByRole("button", { name: "Pausar cronómetro" })).toHaveCount(0);
+
+    // Clicking "Reiniciar" wipes answers, notes, stopwatch, and sessionStorage draft.
+    await page.getByRole("button", { name: "Reiniciar" }).click();
+    await expect(timer).toHaveText("00:00");
+    await expect(page.getByLabel("EBITDA anual")).toHaveValue("");
+    const storedDraft = await page.evaluate(() =>
+      sessionStorage.getItem("path.simulator.draft.v1:banca-de-inversion"),
+    );
+    expect(storedDraft).toBeNull();
+  });
+
   test("zero horizontal overflow and WCAG 2.2 AA clean on all 6 simulator pages (1280 px & 375 px)", async ({
     page,
   }) => {

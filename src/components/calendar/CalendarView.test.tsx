@@ -79,6 +79,21 @@ describe("CalendarView", () => {
     expect(html).toMatch(/<h3[^>]*>septiembre 2026<\/h3>/);
     expect(html).toMatch(/<h4[^>]*>Alpha Partners<\/h4>/);
     expect(html).toMatch(/<h3[^>]*>Alpha Partners<\/h3>/);
+
+    // Dated Row action controls: watch button, secondary tracker button without sr-only firm suffix,
+    // ghost calendar button, external official link, and per-card checked_at timestamp.
+    expect(html).toContain(
+      'Seguir programa<span class="sr-only"> (Alpha Partners, Prácticas)</span>',
+    );
+    expect(html).toMatch(/<button[^>]*secondary[^>]*>Añadir a candidaturas<\/button>/);
+    expect(html).not.toContain(
+      'Añadir a candidaturas<span class="sr-only"> (Alpha Partners)</span>',
+    );
+    expect(html).toMatch(/<button[^>]*ghost[^>]*>Añadir al calendario<\/button>/);
+    expect(html).toContain(
+      'Web oficial<span class="sr-only"> de Alpha Partners (se abre en una pestaña nueva)</span>',
+    );
+    expect(html).toContain("Comprobado el 1 de septiembre de 2026.");
   });
 
   it("renders h2 for the undated empty state and h4 for compact rows under h3 industry headings", () => {
@@ -88,6 +103,7 @@ describe("CalendarView", () => {
         industry: "big-law",
         opens: null,
         closes: null,
+        checked_at: "2026-09-05",
       }),
     ];
 
@@ -100,6 +116,19 @@ describe("CalendarView", () => {
     expect(html).toContain('<h2 id="cal-sin-fechas"');
     expect(html).toMatch(/<h3[^>]*>Big Law/);
     expect(html).toMatch(/<h4[^>]*>Cuatrecasas<\/h4>/);
+
+    // CompactRow action controls: watch button, ghost tracker button with sr-only firm suffix,
+    // external official link, no .ics button, and shared section timestamp instead of per-card timestamp.
+    expect(html).toContain('Seguir programa<span class="sr-only"> (Cuatrecasas, Prácticas)</span>');
+    expect(html).toMatch(
+      /<button[^>]*ghost[^>]*>Añadir a candidaturas<span class="sr-only"> \(Cuatrecasas\)<\/span><\/button>/,
+    );
+    expect(html).toContain(
+      'Web oficial<span class="sr-only"> de Cuatrecasas (se abre en una pestaña nueva)</span>',
+    );
+    expect(html).not.toContain("Añadir al calendario");
+    expect(html).not.toContain("Comprobado el ");
+    expect(html).toContain("Webs oficiales comprobadas el 5 de septiembre de 2026.");
   });
 
   it("hides Quitar filtros when no filters are active and renders it when an industry filter is active", () => {

@@ -109,14 +109,38 @@ impl HttpClient {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-    use wiremock::matchers::{method, path};
+    use std::io::Write;
+
+    use flate2::Compression;
+    use flate2::write::GzEncoder;
+    use wiremock::matchers::{header_exists, method, path};
     use wiremock::{Mock, MockServer, ResponseTemplate};
+
+    use super::*;
 
     fn fast_client() -> HttpClient {
         HttpClient::new()
             .unwrap()
             .with_backoff(Duration::from_millis(1))
+    }
+
+    fn gzip_bytes(input: &[u8]) -> Vec<u8> {
+        let mut encoder = GzEncoder::new(Vec::new(), Compression::default());
+        encoder.write_all(input).unwrap();
+        encoder.finish().unwrap()
+    }
+
+    fn assert_accept_encoding(header_value: &str) {
+        let encodings: Vec<&str> = header_value
+            .split(',')
+            .map(|part| part.split(';').next().unwrap_or("").trim())
+            .collect();
+        for expected in ["gzip", "deflate", "br"] {
+            assert!(
+                encodings.contains(&expected),
+                "expected Accept-Encoding to advertise {expected}, got {header_value:?}"
+            );
+        }
     }
 
     #[tokio::test]
@@ -183,6 +207,82 @@ mod tests {
             .await;
         let error = fast_client()
             .get_json(&server.uri(), &[])
+            .await
+            .unwrap_err();
+        assert!(matches!(error, FetchError::Transport { .. }));
+    }
+
+    #[tokio::test]
+    async fn negotiates_compression_and_decodes_gzipped_json() {
+        let server = MockServer::start().await;
+        let payload = serde_json::json!({"jobs": [{"id": 1, "title": "Junior Engineer"}]});
+        let raw = serde_json::to_vec(&payload).unwrap();
+        let compressed = gzip_bytes(&raw);
+
+        Mock::given(method("GET"))
+            .and(path("/board"))
+            .and(header_exists("accept-encoding"))
+            .respond_with(
+                ResponseTemplate::new(200)
+                    .insert_header("content-encoding", "gzip")
+                    .set_body_raw(compressed, "application/json"),
+            )
+            .expect(1)
+            .mount(&server)
+            .await;
+
+        let value = fast_client()
+            .get_json(&format!("{}/board", server.uri()), &[])
+            .await
+            .unwrap();
+        assert_eq!(value, payload);
+
+        let requests = server.received_requests().await.unwrap();
+        let accept_encoding = requests[0]
+            .headers
+            .get("accept-encoding")
+            .expect("Accept-Encoding header should be present")
+            .to_str()
+            .unwrap();
+        assert_accept_encoding(accept_encoding);
+    }
+
+    #[tokio::test]
+    async fn accepts_plain_json_when_server_ignores_accept_encoding() {
+        let server = MockServer::start().await;
+        let payload = serde_json::json!({"jobs": [{"id": 2, "title": "Data Analyst"}]});
+
+        Mock::given(method("GET"))
+            .and(path("/plain"))
+            .and(header_exists("accept-encoding"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(&payload))
+            .expect(1)
+            .mount(&server)
+            .await;
+
+        let value = fast_client()
+            .get_json(&format!("{}/plain", server.uri()), &[])
+            .await
+            .unwrap();
+        assert_eq!(value, payload);
+    }
+
+    #[tokio::test]
+    async fn corrupt_gzip_body_is_retried_then_reported() {
+        let server = MockServer::start().await;
+        Mock::given(method("GET"))
+            .and(path("/corrupt"))
+            .respond_with(
+                ResponseTemplate::new(200)
+                    .insert_header("content-encoding", "gzip")
+                    .set_body_raw(b"not-valid-gzip".to_vec(), "application/json"),
+            )
+            .expect(3)
+            .mount(&server)
+            .await;
+
+        let error = fast_client()
+            .get_json(&format!("{}/corrupt", server.uri()), &[])
             .await
             .unwrap_err();
         assert!(matches!(error, FetchError::Transport { .. }));

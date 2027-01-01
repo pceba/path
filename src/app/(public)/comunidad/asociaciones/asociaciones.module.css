@@ -19,7 +19,11 @@
 }
 
 .kitGrid {
-  composes: cards from "@/components/ui/section.module.css";
+  display: grid;
+  gap: var(--space-6) var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 @media (min-width: 44rem) {
@@ -33,10 +37,8 @@
   align-content: start;
   gap: var(--gap-note);
   min-width: 0;
-  padding: var(--pad-card);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--color-rule);
 }
 
 .kitIndex {
@@ -73,11 +75,10 @@
 
 .timeline {
   margin: 0;
-  padding: var(--space-1) var(--pad-panel);
+  padding: 0;
   list-style: none;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  border-block-start: 1px solid var(--color-rule);
+  border-block-end: 1px solid var(--color-rule);
 }
 
 .timelineStep {
@@ -132,13 +133,15 @@
 
 .detailsGroup {
   display: grid;
-  gap: var(--space-3);
+  border-block-start: 1px solid var(--color-rule);
 }
 
 .details {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.details:last-child {
+  border-block-end-color: var(--color-rule);
 }
 
 .summary {
@@ -147,7 +150,7 @@
   justify-content: space-between;
   gap: var(--space-4);
   min-height: var(--tap);
-  padding: var(--space-3) var(--pad-panel);
+  padding: var(--space-3) 0;
   font-family: var(--font-sans);
   font-size: var(--text-sm);
   font-weight: 600;
@@ -176,26 +179,29 @@
 .summary:focus-visible {
   outline: var(--focus-ring-w) solid var(--color-focus);
   outline-offset: 2px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-sm);
 }
 
 .detailsBody {
-  padding: 0 var(--pad-panel) var(--space-5);
-  border-top: 1px solid var(--color-border);
+  padding: 0 0 var(--space-5);
   font-size: var(--text-sm);
   line-height: var(--leading-normal);
   color: var(--color-text-body);
 }
 
 .detailsList {
-  margin: var(--space-3) 0 0;
+  margin: var(--space-2) 0 0;
   padding-inline-start: var(--space-5);
   display: grid;
   gap: var(--space-2);
 }
 
 .clubsGrid {
-  composes: cards from "@/components/ui/section.module.css";
+  display: grid;
+  gap: var(--space-6) var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 @media (min-width: 44rem) {

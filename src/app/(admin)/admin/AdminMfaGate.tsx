@@ -2,9 +2,11 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type SubmitEvent } from "react";
 import { Field, Input } from "@/components/ui/Form";
+import { announce } from "@/components/ui/LiveRegion";
 import { Notice } from "@/components/ui/Notice";
+import { useReturnFocus } from "@/lib/a11y/focus";
 import { formatManualSecret, normalizeTotpCode, type AdminMfaGateMode } from "@/lib/admin/mfa";
 import styles from "./admin.module.css";
 
@@ -35,6 +37,7 @@ export function AdminMfaGate({ initialMode, initialFactorId }: AdminMfaGateProps
   const [secret, setSecret] = useState<string | null>(null);
   const [loadingSetup, setLoadingSetup] = useState<boolean>(initialMode === "enroll");
   const [code, setCode] = useState<string>("");
+  const [codeError, setCodeError] = useState<string | null>(null);
   const [verifying, setVerifying] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<{
     message: string;
@@ -42,11 +45,25 @@ export function AdminMfaGate({ initialMode, initialFactorId }: AdminMfaGateProps
   } | null>(null);
 
   const enrollStartedRef = useRef<boolean>(false);
+  const setupRequestedByUserRef = useRef<boolean>(false);
   const codeInputRef = useRef<HTMLInputElement>(null);
+  const loadingStatusRef = useRef<HTMLParagraphElement>(null);
+  const retryBtnRef = useRef<HTMLButtonElement>(null);
+
+  useReturnFocus(loadingSetup, codeInputRef, retryBtnRef, {
+    initialFocusRef: loadingStatusRef,
+    preventScroll: true,
+    shouldReturnFocus: () => {
+      if (!setupRequestedByUserRef.current) return false;
+      setupRequestedByUserRef.current = false;
+      return true;
+    },
+  });
 
   const startEnrollment = useCallback(async () => {
     setLoadingSetup(true);
     setFeedback(null);
+    setCodeError(null);
     try {
       const res = await fetch("/api/admin/mfa/enroll", {
         method: "POST",
@@ -119,16 +136,14 @@ export function AdminMfaGate({ initialMode, initialFactorId }: AdminMfaGateProps
     }
   }
 
-  async function handleVerify(event: FormEvent<HTMLFormElement>) {
+  async function handleVerify(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setFeedback(null);
+    setCodeError(null);
 
     const normalized = normalizeTotpCode(code);
     if (!normalized) {
-      setFeedback({
-        tone: "alert",
-        message: "Introduce un código de 6 dígitos de tu aplicación de autenticación.",
-      });
+      setCodeError("Introduce un código de 6 dígitos de tu aplicación de autenticación.");
       codeInputRef.current?.focus();
       return;
     }
@@ -150,12 +165,10 @@ export function AdminMfaGate({ initialMode, initialFactorId }: AdminMfaGateProps
       });
       const body = (await res.json()) as VerifyResponse;
       if (!res.ok || !body.ok) {
-        setFeedback({
-          tone: "alert",
-          message:
-            body.error ??
+        setCodeError(
+          body.error ??
             "El código no es válido o ya ha caducado. Comprueba los 6 dígitos e inténtalo de nuevo.",
-        });
+        );
         codeInputRef.current?.focus();
         return;
       }
@@ -173,7 +186,6 @@ export function AdminMfaGate({ initialMode, initialFactorId }: AdminMfaGateProps
   }
 
   const isEnrolling = mode === "enroll";
-  const hasError = feedback?.tone === "alert";
 
   return (
     <div className={styles.mfaGate}>
@@ -191,7 +203,9 @@ export function AdminMfaGate({ initialMode, initialFactorId }: AdminMfaGateProps
 
       {isEnrolling ? (
         loadingSetup ? (
-          <p className={styles.meta}>Preparando el código QR y la clave manual…</p>
+          <p ref={loadingStatusRef} tabIndex={-1} className={styles.meta} role="status">
+            Preparando el código QR y la clave manual…
+          </p>
         ) : qrCode && secret ? (
           <div className={styles.mfaSetup}>
             <ol className={styles.mfaSteps}>
@@ -213,14 +227,16 @@ export function AdminMfaGate({ initialMode, initialFactorId }: AdminMfaGateProps
               />
             </div>
 
-            <div className={styles.mfaSecretBlock}>
+            <div
+              className={styles.mfaSecretBlock}
+              role="group"
+              aria-labelledby="admin-totp-secret-label"
+            >
               <p className={styles.mfaSecretLabel} id="admin-totp-secret-label">
                 Clave manual de configuración
               </p>
               <div className={styles.mfaSecretRow}>
-                <code className={styles.mfaSecretCode} aria-labelledby="admin-totp-secret-label">
-                  {formatManualSecret(secret)}
-                </code>
+                <code className={styles.mfaSecretCode}>{formatManualSecret(secret)}</code>
                 <button type="button" className={styles.btn} onClick={handleCopySecret}>
                   Copiar clave
                 </button>
@@ -230,9 +246,14 @@ export function AdminMfaGate({ initialMode, initialFactorId }: AdminMfaGateProps
         ) : (
           <div className={styles.actions}>
             <button
+              ref={retryBtnRef}
               type="button"
               className={`${styles.btn} ${styles.btnPrimary}`}
-              onClick={() => void startEnrollment()}
+              onClick={() => {
+                setupRequestedByUserRef.current = true;
+                announce("Preparando el código QR y la clave manual…", "polite");
+                void startEnrollment();
+              }}
             >
               Reintentar configuración
             </button>
@@ -246,6 +267,7 @@ export function AdminMfaGate({ initialMode, initialFactorId }: AdminMfaGateProps
             id="admin-totp-code"
             label="Código de verificación"
             hint="Introduce los 6 dígitos que muestra tu aplicación de autenticación."
+            error={codeError}
           >
             <Input
               ref={codeInputRef}
@@ -256,8 +278,10 @@ export function AdminMfaGate({ initialMode, initialFactorId }: AdminMfaGateProps
               autoComplete="one-time-code"
               maxLength={7}
               value={code}
-              onChange={(event) => setCode(event.target.value)}
-              aria-invalid={hasError ? true : undefined}
+              onChange={(event) => {
+                setCode(event.target.value);
+                if (codeError) setCodeError(null);
+              }}
               disabled={verifying}
               required
             />
@@ -281,6 +305,8 @@ export function AdminMfaGate({ initialMode, initialFactorId }: AdminMfaGateProps
                 className={styles.btn}
                 disabled={verifying || loadingSetup}
                 onClick={() => {
+                  setupRequestedByUserRef.current = true;
+                  announce("Preparando el código QR y la clave manual…", "polite");
                   setCode("");
                   void startEnrollment();
                 }}

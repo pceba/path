@@ -625,7 +625,7 @@ describe("AdminDashboard focus management and live-region announcements", () => 
     )();
     h.render();
 
-    expect(getLiveRegions().assertive).toBe("Error de red al actualizar el flag.");
+    expect(getLiveRegions().assertive).toBe("Error de red al actualizar el indicador.");
   });
 
   it("preserves existing review_note when untouched across approve, archive, and reject, and allows explicit clearing", async () => {

@@ -1,16 +1,7 @@
 import { after, NextResponse, type NextRequest } from "next/server";
 import { bumpMetric } from "@/lib/metrics/bump";
 import { campaignTarget } from "@/lib/metrics/campaigns";
-
-function isPrefetch(request: NextRequest): boolean {
-  const purpose = request.headers.get("purpose")?.toLowerCase() ?? "";
-  const secPurpose = request.headers.get("sec-purpose")?.toLowerCase() ?? "";
-  return (
-    purpose.includes("prefetch") ||
-    secPurpose.includes("prefetch") ||
-    request.headers.has("next-router-prefetch")
-  );
-}
+import { isPrefetch } from "@/lib/metrics/prefetch";
 
 function redirectResponse(request: NextRequest, target: string): NextResponse {
   const response = NextResponse.redirect(new URL(target, request.url), 307);
@@ -33,7 +24,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ slu
     return notFoundResponse();
   }
 
-  if (!isPrefetch(request)) {
+  if (!isPrefetch(request.headers)) {
     after(async () => {
       await bumpMetric(`campaign:${slug}`);
     });

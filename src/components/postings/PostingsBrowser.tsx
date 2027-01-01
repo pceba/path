@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
-import { Icon } from "@/components/icons";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { Dialog } from "@/components/ui/Dialog";
@@ -32,8 +31,10 @@ import {
   type Posting,
 } from "@/lib/postings/types";
 import {
+  buildAlertsHref,
   buildHref,
   DENSITY_KEY,
+  filterByIndustries,
   isCompanyBoard,
   isNew,
   orderByRanking,
@@ -43,62 +44,15 @@ import {
   type Density,
   type SortMode,
 } from "./logic";
+import { Firm } from "./Firm";
 import { formatDay } from "./format";
+import { SaveButton } from "./SaveButton";
 import { SavedImportBanner } from "./SavedImportBanner";
 import { useSavedPostings } from "./useSavedPostings";
 import button from "@/components/ui/button.module.css";
 import styles from "./postings.module.css";
 
 export const formatPosted = formatDay;
-
-/** The firm behind a posting: its name, linked to its profile when there is one. */
-function Firm({ name, company }: { name: string; company?: CompanyRef }) {
-  return company ? (
-    <Link href={`/empresas/${company.slug}`} prefetch={false} className={styles.firmLink}>
-      {name}
-    </Link>
-  ) : (
-    <span className={styles.firm}>{name}</span>
-  );
-}
-
-/**
- * «Guardar oferta» / «Guardada». The name changes with the state (a bookmark filled in as well,
- * so it is not colour alone) and the visible word stays inside the accessible name.
- */
-function SaveButton({
-  posting,
-  saved,
-  busy,
-  short = false,
-  onToggle,
-}: {
-  posting: Posting;
-  saved: boolean;
-  busy: boolean;
-  /** The compact row has little room: «Guardar» instead of «Guardar oferta». */
-  short?: boolean;
-  onToggle: (p: Posting) => void;
-}) {
-  return (
-    <Button variant="ghost" disabled={busy} onClick={() => onToggle(posting)}>
-      <Icon name={saved ? "bookmark-filled" : "bookmark"} size={16} className={styles.bookmark} />
-      {saved ? (
-        "Guardada"
-      ) : short ? (
-        "Guardar"
-      ) : (
-        <span>
-          Guardar<span className={styles.saveWhat}> oferta</span>
-        </span>
-      )}
-      <span className="sr-only">
-        {saved ? ". Quitar de guardadas" : short ? " oferta" : ""} ({posting.title},{" "}
-        {posting.company})
-      </span>
-    </Button>
-  );
-}
 
 function Chips<T extends string>({
   label,
@@ -137,6 +91,8 @@ export function PostingsBrowser({
   signedIn = false,
   savedRefs = [],
   trackedRefs = [],
+  targetIndustries = [],
+  initialOnlyMySectors = false,
   onlySaved = false,
   companies = [],
 }: {
@@ -153,6 +109,10 @@ export function PostingsBrowser({
   savedRefs?: string[];
   /** Signed in: compact tracker refs hydrated on the server. */
   trackedRefs?: TrackedRef[];
+  /** Signed in: normalized Rust engine industries saved in the user's account profile. */
+  targetIndustries?: readonly Industry[];
+  /** `?mis_sectores=1`: start with the user's saved onboarding sectors filter active. */
+  initialOnlyMySectors?: boolean;
   /** `?guardadas=1`: show only the saved postings among the ones loaded. */
   onlySaved?: boolean;
   /** Firms with a profile: their postings carry the logo and link to it. */
@@ -161,6 +121,23 @@ export function PostingsBrowser({
   const [retrying, setRetrying] = useState(false);
   const [query, setQuery] = useState(initialQuery);
   const [sort, setSort] = useState<SortMode>(initialSort);
+  const [onlyMySectors, setOnlyMySectors] = useState(
+    Boolean(initialOnlyMySectors && signedIn && targetIndustries.length > 0 && !filters.industry),
+  );
+  const [prevIndustry, setPrevIndustry] = useState(filters.industry);
+  const [prevInitialMySectors, setPrevInitialMySectors] = useState(initialOnlyMySectors);
+  if (prevIndustry !== filters.industry) {
+    setPrevIndustry(filters.industry);
+    if (filters.industry) setOnlyMySectors(false);
+  }
+  if (prevInitialMySectors !== initialOnlyMySectors) {
+    setPrevInitialMySectors(initialOnlyMySectors);
+    setOnlyMySectors(
+      Boolean(initialOnlyMySectors && signedIn && targetIndustries.length > 0 && !filters.industry),
+    );
+  }
+  const showMySectorsToggle = signedIn && targetIndustries.length > 0 && !filters.industry;
+  const mySectorsActive = showMySectorsToggle && onlyMySectors;
   const [hasProfile, setHasProfile] = useState(false);
   const [ranking, setRanking] = useState<{ index: number }[] | null>(null);
   const [rankError, setRankError] = useState(false);
@@ -185,13 +162,19 @@ export function PostingsBrowser({
     });
   }, []);
 
-  // Keep search and sort in the URL without a server round trip.
+  // Keep search, sort, and Mis sectores in the URL without a server round trip.
   useEffect(() => {
-    const href = buildHref({ ...filters, q: query, sort, saved: onlySaved });
+    const href = buildHref({
+      ...filters,
+      q: query,
+      sort,
+      saved: onlySaved,
+      mySectors: mySectorsActive,
+    });
     if (href !== window.location.pathname + window.location.search) {
       window.history.replaceState(window.history.state, "", href);
     }
-  }, [filters, query, sort, onlySaved]);
+  }, [filters, query, sort, onlySaved, mySectorsActive]);
 
   const effectiveSort: SortMode = sort === "encaje" && hasProfile ? "encaje" : "recientes";
 
@@ -223,16 +206,44 @@ export function PostingsBrowser({
       effectiveSort === "encaje" && ranking && !rankError
         ? orderByRanking(postings, ranking)
         : postings;
-    const found = searchPostings(ordered, query);
+    const bySectors = mySectorsActive ? filterByIndustries(ordered, targetIndustries) : ordered;
+    const found = searchPostings(bySectors, query);
     return onlySaved ? found.filter((p) => saves.refs.has(p.source_url)) : found;
-  }, [postings, ranking, rankError, effectiveSort, query, onlySaved, saves.refs]);
+  }, [
+    postings,
+    ranking,
+    rankError,
+    effectiveSort,
+    mySectorsActive,
+    targetIndustries,
+    query,
+    onlySaved,
+    saves.refs,
+  ]);
 
-  const hrefWith = (patch: Partial<Filters> & { saved?: boolean }) =>
-    buildHref({ saved: onlySaved, ...filters, ...patch, q: query, sort });
+  const hrefWith = (patch: Partial<Filters> & { saved?: boolean; mySectors?: boolean }) =>
+    buildHref({
+      saved: onlySaved,
+      mySectors: mySectorsActive,
+      ...filters,
+      ...patch,
+      q: query,
+      sort,
+    });
   const filtered = Boolean(
-    filters.industry || filters.level || filters.city || filters.remote || onlySaved,
+    filters.industry ||
+    mySectorsActive ||
+    filters.level ||
+    filters.city ||
+    filters.remote ||
+    onlySaved,
   );
   const searching = query.trim() !== "";
+  const hasSearchFilters = Boolean(
+    filters.industry || filters.level || filters.city || filters.remote || searching,
+  );
+  const emptyNoSaves = onlySaved && saves.refs.size === 0 && !searching;
+  const alertsHref = buildAlertsHref({ ...filters, q: query });
 
   const prevStatusKey = useRef<string | null>(null);
   const prevQuery = useRef(query.trim());
@@ -242,6 +253,7 @@ export function PostingsBrowser({
     const loadingSaved = onlySaved && !saves.ready;
     const statusKey = [
       filters.industry ?? "",
+      mySectorsActive,
       filters.level ?? "",
       filters.city ?? "",
       Boolean(filters.remote),
@@ -273,7 +285,7 @@ export function PostingsBrowser({
             : filtered
               ? "Ninguna oferta con esos filtros."
               : "Aún no hay ofertas."
-        : postings.length >= pageSize && !searching && !onlySaved
+        : postings.length >= pageSize && !searching && !onlySaved && !mySectorsActive
           ? `Mostrando las ${pageSize} ofertas más recientes.`
           : `${shown.length === 1 ? "1 oferta" : `${shown.length} ofertas`}.`;
 
@@ -284,6 +296,7 @@ export function PostingsBrowser({
     announce(message, "polite");
   }, [
     filters.industry,
+    mySectorsActive,
     filters.level,
     filters.city,
     filters.remote,
@@ -372,6 +385,7 @@ export function PostingsBrowser({
           activeCount={
             [
               filters.industry,
+              mySectorsActive,
               filters.level,
               filters.city,
               filters.remote,
@@ -380,7 +394,10 @@ export function PostingsBrowser({
             ].filter(Boolean).length
           }
           resetHref="/ofertas"
-          onReset={() => setQuery("")}
+          onReset={() => {
+            setQuery("");
+            setOnlyMySectors(false);
+          }}
           search={
             <SearchField
               label="Buscar"
@@ -403,15 +420,31 @@ export function PostingsBrowser({
             />
           }
         >
-          <Chips<Industry>
-            label="Industria"
-            items={Object.entries(INDUSTRY_LABELS).map(([value, label]) => ({
-              value: value as Industry,
-              label,
-            }))}
-            active={filters.industry}
-            hrefFor={(v) => hrefWith({ industry: v })}
-          />
+          <FilterGroup label="Industria">
+            <Chip
+              href={hrefWith({ industry: undefined, mySectors: false })}
+              scroll={false}
+              pressed={!filters.industry && !mySectorsActive}
+              onClick={mySectorsActive ? () => setOnlyMySectors(false) : undefined}
+            >
+              Todas
+            </Chip>
+            {showMySectorsToggle ? (
+              <Chip pressed={mySectorsActive} onClick={() => setOnlyMySectors((prev) => !prev)}>
+                Mis sectores
+              </Chip>
+            ) : null}
+            {Object.entries(INDUSTRY_LABELS).map(([value, label]) => (
+              <Chip
+                key={value}
+                href={hrefWith({ industry: value as Industry, mySectors: false })}
+                scroll={false}
+                pressed={filters.industry === value}
+              >
+                {label}
+              </Chip>
+            ))}
+          </FilterGroup>
           <Chips<Level>
             label="Nivel"
             allLabel="Todos"
@@ -456,6 +489,12 @@ export function PostingsBrowser({
         data-first={showFilters ? undefined : ""}
         aria-label="Resultados"
       >
+        {mySectorsActive ? (
+          <p className={styles.note}>
+            Filtrando por tus sectores:{" "}
+            {targetIndustries.map((i) => INDUSTRY_LABELS[i] ?? i).join(", ")}.
+          </p>
+        ) : null}
         {effectiveSort === "encaje" && ranking && !rankError ? (
           <p className={styles.note}>
             Orden según tu perfil, solo por los títulos: es un orden, no un veredicto.
@@ -502,9 +541,34 @@ export function PostingsBrowser({
             }
             action={
               filtered || searching ? (
-                <Link href="/ofertas" className={styles.reset} onClick={() => setQuery("")}>
-                  Quitar filtros
-                </Link>
+                emptyNoSaves ? (
+                  <Link
+                    href="/ofertas"
+                    className={styles.reset}
+                    onClick={() => {
+                      setQuery("");
+                      setOnlyMySectors(false);
+                    }}
+                  >
+                    Quitar filtros
+                  </Link>
+                ) : (
+                  <div className={styles.emptyFilterActions}>
+                    <ButtonLink href={alertsHref} variant="primary">
+                      Crear alerta para esta búsqueda
+                    </ButtonLink>
+                    <Link
+                      href="/ofertas"
+                      className={styles.reset}
+                      onClick={() => {
+                        setQuery("");
+                        setOnlyMySectors(false);
+                      }}
+                    >
+                      Quitar filtros
+                    </Link>
+                  </div>
+                )
               ) : (
                 <div className={styles.emptyActions}>
                   <ButtonLink href="/alertas" variant="primary">
@@ -539,19 +603,26 @@ export function PostingsBrowser({
           <>
             <div className={styles.listHead}>
               <p className={styles.count}>
-                {postings.length >= pageSize && !searching && !onlySaved
+                {postings.length >= pageSize && !searching && !onlySaved && !mySectorsActive
                   ? `Las ${pageSize} más recientes`
                   : `${shown.length} ${shown.length === 1 ? "oferta" : "ofertas"}`}
               </p>
-              <Segmented<Density>
-                label="Densidad de la lista"
-                value={density}
-                onChange={chooseDensity}
-                options={[
-                  { value: "comfortable", label: "Cómodo" },
-                  { value: "compact", label: "Compacto" },
-                ]}
-              />
+              <div className={styles.listHeadActions}>
+                <Link href={alertsHref} className={styles.alertLink}>
+                  {hasSearchFilters
+                    ? "Recibe avisos de esta búsqueda"
+                    : "Activar alertas semanales"}
+                </Link>
+                <Segmented<Density>
+                  label="Densidad de la lista"
+                  value={density}
+                  onChange={chooseDensity}
+                  options={[
+                    { value: "comfortable", label: "Cómodo" },
+                    { value: "compact", label: "Compacto" },
+                  ]}
+                />
+              </div>
             </div>
             <ul className={density === "compact" ? styles.rows : styles.list}>
               {shown.map((p) => {
@@ -584,9 +655,11 @@ export function PostingsBrowser({
                           <Firm name={p.company} company={company} />
                         </p>
                         <p className={styles.rowMeta}>
-                          <Tag tone="accent">{LEVELS[p.level] ?? p.level}</Tag>
+                          <span className={styles.metaLine}>
+                            <span className={styles.metaItem}>{LEVELS[p.level] ?? p.level}</span>
+                            {where ? <span className={styles.metaItem}>{where}</span> : null}
+                          </span>
                           {fresh ? <Tag tone="success">Nueva</Tag> : null}
-                          {where ? <span>{where}</span> : null}
                         </p>
                         <div className={styles.rowActions}>
                           <SaveButton
@@ -636,8 +709,12 @@ export function PostingsBrowser({
                           {where ? <span className={styles.where}>{where}</span> : null}
                         </p>
                         <p className={styles.chipsRow}>
-                          <Tag tone="accent">{LEVELS[p.level] ?? p.level}</Tag>
-                          <Tag>{INDUSTRY_LABELS[p.industry] ?? INDUSTRY_LABELS.other}</Tag>
+                          <span className={styles.metaLine}>
+                            <span className={styles.metaItem}>{LEVELS[p.level] ?? p.level}</span>
+                            <span className={styles.metaItem}>
+                              {INDUSTRY_LABELS[p.industry] ?? INDUSTRY_LABELS.other}
+                            </span>
+                          </span>
                           {fresh ? <Tag tone="success">Nueva</Tag> : null}
                         </p>
                       </div>
@@ -698,10 +775,12 @@ export function PostingsBrowser({
               />
               <Firm name={open.company} company={matchCompany(open.company, companies)} />
             </div>
-            <p className={styles.chipsRow}>
-              <Tag tone="accent">{LEVELS[open.level] ?? open.level}</Tag>
-              <Tag>{INDUSTRY_LABELS[open.industry] ?? INDUSTRY_LABELS.other}</Tag>
-              {open.remote ? <Tag tone="muted">Remoto</Tag> : null}
+            <p className={styles.metaLine}>
+              <span className={styles.metaItem}>{LEVELS[open.level] ?? open.level}</span>
+              <span className={styles.metaItem}>
+                {INDUSTRY_LABELS[open.industry] ?? INDUSTRY_LABELS.other}
+              </span>
+              {open.remote ? <span className={styles.metaItem}>Remoto</span> : null}
             </p>
             {open.location ? <p className={styles.where}>{open.location}</p> : null}
             <p className={styles.meta}>

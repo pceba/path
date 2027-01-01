@@ -131,11 +131,9 @@ test("home -> «Encaje» by link: the engine loads and a CV is read", async ({ p
   await page.getByRole("contentinfo").getByRole("link", { name: "Encaje" }).click();
   await expect(page).toHaveURL(/\/encaje$/);
   await page.getByLabel("Archivo PDF, DOCX o TXT").setInputFiles(CV_FIXTURE);
-  await expect(page.getByRole("main").getByText("Hemos leído tu CV en este navegador")).toBeVisible(
-    {
-      timeout: 20_000,
-    },
-  );
+  await expect(page.getByRole("main").getByText("Hemos leído tu CV.")).toBeVisible({
+    timeout: 20_000,
+  });
   await expect(page.getByText("No hemos podido cargar el motor de ordenación")).toHaveCount(0);
 });
 
@@ -155,11 +153,9 @@ test("Preparación -> CV y carta -> «Revisar CV» by link: the CV is read, no r
     .click();
   await expect(page).toHaveURL(/\/preparacion\/cv\/revisar$/);
   await page.getByLabel("Archivo PDF, DOCX o TXT").setInputFiles(CV_FIXTURE);
-  await expect(page.getByRole("main").getByText("Hemos leído tu CV en este navegador")).toBeVisible(
-    {
-      timeout: 20_000,
-    },
-  );
+  await expect(page.getByRole("main").getByText("Hemos leído tu CV.")).toBeVisible({
+    timeout: 20_000,
+  });
   await expect(page.getByText(/WebAssembly\.instantiateStreaming/)).toHaveCount(0);
 });
 

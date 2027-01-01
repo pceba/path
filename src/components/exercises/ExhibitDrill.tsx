@@ -380,7 +380,7 @@ export function ExhibitDrill() {
       setSecondsLeft(SPRINT_SECONDS);
       setAnnouncement(
         next
-          ? `Sprint de ${SPRINT_SECONDS} segundos por gráfico activado.`
+          ? `Contrarreloj de ${SPRINT_SECONDS} segundos por gráfico activado.`
           : "Modo sin reloj activado.",
       );
       return next;
@@ -513,7 +513,7 @@ export function ExhibitDrill() {
             onClick={handleToggleSprint}
           >
             <span className={styles.sprintDot} aria-hidden="true" />
-            <span>Sprint 90 s</span>
+            <span>Contrarreloj 90 s</span>
           </button>
         </div>
       </div>
@@ -539,7 +539,7 @@ export function ExhibitDrill() {
           ) : null}
         </div>
         <span className={styles.localPill} data-testid="exhibit-local-progress">
-          Dominados en este navegador: {localProgress.masteredIds.length}/{EXHIBITS.length}
+          Dominados: {localProgress.masteredIds.length}/{EXHIBITS.length}
         </span>
       </div>
 

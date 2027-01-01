@@ -1,21 +1,29 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Suspense } from "react";
 import { CvTemplates } from "@/components/cv/CvTemplates";
 import { ErrorReportLink } from "@/components/guide/ErrorReportLink";
 import { GuideToc } from "@/components/guide/GuideToc";
 import { ReadingProgress } from "@/components/guide/ReadingProgress";
+import { NextStepBand } from "@/components/next-step/NextStepBand";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { ButtonLink } from "@/components/ui/Button";
 import { Callout } from "@/components/ui/Callout";
 import { Colophon } from "@/components/ui/Colophon";
 import { Page } from "@/components/ui/Page";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ROUTES } from "@/components/ui/site-data";
 import { formatDate, ReviewedBy } from "@/components/ui/Sources";
-import { Tag } from "@/components/ui/Tag";
+import { NEXT_STEP_ACTIONS } from "@/lib/next-step/actions";
 import { articleJsonLd, breadcrumbJsonLd, canonicalUrl } from "@/lib/seo/structured-data";
-import { withIndustry } from "@/components/industries/hub/tools";
-import { resolveIndustryMeta, type IndustrySlug } from "../../../../../content/catalog-meta";
+import type { IndustrySlug } from "../../../../../content/catalog-meta";
+import {
+  CvGuideHeaderActions,
+  CvGuideHeaderActionsFallback,
+  CvGuideNextStepBand,
+  CvGuideSectorBanner,
+  CvGuideSectorCards,
+  CvGuideSectorCardsList,
+  type CvGuideSectorCardItem,
+} from "./CvGuideIndustryIslands";
 import styles from "./cv.module.css";
 
 const REVIEWED_AT = "2026-12-04";
@@ -88,14 +96,7 @@ const BEFORE_AFTER = [
   },
 ] as const;
 
-const SECTOR_DIFFERENCES: readonly {
-  sector: string;
-  focus: string;
-  href: string;
-  linkLabel: string;
-  slugs: readonly IndustrySlug[];
-  points: readonly string[];
-}[] = [
+const SECTOR_DIFFERENCES: readonly CvGuideSectorCardItem[] = [
   {
     sector: "Consultoría estratégica y de gestión",
     focus: "Estructura, impacto y liderazgo",
@@ -184,271 +185,215 @@ const SPAIN_VS_LONDON = [
   },
 ] as const;
 
-type Search = Promise<{ industria?: string | string[] }>;
+const SECTOR_CARD_SLUGS: readonly IndustrySlug[] = SECTOR_DIFFERENCES.flatMap((item) => item.slugs);
 
-export default async function CvGuidePage({ searchParams }: { searchParams: Search }) {
-  const { industria } = await searchParams;
-  const activeIndustry = resolveIndustryMeta(industria);
-  const cvReviewHref = activeIndustry
-    ? withIndustry(ROUTES.cvReview, activeIndustry.slug)
-    : ROUTES.cvReview;
-  const fitHref = activeIndustry ? withIndustry(ROUTES.fit, activeIndustry.slug) : ROUTES.fit;
-  const hasMatchingSectorCard =
-    activeIndustry !== undefined &&
-    SECTOR_DIFFERENCES.some((item) => item.slugs.includes(activeIndustry.slug));
-
+export default function CvGuidePage() {
   return (
-    <Page wide>
-      <JsonLd
-        data={breadcrumbJsonLd([
-          { name: "Inicio", path: ROUTES.home },
-          { name: "Preparación", path: ROUTES.prep },
-          { name: "CV y carta", path: ROUTES.cvBlock },
-        ])}
-      />
-      <JsonLd
-        data={articleJsonLd({
-          title: "Prepara tu CV y carta",
-          description: DESCRIPTION,
-          path: ROUTES.cvBlock,
-          dateModified: REVIEWED_AT,
-          sectionName: "Preparación",
-        })}
-      />
-      <ReadingProgress />
-      <PageHeader
-        trail={[{ href: ROUTES.prep, label: "Preparación" }]}
-        title="Prepara tu CV y carta"
-        titleId="titulo"
-        lead="Todo lo que necesitas para superar el primer filtro con claridad: qué poner, cómo reescribir logros con impacto, qué cambia por sector y tres plantillas listas para editar."
-        actions={
-          <>
-            <ButtonLink href={cvReviewHref} variant="primary" arrow>
-              Revisar CV con IA
-            </ButtonLink>
-            <ButtonLink href={fitHref} variant="secondary">
-              Comprobar encaje
-            </ButtonLink>
-          </>
-        }
-      >
-        <ul className={styles.facts}>
-          <li>Experiencia y práctica</li>
-          <li>3 plantillas listas para copiar o descargar</li>
-          <li>
-            Revisada el <time dateTime={REVIEWED_AT}>{formatDate(REVIEWED_AT)}</time>
-          </li>
-        </ul>
-        {activeIndustry ? (
-          <div className={styles.sectorBanner} role="region" aria-label="Sector activo">
-            <Tag tone="accent">{activeIndustry.title}</Tag>
-            <p className={styles.sectorBannerText}>
-              Viendo la guía enfocada en <strong>{activeIndustry.title}</strong>. La revisión con IA
-              y Encaje abrirán con este sector.
-            </p>
-            <div className={styles.sectorBannerLinks}>
-              {hasMatchingSectorCard ? (
-                <a href="#que-cambia-segun-el-sector" className={styles.sectorBannerLink}>
-                  Ver consejos de {activeIndustry.title}
-                </a>
-              ) : null}
-              <Link href={ROUTES.cvBlock} className={styles.sectorBannerClear}>
-                Quitar filtro de sector
-              </Link>
-            </div>
-          </div>
-        ) : null}
-      </PageHeader>
+    <>
+      <Page wide>
+        <JsonLd
+          data={breadcrumbJsonLd([
+            { name: "Inicio", path: ROUTES.home },
+            { name: "Preparación", path: ROUTES.prep },
+            { name: "CV y carta", path: ROUTES.cvBlock },
+          ])}
+        />
+        <JsonLd
+          data={articleJsonLd({
+            title: "Prepara tu CV y carta",
+            description: DESCRIPTION,
+            path: ROUTES.cvBlock,
+            dateModified: REVIEWED_AT,
+            sectionName: "Preparación",
+          })}
+        />
+        <ReadingProgress />
+        <PageHeader
+          trail={[{ href: ROUTES.prep, label: "Preparación" }]}
+          title="Prepara tu CV y carta"
+          titleId="titulo"
+          lead="Todo lo que necesitas para superar el primer filtro con claridad: qué poner, cómo reescribir logros con impacto, qué cambia por sector y tres plantillas listas para editar."
+          actions={
+            <Suspense fallback={<CvGuideHeaderActionsFallback />}>
+              <CvGuideHeaderActions />
+            </Suspense>
+          }
+        >
+          <ul className={styles.facts}>
+            <li>Experiencia y práctica</li>
+            <li>3 plantillas listas para copiar o descargar</li>
+            <li>
+              Revisada el <time dateTime={REVIEWED_AT}>{formatDate(REVIEWED_AT)}</time>
+            </li>
+          </ul>
+          <Suspense fallback={null}>
+            <CvGuideSectorBanner matchingSlugs={SECTOR_CARD_SLUGS} />
+          </Suspense>
+        </PageHeader>
 
-      <div className={styles.layout}>
-        <div className={styles.main}>
-          <GuideToc items={[...TOC]} variant="compact" />
+        <div className={styles.layout}>
+          <div className={styles.main}>
+            <GuideToc items={[...TOC]} variant="compact" />
 
-          <article id="guia-articulo" className={styles.article} aria-labelledby="titulo">
-            <section aria-labelledby="en-30-segundos" className={styles.section}>
-              <div className={styles.sectionHead}>
-                <div className={styles.sectionTitleRow}>
-                  <h2 id="en-30-segundos" className={styles.sectionTitle}>
-                    En 30 segundos
-                  </h2>
+            <article id="guia-articulo" className={styles.article} aria-labelledby="titulo">
+              <section aria-labelledby="en-30-segundos" className={styles.section}>
+                <div className={styles.sectionHead}>
+                  <div className={styles.sectionTitleRow}>
+                    <h2 id="en-30-segundos" className={styles.sectionTitle}>
+                      En 30 segundos
+                    </h2>
+                  </div>
+                  <p className={styles.sectionLead}>
+                    Convenciones habituales de lectura en procesos para estudiantes y perfiles
+                    junior. No son requisitos oficiales de ninguna empresa concreta, sino reglas
+                    prácticas que facilitan pasar el primer cribado.
+                  </p>
                 </div>
-                <p className={styles.sectionLead}>
-                  Convenciones habituales de lectura en procesos para estudiantes y perfiles junior.
-                  No son requisitos oficiales de ninguna empresa concreta, sino reglas prácticas que
-                  facilitan pasar el primer cribado.
-                </p>
-              </div>
 
-              <ol className={styles.rulesGrid}>
-                {QUICK_RULES.map((rule) => (
-                  <li key={rule.number} className={styles.ruleItem}>
-                    <span className={styles.ruleNumber} aria-hidden="true">
-                      {rule.number}
-                    </span>
-                    <h3 className={styles.cardTitle}>{rule.title}</h3>
-                    <p className={styles.cardText}>{rule.text}</p>
-                  </li>
-                ))}
-              </ol>
-            </section>
-
-            <section aria-labelledby="antes-y-despues" className={styles.section}>
-              <div className={styles.sectionHead}>
-                <h2 id="antes-y-despues" className={styles.sectionTitle}>
-                  Antes y después: cómo reescribir tus logros
-                </h2>
-                <p className={styles.sectionLead}>
-                  La diferencia entre un CV plano y uno que consigue entrevista casi siempre está en
-                  las viñetas. Aplica una fórmula directa: verbo de acción, contexto o herramienta y
-                  resultado o escala real.
-                </p>
-              </div>
-
-              <div className={styles.examplesList}>
-                {BEFORE_AFTER.map((example) => (
-                  <div key={example.context} className={styles.exampleRow}>
-                    <div className={styles.exampleHead}>
-                      <h3 className={styles.cardTitle}>{example.context}</h3>
-                    </div>
-
-                    <div className={styles.compareGrid}>
-                      <div className={styles.beforeBox}>
-                        <p className={styles.beforeLabel}>Antes (descripción genérica)</p>
-                        <p className={styles.quoteText}>{example.before}</p>
-                      </div>
-                      <div className={styles.afterBox}>
-                        <p className={styles.afterLabel}>Después (verbo y resultado)</p>
-                        <p className={styles.quoteTextStrong}>{example.after}</p>
-                      </div>
-                    </div>
-
-                    <p className={styles.whyNote}>
-                      <strong>Por qué mejora:</strong> {example.why}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            <section aria-labelledby="que-cambia-segun-el-sector" className={styles.section}>
-              <div className={styles.sectionHead}>
-                <h2 id="que-cambia-segun-el-sector" className={styles.sectionTitle}>
-                  Qué cambia según el sector
-                </h2>
-                <p className={styles.sectionLead}>
-                  La base de una página ordenada sirve para casi todas las candidaturas, pero el
-                  peso de cada bloque varía. Según experiencia y práctica habitual, esto es lo que
-                  conviene destacar primero en cada sector:
-                </p>
-              </div>
-
-              <ul className={styles.sectorGrid}>
-                {SECTOR_DIFFERENCES.map((item) => {
-                  const active =
-                    activeIndustry !== undefined && item.slugs.includes(activeIndustry.slug);
-                  return (
-                    <li
-                      key={item.sector}
-                      className={
-                        active
-                          ? `${styles.sectorItem} ${styles.sectorCardActive}`
-                          : styles.sectorItem
-                      }
-                      data-active={active ? "true" : undefined}
-                    >
-                      <div className={styles.sectorHead}>
-                        <div className={styles.sectorTitleRow}>
-                          <h3 className={styles.cardTitle}>{item.sector}</h3>
-                          {active ? (
-                            <Tag tone="accent" variant="solid">
-                              Tu sector
-                            </Tag>
-                          ) : null}
-                        </div>
-                        <p className={styles.sectorFocus}>{item.focus}</p>
-                      </div>
-
-                      <ul className={styles.bulletList}>
-                        {item.points.map((point) => (
-                          <li key={point}>{point}</li>
-                        ))}
-                      </ul>
-
-                      <Link href={item.href} className={styles.sectorLink}>
-                        <span>{item.linkLabel}</span>
-                        <span aria-hidden="true">→</span>
-                      </Link>
+                <ol className={styles.rulesGrid}>
+                  {QUICK_RULES.map((rule) => (
+                    <li key={rule.number} className={styles.ruleItem}>
+                      <span className={styles.ruleNumber} aria-hidden="true">
+                        {rule.number}
+                      </span>
+                      <h3 className={styles.cardTitle}>{rule.title}</h3>
+                      <p className={styles.cardText}>{rule.text}</p>
                     </li>
-                  );
-                })}
-              </ul>
-            </section>
+                  ))}
+                </ol>
+              </section>
 
-            <section aria-labelledby="espana-frente-a-londres" className={styles.section}>
-              <div className={styles.sectionHead}>
-                <h2 id="espana-frente-a-londres" className={styles.sectionTitle}>
-                  España frente a Londres o procesos en inglés
-                </h2>
-                <p className={styles.sectionLead}>
-                  Muchos estudiantes aplican a la vez a oficinas en Madrid o Barcelona y a programas
-                  europeos o en Londres. Estas cinco diferencias evitan errores evitables al adaptar
-                  tu versión.
-                </p>
-              </div>
+              <section aria-labelledby="antes-y-despues" className={styles.section}>
+                <div className={styles.sectionHead}>
+                  <h2 id="antes-y-despues" className={styles.sectionTitle}>
+                    Antes y después: cómo reescribir tus logros
+                  </h2>
+                  <p className={styles.sectionLead}>
+                    La diferencia entre un CV plano y uno que consigue entrevista casi siempre está
+                    en las viñetas. Aplica una fórmula directa: verbo de acción, contexto o
+                    herramienta y resultado o escala real.
+                  </p>
+                </div>
 
-              <div className={styles.comparisonList}>
-                {SPAIN_VS_LONDON.map((row) => (
-                  <div key={row.topic} className={styles.comparisonRow}>
-                    <h3 className={styles.comparisonTopic}>{row.topic}</h3>
-                    <div className={styles.comparisonCols}>
-                      <div className={styles.comparisonCell}>
-                        <p className={styles.colLabel}>En España</p>
-                        <p className={styles.cardText}>{row.spain}</p>
+                <div className={styles.examplesList}>
+                  {BEFORE_AFTER.map((example) => (
+                    <div key={example.context} className={styles.exampleRow}>
+                      <div className={styles.exampleHead}>
+                        <h3 className={styles.cardTitle}>{example.context}</h3>
                       </div>
-                      <div className={styles.comparisonCell}>
-                        <p className={styles.colLabel}>En Londres o procesos en inglés</p>
-                        <p className={styles.cardText}>{row.london}</p>
+
+                      <div className={styles.compareGrid}>
+                        <div className={styles.beforeBox}>
+                          <p className={styles.beforeLabel}>Antes (descripción genérica)</p>
+                          <p className={styles.quoteText}>{example.before}</p>
+                        </div>
+                        <div className={styles.afterBox}>
+                          <p className={styles.afterLabel}>Después (verbo y resultado)</p>
+                          <p className={styles.quoteTextStrong}>{example.after}</p>
+                        </div>
+                      </div>
+
+                      <p className={styles.whyNote}>
+                        <strong>Por qué mejora:</strong> {example.why}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              <section aria-labelledby="que-cambia-segun-el-sector" className={styles.section}>
+                <div className={styles.sectionHead}>
+                  <h2 id="que-cambia-segun-el-sector" className={styles.sectionTitle}>
+                    Qué cambia según el sector
+                  </h2>
+                  <p className={styles.sectionLead}>
+                    La base de una página ordenada sirve para casi todas las candidaturas, pero el
+                    peso de cada bloque varía. Según experiencia y práctica habitual, esto es lo que
+                    conviene destacar primero en cada sector:
+                  </p>
+                </div>
+
+                <Suspense fallback={<CvGuideSectorCardsList items={SECTOR_DIFFERENCES} />}>
+                  <CvGuideSectorCards items={SECTOR_DIFFERENCES} />
+                </Suspense>
+              </section>
+
+              <section aria-labelledby="espana-frente-a-londres" className={styles.section}>
+                <div className={styles.sectionHead}>
+                  <h2 id="espana-frente-a-londres" className={styles.sectionTitle}>
+                    España frente a Londres o procesos en inglés
+                  </h2>
+                  <p className={styles.sectionLead}>
+                    Muchos estudiantes aplican a la vez a oficinas en Madrid o Barcelona y a
+                    programas europeos o en Londres. Estas cinco diferencias evitan errores
+                    evitables al adaptar tu versión.
+                  </p>
+                </div>
+
+                <div className={styles.comparisonList}>
+                  {SPAIN_VS_LONDON.map((row) => (
+                    <div key={row.topic} className={styles.comparisonRow}>
+                      <h3 className={styles.comparisonTopic}>{row.topic}</h3>
+                      <div className={styles.comparisonCols}>
+                        <div className={styles.comparisonCell}>
+                          <p className={styles.colLabel}>En España</p>
+                          <p className={styles.cardText}>{row.spain}</p>
+                        </div>
+                        <div className={styles.comparisonCell}>
+                          <p className={styles.colLabel}>En Londres o procesos en inglés</p>
+                          <p className={styles.cardText}>{row.london}</p>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
 
-              <Callout tone="info" title="Regla rápida si dudas">
-                <p>
-                  Un CV de una sola página, sin foto, sin fecha de nacimiento y exportado en PDF con
-                  texto seleccionable funciona bien tanto en España como en Londres. Si necesitas
-                  mantener dos versiones, cambia solo el idioma y adapta los ejemplos al sector.
-                </p>
-              </Callout>
-            </section>
+                <Callout tone="info" title="Regla rápida si dudas">
+                  <p>
+                    Un CV de una sola página, sin foto, sin fecha de nacimiento y exportado en PDF
+                    con texto seleccionable funciona bien tanto en España como en Londres. Si
+                    necesitas mantener dos versiones, cambia solo el idioma y adapta los ejemplos al
+                    sector.
+                  </p>
+                </Callout>
+              </section>
 
-            <section aria-labelledby="plantillas" className={styles.section}>
-              <div className={styles.sectionHead}>
-                <h2 id="plantillas" className={styles.sectionTitle}>
-                  Plantillas listas para copiar o descargar
-                </h2>
-                <p className={styles.sectionLead}>
-                  Tres modelos en texto plano pensados para pegar directamente en Google Docs, Word
-                  o LaTeX sin arrastrar estilos ocultos. Sustituye todos los corchetes por tus datos
-                  reales antes de exportar a PDF.
-                </p>
-              </div>
+              <section aria-labelledby="plantillas" className={styles.section}>
+                <div className={styles.sectionHead}>
+                  <h2 id="plantillas" className={styles.sectionTitle}>
+                    Plantillas listas para copiar o descargar
+                  </h2>
+                  <p className={styles.sectionLead}>
+                    Tres modelos en texto plano pensados para pegar directamente en Google Docs,
+                    Word o LaTeX sin arrastrar estilos ocultos. Sustituye todos los corchetes por
+                    tus datos reales antes de exportar a PDF.
+                  </p>
+                </div>
 
-              <CvTemplates />
-            </section>
+                <CvTemplates />
+              </section>
 
-            <Colophon flush>
-              <ReviewedBy reviewer="founder" reviewedAt={REVIEWED_AT} nextReview={NEXT_REVIEW} />
-              <ErrorReportLink pagePath={ROUTES.cvBlock} pageTitle="Preparación: CV y carta" />
-            </Colophon>
-          </article>
+              <Colophon flush>
+                <ReviewedBy
+                  reviewer="el equipo fundador"
+                  reviewedAt={REVIEWED_AT}
+                  nextReview={NEXT_REVIEW}
+                />
+                <ErrorReportLink pagePath={ROUTES.cvBlock} pageTitle="Preparación: CV y carta" />
+              </Colophon>
+            </article>
+          </div>
+
+          <aside className={styles.aside} aria-label="Índice">
+            <GuideToc items={[...TOC]} variant="rail" />
+          </aside>
         </div>
-
-        <aside className={styles.aside} aria-label="Índice">
-          <GuideToc items={[...TOC]} variant="rail" />
-        </aside>
-      </div>
-    </Page>
+      </Page>
+      <Suspense
+        fallback={<NextStepBand actions={[NEXT_STEP_ACTIONS.cvReview, NEXT_STEP_ACTIONS.fit]} />}
+      >
+        <CvGuideNextStepBand />
+      </Suspense>
+    </>
   );
 }

@@ -19,6 +19,26 @@ test("contribuir: renders intake form without launch-placeholder copy and passes
 
   await expect(page.locator("main form")).toHaveCount(1);
   await expect(page.getByLabel("Tipo de envío")).toHaveValue("correccion");
+  await expect(page.locator('#sub-email-hint a[href="/legal/privacidad"]')).toBeVisible();
+
+  await expect(page.getByRole("heading", { level: 2, name: "Formulario de envíos" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "Enviar una propuesta o corrección" }),
+  ).toHaveCount(0);
+  const hasAdjacentH2 = await page.evaluate(() => {
+    const h2s = Array.from(document.querySelectorAll("main h2"));
+    for (let i = 1; i < h2s.length; i += 1) {
+      const prev = h2s[i - 1];
+      const curr = h2s[i];
+      if (!prev || !curr) continue;
+      const range = document.createRange();
+      range.setStartAfter(prev);
+      range.setEndBefore(curr);
+      if (range.toString().trim() === "") return true;
+    }
+    return false;
+  });
+  expect(hasAdjacentH2).toBe(false);
 
   const axe = await new AxeBuilder({ page }).include("main").withTags(TAGS).analyze();
   expect(axe.violations).toEqual([]);
@@ -46,17 +66,39 @@ test("contribuir: shows inline fieldErrors, preserves values on 429/503, and con
   await page.getByLabel("Detalles y fuentes").fill("Corto");
   await page.getByLabel("Enlace oficial o fuente (opcional)").fill("http://no-seguro.test");
   await page.getByRole("button", { name: "Enviar a revisión" }).click();
+  await expect(page.locator("#sub-title")).toBeFocused();
   await expect(page.getByText("El título debe tener entre 3 y 160 caracteres.")).toBeVisible();
   await expect(page.getByText("Describe el envío con entre 10 y 2000 caracteres.")).toBeVisible();
   await expect(
     page.getByText("La URL debe empezar por https:// y tener menos de 500 caracteres."),
   ).toBeVisible();
 
-  // Fill valid input and simulate 429 -> values preserved.
+  // Fill valid input and simulate 400 with out-of-order fieldErrors -> focuses first in DOM order.
   await page.getByLabel("Título").fill("Noche de casos UC3M");
   await page.getByLabel("Detalles y fuentes").fill("Taller abierto de casos para estudiantes.");
   await page.getByLabel("Enlace oficial o fuente (opcional)").fill("https://example.test/evento");
 
+  await page.route("**/api/submissions", async (route) => {
+    await route.fulfill({
+      status: 400,
+      contentType: "application/json",
+      body: JSON.stringify({
+        ok: false,
+        error: "Revisa los campos marcados antes de enviar.",
+        fieldErrors: {
+          url: "La URL debe empezar por https:// y tener menos de 500 caracteres.",
+          industrySlug: "La industria indicada no es válida.",
+        },
+      }),
+    });
+  });
+
+  await page.getByRole("button", { name: "Enviar a revisión" }).click();
+  await expect(page.locator("#sub-industry")).toBeFocused();
+  await expect(page.getByText("La industria indicada no es válida.")).toBeVisible();
+
+  // Simulate 429 -> values preserved.
+  await page.unroute("**/api/submissions");
   await page.route("**/api/submissions", async (route) => {
     await route.fulfill({
       status: 429,

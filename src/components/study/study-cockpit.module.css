@@ -672,7 +672,54 @@
 }
 
 .gymMetricAction {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-0-5);
   margin: 0;
+}
+
+.mathCatWrap {
+  margin: var(--space-2) 0 0;
+}
+
+.mathCatList {
+  display: grid;
+  gap: var(--space-1-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mathCatItem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-1-5) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font: 500 var(--text-xs) / 1.35 var(--font-sans);
+  font-variant-numeric: var(--numeric-tabular);
+}
+
+.mathCatItem[data-weakest="true"] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.mathCatName {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1-5);
+  color: var(--color-text);
+}
+
+.mathCatStat {
+  color: var(--color-text-body);
+  font-weight: 600;
 }
 
 .dataPanel {

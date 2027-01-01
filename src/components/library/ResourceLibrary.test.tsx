@@ -1,13 +1,32 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ResourceLibrary, type ResourceServerFilters } from "./ResourceLibrary";
+import { ResourceLibrary, type ResourceCard, type ResourceServerFilters } from "./ResourceLibrary";
 
 let mockSearchParams = new URLSearchParams();
+let mockSaved: readonly string[] = [];
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
   useSearchParams: () => mockSearchParams,
 }));
+
+vi.mock("./saved", () => ({
+  useSaved: () => ({ saved: mockSaved, toggle: vi.fn() }),
+}));
+
+const SAMPLE_CARD: ResourceCard = {
+  id: "case-interview-secrets",
+  title: "Case Interview Secrets",
+  url: "https://example.com/book",
+  type: "libro",
+  typeLabel: "Libro",
+  publisher: "Victor Cheng",
+  industries: "Consultoría",
+  industrySlugs: ["consultoria"],
+  note: "Guía clásica de entrevistas de caso.",
+  checked: "2026-06-01",
+  checkedLabel: "1 jun 2026",
+};
 
 const SERVER_FILTERS: ResourceServerFilters = {
   basePath: "/recursos",
@@ -26,6 +45,7 @@ const SERVER_FILTERS: ResourceServerFilters = {
 describe("ResourceLibrary", () => {
   beforeEach(() => {
     mockSearchParams = new URLSearchParams();
+    mockSaved = [];
   });
 
   it("omits Quitar filtros on server-empty state when no filters are active", () => {
@@ -74,5 +94,26 @@ describe("ResourceLibrary", () => {
     expect(html).toContain(
       'href="/recursos?industria=consultoria&amp;tipo=libro&amp;q=caso&amp;guardados=1"',
     );
+  });
+
+  it("renders static Guardar label and aria-label with toggled aria-pressed on save chips", () => {
+    const unsavedHtml = renderToStaticMarkup(
+      <ResourceLibrary cards={[SAMPLE_CARD]} emptyText="Sin recursos." />,
+    );
+    expect(unsavedHtml).toContain('aria-pressed="false"');
+    expect(unsavedHtml).toContain('aria-label="Guardar: Case Interview Secrets"');
+    expect(unsavedHtml).toContain(">Guardar</button>");
+    expect(unsavedHtml).not.toContain("Quitar de guardados");
+    expect(unsavedHtml).not.toContain(">Guardado</button>");
+
+    mockSaved = ["r:case-interview-secrets"];
+    const savedHtml = renderToStaticMarkup(
+      <ResourceLibrary cards={[SAMPLE_CARD]} emptyText="Sin recursos." />,
+    );
+    expect(savedHtml).toContain('aria-pressed="true"');
+    expect(savedHtml).toContain('aria-label="Guardar: Case Interview Secrets"');
+    expect(savedHtml).toContain(">Guardar</button>");
+    expect(savedHtml).not.toContain("Quitar de guardados");
+    expect(savedHtml).not.toContain(">Guardado</button>");
   });
 });

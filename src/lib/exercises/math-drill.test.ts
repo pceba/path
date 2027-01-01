@@ -2,22 +2,30 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   CATEGORY_LABELS,
   checkAnswer,
+  clampQuestionElapsedMs,
+  computeAveragePaceSeconds,
   DIFFICULTY_OPTIONS,
   DRILL_CATEGORIES,
   EMPTY_MATH_DRILL_RECORD,
+  findWeakestSprintCategory,
   formatMathSprintShareText,
+  formatPaceSeconds,
   formatSpanishNumber,
   generateNextQuestion,
   generateQuestion,
+  isDrillCategory,
   loadMathDrillRecord,
   MATH_DRILL_KEY,
+  MAX_QUESTION_ELAPSED_MS,
   parseMathDrillRecord,
   parseSpanishNumber,
   saveMathDrillRecord,
+  sortSprintAttemptsForReview,
   updateMathDrillRecord,
   type DrillCategory,
   type DrillDifficulty,
   type DrillQuestion,
+  type SprintAttempt,
 } from "./math-drill";
 
 const CATEGORIES: readonly DrillCategory[] = ["margenes", "crecimiento", "breakeven", "estimacion"];
@@ -314,7 +322,7 @@ describe("math-drill local persistence and share formatter", () => {
     expect(loadMathDrillRecord()).toEqual(rec);
   });
 
-  it("formats a plain-text sprint share message without tracking parameters", () => {
+  it("formats a plain-text contrarreloj share message without tracking parameters", () => {
     const text = formatMathSprintShareText({
       correct: 8,
       attempted: 10,
@@ -322,8 +330,162 @@ describe("math-drill local persistence and share formatter", () => {
       modeLabel: "Mixto",
       difficultyLabel: "Experto",
     });
+    expect(text).toContain("contrarreloj de 60 s");
     expect(text).toContain("8/10 aciertos (80 %)");
     expect(text).toContain("Experto");
+    expect(text).not.toMatch(/\bsprint\b/i);
     expect(text).not.toContain("utm_");
+  });
+
+  it("persists and sanitizes per-category stats while remaining backwards compatible with legacy records", () => {
+    // Legacy record without byCategory parses cleanly.
+    const legacy = parseMathDrillRecord(
+      JSON.stringify({
+        bestStreak: 5,
+        bestSprintScore: 9,
+        totalAttempted: 12,
+        totalCorrect: 10,
+      }),
+    );
+    expect(legacy).toEqual({
+      bestStreak: 5,
+      bestSprintScore: 9,
+      totalAttempted: 12,
+      totalCorrect: 10,
+    });
+    expect(legacy.byCategory).toBeUndefined();
+
+    // Extended record sanitizes valid categories, clamps correct <= attempted, and ignores unknown/hostile keys.
+    const extended = parseMathDrillRecord(
+      JSON.stringify({
+        bestStreak: 6,
+        bestSprintScore: 10,
+        totalAttempted: 15,
+        totalCorrect: 12,
+        byCategory: {
+          margenes: { attempted: 5.7, correct: 9, totalMs: 24500.9 },
+          breakeven: { attempted: 0, correct: 0, totalMs: 1000 },
+          estimacion: { attempted: 3, correct: -1, totalMs: -50 },
+          unknownCat: { attempted: 4, correct: 4, totalMs: 8000 },
+          __proto__: { attempted: 9, correct: 9, totalMs: 1000 },
+        },
+      }),
+    );
+    expect(extended.byCategory).toEqual({
+      margenes: { attempted: 5, correct: 5, totalMs: 24500 },
+      estimacion: { attempted: 3, correct: 0, totalMs: 0 },
+    });
+  });
+
+  it("accumulates per-category counters and clamps single-question durations against idle tabs", () => {
+    expect(clampQuestionElapsedMs(-100)).toBe(0);
+    expect(clampQuestionElapsedMs(Number.NaN)).toBe(0);
+    expect(clampQuestionElapsedMs(4321.6)).toBe(4322);
+    expect(clampQuestionElapsedMs(999_999)).toBe(MAX_QUESTION_ELAPSED_MS);
+
+    let rec = updateMathDrillRecord(EMPTY_MATH_DRILL_RECORD, {
+      attemptedDelta: 1,
+      correctDelta: 1,
+      streak: 1,
+      category: "margenes",
+      elapsedMs: 4200,
+    });
+    rec = updateMathDrillRecord(rec, {
+      attemptedDelta: 1,
+      correctDelta: 0,
+      streak: 0,
+      category: "margenes",
+      elapsedMs: 999_999, // idle tab clamped to MAX_QUESTION_ELAPSED_MS
+    });
+    rec = updateMathDrillRecord(rec, {
+      attemptedDelta: 1,
+      correctDelta: 1,
+      streak: 1,
+      sprintScore: 2,
+      category: "crecimiento",
+      elapsedMs: 5500,
+    });
+
+    expect(rec.totalAttempted).toBe(3);
+    expect(rec.totalCorrect).toBe(2);
+    expect(rec.byCategory).toEqual({
+      margenes: { attempted: 2, correct: 1, totalMs: 4200 + MAX_QUESTION_ELAPSED_MS },
+      crecimiento: { attempted: 1, correct: 1, totalMs: 5500 },
+    });
+  });
+
+  it("validates category slugs, formats average pace, sorts review items, and identifies weakest sprint category", () => {
+    expect(isDrillCategory("margenes")).toBe(true);
+    expect(isDrillCategory("breakeven")).toBe(true);
+    expect(isDrillCategory("mixto")).toBe(false);
+    expect(isDrillCategory(null)).toBe(false);
+
+    expect(computeAveragePaceSeconds(12600, 3)).toBe(4.2);
+    expect(computeAveragePaceSeconds(0, 0)).toBeNull();
+    expect(formatPaceSeconds(4.2)).toBe("4,2 s");
+
+    const baseAttempt = (overrides: Partial<SprintAttempt>): SprintAttempt => ({
+      questionId: "q-1",
+      prompt: "Pregunta de prueba",
+      category: "margenes",
+      categoryLabel: "Márgenes",
+      unit: "M€",
+      userValue: 10,
+      exactAnswer: 10,
+      verdict: "exact",
+      correct: true,
+      revealed: false,
+      shortcut: "10 % + 5 %",
+      formula: "100 × 10 % = 10",
+      elapsedMs: 4000,
+      ...overrides,
+    });
+
+    const attempts: SprintAttempt[] = [
+      baseAttempt({ questionId: "q-ok-1", category: "margenes", correct: true, elapsedMs: 3000 }),
+      baseAttempt({
+        questionId: "q-wrong-1",
+        category: "breakeven",
+        categoryLabel: "Punto de equilibrio",
+        userValue: 500,
+        exactAnswer: 400,
+        verdict: "wrong",
+        correct: false,
+        elapsedMs: 8000,
+      }),
+      baseAttempt({
+        questionId: "q-rev-1",
+        category: "breakeven",
+        categoryLabel: "Punto de equilibrio",
+        userValue: null,
+        exactAnswer: 600,
+        verdict: "revealed",
+        correct: false,
+        revealed: true,
+        elapsedMs: 5000,
+      }),
+      baseAttempt({
+        questionId: "q-ok-2",
+        category: "crecimiento",
+        categoryLabel: "Crecimiento",
+        correct: true,
+        elapsedMs: 4000,
+      }),
+    ];
+
+    const sorted = sortSprintAttemptsForReview(attempts);
+    expect(sorted.map((a) => a.questionId)).toEqual(["q-wrong-1", "q-rev-1", "q-ok-1", "q-ok-2"]);
+
+    const weakest = findWeakestSprintCategory(attempts);
+    expect(weakest).toEqual({
+      category: "breakeven",
+      label: "Punto de equilibrio",
+      missed: 2,
+      total: 2,
+      accuracyPct: 0,
+    });
+
+    // Returns null when every sprint attempt was correct.
+    expect(findWeakestSprintCategory([attempts[0]!, attempts[3]!])).toBeNull();
   });
 });

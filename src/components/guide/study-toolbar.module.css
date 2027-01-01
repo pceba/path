@@ -22,6 +22,16 @@
   cursor: pointer;
 }
 
+.focusControl {
+  display: none;
+}
+
+@media (min-width: 60rem) {
+  .focusControl {
+    display: inline-flex;
+  }
+}
+
 .controlInner {
   display: inline-flex;
   align-items: center;

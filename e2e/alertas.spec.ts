@@ -68,9 +68,7 @@ test("a cross-site POST cannot unsubscribe: the server action rejects a foreign 
   expect(res.status()).toBeGreaterThanOrEqual(400);
 });
 
-test("/alertas explains the weekly digest and leads to sign-in with the alerts as destination", async ({
-  page,
-}) => {
+test("/alertas explains the weekly digest and links to /cuenta/alertas", async ({ page }) => {
   await page.goto("/alertas");
   await expect(
     page.getByRole("heading", { level: 1, name: "Alertas de ofertas por email" }),
@@ -80,22 +78,38 @@ test("/alertas explains the weekly digest and leads to sign-in with the alerts a
   await expect(main).not.toContainText(/diario|al día/i);
   await expect(main.getByRole("link", { name: "Activar alertas" })).toHaveAttribute(
     "href",
-    "/entrar?next=/cuenta/alertas",
+    "/cuenta/alertas",
   );
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
     page.viewportSize()!.width,
   );
 });
 
-test("/alertas?origen=calendario preserves calendar context into sign-in", async ({ page }) => {
-  await page.goto("/alertas?origen=calendario");
+test("/alertas?origen=calendario&industria=consultoria preserves query params through sign-in redirect", async ({
+  page,
+}) => {
+  await page.goto("/alertas?origen=calendario&industria=consultoria");
   const main = page.getByRole("main");
   await expect(main).toContainText(
     "preseleccionaremos las industrias de los programas que sigues en este navegador",
   );
+  const cta = main.getByRole("link", { name: "Activar alertas" });
+  await expect(cta).toHaveAttribute(
+    "href",
+    "/cuenta/alertas?origen=calendario&industria=consultoria",
+  );
+  await cta.click();
+  await expect(page).toHaveURL(
+    /\/entrar\?next=%2Fcuenta%2Falertas%3Forigen%3Dcalendario%26industria%3Dconsultoria$/,
+  );
+});
+
+test("/alertas ignores invalid industria query parameter", async ({ page }) => {
+  await page.goto("/alertas?industria=invalid-slug");
+  const main = page.getByRole("main");
   await expect(main.getByRole("link", { name: "Activar alertas" })).toHaveAttribute(
     "href",
-    "/entrar?next=%2Fcuenta%2Falertas%3Forigen%3Dcalendario",
+    "/cuenta/alertas",
   );
 });
 

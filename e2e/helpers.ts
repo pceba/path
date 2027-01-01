@@ -22,5 +22,17 @@ export async function openFilters(page: Page) {
  */
 export async function closeFilters(page: Page) {
   const done = page.getByRole("button", { name: "Ver resultados" });
-  if (await done.isVisible()) await done.click();
+  // A chip that navigates can close the sheet on its own while we reach for the button.
+  await expect(async () => {
+    if (await done.isVisible()) await done.click({ timeout: 1000 });
+    await expect(done).toBeHidden({ timeout: 1000 });
+  }).toPass();
+}
+
+/**
+ * Call this before an axe scan that follows a click. Playwright scrolls to what it clicks, which can
+ * leave a 44 px control half under the sticky header; axe then reports it as a `target-size` failure.
+ */
+export async function scrollToTop(page: Page) {
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
 }

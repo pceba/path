@@ -1,15 +1,19 @@
 "use client";
 
+import Link from "next/link";
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type DragEvent,
   type ReactNode,
   type RefObject,
 } from "react";
-import { useReturnFocus } from "@/lib/a11y/focus";
+import { useSavedReviews } from "@/components/cv-review/useSavedReviews";
+import { resolveDismissFallback, useDismissFocus, useReturnFocus } from "@/lib/a11y/focus";
+import { buildCvReviewHref, buildSavedReviewHref } from "@/lib/cv-review/application-link";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SearchField, SortSelect } from "@/components/ui/FilterBar";
@@ -20,7 +24,13 @@ import { Segmented, type SegmentedOption } from "@/components/ui/Segmented";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { StatBar } from "@/components/ui/StatBar";
 import { Tag } from "@/components/ui/Tag";
-import { groupByStage, localDate, upcomingSteps } from "@/lib/tracker/derive";
+import {
+  activeChecklistItem,
+  groupByStage,
+  localDate,
+  toggleChecklistItem,
+  upcomingSteps,
+} from "@/lib/tracker/derive";
 import {
   computeStats,
   deadlineStatus,
@@ -44,6 +54,7 @@ import { Icon } from "@/components/icons";
 import type { CompanyRef } from "@/lib/companies/match";
 import { ApplicationCard, applicationCardClass, formatDay } from "./ApplicationCard";
 import { ApplicationForm } from "./ApplicationForm";
+import CsvImportDialog from "./CsvImportDialog";
 import { ExportBar } from "./ExportBar";
 import { TrackerTable } from "./TrackerTable";
 import { UndoBar } from "./UndoBar";
@@ -52,8 +63,10 @@ import styles from "./tracker.module.css";
 /** Where the data lives and how to change it. Returns an error message, or null on success. */
 export interface TrackerActions {
   add(draft: ApplicationDraft): Promise<string | null>;
+  importBatch(drafts: ApplicationDraft[]): Promise<{ error: string | null; count: number }>;
   update(id: string, draft: ApplicationDraft): Promise<string | null>;
   move(id: string, stage: Stage, appliedOn?: string): Promise<string | null>;
+  toggleStep(id: string, itemId: string): Promise<string | null>;
   remove(id: string): Promise<string | null>;
 }
 
@@ -67,8 +80,12 @@ function toDraft(a: Application): ApplicationDraft {
     applied_on: a.applied_on,
     next_step: a.next_step,
     next_step_on: a.next_step_on,
+    checklist: a.checklist ?? [],
     url: a.url,
     notes: a.notes,
+    contact_name: a.contact_name,
+    contact_role: a.contact_role,
+    contact_url_or_email: a.contact_url_or_email,
   };
 }
 
@@ -107,15 +124,23 @@ export function TrackerView({
   const [panel, setPanel] = useState<Panel>(() =>
     initialEditId && initialEditId !== "new" ? initialEditId : null,
   );
+  const [importOpen, setImportOpen] = useState(false);
+  const [importSummary, setImportSummary] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [sector, setSector] = useState<SectorFilter>("all");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<TrackerSort>("created");
   const [view, setView] = useState<TrackerViewMode>("board");
+  const savedReviews = useSavedReviews();
+  const savedReviewAppIds = useMemo(
+    () => new Set(savedReviews.flatMap((r) => (r.applicationId ? [r.applicationId] : []))),
+    [savedReviews],
+  );
   // The moved card remounts in its new column, so focus falls to <body>: put it back on its select.
   const focusId = useRef<string | null>(null);
   const searchAnnounceTimer = useRef<number | null>(null);
   const [dragOver, setDragOver] = useState<Stage | null>(null);
+  const [togglingKey, setTogglingKey] = useState<string | null>(null);
   const [deleted, setDeleted] = useState<Application | null>(null);
   const undoButtonRef = useRef<HTMLButtonElement>(null);
   const deletingFocusUndoRef = useRef(false);
@@ -127,7 +152,19 @@ export function TrackerView({
   // After a form closes or deletes, return focus to its opener or the tracker root container.
   const internalRootRef = useRef<HTMLDivElement>(null);
   const rootRef = containerRef ?? internalRootRef;
+  const filterBarRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
+  const importOpenerRef = useRef<HTMLElement | null>(null);
+
+  const openImporter = useCallback((opener?: HTMLElement | null) => {
+    importOpenerRef.current =
+      opener ??
+      (typeof document !== "undefined" ? (document.activeElement as HTMLElement | null) : null);
+    setImportSummary(null);
+    setImportOpen(true);
+  }, []);
+
+  useReturnFocus(importOpen, importOpenerRef, rootRef, { preventScroll: true });
 
   const openPanel = useCallback((next: Panel, opener?: HTMLElement | null) => {
     openerRef.current =
@@ -192,6 +229,19 @@ export function TrackerView({
       : null,
   );
 
+  const filtered = items ? filterApplications(items, { sector, query }) : [];
+  const isFilteredEmpty = Boolean(items && items.length > 0 && filtered.length === 0);
+  const { markDismissed: markFiltersCleared } = useDismissFocus(isFilteredEmpty, undefined, {
+    getFallback: () =>
+      resolveDismissFallback({
+        root: filterBarRef.current,
+        selectors: [
+          'input:not([disabled]):not([type="hidden"]), select:not([disabled]), button:not([disabled])',
+        ],
+        includeHeadingFallback: false,
+      }) ?? rootRef.current,
+  });
+
   if (items === null) {
     // Server render and first client frame. The box has the height of the empty state (what a new
     // visitor sees next), so the footer does not jump when the browser data arrives; the note is
@@ -210,7 +260,6 @@ export function TrackerView({
   }
 
   const today = localDate();
-  const filtered = filterApplications(items, { sector, query });
   const visible = sortApplications(filtered, sort);
   const grouped = groupByStage(visible);
   const upcoming = upcomingSteps(items, today);
@@ -225,6 +274,7 @@ export function TrackerView({
   }
 
   function clearFilters() {
+    markFiltersCleared();
     cancelSearchAnnouncement();
     setSector("all");
     setQuery("");
@@ -281,6 +331,32 @@ export function TrackerView({
         : `${a.firm} movida a ${STAGE_LABELS[stage]}.`,
       "polite",
     );
+  }
+
+  async function handleToggleStep(a: Application, itemId: string) {
+    const key = `${a.id}:${itemId}`;
+    if (togglingKey === key) return;
+    const preview = toggleChecklistItem(a.checklist ?? [], itemId);
+    if (!preview.toggled) return;
+    setTogglingKey(key);
+    try {
+      const message = await run(actions.toggleStep(a.id, itemId));
+      if (message) return;
+      cancelSearchAnnouncement();
+      if (preview.toggled.done) {
+        const nextActive = activeChecklistItem(preview.checklist);
+        announce(
+          nextActive
+            ? `Paso «${preview.toggled.text}» completado en ${a.firm}. Siguiente paso: ${nextActive.text}.`
+            : `Paso «${preview.toggled.text}» completado en ${a.firm}. Todos los pasos completados.`,
+          "polite",
+        );
+      } else {
+        announce(`Paso «${preview.toggled.text}» marcado como pendiente en ${a.firm}.`, "polite");
+      }
+    } finally {
+      setTogglingKey((cur) => (cur === key ? null : cur));
+    }
   }
 
   function onDragStart(e: DragEvent, a: Application) {
@@ -356,13 +432,19 @@ export function TrackerView({
       ) : null}
       {banner}
       {error ? <Notice tone="alert">{error}</Notice> : null}
+      {importSummary ? <Notice tone="status">{importSummary}</Notice> : null}
 
       {items.length === 0 && !form ? (
         <EmptyState
           headingLevel="h2"
           title="Aún no has añadido ninguna candidatura"
           action={
-            <Button onClick={(e) => openPanel("new", e.currentTarget)}>Añadir la primera</Button>
+            <>
+              <Button onClick={(e) => openPanel("new", e.currentTarget)}>Añadir la primera</Button>
+              <Button variant="secondary" onClick={(e) => openImporter(e.currentTarget)}>
+                Importar desde CSV
+              </Button>
+            </>
           }
         >
           Apunta a qué empresas te presentas y en qué fase está cada una. Así ves de un vistazo qué
@@ -424,105 +506,100 @@ export function TrackerView({
             </div>
           ) : null}
 
-          <div className={styles.bar}>
-            <div className={styles.filter}>
-              {items.length > 0 ? (
-                <>
-                  <div className={styles.searchWrap}>
-                    <SearchField
-                      label="Buscar candidaturas"
-                      hideLabel={false}
-                      value={query}
-                      onChange={handleSearchChange}
-                      placeholder="Empresa, puesto, paso o notas…"
-                    />
-                  </div>
-                  <SortSelect
-                    label="Filtrar por sector"
-                    value={sector}
-                    onChange={(v) => {
-                      cancelSearchAnnouncement();
-                      const next = v as SectorFilter;
-                      setSector(next);
-                      const nextVisible = filterApplications(items, { sector: next, query });
-                      if (next === "all") {
-                        announce(
-                          query.trim()
-                            ? `${nextVisible.length} de ${items.length} ${items.length === 1 ? "candidatura" : "candidaturas"} coinciden con tu búsqueda.`
-                            : `Mostrando todas las candidaturas (${items.length}).`,
-                          "polite",
-                        );
-                      } else {
-                        const sectorLabel = next === "none" ? "Sin sector" : INDUSTRY_LABELS[next];
-                        announce(
-                          nextVisible.length === 0
-                            ? `Ninguna candidatura en ${sectorLabel}.`
-                            : `${nextVisible.length} de ${items.length} ${items.length === 1 ? "candidatura" : "candidaturas"} en ${sectorLabel}.`,
-                          "polite",
-                        );
-                      }
-                    }}
-                    options={[
-                      { value: "all", label: "Todos" },
-                      ...INDUSTRY_SLUGS.map((slug) => ({
-                        value: slug,
-                        label: INDUSTRY_LABELS[slug],
-                      })),
-                      { value: "none", label: "Sin sector" },
-                    ]}
+          {items.length > 0 ? (
+            <div className={styles.bar}>
+              <div className={styles.filter} ref={filterBarRef}>
+                <div className={styles.searchWrap}>
+                  <SearchField
+                    label="Buscar candidaturas"
+                    hideLabel={false}
+                    value={query}
+                    onChange={handleSearchChange}
+                    placeholder="Empresa, puesto, contacto, paso o notas…"
                   />
-                  <SortSelect
-                    label="Ordenar por"
-                    value={sort}
-                    onChange={(v) => {
-                      const next = v as TrackerSort;
-                      setSort(next);
+                </div>
+                <SortSelect
+                  label="Filtrar por sector"
+                  value={sector}
+                  onChange={(v) => {
+                    cancelSearchAnnouncement();
+                    const next = v as SectorFilter;
+                    setSector(next);
+                    const nextVisible = filterApplications(items, { sector: next, query });
+                    if (next === "all") {
                       announce(
-                        `Candidaturas ordenadas por ${TRACKER_SORT_LABELS[next]}.`,
+                        query.trim()
+                          ? `${nextVisible.length} de ${items.length} ${items.length === 1 ? "candidatura" : "candidaturas"} coinciden con tu búsqueda.`
+                          : `Mostrando todas las candidaturas (${items.length}).`,
+                        "polite",
+                      );
+                    } else {
+                      const sectorLabel = next === "none" ? "Sin sector" : INDUSTRY_LABELS[next];
+                      announce(
+                        nextVisible.length === 0
+                          ? `Ninguna candidatura en ${sectorLabel}.`
+                          : `${nextVisible.length} de ${items.length} ${items.length === 1 ? "candidatura" : "candidaturas"} en ${sectorLabel}.`,
+                        "polite",
+                      );
+                    }
+                  }}
+                  options={[
+                    { value: "all", label: "Todos" },
+                    ...INDUSTRY_SLUGS.map((slug) => ({
+                      value: slug,
+                      label: INDUSTRY_LABELS[slug],
+                    })),
+                    { value: "none", label: "Sin sector" },
+                  ]}
+                />
+                <SortSelect
+                  label="Ordenar por"
+                  value={sort}
+                  onChange={(v) => {
+                    const next = v as TrackerSort;
+                    setSort(next);
+                    announce(`Candidaturas ordenadas por ${TRACKER_SORT_LABELS[next]}.`, "polite");
+                  }}
+                  options={TRACKER_SORT_OPTIONS}
+                />
+                <div className={styles.viewControl}>
+                  <span className={styles.controlLabel} aria-hidden="true">
+                    Vista
+                  </span>
+                  <Segmented
+                    label="Vista"
+                    options={VIEW_OPTIONS}
+                    value={view}
+                    onChange={(next) => {
+                      setView(next);
+                      announce(
+                        next === "table"
+                          ? "Vista de tabla activada."
+                          : "Vista de tablero activada.",
                         "polite",
                       );
                     }}
-                    options={TRACKER_SORT_OPTIONS}
                   />
-                  <div className={styles.viewControl}>
-                    <span className={styles.controlLabel} aria-hidden="true">
-                      Vista
-                    </span>
-                    <Segmented
-                      label="Vista"
-                      options={VIEW_OPTIONS}
-                      value={view}
-                      onChange={(next) => {
-                        setView(next);
-                        announce(
-                          next === "table"
-                            ? "Vista de tabla activada."
-                            : "Vista de tablero activada.",
-                          "polite",
-                        );
-                      }}
-                    />
-                  </div>
-                  {hasActiveFilters ? (
-                    <span className={styles.filterCount}>
-                      {visible.length} de {items.length}
-                    </span>
-                  ) : null}
-                </>
-              ) : null}
+                </div>
+                {hasActiveFilters ? (
+                  <span className={styles.filterCount}>
+                    {visible.length} de {items.length}
+                  </span>
+                ) : null}
+              </div>
+              <div className={styles.barActions}>
+                <span className={styles.addInline}>
+                  <Button
+                    onClick={(e) => openPanel("new", e.currentTarget)}
+                    disabled={panel === "new"}
+                  >
+                    Añadir candidatura
+                  </Button>
+                </span>
+                <ExportBar items={items} onImport={(opener) => openImporter(opener)} />
+              </div>
             </div>
-            <div className={styles.barActions}>
-              <span className={styles.addInline}>
-                <Button
-                  onClick={(e) => openPanel("new", e.currentTarget)}
-                  disabled={panel === "new"}
-                >
-                  Añadir candidatura
-                </Button>
-              </span>
-              <ExportBar items={items} />
-            </div>
-          </div>
+          ) : null}
 
           {form}
 
@@ -543,8 +620,11 @@ export function TrackerView({
               items={visible}
               today={today}
               companies={companies}
+              savedReviewAppIds={savedReviewAppIds}
               onMove={(a, stage) => void moveTo(a, stage)}
               onEdit={(id, opener) => openPanel(id, opener)}
+              onToggleStep={(a, itemId) => void handleToggleStep(a, itemId)}
+              togglingKey={togglingKey}
             />
           ) : (
             <div
@@ -591,6 +671,12 @@ export function TrackerView({
                               application={a}
                               companies={companies}
                               deadline={deadline}
+                              onToggleStep={(itemId) => void handleToggleStep(a, itemId)}
+                              togglingStepId={
+                                togglingKey?.startsWith(`${a.id}:`)
+                                  ? togglingKey.slice(a.id.length + 1)
+                                  : null
+                              }
                               actions={
                                 <>
                                   <label className={styles.stageLabel}>
@@ -615,6 +701,26 @@ export function TrackerView({
                                   >
                                     <Icon name="pen" size={18} />
                                   </button>
+                                  <div className={styles.cvActions}>
+                                    <Link
+                                      href={buildCvReviewHref(a)}
+                                      className={styles.cvLink}
+                                      aria-label={`Revisar CV para ${a.firm}`}
+                                    >
+                                      <Icon name="cv" size={14} />
+                                      <span>Revisar CV</span>
+                                    </Link>
+                                    {savedReviewAppIds.has(a.id) ? (
+                                      <Link
+                                        href={buildSavedReviewHref(a.id)}
+                                        className={styles.reviewBadge}
+                                        aria-label={`Ver revisión de CV para ${a.firm}`}
+                                      >
+                                        <Icon name="check" size={14} />
+                                        <span>Ver revisión</span>
+                                      </Link>
+                                    ) : null}
+                                  </div>
                                 </>
                               }
                             />
@@ -629,6 +735,22 @@ export function TrackerView({
           )}
         </>
       )}
+      {importOpen ? (
+        <CsvImportDialog
+          open={importOpen}
+          onClose={() => setImportOpen(false)}
+          existingItems={items}
+          onImport={async (drafts, summaryMessage) => {
+            const result = await actions.importBatch(drafts);
+            if (result.error) {
+              return result;
+            }
+            setError(null);
+            setImportSummary(summaryMessage);
+            return result;
+          }}
+        />
+      ) : null}
     </div>
   );
 }

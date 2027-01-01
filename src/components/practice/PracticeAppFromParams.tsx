@@ -50,7 +50,7 @@ export function PracticeModeParamSync({
   useEffect(() => {
     let cancelled = false;
     if (pregunta) {
-      void import("@/lib/question-bank/questions").then(({ findQuestion }) => {
+      void import("@/lib/question-bank/question-data").then(({ findQuestion }) => {
         if (cancelled) return;
         const found = findQuestion(pregunta);
         if (found) {

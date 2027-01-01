@@ -29,7 +29,7 @@ test("/encaje ranks real-shaped rows and explains each one", async ({ page }) =>
   const cv = path.join(__dirname, "fixtures", "cv_lucia_ficticia.txt");
   await page.getByLabel("Archivo PDF, DOCX o TXT").setInputFiles(cv);
   await expect(
-    page.getByRole("main").getByText("Hemos leído tu CV en este navegador"),
+    page.getByRole("main").getByText("Hemos leído tu CV. Revisa lo detectado y corrígelo."),
   ).toBeVisible();
   await page.getByLabel("Puestos que buscas").fill("analyst");
 
@@ -65,5 +65,55 @@ test("/ofertas renders the rows, hydrates cleanly and filters on the server", as
   await expect(page).toHaveURL(/industria=data-science/);
   await expect(page.getByText("Datos Inventados").first()).toBeVisible();
   await expect(page.getByText("Consultora Ficticia")).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
+
+test("/encaje saves postings to browser storage and hands off pending profile edits to /ofertas?orden=encaje", async ({
+  page,
+}) => {
+  const problems = watch(page);
+  await page.goto("/encaje");
+
+  const saveBtn = page
+    .getByRole("button", {
+      name: /^Guardar oferta \(Business Analyst Intern, Consultora Ficticia\)$/,
+    })
+    .first();
+  await expect(saveBtn).toBeVisible();
+  await saveBtn.click();
+
+  const savedBtn = page
+    .getByRole("button", {
+      name: /^Guardada\s*\. Quitar de guardadas \(Business Analyst Intern, Consultora Ficticia\)$/,
+    })
+    .first();
+  await expect(savedBtn).toBeVisible();
+
+  // Reloading /encaje preserves the saved state.
+  await page.reload();
+  await expect(savedBtn).toBeVisible();
+
+  // Type a pending edit and immediately click "Ver todas en Ofertas" before the 200 ms debounce fires.
+  const skills = page.getByLabel("Habilidades");
+  await skills.click();
+  await page.keyboard.type("SQL, Python", { delay: 5 });
+  await page.getByRole("link", { name: /Ver todas en Ofertas/ }).click();
+
+  await expect(page).toHaveURL(/\/ofertas\?orden=encaje/);
+  // The flushed profile is present in localStorage so PostingsBrowser enables fit sorting immediately.
+  const savedProfile = await page.evaluate(() =>
+    window.localStorage.getItem("carrera-web.profile.v1"),
+  );
+  expect(savedProfile).toContain('"SQL"');
+  expect(savedProfile).toContain('"Python"');
+
+  // The posting bookmarked on /encaje is also marked Guardada on /ofertas.
+  await expect(
+    page
+      .getByRole("button", {
+        name: /^Guardada\s*\. Quitar de guardadas \(Business Analyst Intern, Consultora Ficticia\)$/,
+      })
+      .first(),
+  ).toBeVisible();
   expect(problems).toEqual([]);
 });

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Icon } from "@/components/icons";
+import { resolveDismissFallback, useDismissFocus } from "@/lib/a11y/focus";
 import { Button } from "./Button";
 import { Sheet } from "./Sheet";
 import buttonStyles from "./button.module.css";
@@ -10,6 +11,8 @@ import styles from "./filter-bar.module.css";
 
 /** Container width (rem) under which the chip groups move into a sheet. Matches the CSS. */
 const NARROW_REM = 40;
+const BAR_CONTROL_SELECTOR =
+  'input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), a[href]';
 
 /** True while the element is narrower than `NARROW_REM`. False on the server and first render. */
 function useNarrow(ref: RefObject<HTMLElement | null>) {
@@ -88,11 +91,20 @@ export function FilterBar({
   const narrow = useNarrow(barRef);
   const Landmark = landmark === "navigation" ? "nav" : "section";
   const showReset = activeCount > 0 && Boolean(onReset || resetHref);
-  const handleReset = () => {
+  const { markDismissed: markResetDismissed } = useDismissFocus(showReset, undefined, {
+    getFallback: () =>
+      resolveDismissFallback({
+        root: barRef.current,
+        selectors: [BAR_CONTROL_SELECTOR],
+        includeHeadingFallback: false,
+      }) ?? barRef.current,
+  });
+  const handleReset = (fromSheet: boolean) => {
+    if (!fromSheet) markResetDismissed();
     onReset?.();
     setOpen(false);
   };
-  const renderReset = (variant: "ghost" | "secondary") =>
+  const renderReset = (variant: "ghost" | "secondary", fromSheet = false) =>
     resetHref ? (
       clientReset && onReset ? (
         <a
@@ -101,7 +113,7 @@ export function FilterBar({
           onClick={(e) => {
             if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
             e.preventDefault();
-            handleReset();
+            handleReset(fromSheet);
           }}
         >
           {resetLabel}
@@ -111,20 +123,20 @@ export function FilterBar({
           href={resetHref}
           scroll={false}
           className={`${buttonStyles.button} ${buttonStyles[variant]}`}
-          onClick={handleReset}
+          onClick={() => handleReset(fromSheet)}
         >
           {resetLabel}
         </Link>
       )
     ) : (
-      <Button variant={variant} onClick={handleReset}>
+      <Button variant={variant} onClick={() => handleReset(fromSheet)}>
         {resetLabel}
       </Button>
     );
 
   return (
     <Landmark aria-label={label} className={styles.panel}>
-      <div className={styles.bar} ref={barRef}>
+      <div className={styles.bar} ref={barRef} tabIndex={-1}>
         {search || sort || extras || children || showReset ? (
           <div className={styles.top}>
             {search ? <div className={styles.search}>{search}</div> : null}
@@ -143,7 +155,7 @@ export function FilterBar({
                 {activeCount > 0 ? <span className={styles.badge}>{activeCount}</span> : null}
               </button>
             ) : null}
-            {showReset ? <div className={styles.reset}>{renderReset("ghost")}</div> : null}
+            {showReset ? <div className={styles.reset}>{renderReset("ghost", false)}</div> : null}
           </div>
         ) : null}
         {children && !narrow ? <div className={styles.body}>{children}</div> : null}
@@ -151,7 +163,7 @@ export function FilterBar({
           <Sheet open={open} onClose={() => setOpen(false)} title={label}>
             <div className={styles.sheetBody}>{children}</div>
             <div className={styles.sheetFoot}>
-              {showReset ? renderReset("secondary") : null}
+              {showReset ? renderReset("secondary", true) : null}
               <Button onClick={() => setOpen(false)}>Ver resultados</Button>
             </div>
           </Sheet>

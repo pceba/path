@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { requireOnboardedAccount } from "../onboarding";
+import { requireOnboardedAccountWith } from "../onboarding";
 import { FollowedImportBanner } from "@/components/companies/FollowedImportBanner";
 import { FollowedList } from "@/components/companies/FollowedList";
 import followedStyles from "@/components/companies/followed-list.module.css";
@@ -20,13 +20,15 @@ export const metadata: Metadata = { title: "Guardados", robots: { index: false }
  * Signed-out visitors never reach it (the proxy sends everything under /cuenta to sign-in).
  */
 export default async function GuardadosPage() {
-  const { supabase } = await requireOnboardedAccount("/cuenta/guardados");
-
-  const [items, followed, trackedRefs] = await Promise.all([
-    fetchSavedItems(supabase),
-    fetchFollowedCompanies(supabase),
-    fetchTrackedRefs(supabase),
-  ]);
+  const {
+    data: [items, followed, trackedRefs],
+  } = await requireOnboardedAccountWith("/cuenta/guardados", ({ supabase }) =>
+    Promise.all([
+      fetchSavedItems(supabase),
+      fetchFollowedCompanies(supabase),
+      fetchTrackedRefs(supabase),
+    ]),
+  );
 
   return (
     <Page wide>

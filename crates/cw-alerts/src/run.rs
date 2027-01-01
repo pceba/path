@@ -236,6 +236,111 @@ mod tests {
             .collect()
     }
 
+    struct LiveHarness {
+        resend_server: MockServer,
+        supabase_server: Option<MockServer>,
+        mailer: Resend,
+        store: Option<Store>,
+        now: Timestamp,
+    }
+
+    impl LiveHarness {
+        async fn new(with_store: bool) -> Self {
+            let resend_server = MockServer::start().await;
+            let supabase_server = if with_store {
+                Some(MockServer::start().await)
+            } else {
+                None
+            };
+            let mailer = Resend::new(
+                &format!("{}/emails", resend_server.uri()),
+                "re_test",
+                "Alertas <a@site.example>",
+            )
+            .unwrap();
+            let store = supabase_server
+                .as_ref()
+                .map(|server| Store::new(&server.uri(), "svc").unwrap());
+            Self {
+                resend_server,
+                supabase_server,
+                mailer,
+                store,
+                now: Timestamp::now(),
+            }
+        }
+
+        async fn with_store() -> Self {
+            Self::new(true).await
+        }
+
+        async fn without_store() -> Self {
+            Self::new(false).await
+        }
+
+        fn expected_sent_at(&self) -> String {
+            Timestamp::from_second(self.now.as_second())
+                .expect("timestamp seconds are in range")
+                .to_string()
+        }
+
+        async fn mount_emails_ok(&self, expected: u64) {
+            self.mount_emails_with(
+                ResponseTemplate::new(200).set_body_json(json!({"id": "ok"})),
+                expected,
+            )
+            .await;
+        }
+
+        async fn mount_emails_with<R: Respond + 'static>(&self, responder: R, expected: u64) {
+            Mock::given(method("POST"))
+                .and(path("/emails"))
+                .respond_with(responder)
+                .expect(expected)
+                .mount(&self.resend_server)
+                .await;
+        }
+
+        async fn mount_mark_sent(&self, id_filter: &str, check_sent_at: bool) {
+            let supabase_server = self
+                .supabase_server
+                .as_ref()
+                .expect("LiveHarness was created without a store");
+            let mut mock = Mock::given(method("PATCH"))
+                .and(path("/rest/v1/alert_subscriptions"))
+                .and(query_param("id", id_filter));
+            if check_sent_at {
+                mock = mock.and(body_json(json!({"last_sent_at": self.expected_sent_at()})));
+            }
+            mock.respond_with(ResponseTemplate::new(204))
+                .expect(1)
+                .mount(supabase_server)
+                .await;
+        }
+
+        async fn run(
+            &self,
+            recipients: &[Recipient],
+            settings: &Settings<'_>,
+            max_in_flight: usize,
+            min_send_interval: Duration,
+        ) -> Report {
+            run_with_pacing(
+                recipients,
+                &demo::candidates(self.now),
+                &Delivery {
+                    mailer: Some(&self.mailer),
+                    store: self.store.as_ref(),
+                },
+                settings,
+                self.now,
+                max_in_flight,
+                min_send_interval,
+            )
+            .await
+        }
+    }
+
     #[tokio::test]
     async fn dry_run_counts_and_sends_nothing() {
         let now = Timestamp::now();
@@ -368,51 +473,22 @@ mod tests {
 
     #[tokio::test]
     async fn live_run_batches_status_updates_into_one_patch() {
-        let resend_server = MockServer::start().await;
-        let supabase_server = MockServer::start().await;
-        let now = Timestamp::now();
-        let expected_sent_at = Timestamp::from_second(now.as_second())
-            .expect("timestamp seconds are in range")
-            .to_string();
-        let recipients = eligible_recipients(5, now);
+        let harness = LiveHarness::with_store().await;
+        let recipients = eligible_recipients(5, harness.now);
 
-        Mock::given(method("POST"))
-            .and(path("/emails"))
-            .respond_with(ResponseTemplate::new(200).set_body_json(json!({"id": "ok"})))
-            .expect(5)
-            .mount(&resend_server)
+        harness.mount_emails_ok(5).await;
+        harness
+            .mount_mark_sent("in.(sub-1,sub-2,sub-3,sub-4,sub-5)", true)
             .await;
 
-        Mock::given(method("PATCH"))
-            .and(path("/rest/v1/alert_subscriptions"))
-            .and(query_param("id", "in.(sub-1,sub-2,sub-3,sub-4,sub-5)"))
-            .and(body_json(json!({"last_sent_at": expected_sent_at})))
-            .respond_with(ResponseTemplate::new(204))
-            .expect(1)
-            .mount(&supabase_server)
+        let report = harness
+            .run(
+                &recipients,
+                &SETTINGS,
+                DEFAULT_MAX_IN_FLIGHT,
+                Duration::ZERO,
+            )
             .await;
-
-        let mailer = Resend::new(
-            &format!("{}/emails", resend_server.uri()),
-            "re_test",
-            "Alertas <a@site.example>",
-        )
-        .unwrap();
-        let store = Store::new(&supabase_server.uri(), "svc").unwrap();
-
-        let report = run_with_pacing(
-            &recipients,
-            &demo::candidates(now),
-            &Delivery {
-                mailer: Some(&mailer),
-                store: Some(&store),
-            },
-            &SETTINGS,
-            now,
-            DEFAULT_MAX_IN_FLIGHT,
-            Duration::ZERO,
-        )
-        .await;
 
         assert_eq!(report.sent, 5);
         assert_eq!(report.failed, 0);
@@ -436,51 +512,20 @@ mod tests {
             }
         }
 
-        let resend_server = MockServer::start().await;
-        let supabase_server = MockServer::start().await;
-        let now = Timestamp::now();
-        let expected_sent_at = Timestamp::from_second(now.as_second())
-            .expect("timestamp seconds are in range")
-            .to_string();
-        let recipients = eligible_recipients(3, now);
+        let harness = LiveHarness::with_store().await;
+        let recipients = eligible_recipients(3, harness.now);
 
-        Mock::given(method("POST"))
-            .and(path("/emails"))
-            .respond_with(FailOneResponder)
-            .expect(3)
-            .mount(&resend_server)
+        harness.mount_emails_with(FailOneResponder, 3).await;
+        harness.mount_mark_sent("in.(sub-1,sub-3)", true).await;
+
+        let report = harness
+            .run(
+                &recipients,
+                &SETTINGS,
+                DEFAULT_MAX_IN_FLIGHT,
+                Duration::ZERO,
+            )
             .await;
-
-        Mock::given(method("PATCH"))
-            .and(path("/rest/v1/alert_subscriptions"))
-            .and(query_param("id", "in.(sub-1,sub-3)"))
-            .and(body_json(json!({"last_sent_at": expected_sent_at})))
-            .respond_with(ResponseTemplate::new(204))
-            .expect(1)
-            .mount(&supabase_server)
-            .await;
-
-        let mailer = Resend::new(
-            &format!("{}/emails", resend_server.uri()),
-            "re_test",
-            "Alertas <a@site.example>",
-        )
-        .unwrap();
-        let store = Store::new(&supabase_server.uri(), "svc").unwrap();
-
-        let report = run_with_pacing(
-            &recipients,
-            &demo::candidates(now),
-            &Delivery {
-                mailer: Some(&mailer),
-                store: Some(&store),
-            },
-            &SETTINGS,
-            now,
-            DEFAULT_MAX_IN_FLIGHT,
-            Duration::ZERO,
-        )
-        .await;
 
         assert_eq!(report.sent, 2);
         assert_eq!(report.failed, 1);
@@ -488,50 +533,23 @@ mod tests {
 
     #[tokio::test]
     async fn live_run_respects_max_emails_cap_and_only_marks_sent_subset() {
-        let resend_server = MockServer::start().await;
-        let supabase_server = MockServer::start().await;
-        let now = Timestamp::now();
-        let recipients = eligible_recipients(4, now);
+        let harness = LiveHarness::with_store().await;
+        let recipients = eligible_recipients(4, harness.now);
 
-        Mock::given(method("POST"))
-            .and(path("/emails"))
-            .respond_with(ResponseTemplate::new(200).set_body_json(json!({"id": "ok"})))
-            .expect(2)
-            .mount(&resend_server)
+        harness.mount_emails_ok(2).await;
+        harness.mount_mark_sent("in.(sub-1,sub-2)", false).await;
+
+        let report = harness
+            .run(
+                &recipients,
+                &Settings {
+                    site_url: "https://site.example",
+                    max_emails: 2,
+                },
+                DEFAULT_MAX_IN_FLIGHT,
+                Duration::ZERO,
+            )
             .await;
-
-        Mock::given(method("PATCH"))
-            .and(path("/rest/v1/alert_subscriptions"))
-            .and(query_param("id", "in.(sub-1,sub-2)"))
-            .respond_with(ResponseTemplate::new(204))
-            .expect(1)
-            .mount(&supabase_server)
-            .await;
-
-        let mailer = Resend::new(
-            &format!("{}/emails", resend_server.uri()),
-            "re_test",
-            "Alertas <a@site.example>",
-        )
-        .unwrap();
-        let store = Store::new(&supabase_server.uri(), "svc").unwrap();
-
-        let report = run_with_pacing(
-            &recipients,
-            &demo::candidates(now),
-            &Delivery {
-                mailer: Some(&mailer),
-                store: Some(&store),
-            },
-            &Settings {
-                site_url: "https://site.example",
-                max_emails: 2,
-            },
-            now,
-            DEFAULT_MAX_IN_FLIGHT,
-            Duration::ZERO,
-        )
-        .await;
 
         assert_eq!(
             (report.digests, report.sent, report.over_cap, report.failed),
@@ -558,45 +576,28 @@ mod tests {
             }
         }
 
-        let resend_server = MockServer::start().await;
+        let harness = LiveHarness::without_store().await;
         let arrivals = Arc::new(Mutex::new(Vec::new()));
         let response_delay = Duration::from_millis(200);
         let min_interval = Duration::from_millis(40);
         let max_in_flight = 3;
 
-        Mock::given(method("POST"))
-            .and(path("/emails"))
-            .respond_with(RecordingResponder {
-                arrivals: Arc::clone(&arrivals),
-                delay: response_delay,
-            })
-            .expect(6)
-            .mount(&resend_server)
+        harness
+            .mount_emails_with(
+                RecordingResponder {
+                    arrivals: Arc::clone(&arrivals),
+                    delay: response_delay,
+                },
+                6,
+            )
             .await;
 
-        let mailer = Resend::new(
-            &format!("{}/emails", resend_server.uri()),
-            "re_test",
-            "Alertas <a@site.example>",
-        )
-        .unwrap();
-        let now = Timestamp::now();
-        let recipients = eligible_recipients(6, now);
+        let recipients = eligible_recipients(6, harness.now);
 
         let started = Instant::now();
-        let report = run_with_pacing(
-            &recipients,
-            &demo::candidates(now),
-            &Delivery {
-                mailer: Some(&mailer),
-                store: None,
-            },
-            &SETTINGS,
-            now,
-            max_in_flight,
-            min_interval,
-        )
-        .await;
+        let report = harness
+            .run(&recipients, &SETTINGS, max_in_flight, min_interval)
+            .await;
         let elapsed = started.elapsed();
 
         assert_eq!((report.sent, report.failed), (6, 0));

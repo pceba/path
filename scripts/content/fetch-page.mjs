@@ -19,7 +19,6 @@ import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 const DEFAULT_CACHE_DIR = ".cache/claims";
 const DEFAULT_DELAY_MS = 5000;
@@ -209,9 +208,7 @@ function decodeHtmlEntities(text) {
       const code = Number.parseInt(entity.slice(1), 10);
       return Number.isFinite(code) ? String.fromCodePoint(code) : full;
     }
-    return Object.prototype.hasOwnProperty.call(NAMED_ENTITIES, entity)
-      ? NAMED_ENTITIES[entity]
-      : full;
+    return Object.hasOwn(NAMED_ENTITIES, entity) ? NAMED_ENTITIES[entity] : full;
   });
 }
 
@@ -464,8 +461,7 @@ async function main() {
 }
 
 const isEntrypoint =
-  Boolean(process.argv[1]) &&
-  path.resolve(fileURLToPath(import.meta.url)) === path.resolve(process.argv[1]);
+  Boolean(process.argv[1]) && import.meta.filename === path.resolve(process.argv[1]);
 
 if (isEntrypoint) {
   main().catch((error) => {

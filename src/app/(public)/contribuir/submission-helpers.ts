@@ -103,3 +103,59 @@ export function parseSubmissionResponse(status: number, body: unknown): Submissi
     fieldErrors: {},
   };
 }
+
+export interface LengthCounterState {
+  trimmedLength: number;
+  max: number;
+  tone: "neutral" | "warn";
+  statusMessage: string;
+}
+
+/**
+ * Computes live character counter state for SubmissionForm fields.
+ * Uses trimmed length to stay aligned with `validateSubmissionInput` and only emits
+ * `statusMessage` when crossing a minimum or approaching/reaching maximum threshold,
+ * preventing per-keystroke screen-reader announcements.
+ */
+export function getLengthCounterState(
+  value: string,
+  options: { min: number; max: number; touched: boolean; minWarning: string },
+): LengthCounterState {
+  const trimmedLength = value.trim().length;
+  const { min, max, touched, minWarning } = options;
+  const warnThreshold = Math.ceil(max * 0.9);
+
+  if (touched && trimmedLength < min) {
+    return {
+      trimmedLength,
+      max,
+      tone: "warn",
+      statusMessage: minWarning,
+    };
+  }
+
+  if (trimmedLength >= max) {
+    return {
+      trimmedLength,
+      max,
+      tone: "warn",
+      statusMessage: `Has alcanzado el límite de ${max} caracteres.`,
+    };
+  }
+
+  if (trimmedLength >= warnThreshold) {
+    return {
+      trimmedLength,
+      max,
+      tone: "warn",
+      statusMessage: `Te estás acercando al límite de ${max} caracteres.`,
+    };
+  }
+
+  return {
+    trimmedLength,
+    max,
+    tone: "neutral",
+    statusMessage: "",
+  };
+}

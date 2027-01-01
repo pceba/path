@@ -2,7 +2,6 @@
 
 import { useMemo, useSyncExternalStore } from "react";
 import { ButtonLink } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { Tag } from "@/components/ui/Tag";
 import { loadProfile } from "@/components/match/profile-store";
 import { INDUSTRY_LABELS } from "@/lib/postings/types";
@@ -20,34 +19,38 @@ export function EncajeCard() {
   const profile = useMemo(() => (hydrated ? loadProfile() : null), [hydrated]);
 
   return (
-    <Card
-      headingLevel="h2"
-      title="Encaje"
-      footer={
-        <div>
-          <ButtonLink href="/encaje" variant="secondary">
-            {profile ? "Ver mis ofertas" : "Crear mi perfil"}
-          </ButtonLink>
-        </div>
-      }
-    >
-      {profile ? (
-        <>
-          <p>Tu perfil local:</p>
-          <p className={styles.row}>
-            {profile.industries.length > 0 ? (
-              profile.industries.map((i) => <Tag key={i}>{INDUSTRY_LABELS[i]}</Tag>)
-            ) : (
-              <span className={styles.muted}>Sin industrias elegidas</span>
-            )}
+    <section aria-labelledby="encaje-heading" className={styles.section}>
+      <div className={styles.sectionHead}>
+        <h2 id="encaje-heading" className={styles.sectionTitle}>
+          Encaje
+        </h2>
+      </div>
+      <div className={styles.sectionBody}>
+        {profile ? (
+          <>
+            <p>Tu perfil local:</p>
+            <p className={styles.row}>
+              {profile.industries.length > 0 ? (
+                profile.industries.map((i) => <Tag key={i}>{INDUSTRY_LABELS[i]}</Tag>)
+              ) : (
+                <span className={styles.muted}>Sin industrias elegidas</span>
+              )}
+            </p>
+            <p className={styles.muted}>
+              {profile.skills.length} habilidades, {profile.locations.length} ciudades
+            </p>
+          </>
+        ) : (
+          <p>
+            Sube tu CV (se lee en local) y te ordenamos las ofertas según lo que encaja contigo.
           </p>
-          <p className={styles.muted}>
-            {profile.skills.length} habilidades, {profile.locations.length} ciudades
-          </p>
-        </>
-      ) : (
-        <p>Sube tu CV (se lee en local) y te ordenamos las ofertas según lo que encaja contigo.</p>
-      )}
-    </Card>
+        )}
+      </div>
+      <div className={styles.row}>
+        <ButtonLink href="/encaje" variant="secondary">
+          {profile ? "Ver mis ofertas" : "Crear mi perfil"}
+        </ButtonLink>
+      </div>
+    </section>
   );
 }

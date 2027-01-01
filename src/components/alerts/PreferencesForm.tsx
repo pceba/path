@@ -27,6 +27,7 @@ export function PreferencesForm({
   action,
   initial,
   prefillFromProfile,
+  accountIndustries = [],
   calendarProgrammes = [],
   submitLabel,
   pendingLabel = "Guardando…",
@@ -34,6 +35,7 @@ export function PreferencesForm({
   action: (formData: FormData) => void | Promise<void>;
   initial: FormValues;
   prefillFromProfile: boolean;
+  accountIndustries?: readonly string[];
   calendarProgrammes?: readonly CalendarProgrammeRef[];
   submitLabel: string;
   pendingLabel?: string;
@@ -44,28 +46,37 @@ export function PreferencesForm({
     () => false,
   );
   const prefill = useMemo(() => {
-    if (!hydrated || !prefillFromProfile) {
+    if (!prefillFromProfile) {
       return { values: initial, source: "none" as const, watchedFirms: [] as string[] };
     }
     return mergeAlertPrefill({
       initial,
-      profile: loadProfile(),
-      watchedKeys: readWatchlist(),
+      accountIndustries,
+      profile: hydrated ? loadProfile() : null,
+      watchedKeys: hydrated ? readWatchlist() : [],
       programmes: calendarProgrammes,
     });
-  }, [hydrated, prefillFromProfile, initial, calendarProgrammes]);
+  }, [hydrated, prefillFromProfile, initial, accountIndustries, calendarProgrammes]);
 
   const { values, source, watchedFirms } = prefill;
   const formKey = source === "none" ? "base" : `from-${source}-${values.industries.join(",")}`;
 
   const prefillMessage =
-    source === "both"
-      ? "Hemos preseleccionado esto con tu perfil de Encaje y las industrias de los programas que sigues en el calendario. Puedes cambiarlo."
-      : source === "watchlist"
-        ? "Hemos preseleccionado las industrias de los programas que sigues en el calendario. Puedes cambiarlo."
-        : source === "profile"
-          ? "Hemos rellenado esto con tu perfil de Encaje. Puedes cambiarlo."
-          : null;
+    source === "all"
+      ? "Hemos preseleccionado los sectores que guardaste en tu perfil, tu perfil de Encaje y las industrias de los programas que sigues en el calendario. Puedes cambiarlo."
+      : source === "account-profile"
+        ? "Hemos preseleccionado los sectores que guardaste en tu perfil y tu perfil de Encaje. Puedes cambiarlo."
+        : source === "account-watchlist"
+          ? "Hemos preseleccionado los sectores que guardaste en tu perfil y las industrias de los programas que sigues en el calendario. Puedes cambiarlo."
+          : source === "account"
+            ? "Hemos preseleccionado los sectores que elegiste en tu perfil. Puedes cambiarlos."
+            : source === "both"
+              ? "Hemos preseleccionado esto con tu perfil de Encaje y las industrias de los programas que sigues en el calendario. Puedes cambiarlo."
+              : source === "watchlist"
+                ? "Hemos preseleccionado las industrias de los programas que sigues en el calendario. Puedes cambiarlo."
+                : source === "profile"
+                  ? "Hemos rellenado esto con tu perfil de Encaje. Puedes cambiarlo."
+                  : null;
 
   return (
     <form key={formKey} action={action} className={styles.form}>

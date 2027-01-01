@@ -1,11 +1,18 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useId, useMemo, useState, type SubmitEvent } from "react";
 import {
   InteractiveCaseShell,
   VerdictBanner,
+  type CaseShellDraftConfig,
   type SimulatorStepMeta,
 } from "@/components/exercises/InteractiveCaseShell";
+import {
+  isDraftRecord,
+  readDraftBoolean,
+  readDraftNullableString,
+  readDraftStringArray,
+} from "@/lib/exercises/simulator-draft";
 import { RadioQuestion } from "@/components/exercises/SimulatorFields";
 import sim from "@/components/exercises/simulator.module.css";
 import { Tag, type TagTone } from "@/components/ui/Tag";
@@ -263,6 +270,35 @@ function RiskHeatMatrix({
   );
 }
 
+type DueDiligenceDraftPayload = {
+  riskLevel: string | null;
+  cocMech: string | null;
+  s1Checked: boolean;
+  teams: string[];
+  s2Checked: boolean;
+  spaIndemnity: string | null;
+  spaSecurity: string | null;
+  s3Checked: boolean;
+  memoOrder: string | null;
+  s4Checked: boolean;
+};
+
+function validateDueDiligenceDraft(raw: unknown): DueDiligenceDraftPayload | null {
+  if (!isDraftRecord(raw)) return null;
+  return {
+    riskLevel: readDraftNullableString(raw.riskLevel),
+    cocMech: readDraftNullableString(raw.cocMech),
+    s1Checked: readDraftBoolean(raw.s1Checked),
+    teams: readDraftStringArray(raw.teams, 10),
+    s2Checked: readDraftBoolean(raw.s2Checked),
+    spaIndemnity: readDraftNullableString(raw.spaIndemnity),
+    spaSecurity: readDraftNullableString(raw.spaSecurity),
+    s3Checked: readDraftBoolean(raw.s3Checked),
+    memoOrder: readDraftNullableString(raw.memoOrder),
+    s4Checked: readDraftBoolean(raw.s4Checked),
+  };
+}
+
 /** 4-step interactive M&A Due Diligence simulator for Norte Frío Logística, S.L. */
 export function DueDiligenceSimulator() {
   const uid = useId();
@@ -334,7 +370,7 @@ export function DueDiligenceSimulator() {
     setS2Checked(false);
   }
 
-  function submitStep1(e: FormEvent) {
+  function submitStep1(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setS1Checked(true);
     const ok = riskLevel === "critical" && cocMech === "cp-waiver";
@@ -345,7 +381,7 @@ export function DueDiligenceSimulator() {
     );
   }
 
-  function submitStep2(e: FormEvent) {
+  function submitStep2(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setS2Checked(true);
     setAnnouncement(
@@ -355,7 +391,7 @@ export function DueDiligenceSimulator() {
     );
   }
 
-  function submitStep3(e: FormEvent) {
+  function submitStep3(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setS3Checked(true);
     const ok = spaIndemnity === "specific-outside-cap" && spaSecurity === "escrow";
@@ -366,7 +402,7 @@ export function DueDiligenceSimulator() {
     );
   }
 
-  function submitStep4(e: FormEvent) {
+  function submitStep4(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setS4Checked(true);
     const ok = memoOrder === "dealbreaker-first";
@@ -377,9 +413,67 @@ export function DueDiligenceSimulator() {
     );
   }
 
+  const draft = useMemo<CaseShellDraftConfig<DueDiligenceDraftPayload>>(
+    () => ({
+      payload: {
+        riskLevel,
+        cocMech,
+        s1Checked,
+        teams,
+        s2Checked,
+        spaIndemnity,
+        spaSecurity,
+        s3Checked,
+        memoOrder,
+        s4Checked,
+      },
+      hasProgress:
+        step > 0 ||
+        riskLevel !== null ||
+        cocMech !== null ||
+        s1Checked ||
+        teams.length > 0 ||
+        s2Checked ||
+        spaIndemnity !== null ||
+        spaSecurity !== null ||
+        s3Checked ||
+        memoOrder !== null ||
+        s4Checked,
+      validatePayload: validateDueDiligenceDraft,
+      onRestore(restoredStep, p) {
+        setStep(restoredStep);
+        setRiskLevel(p.riskLevel);
+        setCocMech(p.cocMech);
+        setS1Checked(p.s1Checked);
+        setTeams(p.teams);
+        setS2Checked(p.s2Checked);
+        setSpaIndemnity(p.spaIndemnity);
+        setSpaSecurity(p.spaSecurity);
+        setS3Checked(p.s3Checked);
+        setMemoOrder(p.memoOrder);
+        setS4Checked(p.s4Checked);
+        setAnnouncement("Sesión recuperada.");
+      },
+    }),
+    [
+      step,
+      riskLevel,
+      cocMech,
+      s1Checked,
+      teams,
+      s2Checked,
+      spaIndemnity,
+      spaSecurity,
+      s3Checked,
+      memoOrder,
+      s4Checked,
+    ],
+  );
+
   return (
     <InteractiveCaseShell
       industrySlug="big-law"
+      draft={draft}
       eyebrow="Simulador interactivo (datos ficticios para practicar)"
       title="Due Diligence M&A y estrategia de SPA: Norte Frío Logística, S.L."
       subtitle="Asesoras al comprador (Grupo Alcor Industrial, S.L., oferta 12 M€). Clasifica cada hallazgo del data room y blinda el contrato paso a paso."
