@@ -213,14 +213,16 @@ export function AdminMfaGate({ initialMode, initialFactorId }: AdminMfaGateProps
               />
             </div>
 
-            <div className={styles.mfaSecretBlock}>
+            <div
+              className={styles.mfaSecretBlock}
+              role="group"
+              aria-labelledby="admin-totp-secret-label"
+            >
               <p className={styles.mfaSecretLabel} id="admin-totp-secret-label">
                 Clave manual de configuración
               </p>
               <div className={styles.mfaSecretRow}>
-                <code className={styles.mfaSecretCode} aria-labelledby="admin-totp-secret-label">
-                  {formatManualSecret(secret)}
-                </code>
+                <code className={styles.mfaSecretCode}>{formatManualSecret(secret)}</code>
                 <button type="button" className={styles.btn} onClick={handleCopySecret}>
                   Copiar clave
                 </button>

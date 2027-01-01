@@ -271,6 +271,24 @@ describe("AdminMfaGate interactive flows", () => {
 
     const secretCode = findAllElements(h.tree(), (el) => el.type === "code")[0];
     expect(textOf(secretCode?.props.children)).toBe("JBSW Y3DP EHPK 3PXP");
+    expect(secretCode?.props["aria-labelledby"]).toBeUndefined();
+    expect(secretCode?.props["aria-label"]).toBeUndefined();
+
+    const secretGroup = findAllElements(
+      h.tree(),
+      (el) =>
+        el.type === "div" &&
+        el.props.role === "group" &&
+        el.props["aria-labelledby"] === "admin-totp-secret-label",
+    )[0];
+    expect(secretGroup).toBeDefined();
+    expect(
+      findAllElements(
+        secretGroup,
+        (el) => el.type === "p" && el.props.id === "admin-totp-secret-label",
+      ),
+    ).toHaveLength(1);
+    expect(findAllElements(secretGroup, (el) => el.type === "code")).toHaveLength(1);
 
     const copyBtn = findAllElements(
       h.tree(),

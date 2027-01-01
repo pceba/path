@@ -412,6 +412,15 @@ test("keyboard: the whole flow is reachable and the sector chips are real button
   await page.keyboard.press("Enter");
   await expect(chip).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByTestId("cv-preview")).toHaveAttribute("tabindex", "0");
+  await expect(page.getByTestId("cv-preview")).toHaveAttribute("role", "region");
+  await expect(page.getByTestId("cv-preview")).toHaveAttribute(
+    "aria-labelledby",
+    "cv-preview-label",
+  );
+  await page.getByText("También enviamos estas instrucciones").click();
+  const instructionsPreview = page.getByRole("region", { name: "Instrucciones para la IA" });
+  await expect(instructionsPreview).toBeVisible();
+  await expect(instructionsPreview).toHaveAttribute("tabindex", "0");
 });
 
 test.describe("axe", () => {
@@ -422,6 +431,8 @@ test.describe("axe", () => {
     await loadCv(page);
     await pickConsulting(page);
     await saveKey(page);
+    await page.getByText("También enviamos estas instrucciones").click();
+    await expect(page.getByRole("region", { name: "Instrucciones para la IA" })).toBeVisible();
     await axe(page, `loaded`);
     await sendButton(page).click();
     await expect(page.getByRole("heading", { name: /Tu revisión/ })).toBeVisible();

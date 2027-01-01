@@ -613,6 +613,7 @@ export function CvReview({
                     <pre
                       className={styles.preview}
                       tabIndex={0}
+                      role="region"
                       aria-labelledby="cv-preview-label"
                       data-testid="cv-preview"
                     >
@@ -624,6 +625,7 @@ export function CvReview({
                     <pre
                       className={styles.preview}
                       tabIndex={0}
+                      role="region"
                       aria-label="Instrucciones para la IA"
                     >
                       {payload.system}
