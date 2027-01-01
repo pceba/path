@@ -46,7 +46,7 @@ test.describe("CV picker", () => {
       await (await chooser).setFiles(CV_PATH);
     }).toPass({ timeout: 20_000 });
     await expect(
-      page.getByRole("main").getByText("Hemos leído tu CV en este navegador"),
+      page.getByRole("main").getByText("Hemos leído tu CV. Revisa lo detectado y corrígelo."),
     ).toBeVisible();
     await expect(page.getByText("cv_lucia_ficticia.txt")).toBeVisible();
   });
@@ -65,7 +65,7 @@ test.describe("CV picker", () => {
     }, text);
     await zone.dispatchEvent("drop", { dataTransfer });
     await expect(
-      page.getByRole("main").getByText("Hemos leído tu CV en este navegador"),
+      page.getByRole("main").getByText("Hemos leído tu CV. Revisa lo detectado y corrígelo."),
     ).toBeVisible();
     await expect(page.getByText("cv-arrastrado.txt")).toBeVisible();
     await expect(page.getByLabel("Habilidades")).toHaveValue(/SQL/);
@@ -123,7 +123,7 @@ test.describe("skill gaps", () => {
     await page.goto("/encaje");
     await page.getByLabel(PICKER).setInputFiles(CV_PATH);
     await expect(
-      page.getByRole("main").getByText("Hemos leído tu CV en este navegador"),
+      page.getByRole("main").getByText("Hemos leído tu CV. Revisa lo detectado y corrígelo."),
     ).toBeVisible();
     await page.getByLabel("Banca de inversión").check();
     await page.getByLabel("Private equity").check();
@@ -252,15 +252,13 @@ test.describe("profile versions", () => {
     await page.getByRole("button", { name: "Guardar nombre" }).click();
 
     const forgetTrigger = page.getByRole("button", {
-      name: "Borrar mis 2 perfiles de este navegador",
+      name: "Borrar mis 2 perfiles",
     });
     await forgetTrigger.click();
 
     const confirmGroup = page.getByRole("group", { name: "Confirmar borrado de perfil" });
     await expect(confirmGroup).toBeVisible();
-    await expect(
-      confirmGroup.getByText(/¿Borrar tus 2 perfiles de este navegador\?/),
-    ).toBeVisible();
+    await expect(confirmGroup.getByText(/¿Borrar tus 2 perfiles\?/)).toBeVisible();
     await expect(page.getByLabel("Habilidades")).toHaveValue("SQL");
 
     await confirmGroup.getByRole("button", { name: "Cancelar" }).click();
@@ -274,9 +272,7 @@ test.describe("profile versions", () => {
     await forgetTrigger.click();
     await expect(confirmGroup).toBeVisible();
     await confirmGroup.getByRole("button", { name: "Sí, borrar mis 2 perfiles" }).click();
-    await expect(
-      page.getByRole("main").getByText("Hemos borrado tus perfiles de este navegador."),
-    ).toBeVisible();
+    await expect(page.getByRole("main").getByText("Hemos borrado tus perfiles.")).toBeVisible();
     await expect(page.getByLabel("Habilidades")).toHaveValue("");
 
     await page.reload();

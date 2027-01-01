@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
+import { focusHeading } from "@/lib/a11y/focus";
 import { industryHref, pageHref } from "../../../content/catalog-meta";
 import { Icon } from "../icons";
 import { Sheet } from "../ui/Sheet";
@@ -20,7 +21,7 @@ import styles from "./mobile-guide-bar.module.css";
  * Inside `<Sheet>`, the `<dialog>` keeps its `<nav aria-label="En esta página">` links in the DOM
  * even while closed so anchor-integrity checks see every heading target.
  */
-export type MobileGuideBarPage = {
+type MobileGuideBarPage = {
   slug: string;
   title: string;
 };
@@ -45,15 +46,76 @@ export function MobileGuideBar({
   const barRef = useRef<HTMLDivElement>(null);
   const sheetBodyRef = useRef<HTMLDivElement>(null);
   const currentItemRef = useRef<HTMLLIElement>(null);
+  const pendingHeadingIdRef = useRef<string | null>(null);
+  const pendingFramesRef = useRef<{ outer: number | null; inner: number | null }>({
+    outer: null,
+    inner: null,
+  });
+
+  const cancelPendingScroll = useCallback(() => {
+    if (pendingFramesRef.current.outer !== null) {
+      cancelAnimationFrame(pendingFramesRef.current.outer);
+      pendingFramesRef.current.outer = null;
+    }
+    if (pendingFramesRef.current.inner !== null) {
+      cancelAnimationFrame(pendingFramesRef.current.inner);
+      pendingFramesRef.current.inner = null;
+    }
+  }, []);
+
+  const scheduleHeadingFocusAndScroll = useCallback(
+    (id: string) => {
+      cancelPendingScroll();
+      // Two frames after Sheet's dialog.close() effect: lets layout and scroll lock settle,
+      // then moves focus to the target heading and scrolls below the sticky header and guide bar.
+      pendingFramesRef.current.outer = requestAnimationFrame(() => {
+        pendingFramesRef.current.outer = null;
+        pendingFramesRef.current.inner = requestAnimationFrame(() => {
+          pendingFramesRef.current.inner = null;
+          const target = document.getElementById(id);
+          if (target) {
+            focusHeading(target, { preventScroll: true });
+          }
+          // Update the URL hash after moving focus so Next.js App Router's patched pushState
+          // (and any ViewTransition commit it starts) captures the focused heading rather than
+          // restoring focus to the opener button.
+          const hash = `#${id}`;
+          if (window.location.hash !== hash) {
+            window.history.pushState(null, "", hash);
+          }
+          if (!target) return;
+          const headerHeight =
+            document.querySelector("header")?.getBoundingClientRect().height ?? 60;
+          const barHeight = barRef.current?.getBoundingClientRect().height ?? 0;
+          const top =
+            target.getBoundingClientRect().top + window.scrollY - headerHeight - barHeight - 16;
+          const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
+          window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
+        });
+      });
+    },
+    [cancelPendingScroll],
+  );
+
+  useEffect(() => cancelPendingScroll, [cancelPendingScroll]);
+
+  // Runs after child Sheet's useEffect synchronously calls dialog.close() and restores opener
+  // focus, so modal inertness is already cleared before we focus and scroll to the target heading.
+  useEffect(() => {
+    if (open) {
+      cancelPendingScroll();
+      return;
+    }
+    const id = pendingHeadingIdRef.current;
+    if (!id) return;
+    pendingHeadingIdRef.current = null;
+    scheduleHeadingFocusAndScroll(id);
+  }, [open, cancelPendingScroll, scheduleHeadingFocusAndScroll]);
 
   useTopStickyInset(barRef);
 
   const { active, setActive } = useHeadingScrollSpy(toc, {
-    getMinOffset: () => {
-      const headerHeight = document.querySelector("header")?.getBoundingClientRect().height ?? 0;
-      const barHeight = barRef.current?.getBoundingClientRect().height ?? 0;
-      return headerHeight + barHeight + 24;
-    },
+    stickyBarRef: barRef,
   });
 
   const all = [...industry.sections, ...industry.segments];
@@ -93,26 +155,14 @@ export function MobileGuideBar({
 
   function handleTocClick(e: MouseEvent<HTMLAnchorElement>, id: string) {
     e.preventDefault();
-    setOpen(false);
+    cancelPendingScroll();
     setActive(id);
-    const hash = `#${id}`;
-    if (window.location.hash !== hash) {
-      window.history.pushState(null, "", hash);
+    if (open) {
+      pendingHeadingIdRef.current = id;
+      setOpen(false);
+    } else {
+      scheduleHeadingFocusAndScroll(id);
     }
-    // Two frames: first lets Sheet call dialog.close() and release the scroll lock / focus return,
-    // second scrolls cleanly below the sticky header and guide bar.
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        const target = document.getElementById(id);
-        if (!target) return;
-        const headerHeight = document.querySelector("header")?.getBoundingClientRect().height ?? 60;
-        const barHeight = barRef.current?.getBoundingClientRect().height ?? 0;
-        const top =
-          target.getBoundingClientRect().top + window.scrollY - headerHeight - barHeight - 16;
-        const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
-        window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
-      });
-    });
   }
 
   const renderNestedToc = () => {

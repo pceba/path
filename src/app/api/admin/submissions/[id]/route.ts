@@ -1,6 +1,6 @@
-import { getAdminSession } from "@/lib/admin/session";
+import { requireAdminJsonMutation } from "@/lib/admin/api";
 import { isValidUuid, validateSubmissionReview } from "@/lib/admin/validation";
-import { failure, readJsonObject, success } from "@/lib/http/json";
+import { failure, success } from "@/lib/http/json";
 
 export const dynamic = "force-dynamic";
 
@@ -10,17 +10,11 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     return failure(400, "Identificador de envío no válido.");
   }
 
-  const session = await getAdminSession(["owner", "editor"]);
-  if (!session.ok) {
-    const status =
-      session.reason === "unconfigured" ? 503 : session.reason === "unauthenticated" ? 401 : 403;
-    return failure(status, "Acceso denegado.", { reason: session.reason });
-  }
+  const guard = await requireAdminJsonMutation(request, ["owner", "editor"]);
+  if (!guard.ok) return guard.response;
+  const { session, body } = guard;
 
-  const read = await readJsonObject(request);
-  if (!read.ok) return read.response;
-
-  const validation = validateSubmissionReview(read.body);
+  const validation = validateSubmissionReview(body);
   if (!validation.ok) {
     return failure(400, validation.error);
   }

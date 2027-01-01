@@ -261,21 +261,34 @@ test("bookmarks persist across reloads, announce status, and filter under Guarda
   await page.goto(`${PATH}?industria=consultoria`);
   const polite = page.locator('[data-live-region="polite"]');
   const first = blocks(page).first();
-  const bookmarkBtn = first.getByRole("button", { name: "Guardar", exact: true });
+  const headingText = (await first.getByRole("heading", { level: 3 }).textContent()) ?? "";
+  const topic = headingText.replace(/^\d+\.\s*/, "").trim();
+
+  await expect(
+    first.getByRole("button", {
+      name: `Ensayar sin IA (2 min) esta pregunta: ${topic}`,
+      exact: true,
+    }),
+  ).toBeVisible();
+
+  const bookmarkBtn = first.getByRole("button", {
+    name: `Guardar esta pregunta: ${topic}`,
+    exact: true,
+  });
+  await expect(bookmarkBtn).toHaveAttribute("aria-pressed", "false");
 
   await bookmarkBtn.click();
-  const savedBtn = first.getByRole("button", { name: "Guardada", exact: true });
-  await expect(savedBtn).toHaveAttribute("data-bookmarked", "true");
-  await expect(savedBtn).not.toHaveAttribute("aria-pressed");
-  await expect(polite).toHaveText("Pregunta guardada en este navegador.");
+  await expect(bookmarkBtn).toHaveAttribute("data-bookmarked", "true");
+  await expect(bookmarkBtn).toHaveAttribute("aria-pressed", "true");
+  await expect(polite).toHaveText("Pregunta guardada.");
   await expect(page.getByTestId("readiness-bookmarked-count")).toHaveText("Guardadas: 1");
 
   await page.reload();
   const reloadedSavedBtn = blocks(page)
     .first()
-    .getByRole("button", { name: "Guardada", exact: true });
+    .getByRole("button", { name: `Guardar esta pregunta: ${topic}`, exact: true });
   await expect(reloadedSavedBtn).toHaveAttribute("data-bookmarked", "true");
-  await expect(reloadedSavedBtn).not.toHaveAttribute("aria-pressed");
+  await expect(reloadedSavedBtn).toHaveAttribute("aria-pressed", "true");
 
   await openFilters(page);
   await group(page, "Estado")

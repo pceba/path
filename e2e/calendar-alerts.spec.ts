@@ -31,7 +31,7 @@ test("calendario watchlist: toggle, localStorage persistence, solo seguidos filt
   });
   await expect(followingBtn).toBeVisible();
   await expect(followingBtn).not.toHaveAttribute("aria-pressed");
-  await expect(page.getByText(/Guardado solo en este navegador/)).toBeVisible();
+  await expect(page.getByText(/Programa añadido a tu lista/)).toBeVisible();
 
   // Persisted in localStorage under the expected key.
   const stored = await page.evaluate((k) => window.localStorage.getItem(k), WATCHLIST_KEY);
@@ -41,7 +41,7 @@ test("calendario watchlist: toggle, localStorage persistence, solo seguidos filt
   // Summary bar appears with count, browser-only note, filter chip, and /alertas?origen=calendario link.
   const summaryBar = page.getByRole("region", { name: "Programas seguidos" });
   await expect(summaryBar).toBeVisible();
-  await expect(summaryBar).toContainText("Sigues 1 programa en este navegador.");
+  await expect(summaryBar).toContainText("Sigues 1 programa.");
   await expect(summaryBar).toContainText("Esta lista se guarda solo en tu navegador");
   await expect(
     summaryBar.getByRole("link", { name: "Configurar avisos por email" }),
@@ -55,7 +55,7 @@ test("calendario watchlist: toggle, localStorage persistence, solo seguidos filt
   await expect(persistedFollowingBtn).toBeVisible();
   await expect(persistedFollowingBtn).not.toHaveAttribute("aria-pressed");
   await expect(page.getByRole("region", { name: "Programas seguidos" })).toContainText(
-    "Sigues 1 programa en este navegador.",
+    "Sigues 1 programa.",
   );
 
   // "Ver solo seguidos" chip narrows the visible list to watched programmes only.

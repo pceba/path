@@ -4,19 +4,26 @@
 
 .body {
   display: grid;
-  gap: var(--space-5);
+  gap: var(--space-8);
   min-width: 0;
   color: var(--color-text-body);
   font-size: var(--text-base);
   line-height: 1.65;
 }
 
-/* --- One surface per section ----------------------------------------------------------------- */
+/* --- Editorial sections on the paper ground; summary and next keep tinted surfaces ----------- */
 .body > section {
   container-type: inline-size;
   min-inline-size: 0;
+}
+.body
+  > section:not([data-kind="summary"], [data-kind="next"])
+  + section:not([data-kind="summary"], [data-kind="next"]) {
+  padding-block-start: var(--space-8);
+  border-block-start: 1px solid var(--color-rule);
+}
+.body > section:is([data-kind="summary"], [data-kind="next"]) {
   padding: var(--pad-sheet);
-  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
 }
@@ -62,15 +69,6 @@
 }
 .body > section > .h2 + * {
   margin-block-start: var(--space-5);
-}
-.experience {
-  display: inline-block;
-  padding: var(--space-0-5) var(--space-2);
-  background: var(--color-support-soft);
-  border-radius: var(--radius-full);
-  font: 600 var(--text-xs) / 1.5 var(--font-sans);
-  letter-spacing: 0;
-  vertical-align: middle;
 }
 /* Still read and copied, not drawn. Inline, so the heading's name keeps "(Experiencia)" together. */
 .paren {
@@ -171,15 +169,15 @@
 
 .body [data-list="grid"] {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-6) var(--space-8);
 }
 .body [data-list="grid"] > li {
   display: grid;
   align-content: start;
   gap: var(--space-2);
-  padding: var(--space-4) var(--space-5) var(--space-5);
-  background: var(--color-bg);
-  border-radius: var(--radius-lg);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--color-rule);
+  min-inline-size: 0;
 }
 @container (width >= 36rem) {
   .body [data-list="grid"] {
@@ -244,6 +242,7 @@
   gap: var(--space-3) var(--space-6);
   padding: var(--space-5) 0;
   background: none;
+  border-block-start: 0;
   border-radius: 0;
 }
 .body [data-list]:has([data-firm]) > li + li {

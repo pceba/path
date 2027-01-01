@@ -1,14 +1,25 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useId, useMemo, useState, type SubmitEvent } from "react";
 import {
   InteractiveCaseShell,
   VerdictBanner,
+  type CaseShellDraftConfig,
   type SimulatorStepMeta,
 } from "@/components/exercises/InteractiveCaseShell";
-import { RadioQuestion, SelectField } from "@/components/exercises/SimulatorFields";
+import {
+  isDraftRecord,
+  readDraftBoolean,
+  readDraftNullableString,
+  readDraftString,
+  readDraftStringArray,
+} from "@/lib/exercises/simulator-draft";
+import {
+  CheckboxQuestion,
+  RadioQuestion,
+  SelectField,
+} from "@/components/exercises/SimulatorFields";
 import sim from "@/components/exercises/simulator.module.css";
-import { Icon } from "@/components/icons";
 import styles from "./rag-simulator.module.css";
 
 const STEPS: readonly SimulatorStepMeta[] = [
@@ -255,6 +266,39 @@ function RagPipelineSvg({
   );
 }
 
+type RagDraftPayload = {
+  approach: string | null;
+  s1Checked: boolean;
+  blocks: string[];
+  s2Checked: boolean;
+  evalRetrieval: string;
+  evalGen: string;
+  evalOps: string;
+  s3Checked: boolean;
+  guardPii: string;
+  guardStale: string;
+  guardHallucination: string;
+  s4Checked: boolean;
+};
+
+function validateRagDraft(raw: unknown): RagDraftPayload | null {
+  if (!isDraftRecord(raw)) return null;
+  return {
+    approach: readDraftNullableString(raw.approach),
+    s1Checked: readDraftBoolean(raw.s1Checked),
+    blocks: readDraftStringArray(raw.blocks, 12),
+    s2Checked: readDraftBoolean(raw.s2Checked),
+    evalRetrieval: readDraftString(raw.evalRetrieval),
+    evalGen: readDraftString(raw.evalGen),
+    evalOps: readDraftString(raw.evalOps),
+    s3Checked: readDraftBoolean(raw.s3Checked),
+    guardPii: readDraftString(raw.guardPii),
+    guardStale: readDraftString(raw.guardStale),
+    guardHallucination: readDraftString(raw.guardHallucination),
+    s4Checked: readDraftBoolean(raw.s4Checked),
+  };
+}
+
 /** 4-step interactive RAG System Design simulator for Banca Iberia Digital. */
 export function RagArchitectureSimulator() {
   const uid = useId();
@@ -334,7 +378,7 @@ export function RagArchitectureSimulator() {
     setS2Checked(false);
   }
 
-  function submitStep1(e: FormEvent) {
+  function submitStep1(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setS1Checked(true);
     setAnnouncement(
@@ -344,7 +388,7 @@ export function RagArchitectureSimulator() {
     );
   }
 
-  function submitStep2(e: FormEvent) {
+  function submitStep2(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setS2Checked(true);
     setAnnouncement(
@@ -354,7 +398,7 @@ export function RagArchitectureSimulator() {
     );
   }
 
-  function submitStep3(e: FormEvent) {
+  function submitStep3(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setS3Checked(true);
     const ok =
@@ -368,7 +412,7 @@ export function RagArchitectureSimulator() {
     );
   }
 
-  function submitStep4(e: FormEvent) {
+  function submitStep4(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setS4Checked(true);
     const ok =
@@ -382,9 +426,75 @@ export function RagArchitectureSimulator() {
     );
   }
 
+  const draft = useMemo<CaseShellDraftConfig<RagDraftPayload>>(
+    () => ({
+      payload: {
+        approach,
+        s1Checked,
+        blocks,
+        s2Checked,
+        evalRetrieval,
+        evalGen,
+        evalOps,
+        s3Checked,
+        guardPii,
+        guardStale,
+        guardHallucination,
+        s4Checked,
+      },
+      hasProgress:
+        step > 0 ||
+        approach !== null ||
+        s1Checked ||
+        blocks.length > 0 ||
+        s2Checked ||
+        evalRetrieval !== "" ||
+        evalGen !== "" ||
+        evalOps !== "" ||
+        s3Checked ||
+        guardPii !== "" ||
+        guardStale !== "" ||
+        guardHallucination !== "" ||
+        s4Checked,
+      validatePayload: validateRagDraft,
+      onRestore(restoredStep, p) {
+        setStep(restoredStep);
+        setApproach(p.approach);
+        setS1Checked(p.s1Checked);
+        setBlocks(p.blocks);
+        setS2Checked(p.s2Checked);
+        setEvalRetrieval(p.evalRetrieval);
+        setEvalGen(p.evalGen);
+        setEvalOps(p.evalOps);
+        setS3Checked(p.s3Checked);
+        setGuardPii(p.guardPii);
+        setGuardStale(p.guardStale);
+        setGuardHallucination(p.guardHallucination);
+        setS4Checked(p.s4Checked);
+        setAnnouncement("Sesión recuperada.");
+      },
+    }),
+    [
+      step,
+      approach,
+      s1Checked,
+      blocks,
+      s2Checked,
+      evalRetrieval,
+      evalGen,
+      evalOps,
+      s3Checked,
+      guardPii,
+      guardStale,
+      guardHallucination,
+      s4Checked,
+    ],
+  );
+
   return (
     <InteractiveCaseShell
       industrySlug="inteligencia-artificial"
+      draft={draft}
       eyebrow="Simulador interactivo (datos ficticios para practicar)"
       title="Diseño de sistema RAG en producción: Banca Iberia Digital"
       subtitle="Valida cada etapa del diagrama para pasar de un requisito de negocio bancario a una arquitectura trazable, evaluada y segura."
@@ -451,63 +561,18 @@ export function RagArchitectureSimulator() {
             </p>
           </div>
 
-          <fieldset
-            className={sim.fieldset}
-            aria-invalid={s2Checked && !s2Done ? true : undefined}
-            aria-describedby={s2Checked ? `${uid}-retrieval-status` : undefined}
-          >
-            <legend>Marca exactamente los 4 componentes que incluirías:</legend>
-            {RETRIEVAL_BLOCKS.map((b) => {
-              const checked = blocks.includes(b.id);
-              const state = s2Checked
-                ? checked
-                  ? b.good
-                    ? "good"
-                    : "bad"
-                  : b.good
-                    ? "bad"
-                    : undefined
-                : undefined;
-              return (
-                <label key={b.id} className={sim.option} data-state={state}>
-                  <input type="checkbox" checked={checked} onChange={() => toggleBlock(b.id)} />
-                  <span className={sim.optionContent}>
-                    <span>{b.label}</span>
-                    {state ? (
-                      <span className={sim.optionCue} data-state={state}>
-                        <Icon
-                          name={state === "good" ? "success" : "danger"}
-                          size={14}
-                          className={sim.fieldStatusIcon}
-                        />
-                        <span>
-                          {state === "good" ? "Correcto" : checked ? "No incluir" : "Falta marcar"}
-                        </span>
-                      </span>
-                    ) : null}
-                  </span>
-                </label>
-              );
-            })}
-            {s2Checked ? (
-              <p
-                id={`${uid}-retrieval-status`}
-                className={sim.fieldStatus}
-                data-state={s2Done ? "good" : "bad"}
-              >
-                <Icon
-                  name={s2Done ? "success" : "danger"}
-                  size={14}
-                  className={sim.fieldStatusIcon}
-                />
-                <span>
-                  {s2Done
-                    ? "Correcto: 4 bloques clave seleccionados"
-                    : "Revisa los bloques marcados y los que faltan"}
-                </span>
-              </p>
-            ) : null}
-          </fieldset>
+          <CheckboxQuestion
+            id={`${uid}-retrieval`}
+            legend="Marca exactamente los 4 componentes que incluirías:"
+            choices={RETRIEVAL_BLOCKS}
+            checked={s2Checked}
+            values={blocks}
+            onToggle={toggleBlock}
+            statusText={{
+              good: "Correcto: 4 bloques clave seleccionados",
+              bad: "Revisa los bloques marcados y los que faltan",
+            }}
+          />
 
           <button type="submit" className={sim.checkBtn}>
             Comprobar paso 2

@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { CompanyCard } from "@/components/companies/CompanyCard";
+import { CompanyFollowHint } from "@/components/companies/CompanyFollowHint";
 import { CompanyLogo } from "@/components/companies/CompanyLogo";
+import { FollowCompanyButton } from "@/components/companies/FollowCompanyButton";
 import { TrackCompany } from "@/components/companies/TrackCompany";
 import { ErrorReportLink } from "@/components/guide/ErrorReportLink";
 import { withIndustry } from "@/components/industries/hub/tools";
@@ -178,10 +180,15 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
                 careers: c.careers ?? c.web,
               }}
             />
+            <FollowCompanyButton
+              company={{ slug: c.slug, name: c.name, kind: c.kind }}
+              variant="profile"
+            />
             <ButtonLink href={c.careers ?? c.web} variant="secondary" external>
               {c.careers ? "Ver su web de empleo" : "Ver su web"}
             </ButtonLink>
           </div>
+          <CompanyFollowHint slug={c.slug} />
         </div>
       </header>
 

@@ -1,10 +1,19 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useId, useMemo, useState, type SubmitEvent } from "react";
 import {
   InteractiveCaseShell,
+  type CaseShellDraftConfig,
   type SimulatorStepMeta,
 } from "@/components/exercises/InteractiveCaseShell";
+import {
+  isDraftRecord,
+  readDraftBoolean,
+  readDraftBooleanArray,
+  readDraftNullableString,
+  readDraftString,
+  readDraftStringArray,
+} from "@/lib/exercises/simulator-draft";
 import { Callout } from "@/components/ui/Callout";
 import {
   CHECKLIST,
@@ -130,7 +139,7 @@ function DemandFunnelVisual({
   return (
     <div className={styles.visualGrid}>
       <div className={styles.visualCol}>
-        <h4 className={styles.visualHeading}>Exhibit 1: Datos de la estación (ficticios)</h4>
+        <h4 className={styles.visualHeading}>Tabla 1: Datos de la estación (ficticios)</h4>
         <dl className={styles.exhibitCard}>
           {exhibitRows.map((row) => (
             <div key={row.label} className={styles.exhibitRow}>
@@ -175,6 +184,31 @@ function DemandFunnelVisual({
       </div>
     </div>
   );
+}
+
+type CaseDraftPayload = {
+  enunciadoDone: boolean;
+  datosDone: boolean;
+  questions: string[];
+  structure: string | null;
+  answer: string;
+  checked: boolean;
+  synthesis: string | null;
+  ticks: boolean[];
+};
+
+function validateCaseDraft(raw: unknown): CaseDraftPayload | null {
+  if (!isDraftRecord(raw)) return null;
+  return {
+    enunciadoDone: readDraftBoolean(raw.enunciadoDone),
+    datosDone: readDraftBoolean(raw.datosDone),
+    questions: readDraftStringArray(raw.questions, CLARIFYING.length),
+    structure: readDraftNullableString(raw.structure),
+    answer: readDraftString(raw.answer),
+    checked: readDraftBoolean(raw.checked),
+    synthesis: readDraftNullableString(raw.synthesis),
+    ticks: readDraftBooleanArray(raw.ticks, CHECKLIST.length),
+  };
 }
 
 /** Step-by-step market-sizing case. Plain React state, no server, no AI. */
@@ -244,7 +278,7 @@ export function CaseSimulator({ initialStep = 0 }: { initialStep?: number } = {}
     setAnnouncement("Simulador reiniciado.");
   }
 
-  function handleCheckSubmit(e: FormEvent<HTMLFormElement>) {
+  function handleCheckSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setChecked(true);
     const nextResult = checkAnswer(answer, EXPECTED_COFFEES);
@@ -255,7 +289,7 @@ export function CaseSimulator({ initialStep = 0 }: { initialStep?: number } = {}
     } else if (nextResult.status === "close") {
       setAnnouncement("Muy cerca: se acepta, pero revisa el redondeo en cada paso.");
     } else {
-      setAnnouncement("No coincide. Pista: multiplica los cuatro datos del exhibit, en orden.");
+      setAnnouncement("No coincide. Pista: multiplica los cuatro datos de la tabla, en orden.");
     }
   }
 
@@ -272,12 +306,52 @@ export function CaseSimulator({ initialStep = 0 }: { initialStep?: number } = {}
     `- Autoevaluación: ${pct(selfScore)}`,
   ].join("\n");
 
+  const draft = useMemo<CaseShellDraftConfig<CaseDraftPayload>>(
+    () => ({
+      payload: {
+        enunciadoDone,
+        datosDone,
+        questions,
+        structure,
+        answer,
+        checked,
+        synthesis,
+        ticks,
+      },
+      hasProgress:
+        step > 0 ||
+        enunciadoDone ||
+        datosDone ||
+        questions.length > 0 ||
+        structure !== null ||
+        answer.trim().length > 0 ||
+        checked ||
+        synthesis !== null ||
+        ticks.some(Boolean),
+      validatePayload: validateCaseDraft,
+      onRestore(restoredStep, p) {
+        setStep(restoredStep);
+        setEnunciadoDone(p.enunciadoDone);
+        setDatosDone(p.datosDone);
+        setQuestions(p.questions);
+        setStructure(p.structure);
+        setAnswer(p.answer);
+        setChecked(p.checked);
+        setSynthesis(p.synthesis);
+        setTicks(p.ticks);
+        setAnnouncement("Sesión recuperada.");
+      },
+    }),
+    [step, enunciadoDone, datosDone, questions, structure, answer, checked, synthesis, ticks],
+  );
+
   return (
     <InteractiveCaseShell
       industrySlug="consultoria"
       eyebrow="Simulador interactivo (datos ficticios para practicar)"
       title="Estimación de mercado: cafetería en estación de tren"
-      subtitle="Exhibit 1 y el embudo de demanda permanecen visibles mientras calculas."
+      subtitle="Tabla 1 y el embudo de demanda permanecen visibles mientras calculas."
+      draft={draft}
       steps={STEPS}
       currentStep={step}
       completedSteps={completedSteps}
@@ -341,7 +415,7 @@ export function CaseSimulator({ initialStep = 0 }: { initialStep?: number } = {}
       {step === 3 && (
         <table className={styles.table}>
           <caption>
-            <span className={styles.exhibitN}>Exhibit 1</span> Datos de la estación (ficticios)
+            <span className={styles.exhibitN}>Tabla 1</span> Datos de la estación (ficticios)
           </caption>
           <thead>
             <tr>
@@ -419,7 +493,7 @@ export function CaseSimulator({ initialStep = 0 }: { initialStep?: number } = {}
                 {result.status === "close" &&
                   "Muy cerca: se acepta, pero revisa el redondeo en cada paso."}
                 {result.status === "wrong" &&
-                  "No coincide. Pista: multiplica los cuatro datos del exhibit, en orden."}
+                  "No coincide. Pista: multiplica los cuatro datos de la tabla, en orden."}
               </p>
             </div>
           ) : null}

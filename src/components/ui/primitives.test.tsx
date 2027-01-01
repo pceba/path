@@ -115,7 +115,11 @@ describe("Tag", () => {
   it("keeps the default look and adds tones and variants", () => {
     expect(html(<Tag>A</Tag>)).toContain("tag");
     expect(html(<Tag tone="danger">A</Tag>)).not.toBe(html(<Tag>A</Tag>));
+    expect(html(<Tag tone="support">A</Tag>)).not.toBe(html(<Tag>A</Tag>));
+    expect(html(<Tag tone="support">A</Tag>)).toContain("support");
     expect(html(<Tag variant="mono">A</Tag>)).not.toBe(html(<Tag>A</Tag>));
+    expect(html(<Tag wrap>Palabra larga</Tag>)).not.toBe(html(<Tag>Palabra larga</Tag>));
+    expect(html(<Tag wrap>Palabra larga</Tag>)).toContain("wrap");
     expect(
       html(
         <Tag tone="accent" variant="solid">

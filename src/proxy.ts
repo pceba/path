@@ -1,17 +1,8 @@
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { bumpMetric } from "@/lib/metrics/bump";
 import { metricKeyForPath } from "@/lib/metrics/keys";
+import { isPrefetch } from "@/lib/metrics/prefetch";
 import { updateSession } from "@/lib/supabase/session";
-
-function isPrefetch(request: NextRequest): boolean {
-  const purpose = request.headers.get("purpose")?.toLowerCase() ?? "";
-  const secPurpose = request.headers.get("sec-purpose")?.toLowerCase() ?? "";
-  return (
-    purpose.includes("prefetch") ||
-    secPurpose.includes("prefetch") ||
-    request.headers.has("next-router-prefetch")
-  );
-}
 
 // Next 16 renamed the `middleware` file convention to `proxy` (same behaviour, Node.js runtime).
 export async function proxy(request: NextRequest, event: NextFetchEvent) {
@@ -27,7 +18,7 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
     return updateSession(request);
   }
 
-  if (request.method === "GET" && !isPrefetch(request)) {
+  if (request.method === "GET" && !isPrefetch(request.headers)) {
     const key = metricKeyForPath(pathname);
     if (key) {
       event.waitUntil(bumpMetric(key));

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { SceneCards, type SceneCard } from "@/components/art/SceneCards";
 import { Callout } from "@/components/ui/Callout";
+import { LinkList, type LinkListItem } from "@/components/ui/LinkList";
 import { Page } from "@/components/ui/Page";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ROUTES } from "@/components/ui/site-data";
@@ -13,20 +13,20 @@ export const metadata: Metadata = {
     "Asociaciones universitarias, Reto Path y formas de contribuir a las guías y al directorio de Path.",
 };
 
-const PLACES: readonly SceneCard[] = [
+const PLACES: readonly LinkListItem[] = [
   {
     href: ROUTES.associations,
-    title: "Asociaciones y comunidades",
+    label: "Asociaciones y comunidades",
     text: "Un directorio de clubes universitarios y comunidades abiertas.",
   },
   {
     href: ROUTES.retoPath,
-    title: "Reto Path",
+    label: "Reto Path",
     text: "Competiciones de casos co-organizadas con clubes, gratis y con rúbrica pública.",
   },
   {
     href: ROUTES.contribute,
-    title: "Contribuir",
+    label: "Contribuir",
     text: "Revisa guías o propón fuentes, clubes y eventos.",
   },
 ];
@@ -43,7 +43,7 @@ export default function CommunityPage() {
         <Heading level="h2" id="dentro">
           Dentro de Comunidad
         </Heading>
-        <SceneCards items={PLACES} />
+        <LinkList items={PLACES} columns />
         <Callout tone="info" title="Normas">
           Lo que dice la comunidad va siempre separado de lo que dicen las fuentes oficiales.
         </Callout>

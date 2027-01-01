@@ -416,7 +416,8 @@ test.describe("signed in", () => {
   test("/cuenta/guardados lists the saves with their actions", async ({ page }) => {
     await seedSaved(TWO);
     await page.goto("/cuenta/guardados");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("guardadas");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Guardados");
+    await expect(page.getByRole("heading", { level: 2, name: "Ofertas guardadas" })).toBeVisible();
     await expect(page.getByTestId("saved-item")).toHaveCount(2);
     const first = page.getByTestId("saved-item").filter({ hasText: "Business Analyst Intern" });
     await expect(first.getByRole("link", { name: /Business Analyst Intern/ })).toHaveAttribute(
@@ -560,7 +561,7 @@ test.describe("signed in", () => {
 
   test("/alertas points a signed-in visitor straight to their alerts", async ({ page }) => {
     await page.goto("/alertas");
-    await expect(page.getByRole("link", { name: "Gestionar alertas" })).toHaveAttribute(
+    await expect(page.getByRole("link", { name: "Activar alertas" })).toHaveAttribute(
       "href",
       "/cuenta/alertas",
     );

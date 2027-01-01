@@ -22,6 +22,8 @@ pub struct Recipient {
     pub remote: RemotePreference,
     pub last_sent_at: Option<Timestamp>,
     pub unsubscribe_token: String,
+    #[serde(default)]
+    pub followed_companies: Vec<String>,
 }
 
 // Hand-written so a stray `{:?}` in a log can never leak an address or an unsubscribe token.

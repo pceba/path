@@ -2,9 +2,9 @@ import Link from "next/link";
 import { Children, type ComponentProps, type ReactNode } from "react";
 import type { MDXComponents } from "mdx/types";
 import { CompanyLogo } from "@/components/companies/CompanyLogo";
+import { Tag } from "@/components/ui/Tag";
 import { uiMdxComponents } from "@/components/ui/mdx";
 import { companyByName, companyHref, companyLogo } from "@/lib/companies/data";
-import { ComparisonTable, StudyCards } from "./StudyCards";
 import { textOf } from "./headings";
 import styles from "./article.module.css";
 
@@ -28,9 +28,11 @@ function withExperienceTag(children: ReactNode): ReactNode {
     <>
       {parts.slice(0, -1)}
       {last.replace(EXPERIENCE, "")}{" "}
-      <span className={styles.experience}>
-        <span className={styles.paren}>(</span>Experiencia<span className={styles.paren}>)</span>
-      </span>
+      <Tag tone="support">
+        <span>
+          <span className={styles.paren}>(</span>Experiencia<span className={styles.paren}>)</span>
+        </span>
+      </Tag>
     </>
   );
 }
@@ -59,14 +61,12 @@ function Term(props: ComponentProps<"div">) {
 export function guideMdxComponents(slugFor: (text: string) => string): MDXComponents {
   return {
     ...uiMdxComponents,
-    StudyCards,
-    ComparisonTable,
     div: (p) => ("data-term" in p ? <Term {...p} /> : <div {...p} />),
     h2: (p) => {
       const title = textOf(p.children);
       const id = slugFor(title);
       return (
-        <h2 id={id} className={styles.h2}>
+        <h2 id={id} tabIndex={-1} className={styles.h2}>
           <span>{withExperienceTag(p.children)}</span>
         </h2>
       );

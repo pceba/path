@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Card } from "@/components/ui/Card";
 import { formatDate } from "@/components/ui/Sources";
 import { RESOURCE_TYPES, resourcesFor } from "../../../../content/catalog";
 import styles from "./resources.module.css";
@@ -33,24 +32,26 @@ export function ResourceGroups({ industry }: { industry: string }) {
             </summary>
             <ul className={styles.list}>
               {g.items.map((r) => (
-                <li key={r.id}>
-                  <Card
-                    variant="resource"
-                    headingLevel="h3"
-                    eyebrow={r.publisher}
-                    title={
-                      r.url.startsWith("/") ? (
-                        <Link href={r.url}>{r.title}</Link>
-                      ) : (
-                        <a href={r.url} rel="noopener noreferrer" target="_blank">
-                          {r.title}
-                          <span className="sr-only"> (se abre en otra pestaña)</span>
-                        </a>
-                      )
-                    }
-                  >
-                    <p className={styles.note}>{r.note}</p>
-                  </Card>
+                <li key={r.id} className={styles.item}>
+                  <span className={styles.publisher}>{r.publisher}</span>
+                  <h3 className={styles.title}>
+                    {r.url.startsWith("/") ? (
+                      <Link href={r.url} className={styles.link}>
+                        {r.title}
+                      </Link>
+                    ) : (
+                      <a
+                        href={r.url}
+                        className={styles.link}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                      >
+                        {r.title}
+                        <span className="sr-only"> (se abre en otra pestaña)</span>
+                      </a>
+                    )}
+                  </h3>
+                  <p className={styles.note}>{r.note}</p>
                 </li>
               ))}
             </ul>

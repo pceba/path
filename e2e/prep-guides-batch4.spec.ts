@@ -121,7 +121,7 @@ for (const guide of GUIDES) {
     await expect(drawer).toBeHidden();
 
     // Review metadata and error report strip are present inside the article footer.
-    await expect(article.getByText(/Revisado por founder/i)).toBeVisible();
+    await expect(article.getByText(/Revisado por el equipo fundador/i)).toBeVisible();
     const errorReport = article.locator('aside[aria-label="Informar de un error"]');
     await expect(errorReport).toBeVisible();
     await expect(errorReport.getByRole("link", { name: "Avisar de un error" })).toBeVisible();

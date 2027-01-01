@@ -1,12 +1,18 @@
 "use client";
 
-import { type ChangeEvent, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import Image from "next/image";
+import {
+  type ChangeEvent,
+  type ReactNode,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useReturnFocus } from "@/lib/a11y/focus";
+import { useDismissFocus, useReturnFocus } from "@/lib/a11y/focus";
 import { INDUSTRY_META, industryHref, type IndustrySlug } from "../../../content/catalog-meta";
-import { INDUSTRY_NOTES } from "@/components/home/industries/notes";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -17,16 +23,11 @@ import { ROUTES } from "@/components/ui/site-data";
 import { downloadBlobFile } from "@/lib/browser/download";
 import {
   aggregateStudyState,
-  exportAllStudyData,
-  exportStudyNotesMarkdown,
+  buildPlanAutoSyncProgress,
   getStudyStorageFingerprint,
-  importAllStudyData,
-  parseStudyBackup,
-  resetAllStudyData,
-  type StudyBackupSummary,
-  type StudyDataBackup,
   type StudySnapshot,
 } from "@/lib/study/aggregate";
+import type { StudyBackupSummary, StudyDataBackup } from "@/lib/study/backup";
 import {
   daysUntilInterview,
   deriveAutoCompletedTaskIds,
@@ -39,7 +40,6 @@ import {
   TASK_KIND_LABELS,
   togglePlanTask,
   toLocalIsoDate,
-  type PlanAutoSyncProgress,
   type StudyHorizon,
 } from "@/lib/study/planner";
 import styles from "./study-cockpit.module.css";
@@ -58,18 +58,7 @@ type StatusFeedback = {
   text: string;
 };
 
-/** The photo of the guide, cropped as a strip. Decorative: the name is right below. */
-function IndustryPhoto({ slug }: { slug: IndustrySlug }) {
-  const { photo } = INDUSTRY_NOTES[slug];
-  return photo ? (
-    <Image
-      src={photo.src}
-      alt=""
-      sizes="(min-width: 68rem) 24rem, (min-width: 44rem) 50vw, 100vw"
-      className={styles.industryPhoto}
-    />
-  ) : null;
-}
+type StudyBackupModule = typeof import("@/lib/study/backup");
 
 const HORIZON_OPTIONS: SegmentedOption<StudyHorizon>[] = HORIZONS.map((horizon) => ({
   value: horizon.id,
@@ -125,7 +114,11 @@ export function StudyCockpitSkeleton() {
   );
 }
 
-export function StudyCockpit() {
+export function StudyCockpit({
+  industryPhotos,
+}: {
+  industryPhotos?: Partial<Record<IndustrySlug, ReactNode>>;
+} = {}) {
   const searchParams = useSearchParams();
   const dateInputId = useId();
 
@@ -154,6 +147,15 @@ export function StudyCockpit() {
   const restoreTriggerRef = useRef<HTMLButtonElement>(null);
   const restoreConfirmRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const dateInputRef = useRef<HTMLInputElement>(null);
+  const backupModuleRef = useRef<StudyBackupModule | null>(null);
+
+  async function loadStudyBackupModule(): Promise<StudyBackupModule> {
+    if (backupModuleRef.current) return backupModuleRef.current;
+    const mod = await import("@/lib/study/backup");
+    backupModuleRef.current = mod;
+    return mod;
+  }
 
   useReturnFocus(confirmingReset, resetTriggerRef, undefined, {
     initialFocusRef: confirmBoxRef,
@@ -167,34 +169,9 @@ export function StudyCockpit() {
   const activeHorizon: StudyHorizon = snapshot.plan?.horizon ?? "2-semanas";
   const activeDate: string = snapshot.plan?.interviewDate ?? "";
 
-  const autoSyncProgress = useMemo<PlanAutoSyncProgress>(() => {
-    const readChaptersByIndustry: Partial<Record<IndustrySlug, readonly string[]>> = {};
-    const completedSimulators: IndustrySlug[] = [];
-    for (const item of snapshot.byIndustry) {
-      if (item.readSlugs.length > 0) {
-        readChaptersByIndustry[item.slug] = item.readSlugs;
-      }
-      if (item.simulatorDone) {
-        completedSimulators.push(item.slug);
-      }
-    }
-    const hasGymPractice =
-      snapshot.gym.mathTotalAttempted > 0 ||
-      snapshot.gym.mathBestStreak > 0 ||
-      snapshot.gym.mathBestSprint > 0 ||
-      snapshot.gym.exhibitMastered > 0 ||
-      snapshot.gym.exhibitRounds > 0 ||
-      snapshot.gym.flashcardsReviewed > 0 ||
-      snapshot.gym.flashcardsMastered > 0;
+  const { markDismissed: markDateCleared } = useDismissFocus(Boolean(activeDate), dateInputRef);
 
-    return {
-      readChaptersByIndustry,
-      completedSimulators,
-      hasGymPractice,
-      questionsPracticed: snapshot.gym.questionsPracticed,
-      aiPracticeSessions: snapshot.gym.aiPracticeSessions,
-    };
-  }, [snapshot]);
+  const autoSyncProgress = useMemo(() => buildPlanAutoSyncProgress(snapshot), [snapshot]);
 
   const autoCompletedTaskIds = useMemo(
     () => new Set(deriveAutoCompletedTaskIds(activeIndustry, activeHorizon, autoSyncProgress)),
@@ -265,22 +242,38 @@ export function StudyCockpit() {
     });
   }
 
-  function handleDownloadNotes() {
-    const md = exportStudyNotesMarkdown();
-    const today = toLocalIsoDate();
-    downloadBlobFile(`path-apuntes-${today}.md`, md, "text/markdown;charset=utf-8");
-    setStatusFeedback({ tone: "info", text: "Apuntes descargados en formato Markdown." });
+  async function handleDownloadNotes() {
+    try {
+      const { exportStudyNotesMarkdown } = await loadStudyBackupModule();
+      const md = exportStudyNotesMarkdown();
+      const today = toLocalIsoDate();
+      downloadBlobFile(`path-apuntes-${today}.md`, md, "text/markdown;charset=utf-8");
+      setStatusFeedback({ tone: "info", text: "Apuntes descargados en formato Markdown." });
+    } catch {
+      setStatusFeedback({
+        tone: "error",
+        text: "No se pudo cargar el módulo de exportación. Comprueba tu conexión e inténtalo de nuevo.",
+      });
+    }
   }
 
-  function handleDownloadBackup() {
-    const data = exportAllStudyData();
-    const today = toLocalIsoDate();
-    downloadBlobFile(
-      `path-estudio-${today}.json`,
-      `${JSON.stringify(data, null, 2)}\n`,
-      "application/json;charset=utf-8",
-    );
-    setStatusFeedback({ tone: "info", text: "Copia local descargada en JSON." });
+  async function handleDownloadBackup() {
+    try {
+      const { exportAllStudyData } = await loadStudyBackupModule();
+      const data = exportAllStudyData();
+      const today = toLocalIsoDate();
+      downloadBlobFile(
+        `path-estudio-${today}.json`,
+        `${JSON.stringify(data, null, 2)}\n`,
+        "application/json;charset=utf-8",
+      );
+      setStatusFeedback({ tone: "info", text: "Copia local descargada en JSON." });
+    } catch {
+      setStatusFeedback({
+        tone: "error",
+        text: "No se pudo cargar el módulo de copia local. Comprueba tu conexión e inténtalo de nuevo.",
+      });
+    }
   }
 
   async function handleRestoreFileChange(event: ChangeEvent<HTMLInputElement>) {
@@ -309,7 +302,19 @@ export function StudyCockpit() {
       return;
     }
 
-    const parsed = parseStudyBackup(rawText);
+    let mod: StudyBackupModule;
+    try {
+      mod = await loadStudyBackupModule();
+    } catch {
+      setPendingRestore(null);
+      setStatusFeedback({
+        tone: "error",
+        text: "No se pudo cargar el módulo de restauración. Comprueba tu conexión e inténtalo de nuevo.",
+      });
+      return;
+    }
+
+    const parsed = mod.parseStudyBackup(rawText);
     if (!parsed.ok) {
       setPendingRestore(null);
       setStatusFeedback({ tone: "error", text: parsed.error });
@@ -325,9 +330,8 @@ export function StudyCockpit() {
     });
   }
 
-  function handleConfirmRestore() {
-    if (!pendingRestore) return;
-    const result = importAllStudyData(pendingRestore.backup);
+  function applyRestore(mod: StudyBackupModule, backup: StudyDataBackup) {
+    const result = mod.importAllStudyData(backup);
     if (!result.ok) {
       setPendingRestore(null);
       setStatusFeedback({ tone: "error", text: result.error });
@@ -337,19 +341,52 @@ export function StudyCockpit() {
     setPendingRestore(null);
     setStatusFeedback({
       tone: "info",
-      text: "Copia local restaurada. Tu progreso y tu plan ya están actualizados en este navegador.",
+      text: "Copia restaurada. Tu progreso y tu plan ya están actualizados.",
     });
   }
 
-  function handleConfirmReset() {
-    resetAllStudyData();
+  async function handleConfirmRestore() {
+    if (!pendingRestore) return;
+    if (backupModuleRef.current) {
+      applyRestore(backupModuleRef.current, pendingRestore.backup);
+      return;
+    }
+    try {
+      const mod = await loadStudyBackupModule();
+      applyRestore(mod, pendingRestore.backup);
+    } catch {
+      setStatusFeedback({
+        tone: "error",
+        text: "No se pudo cargar el módulo de restauración. Comprueba tu conexión e inténtalo de nuevo.",
+      });
+    }
+  }
+
+  function applyReset(mod: StudyBackupModule) {
+    mod.resetAllStudyData();
     setIndustryOverride(null);
     setConfirmingReset(false);
     setPendingRestore(null);
     setStatusFeedback({
       tone: "info",
-      text: "Se han borrado todos tus datos locales de estudio en este navegador.",
+      text: "Se han borrado todos tus datos de estudio.",
     });
+  }
+
+  async function handleConfirmReset() {
+    if (backupModuleRef.current) {
+      applyReset(backupModuleRef.current);
+      return;
+    }
+    try {
+      const mod = await loadStudyBackupModule();
+      applyReset(mod);
+    } catch {
+      setStatusFeedback({
+        tone: "error",
+        text: "No se pudo cargar el módulo de reinicio. Comprueba tu conexión e inténtalo de nuevo.",
+      });
+    }
   }
 
   const mathAccuracy =
@@ -405,9 +442,7 @@ export function StudyCockpit() {
               label: "Repasos pendientes",
               value: snapshot.reviewQueueCount,
               hint:
-                snapshot.reviewQueueCount === 0
-                  ? "Todo al día en este navegador"
-                  : "Conceptos, tarjetas y preguntas",
+                snapshot.reviewQueueCount === 0 ? "Todo al día" : "Conceptos, tarjetas y preguntas",
             },
           ]}
         />
@@ -503,6 +538,7 @@ export function StudyCockpit() {
                 </label>
                 <div className={styles.dateRow}>
                   <input
+                    ref={dateInputRef}
                     id={dateInputId}
                     type="date"
                     className={styles.dateInput}
@@ -513,15 +549,16 @@ export function StudyCockpit() {
                     <button
                       type="button"
                       className={styles.clearDateButton}
-                      onClick={() => handleDateChange("")}
+                      onClick={() => {
+                        markDateCleared();
+                        handleDateChange("");
+                      }}
                     >
                       Quitar fecha
                     </button>
                   ) : null}
                 </div>
-                <p className={styles.controlHint}>
-                  Solo sirve para mostrar la cuenta atrás en este navegador.
-                </p>
+                <p className={styles.controlHint}>Solo sirve para mostrar la cuenta atrás.</p>
               </div>
             </div>
           </div>
@@ -624,7 +661,7 @@ export function StudyCockpit() {
               item.totalCount > 0 ? Math.round((item.readCount / item.totalCount) * 100) : 0;
             return (
               <li key={item.slug} className={styles.industryCard}>
-                <IndustryPhoto slug={item.slug} />
+                {industryPhotos?.[item.slug] ?? null}
                 <div className={styles.industryTop}>
                   <h3 className={styles.industryTitle}>
                     <Link href={industryHref(item.slug)} className={styles.industryTitleLink}>
@@ -767,11 +804,61 @@ export function StudyCockpit() {
                     : "Sin intentos"}
                 </dd>
                 <dd className={styles.gymDetail}>
-                  Mejor racha: {snapshot.gym.mathBestStreak}. Mejor sprint:{" "}
+                  Mejor racha: {snapshot.gym.mathBestStreak}. Mejor contrarreloj:{" "}
                   {snapshot.gym.mathBestSprint}.
                   {mathAccuracy !== null ? ` Precisión: ${mathAccuracy} %.` : ""}
                 </dd>
+                {snapshot.gym.mathByCategory && snapshot.gym.mathByCategory.length > 0 ? (
+                  <dd className={styles.mathCatWrap}>
+                    <ul
+                      className={styles.mathCatList}
+                      aria-label="Desglose de cálculo mental por categoría"
+                      data-testid="cockpit-math-categories"
+                    >
+                      {snapshot.gym.mathByCategory.map((cat) => {
+                        const isWeakest =
+                          snapshot.gym.mathWeakestCategory?.category === cat.category;
+                        const paceText =
+                          cat.avgPaceSec !== null
+                            ? `${cat.avgPaceSec.toLocaleString("es-ES", {
+                                minimumFractionDigits: 0,
+                                maximumFractionDigits: 1,
+                              })} s/preg.`
+                            : null;
+                        return (
+                          <li
+                            key={cat.category}
+                            className={styles.mathCatItem}
+                            data-weakest={isWeakest ? "true" : undefined}
+                          >
+                            <span className={styles.mathCatName}>
+                              {cat.label}
+                              {isWeakest ? (
+                                <Tag tone="accent" variant="outline">
+                                  A reforzar
+                                </Tag>
+                              ) : null}
+                            </span>
+                            <span className={styles.mathCatStat}>
+                              {cat.accuracyPct} %{paceText ? ` (${paceText})` : ""}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </dd>
+                ) : null}
                 <dd className={styles.gymMetricAction}>
+                  {snapshot.gym.mathWeakestCategory ? (
+                    <Link
+                      href={`${ROUTES.exercises}?categoria=${snapshot.gym.mathWeakestCategory.category}#gimnasio-h`}
+                      className={styles.inlineLink}
+                      data-testid="cockpit-math-weakest-link"
+                    >
+                      Reforzar {snapshot.gym.mathWeakestCategory.label}{" "}
+                      <span aria-hidden="true">→</span>
+                    </Link>
+                  ) : null}
                   <Link href={`${ROUTES.exercises}#gimnasio-h`} className={styles.inlineLink}>
                     Abrir cálculo mental <span aria-hidden="true">→</span>
                   </Link>
@@ -786,7 +873,7 @@ export function StudyCockpit() {
                 </dd>
                 <dd className={styles.gymMetricAction}>
                   <Link href={`${ROUTES.exercises}#exhibit-drill-h`} className={styles.inlineLink}>
-                    Abrir Exhibit Drill <span aria-hidden="true">→</span>
+                    Abrir lectura de gráficos <span aria-hidden="true">→</span>
                   </Link>
                 </dd>
               </div>
@@ -824,7 +911,7 @@ export function StudyCockpit() {
           <li className={styles.gymRow}>
             <div className={styles.gymToolRow}>
               <div className={styles.gymToolInfo}>
-                <h3 className={styles.gymEyebrow}>Práctica con IA (BYOK)</h3>
+                <h3 className={styles.gymEyebrow}>Práctica con IA (tu clave)</h3>
                 <p className={styles.gymFigure}>
                   {snapshot.gym.aiPracticeSessions}{" "}
                   {snapshot.gym.aiPracticeSessions === 1 ? "sesión" : "sesiones"}
@@ -842,16 +929,16 @@ export function StudyCockpit() {
 
         <div className={styles.dataPanel}>
           <div className={styles.dataCopy}>
-            <h3 className={styles.dataTitle}>Tus datos en este navegador</h3>
+            <h3 className={styles.dataTitle}>Tus datos de estudio</h3>
             <p className={styles.dataText}>
-              Descarga una copia completa en JSON antes de cambiar de dispositivo, restáurala en
-              otro navegador sin crear cuenta o empieza de cero cuando termines un proceso.
+              Descarga una copia completa en JSON antes de cambiar de dispositivo, restáurala cuando
+              quieras o empieza de cero al terminar un proceso.
             </p>
           </div>
 
           <div className={styles.dataActions}>
             <Button variant="secondary" onClick={handleDownloadBackup}>
-              Descargar copia local (JSON)
+              Descargar copia (JSON)
             </Button>
             <Button
               ref={restoreTriggerRef}
@@ -861,7 +948,7 @@ export function StudyCockpit() {
                 fileInputRef.current?.click();
               }}
             >
-              Restaurar copia local (JSON)
+              Restaurar copia (JSON)
             </Button>
             <input
               ref={fileInputRef}
@@ -879,9 +966,10 @@ export function StudyCockpit() {
                 onClick={() => {
                   setPendingRestore(null);
                   setConfirmingReset(true);
+                  void loadStudyBackupModule().catch(() => {});
                 }}
               >
-                Reiniciar estudio local
+                Reiniciar estudio
               </Button>
             ) : null}
           </div>
@@ -896,7 +984,7 @@ export function StudyCockpit() {
             >
               <p className={styles.confirmText}>
                 Vas a restaurar la copia <strong>{pendingRestore.fileName}</strong>. Esto sustituirá
-                tu plan, capítulos leídos, apuntes y resultados actuales en este navegador.
+                tu plan, capítulos leídos, apuntes y resultados actuales.
               </p>
               <dl className={styles.restoreSummary}>
                 <div className={styles.restoreStat}>
@@ -939,12 +1027,12 @@ export function StudyCockpit() {
               aria-label="Confirmar borrado local"
             >
               <p className={styles.confirmText}>
-                Esto borrará tu plan, capítulos leídos, apuntes, tarjetas y resultados del gimnasio
-                en este navegador. Esta acción no se puede deshacer.
+                Esto borrará tu plan, capítulos leídos, apuntes, tarjetas y resultados del gimnasio.
+                Esta acción no se puede deshacer.
               </p>
               <div className={styles.confirmActions}>
                 <Button variant="danger" onClick={handleConfirmReset}>
-                  Sí, borrar estudio local
+                  Sí, borrar estudio
                 </Button>
                 <Button variant="secondary" onClick={() => setConfirmingReset(false)}>
                   Cancelar

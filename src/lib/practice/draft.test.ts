@@ -95,4 +95,27 @@ describe("parseDraft and serializeDraft", () => {
       ),
     ).toBeNull();
   });
+
+  it("round-trips valid provider values and omits invalid or missing providers", () => {
+    for (const provider of ["gemini", "anthropic", "openai"] as const) {
+      const draft = sampleDraft({ provider });
+      const parsed = parseDraft(serializeDraft(draft));
+      expect(parsed).toEqual(draft);
+      expect(parsed?.provider).toBe(provider);
+    }
+
+    // Legacy drafts without provider still parse cleanly without adding a provider key.
+    const legacyParsed = parseDraft(JSON.stringify(sampleDraft()));
+    expect(legacyParsed).toEqual(sampleDraft());
+    expect("provider" in (legacyParsed as Record<string, unknown>)).toBe(false);
+
+    // Unknown or non-string provider values are dropped while preserving the draft.
+    const invalidString = parseDraft(JSON.stringify({ ...sampleDraft(), provider: "desconocido" }));
+    expect(invalidString).toEqual(sampleDraft());
+    expect("provider" in (invalidString as Record<string, unknown>)).toBe(false);
+
+    const invalidType = parseDraft(JSON.stringify({ ...sampleDraft(), provider: 123 }));
+    expect(invalidType).toEqual(sampleDraft());
+    expect("provider" in (invalidType as Record<string, unknown>)).toBe(false);
+  });
 });

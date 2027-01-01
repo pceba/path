@@ -8,6 +8,13 @@
 
 .segEsop {
   fill: var(--color-support);
+  stroke: var(--color-chart-support-border);
+  stroke-width: 2;
+}
+
+.segSeparator {
+  stroke: var(--color-chart-separator);
+  stroke-width: 2;
 }
 
 .segInvestor {
@@ -51,7 +58,7 @@
 
 .swatchEsop {
   background: var(--color-support);
-  border: 1px solid var(--color-rule);
+  border: 1px solid var(--color-chart-support-border);
 }
 
 .swatchInv {

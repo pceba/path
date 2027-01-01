@@ -37,7 +37,7 @@ describe("AdminMfaGate static markup", () => {
     expect(out).toContain("Preparando el código QR y la clave manual");
     expect(out.toLowerCase()).not.toContain("aal2");
     expect(out.toLowerCase()).not.toContain("base de datos");
-    expect(out).not.toContain('role="status"');
+    expect(out).toContain('role="status"');
     expect(out).not.toContain('role="alert"');
   });
 });

@@ -60,7 +60,7 @@ test("CV guide renders heading, sections, before/after examples, sector cards, l
   await expect(article.getByRole("link", { name: /^Encaje/ })).toHaveAttribute("href", "/encaje");
 
   // Review metadata and error report strip inside article footer.
-  await expect(article.getByText(/Revisado por founder/i)).toBeVisible();
+  await expect(article.getByText(/Revisado por el equipo fundador/i)).toBeVisible();
   const errorReport = article.locator('aside[aria-label="Informar de un error"]');
   await expect(errorReport).toBeVisible();
   await expect(errorReport.getByRole("link", { name: "Avisar de un error" })).toBeVisible();

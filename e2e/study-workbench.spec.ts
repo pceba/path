@@ -10,28 +10,30 @@ test.describe("active learning reading workbench and /estudio cockpit", () => {
   }) => {
     await page.goto("/industrias/consultoria/como-funciona");
 
-    // A / A+ text size toggle keeps a static accessible name with aria-pressed
-    const sizeBtn = page
-      .getByRole("group", { name: "Herramientas de lectura" })
-      .getByRole("button", { name: "Tamaño de texto grande", exact: true });
+    // A / A+ text size toggle keeps a visible static Spanish label with aria-pressed
+    const toolbar = page.getByRole("group", { name: "Herramientas de lectura" });
+    const sizeBtn = toolbar.getByRole("button", { name: "Texto grande", exact: true });
+    await expect(sizeBtn).toBeVisible();
+    await expect(sizeBtn.getByText("Texto grande", { exact: true })).toBeVisible();
     await expect(sizeBtn).toHaveAttribute("aria-pressed", "false");
     await sizeBtn.click();
     await expect(sizeBtn).toHaveAttribute("aria-pressed", "true");
-    await expect(sizeBtn).toHaveAccessibleName("Tamaño de texto grande");
+    await expect(sizeBtn).toHaveAccessibleName("Texto grande");
     await expect(page.locator("[data-reading-size='large']")).toHaveCount(1);
 
-    // Focus mode toggle + Escape exit (desktop visual collapse, state works everywhere)
-    const focusBtn = page
-      .getByRole("group", { name: "Herramientas de lectura" })
-      .getByRole("button", { name: "Foco" });
-    await focusBtn.click();
-    await expect(focusBtn).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("[data-focus-mode='true']")).toHaveCount(1);
-    if (!isMobile) {
+    // Focus mode toggle is hidden below 60rem (960px) and active on desktop (>= 960px)
+    const focusBtn = toolbar.getByRole("button", { name: "Foco", exact: true });
+    if (isMobile) {
+      await expect(focusBtn).toBeHidden();
+    } else {
+      await expect(focusBtn).toBeVisible();
+      await focusBtn.click();
+      await expect(focusBtn).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator("[data-focus-mode='true']")).toHaveCount(1);
       await expect(page.locator("[data-section-rail]")).toBeHidden();
+      await page.keyboard.press("Escape");
+      await expect(focusBtn).toHaveAttribute("aria-pressed", "false");
     }
-    await page.keyboard.press("Escape");
-    await expect(focusBtn).toHaveAttribute("aria-pressed", "false");
 
     // Bookmark + personal note persistence
     const saveToggle = page
@@ -84,6 +86,77 @@ test.describe("active learning reading workbench and /estudio cockpit", () => {
     await expect(reloadedNoteBox).toHaveValue("");
     await expect(clearTrigger).toBeDisabled();
     await expect(reloadedNoteBox).toBeFocused();
+  });
+
+  test("StudyToolbar hides Foco below 960px, shows visible Texto grande everywhere, and preserves desktop focus prefs", async ({
+    page,
+  }) => {
+    const routes = [
+      "/industrias/consultoria/como-funciona",
+      "/preparacion/guias/entrevistas-de-caso",
+    ];
+
+    for (const route of routes) {
+      for (const viewport of [
+        { width: 375, height: 812, label: "mobile-375" },
+        { width: 390, height: 844, label: "mobile-390" },
+      ]) {
+        await page.setViewportSize({ width: viewport.width, height: viewport.height });
+        await page.goto(route);
+
+        const toolbar = page.getByRole("group", { name: "Herramientas de lectura" });
+        const sizeBtn = toolbar.getByRole("button", { name: "Texto grande", exact: true });
+        await expect(sizeBtn, `${viewport.label} ${route} Texto grande visible`).toBeVisible();
+        await expect(sizeBtn.getByText("Texto grande", { exact: true })).toBeVisible();
+
+        const box = await sizeBtn.boundingBox();
+        expect(box?.height ?? 0, `${viewport.label} ${route} touch target`).toBeGreaterThanOrEqual(
+          44,
+        );
+
+        // Foco is neither visible nor focusable below 960px.
+        const focusBtn = toolbar.locator("button", { hasText: "Foco" });
+        await expect(focusBtn, `${viewport.label} ${route} Foco hidden`).toBeHidden();
+        const isFocusDisplayNone = await focusBtn.evaluate(
+          (el) => window.getComputedStyle(el).display === "none",
+        );
+        expect(isFocusDisplayNone, `${viewport.label} ${route} Foco display:none`).toBe(true);
+
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        );
+        expect(overflow, `${viewport.label} ${route} horizontal overflow`).toBe(false);
+      }
+
+      for (const viewport of [
+        { width: 960, height: 800, label: "desktop-960" },
+        { width: 1280, height: 800, label: "desktop-1280" },
+      ]) {
+        await page.setViewportSize({ width: viewport.width, height: viewport.height });
+        await page.goto(route);
+
+        const toolbar = page.getByRole("group", { name: "Herramientas de lectura" });
+        const focusBtn = toolbar.getByRole("button", { name: "Foco", exact: true });
+        await expect(focusBtn, `${viewport.label} ${route} Foco visible`).toBeVisible();
+
+        await focusBtn.click();
+        await expect(focusBtn).toHaveAttribute("aria-pressed", "true");
+        await expect(page.locator("[data-focus-mode='true']")).toHaveCount(1);
+        await expect(page.locator("[data-section-rail]")).toBeHidden();
+
+        // Resizing to mobile and back to desktop restores the saved desktop focus preference.
+        await page.setViewportSize({ width: 375, height: 812 });
+        await expect(toolbar.locator("button", { hasText: "Foco" })).toBeHidden();
+        await page.setViewportSize({ width: viewport.width, height: viewport.height });
+        await expect(focusBtn).toBeVisible();
+        await expect(focusBtn).toHaveAttribute("aria-pressed", "true");
+        await expect(page.locator("[data-section-rail]")).toBeHidden();
+
+        await page.keyboard.press("Escape");
+        await expect(focusBtn).toHaveAttribute("aria-pressed", "false");
+        await expect(page.locator("[data-section-rail]")).toBeVisible();
+      }
+    }
   });
 
   test("ChapterQuickCheck reveals key answer and persists review status locally", async ({
@@ -231,7 +304,7 @@ test.describe("active learning reading workbench and /estudio cockpit", () => {
       "href",
       "/preparacion/ejercicios#gimnasio-h",
     );
-    await expect(page.getByRole("link", { name: /Abrir Exhibit Drill/ })).toHaveAttribute(
+    await expect(page.getByRole("link", { name: /Abrir lectura de gráficos/ })).toHaveAttribute(
       "href",
       "/preparacion/ejercicios#exhibit-drill-h",
     );
@@ -242,14 +315,14 @@ test.describe("active learning reading workbench and /estudio cockpit", () => {
 
     // Download JSON backup.
     const downloadPromise = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Descargar copia local (JSON)" }).click();
+    await page.getByRole("button", { name: "Descargar copia (JSON)" }).click();
     const download = await downloadPromise;
     const downloadPath = await download.path();
     expect(downloadPath).toBeTruthy();
 
     // Reset local data.
-    await page.getByRole("button", { name: "Reiniciar estudio local" }).click();
-    await page.getByRole("button", { name: "Sí, borrar estudio local" }).click();
+    await page.getByRole("button", { name: "Reiniciar estudio" }).click();
+    await page.getByRole("button", { name: "Sí, borrar estudio" }).click();
     await expect(page.getByText("0 de 9 pasos completados")).toBeVisible();
     await expect(page.getByText("Apunte restaurable de consultoría")).toBeHidden();
 
@@ -273,9 +346,7 @@ test.describe("active learning reading workbench and /estudio cockpit", () => {
     await expect(restoreRegion.getByText("Capítulos leídos", { exact: true })).toBeVisible();
     await restoreRegion.getByRole("button", { name: "Sí, restaurar copia" }).click();
 
-    await expect(
-      page.getByRole("status").filter({ hasText: /Copia local restaurada/i }),
-    ).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: /Copia restaurada/i })).toBeVisible();
     await expect(page.getByText("6 de 6 pasos completados")).toBeVisible();
     await expect(page.getByText("Apunte restaurable de consultoría")).toBeVisible();
   });

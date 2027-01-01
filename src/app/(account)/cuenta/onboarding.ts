@@ -94,6 +94,26 @@ export function assertOnboarded<T extends { onboarded_at?: string | null }>(
   }
 }
 
+type AccountAuth = Awaited<ReturnType<typeof requireAccountAuth>>;
+
+/**
+ * Authenticates the user once via `requireAccountAuth`, runs `profiles.select("onboarded_at")`
+ * concurrently with caller-supplied queries via `Promise.all`, and enforces `assertOnboarded`
+ * before returning the resolved data alongside `{ supabase, user }`.
+ */
+export async function requireOnboardedAccountWith<T>(
+  nextPath: string,
+  load: (auth: AccountAuth) => PromiseLike<T>,
+): Promise<AccountAuth & { data: T }> {
+  const auth = await requireAccountAuth(nextPath);
+  const [profileRes, data] = await Promise.all([
+    auth.supabase.from("profiles").select("onboarded_at").eq("id", auth.user.id).maybeSingle(),
+    load(auth),
+  ]);
+  assertOnboarded(profileRes.data, nextPath);
+  return { ...auth, data };
+}
+
 /**
  * Shared server-side guard for account routes that do not already query `profiles` in a custom
  * parallel batch. Authenticates the user and enforces `profiles.onboarded_at`.

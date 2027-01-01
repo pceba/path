@@ -3,6 +3,7 @@
 import { useMemo, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
+import { Tag } from "@/components/ui/Tag";
 import hub from "@/components/industries/hub/hub.module.css";
 import {
   countReadChapters,
@@ -52,10 +53,10 @@ export function HubProgress({
             {readCount === 0 ? `0 de ${total} capítulos leídos` : `${readCount} de ${total} leídos`}
           </span>
           {isComplete ? (
-            <span className={hub.progressComplete}>
+            <Tag tone="accent">
               <Icon name="check" size={16} className={hub.progressCheck} />
               Guía completada
-            </span>
+            </Tag>
           ) : null}
         </div>
         <div

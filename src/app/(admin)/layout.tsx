@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LiveRegionHost } from "@/components/ui/LiveRegion";
+import { Tag } from "@/components/ui/Tag";
 import styles from "./admin/admin.module.css";
 
 export const metadata: Metadata = {
@@ -27,7 +28,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           <Link href="/" className={styles.brand}>
             Path
           </Link>
-          <span className={styles.badge}>Administración interna</span>
+          <Tag>Administración interna</Tag>
           <nav aria-label="Navegación de administración" className={styles.headerNav}>
             <Link href="/admin" className={styles.navLink}>
               Panel

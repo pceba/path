@@ -2,8 +2,14 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type RefObject } from "react";
-import { focusHeadingFallback, useReturnFocus } from "@/lib/a11y/focus";
+import {
+  focusHeadingFallback,
+  resolveDismissFallback,
+  useDismissFocus,
+  useReturnFocus,
+} from "@/lib/a11y/focus";
 import { useHydrated } from "@/lib/browser/use-hydrated";
+import { matchCompany, type CompanyRef } from "@/lib/companies/match";
 import { mapWasmError } from "@/lib/cv-wasm-errors";
 import type { Industry } from "@/lib/generated/Industry";
 import type { Profile } from "@/lib/generated/Profile";
@@ -26,11 +32,14 @@ import {
   updateActive,
   type ProfileBook,
 } from "@/lib/match/profiles";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { Checkbox, Field, Fieldset, Input } from "@/components/ui/Form";
 import { Notice } from "@/components/ui/Notice";
 import { Tag } from "@/components/ui/Tag";
 import { toast } from "@/components/ui/Toast";
+import { Firm } from "@/components/postings/Firm";
+import { SaveButton } from "@/components/postings/SaveButton";
+import { useSavedPostings } from "@/components/postings/useSavedPostings";
 import { Step, Steps } from "@/components/tool-steps/Steps";
 import { TrackedStatus } from "@/components/tracker/TrackedStatus";
 import { useTrackedRefs } from "@/components/tracker/useTrackedRefs";
@@ -46,14 +55,40 @@ import {
   INDUSTRIES,
   loadProfile,
   parseList,
+  resolveInitialIndustries,
   saveProfile,
 } from "./profile-store";
 import styles from "./encaje.module.css";
 
 const MAX_CV_BYTES = 5 * 1024 * 1024;
-const SHOWN = 20;
+const PAGE_SIZE = 20;
 const LIST_DEBOUNCE_MS = 200;
 const STORAGE_DEBOUNCE_MS = 200;
+
+export function formatRankSummary(
+  shownCount: number,
+  totalCount: number,
+  matchedCount: number,
+): string {
+  if (matchedCount === 0) {
+    return shownCount < totalCount
+      ? `Ninguna oferta coincide claramente con tu perfil todavía. Mostrando ${shownCount} de ${totalCount} ofertas; añade sectores, puestos, habilidades o ciudades y el orden se afina.`
+      : "Ninguna oferta coincide claramente con tu perfil todavía. Añade sectores, puestos, habilidades o ciudades y el orden se afina.";
+  }
+  const showing =
+    shownCount < totalCount
+      ? `Mostrando ${shownCount} de ${totalCount} ofertas`
+      : totalCount === 1
+        ? "Mostrando 1 oferta"
+        : `Mostrando las ${totalCount} ofertas`;
+  const detail =
+    matchedCount === totalCount
+      ? matchedCount === 1
+        ? "coincide claramente con tu perfil"
+        : "todas coinciden claramente con tu perfil"
+      : `${matchedCount} ${matchedCount === 1 ? "coincide" : "coinciden"} claramente con tu perfil; las demás van después, sin motivo que mostrar`;
+  return `${showing} (${detail}).`;
+}
 
 const REMOTE_OPTIONS: { value: Profile["remote"]; label: string }[] = [
   { value: "any", label: "Me da igual" },
@@ -107,28 +142,45 @@ export function Encaje({
   postings,
   loadError = false,
   signedIn = false,
+  savedRefs = [],
   trackedRefs = [],
+  companies = [],
   gapLinks = {},
   initialIndustry,
+  initialIndustries = [],
 }: {
   postings: Posting[];
   /** True when the backend postings query failed (Steps 1-3 stay usable; Step 4 shows retry). */
   loadError?: boolean;
-  /** Routes tracker writes to the account and adjusts the closing note; everything works without an account. */
+  /** Routes tracker and save writes to the account and adjusts the closing note; everything works without an account. */
   signedIn?: boolean;
+  /** Signed in: posting links already saved in the account (hydrated on the server). */
+  savedRefs?: string[];
   /** Signed in: compact tracker refs hydrated on the server. */
   trackedRefs?: TrackedRef[];
+  /** Firms with a profile: matched company names link to `/empresas/[slug]`. */
+  companies?: readonly CompanyRef[];
   /** Resolved "where to start" links of the skill gaps (built on the server from the catalogue). */
   gapLinks?: Record<string, ResolvedLink>;
   /** Engine industry pre-selected from `?industria=` when no saved profile exists yet. */
   initialIndustry?: Industry;
+  /** Engine industries saved during onboarding, used when `?industria=` and local storage are absent. */
+  initialIndustries?: readonly Industry[];
 }) {
   const [retrying, setRetrying] = useState(false);
   const hydrated = useHydrated();
+  const saves = useSavedPostings({ signedIn, initialRefs: savedRefs });
   const tracked = useTrackedRefs({ signedIn, initialRefs: trackedRefs });
+  const seededIndustries = useMemo(
+    () => resolveInitialIndustries(initialIndustry, initialIndustries),
+    [initialIndustry, initialIndustries],
+  );
   const defaultProfile = useMemo<Profile>(
-    () => (initialIndustry ? { ...EMPTY_PROFILE, industries: [initialIndustry] } : EMPTY_PROFILE),
-    [initialIndustry],
+    () =>
+      seededIndustries.length > 0
+        ? { ...EMPTY_PROFILE, industries: seededIndustries }
+        : EMPTY_PROFILE,
+    [seededIndustries],
   );
   // Read the saved profile only after hydration (localStorage does not exist on the server).
   // The working profile (`carrera-web.profile.v1`) is the truth; the book of named profiles only
@@ -159,12 +211,14 @@ export function Encaje({
   const [fileName, setFileName] = useState<string | null>(null);
   const [readingCv, setReadingCv] = useState(false);
   const [ranked, setRanked] = useState<Ranked[]>([]);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [ranking, setRanking] = useState(false);
   const [rankAttempt, setRankAttempt] = useState(0);
   const [engineError, setEngineError] = useState<string | null>(null);
   const [addingIds, setAddingIds] = useState<ReadonlySet<string>>(() => new Set());
   const [confirmingForget, setConfirmingForget] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  const industriesGroupRef = useRef<HTMLDivElement>(null);
   const forgetTriggerRef = useRef<HTMLButtonElement>(null);
   const forgetConfirmRef = useRef<HTMLDivElement>(null);
   const shouldReturnForgetFocusRef = useRef(false);
@@ -224,9 +278,18 @@ export function Encaje({
     const mergedBook = changed
       ? updateActive(latestRef.current.book, mergedProfile)
       : latestRef.current.book;
+    latestRef.current = { profile: mergedProfile, book: mergedBook };
     saveProfile(mergedProfile);
     saveBook(mergedBook);
   }, [cancelStorageTimer]);
+
+  const prepareOffersHandoff = useCallback(() => {
+    flushPendingStorage();
+    if (hasActiveCriteria(latestRef.current.profile) && !loadProfile()) {
+      saveProfile(latestRef.current.profile);
+      saveBook(latestRef.current.book);
+    }
+  }, [flushPendingStorage]);
 
   useEffect(() => {
     if (!hydrated || !persistRef.current) return;
@@ -289,6 +352,7 @@ export function Encaje({
     const nextProfile = { ...latestRef.current.profile, ...patch };
     const nextBook = updateActive(latestRef.current.book, nextProfile);
     latestRef.current = { profile: nextProfile, book: nextBook };
+    setVisibleCount(PAGE_SIZE);
     setProfileOverride(nextProfile);
   }, []);
 
@@ -313,6 +377,7 @@ export function Encaje({
       // Detected lists replace the old ones only when something was found; roles and the remote
       // preference are never detected, so they are kept.
       persistRef.current = true;
+      setVisibleCount(PAGE_SIZE);
       setProfileOverride((prev) => {
         const p = prev ?? initialStored.profile;
         return {
@@ -328,7 +393,7 @@ export function Encaje({
       setStatus({
         tone: "status",
         text: found
-          ? "Hemos leído tu CV en este navegador. Revisa lo detectado y corrígelo."
+          ? "Hemos leído tu CV. Revisa lo detectado y corrígelo."
           : "No hemos detectado nada en el CV. Si es un PDF escaneado, prueba con un DOCX o TXT, o rellena los campos a mano.",
       });
     } catch (error) {
@@ -360,15 +425,14 @@ export function Encaje({
     pendingRawDraftsRef.current = {};
     clearProfile();
     clearBook();
+    setVisibleCount(PAGE_SIZE);
     setProfileOverride(EMPTY_PROFILE);
     setBookOverride(newBook());
     setDismissedIncoming(true);
     setFileName(null);
     setStatus({
       tone: "status",
-      text: many
-        ? "Hemos borrado tus perfiles de este navegador."
-        : "Hemos borrado tu perfil de este navegador.",
+      text: many ? "Hemos borrado tus perfiles." : "Hemos borrado tu perfil.",
     });
   }
 
@@ -382,6 +446,7 @@ export function Encaje({
     const next = switchTo(currentBook, id);
     const nextProfile = activeSlot(next).profile;
     persistRef.current = true;
+    setVisibleCount(PAGE_SIZE);
     setBookOverride(next);
     setProfileOverride(nextProfile);
     persistNow(nextProfile, next);
@@ -429,6 +494,7 @@ export function Encaje({
     const next = removeProfile(book, id);
     const nextProfile = activeSlot(next).profile;
     persistRef.current = true;
+    setVisibleCount(PAGE_SIZE);
     setBookOverride(next);
     setProfileOverride(nextProfile);
     persistNow(nextProfile, next);
@@ -475,9 +541,21 @@ export function Encaje({
     !dismissedIncoming &&
     !profile.industries.includes(initialIndustry);
 
-  const matched = ranked.slice(0, SHOWN).filter((r) => r.reasons.length > 0).length;
+  const { markDismissed: markIncomingPromptDismissed } = useDismissFocus(
+    showIncomingPrompt,
+    undefined,
+    {
+      getFallback: () =>
+        resolveDismissFallback({
+          root: industriesGroupRef.current,
+          selectors: ['input[type="checkbox"]:not([disabled])'],
+          includeHeadingFallback: true,
+        }),
+    },
+  );
 
-  const shown = ranked.slice(0, SHOWN);
+  const shown = ranked.slice(0, visibleCount);
+  const matchedTotal = ranked.filter((r) => r.reasons.length > 0).length;
   // The one thing to do first: the top posting, but only when something in the profile backs it.
   const bestId = shown[0] && shown[0].reasons.length > 0 ? shown[0].index : null;
 
@@ -490,8 +568,8 @@ export function Encaje({
       >
         <p className={styles.privacy}>
           <strong>Tu CV no sale de tu navegador.</strong> Lo leemos aquí mismo, en tu dispositivo, y
-          no se envía ni se guarda en ningún servidor. Solo guardamos en este navegador los datos
-          del perfil que ves abajo, y puedes borrarlos cuando quieras.
+          no se envía ni se guarda en ningún servidor. Solo guardamos los datos del perfil que ves
+          abajo, y puedes borrarlos cuando quieras.
         </p>
         <CvDrop
           id={fileId}
@@ -503,7 +581,7 @@ export function Encaje({
         />
         {readingCv ? (
           <p className={styles.help} role="status">
-            Leyendo tu CV en este navegador…
+            Leyendo tu CV…
           </p>
         ) : status ? (
           <Notice tone={status.tone}>{status.text}</Notice>
@@ -532,14 +610,29 @@ export function Encaje({
             <div className={styles.incomingActions}>
               <Button
                 variant="primary"
-                onClick={() => update({ industries: [...profile.industries, initialIndustry] })}
+                onClick={() => {
+                  markIncomingPromptDismissed();
+                  update({ industries: [...profile.industries, initialIndustry] });
+                }}
               >
                 Añadir {INDUSTRY_LABELS[initialIndustry]}
               </Button>
-              <Button variant="secondary" onClick={() => update({ industries: [initialIndustry] })}>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  markIncomingPromptDismissed();
+                  update({ industries: [initialIndustry] });
+                }}
+              >
                 Usar solo {INDUSTRY_LABELS[initialIndustry]}
               </Button>
-              <Button variant="ghost" onClick={() => setDismissedIncoming(true)}>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  markIncomingPromptDismissed();
+                  setDismissedIncoming(true);
+                }}
+              >
                 Mantener mi perfil
               </Button>
             </div>
@@ -547,7 +640,7 @@ export function Encaje({
         ) : null}
         <Fieldset legend="Sectores que te interesan">
           <p className={styles.help}>Marca los que quieras; el primero que marques pesa más.</p>
-          <div className={styles.checks}>
+          <div className={styles.checks} ref={industriesGroupRef}>
             {INDUSTRIES.map((industry) => (
               <Checkbox
                 key={industry}
@@ -615,8 +708,8 @@ export function Encaje({
           >
             <p className={styles.help}>
               {book.profiles.length > 1
-                ? `¿Borrar tus ${book.profiles.length} perfiles de este navegador? No se puede deshacer.`
-                : "¿Borrar tu perfil de este navegador? No se puede deshacer."}
+                ? `¿Borrar tus ${book.profiles.length} perfiles? No se puede deshacer.`
+                : "¿Borrar tu perfil? No se puede deshacer."}
             </p>
             <div className={styles.actions}>
               <Button type="button" variant="danger" onClick={forget}>
@@ -645,8 +738,8 @@ export function Encaje({
               onClick={() => setConfirmingForget(true)}
             >
               {book.profiles.length > 1
-                ? `Borrar mis ${book.profiles.length} perfiles de este navegador`
-                : "Borrar mi perfil de este navegador"}
+                ? `Borrar mis ${book.profiles.length} perfiles`
+                : "Borrar mi perfil"}
             </Button>
           </div>
         )}
@@ -708,7 +801,7 @@ export function Encaje({
         ) : null}
         {!loadError && !engineError && ranking ? (
           <p className={styles.help} role="status">
-            Ordenando las ofertas en tu navegador…
+            Ordenando las ofertas…
           </p>
         ) : null}
         {!loadError && !engineError && postings.length === 0 ? (
@@ -716,9 +809,7 @@ export function Encaje({
         ) : null}
         {ranked.length > 0 ? (
           <p className={styles.lede} role="status">
-            {matched === 0
-              ? "Ninguna oferta coincide claramente con tu perfil todavía. Añade sectores, puestos, habilidades o ciudades y el orden se afina."
-              : `${matched} de las ${Math.min(ranked.length, SHOWN)} primeras coinciden claramente con tu perfil; las demás van después, sin motivo que mostrar.`}
+            {formatRankSummary(shown.length, ranked.length, matchedTotal)}
           </p>
         ) : null}
         <ol className={styles.list}>
@@ -726,11 +817,14 @@ export function Encaje({
             const posting = postings[item.index];
             if (!posting) return null;
             const featured = item.index === bestId;
+            const company = matchCompany(posting.company, companies);
             const trackedStage = tracked.getPostingStage(posting.source_url);
             return (
               <li key={posting.id} className={featured ? styles.rowBest : styles.row}>
                 {featured ? <p className={styles.kicker}>Empieza por esta</p> : null}
-                <p className={styles.company}>{posting.company}</p>
+                <p className={styles.company}>
+                  <Firm name={posting.company} company={company} />
+                </p>
                 <h3 className={styles.postTitle}>
                   <a href={posting.source_url} target="_blank" rel="noopener noreferrer">
                     {posting.title}
@@ -757,6 +851,12 @@ export function Encaje({
                   </ul>
                 ) : null}
                 <div className={styles.rowAction}>
+                  <SaveButton
+                    posting={posting}
+                    saved={saves.refs.has(posting.source_url)}
+                    busy={saves.busy === posting.source_url}
+                    onToggle={saves.toggle}
+                  />
                   {trackedStage ? (
                     <TrackedStatus
                       stage={trackedStage}
@@ -780,16 +880,35 @@ export function Encaje({
             );
           })}
         </ol>
+        {ranked.length > 0 ? (
+          <div className={styles.listFooter}>
+            {shown.length < ranked.length ? (
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}
+              >
+                Mostrar más ofertas
+              </Button>
+            ) : null}
+            <ButtonLink
+              href="/ofertas?orden=encaje"
+              variant="secondary"
+              arrow
+              onClick={prepareOffersHandoff}
+            >
+              Ver todas en Ofertas
+            </ButtonLink>
+          </div>
+        ) : null}
         <p className={styles.meta}>
           {signedIn ? (
             <>
-              Tu perfil se guarda solo en este navegador. Desde tu cuenta puedes{" "}
-              <Link href="/cuenta/alertas">activar alertas</Link> y{" "}
+              Desde tu cuenta puedes <Link href="/cuenta/alertas">activar alertas</Link> y{" "}
               <Link href="/candidaturas">sincronizar tus candidaturas</Link>.
             </>
           ) : (
             <>
-              Tu perfil se guarda solo en este navegador.{" "}
               <Link href="/entrar?modo=crear">Crea una cuenta</Link> gratis para activar alertas de
               ofertas y sincronizar tus candidaturas.
             </>

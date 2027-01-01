@@ -15,11 +15,27 @@ vi.mock("@/components/ui/useDynamicModule", async (importOriginal) => {
 });
 
 import { getModeMeta, START_MESSAGE } from "@/lib/practice/mode-meta";
+import type { SessionDraft } from "@/lib/practice/draft";
+
+const mockUseSessionDraft = vi.fn<() => SessionDraft | null>(() => null);
+
+vi.mock("@/lib/practice/use-draft", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/practice/use-draft")>();
+  return {
+    ...actual,
+    useSessionDraft: () => mockUseSessionDraft(),
+  };
+});
+
 import {
   buildPracticeSystemPrompt,
   downloadPracticeTranscript,
+  formatMissingKeyMessage,
+  isKeyStepDisabled,
   PracticeApp,
+  resolvePracticeError,
   resolveSelectedQuestionOnModeChange,
+  shouldApplyUrlSync,
   type SelectedQuestion,
 } from "./PracticeApp";
 
@@ -36,6 +52,8 @@ function makeState<T>(overrides: Partial<DynamicModuleState<T>> = {}): DynamicMo
 describe("PracticeApp lazy modules", () => {
   beforeEach(() => {
     mockUseDynamicModule.mockReset();
+    mockUseSessionDraft.mockReset();
+    mockUseSessionDraft.mockReturnValue(null);
   });
 
   it("renders a Spanish alert Notice and Reintentar when HistoryPanel fails to load", () => {
@@ -136,6 +154,8 @@ describe("PracticeApp selected question", () => {
 
   beforeEach(() => {
     mockUseDynamicModule.mockReset();
+    mockUseSessionDraft.mockReset();
+    mockUseSessionDraft.mockReturnValue(null);
     mockUseDynamicModule
       .mockReturnValueOnce(makeState({ status: "loading" }))
       .mockReturnValueOnce(makeState({ status: "idle" }))
@@ -180,5 +200,81 @@ describe("PracticeApp selected question", () => {
     expect(seeded).toContain(sampleQuestion.topic);
     expect(seeded).toContain(sampleQuestion.text);
     expect(seeded).toContain(START_MESSAGE);
+  });
+});
+
+describe("PracticeApp draft recovery and key availability", () => {
+  beforeEach(() => {
+    mockUseDynamicModule.mockReset();
+    mockUseSessionDraft.mockReset();
+    mockUseSessionDraft.mockReturnValue(null);
+  });
+
+  it("keeps KeyStep interactive during chat when idle, and locks it when busy or in feedback", () => {
+    expect(isKeyStepDisabled("setup", false)).toBe(false);
+    expect(isKeyStepDisabled("setup", true)).toBe(true);
+    expect(isKeyStepDisabled("chat", false)).toBe(false);
+    expect(isKeyStepDisabled("chat", true)).toBe(true);
+    expect(isKeyStepDisabled("feedback", false)).toBe(true);
+    expect(isKeyStepDisabled("feedback", true)).toBe(true);
+  });
+
+  it("allows URL parameter sync only during setup before the user picks a mode or resumes", () => {
+    expect(shouldApplyUrlSync("setup", false)).toBe(true);
+    expect(shouldApplyUrlSync("setup", true)).toBe(false);
+    expect(shouldApplyUrlSync("chat", false)).toBe(false);
+    expect(shouldApplyUrlSync("chat", true)).toBe(false);
+    expect(shouldApplyUrlSync("feedback", false)).toBe(false);
+  });
+
+  it("resolves missing-key alerts for the active provider and clears them once a key is stored", () => {
+    expect(resolvePracticeError(null, false, "anthropic")).toEqual({
+      activeError: null,
+      isMissingKeyError: false,
+    });
+
+    expect(resolvePracticeError({ kind: "missing-key" }, false, "anthropic")).toEqual({
+      activeError: formatMissingKeyMessage("anthropic"),
+      isMissingKeyError: true,
+    });
+    expect(formatMissingKeyMessage("anthropic")).toContain("Anthropic (Claude)");
+
+    expect(resolvePracticeError({ kind: "missing-key" }, true, "anthropic")).toEqual({
+      activeError: null,
+      isMissingKeyError: false,
+    });
+
+    expect(
+      resolvePracticeError({ kind: "message", text: "Error de red" }, false, "openai"),
+    ).toEqual({
+      activeError: "Error de red",
+      isMissingKeyError: false,
+    });
+  });
+
+  it("keeps Retomar sesión enabled even when no API key is stored", () => {
+    mockUseSessionDraft.mockReturnValue({
+      mode: "rentabilidad",
+      provider: "anthropic",
+      messages: [
+        { role: "user", content: START_MESSAGE },
+        { role: "assistant", content: "Caso ficticio: un gimnasio." },
+        { role: "user", content: "Separaría ingresos y costes." },
+      ],
+      seconds: 75,
+      notes: "Margen bruto",
+      savedAt: "2026-12-30T10:00:00.000Z",
+    });
+    mockUseDynamicModule
+      .mockReturnValueOnce(makeState({ status: "loading" }))
+      .mockReturnValueOnce(makeState({ status: "idle" }))
+      .mockReturnValueOnce(makeState({ status: "idle" }))
+      .mockReturnValueOnce(makeState({ status: "idle" }))
+      .mockReturnValueOnce(makeState({ status: "idle" }));
+
+    const out = renderToStaticMarkup(<PracticeApp />);
+    expect(out).toContain("Tienes una sesión sin terminar");
+    expect(out).toMatch(/<button(?![^>]*disabled)[^>]*>Retomar sesión<\/button>/);
+    expect(out).toMatch(/<button[^>]*disabled[^>]*>Empezar la práctica<\/button>/);
   });
 });
