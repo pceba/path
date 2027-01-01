@@ -48,6 +48,9 @@ const sampleApp: Application = {
   next_step_on: null,
   url: "https://example.test/jobs/alantra-1",
   notes: null,
+  contact_name: null,
+  contact_role: null,
+  contact_url_or_email: null,
   created_at: "2026-12-30T10:00:00.000Z",
   updated_at: "2026-12-30T10:00:00.000Z",
 };

@@ -8,6 +8,7 @@ import { matchCompany, type CompanyRef } from "@/lib/companies/match";
 import { INDUSTRY_LABELS } from "@/lib/postings/types";
 import { deadlineStatus } from "@/lib/tracker/insights";
 import { STAGES, STAGE_LABELS, type Application, type Stage } from "@/lib/tracker/types";
+import { getContactHref } from "@/lib/tracker/validate";
 import { formatDay } from "./ApplicationCard";
 import styles from "./tracker.module.css";
 
@@ -41,6 +42,7 @@ export function TrackerTable({
             <th scope="col">Fase</th>
             <th scope="col">Enviada</th>
             <th scope="col">Próximo paso</th>
+            <th scope="col">Contacto</th>
             <th scope="col">Notas</th>
             <th scope="col">
               <span className="sr-only">Acciones</span>
@@ -52,6 +54,8 @@ export function TrackerTable({
             const company = matchCompany(a.firm, companies);
             const deadline = deadlineStatus(a, today);
             const hasNext = Boolean(a.next_step || a.next_step_on);
+            const contactLink = getContactHref(a.contact_url_or_email);
+            const hasContact = Boolean(a.contact_name || a.contact_role || contactLink);
             const notePreview = a.notes?.trim() ? a.notes.trim().replace(/\s+/g, " ") : null;
 
             return (
@@ -133,6 +137,34 @@ export function TrackerTable({
                     </div>
                   ) : (
                     <span className={styles.tableMuted}>Sin apuntar</span>
+                  )}
+                </td>
+                <td className={styles.tableContactCell}>
+                  {hasContact ? (
+                    <div className={styles.tableContact}>
+                      {a.contact_name ? (
+                        <span className={styles.tableContactName}>{a.contact_name}</span>
+                      ) : null}
+                      {a.contact_role ? (
+                        <span className={styles.tableContactRole}>{a.contact_role}</span>
+                      ) : null}
+                      {contactLink ? (
+                        <a
+                          href={contactLink.href}
+                          className={styles.tableOfferLink}
+                          {...(contactLink.external
+                            ? { target: "_blank", rel: "noopener noreferrer" }
+                            : {})}
+                        >
+                          {contactLink.external ? "Ver perfil" : a.contact_url_or_email}
+                          {contactLink.external ? (
+                            <span className="sr-only"> de {a.contact_name ?? a.firm}</span>
+                          ) : null}
+                        </a>
+                      ) : null}
+                    </div>
+                  ) : (
+                    <span className={styles.tableMuted}>Sin contacto</span>
                   )}
                 </td>
                 <td className={styles.tableNotesCell}>

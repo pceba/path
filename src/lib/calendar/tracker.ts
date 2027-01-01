@@ -24,6 +24,9 @@ export function programmeToApplication(p: Programme, now: Date = new Date()): Ap
     next_step_on: p.closes,
     url: safeTrackerUrl(p.source_url),
     notes: null,
+    contact_name: null,
+    contact_role: null,
+    contact_url_or_email: null,
     created_at: iso,
     updated_at: iso,
   };

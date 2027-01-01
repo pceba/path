@@ -23,6 +23,9 @@ const app = (over: Partial<Application>): Application => ({
   next_step_on: null,
   url: null,
   notes: null,
+  contact_name: null,
+  contact_role: null,
+  contact_url_or_email: null,
   created_at: "",
   updated_at: "",
   ...over,
@@ -77,6 +80,26 @@ describe("normalizeSearchText and filterByQuery", () => {
     expect(filterByQuery(list, "sofia").map((a) => a.id)).toEqual(["3"]);
     expect(filterByQuery(list, "curriculum").map((a) => a.id)).toEqual(["3"]);
     expect(filterByQuery(list, "inexistente")).toEqual([]);
+  });
+
+  it("matches case- and accent-insensitively across contact_name and contact_role", () => {
+    const list = [
+      app({
+        id: "1",
+        firm: "McKinsey",
+        contact_name: "Sofía Martín",
+        contact_role: "Alumni referencia",
+      }),
+      app({
+        id: "2",
+        firm: "Bain",
+        contact_name: "Carlos Ruiz",
+        contact_role: "Recruiter Campus",
+      }),
+    ];
+    expect(filterByQuery(list, "sofia martin").map((a) => a.id)).toEqual(["1"]);
+    expect(filterByQuery(list, "alumni").map((a) => a.id)).toEqual(["1"]);
+    expect(filterByQuery(list, "recruiter").map((a) => a.id)).toEqual(["2"]);
   });
 
   it("combines sector and search filters", () => {
@@ -166,13 +189,26 @@ describe("deadlineStatus", () => {
 describe("toCsv", () => {
   it("quotes cells, escapes quotes and defuses spreadsheet formulas", () => {
     const csv = toCsv(
-      [app({ firm: 'A, "B"', notes: "=HYPERLINK(1)", industry: "ai" })],
+      [
+        app({
+          firm: 'A, "B"',
+          notes: "=HYPERLINK(1)",
+          industry: "ai",
+          contact_name: "+Ana, López",
+          contact_role: "@Recruiter",
+          contact_url_or_email: "-ana@empresa.es",
+        }),
+      ],
       () => "Inteligencia artificial",
     );
     const [header, row] = csv.trim().split("\r\n");
     expect(header).toContain("Empresa,Sector");
+    expect(header).toContain("Nombre del contacto,Rol o relación,Correo o perfil");
     expect(row).toContain('"A, ""B"""');
     expect(row).toContain("'=HYPERLINK(1)");
+    expect(row).toContain('"\'+Ana, López"');
+    expect(row).toContain("'@Recruiter");
+    expect(row).toContain("'-ana@empresa.es");
     expect(row).toContain("Inteligencia artificial");
     expect(row).toContain("Enviada");
   });

@@ -19,6 +19,9 @@ export function firmToApplication(firm: TrackedFirm, now: Date = new Date()): Ap
     next_step_on: null,
     url: firm.careers,
     notes: null,
+    contact_name: null,
+    contact_role: null,
+    contact_url_or_email: null,
     created_at: iso,
     updated_at: iso,
   };

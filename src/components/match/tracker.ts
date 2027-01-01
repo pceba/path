@@ -22,6 +22,9 @@ export function matchPostingToApplication(p: Posting, now: Date = new Date()): A
     next_step_on: null,
     url: safeTrackerUrl(p.source_url),
     notes: null,
+    contact_name: null,
+    contact_role: null,
+    contact_url_or_email: null,
     created_at: iso,
     updated_at: iso,
   };

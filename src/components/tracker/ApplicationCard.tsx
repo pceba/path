@@ -7,6 +7,7 @@ import { matchCompany, type CompanyRef } from "@/lib/companies/match";
 import { INDUSTRY_LABELS } from "@/lib/postings/types";
 import type { Deadline } from "@/lib/tracker/insights";
 import type { Application } from "@/lib/tracker/types";
+import { getContactHref } from "@/lib/tracker/validate";
 import styles from "./application-card.module.css";
 
 const dateFmt = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short" });
@@ -16,7 +17,17 @@ export function formatDay(iso: string): string {
 
 type CardApplication = Pick<
   Application,
-  "firm" | "industry" | "role" | "applied_on" | "next_step" | "next_step_on" | "url" | "notes"
+  | "firm"
+  | "industry"
+  | "role"
+  | "applied_on"
+  | "next_step"
+  | "next_step_on"
+  | "url"
+  | "notes"
+  | "contact_name"
+  | "contact_role"
+  | "contact_url_or_email"
 >;
 
 /**
@@ -40,6 +51,8 @@ export function ApplicationCard({
 }) {
   const company = matchCompany(a.firm, companies);
   const hasNext = Boolean(a.next_step || a.next_step_on);
+  const contactLink = getContactHref(a.contact_url_or_email);
+  const hasContact = Boolean(a.contact_name || a.contact_role || contactLink);
   const notePreview = a.notes?.trim() ? a.notes.trim().replace(/\s+/g, " ") : null;
   return (
     <>
@@ -90,6 +103,35 @@ export function ApplicationCard({
           <p className={styles.nextText}>Sin apuntar</p>
         )}
       </div>
+      {hasContact ? (
+        <div className={styles.contact} data-testid="card-contact">
+          <Icon name="users" size={14} />
+          <span className="sr-only">Contacto: </span>
+          <div className={styles.contactBody}>
+            {a.contact_name || a.contact_role ? (
+              <span className={styles.contactMeta}>
+                {a.contact_name ? (
+                  <span className={styles.contactName}>{a.contact_name}</span>
+                ) : null}
+                {a.contact_name && a.contact_role ? <span aria-hidden="true">, </span> : null}
+                {a.contact_role ? <span>{a.contact_role}</span> : null}
+              </span>
+            ) : null}
+            {contactLink ? (
+              <a
+                href={contactLink.href}
+                className={styles.contactLink}
+                {...(contactLink.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              >
+                {contactLink.external ? "Ver perfil" : a.contact_url_or_email}
+                {contactLink.external ? (
+                  <span className="sr-only"> de {a.contact_name ?? a.firm}</span>
+                ) : null}
+              </a>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
       {notePreview ? (
         <p className={styles.notes} title={notePreview} data-testid="card-notes">
           <Icon name="type-guide" size={14} />

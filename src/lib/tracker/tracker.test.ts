@@ -2,12 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { groupByStage, upcomingSteps } from "./derive";
 import { sanitizeStored } from "./store";
 import type { Application } from "./types";
-import { validateDraft } from "./validate";
+import { getContactHref, validateDraft } from "./validate";
 
 const createClient = vi.fn();
 vi.mock("@/lib/supabase/server", () => ({ createClient: () => createClient() }));
 
-import { moveApplication } from "./actions";
+import { importApplications, moveApplication } from "./actions";
 
 const base = { firm: "McKinsey", stage: "enviada" };
 
@@ -40,6 +40,84 @@ describe("validateDraft", () => {
   it("tolerates non-object input", () => {
     expect(validateDraft(null).ok).toBe(false);
   });
+  it("validates primary contact fields, converts blanks to null, and enforces length and format", () => {
+    const blank = validateDraft({
+      ...base,
+      contact_name: "   ",
+      contact_role: "",
+      contact_url_or_email: "  ",
+    });
+    expect(blank).toMatchObject({
+      ok: true,
+      value: { contact_name: null, contact_role: null, contact_url_or_email: null },
+    });
+
+    const withEmail = validateDraft({
+      ...base,
+      contact_name: " Ana López ",
+      contact_role: " Recruiter ",
+      contact_url_or_email: " ana@mckinsey.com ",
+    });
+    expect(withEmail).toMatchObject({
+      ok: true,
+      value: {
+        contact_name: "Ana López",
+        contact_role: "Recruiter",
+        contact_url_or_email: "ana@mckinsey.com",
+      },
+    });
+
+    const withHttps = validateDraft({
+      ...base,
+      contact_url_or_email: "https://www.linkedin.com/in/ana-lopez",
+    });
+    expect(withHttps).toMatchObject({
+      ok: true,
+      value: { contact_url_or_email: "https://www.linkedin.com/in/ana-lopez" },
+    });
+
+    const tooLong = validateDraft({
+      ...base,
+      contact_name: "a".repeat(121),
+      contact_role: "r".repeat(81),
+      contact_url_or_email: `https://example.test/${"x".repeat(240)}`,
+    });
+    expect(tooLong.ok).toBe(false);
+    if (!tooLong.ok) {
+      expect(Object.keys(tooLong.errors).sort()).toEqual([
+        "contact_name",
+        "contact_role",
+        "contact_url_or_email",
+      ]);
+    }
+
+    expect(validateDraft({ ...base, contact_url_or_email: "http://linkedin.com/in/a" }).ok).toBe(
+      false,
+    );
+    expect(validateDraft({ ...base, contact_url_or_email: "javascript:alert(1)" }).ok).toBe(false);
+    expect(validateDraft({ ...base, contact_url_or_email: "not-an-email" }).ok).toBe(false);
+    expect(validateDraft({ ...base, contact_url_or_email: "ana@domain" }).ok).toBe(false);
+    expect(validateDraft({ ...base, contact_url_or_email: "https://example.com/a b" }).ok).toBe(
+      false,
+    );
+  });
+});
+
+describe("getContactHref", () => {
+  it("returns safe mailto: and https:// link descriptors and rejects unsafe values", () => {
+    expect(getContactHref("ana@empresa.es")).toEqual({
+      href: "mailto:ana@empresa.es",
+      external: false,
+    });
+    expect(getContactHref("https://www.linkedin.com/in/ana")).toEqual({
+      href: "https://www.linkedin.com/in/ana",
+      external: true,
+    });
+    expect(getContactHref(null)).toBeNull();
+    expect(getContactHref("   ")).toBeNull();
+    expect(getContactHref("javascript:alert(1)")).toBeNull();
+    expect(getContactHref("http://insecure.test")).toBeNull();
+  });
 });
 
 describe("sanitizeStored", () => {
@@ -51,6 +129,35 @@ describe("sanitizeStored", () => {
     expect(items.map((i) => i.firm)).toEqual(["A", "B"]);
     expect(items[1]?.id).toBe("x");
     expect(items[0]?.id).toBeTruthy();
+  });
+  it("defaults missing contact keys to null for legacy path.applications.v1 entries", () => {
+    const items = sanitizeStored({
+      version: 1,
+      items: [
+        { id: "legacy-1", firm: "McKinsey", stage: "enviada" },
+        {
+          id: "new-1",
+          firm: "Bain",
+          stage: "entrevista",
+          contact_name: "Carlos Ruiz",
+          contact_role: "Alumni",
+          contact_url_or_email: "carlos@bain.com",
+        },
+      ],
+    });
+    expect(items).toHaveLength(2);
+    expect(items[0]).toMatchObject({
+      id: "legacy-1",
+      contact_name: null,
+      contact_role: null,
+      contact_url_or_email: null,
+    });
+    expect(items[1]).toMatchObject({
+      id: "new-1",
+      contact_name: "Carlos Ruiz",
+      contact_role: "Alumni",
+      contact_url_or_email: "carlos@bain.com",
+    });
   });
   it("returns [] for garbage", () => {
     expect(sanitizeStored("x")).toEqual([]);
@@ -69,6 +176,9 @@ const app = (over: Partial<Application>): Application => ({
   next_step_on: null,
   url: null,
   notes: null,
+  contact_name: null,
+  contact_role: null,
+  contact_url_or_email: null,
   created_at: "",
   updated_at: "",
   ...over,
@@ -164,5 +274,72 @@ describe("moveApplication", () => {
     const otherStage = await moveApplication(validId, "entrevista", "2026-12-01");
     expect(otherStage.error).toBeNull();
     expect(patches).toEqual([{ stage: "entrevista" }]);
+  });
+});
+
+describe("importApplications", () => {
+  beforeEach(() => createClient.mockReset());
+
+  it("imports local applications including primary contact fields into Supabase", async () => {
+    const inserted: unknown[] = [];
+    let selectedCols = "";
+    createClient.mockResolvedValue({
+      auth: { getUser: async () => ({ data: { user: { id: "u1" } } }) },
+      from: () => ({
+        insert: (rows: unknown[]) => {
+          inserted.push(...rows);
+          return {
+            select: async (cols: string) => {
+              selectedCols = cols;
+              return {
+                data: rows.map((r, i) => ({
+                  ...(r as Record<string, unknown>),
+                  id: `id-${i}`,
+                  created_at: "2027-01-01T00:00:00Z",
+                  updated_at: "2027-01-01T00:00:00Z",
+                })),
+                error: null,
+              };
+            },
+          };
+        },
+      }),
+    });
+
+    const res = await importApplications([
+      {
+        firm: "McKinsey",
+        stage: "entrevista",
+        contact_name: "Ana López",
+        contact_role: "Recruiter",
+        contact_url_or_email: "ana@mckinsey.com",
+      },
+      { firm: "Legacy Corp", stage: "interes" },
+    ]);
+
+    expect(res.error).toBeNull();
+    expect(selectedCols).toContain("contact_name");
+    expect(selectedCols).toContain("contact_role");
+    expect(selectedCols).toContain("contact_url_or_email");
+    expect(inserted).toEqual([
+      expect.objectContaining({
+        firm: "McKinsey",
+        contact_name: "Ana López",
+        contact_role: "Recruiter",
+        contact_url_or_email: "ana@mckinsey.com",
+      }),
+      expect.objectContaining({
+        firm: "Legacy Corp",
+        contact_name: null,
+        contact_role: null,
+        contact_url_or_email: null,
+      }),
+    ]);
+    expect(res.items?.[0]).toMatchObject({
+      firm: "McKinsey",
+      contact_name: "Ana López",
+      contact_role: "Recruiter",
+      contact_url_or_email: "ana@mckinsey.com",
+    });
   });
 });

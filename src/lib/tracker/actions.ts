@@ -11,7 +11,7 @@ type ItemResult = { error: string | null; item?: Application };
 type ItemsResult = { error: string | null; items?: Application[] };
 
 const COLUMNS =
-  "id, firm, industry, role, stage, applied_on, next_step, next_step_on, url, notes, created_at, updated_at";
+  "id, firm, industry, role, stage, applied_on, next_step, next_step_on, url, notes, contact_name, contact_role, contact_url_or_email, created_at, updated_at";
 const MAX_IMPORT = 200;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

@@ -69,6 +69,9 @@ function toDraft(a: Application): ApplicationDraft {
     next_step_on: a.next_step_on,
     url: a.url,
     notes: a.notes,
+    contact_name: a.contact_name,
+    contact_role: a.contact_role,
+    contact_url_or_email: a.contact_url_or_email,
   };
 }
 
@@ -434,7 +437,7 @@ export function TrackerView({
                       hideLabel={false}
                       value={query}
                       onChange={handleSearchChange}
-                      placeholder="Empresa, puesto, paso o notas…"
+                      placeholder="Empresa, puesto, contacto, paso o notas…"
                     />
                   </div>
                   <SortSelect

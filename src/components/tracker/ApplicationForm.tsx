@@ -176,6 +176,42 @@ export function ApplicationForm({
         </Field>
       </fieldset>
 
+      <fieldset className={`${styles.group} ${styles.groupFull}`}>
+        <legend className={styles.legend}>Contacto</legend>
+        <Field id="f-contact-name" label="Nombre del contacto" error={errors.contact_name}>
+          <Input
+            id="f-contact-name"
+            name="contact_name"
+            defaultValue={val(start.contact_name)}
+            maxLength={LIMITS.contactName}
+            placeholder="Ej.: Ana López"
+          />
+        </Field>
+        <Field id="f-contact-role" label="Rol o relación" error={errors.contact_role}>
+          <Input
+            id="f-contact-role"
+            name="contact_role"
+            defaultValue={val(start.contact_role)}
+            maxLength={LIMITS.contactRole}
+            placeholder="Ej.: Recruiter o alumni"
+          />
+        </Field>
+        <Field
+          id="f-contact-url-or-email"
+          label="Correo o perfil"
+          hint="Correo o enlace https://"
+          error={errors.contact_url_or_email}
+        >
+          <Input
+            id="f-contact-url-or-email"
+            name="contact_url_or_email"
+            defaultValue={val(start.contact_url_or_email)}
+            maxLength={LIMITS.contactUrlOrEmail}
+            placeholder="ana@empresa.com o https://…"
+          />
+        </Field>
+      </fieldset>
+
       <Field id="f-notes" label="Notas" error={errors.notes}>
         <textarea
           id="f-notes"

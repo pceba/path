@@ -35,6 +35,9 @@ export const LIMITS = {
   nextStep: 80,
   url: 500,
   notes: 2000,
+  contactName: 120,
+  contactRole: 80,
+  contactUrlOrEmail: 254,
 } as const;
 
 /** What the user types / what is stored, minus bookkeeping. Empty optionals are `null`. */
@@ -48,6 +51,9 @@ export interface ApplicationDraft {
   next_step_on: string | null; // YYYY-MM-DD
   url: string | null;
   notes: string | null;
+  contact_name: string | null;
+  contact_role: string | null;
+  contact_url_or_email: string | null;
 }
 
 export interface Application extends ApplicationDraft {
@@ -66,4 +72,7 @@ export const EMPTY_DRAFT: ApplicationDraft = {
   next_step_on: null,
   url: null,
   notes: null,
+  contact_name: null,
+  contact_role: null,
+  contact_url_or_email: null,
 };

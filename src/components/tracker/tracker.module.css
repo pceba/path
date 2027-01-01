@@ -337,7 +337,8 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: var(--space-10);
   }
-  .form > :not(fieldset) {
+  .form > :not(fieldset),
+  .groupFull {
     grid-column: 1 / -1;
   }
 }
@@ -486,7 +487,7 @@
 }
 .table {
   width: 100%;
-  min-inline-size: 56rem;
+  min-inline-size: 60rem;
   border-collapse: collapse;
   font-size: var(--text-sm);
   line-height: 1.45;
@@ -586,6 +587,24 @@
 }
 .tableNextText {
   color: var(--color-text-body);
+}
+.tableContactCell {
+  min-inline-size: 10rem;
+  max-inline-size: 14rem;
+}
+.tableContact {
+  display: grid;
+  gap: var(--space-0-5);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.tableContactName {
+  font-weight: 600;
+  color: var(--color-text);
+}
+.tableContactRole {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
 }
 .tableNotesCell {
   max-inline-size: 14rem;

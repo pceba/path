@@ -97,6 +97,45 @@
   color: var(--color-text-muted);
 }
 
+.contact {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1-5);
+  margin: 0 var(--space-3) var(--space-3);
+  padding: 0 var(--space-1);
+  min-inline-size: 0;
+  font: 400 var(--text-xs) / 1.4 var(--font-sans);
+  color: var(--color-text-muted);
+}
+.contact svg {
+  flex: none;
+  margin-block-start: 0.15rem;
+}
+.contactBody {
+  display: grid;
+  gap: var(--space-0-5);
+  min-inline-size: 0;
+}
+.contactMeta {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.contactName {
+  font-weight: 600;
+  color: var(--color-text);
+}
+.contactLink {
+  inline-size: fit-content;
+  color: var(--color-accent);
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+.contactLink:focus-visible {
+  outline: var(--focus-ring-w) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+  border-radius: var(--radius-xs);
+}
+
 .notes {
   display: flex;
   align-items: center;

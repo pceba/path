@@ -12,11 +12,30 @@ export type DraftErrors = Partial<Record<keyof ApplicationDraft, string>>;
 type ValidationResult = { ok: true; value: ApplicationDraft } | { ok: false; errors: DraftErrors };
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 export function isValidDate(value: string): boolean {
   if (!DATE_RE.test(value)) return false;
   const d = new Date(`${value}T00:00:00Z`);
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
+}
+
+function isValidHttpsUrl(value: string): boolean {
+  return /^https:\/\//i.test(value) && !/\s/.test(value) && URL.canParse(value);
+}
+
+/**
+ * Resolves a stored `contact_url_or_email` into a safe `https://` or `mailto:` link descriptor.
+ * Returns `null` when empty or not a valid https URL or email address.
+ */
+export function getContactHref(
+  value: string | null | undefined,
+): { href: string; external: boolean } | null {
+  const trimmed = typeof value === "string" ? value.trim() : "";
+  if (trimmed === "" || trimmed.length > LIMITS.contactUrlOrEmail) return null;
+  if (isValidHttpsUrl(trimmed)) return { href: trimmed, external: true };
+  if (EMAIL_RE.test(trimmed)) return { href: `mailto:${trimmed}`, external: false };
+  return null;
 }
 
 const str = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
@@ -29,7 +48,11 @@ export function validateDraft(input: unknown): ValidationResult {
   const v = (typeof input === "object" && input !== null ? input : {}) as Record<string, unknown>;
   const errors: DraftErrors = {};
 
-  const optional = (key: "role" | "next_step" | "notes", max: number, label: string) => {
+  const optional = (
+    key: "role" | "next_step" | "notes" | "contact_name" | "contact_role",
+    max: number,
+    label: string,
+  ) => {
     const text = str(v[key]);
     if (text.length > max) errors[key] = `${label}: máximo ${max} caracteres.`;
     return text === "" ? null : text;
@@ -61,9 +84,21 @@ export function validateDraft(input: unknown): ValidationResult {
   const urlRaw = str(v.url);
   if (urlRaw !== "") {
     if (urlRaw.length > LIMITS.url) errors.url = `Enlace: máximo ${LIMITS.url} caracteres.`;
-    else if (!/^https:\/\//i.test(urlRaw) || !URL.canParse(urlRaw))
-      errors.url = "El enlace debe empezar por https://";
+    else if (!isValidHttpsUrl(urlRaw)) errors.url = "El enlace debe empezar por https://";
     else url = urlRaw;
+  }
+
+  let contactUrlOrEmail: string | null = null;
+  const contactUrlOrEmailRaw = str(v.contact_url_or_email);
+  if (contactUrlOrEmailRaw !== "") {
+    if (contactUrlOrEmailRaw.length > LIMITS.contactUrlOrEmail) {
+      errors.contact_url_or_email = `Correo o perfil: máximo ${LIMITS.contactUrlOrEmail} caracteres.`;
+    } else if (!isValidHttpsUrl(contactUrlOrEmailRaw) && !EMAIL_RE.test(contactUrlOrEmailRaw)) {
+      errors.contact_url_or_email =
+        "Introduce un correo válido o un enlace que empiece por https://";
+    } else {
+      contactUrlOrEmail = contactUrlOrEmailRaw;
+    }
   }
 
   const value: ApplicationDraft = {
@@ -76,6 +111,9 @@ export function validateDraft(input: unknown): ValidationResult {
     next_step_on: date("next_step_on"),
     url,
     notes: optional("notes", LIMITS.notes, "Notas"),
+    contact_name: optional("contact_name", LIMITS.contactName, "Nombre del contacto"),
+    contact_role: optional("contact_role", LIMITS.contactRole, "Rol o relación"),
+    contact_url_or_email: contactUrlOrEmail,
   };
   return Object.keys(errors).length > 0 ? { ok: false, errors } : { ok: true, value };
 }

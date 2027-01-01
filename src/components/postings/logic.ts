@@ -83,6 +83,9 @@ export function postingToApplication(p: Posting, now: Date = new Date()): Applic
     next_step_on: null,
     url: p.source_url.length <= 500 ? p.source_url : null,
     notes: null,
+    contact_name: null,
+    contact_role: null,
+    contact_url_or_email: null,
     created_at: iso,
     updated_at: iso,
   };
