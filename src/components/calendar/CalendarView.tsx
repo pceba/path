@@ -134,25 +134,71 @@ function formatDateRange(p: Pick<Programme, "opens" | "closes">): string {
   return `${opens}, ${closes}`;
 }
 
-function Row({
-  p,
-  status,
-  watched,
-  adding,
-  trackedStage,
-  onToggleWatch,
-  onAddToTracker,
-  heading = "h3",
-}: {
+type RowActionProps = {
   p: Programme;
-  status: Status;
   watched: boolean;
   adding: boolean;
   trackedStage?: Stage;
   onToggleWatch: () => void;
   onAddToTracker: () => void;
+};
+
+function ProgrammeActions({
+  p,
+  watched,
+  adding,
+  trackedStage,
+  onToggleWatch,
+  onAddToTracker,
+  addVariant,
+  includeAddFirmSrOnly = false,
+  showCalendarButton = false,
+  showCheckedAt = false,
+}: RowActionProps & {
+  addVariant: "secondary" | "ghost";
+  includeAddFirmSrOnly?: boolean;
+  showCalendarButton?: boolean;
+  showCheckedAt?: boolean;
+}) {
+  return (
+    <div className={styles.actions}>
+      <WatchButton p={p} watched={watched} onToggle={onToggleWatch} />
+      {trackedStage ? (
+        <TrackedStatus
+          stage={trackedStage}
+          contextLabel={`${p.firm}, ${PROGRAMME_LABELS[p.programme]}`}
+        />
+      ) : (
+        <Button variant={addVariant} disabled={adding} onClick={onAddToTracker}>
+          Añadir a candidaturas
+          {includeAddFirmSrOnly ? <span className="sr-only"> ({p.firm})</span> : null}
+        </Button>
+      )}
+      {showCalendarButton ? (
+        <Button variant="ghost" onClick={() => downloadIcs(p)}>
+          Añadir al calendario
+        </Button>
+      ) : null}
+      <a className={styles.source} href={p.source_url} target="_blank" rel="noopener noreferrer">
+        Web oficial
+        <span className="sr-only"> de {p.firm} (se abre en una pestaña nueva)</span>
+      </a>
+      {showCheckedAt ? (
+        <p className={styles.cardChecked}>Comprobado el {formatDate(p.checked_at)}.</p>
+      ) : null}
+    </div>
+  );
+}
+
+function Row({
+  status,
+  heading = "h3",
+  ...actionProps
+}: RowActionProps & {
+  status: Status;
   heading?: "h3" | "h4";
 }) {
+  const { p } = actionProps;
   const dated = p.opens !== null || p.closes !== null;
   return (
     <li className={styles.card}>
@@ -166,30 +212,53 @@ function Row({
         </p>
         <p className={styles.note}>{p.status_note}</p>
       </div>
-      <div className={styles.actions}>
-        <WatchButton p={p} watched={watched} onToggle={onToggleWatch} />
-        {trackedStage ? (
-          <TrackedStatus
-            stage={trackedStage}
-            contextLabel={`${p.firm}, ${PROGRAMME_LABELS[p.programme]}`}
-          />
-        ) : (
-          <Button variant="secondary" disabled={adding} onClick={onAddToTracker}>
-            Añadir a candidaturas
-          </Button>
-        )}
-        {dated ? (
-          <Button variant="ghost" onClick={() => downloadIcs(p)}>
-            Añadir al calendario
-          </Button>
-        ) : null}
-        <a className={styles.source} href={p.source_url} target="_blank" rel="noopener noreferrer">
-          Web oficial
-          <span className="sr-only"> de {p.firm} (se abre en una pestaña nueva)</span>
-        </a>
-        <p className={styles.cardChecked}>Comprobado el {formatDate(p.checked_at)}.</p>
-      </div>
+      <ProgrammeActions
+        {...actionProps}
+        addVariant="secondary"
+        showCalendarButton={dated}
+        showCheckedAt
+      />
     </li>
+  );
+}
+
+function DatedRowList({
+  rows,
+  className,
+  heading = "h3",
+  statusFor,
+  watchedSet,
+  addingKeys,
+  getProgrammeStage,
+  onToggleWatch,
+  onAddToTracker,
+}: {
+  rows: readonly Programme[];
+  className?: string;
+  heading?: "h3" | "h4";
+  statusFor: (p: Programme) => Status;
+  watchedSet: ReadonlySet<string>;
+  addingKeys: ReadonlySet<string>;
+  getProgrammeStage: (p: Programme) => Stage | undefined;
+  onToggleWatch: (p: Programme) => void;
+  onAddToTracker: (p: Programme) => void;
+}) {
+  return (
+    <ul className={className}>
+      {rows.map((p) => (
+        <Row
+          key={`${p.firm}-${p.programme}`}
+          p={p}
+          status={statusFor(p)}
+          watched={watchedSet.has(programmeKey(p))}
+          adding={addingKeys.has(programmeKey(p))}
+          trackedStage={getProgrammeStage(p)}
+          onToggleWatch={() => onToggleWatch(p)}
+          onAddToTracker={() => onAddToTracker(p)}
+          heading={heading}
+        />
+      ))}
+    </ul>
   );
 }
 
@@ -197,21 +266,8 @@ function Row({
  * Programme without published dates: name, kind, the official page. No "Sin fechas" tag and no
  * disabled calendar button: the single notice above says it once.
  */
-function CompactRow({
-  p,
-  watched,
-  adding,
-  trackedStage,
-  onToggleWatch,
-  onAddToTracker,
-}: {
-  p: Programme;
-  watched: boolean;
-  adding: boolean;
-  trackedStage?: Stage;
-  onToggleWatch: () => void;
-  onAddToTracker: () => void;
-}) {
+function CompactRow(actionProps: RowActionProps) {
+  const { p } = actionProps;
   return (
     <li className={styles.card}>
       <div className={styles.cardHead}>
@@ -220,24 +276,7 @@ function CompactRow({
       <div className={styles.cardBody}>
         <p className={styles.note}>{p.status_note}</p>
       </div>
-      <div className={styles.actions}>
-        <WatchButton p={p} watched={watched} onToggle={onToggleWatch} />
-        {trackedStage ? (
-          <TrackedStatus
-            stage={trackedStage}
-            contextLabel={`${p.firm}, ${PROGRAMME_LABELS[p.programme]}`}
-          />
-        ) : (
-          <Button variant="ghost" disabled={adding} onClick={onAddToTracker}>
-            Añadir a candidaturas
-            <span className="sr-only"> ({p.firm})</span>
-          </Button>
-        )}
-        <a className={styles.source} href={p.source_url} target="_blank" rel="noopener noreferrer">
-          Web oficial
-          <span className="sr-only"> de {p.firm} (se abre en una pestaña nueva)</span>
-        </a>
-      </div>
+      <ProgrammeActions {...actionProps} addVariant="ghost" includeAddFirmSrOnly />
     </li>
   );
 }
@@ -451,6 +490,14 @@ function CalendarBody({
   const dated = rows.filter((p) => p.opens || p.closes);
   const undated = rows.filter((p) => !p.opens && !p.closes);
   const statusFor = (p: Programme): Status => (today ? statusOf(p, today) : "nodates");
+  const datedListProps = {
+    statusFor,
+    watchedSet,
+    addingKeys,
+    getProgrammeStage: tracked.getProgrammeStage,
+    onToggleWatch: handleToggleWatch,
+    onAddToTracker: (p: Programme) => void handleAddToTracker(p),
+  };
   const activeIndustryTitle = industry ? (getIndustryMeta(industry)?.title ?? null) : null;
   const eventsHref = industry ? `/eventos?industria=${industry}` : "/eventos";
 
@@ -563,38 +610,20 @@ function CalendarBody({
                 {groupByMonth(dated).map((g) => (
                   <div key={g.key} className={styles.monthGroup}>
                     <h3 className={styles.month}>{g.label}</h3>
-                    <ul className={styles.cards}>
-                      {g.rows.map((p) => (
-                        <Row
-                          key={`${p.firm}-${p.programme}`}
-                          p={p}
-                          status={statusFor(p)}
-                          watched={watchedSet.has(programmeKey(p))}
-                          adding={addingKeys.has(programmeKey(p))}
-                          trackedStage={tracked.getProgrammeStage(p)}
-                          onToggleWatch={() => handleToggleWatch(p)}
-                          onAddToTracker={() => void handleAddToTracker(p)}
-                          heading="h4"
-                        />
-                      ))}
-                    </ul>
+                    <DatedRowList
+                      rows={g.rows}
+                      className={styles.cards}
+                      heading="h4"
+                      {...datedListProps}
+                    />
                   </div>
                 ))}
               </div>
-              <ul className={`${styles.cards} ${styles.desktopOnly}`}>
-                {dated.map((p) => (
-                  <Row
-                    key={`${p.firm}-${p.programme}`}
-                    p={p}
-                    status={statusFor(p)}
-                    watched={watchedSet.has(programmeKey(p))}
-                    adding={addingKeys.has(programmeKey(p))}
-                    trackedStage={tracked.getProgrammeStage(p)}
-                    onToggleWatch={() => handleToggleWatch(p)}
-                    onAddToTracker={() => void handleAddToTracker(p)}
-                  />
-                ))}
-              </ul>
+              <DatedRowList
+                rows={dated}
+                className={`${styles.cards} ${styles.desktopOnly}`}
+                {...datedListProps}
+              />
             </section>
           ) : !effectiveOnlyWatched ? (
             <EmptyState
