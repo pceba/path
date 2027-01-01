@@ -1,15 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { INDUSTRIES, SECTION_SLUGS } from "../../../content/catalog";
+import { aggregateStudyState, ALL_STUDY_KEYS, STUDY_STORAGE_KEY_LIST } from "./aggregate";
 import {
-  aggregateStudyState,
-  ALL_STUDY_KEYS,
   exportAllStudyData,
   exportStudyNotesMarkdown,
   importAllStudyData,
   parseStudyBackup,
   resetAllStudyData,
-  STUDY_STORAGE_KEY_LIST,
-} from "./aggregate";
+} from "./backup";
 import type { StorageLike } from "./planner";
 
 function createMemoryStorage(initial: Record<string, string> = {}): StorageLike & {
