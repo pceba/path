@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { requireOnboardedAccount } from "../onboarding";
+import { FollowedImportBanner } from "@/components/companies/FollowedImportBanner";
+import { FollowedList } from "@/components/companies/FollowedList";
+import followedStyles from "@/components/companies/followed-list.module.css";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Notice } from "@/components/ui/Notice";
@@ -7,22 +10,21 @@ import { Page } from "@/components/ui/Page";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SavedImportBanner } from "@/components/postings/SavedImportBanner";
 import { SavedList } from "@/components/postings/SavedList";
-import { fetchSavedItems } from "@/lib/saved/query";
+import { fetchFollowedCompanies, fetchSavedItems } from "@/lib/saved/query";
 import { fetchTrackedRefs } from "@/lib/tracker/query";
 
-export const metadata: Metadata = { title: "Ofertas guardadas", robots: { index: false } };
+export const metadata: Metadata = { title: "Guardados", robots: { index: false } };
 
 /**
- * The postings the visitor saved with «Guardar oferta». They keep the link to the original
- * posting, its title and its company, nothing else; from here they can be removed or moved to
- * the application tracker. Signed-out visitors never reach it (the proxy sends everything under
- * /cuenta to sign-in).
+ * The employers followed with «Seguir empresa» and the postings saved with «Guardar oferta».
+ * Signed-out visitors never reach it (the proxy sends everything under /cuenta to sign-in).
  */
 export default async function GuardadosPage() {
   const { supabase } = await requireOnboardedAccount("/cuenta/guardados");
 
-  const [items, trackedRefs] = await Promise.all([
+  const [items, followed, trackedRefs] = await Promise.all([
     fetchSavedItems(supabase),
+    fetchFollowedCompanies(supabase),
     fetchTrackedRefs(supabase),
   ]);
 
@@ -30,29 +32,65 @@ export default async function GuardadosPage() {
     <Page wide>
       <PageHeader
         trail={[{ href: "/cuenta", label: "Mi cuenta" }]}
-        title="Ofertas guardadas"
-        lead="Las ofertas que has guardado, con el enlace al anuncio original. Quita las que ya no te interesan o pasa una a tus candidaturas cuando decidas presentarte."
+        title="Guardados"
+        lead="Las empresas que sigues y las ofertas que has guardado. Quita las que ya no te interesan o pasa una oferta a tus candidaturas cuando decidas presentarte."
       />
 
+      <FollowedImportBanner />
       <SavedImportBanner />
 
-      {items === null ? (
-        <Notice tone="alert">No hemos podido leer tus ofertas guardadas. Recarga la página.</Notice>
-      ) : items.length === 0 ? (
-        <EmptyState
-          headingLevel="h2"
-          title="Aún no has guardado ninguna oferta"
-          action={
-            <ButtonLink href="/ofertas" variant="primary">
-              Ver ofertas
-            </ButtonLink>
-          }
-        >
-          Pulsa «Guardar oferta» en cualquier oferta y la verás aquí.
-        </EmptyState>
-      ) : (
-        <SavedList items={items} trackedRefs={trackedRefs} />
-      )}
+      <div className={followedStyles.sections}>
+        <section aria-labelledby="empresas-seguidas" className={followedStyles.section}>
+          <h2 id="empresas-seguidas" className={followedStyles.sectionTitle}>
+            Empresas seguidas
+          </h2>
+          {followed === null ? (
+            <Notice tone="alert">
+              No hemos podido leer tus empresas seguidas. Recarga la página.
+            </Notice>
+          ) : followed.length === 0 ? (
+            <EmptyState
+              headingLevel="h3"
+              title="Aún no sigues ninguna empresa"
+              action={
+                <ButtonLink href="/empresas" variant="secondary">
+                  Explorar empresas
+                </ButtonLink>
+              }
+            >
+              Pulsa «Seguir empresa» en cualquier ficha para tenerla aquí y recibir avisos cuando
+              publique vacantes.
+            </EmptyState>
+          ) : (
+            <FollowedList companies={followed} />
+          )}
+        </section>
+
+        <section aria-labelledby="ofertas-guardadas" className={followedStyles.section}>
+          <h2 id="ofertas-guardadas" className={followedStyles.sectionTitle}>
+            Ofertas guardadas
+          </h2>
+          {items === null ? (
+            <Notice tone="alert">
+              No hemos podido leer tus ofertas guardadas. Recarga la página.
+            </Notice>
+          ) : items.length === 0 ? (
+            <EmptyState
+              headingLevel="h3"
+              title="Aún no has guardado ninguna oferta"
+              action={
+                <ButtonLink href="/ofertas" variant="primary">
+                  Ver ofertas
+                </ButtonLink>
+              }
+            >
+              Pulsa «Guardar oferta» en cualquier oferta y la verás aquí.
+            </EmptyState>
+          ) : (
+            <SavedList items={items} trackedRefs={trackedRefs} />
+          )}
+        </section>
+      </div>
     </Page>
   );
 }

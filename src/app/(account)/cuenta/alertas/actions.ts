@@ -52,6 +52,7 @@ function readPreferences(formData: FormData) {
     skills: text("skills"),
     locations: text("locations"),
     remote: text("remote") || "any",
+    include_followed_companies: formData.get("include_followed_companies") === "on",
   });
 }
 

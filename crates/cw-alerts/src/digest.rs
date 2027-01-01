@@ -5,6 +5,7 @@ use cw_lexicon::Lexicon;
 use cw_match::PreparedPosting;
 use jiff::{SignedDuration, Timestamp};
 
+use crate::companies::FollowedMatcher;
 use crate::model::{Candidate, Recipient};
 
 /// Postings per email.
@@ -66,20 +67,55 @@ pub fn build<'a>(
             if fresh.is_empty() {
                 return None;
             }
-            let items: Vec<Item<'a>> = cw_match::rank_top_k_prepared(
-                recipient.profile_ref(),
-                &fresh,
-                lexicon,
-                MIN_SCORE,
-                MAX_ITEMS,
-            )
-            .into_iter()
-            .map(|r| Item {
-                posting: fresh[r.index].posting(),
-                score: r.score,
-                reasons: r.reasons,
-            })
-            .collect();
+            let items: Vec<Item<'a>> =
+                if let Some(followed) = FollowedMatcher::new(&recipient.followed_companies) {
+                    let mut scored: Vec<Item<'a>> = cw_match::rank_top_k_prepared(
+                        recipient.profile_ref(),
+                        &fresh,
+                        lexicon,
+                        0,
+                        fresh.len(),
+                    )
+                    .into_iter()
+                    .filter_map(|r| {
+                        let posting = fresh[r.index].posting();
+                        let is_followed = followed.matches(&posting.company);
+                        if r.score < MIN_SCORE && !is_followed {
+                            return None;
+                        }
+                        let mut reasons = r.reasons;
+                        let score = if is_followed {
+                            reasons.insert(0, "Empresa que sigues".to_owned());
+                            r.score.max(MIN_SCORE)
+                        } else {
+                            r.score
+                        };
+                        Some(Item {
+                            posting,
+                            score,
+                            reasons,
+                        })
+                    })
+                    .collect();
+                    scored.sort_by_key(|a| std::cmp::Reverse(a.score));
+                    scored.truncate(MAX_ITEMS);
+                    scored
+                } else {
+                    cw_match::rank_top_k_prepared(
+                        recipient.profile_ref(),
+                        &fresh,
+                        lexicon,
+                        MIN_SCORE,
+                        MAX_ITEMS,
+                    )
+                    .into_iter()
+                    .map(|r| Item {
+                        posting: fresh[r.index].posting(),
+                        score: r.score,
+                        reasons: r.reasons,
+                    })
+                    .collect()
+                };
             (!items.is_empty()).then_some(Digest { recipient, items })
         })
         .collect()
@@ -203,6 +239,48 @@ mod tests {
         let digests = build(&recipients, &candidates, &lexicon(), now());
         assert_eq!(digests.len(), 1);
         assert_eq!(digests[0].recipient.industries, vec![Industry::Consulting]);
+    }
+
+    #[test]
+    fn followed_company_qualifies_outside_selected_industries_and_matches_aliases() {
+        let mut r = recipient(&["consulting"], Some(1));
+        r.followed_companies = vec![
+            "garrigues".into(),
+            "Garrigues".into(),
+            "bcg".into(),
+            "pwc".into(),
+        ];
+
+        let mut law_posting = candidate("law-1", "Abogado junior", Industry::BigLaw, 2);
+        law_posting.posting.company = "Garrigues".into();
+
+        let mut alias_posting = candidate("pwc-1", "Tax Associate", Industry::BigLaw, 3);
+        alias_posting.posting.company = "PricewaterhouseCoopers".into();
+
+        let mut old_followed = candidate("law-old", "Abogado junior", Industry::BigLaw, 48);
+        old_followed.posting.company = "Garrigues".into();
+
+        let mut unrelated = candidate("other", "Abogado junior", Industry::BigLaw, 2);
+        unrelated.posting.company = "Despacho Desconocido".into();
+
+        let recipients = [r];
+        let candidates = [law_posting, alias_posting, old_followed, unrelated];
+        let digests = build(&recipients, &candidates, &lexicon(), now());
+        assert_eq!(digests.len(), 1);
+        let ids: Vec<&str> = digests[0]
+            .items
+            .iter()
+            .map(|i| i.posting.external_id.as_str())
+            .collect();
+        assert_eq!(ids.len(), 2);
+        assert!(ids.contains(&"law-1"));
+        assert!(ids.contains(&"pwc-1"));
+        assert!(
+            digests[0]
+                .items
+                .iter()
+                .all(|i| i.reasons.first().map(String::as_str) == Some("Empresa que sigues"))
+        );
     }
 
     /// Reference implementation mirroring the previous clone + `cw_match::rank` path.

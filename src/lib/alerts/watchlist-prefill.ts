@@ -14,6 +14,7 @@ export interface AlertFormValues {
   skills: string;
   locations: string;
   remote: "any" | "remote" | "onsite";
+  includeFollowedCompanies?: boolean;
 }
 
 export type PrefillSource = "none" | "profile" | "watchlist" | "both";
@@ -111,6 +112,9 @@ export function mergeAlertPrefill({
     skills: profile ? profile.skills.join(", ") : initial.skills,
     locations: profile ? profile.locations.join(", ") : initial.locations,
     remote: profile ? profile.remote : initial.remote,
+    ...(initial.includeFollowedCompanies !== undefined
+      ? { includeFollowedCompanies: initial.includeFollowedCompanies }
+      : {}),
   };
 
   const source: PrefillSource =

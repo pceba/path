@@ -14,6 +14,9 @@ import { Heading } from "@/components/ui/Typography";
 import { EncajeCard } from "@/components/account/EncajeCard";
 import { IndustryCheckboxes } from "@/components/account/IndustryCheckboxes";
 import { OnboardingCard } from "@/components/account/OnboardingCard";
+import { MAX_FOLLOWED } from "@/lib/saved/companies-types";
+import { validateFollowedCompany } from "@/lib/saved/companies-validate";
+import { MAX_SAVED } from "@/lib/saved/types";
 import { validateSaved } from "@/lib/saved/validate";
 import { groupByStage, localDate, upcomingSteps } from "@/lib/tracker/derive";
 import { deadlineStatus } from "@/lib/tracker/insights";
@@ -39,7 +42,7 @@ export default async function CuentaPage({
   const { error, guardado } = await searchParams;
   const { supabase, user } = await requireAccountAuth("/cuenta");
 
-  // All four reads are RLS-scoped to this user. A failure on a secondary table (e.g. a table not
+  // All reads are RLS-scoped to this user. A failure on a secondary table (e.g. a table not
   // migrated yet) shows the empty state instead of breaking the hub.
   const [profileRes, appsRes, savedRes, alertsRes] = await Promise.all([
     supabase
@@ -50,10 +53,9 @@ export default async function CuentaPage({
     supabase.from("applications").select("id, firm, stage, next_step, next_step_on"),
     supabase
       .from("saved_items")
-      .select("ref, data", { count: "exact" })
-      .eq("kind", "posting")
+      .select("kind, ref, data")
       .order("created_at", { ascending: false })
-      .limit(3),
+      .limit(MAX_SAVED + MAX_FOLLOWED),
     supabase.from("alert_subscriptions").select("active").maybeSingle(),
   ]);
 
@@ -64,11 +66,18 @@ export default async function CuentaPage({
   const byStage = groupByStage(apps);
   const today = localDate();
   const upcoming = upcomingSteps(apps, today);
-  const savedCount = savedRes.count;
-  const saved = (savedRes.data ?? []).flatMap((row) => {
+  const savedRows = savedRes.data ?? [];
+  const savedPostings = savedRows.flatMap((row) => {
+    if (row.kind && row.kind !== "posting") return [];
     const checked = validateSaved(row);
     return checked.ok ? [checked.value] : [];
   });
+  const savedCount = savedPostings.length;
+  const saved = savedPostings.slice(0, 3);
+  const followedCount = savedRows.reduce((count, row) => {
+    if (row.kind !== "company") return count;
+    return validateFollowedCompany(row).ok ? count + 1 : count;
+  }, 0);
   const alerts = alertsRes.data;
   const hasTargetIndustries = (profile.target_industries?.length ?? 0) > 0;
   const greeting = profile.display_name ? `Hola, ${profile.display_name}` : "Hola";
@@ -156,30 +165,34 @@ export default async function CuentaPage({
           footer={
             <div>
               <ButtonLink href="/cuenta/guardados" variant="secondary">
-                {(savedCount ?? 0) === 0 ? "Ver guardadas" : "Abrir mis guardadas"}
+                {savedCount === 0 && followedCount === 0 ? "Ver guardadas" : "Abrir mis guardadas"}
               </ButtonLink>
             </div>
           }
         >
-          {(savedCount ?? 0) === 0 ? (
+          {savedCount === 0 && followedCount === 0 ? (
             <p>
-              Pulsa «Guardar oferta» en las ofertas que te interesen y las tendrás aquí, sin
-              apuntarlas todavía a tus candidaturas.
+              Pulsa «Guardar oferta» en las ofertas que te interesen o «Seguir empresa» en las
+              fichas de empresas y las tendrás aquí, sin apuntarlas todavía a tus candidaturas.
             </p>
           ) : (
             <>
               <p>
                 <strong>{savedCount}</strong>{" "}
-                {savedCount === 1 ? "oferta guardada" : "ofertas guardadas"}.
+                {savedCount === 1 ? "oferta guardada" : "ofertas guardadas"} y{" "}
+                <strong>{followedCount}</strong>{" "}
+                {followedCount === 1 ? "empresa seguida" : "empresas seguidas"}.
               </p>
-              <ul className={ui.list} aria-label="Últimas guardadas">
-                {saved.map((item) => (
-                  <li key={item.ref}>
-                    <strong>{item.data.title}</strong>
-                    {item.data.company ? `, ${item.data.company}` : ""}
-                  </li>
-                ))}
-              </ul>
+              {saved.length > 0 ? (
+                <ul className={ui.list} aria-label="Últimas guardadas">
+                  {saved.map((item) => (
+                    <li key={item.ref}>
+                      <strong>{item.data.title}</strong>
+                      {item.data.company ? `, ${item.data.company}` : ""}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </>
           )}
         </Card>

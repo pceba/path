@@ -51,7 +51,7 @@ export default async function AlertasPage({ searchParams }: { searchParams: Sear
 
   const { data: sub } = await supabase
     .from("alert_subscriptions")
-    .select("industries, roles, skills, locations, remote, active")
+    .select("industries, roles, skills, locations, remote, active, include_followed_companies")
     .maybeSingle();
 
   const live = process.env.ALERTS_LIVE === "true";
@@ -68,6 +68,7 @@ export default async function AlertasPage({ searchParams }: { searchParams: Sear
     skills: (sub?.skills ?? []).join(", "),
     locations: (sub?.locations ?? []).join(", "),
     remote: (sub?.remote as FormValues["remote"]) ?? "any",
+    includeFollowedCompanies: sub?.include_followed_companies ?? true,
   };
 
   const calendarProgrammes =

@@ -57,7 +57,14 @@ const ok = { industries: ["consultoria"], roles: "", skills: "", locations: "", 
 
 describe("validatePreferences", () => {
   it("accepts a minimal valid input", () => {
-    expect(validatePreferences(ok)).toMatchObject({ ok: true });
+    expect(validatePreferences(ok)).toMatchObject({
+      ok: true,
+      value: { include_followed_companies: true },
+    });
+    expect(validatePreferences({ ...ok, include_followed_companies: false })).toMatchObject({
+      ok: true,
+      value: { include_followed_companies: false },
+    });
   });
   it("needs an industry and a valid remote value", () => {
     expect(validatePreferences({ ...ok, industries: ["x"] }).ok).toBe(false);

@@ -126,6 +126,12 @@ export function PreferencesForm({
           <option value="onsite">Solo presencial</option>
         </select>
       </Field>
+      <Checkbox
+        name="include_followed_companies"
+        defaultChecked={values.includeFollowedCompanies ?? true}
+      >
+        Recibir avisos de las empresas que sigo
+      </Checkbox>
       <div className={styles.actions}>
         <SubmitButton pendingLabel={pendingLabel}>{submitLabel}</SubmitButton>
       </div>
