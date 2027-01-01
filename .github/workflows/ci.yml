@@ -420,10 +420,10 @@ jobs:
           pdf_size="$(gzip -9 -c "$RUNNER_TEMP/wasm-pdf/cw_pdf_wasm_bg.wasm" | wc -c)"
           echo "gzipped cw_match_wasm: $match_size bytes (cap 163840)"
           echo "gzipped cw_cv_wasm:    $cv_size bytes (cap 256000)"
-          echo "gzipped cw_pdf_wasm:   $pdf_size bytes (cap 716800)"
+          echo "gzipped cw_pdf_wasm:   $pdf_size bytes (cap 153600)"
           [ "$match_size" -lt 163840 ]
           [ "$cv_size" -lt 256000 ]
-          [ "$pdf_size" -lt 716800 ]
+          [ "$pdf_size" -lt 153600 ]
 
   # Always-run aggregator gate so branch protection can require a single status check without
   # stalling pull requests that legitimately skip conditional jobs.
