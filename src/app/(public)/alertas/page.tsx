@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { NextStepBand } from "@/components/next-step/NextStepBand";
 import { ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { Page } from "@/components/ui/Page";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Heading, Text } from "@/components/ui/Typography";
 import { toUiIndustry } from "@/lib/alerts/industries";
+import { NEXT_STEP_ACTIONS } from "@/lib/next-step/actions";
 import { createClient } from "@/lib/supabase/server";
 import styles from "@/components/alerts/alerts.module.css";
 
@@ -53,59 +55,62 @@ export default async function AlertasPublicPage({ searchParams }: { searchParams
       : "/entrar?next=/cuenta/alertas";
 
   return (
-    <Page wide>
-      <PageHeader
-        eyebrow="Oportunidades"
-        title="Alertas de ofertas por email"
-        lead="Un resumen por semana con las ofertas junior nuevas que encajan con lo que buscas. Si esa semana no hay nada nuevo para ti, no te escribimos."
-      />
+    <>
+      <Page wide>
+        <PageHeader
+          eyebrow="Oportunidades"
+          title="Alertas de ofertas por email"
+          lead="Un resumen por semana con las ofertas junior nuevas que encajan con lo que buscas. Si esa semana no hay nada nuevo para ti, no te escribimos."
+        />
 
-      <div className={styles.stack}>
-        {!live ? <Notice>Los envíos aún están en pruebas.</Notice> : null}
-        {fromCalendar ? (
-          <Notice>
-            Al configurar las alertas, preseleccionaremos las industrias de los programas que sigues
-            en este navegador.
-          </Notice>
-        ) : null}
+        <div className={styles.stack}>
+          {!live ? <Notice>Los envíos aún están en pruebas.</Notice> : null}
+          {fromCalendar ? (
+            <Notice>
+              Al configurar las alertas, preseleccionaremos las industrias de los programas que
+              sigues en este navegador.
+            </Notice>
+          ) : null}
 
-        <section aria-labelledby="como-funcionan" className={styles.infoSection}>
-          <Heading level="h2" id="como-funcionan">
-            Cómo funcionan
-          </Heading>
-          <ul className={styles.points}>
-            <li>
-              Eliges tus industrias y, si quieres, puestos, ciudades y si buscas remoto o
-              presencial.
-            </li>
-            <li>
-              Una vez por semana, solo si hay ofertas nuevas desde tu último aviso, recibes un único
-              email con las que mejor encajan, hasta diez.
-            </li>
-            <li>Cada email enlaza al anuncio original y lleva un enlace para darte de baja.</li>
-          </ul>
-        </section>
+          <section aria-labelledby="como-funcionan" className={styles.infoSection}>
+            <Heading level="h2" id="como-funcionan">
+              Cómo funcionan
+            </Heading>
+            <ul className={styles.points}>
+              <li>
+                Eliges tus industrias y, si quieres, puestos, ciudades y si buscas remoto o
+                presencial.
+              </li>
+              <li>
+                Una vez por semana, solo si hay ofertas nuevas desde tu último aviso, recibes un
+                único email con las que mejor encajan, hasta diez.
+              </li>
+              <li>Cada email enlaza al anuncio original y lleva un enlace para darte de baja.</li>
+            </ul>
+          </section>
 
-        <section aria-labelledby="que-guardamos" className={styles.infoSection}>
-          <Heading level="h2" id="que-guardamos">
-            Qué guardamos
-          </Heading>
-          <Text>
-            Solo tus preferencias de aviso y tu correo, nunca tu CV. Necesitas una cuenta, que se
-            crea con un enlace de un solo uso, y tener 16 años o más. Puedes pausar o borrar las
-            alertas cuando quieras.
-          </Text>
-        </section>
+          <section aria-labelledby="que-guardamos" className={styles.infoSection}>
+            <Heading level="h2" id="que-guardamos">
+              Qué guardamos
+            </Heading>
+            <Text>
+              Solo tus preferencias de aviso y tu correo, nunca tu CV. Necesitas una cuenta, que se
+              crea con un enlace de un solo uso, y tener 16 años o más. Puedes pausar o borrar las
+              alertas cuando quieras.
+            </Text>
+          </section>
 
-        <div className={styles.actions}>
-          <ButtonLink href={ctaHref} variant="primary">
-            {hasAlerts ? "Gestionar alertas" : "Activar alertas"}
-          </ButtonLink>
-          <ButtonLink href="/ofertas" variant="secondary">
-            Ver las ofertas
-          </ButtonLink>
+          <div className={styles.actions}>
+            <ButtonLink href={ctaHref} variant="primary">
+              {hasAlerts ? "Gestionar alertas" : "Activar alertas"}
+            </ButtonLink>
+            <ButtonLink href="/ofertas" variant="secondary">
+              Ver las ofertas
+            </ButtonLink>
+          </div>
         </div>
-      </div>
-    </Page>
+      </Page>
+      <NextStepBand actions={[NEXT_STEP_ACTIONS.fit, NEXT_STEP_ACTIONS.calendar]} />
+    </>
   );
 }

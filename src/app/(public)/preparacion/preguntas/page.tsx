@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { NextStepBand } from "@/components/next-step/NextStepBand";
 import { QuestionBank } from "@/components/question-bank/QuestionBank";
 import { QuestionBankClient } from "@/components/question-bank/QuestionBankClient";
+import { NEXT_STEP_ACTIONS } from "@/lib/next-step/actions";
 
 export const metadata: Metadata = {
   title: "Banco de preguntas",
@@ -16,8 +18,11 @@ export const metadata: Metadata = {
  */
 export default function Page() {
   return (
-    <Suspense fallback={<QuestionBank text="" />}>
-      <QuestionBankClient />
-    </Suspense>
+    <>
+      <Suspense fallback={<QuestionBank text="" />}>
+        <QuestionBankClient />
+      </Suspense>
+      <NextStepBand actions={[NEXT_STEP_ACTIONS.exercises]} />
+    </>
   );
 }

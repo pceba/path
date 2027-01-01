@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { NextStepBand } from "@/components/next-step/NextStepBand";
 import { Page } from "@/components/ui/Page";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PostingsBrowser } from "@/components/postings/PostingsBrowser";
 import { COMPANY_REFS } from "@/lib/companies/data";
+import { NEXT_STEP_ACTIONS } from "@/lib/next-step/actions";
 import { fetchPostings, PAGE_SIZE } from "@/lib/postings/query";
 import { createClient } from "@/lib/supabase/server";
 import { parseFilters } from "@/lib/postings/types";
@@ -54,32 +56,35 @@ export default async function OffersPage({ searchParams }: { searchParams: Searc
   const sort = first(params.orden) === "encaje" ? "encaje" : "recientes";
 
   return (
-    <Page wide>
-      <PageHeader
-        eyebrow="Oportunidades"
-        title="Ofertas junior en España"
-        lead="Prácticas, trainee y puestos junior de webs de empleo oficiales de empresas y de portales que permiten mostrar sus anuncios. Se actualizan una vez al día; cada oferta enlaza al anuncio original, que es donde se solicita."
-      />
+    <>
+      <Page wide>
+        <PageHeader
+          eyebrow="Oportunidades"
+          title="Ofertas junior en España"
+          lead="Prácticas, trainee y puestos junior de webs de empleo oficiales de empresas y de portales que permiten mostrar sus anuncios. Se actualizan una vez al día; cada oferta enlaza al anuncio original, que es donde se solicita."
+        />
 
-      <PostingsBrowser
-        postings={postingsResult.postings}
-        loadError={postingsResult.status === "error"}
-        filters={filters}
-        initialQuery={query}
-        initialSort={sort}
-        pageSize={PAGE_SIZE}
-        signedIn={account.signedIn}
-        savedRefs={account.refs}
-        trackedRefs={account.trackedRefs}
-        onlySaved={first(params.guardadas) === "1"}
-        companies={COMPANY_REFS}
-      />
+        <PostingsBrowser
+          postings={postingsResult.postings}
+          loadError={postingsResult.status === "error"}
+          filters={filters}
+          initialQuery={query}
+          initialSort={sort}
+          pageSize={PAGE_SIZE}
+          signedIn={account.signedIn}
+          savedRefs={account.refs}
+          trackedRefs={account.trackedRefs}
+          onlySaved={first(params.guardadas) === "1"}
+          companies={COMPANY_REFS}
+        />
 
-      <p className={styles.note}>
-        Recogemos las ofertas directamente de las webs de empleo oficiales de cada empresa y portal,
-        sin rastrear páginas. No garantizamos que sigan abiertas: confirma siempre en el anuncio
-        original.
-      </p>
-    </Page>
+        <p className={styles.note}>
+          Recogemos las ofertas directamente de las webs de empleo oficiales de cada empresa y
+          portal, sin rastrear páginas. No garantizamos que sigan abiertas: confirma siempre en el
+          anuncio original.
+        </p>
+      </Page>
+      <NextStepBand actions={[NEXT_STEP_ACTIONS.alerts, NEXT_STEP_ACTIONS.tracker]} />
+    </>
   );
 }

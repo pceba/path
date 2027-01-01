@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Encaje } from "@/components/match/Encaje";
+import { NextStepBand } from "@/components/next-step/NextStepBand";
 import { Page } from "@/components/ui/Page";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { resolveAllLinks } from "@/lib/match/links";
+import { NEXT_STEP_ACTIONS } from "@/lib/next-step/actions";
 import { fetchPostings } from "@/lib/postings/query";
 import { createClient } from "@/lib/supabase/server";
 import { fetchTrackedRefs } from "@/lib/tracker/query";
@@ -39,20 +41,23 @@ export default async function EncajePage({ searchParams }: { searchParams: Searc
   ]);
   const initialIndustry = resolveIndustryMeta(industria)?.rust;
   return (
-    <Page wide>
-      <PageHeader
-        eyebrow="Oportunidades"
-        title="Tu encaje"
-        lead="Sube tu CV, revisa lo que detectamos y mira qué ofertas te conviene revisar primero. No necesitas cuenta."
-      />
-      <Encaje
-        postings={postingsResult.postings}
-        loadError={postingsResult.status === "error"}
-        signedIn={account.signedIn}
-        trackedRefs={account.trackedRefs}
-        gapLinks={resolveAllLinks()}
-        initialIndustry={initialIndustry}
-      />
-    </Page>
+    <>
+      <Page wide>
+        <PageHeader
+          eyebrow="Oportunidades"
+          title="Tu encaje"
+          lead="Sube tu CV, revisa lo que detectamos y mira qué ofertas te conviene revisar primero. No necesitas cuenta."
+        />
+        <Encaje
+          postings={postingsResult.postings}
+          loadError={postingsResult.status === "error"}
+          signedIn={account.signedIn}
+          trackedRefs={account.trackedRefs}
+          gapLinks={resolveAllLinks()}
+          initialIndustry={initialIndustry}
+        />
+      </Page>
+      <NextStepBand actions={[NEXT_STEP_ACTIONS.tracker, NEXT_STEP_ACTIONS.alerts]} />
+    </>
   );
 }

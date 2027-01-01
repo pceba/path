@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NextStepBand } from "@/components/next-step/NextStepBand";
 import { ButtonLink } from "@/components/ui/Button";
 import { Callout } from "@/components/ui/Callout";
 import { Page } from "@/components/ui/Page";
@@ -6,6 +7,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Timeline } from "@/components/ui/Timeline";
 import { Heading, Text } from "@/components/ui/Typography";
 import { ROUTES } from "@/components/ui/site-data";
+import { NEXT_STEP_ACTIONS } from "@/lib/next-step/actions";
 import styles from "./contribuir.module.css";
 import { SubmissionForm } from "./SubmissionForm";
 import { resolveSubmissionKind } from "./submission-helpers";
@@ -68,95 +70,98 @@ export default async function ContribuirPage({
   const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || "";
 
   return (
-    <Page wide>
-      <PageHeader
-        trail={[{ href: ROUTES.community, label: "Comunidad" }]}
-        title="Contribuir a Path"
-        lead="Path es una guía gratuita para quienes empiezan su carrera en España. Puedes proponer correcciones con fuente, registrar una asociación universitaria, anunciar un evento o consultar sobre patrocinio directamente desde esta página."
-        actions={
-          <>
-            <ButtonLink href="#enviar-contribucion" variant="primary" arrow>
-              Enviar una propuesta
-            </ButtonLink>
-            {contactEmail ? (
-              <ButtonLink
-                href={`mailto:${contactEmail}?subject=${encodeURIComponent("Contribuir a Path")}`}
-                variant="secondary"
-              >
-                Escribir por correo
+    <>
+      <Page wide>
+        <PageHeader
+          trail={[{ href: ROUTES.community, label: "Comunidad" }]}
+          title="Contribuir a Path"
+          lead="Path es una guía gratuita para quienes empiezan su carrera en España. Puedes proponer correcciones con fuente, registrar una asociación universitaria, anunciar un evento o consultar sobre patrocinio directamente desde esta página."
+          actions={
+            <>
+              <ButtonLink href="#enviar-contribucion" variant="primary" arrow>
+                Enviar una propuesta
               </ButtonLink>
-            ) : null}
-          </>
-        }
-      />
-
-      <div className={styles.page}>
-        <section
-          id="enviar-contribucion"
-          aria-labelledby="formulario-titulo"
-          className={styles.section}
-        >
-          <Heading level="h2" as="h2" id="formulario-titulo">
-            Formulario de envíos
-          </Heading>
-          <SubmissionForm
-            key={initialKind}
-            initialKind={initialKind}
-            contactEmail={contactEmail || undefined}
-          />
-        </section>
-
-        <section aria-labelledby="que-pedimos" className={styles.section}>
-          <Heading level="h2" as="h2" id="que-pedimos">
-            Qué pedimos
-          </Heading>
-          <ul className={styles.asks}>
-            {ASKS.map((a) => (
-              <li key={a.title} className={styles.ask}>
-                <h3 className={styles.askTitle}>{a.title}</h3>
-                <p className={styles.askBody}>{a.body}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <div className={styles.split}>
-          <section aria-labelledby="como-funciona" className={styles.how}>
-            <Heading level="h2" as="h2" id="como-funciona">
-              Cómo funciona
-            </Heading>
-            <Timeline steps={STEPS.map((s) => ({ title: s.title, content: s.body }))} />
-            <Text>
-              Usa el <a href="#enviar-contribucion">formulario de esta página</a> para enviarnos tu
-              corrección, asociación o evento.
               {contactEmail ? (
-                <>
-                  {" "}
-                  Si lo prefieres, también puedes escribirnos a{" "}
-                  <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.
-                </>
+                <ButtonLink
+                  href={`mailto:${contactEmail}?subject=${encodeURIComponent("Contribuir a Path")}`}
+                  variant="secondary"
+                >
+                  Escribir por correo
+                </ButtonLink>
               ) : null}
-            </Text>
+            </>
+          }
+        />
+
+        <div className={styles.page}>
+          <section
+            id="enviar-contribucion"
+            aria-labelledby="formulario-titulo"
+            className={styles.section}
+          >
+            <Heading level="h2" as="h2" id="formulario-titulo">
+              Formulario de envíos
+            </Heading>
+            <SubmissionForm
+              key={initialKind}
+              initialKind={initialKind}
+              contactEmail={contactEmail || undefined}
+            />
           </section>
 
-          <div className={styles.side}>
-            <section aria-labelledby="que-recibes" className={styles.reward}>
-              <Heading level="h3" as="h2" id="que-recibes">
-                Qué recibes
+          <section aria-labelledby="que-pedimos" className={styles.section}>
+            <Heading level="h2" as="h2" id="que-pedimos">
+              Qué pedimos
+            </Heading>
+            <ul className={styles.asks}>
+              {ASKS.map((a) => (
+                <li key={a.title} className={styles.ask}>
+                  <h3 className={styles.askTitle}>{a.title}</h3>
+                  <p className={styles.askBody}>{a.body}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <div className={styles.split}>
+            <section aria-labelledby="como-funciona" className={styles.how}>
+              <Heading level="h2" as="h2" id="como-funciona">
+                Cómo funciona
               </Heading>
+              <Timeline steps={STEPS.map((s) => ({ title: s.title, content: s.body }))} />
               <Text>
-                Crédito visible en cada página que revises, con tu nombre y la fecha, y la
-                posibilidad de enlazar tu perfil profesional si quieres. No hay pago: es un proyecto
-                sin ingresos, y preferimos decirlo claro.
+                Usa el <a href="#enviar-contribucion">formulario de esta página</a> para enviarnos
+                tu corrección, asociación o evento.
+                {contactEmail ? (
+                  <>
+                    {" "}
+                    Si lo prefieres, también puedes escribirnos a{" "}
+                    <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.
+                  </>
+                ) : null}
               </Text>
             </section>
-            <Callout tone="info" title="Mentoría">
-              Si más adelante ofreces contacto con estudiantes, será solo con personas de 18 años o
-              más y siempre voluntario. Todavía no está abierto.
-            </Callout>
+
+            <div className={styles.side}>
+              <section aria-labelledby="que-recibes" className={styles.reward}>
+                <Heading level="h3" as="h2" id="que-recibes">
+                  Qué recibes
+                </Heading>
+                <Text>
+                  Crédito visible en cada página que revises, con tu nombre y la fecha, y la
+                  posibilidad de enlazar tu perfil profesional si quieres. No hay pago: es un
+                  proyecto sin ingresos, y preferimos decirlo claro.
+                </Text>
+              </section>
+              <Callout tone="info" title="Mentoría">
+                Si más adelante ofreces contacto con estudiantes, será solo con personas de 18 años
+                o más y siempre voluntario. Todavía no está abierto.
+              </Callout>
+            </div>
           </div>
         </div>
-      </div>
-    </Page>
+      </Page>
+      <NextStepBand actions={[NEXT_STEP_ACTIONS.community]} />
+    </>
   );
 }
