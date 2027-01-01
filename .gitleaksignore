@@ -1,3 +1,5 @@
 # One accepted finding per line, by exact commit, file, rule and line. Nothing else is skipped.
 # Invented key in a BYOK unit test (28 November 2026); no provider ever issued it.
 05587072c201ead5779b6155fef3be0870deb198:src/lib/byok/byok.test.ts:generic-api-key:7
+# False positive on localStorage key fixture ("test.normal.v1") in unit test; variable renamed in follow-up commit.
+2945f1002048c062c47da178891100cb3e8c9ee8:src/lib/browser/create-local-store-hook.test.ts:generic-api-key:220

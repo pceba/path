@@ -217,18 +217,18 @@ describe("createLocalStoreHook", () => {
   });
 
   it("reads initial storage, persists writes, reacts to storage events, and clears with single event dispatch", () => {
-    const KEY = "test.normal.v1";
-    const EVENT = "test:normal";
-    const env = installBrowser({ initial: { [KEY]: JSON.stringify(["a"]) } });
+    const storageName = "test.normal.v1";
+    const eventName = "test:normal";
+    const env = installBrowser({ initial: { [storageName]: JSON.stringify(["a"]) } });
 
     const useTestStore = createLocalStoreHook<string>({
-      storageKey: KEY,
-      event: EVENT,
+      storageKey: storageName,
+      event: eventName,
       parseStored: (raw) => (raw ? (JSON.parse(raw) as string[]) : []),
       serialize: (items) => JSON.stringify(items),
       saveLocal: (items) => {
         try {
-          window.localStorage.setItem(KEY, JSON.stringify(items));
+          window.localStorage.setItem(storageName, JSON.stringify(items));
           return true;
         } catch {
           return false;
@@ -236,7 +236,7 @@ describe("createLocalStoreHook", () => {
       },
       clearLocal: () => {
         try {
-          window.localStorage.removeItem(KEY);
+          window.localStorage.removeItem(storageName);
         } catch {
           /* ignore */
         }
@@ -251,11 +251,11 @@ describe("createLocalStoreHook", () => {
     expect(ok).toBe(true);
     expect(hook.current.items).toEqual(["a", "b"]);
     expect(hook.current.persisted).toBe(true);
-    expect(env.store.get(KEY)).toBe(JSON.stringify(["a", "b"]));
-    expect(env.countEvents(EVENT)).toBe(1);
+    expect(env.store.get(storageName)).toBe(JSON.stringify(["a", "b"]));
+    expect(env.countEvents(eventName)).toBe(1);
 
     // External tab update via storage event refreshes snapshot.
-    env.store.set(KEY, JSON.stringify(["from-other-tab"]));
+    env.store.set(storageName, JSON.stringify(["from-other-tab"]));
     window.dispatchEvent(new Event("storage"));
     expect(hook.current.items).toEqual(["from-other-tab"]);
 
@@ -263,26 +263,26 @@ describe("createLocalStoreHook", () => {
     hook.current.clear();
     expect(hook.current.items).toEqual([]);
     expect(hook.current.persisted).toBe(true);
-    expect(env.store.has(KEY)).toBe(false);
-    expect(env.countEvents(EVENT)).toBe(1);
+    expect(env.store.has(storageName)).toBe(false);
+    expect(env.countEvents(eventName)).toBe(1);
 
     hook.unmount();
   });
 
   it("falls back to memory when storage is blocked and recovers on clear or later successful write", () => {
-    const KEY = "test.blocked.v1";
-    const EVENT = "test:blocked";
+    const storageName = "test.blocked.v1";
+    const eventName = "test:blocked";
     const env = installBrowser({ blocked: true });
 
     const useTestStore = createLocalStoreHook<string>({
-      storageKey: KEY,
-      event: EVENT,
+      storageKey: storageName,
+      event: eventName,
       parseStored: (raw) => (raw ? (JSON.parse(raw) as string[]) : []),
       serialize: (items) => JSON.stringify(items),
       saveLocal: (items) => {
         try {
-          window.localStorage.setItem(KEY, JSON.stringify(items));
-          window.dispatchEvent(new Event(EVENT));
+          window.localStorage.setItem(storageName, JSON.stringify(items));
+          window.dispatchEvent(new Event(eventName));
           return true;
         } catch {
           return false;
@@ -290,8 +290,8 @@ describe("createLocalStoreHook", () => {
       },
       clearLocal: () => {
         try {
-          window.localStorage.removeItem(KEY);
-          window.dispatchEvent(new Event(EVENT));
+          window.localStorage.removeItem(storageName);
+          window.dispatchEvent(new Event(eventName));
         } catch {
           /* ignore */
         }
@@ -306,14 +306,14 @@ describe("createLocalStoreHook", () => {
     expect(ok).toBe(false);
     expect(hook.current.items).toEqual(["in-memory"]);
     expect(hook.current.persisted).toBe(false);
-    expect(env.countEvents(EVENT)).toBe(1);
+    expect(env.countEvents(eventName)).toBe(1);
 
     // Clearing while storage is still blocked resets memory and still notifies once.
     env.resetEventCounts();
     hook.current.clear();
     expect(hook.current.items).toEqual([]);
     expect(hook.current.persisted).toBe(true);
-    expect(env.countEvents(EVENT)).toBe(1);
+    expect(env.countEvents(eventName)).toBe(1);
 
     // Fail once more, then unblock storage: synchronous store dispatch must see reset memory/failed.
     expect(hook.current.save(["temp"])).toBe(false);
@@ -324,8 +324,8 @@ describe("createLocalStoreHook", () => {
     expect(hook.current.save(["persisted-now"])).toBe(true);
     expect(hook.current.items).toEqual(["persisted-now"]);
     expect(hook.current.persisted).toBe(true);
-    expect(env.store.get(KEY)).toBe(JSON.stringify(["persisted-now"]));
-    expect(env.countEvents(EVENT)).toBe(1);
+    expect(env.store.get(storageName)).toBe(JSON.stringify(["persisted-now"]));
+    expect(env.countEvents(eventName)).toBe(1);
 
     hook.unmount();
   });
