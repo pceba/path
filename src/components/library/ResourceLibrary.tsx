@@ -323,10 +323,10 @@ function ResourceView({
                   action={
                     <Chip
                       pressed={isSaved}
-                      ariaLabel={`${isSaved ? "Quitar de guardados" : "Guardar"}: ${r.title}`}
+                      ariaLabel={`Guardar: ${r.title}`}
                       onClick={() => toggle(`r:${r.id}`)}
                     >
-                      {isSaved ? "Guardado" : "Guardar"}
+                      Guardar
                     </Chip>
                   }
                   title={

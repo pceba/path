@@ -4,12 +4,16 @@ import nextTs from "eslint-config-next/typescript";
 
 const ARIA_PRESSED_EL =
   'JSXElement:has(JSXOpeningElement > JSXAttribute[name.name="aria-pressed"]):not(:has(JSXElement JSXElement > JSXOpeningElement > JSXAttribute[name.name="aria-pressed"]))';
+const CHIP_PRESSED_EL =
+  'JSXElement[openingElement.name.type="JSXIdentifier"][openingElement.name.name="Chip"]:has(JSXOpeningElement[name.name="Chip"] > JSXAttribute[name.name="pressed"])';
 const ARIA_HIDDEN_EL =
   'JSXElement:has(JSXOpeningElement > JSXAttribute[name.name="aria-hidden"][value.value="true"]):not(:has(JSXElement JSXElement > JSXOpeningElement > JSXAttribute[name.name="aria-hidden"][value.value="true"]))';
 const CONDITIONAL_TEXT =
   'ConditionalExpression:matches([consequent.raw=/^["\']/], [alternate.raw=/^["\']/], [consequent.type="TemplateLiteral"], [alternate.type="TemplateLiteral"])';
 const ARIA_PRESSED_LABEL_MESSAGE =
   "Do not combine aria-pressed with conditional accessible label text (WCAG 2.2 SC 4.1.2). Remove aria-pressed to use a dynamic action-button label, or keep a static accessible name.";
+const CHIP_PRESSED_LABEL_MESSAGE =
+  "Do not combine <Chip pressed> with conditional ariaLabel or conditional text children (WCAG 2.2 SC 4.1.2 / SC 2.5.3). Keep a static label and rely on pressed / aria-pressed to convey state.";
 
 export default defineConfig([
   ...nextVitals,
@@ -63,6 +67,24 @@ export default defineConfig([
         {
           selector: `${ARIA_PRESSED_EL} JSXElement:not(${ARIA_HIDDEN_EL}) > JSXExpressionContainer > ${CONDITIONAL_TEXT}`,
           message: ARIA_PRESSED_LABEL_MESSAGE,
+        },
+        {
+          selector:
+            'JSXOpeningElement[name.type="JSXIdentifier"][name.name="Chip"] > JSXAttribute[name.name="pressed"] ~ JSXAttribute[name.name="ariaLabel"] ConditionalExpression',
+          message: CHIP_PRESSED_LABEL_MESSAGE,
+        },
+        {
+          selector:
+            'JSXOpeningElement[name.type="JSXIdentifier"][name.name="Chip"] > JSXAttribute[name.name="ariaLabel"]:has(ConditionalExpression) ~ JSXAttribute[name.name="pressed"]',
+          message: CHIP_PRESSED_LABEL_MESSAGE,
+        },
+        {
+          selector: `${CHIP_PRESSED_EL} > JSXExpressionContainer > ${CONDITIONAL_TEXT}`,
+          message: CHIP_PRESSED_LABEL_MESSAGE,
+        },
+        {
+          selector: `${CHIP_PRESSED_EL} JSXElement:not(${ARIA_HIDDEN_EL}) > JSXExpressionContainer > ${CONDITIONAL_TEXT}`,
+          message: CHIP_PRESSED_LABEL_MESSAGE,
         },
       ],
     },
