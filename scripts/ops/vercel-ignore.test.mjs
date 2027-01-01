@@ -42,6 +42,8 @@ function commitFiles(dir, files, message) {
 function runIgnoreScript(cwd, extraEnv = {}) {
   const env = { ...process.env };
   delete env.VERCEL;
+  delete env.VERCEL_ENV;
+  delete env.VERCEL_GIT_COMMIT_REF;
   delete env.VERCEL_GIT_PREVIOUS_SHA;
   return spawnSync(process.execPath, [SCRIPT_PATH], {
     cwd,
@@ -54,8 +56,9 @@ test("vercel.json enables only main deployments and invokes vercel-ignore.mjs", 
   const vercelJsonPath = path.join(REPO_ROOT, "vercel.json");
   const config = JSON.parse(fs.readFileSync(vercelJsonPath, "utf8"));
 
-  assert.equal(config.git?.deploymentEnabled?.["*"], false);
+  assert.equal(config.git?.deploymentEnabled?.["**"], false);
   assert.equal(config.git?.deploymentEnabled?.main, true);
+  assert.equal("*" in (config.git?.deploymentEnabled ?? {}), false);
   assert.equal(config.ignoreCommand, "node scripts/ops/vercel-ignore.mjs");
 });
 
@@ -189,10 +192,56 @@ test("CLI fails open (exits 1) when base commit is unavailable or shallow", (t) 
   assert.equal(
     runIgnoreScript(originDir, {
       VERCEL: "1",
+      VERCEL_ENV: "production",
+      VERCEL_GIT_COMMIT_REF: "main",
       VERCEL_GIT_PREVIOUS_SHA: "",
     }).status,
     1,
   );
+});
+
+test("CLI skips builds (exits 0) for non-production VERCEL_ENV or non-main VERCEL_GIT_COMMIT_REF", (t) => {
+  const dir = createTempRepo(t);
+  commitFiles(dir, { "src/app/page.tsx": "export default function Page() {}\n" }, "web change");
+
+  // Preview environment skips even with empty VERCEL_GIT_PREVIOUS_SHA and web changes.
+  const previewRes = runIgnoreScript(dir, {
+    VERCEL: "1",
+    VERCEL_ENV: "preview",
+    VERCEL_GIT_PREVIOUS_SHA: "",
+  });
+  assert.equal(previewRes.status, 0, previewRes.stdout);
+
+  // Slash-delimited feature and dependabot branches skip even when VERCEL_ENV is unset or production.
+  for (const branch of ["feat/vercel-web-analytics", "dependabot/npm_and_yarn/next"]) {
+    const branchRes = runIgnoreScript(dir, {
+      VERCEL: "1",
+      VERCEL_GIT_COMMIT_REF: branch,
+      VERCEL_GIT_PREVIOUS_SHA: "",
+    });
+    assert.equal(branchRes.status, 0, `Expected exit 0 for ${branch}: ${branchRes.stdout}`);
+
+    const prodBranchRes = runIgnoreScript(dir, {
+      VERCEL: "1",
+      VERCEL_ENV: "production",
+      VERCEL_GIT_COMMIT_REF: branch,
+      VERCEL_GIT_PREVIOUS_SHA: "",
+    });
+    assert.equal(
+      prodBranchRes.status,
+      0,
+      `Expected exit 0 for ${branch} even with VERCEL_ENV=production: ${prodBranchRes.stdout}`,
+    );
+  }
+
+  // Production on main with empty VERCEL_GIT_PREVIOUS_SHA still fails open (exits 1).
+  const mainRes = runIgnoreScript(dir, {
+    VERCEL: "1",
+    VERCEL_ENV: "production",
+    VERCEL_GIT_COMMIT_REF: "main",
+    VERCEL_GIT_PREVIOUS_SHA: "",
+  });
+  assert.equal(mainRes.status, 1, mainRes.stdout);
 });
 
 test("CLI uses VERCEL_GIT_PREVIOUS_SHA across multi-commit pushes", (t) => {

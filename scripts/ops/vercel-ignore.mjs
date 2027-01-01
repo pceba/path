@@ -1,9 +1,13 @@
 #!/usr/bin/env node
 /**
  * Vercel `ignoreCommand` helper:
- * - Exits `0` to skip the Vercel build when only non-web files changed.
- * - Exits `1` to proceed with the Vercel build when any web file changed or when
- *   git history cannot reliably determine the base commit (fail-open).
+ * - Exits `0` to skip the Vercel build when running in a non-production Vercel
+ *   environment (`VERCEL_ENV` set and !== `"production"`), on a non-`main`
+ *   branch (`VERCEL_GIT_COMMIT_REF` set and !== `"main"`), or when only non-web
+ *   files changed.
+ * - Exits `1` to proceed with the Vercel build on `main` when any web file
+ *   changed or when git history cannot reliably determine the base commit
+ *   (fail-open).
  *
  * Uses only Node built-in modules so it runs cleanly in Vercel's build container
  * before `npm install`.
@@ -86,6 +90,28 @@ function commitExists(rev, cwd) {
  * @returns {{ exitCode: 0 | 1, reason: string, base: string | null, changedFiles: string[], triggerFiles: string[] }}
  */
 export function evaluateVercelIgnore({ cwd = process.cwd(), env = process.env } = {}) {
+  const vercelEnv = (env.VERCEL_ENV ?? "").trim();
+  if (vercelEnv && vercelEnv !== "production") {
+    return {
+      exitCode: 0,
+      reason: `Non-production Vercel environment (${vercelEnv}); skipping Vercel build.`,
+      base: null,
+      changedFiles: [],
+      triggerFiles: [],
+    };
+  }
+
+  const commitRef = (env.VERCEL_GIT_COMMIT_REF ?? "").trim();
+  if (commitRef && commitRef !== "main") {
+    return {
+      exitCode: 0,
+      reason: `Non-main branch (${commitRef}); skipping Vercel build.`,
+      base: null,
+      changedFiles: [],
+      triggerFiles: [],
+    };
+  }
+
   const previousSha = (env.VERCEL_GIT_PREVIOUS_SHA ?? "").trim();
   const isVercel = Boolean(env.VERCEL);
 

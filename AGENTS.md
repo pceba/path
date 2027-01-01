@@ -71,12 +71,16 @@ Shared files (`package.json`, `tokens.css`, root layout) change only in WS0 or a
   `format-docs`, `supabase-rls`, `rust`, `wasm`, and `e2e`): after every push, check
   `gh run list --limit 3` and do not call a batch done until `ci-gate` is green.
 - Vercel deployments: `vercel.json` restricts automatic deployments to `main` only
-  (`git.deploymentEnabled`: `"*": false`, `"main": true`) so feature and `dependabot/*` branches
-  do not exhaust Vercel Hobby's daily deployment quota (PRs are validated by `ci-gate`). On `main`,
-  `ignoreCommand` (`node scripts/ops/vercel-ignore.mjs`) skips builds (exit `0`) for docs/metadata,
-  `.github/*`, and Rust-only diffs, fails open (exit `1`) if the base commit is unavailable, and
-  always builds on web, WASM, generated, `config/*`, `content/*`, `public/*`, or root build config
-  changes. See `docs/ops/README.md` for the manual preview workflow.
+  (`git.deploymentEnabled`: `"**": false`, `"main": true`, using globstar minimatch so
+  slash-delimited feature and `dependabot/*` branches do not exhaust Vercel Hobby's 100
+  deployments/day quota — builds canceled by `ignoreCommand` still count against that quota; PRs
+  are validated by `ci-gate`). As defense in depth, `ignoreCommand`
+  (`node scripts/ops/vercel-ignore.mjs`) immediately skips (exit `0`) when `VERCEL_ENV` is set and
+  not `"production"` or `VERCEL_GIT_COMMIT_REF` is set and not `"main"`. On `main`, it skips builds
+  (exit `0`) for docs/metadata, `.github/*`, and Rust-only diffs, fails open (exit `1`) if the base
+  commit is unavailable, and always builds on web, WASM, generated, `config/*`, `content/*`,
+  `public/*`, or root build config changes. See `docs/ops/README.md` for the manual preview
+  workflow.
 - Git hooks: `npm install` runs `prepare`, which sets `git config core.hooksPath .githooks`
   whenever `.git` is present (and exits cleanly in non-git environments such as Vercel).
   `.githooks/pre-commit` checks staged files with Prettier and ESLint (failing on warnings, matching
