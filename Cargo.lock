@@ -477,7 +477,7 @@ dependencies = [
  "cw-lexicon",
  "cw-match",
  "cw-sources",
- "jiff",
+ "jiff 1.1.1",
  "reqwest",
  "serde",
  "serde_json",
@@ -524,7 +524,7 @@ dependencies = [
 name = "cw-domain"
 version = "0.1.0"
 dependencies = [
- "jiff",
+ "jiff 1.1.1",
  "serde",
  "serde_json",
  "ts-rs",
@@ -549,7 +549,7 @@ dependencies = [
  "cw-classify",
  "cw-domain",
  "cw-lexicon",
- "jiff",
+ "jiff 1.1.1",
  "serde",
  "ts-rs",
 ]
@@ -583,7 +583,7 @@ dependencies = [
  "cw-domain",
  "cw-sources",
  "futures",
- "jiff",
+ "jiff 1.1.1",
  "serde",
  "serde-saphyr",
  "serde_json",
@@ -601,7 +601,7 @@ dependencies = [
  "flate2",
  "futures",
  "html-escape",
- "jiff",
+ "jiff 1.1.1",
  "reqwest",
  "serde",
  "serde_json",
@@ -1174,14 +1174,28 @@ version = "0.2.46"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "175dc66334db3b9ab9985bf8b61cfed50dc16d20964bb47f9e479adcae984a7f"
 dependencies = [
- "jiff-core",
- "jiff-static",
+ "jiff-core 0.1.8",
+ "jiff-static 0.2.46",
  "jiff-tzdb-platform",
  "log",
  "portable-atomic",
  "portable-atomic-util",
  "serde_core",
  "windows-link 0.2.1",
+]
+
+[[package]]
+name = "jiff"
+version = "1.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9d5393684dfd5427b4d4082e58d89fcbf1d7ed781ccb099fa4abd2274a77c2ec"
+dependencies = [
+ "jiff-core 1.1.2",
+ "jiff-static 1.1.1",
+ "log",
+ "portable-atomic",
+ "portable-atomic-util",
+ "serde_core",
 ]
 
 [[package]]
@@ -1194,15 +1208,36 @@ dependencies = [
 ]
 
 [[package]]
+name = "jiff-core"
+version = "1.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5696afae4d60b0c721d361e00360451209d2319fcf23867ad0563e6931f04726"
+dependencies = [
+ "log",
+]
+
+[[package]]
 name = "jiff-static"
 version = "0.2.46"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c7b1af7547d47354bc438d797e3854601bde8f8d185780c5ba4ab27afa54f1ba"
 dependencies = [
- "jiff-core",
+ "jiff-core 0.1.8",
  "proc-macro2",
  "quote",
  "syn 2.0.119",
+]
+
+[[package]]
+name = "jiff-static"
+version = "1.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b59343d353d716f83000dd6cb7aad197cdb44001e4ada78d71f93d4e57bb851b"
+dependencies = [
+ "jiff-core 1.1.2",
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -2257,7 +2292,7 @@ version = "12.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "756050066659291d47a554a9f558125db17428b073c5ffce1daf5dcb0f7231d8"
 dependencies = [
- "jiff",
+ "jiff 0.2.46",
  "thiserror",
  "ts-rs-macros",
 ]
