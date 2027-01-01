@@ -5,6 +5,7 @@
 //! the detector favours precision (only dictionary words from `config/lexicon.yaml`) over
 //! guessing. Roles are never inferred (a CV lists past jobs, not what the person wants).
 
+use cw_classify::norm;
 use cw_domain::{Industry, Profile};
 use cw_lexicon::Lexicon;
 
@@ -202,22 +203,7 @@ enum Section {
     Other,
 }
 
-/// Lowercase, accents removed, so `FORMACIÓN`, `Formacion` and `formación` compare equal.
-fn fold(text: &str) -> String {
-    text.chars()
-        .flat_map(char::to_lowercase)
-        .map(|c| match c {
-            'á' | 'à' | 'ä' => 'a',
-            'é' | 'è' | 'ë' => 'e',
-            'í' | 'ì' | 'ï' => 'i',
-            'ó' | 'ò' | 'ö' => 'o',
-            'ú' | 'ù' | 'ü' => 'u',
-            other => other,
-        })
-        .collect()
-}
-
-/// Headings we recognise (folded), in Spanish and English.
+/// Headings we recognise (normalised via [`cw_classify::norm`]), in Spanish and English.
 fn known_heading(folded: &str) -> Option<Section> {
     const EDUCATION: &[&str] = &[
         "formacion",
@@ -306,7 +292,7 @@ fn heading_text(line: &str) -> Option<&str> {
         .trim_matches(|c: char| matches!(c, '#' | '*' | '_' | '=' | '-' | ':' | '•' | ' '));
     let plain = text
         .chars()
-        .all(|c| c.is_alphabetic() || matches!(c, ' ' | '/' | '&'));
+        .all(|c| c.is_alphabetic() || matches!(c, ' ' | '/' | '&' | '\u{0300}'..='\u{036F}'));
     let short = text.split_whitespace().count() <= 4 && text.chars().count() <= 40;
     (!text.is_empty() && plain && short).then_some(text)
 }
@@ -337,7 +323,7 @@ pub fn cv_sections(text: &str) -> CvSections {
     let mut seen_heading = false;
     for line in text.lines() {
         if let Some(title) = heading_text(line) {
-            if let Some(section) = known_heading(&fold(title)) {
+            if let Some(section) = known_heading(&norm(title)) {
                 current = section;
                 seen_heading = true;
                 if section == Section::Other {
@@ -546,6 +532,14 @@ mod tests {
         assert_eq!(s.skills, "SQL");
         assert_eq!(s.experience, "Becario");
         assert!(s.other.contains("PROYECTOS ACADEMICOS") && s.other.contains("TFG de finanzas"));
+    }
+
+    #[test]
+    fn headings_match_with_decomposed_combining_marks_and_extra_spaces() {
+        let text = "Nombre\nFormacio\u{0301}n   acade\u{0301}mica\nGrado en Economi\u{0301}a\nPra\u{0301}cticas  profesionales\nBecario";
+        let s = cv_sections(text);
+        assert_eq!(s.education, "Grado en Economi\u{0301}a");
+        assert_eq!(s.experience, "Becario");
     }
 
     #[test]
