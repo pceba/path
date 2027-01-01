@@ -70,3 +70,62 @@ test("PageHeader sizes follow the page type: listings and tools match", async ({
   }
   expect(new Set(Object.values(sizes)).size, JSON.stringify(sizes)).toBe(1);
 });
+
+for (const viewport of [
+  { name: "desktop", width: 1280, height: 800 },
+  { name: "mobile", width: 375, height: 812 },
+]) {
+  test(`native selects use custom SVG chevron and >= 40px end padding (${viewport.name})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+
+    async function assertVisibleSelects(routeLabel: string) {
+      const selects = page.locator("select:visible");
+      const count = await selects.count();
+      expect(count, `${routeLabel} should render at least one visible <select>`).toBeGreaterThan(0);
+
+      for (let i = 0; i < count; i++) {
+        const styles = await selects.nth(i).evaluate((el) => {
+          const cs = getComputedStyle(el);
+          return {
+            appearance: cs.appearance,
+            backgroundImage: cs.backgroundImage,
+            paddingInlineEnd: parseFloat(cs.paddingInlineEnd),
+          };
+        });
+        expect(styles.appearance, `${routeLabel} select[${i}] appearance`).toBe("none");
+        expect(styles.backgroundImage, `${routeLabel} select[${i}] background-image`).toContain(
+          "data:image/svg+xml",
+        );
+        expect(
+          styles.paddingInlineEnd,
+          `${routeLabel} select[${i}] padding-inline-end`,
+        ).toBeGreaterThanOrEqual(40);
+      }
+    }
+
+    await page.goto("/contribuir");
+    await expect(page.locator("select:visible").first()).toBeVisible();
+    await assertVisibleSelects("/contribuir");
+
+    await page.goto("/ofertas?nivel=intern");
+    await expect(page.locator("select:visible").first()).toBeVisible();
+    await assertVisibleSelects("/ofertas");
+    const searchBg = await page
+      .locator('input[type="search"]:visible')
+      .first()
+      .evaluate((el) => getComputedStyle(el).backgroundImage);
+    expect(searchBg, "/ofertas search input should not inherit select chevron").toBe("none");
+
+    await page.goto("/candidaturas");
+    await page.getByRole("button", { name: "Añadir la primera" }).click();
+    await expect(page.getByLabel("Sector")).toBeVisible();
+    await assertVisibleSelects("/candidaturas (form)");
+
+    await page.getByLabel("Empresa *").fill("Acme Consulting");
+    await page.getByRole("button", { name: "Guardar", exact: true }).click();
+    await expect(page.getByLabel("Fase de Acme Consulting")).toBeVisible();
+    await assertVisibleSelects("/candidaturas (board)");
+  });
+}
