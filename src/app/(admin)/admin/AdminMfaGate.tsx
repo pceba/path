@@ -4,7 +4,9 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Field, Input } from "@/components/ui/Form";
+import { announce } from "@/components/ui/LiveRegion";
 import { Notice } from "@/components/ui/Notice";
+import { useReturnFocus } from "@/lib/a11y/focus";
 import { formatManualSecret, normalizeTotpCode, type AdminMfaGateMode } from "@/lib/admin/mfa";
 import styles from "./admin.module.css";
 
@@ -42,7 +44,20 @@ export function AdminMfaGate({ initialMode, initialFactorId }: AdminMfaGateProps
   } | null>(null);
 
   const enrollStartedRef = useRef<boolean>(false);
+  const setupRequestedByUserRef = useRef<boolean>(false);
   const codeInputRef = useRef<HTMLInputElement>(null);
+  const loadingStatusRef = useRef<HTMLParagraphElement>(null);
+  const retryBtnRef = useRef<HTMLButtonElement>(null);
+
+  useReturnFocus(loadingSetup, codeInputRef, retryBtnRef, {
+    initialFocusRef: loadingStatusRef,
+    preventScroll: true,
+    shouldReturnFocus: () => {
+      if (!setupRequestedByUserRef.current) return false;
+      setupRequestedByUserRef.current = false;
+      return true;
+    },
+  });
 
   const startEnrollment = useCallback(async () => {
     setLoadingSetup(true);
@@ -191,7 +206,9 @@ export function AdminMfaGate({ initialMode, initialFactorId }: AdminMfaGateProps
 
       {isEnrolling ? (
         loadingSetup ? (
-          <p className={styles.meta}>Preparando el código QR y la clave manual…</p>
+          <p ref={loadingStatusRef} tabIndex={-1} className={styles.meta}>
+            Preparando el código QR y la clave manual…
+          </p>
         ) : qrCode && secret ? (
           <div className={styles.mfaSetup}>
             <ol className={styles.mfaSteps}>
@@ -230,9 +247,14 @@ export function AdminMfaGate({ initialMode, initialFactorId }: AdminMfaGateProps
         ) : (
           <div className={styles.actions}>
             <button
+              ref={retryBtnRef}
               type="button"
               className={`${styles.btn} ${styles.btnPrimary}`}
-              onClick={() => void startEnrollment()}
+              onClick={() => {
+                setupRequestedByUserRef.current = true;
+                announce("Preparando el código QR y la clave manual…", "polite");
+                void startEnrollment();
+              }}
             >
               Reintentar configuración
             </button>
@@ -281,6 +303,8 @@ export function AdminMfaGate({ initialMode, initialFactorId }: AdminMfaGateProps
                 className={styles.btn}
                 disabled={verifying || loadingSetup}
                 onClick={() => {
+                  setupRequestedByUserRef.current = true;
+                  announce("Preparando el código QR y la clave manual…", "polite");
                   setCode("");
                   void startEnrollment();
                 }}

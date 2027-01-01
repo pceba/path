@@ -8,6 +8,7 @@ import { Progress } from "@/components/ui/Progress";
 import { ROUTES } from "@/components/ui/site-data";
 import { Tag } from "@/components/ui/Tag";
 import { loadProfile } from "@/components/match/profile-store";
+import { resolveDismissFallback, useDismissFocus } from "@/lib/a11y/focus";
 import { GUIDE_PROGRESS_EVENT, readAllProgress } from "@/lib/guide/progress";
 import { loadLocal } from "@/lib/tracker/store";
 import {
@@ -93,10 +94,20 @@ export function OnboardingCard({
     ? (JSON.parse(snapshot) as { state: OnboardingState; detected: OnboardingState })
     : { state: {}, detected: {} };
   const view = getOnboardingViewModel(state, detected);
+  const visible = !(ready && view.dismissed);
 
-  if (ready && view.dismissed) return null;
+  const { markDismissed } = useDismissFocus(visible, undefined, {
+    getFallback: () =>
+      resolveDismissFallback({
+        selectors: ["main h2", "main a[href], main button:not([disabled])"],
+        fallbackIds: ["contenido"],
+      }),
+  });
+
+  if (!visible) return null;
 
   function handleDismiss() {
+    markDismissed();
     dismissOnboarding();
     announce("Tarjeta Tu camino ocultada.");
   }

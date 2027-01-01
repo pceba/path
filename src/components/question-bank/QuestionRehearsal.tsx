@@ -1,6 +1,14 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import {
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
 import { announce } from "@/components/ui/LiveRegion";
@@ -16,6 +24,7 @@ import {
   subscribeQuestionPractice,
   toggleQuestionBookmark,
 } from "@/lib/question-bank/rehearsal-store";
+import { QuestionListUnbookmarkContext } from "./QuestionListFocusContext";
 import styles from "./question-rehearsal.module.css";
 
 const REHEARSAL_SECONDS = 120;
@@ -46,6 +55,7 @@ export function QuestionRehearsal({
 }) {
   const panelId = useId();
   const notesId = useId();
+  const onBeforeUnbookmark = useContext(QuestionListUnbookmarkContext);
 
   const practiceMap = useSyncExternalStore(
     subscribeQuestionPractice,
@@ -99,6 +109,9 @@ export function QuestionRehearsal({
   }
 
   function handleToggleBookmark() {
+    if (bookmarked) {
+      onBeforeUnbookmark?.(questionId);
+    }
     const nextBookmarked = toggleQuestionBookmark(questionId);
     announce(
       nextBookmarked ? "Pregunta guardada en este navegador." : "Pregunta quitada de guardadas.",

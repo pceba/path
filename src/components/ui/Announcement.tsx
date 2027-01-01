@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, useState, type RefObject } from "react";
-import { focusHeadingFallback, useReturnFocus } from "@/lib/a11y/focus";
+import { useState, type RefObject } from "react";
+import { resolveDismissFallback, useDismissFocus } from "@/lib/a11y/focus";
 import { Icon } from "../icons";
 import { ROUTES } from "./site-data";
 import {
@@ -24,21 +24,10 @@ const HEADER_FOCUSABLE_SELECTOR = "header a[href], header button:not([disabled])
  * and finally the page's primary heading. SSR-safe in Node.
  */
 export function resolveAnnouncementDismissFallback(): HTMLElement | null {
-  if (typeof document === "undefined") return null;
-  const headerControl = document.querySelector<HTMLElement>(HEADER_FOCUSABLE_SELECTOR);
-  if (headerControl) return headerControl;
-  const main = document.getElementById("contenido");
-  if (main) {
-    if (
-      typeof main.hasAttribute === "function" &&
-      !main.hasAttribute("tabindex") &&
-      main.tabIndex < 0
-    ) {
-      main.setAttribute("tabindex", "-1");
-    }
-    return main;
-  }
-  return focusHeadingFallback();
+  return resolveDismissFallback({
+    selectors: [HEADER_FOCUSABLE_SELECTOR],
+    fallbackIds: ["contenido"],
+  });
 }
 
 /**
@@ -57,18 +46,11 @@ export function Announcement({
 } = {}) {
   const path = usePathname();
   const [gone, setGone] = useState(false);
-  const emptyRef = useRef<HTMLElement>(null);
-  const dismissedByUserRef = useRef(false);
   const normalized = normalizePathname(path);
   const visible = !gone && !isAnnouncementSelfRoute(normalized, ROUTES.tracker);
 
-  useReturnFocus(visible, fallbackRef ?? emptyRef, undefined, {
+  const { markDismissed } = useDismissFocus(visible, fallbackRef, {
     preventScroll: true,
-    shouldReturnFocus: () => {
-      if (!dismissedByUserRef.current) return false;
-      dismissedByUserRef.current = false;
-      return true;
-    },
     getFallback: resolveAnnouncementDismissFallback,
   });
 
@@ -76,7 +58,7 @@ export function Announcement({
   const landing = normalized === "/" || normalized === ROUTES.industries;
 
   function dismiss() {
-    dismissedByUserRef.current = true;
+    markDismissed();
     setGone(true);
     try {
       localStorage.setItem(

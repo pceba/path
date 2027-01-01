@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useId, useRef, useState } from "react";
-import { useFocusOnTransition, useReturnFocus } from "@/lib/a11y/focus";
+import { useDismissFocus, useFocusOnTransition, useReturnFocus } from "@/lib/a11y/focus";
 import { downloadBlobFile } from "@/lib/browser/download";
 import { PROVIDERS } from "@/lib/byok/providers";
 import { ByokError, type ChatMessage, type ProviderId } from "@/lib/byok/types";
@@ -164,6 +164,15 @@ export function PracticeApp({
     preventScroll: true,
   });
 
+  const showDraftBanner = phase === "setup" && Boolean(pendingDraft);
+  const { markDismissed: markDraftDismissed } = useDismissFocus(showDraftBanner, stageBodyRef);
+
+  const showSelectedQuestionBanner = phase === "setup" && Boolean(selectedQuestion);
+  const { markDismissed: markSelectedQuestionDismissed } = useDismissFocus(
+    showSelectedQuestionBanner,
+    stageBodyRef,
+  );
+
   const stored = useStoredKey(provider);
   const model = models[provider].trim() || PROVIDERS[provider].defaultModel;
   const modeInfo = getModeMeta(mode);
@@ -265,6 +274,7 @@ export function PracticeApp({
   }
 
   function discardDraft() {
+    markDraftDismissed();
     clearSessionDraft();
     toast("Borrador descartado");
   }
@@ -597,7 +607,10 @@ export function PracticeApp({
                     <div className={styles.selectedQuestionActions}>
                       <Button
                         variant="secondary"
-                        onClick={() => setSelectedQuestion(null)}
+                        onClick={() => {
+                          markSelectedQuestionDismissed();
+                          setSelectedQuestion(null);
+                        }}
                         data-testid="clear-selected-question"
                       >
                         Practicar en modo libre

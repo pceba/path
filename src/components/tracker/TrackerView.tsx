@@ -9,7 +9,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { useReturnFocus } from "@/lib/a11y/focus";
+import { resolveDismissFallback, useDismissFocus, useReturnFocus } from "@/lib/a11y/focus";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SearchField, SortSelect } from "@/components/ui/FilterBar";
@@ -127,6 +127,7 @@ export function TrackerView({
   // After a form closes or deletes, return focus to its opener or the tracker root container.
   const internalRootRef = useRef<HTMLDivElement>(null);
   const rootRef = containerRef ?? internalRootRef;
+  const filterBarRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
 
   const openPanel = useCallback((next: Panel, opener?: HTMLElement | null) => {
@@ -192,6 +193,19 @@ export function TrackerView({
       : null,
   );
 
+  const filtered = items ? filterApplications(items, { sector, query }) : [];
+  const isFilteredEmpty = Boolean(items && items.length > 0 && filtered.length === 0);
+  const { markDismissed: markFiltersCleared } = useDismissFocus(isFilteredEmpty, undefined, {
+    getFallback: () =>
+      resolveDismissFallback({
+        root: filterBarRef.current,
+        selectors: [
+          'input:not([disabled]):not([type="hidden"]), select:not([disabled]), button:not([disabled])',
+        ],
+        includeHeadingFallback: false,
+      }) ?? rootRef.current,
+  });
+
   if (items === null) {
     // Server render and first client frame. The box has the height of the empty state (what a new
     // visitor sees next), so the footer does not jump when the browser data arrives; the note is
@@ -210,7 +224,6 @@ export function TrackerView({
   }
 
   const today = localDate();
-  const filtered = filterApplications(items, { sector, query });
   const visible = sortApplications(filtered, sort);
   const grouped = groupByStage(visible);
   const upcoming = upcomingSteps(items, today);
@@ -225,6 +238,7 @@ export function TrackerView({
   }
 
   function clearFilters() {
+    markFiltersCleared();
     cancelSearchAnnouncement();
     setSector("all");
     setQuery("");
@@ -425,7 +439,7 @@ export function TrackerView({
           ) : null}
 
           <div className={styles.bar}>
-            <div className={styles.filter}>
+            <div className={styles.filter} ref={filterBarRef}>
               {items.length > 0 ? (
                 <>
                   <div className={styles.searchWrap}>

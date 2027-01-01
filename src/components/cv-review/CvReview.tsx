@@ -1,9 +1,23 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import { AiDisclosure } from "@/components/byok/AiDisclosure";
 import { KeyStep } from "@/components/byok/KeyStep";
-import { useFocusOnTransition, useReturnFocus } from "@/lib/a11y/focus";
+import {
+  focusElement,
+  useDismissFocus,
+  useFocusOnTransition,
+  useReturnFocus,
+} from "@/lib/a11y/focus";
 import { useHydrated } from "@/lib/browser/use-hydrated";
 import { ByokError, PROVIDERS, streamChat, type ProviderId } from "@/lib/byok";
 import { useStoredKey } from "@/lib/byok/use-key";
@@ -116,12 +130,15 @@ export function CvReview({
   const roleId = useId();
   const jobDescId = useId();
   const fileInput = useRef<HTMLInputElement>(null);
+  const roleInputRef = useRef<HTMLInputElement>(null);
   const abort = useRef<AbortController | null>(null);
   const pageRef = useRef<HTMLDivElement>(null);
   const resultHeading = useRef<HTMLHeadingElement>(null);
+  const savedHeadingRef = useRef<HTMLHeadingElement>(null);
   const emptyHeadingRef = useRef<HTMLHeadingElement>(null);
   const saveBtnRef = useRef<HTMLButtonElement>(null);
   const forgetBtnRef = useRef<HTMLButtonElement>(null);
+  const openSavedByUserRef = useRef(false);
 
   const [sections, setSections] = useState<CvSections | null>(null);
   const [fileLabel, setFileLabel] = useState("");
@@ -199,6 +216,7 @@ export function CvReview({
   const canSend = Boolean(payload && sendable.length > 0 && stored && !busy);
 
   function reset() {
+    markCvCleared();
     abort.current?.abort();
     setSections(null);
     setFileLabel("");
@@ -323,6 +341,12 @@ export function CvReview({
     }
   }
 
+  const hasCv = Boolean(sections && hasText(sections));
+  const { markDismissed: markCvCleared } = useDismissFocus(hasCv, fileInput);
+
+  const hasJobOffer = jobDescription.length > 0 || roleLabel.length > 0;
+  const { markDismissed: markJobOfferCleared } = useDismissFocus(hasJobOffer, roleInputRef);
+
   // Move focus to the result heading once it exists, so screen-reader users land on it.
   const hasResult = Boolean(review || rawReply);
   useFocusOnTransition(hasResult, resultHeading, { enabled: hasResult });
@@ -332,6 +356,12 @@ export function CvReview({
 
   const hasSavedBlock = Boolean(activeSaved && activeSavedIndustry && !hasResult);
   useReturnFocus(hasSavedBlock, emptyHeadingRef, resultHeading, {
+    initialFocusRef: savedHeadingRef,
+    onOpenFocus: (el) => {
+      if (!openSavedByUserRef.current) return;
+      openSavedByUserRef.current = false;
+      focusElement(el, { preventScroll: true });
+    },
     getFallback: () => pageRef.current,
   });
 
@@ -500,6 +530,7 @@ export function CvReview({
                     hint="Solo sirve para etiquetar la revisión si la guardas o la exportas."
                   >
                     <Input
+                      ref={roleInputRef}
                       id={roleId}
                       type="text"
                       maxLength={MAX_ROLE_LABEL}
@@ -536,6 +567,7 @@ export function CvReview({
                         variant="ghost"
                         disabled={busy}
                         onClick={() => {
+                          markJobOfferCleared();
                           setRoleLabel("");
                           setJobDescription("");
                         }}
@@ -678,6 +710,7 @@ export function CvReview({
             active={activeSaved}
             industry={activeSavedIndustry}
             industryBySlug={industryBySlug}
+            headingRef={savedHeadingRef}
             onSelect={setSelectedSavedId}
             onForget={forgetSavedById}
             onForgetAll={forgetAllSaved}
@@ -753,6 +786,7 @@ export function CvReview({
                       <Button
                         variant="ghost"
                         onClick={() => {
+                          openSavedByUserRef.current = true;
                           setSelectedSavedId(currentSavedId);
                           setReview(null);
                           setRawReply(null);
@@ -796,6 +830,7 @@ export function CvReview({
           active={activeSaved}
           industry={activeSavedIndustry}
           industryBySlug={industryBySlug}
+          headingRef={savedHeadingRef}
           onSelect={setSelectedSavedId}
           onForget={forgetSavedById}
           onForgetAll={forgetAllSaved}
@@ -811,6 +846,7 @@ function SavedBlock({
   active,
   industry,
   industryBySlug,
+  headingRef,
   onSelect,
   onForget,
   onForgetAll,
@@ -819,6 +855,7 @@ function SavedBlock({
   active: SavedReview;
   industry: IndustryOption;
   industryBySlug: ReadonlyMap<string, IndustryOption>;
+  headingRef?: RefObject<HTMLHeadingElement | null>;
   onSelect: (id: string) => void;
   onForget: (id: string) => void;
   onForgetAll: () => void;
@@ -862,7 +899,7 @@ function SavedBlock({
           </div>
         </div>
       ) : null}
-      <h2 id="cv-saved-title" className={styles.resultTitle}>
+      <h2 id="cv-saved-title" ref={headingRef} tabIndex={-1} className={styles.resultTitle}>
         Tu última revisión guardada: {titleLabel}
       </h2>
       <p className={styles.muted}>Guardada el {date} en este navegador (sin tu CV ni la oferta).</p>

@@ -2,7 +2,12 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type RefObject } from "react";
-import { focusHeadingFallback, useReturnFocus } from "@/lib/a11y/focus";
+import {
+  focusHeadingFallback,
+  resolveDismissFallback,
+  useDismissFocus,
+  useReturnFocus,
+} from "@/lib/a11y/focus";
 import { useHydrated } from "@/lib/browser/use-hydrated";
 import { mapWasmError } from "@/lib/cv-wasm-errors";
 import type { Industry } from "@/lib/generated/Industry";
@@ -165,6 +170,7 @@ export function Encaje({
   const [addingIds, setAddingIds] = useState<ReadonlySet<string>>(() => new Set());
   const [confirmingForget, setConfirmingForget] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  const industriesGroupRef = useRef<HTMLDivElement>(null);
   const forgetTriggerRef = useRef<HTMLButtonElement>(null);
   const forgetConfirmRef = useRef<HTMLDivElement>(null);
   const shouldReturnForgetFocusRef = useRef(false);
@@ -475,6 +481,19 @@ export function Encaje({
     !dismissedIncoming &&
     !profile.industries.includes(initialIndustry);
 
+  const { markDismissed: markIncomingPromptDismissed } = useDismissFocus(
+    showIncomingPrompt,
+    undefined,
+    {
+      getFallback: () =>
+        resolveDismissFallback({
+          root: industriesGroupRef.current,
+          selectors: ['input[type="checkbox"]:not([disabled])'],
+          includeHeadingFallback: true,
+        }),
+    },
+  );
+
   const matched = ranked.slice(0, SHOWN).filter((r) => r.reasons.length > 0).length;
 
   const shown = ranked.slice(0, SHOWN);
@@ -532,14 +551,29 @@ export function Encaje({
             <div className={styles.incomingActions}>
               <Button
                 variant="primary"
-                onClick={() => update({ industries: [...profile.industries, initialIndustry] })}
+                onClick={() => {
+                  markIncomingPromptDismissed();
+                  update({ industries: [...profile.industries, initialIndustry] });
+                }}
               >
                 Añadir {INDUSTRY_LABELS[initialIndustry]}
               </Button>
-              <Button variant="secondary" onClick={() => update({ industries: [initialIndustry] })}>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  markIncomingPromptDismissed();
+                  update({ industries: [initialIndustry] });
+                }}
+              >
                 Usar solo {INDUSTRY_LABELS[initialIndustry]}
               </Button>
-              <Button variant="ghost" onClick={() => setDismissedIncoming(true)}>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  markIncomingPromptDismissed();
+                  setDismissedIncoming(true);
+                }}
+              >
                 Mantener mi perfil
               </Button>
             </div>
@@ -547,7 +581,7 @@ export function Encaje({
         ) : null}
         <Fieldset legend="Sectores que te interesan">
           <p className={styles.help}>Marca los que quieras; el primero que marques pesa más.</p>
-          <div className={styles.checks}>
+          <div className={styles.checks} ref={industriesGroupRef}>
             {INDUSTRIES.map((industry) => (
               <Checkbox
                 key={industry}

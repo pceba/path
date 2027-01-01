@@ -4,7 +4,7 @@ import { type ChangeEvent, useId, useMemo, useRef, useState, useSyncExternalStor
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useReturnFocus } from "@/lib/a11y/focus";
+import { useDismissFocus, useReturnFocus } from "@/lib/a11y/focus";
 import { INDUSTRY_META, industryHref, type IndustrySlug } from "../../../content/catalog-meta";
 import { INDUSTRY_NOTES } from "@/components/home/industries/notes";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -154,6 +154,7 @@ export function StudyCockpit() {
   const restoreTriggerRef = useRef<HTMLButtonElement>(null);
   const restoreConfirmRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const dateInputRef = useRef<HTMLInputElement>(null);
 
   useReturnFocus(confirmingReset, resetTriggerRef, undefined, {
     initialFocusRef: confirmBoxRef,
@@ -166,6 +167,8 @@ export function StudyCockpit() {
     industryOverride ?? queryIndustry ?? snapshot.plan?.industry ?? "consultoria";
   const activeHorizon: StudyHorizon = snapshot.plan?.horizon ?? "2-semanas";
   const activeDate: string = snapshot.plan?.interviewDate ?? "";
+
+  const { markDismissed: markDateCleared } = useDismissFocus(Boolean(activeDate), dateInputRef);
 
   const autoSyncProgress = useMemo<PlanAutoSyncProgress>(() => {
     const readChaptersByIndustry: Partial<Record<IndustrySlug, readonly string[]>> = {};
@@ -503,6 +506,7 @@ export function StudyCockpit() {
                 </label>
                 <div className={styles.dateRow}>
                   <input
+                    ref={dateInputRef}
                     id={dateInputId}
                     type="date"
                     className={styles.dateInput}
@@ -513,7 +517,10 @@ export function StudyCockpit() {
                     <button
                       type="button"
                       className={styles.clearDateButton}
-                      onClick={() => handleDateChange("")}
+                      onClick={() => {
+                        markDateCleared();
+                        handleDateChange("");
+                      }}
                     >
                       Quitar fecha
                     </button>
