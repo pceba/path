@@ -38,18 +38,67 @@
   color: var(--color-text-body);
 }
 
-/* Dashboard */
-.grid {
+/* Dashboard: editorial hairline sections and compact utility rows. */
+.sections {
   display: grid;
-  gap: var(--gap-cards);
 }
-@media (min-width: 48rem) {
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .wide {
-    grid-column: 1 / -1;
-  }
+.section,
+.utilityRow {
+  border-block-start: var(--border-w) solid var(--color-border);
+}
+.section {
+  display: grid;
+  gap: var(--space-4);
+  padding-block: var(--space-6);
+}
+.sectionHead,
+.utilityRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.sectionHead {
+  align-items: baseline;
+  gap: var(--space-2) var(--space-4);
+}
+.sectionTitle,
+.utilityTitle {
+  margin: 0;
+  letter-spacing: var(--tracking-display);
+  color: var(--color-text);
+}
+.sectionTitle {
+  font: var(--weight-display) var(--text-xl) / 1.2 var(--font-display);
+}
+.utilityTitle {
+  font: var(--weight-display) var(--text-lg) / 1.25 var(--font-display);
+}
+.sectionBody {
+  display: grid;
+  gap: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+.sectionBody > p,
+.utilityText {
+  margin: 0;
+  max-inline-size: var(--measure);
+}
+.utilityRow {
+  align-items: center;
+  gap: var(--space-3) var(--space-6);
+  padding-block: var(--space-4);
+}
+.utilityInfo {
+  display: grid;
+  gap: var(--space-1);
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+.utilityText {
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--color-text-muted);
 }
 .muted {
   color: var(--color-text-muted);

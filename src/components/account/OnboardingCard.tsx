@@ -2,7 +2,6 @@
 
 import { useSyncExternalStore } from "react";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { announce } from "@/components/ui/LiveRegion";
 import { Progress } from "@/components/ui/Progress";
 import { ROUTES } from "@/components/ui/site-data";
@@ -102,28 +101,14 @@ export function OnboardingCard({
   }
 
   return (
-    <div className={styles.wide}>
-      <Card
-        headingLevel="h2"
-        title="Tu camino"
-        action={ready && view.completed ? <Tag tone="success">Completado</Tag> : undefined}
-        footer={
-          <div className={styles.row}>
-            {view.nextAction ? (
-              <ButtonLink href={view.nextAction.href} variant="accent" arrow>
-                {view.nextAction.label}
-              </ButtonLink>
-            ) : null}
-            <Button
-              variant={view.completed ? "secondary" : "ghost"}
-              onClick={handleDismiss}
-              aria-label="Ocultar Tu camino"
-            >
-              Ocultar
-            </Button>
-          </div>
-        }
-      >
+    <section aria-labelledby="onboarding-heading" className={styles.section}>
+      <div className={styles.sectionHead}>
+        <h2 id="onboarding-heading" className={styles.sectionTitle}>
+          Tu camino
+        </h2>
+        {ready && view.completed ? <Tag tone="success">Completado</Tag> : null}
+      </div>
+      <div className={styles.sectionBody}>
         <div className={styles.onboard}>
           <Progress
             variant="ring"
@@ -140,7 +125,21 @@ export function OnboardingCard({
             </span>
           </p>
         </div>
-      </Card>
-    </div>
+      </div>
+      <div className={styles.row}>
+        {view.nextAction ? (
+          <ButtonLink href={view.nextAction.href} variant="accent" arrow>
+            {view.nextAction.label}
+          </ButtonLink>
+        ) : null}
+        <Button
+          variant={view.completed ? "secondary" : "ghost"}
+          onClick={handleDismiss}
+          aria-label="Ocultar Tu camino"
+        >
+          Ocultar
+        </Button>
+      </div>
+    </section>
   );
 }

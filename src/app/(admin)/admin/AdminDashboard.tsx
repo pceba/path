@@ -303,22 +303,22 @@ export function AdminDashboard({
         </div>
       </div>
 
-      <section aria-label="Resumen operativo" className={styles.summaryGrid}>
-        <div className={styles.statCard}>
+      <section aria-label="Resumen operativo" className={styles.statBar}>
+        <div className={styles.statItem}>
           <p className={styles.statLabel}>Envíos pendientes</p>
           <p className={styles.statValue}>{pendingCount}</p>
         </div>
-        <div className={styles.statCard}>
+        <div className={styles.statItem}>
           <p className={styles.statLabel}>Envíos totales</p>
           <p className={styles.statValue}>{submissions.length}</p>
         </div>
-        <div className={styles.statCard}>
+        <div className={styles.statItem}>
           <p className={styles.statLabel}>Flags activos</p>
           <p className={styles.statValue}>
             {enabledFlagsCount} / {flags.length}
           </p>
         </div>
-        <div className={styles.statCard}>
+        <div className={styles.statItem}>
           <p className={styles.statLabel}>Eventos agregados (14 días)</p>
           <p className={styles.statValue}>{totalMetricHits}</p>
         </div>
@@ -376,19 +376,21 @@ export function AdminDashboard({
                           else submissionCardRefs.current.delete(item.id);
                         }}
                         tabIndex={-1}
-                        className={styles.card}
+                        className={styles.queueItem}
                       >
-                        <div className={styles.cardTop}>
-                          <span className={styles.tag}>{SUBMISSION_KIND_LABELS[item.kind]}</span>
-                          <span className={styles.tag}>
+                        <div className={styles.metaLine}>
+                          <span className={styles.statusBadge}>
                             {SUBMISSION_STATUS_LABELS[item.status]}
                           </span>
+                          <span className={styles.metaItem}>
+                            {SUBMISSION_KIND_LABELS[item.kind]}
+                          </span>
                           {item.industry_slug ? (
-                            <span className={styles.tag}>
+                            <span className={styles.metaItem}>
                               {formatIndustrySlug(item.industry_slug)}
                             </span>
                           ) : null}
-                          <span className={styles.meta}>{formatDateTime(item.created_at)}</span>
+                          <span className={styles.metaItem}>{formatDateTime(item.created_at)}</span>
                         </div>
                         <h2 className={styles.cardTitle}>{item.title}</h2>
                         {item.organization || item.contact_email || item.url ? (
@@ -483,15 +485,19 @@ export function AdminDashboard({
                         else reportCardRefs.current.delete(report.id);
                       }}
                       tabIndex={-1}
-                      className={styles.card}
+                      className={styles.queueItem}
                     >
-                      <div className={styles.cardTop}>
-                        <span className={styles.tag}>
+                      <div className={styles.metaLine}>
+                        <span className={styles.statusBadge}>
+                          {formatReportStatus(report.status)}
+                        </span>
+                        <span className={styles.metaItem}>
                           {formatReportTargetType(report.target_type)}
                         </span>
-                        <span className={styles.tag}>{formatReportCategory(report.category)}</span>
-                        <span className={styles.tag}>{formatReportStatus(report.status)}</span>
-                        <span className={styles.meta}>{formatDateTime(report.created_at)}</span>
+                        <span className={styles.metaItem}>
+                          {formatReportCategory(report.category)}
+                        </span>
+                        <span className={styles.metaItem}>{formatDateTime(report.created_at)}</span>
                       </div>
                       <p className={styles.meta}>Objetivo: {report.target_id}</p>
                       <p className={styles.details}>{report.details}</p>

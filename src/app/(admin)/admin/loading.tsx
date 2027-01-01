@@ -17,9 +17,9 @@ export default function Loading() {
           </div>
         </div>
 
-        <div className={admin.summaryGrid}>
+        <div className={admin.statBar}>
           {Array.from({ length: STAT_CARDS }, (_, i) => (
-            <div key={i} className={`${admin.statCard} ${styles.statStack}`}>
+            <div key={i} className={`${admin.statItem} ${styles.statStack}`}>
               <Skeleton width="65%" height="0.85rem" />
               <Skeleton width="4rem" height="1.75rem" />
             </div>
@@ -34,10 +34,10 @@ export default function Loading() {
 
         <div className={admin.list}>
           {Array.from({ length: LIST_CARDS }, (_, i) => (
-            <div key={i} className={admin.card}>
-              <div className={admin.cardTop}>
-                <Skeleton width="5rem" height="1.25rem" />
-                <Skeleton width="4.5rem" height="1.25rem" />
+            <div key={i} className={admin.queueItem}>
+              <div className={admin.metaLine}>
+                <Skeleton width="4.5rem" height="1.15rem" />
+                <Skeleton width="5.5rem" height="1rem" />
                 <Skeleton width="7rem" height="1rem" />
               </div>
               <Skeleton width="55%" height="1.4rem" />
