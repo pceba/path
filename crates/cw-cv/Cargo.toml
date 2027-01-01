@@ -16,7 +16,7 @@ pdf = []
 cw-domain = { version = "0.1.0", path = "../cw-domain", default-features = false }
 cw-lexicon = { version = "0.1.0", path = "../cw-lexicon", default-features = false }
 flate2 = { version = "1.1.11", default-features = false, features = ["rust_backend"] }
-quick-xml = "0.42.0"
+quick-xml = "0.43.0"
 thiserror = "2.0.21"
 zip = { version = "9.8.2", default-features = false, features = ["deflate-flate2"] }
 
