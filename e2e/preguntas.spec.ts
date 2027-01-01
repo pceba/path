@@ -305,6 +305,8 @@ test("status filters, Por repasar (< 3,5), readiness bar, empty state reset, and
   page,
 }) => {
   await page.goto(`${PATH}?industria=consultoria`);
+  // The static page lists every question until the URL filter is applied on the client.
+  await expect(page.getByRole("link", { name: "Quitar filtros" }).first()).toBeVisible();
   const total = await blocks(page).count();
   await expect(page.getByTestId("readiness-bar")).toContainText(`0 de ${total} ensayadas`);
 

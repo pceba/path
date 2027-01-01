@@ -291,7 +291,7 @@ test("60 s sprint shows average pace, post-sprint review list, weakest-category 
   await page.goto(PATH);
 
   // Start a 60 s sprint.
-  await page.getByRole("button", { name: /Sprint 60 s/ }).click();
+  await page.getByRole("button", { name: /Contrarreloj 60 s/ }).click();
   await expect(page.getByTestId("drill-timer")).toBeVisible();
 
   // 1) Submit an intentionally wrong answer after 4 s.

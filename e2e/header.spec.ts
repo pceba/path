@@ -251,7 +251,7 @@ test.describe("search", () => {
     await page.keyboard.press("Control+k");
     const box = page.getByRole("combobox", { name: /Buscar industrias/ });
     await expect(box).toBeFocused();
-    await expect(box).toHaveAttribute("placeholder", /ofertas, herramientas o alertas/);
+    await expect(box).toHaveAttribute("placeholder", "Buscar en Path…");
     for (const [query, name] of [
       ["kanban", "Candidaturas"],
       ["clubes", "Asociaciones y comunidades"],

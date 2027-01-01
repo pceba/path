@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { scrollToTop } from "./helpers";
 
 // Encaje 2.0 (wave 6 F2) on the production build: styled file picker, skill gaps, profile
 // versions. None of it needs postings, so it runs against the plain `next start` server.
@@ -11,6 +12,7 @@ const PICKER = "Archivo PDF, DOCX o TXT";
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 async function expectClean(page: Page, label: string) {
+  await scrollToTop(page);
   const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
   expect(
     violations.map((v) => ({

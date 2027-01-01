@@ -265,9 +265,13 @@ test("citation preview tooltip is hoverable, persistent, and dismissible with Es
 
   await expect(tooltip).toHaveAttribute("data-open", "false");
 
-  // Hovering a citation opens the tooltip with pointer events enabled.
-  await firstCite.hover();
-  await expect(tooltip).toHaveAttribute("data-open", "true");
+  // Hovering a citation opens the tooltip with pointer events enabled. The markup is static, so
+  // re-enter the link until hydration has attached the delegated pointer listeners.
+  await expect(async () => {
+    await page.mouse.move(0, 0);
+    await firstCite.hover();
+    await expect(tooltip).toHaveAttribute("data-open", "true", { timeout: 1000 });
+  }).toPass();
   await expect(tooltip).toBeVisible();
   await expect(tooltip).toHaveCSS("pointer-events", "auto");
 
@@ -539,7 +543,7 @@ test("cached scroll geometry refreshes after toggling reading size, focus mode, 
   await page.waitForLoadState("networkidle");
 
   // Toggle large reading text size and open chapter notes to shift heading offsets downward.
-  await page.getByRole("button", { name: "Tamaño de texto grande" }).click();
+  await page.getByRole("button", { name: "Texto grande" }).click();
   await page.getByRole("button", { name: /Guardar/ }).click();
   await expect(page.getByRole("region", { name: "Notas y marcador del capítulo" })).toBeVisible();
 

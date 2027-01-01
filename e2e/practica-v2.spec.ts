@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { scrollToTop } from "./helpers";
 
 /**
  * /practica 2.0: case types, history in the browser, timer and voice. The provider is mocked at
@@ -464,6 +465,7 @@ test.describe("accessibility and layout", () => {
     await page.goto("/preparacion/practica-ia");
     await expect(page.getByRole("region", { name: "Tu progreso" })).toBeVisible();
     await page.getByRole("button", { name: "Borrar todo el historial" }).click();
+    await scrollToTop(page);
     const result = await new AxeBuilder({ page }).withTags(TAGS).analyze();
     expect(result.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
   });
