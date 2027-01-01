@@ -13,7 +13,6 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 export const DEFAULT_RULESET_PATH = ".github/rulesets/main.json";
 export const DEFAULT_REPO = "pceba/path";
@@ -372,8 +371,7 @@ function runCli() {
   });
 }
 
-const isMain =
-  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename;
 
 if (isMain) {
   try {

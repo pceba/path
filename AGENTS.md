@@ -34,17 +34,20 @@ Shared files (`package.json`, `tokens.css`, root layout) change only in WS0 or a
   When editing shell scripts or workflows, also run
   `shellcheck .githooks/pre-commit .githooks/pre-push crates/cw-wasm/build.sh crates/cw-wasm/inputs-hash.sh`
   and `actionlint .github/workflows/*.yml` (both run in CI's `check` job).
-  Run `npm run verify:full` (adds `next build`, bundle budget, and `e2e:smoke`) or a targeted
-  `npx playwright test e2e/<spec>.spec.ts` only when changing routes, build config, or critical
-  UI flows. CI runs `e2e:smoke` on PRs, skips the 2-shard `e2e` suite on `push` to `main`, and
-  runs the full `e2e` suite nightly (`37 2 * * *` UTC) or via `workflow_dispatch`
-  (`full_e2e: true`). `ci.yml` cancels superseded `pull_request` runs
+  Run `npm run verify:full` (adds `next build`, bundle budget, and `e2e:smoke`),
+  `npm run e2e:changed -- e2e/<spec>.spec.ts` (runs changed non-smoke specs on both `desktop` and
+  `mobile-375`, starting `:3100` or `:3250`/`:3259` only when required), or a targeted
+  `npx playwright test e2e/<spec>.spec.ts` when changing routes, build config, E2E specs, or
+  critical UI flows. CI runs `e2e:smoke` plus any added or modified non-smoke `e2e/*.spec.ts`
+  specs (excluding `e2e/a11y-signed-in.spec.ts`, covered by `supabase-rls`) on both `desktop` and
+  `mobile-375` on PRs, skips the 2-shard `e2e` suite on `push` to `main`, and runs the full `e2e`
+  suite nightly (`37 2 * * *` UTC) or via `workflow_dispatch` (`full_e2e: true`). `ci.yml` cancels superseded `pull_request` runs
   (`cancel-in-progress: ${{ github.event_name == 'pull_request' }}`) while queuing `push` runs on
   `main` (and `schedule`/`workflow_dispatch`) so in-flight `main` runs finish to completion; on
   `push` to `main`, the `changes` job (with read-only `actions: read`) resolves its diff base from
-  the latest completed non-cancelled `ci.yml` push run SHA on `main` (falling back to
-  `github.event.before`, then running all jobs if unavailable) so coalesced merges still trigger
-  `rust`, `wasm`, and `supabase-rls`. Lighthouse runs weekly (Mondays `23 3 * * 1` UTC, with
+  the latest successful `ci.yml` push run SHA on `main` (failing open to run all CI jobs if
+  unavailable) so coalesced merges and follow-up pushes after a failure still trigger `rust`,
+  `wasm`, and `supabase-rls`. Lighthouse runs weekly (Mondays `23 3 * * 1` UTC, with
   `.next/cache`), and `security.yml` runs `gitleaks`, `osv-scanner`, and `cargo-deny` sequentially
   in a single `security` job, with all three scanners running to completion before a final gate
   step.
@@ -55,28 +58,50 @@ Shared files (`package.json`, `tokens.css`, root layout) change only in WS0 or a
   `node scripts/check-rust-generated.mjs`). `cargo test --workspace` also regenerates TypeScript
   bindings in `src/lib/generated`, and `node scripts/check-rust-generated.mjs` automatically fails
   if `git status --porcelain -- src/lib/generated` is non-empty so CI's staleness check stays
-  green. To rebuild the committed browser WASM bundle and refresh `src/lib/wasm/INPUTS.sha256`,
-  stage your Rust/config inputs first, run `sh crates/cw-wasm/build.sh` (requires the
+  green. The WASM input stamp (`src/lib/wasm/INPUTS.sha256`) is computed by the shared routine
+  in `scripts/wasm-inputs-hash.mjs` (invoked by both `crates/cw-wasm/inputs-hash.sh` and
+  `scripts/check-wasm-stamp.mjs`): it hashes the tracked WASM crates, `Cargo.toml`, the three
+  embedded `config/` YAML files, and only the canonicalized `Cargo.lock` `[[package]]` entries
+  reachable from `cw-match-wasm`, `cw-cv-wasm`, and `cw-pdf-wasm` in the Git index. Native-only
+  `Cargo.lock` updates (such as `tokio` or `reqwest`, isolated in Dependabot's `native-crates`
+  group) keep the stamp valid without a WASM rebuild, whereas WASM-reachable lockfile updates
+  (isolated in Dependabot's `wasm-crates` group) fail the stamp check until rebuilt. Verify
+  locally with `sh crates/cw-wasm/inputs-hash.sh`, `node scripts/check-wasm-stamp.mjs`,
+  `node scripts/check-wasm-stamp.mjs --staged`, and `npm run test:scripts`. To rebuild the
+  committed browser WASM bundle and refresh `src/lib/wasm/INPUTS.sha256`, stage your
+  Rust/config inputs first, run `sh crates/cw-wasm/build.sh` (requires the
   `wasm32-unknown-unknown` target and `wasm-pack`), and then stage `src/lib/wasm/`.
   For local security parity with `.github/workflows/security.yml`, run:
   `gitleaks git --config=.gitleaks.toml --redact --verbose .` (secret scan),
   `osv-scanner scan source --config=.osv-scanner.toml --lockfile=package-lock.json --lockfile=Cargo.lock`
   (lockfile vulnerabilities), and `cargo deny check` (Rust advisories, licenses, and sources).
-  CI also runs `supabase-rls` (needs Docker, not run locally) whenever changes touch
-  `supabase/*`, `src/lib/supabase/*`, `src/lib/admin/*`, `src/lib/community/*`,
-  `src/app/(account)/*`, `src/app/api/*`, `src/proxy.ts`, `e2e/a11y-signed-in.spec.ts`,
-  `package.json`, `package-lock.json`, or `.github/workflows/ci.yml`. Docs-only pull requests
+  CI also runs `supabase-rls` (needs Docker, not run locally; for local CI parity, start only the
+  required containers with
+  `npx supabase start --exclude studio,mailpit,edge-runtime,logflare,vector,realtime,storage-api,imgproxy,postgres-meta,supavisor`)
+  whenever changes touch `supabase/*`, `src/lib/supabase/*`, `src/lib/admin/*`,
+  `src/lib/community/*`, `src/lib/alerts/*`, `src/lib/saved/*`, `src/lib/tracker/*`,
+  `src/app/(account)/*`, `src/app/(admin)/*`, `src/app/(public)/alertas/*`,
+  `src/app/(public)/candidaturas/*`, `src/components/account/*`, `src/components/alerts/*`,
+  `src/components/tracker/*`, `src/components/postings/SavedImportBanner.tsx`,
+  `src/components/postings/SavedList.tsx`, `src/components/postings/useLocalSaved.ts`,
+  `src/components/postings/postings.module.css`, `src/app/api/*`, `src/proxy.ts`,
+  `e2e/a11y-signed-in.spec.ts`, `package.json`, `package-lock.json`, or `.github/workflows/ci.yml`.
+  Docs-only pull requests
   run `npm run format:check` via the lightweight `format-docs` job instead of the full `check`
   job. `ci-gate` is the always-run aggregate CI status check (combining `changes`, `check`,
   `format-docs`, `supabase-rls`, `rust`, `wasm`, and `e2e`): after every push, check
   `gh run list --limit 3` and do not call a batch done until `ci-gate` is green.
 - Vercel deployments: `vercel.json` restricts automatic deployments to `main` only
-  (`git.deploymentEnabled`: `"*": false`, `"main": true`) so feature and `dependabot/*` branches
-  do not exhaust Vercel Hobby's daily deployment quota (PRs are validated by `ci-gate`). On `main`,
-  `ignoreCommand` (`node scripts/ops/vercel-ignore.mjs`) skips builds (exit `0`) for docs/metadata,
-  `.github/*`, and Rust-only diffs, fails open (exit `1`) if the base commit is unavailable, and
-  always builds on web, WASM, generated, `config/*`, `content/*`, `public/*`, or root build config
-  changes. See `docs/ops/README.md` for the manual preview workflow.
+  (`git.deploymentEnabled`: `"**": false`, `"main": true`, using globstar minimatch so
+  slash-delimited feature and `dependabot/*` branches do not exhaust Vercel Hobby's 100
+  deployments/day quota — builds canceled by `ignoreCommand` still count against that quota; PRs
+  are validated by `ci-gate`). As defense in depth, `ignoreCommand`
+  (`node scripts/ops/vercel-ignore.mjs`) immediately skips (exit `0`) when `VERCEL_ENV` is set and
+  not `"production"` or `VERCEL_GIT_COMMIT_REF` is set and not `"main"`. On `main`, it skips builds
+  (exit `0`) for docs/metadata, `.github/*`, and Rust-only diffs, fails open (exit `1`) if the base
+  commit is unavailable, and always builds on web, WASM, generated, `config/*`, `content/*`,
+  `public/*`, or root build config changes. See `docs/ops/README.md` for the manual preview
+  workflow.
 - Git hooks: `npm install` runs `prepare`, which sets `git config core.hooksPath .githooks`
   whenever `.git` is present (and exits cleanly in non-git environments such as Vercel).
   `.githooks/pre-commit` checks staged files with Prettier and ESLint (failing on warnings, matching

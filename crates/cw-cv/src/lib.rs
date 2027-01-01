@@ -9,6 +9,9 @@ use cw_classify::norm;
 use cw_domain::{Industry, Profile};
 use cw_lexicon::Lexicon;
 
+#[cfg(feature = "pdf")]
+mod pdf;
+
 /// File kinds the reader accepts.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CvKind {
@@ -114,10 +117,7 @@ pub fn extract_pdf_text(bytes: &[u8]) -> Result<String, CvError> {
 
 #[cfg(feature = "pdf")]
 fn pdf_text(bytes: &[u8]) -> Result<String, String> {
-    let doc = lopdf::Document::load_mem(bytes).map_err(|e| e.to_string())?;
-    let pages: Vec<u32> = doc.get_pages().keys().copied().collect();
-    doc.extract_text_with_limit(&pages, MAX_TEXT_BYTES)
-        .map_err(|e| e.to_string())
+    pdf::extract_text(bytes, MAX_TEXT_BYTES)
 }
 
 /// Draft a profile from CV text using the dictionaries in `lexicon`.
