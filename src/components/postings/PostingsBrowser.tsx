@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
-import { Icon } from "@/components/icons";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { Dialog } from "@/components/ui/Dialog";
@@ -43,62 +42,15 @@ import {
   type Density,
   type SortMode,
 } from "./logic";
+import { Firm } from "./Firm";
 import { formatDay } from "./format";
+import { SaveButton } from "./SaveButton";
 import { SavedImportBanner } from "./SavedImportBanner";
 import { useSavedPostings } from "./useSavedPostings";
 import button from "@/components/ui/button.module.css";
 import styles from "./postings.module.css";
 
 export const formatPosted = formatDay;
-
-/** The firm behind a posting: its name, linked to its profile when there is one. */
-function Firm({ name, company }: { name: string; company?: CompanyRef }) {
-  return company ? (
-    <Link href={`/empresas/${company.slug}`} prefetch={false} className={styles.firmLink}>
-      {name}
-    </Link>
-  ) : (
-    <span className={styles.firm}>{name}</span>
-  );
-}
-
-/**
- * «Guardar oferta» / «Guardada». The name changes with the state (a bookmark filled in as well,
- * so it is not colour alone) and the visible word stays inside the accessible name.
- */
-function SaveButton({
-  posting,
-  saved,
-  busy,
-  short = false,
-  onToggle,
-}: {
-  posting: Posting;
-  saved: boolean;
-  busy: boolean;
-  /** The compact row has little room: «Guardar» instead of «Guardar oferta». */
-  short?: boolean;
-  onToggle: (p: Posting) => void;
-}) {
-  return (
-    <Button variant="ghost" disabled={busy} onClick={() => onToggle(posting)}>
-      <Icon name={saved ? "bookmark-filled" : "bookmark"} size={16} className={styles.bookmark} />
-      {saved ? (
-        "Guardada"
-      ) : short ? (
-        "Guardar"
-      ) : (
-        <span>
-          Guardar<span className={styles.saveWhat}> oferta</span>
-        </span>
-      )}
-      <span className="sr-only">
-        {saved ? ". Quitar de guardadas" : short ? " oferta" : ""} ({posting.title},{" "}
-        {posting.company})
-      </span>
-    </Button>
-  );
-}
 
 function Chips<T extends string>({
   label,

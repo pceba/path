@@ -149,14 +149,6 @@
   .entryAction {
     justify-content: space-between;
   }
-  .saveWhat {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: clip;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
 }
 @media (min-width: 48rem) {
   .entry {
@@ -177,26 +169,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .entry {
     transition: border-color var(--dur-fast) var(--ease-enter);
-  }
-}
-.firm,
-.firmLink {
-  color: var(--color-text);
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-.firmLink {
-  text-decoration-color: var(--color-rule);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.25em;
-}
-.firmLink:active {
-  color: var(--color-accent);
-}
-@media (hover: hover) and (pointer: fine) {
-  .firmLink:hover {
-    color: var(--color-accent);
-    text-decoration-color: currentColor;
   }
 }
 .detailFirm {
@@ -339,10 +311,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.bookmark {
-  flex: none;
 }
 
 /* Import banner (signed in, saves still in this browser). */
