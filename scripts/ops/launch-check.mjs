@@ -37,7 +37,16 @@ const PUNCTUATION_DIRS = [
   "src/app/(public)/preparacion/ejercicios",
 ];
 
-const UNREVIEWED_REVIEWERS = new Set(["", "founder", "pendiente", "none", "null", "todo", "tbd"]);
+const UNREVIEWED_REVIEWERS = new Set([
+  "",
+  "founder",
+  "el equipo fundador",
+  "pendiente",
+  "none",
+  "null",
+  "todo",
+  "tbd",
+]);
 
 function walkFiles(dirPath, extensions, { skipTests = false } = {}) {
   if (!fs.existsSync(dirPath)) return [];

@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { LEGAL_VERSIONS } from "@/lib/supabase/env";
-import { toUiIndustry } from "@/lib/alerts/industries";
+import { parseAlertFormData, toAlertSearchParams } from "@/lib/alerts/search-params";
 import { validatePreferences } from "@/lib/alerts/validate";
 
 const BASE = "/cuenta/alertas";
@@ -20,11 +20,7 @@ async function requireUser() {
 /** Step 1: an explicit, separate opt-in. Appends a consent row (the table is append-only). */
 export async function giveConsent(formData: FormData) {
   const { supabase, user } = await requireUser();
-  const params = new URLSearchParams();
-  if (formData.get("origen") === "calendario") params.set("origen", "calendario");
-  const rawIndustry = formData.get("industria");
-  const industry = typeof rawIndustry === "string" ? toUiIndustry(rawIndustry) : null;
-  if (industry) params.set("industria", industry);
+  const params = toAlertSearchParams(parseAlertFormData(formData));
 
   if (formData.get("opt_in") !== "on") {
     params.set("error", "consentimiento");
@@ -52,6 +48,7 @@ function readPreferences(formData: FormData) {
     skills: text("skills"),
     locations: text("locations"),
     remote: text("remote") || "any",
+    include_followed_companies: formData.get("include_followed_companies") === "on",
   });
 }
 

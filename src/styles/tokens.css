@@ -45,13 +45,22 @@
   --color-accent-contrast: #f6f7f3;
   --color-accent-soft: color-mix(in oklch, var(--color-accent) 10%, transparent);
   /*
-   * Support: salvia. A FILL for highlights, markers and progress only, never a text colour.
+   * Support: salvia. A FILL for highlights and markers only, never a text colour and never an
+   * unbordered progress fill on --color-sunken (1.48:1; use --color-accent for progress bars).
    * Text on the solid fill is --color-support-contrast (dark ink); text on the
    * soft tint is --color-text. Both pairs are proved in contrast.test.ts.
    */
   --color-support: #b9c46a;
   --color-support-contrast: #141a17;
   --color-support-soft: color-mix(in oklch, var(--color-support) 35%, transparent);
+
+  /*
+   * Charts: non-text contrast tokens (WCAG 2.2 SC 1.4.11, >= 3:1 against adjacent fills/surfaces).
+   */
+  --color-chart-axis: var(--color-border-control);
+  --color-chart-border: var(--color-border-control);
+  --color-chart-support-border: #5d642e;
+  --color-chart-separator: var(--color-bg);
 
   /* States */
   --color-focus: var(--color-accent);
@@ -316,6 +325,10 @@
   --color-focus: #6cc0b5;
   --color-support: #c9d27e;
   --color-support-contrast: #0e1211;
+  --color-chart-axis: var(--color-border-control);
+  --color-chart-border: var(--color-border-control);
+  --color-chart-support-border: #8e9949;
+  --color-chart-separator: var(--color-bg);
   --color-success: oklch(0.8 0.12 155);
   --color-danger: oklch(0.76 0.14 25);
   background: var(--color-panel);

@@ -30,7 +30,13 @@ export function PrivacyBody() {
       <h2>2. Si lees la guía sin crear cuenta</h2>
       <p>
         Todas las guías de Path son públicas. Si navegas sin iniciar sesión no te pedimos ningún
-        dato personal, no instalamos cookies y no cargamos scripts de analítica ni de publicidad.
+        dato personal, no instalamos cookies y no cargamos scripts de publicidad.
+      </p>
+      <p>
+        Para medir de forma agregada el tráfico general (páginas vistas y rendimiento), usamos{" "}
+        <strong>Vercel Web Analytics</strong>, un servicio de analítica sin cookies que no guarda ni
+        lee datos en tu navegador, no rastrea a personas entre días ni entre sitios web y genera
+        informes agregados (ver <Link href="/legal/cookies">política de cookies</Link>).
       </p>
       {/* [pendiente de revisión legal]: confirmar con la guía de cookies de la AEPD que los contadores agregados en servidor sin cookies, sin IP ni acceso al dispositivo quedan exentos de consentimiento (art. 22.2 LSSI). */}
       <p>

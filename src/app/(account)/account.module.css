@@ -49,10 +49,18 @@
 .shortcuts {
   display: grid;
   gap: var(--gap-head);
+  padding-block-start: var(--space-6);
+  border-block-start: var(--border-w) solid var(--color-border);
+}
+.profileSection {
+  display: grid;
+  gap: var(--space-5);
+  padding-block: var(--space-6) var(--space-4);
+  border-block-start: var(--border-w) solid var(--color-border);
 }
 .stack {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-6);
   max-width: 44rem;
   padding-block-end: var(--space-10);
 }

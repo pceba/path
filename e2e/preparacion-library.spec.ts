@@ -41,6 +41,9 @@ test("/preparacion: saving a guide shows it under Guardados and survives a reloa
   await toggle.click();
   await expect(guides(page)).toHaveCount(1);
   await expect(main.getByRole("link", { name: "Entrevistas de caso" })).toBeVisible();
+  const savedButton = main.getByRole("button", { name: "Guardar: Entrevistas de caso" });
+  await expect(savedButton).toHaveAttribute("aria-pressed", "true");
+  await expect(savedButton).toHaveText("Guardar");
 });
 
 test("/preparacion has no horizontal scroll at 375 px", async ({ page }) => {

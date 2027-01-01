@@ -251,7 +251,7 @@ test.describe("search", () => {
     await page.keyboard.press("Control+k");
     const box = page.getByRole("combobox", { name: /Buscar industrias/ });
     await expect(box).toBeFocused();
-    await expect(box).toHaveAttribute("placeholder", /ofertas, herramientas o alertas/);
+    await expect(box).toHaveAttribute("placeholder", "Buscar en Path…");
     for (const [query, name] of [
       ["kanban", "Candidaturas"],
       ["clubes", "Asociaciones y comunidades"],
@@ -344,5 +344,35 @@ test.describe("phone sheet", () => {
       await expect(sheet.getByRole("heading", { name: p.label })).toBeVisible();
     }
     await expect(sheet.getByRole("button", { name: /Tema (oscuro|claro)/ })).toHaveCount(0);
+  });
+
+  test("keeps Cerrar menú pinned and clickable when scrolled at 375 px", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Menú" }).click();
+    const sheet = page.locator("#menu-movil");
+    await expect(sheet).toBeVisible();
+
+    const closeBtn = sheet.getByRole("button", { name: "Cerrar menú" });
+    await expect(closeBtn).toBeVisible();
+
+    const { scrollTop, hasHorizontalOverflow } = await sheet.evaluate((dialog) => {
+      const panel = dialog.firstElementChild as HTMLElement;
+      panel.scrollTop = panel.scrollHeight;
+      return {
+        scrollTop: panel.scrollTop,
+        hasHorizontalOverflow: panel.scrollWidth > panel.clientWidth,
+      };
+    });
+    expect(scrollTop).toBeGreaterThan(0);
+    expect(hasHorizontalOverflow).toBe(false);
+
+    await expect(closeBtn).toBeVisible();
+    const box = await closeBtn.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.y).toBeGreaterThanOrEqual(0);
+    expect(box!.y + box!.height).toBeLessThanOrEqual(72);
+
+    await closeBtn.click();
+    await expect(sheet).toBeHidden();
   });
 });

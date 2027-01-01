@@ -77,3 +77,11 @@
   max-width: var(--page-wide);
   padding-inline: var(--gutter-fluid);
 }
+
+/* Stateless chrome hover for ErrorShell. */
+@media (hover: hover) and (pointer: fine) {
+  .errorLink:hover {
+    color: var(--color-text);
+    text-decoration: underline;
+  }
+}

@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { useFilterParams } from "@/components/ui/useFilterParams";
-import { parseType, type QuestionType } from "@/lib/question-bank/questions";
-import { getIndustry } from "../../../content/catalog";
+import type { Criterion, ModeId } from "@/lib/practice/mode-meta";
+import { parseType, type ClientBankQuestion, type QuestionType } from "@/lib/question-bank/helpers";
+import { getIndustryMeta } from "../../../content/catalog-meta";
 import { QuestionBank } from "./QuestionBank";
 
 /** Trims and caps a query param to 80 chars (public page: never trust URL input length). */
@@ -21,11 +22,17 @@ type State = {
  * Reads `?industria=`, `?tipo=`, and `?q=` on the client via `useFilterParams()` inside a
  * `<Suspense>` boundary so `/preparacion/preguntas` stays statically prerendered.
  */
-export function QuestionBankClient() {
+export function QuestionBankClient({
+  questions,
+  rubricsByMode,
+}: {
+  questions: readonly ClientBankQuestion[];
+  rubricsByMode: Record<ModeId, readonly Criterion[]>;
+}) {
   const { get, set } = useFilterParams();
   const [state, setState] = useState<State>(() => {
     const rawIndustria = capParam(get("industria"));
-    const industria = rawIndustria ? getIndustry(rawIndustria)?.slug : undefined;
+    const industria = rawIndustria ? getIndustryMeta(rawIndustria)?.slug : undefined;
     const tipo = parseType(capParam(get("tipo")));
     const q = capParam(get("q")) ?? "";
     return { industria, tipo, q };
@@ -42,9 +49,11 @@ export function QuestionBankClient() {
 
   return (
     <QuestionBank
-      industry={state.industria ? getIndustry(state.industria) : undefined}
+      industry={state.industria ? getIndustryMeta(state.industria) : undefined}
       type={state.tipo}
       text={state.q}
+      questions={questions}
+      rubricsByMode={rubricsByMode}
       onSelectIndustry={(industria) => update({ ...state, industria })}
       onSelectType={(tipo) => update({ ...state, tipo })}
       onSearchSubmit={(q) => update({ ...state, q })}

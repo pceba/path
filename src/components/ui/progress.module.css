@@ -64,3 +64,9 @@
     transition: stroke-dashoffset var(--dur-base) var(--ease-enter);
   }
 }
+
+@media (forced-colors: active) {
+  .fill {
+    background: Highlight;
+  }
+}

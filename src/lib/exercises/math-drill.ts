@@ -15,11 +15,22 @@ export const DIFFICULTY_OPTIONS: readonly { id: DrillDifficulty; label: string }
   { id: "experto", label: "Experto" },
 ];
 
+export const MAX_QUESTION_ELAPSED_MS = 120_000;
+
+export type MathCategoryStats = {
+  attempted: number;
+  correct: number;
+  totalMs: number;
+};
+
+export type MathDrillByCategory = Partial<Record<DrillCategory, MathCategoryStats>>;
+
 export type MathDrillRecord = {
   bestStreak: number;
   bestSprintScore: number;
   totalAttempted: number;
   totalCorrect: number;
+  byCategory?: MathDrillByCategory;
 };
 
 export const EMPTY_MATH_DRILL_RECORD: MathDrillRecord = {
@@ -32,6 +43,46 @@ export const EMPTY_MATH_DRILL_RECORD: MathDrillRecord = {
 function cleanNonNegInt(value: unknown): number {
   const n = Number(value);
   return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+}
+
+export function isDrillCategory(value: unknown): value is DrillCategory {
+  return (
+    value === "margenes" ||
+    value === "crecimiento" ||
+    value === "breakeven" ||
+    value === "estimacion"
+  );
+}
+
+/** Clamps a single question duration to [0, MAX_QUESTION_ELAPSED_MS] so idle tabs do not skew averages. */
+export function clampQuestionElapsedMs(ms: number): number {
+  if (!Number.isFinite(ms) || ms <= 0) return 0;
+  return Math.min(MAX_QUESTION_ELAPSED_MS, Math.round(ms));
+}
+
+function sanitizeByCategory(raw: unknown): MathDrillByCategory | undefined {
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
+    return undefined;
+  }
+  const source = raw as Record<string, unknown>;
+  const clean: MathDrillByCategory = {};
+  let hasEntry = false;
+
+  for (const cat of ALL_CATEGORIES) {
+    if (!Object.prototype.hasOwnProperty.call(source, cat)) continue;
+    const entry = source[cat];
+    if (typeof entry !== "object" || entry === null || Array.isArray(entry)) continue;
+    const entryObj = entry as Record<string, unknown>;
+    const attempted = cleanNonNegInt(entryObj.attempted);
+    const correct = Math.min(attempted, cleanNonNegInt(entryObj.correct));
+    const totalMs = cleanNonNegInt(entryObj.totalMs);
+    if (attempted > 0) {
+      clean[cat] = { attempted, correct, totalMs };
+      hasEntry = true;
+    }
+  }
+
+  return hasEntry ? clean : undefined;
 }
 
 /** Sanitizes persisted personal record JSON; invalid or corrupted payloads fall back to zeros. */
@@ -49,12 +100,17 @@ export function parseMathDrillRecord(raw: string | null | undefined): MathDrillR
   const obj = parsed as Record<string, unknown>;
   const totalAttempted = cleanNonNegInt(obj.totalAttempted);
   const totalCorrect = Math.min(totalAttempted, cleanNonNegInt(obj.totalCorrect));
-  return {
+  const byCategory = sanitizeByCategory(obj.byCategory);
+  const record: MathDrillRecord = {
     bestStreak: cleanNonNegInt(obj.bestStreak),
     bestSprintScore: cleanNonNegInt(obj.bestSprintScore),
     totalAttempted,
     totalCorrect,
   };
+  if (byCategory) {
+    record.byCategory = byCategory;
+  }
+  return record;
 }
 
 /** Loads the personal record from browser localStorage (safe in SSR and private browsing). */
@@ -78,14 +134,16 @@ export function saveMathDrillRecord(record: MathDrillRecord): boolean {
   }
 }
 
-type MathDrillRecordUpdate = {
+export type MathDrillRecordUpdate = {
   attemptedDelta?: number;
   correctDelta?: number;
   streak?: number;
   sprintScore?: number;
+  category?: DrillCategory;
+  elapsedMs?: number;
 };
 
-/** Pure helper that updates personal-best metrics and cumulative totals. */
+/** Pure helper that updates personal-best metrics, cumulative totals, and optional per-category stats. */
 export function updateMathDrillRecord(
   prev: MathDrillRecord,
   update: MathDrillRecordUpdate,
@@ -99,11 +157,164 @@ export function updateMathDrillRecord(
     prev.bestSprintScore,
     Math.max(0, Math.floor(update.sprintScore ?? 0)),
   );
-  return {
+
+  let nextByCategory: MathDrillByCategory | undefined;
+  if (prev.byCategory) {
+    nextByCategory = {};
+    for (const cat of ALL_CATEGORIES) {
+      const existing = prev.byCategory[cat];
+      if (existing && existing.attempted > 0) {
+        nextByCategory[cat] = { ...existing };
+      }
+    }
+  }
+
+  if (update.category && isDrillCategory(update.category) && attemptedDelta > 0) {
+    const clampedMs = clampQuestionElapsedMs(update.elapsedMs ?? 0);
+    if (!nextByCategory) {
+      nextByCategory = {};
+    }
+    const prevCat = nextByCategory[update.category] ?? { attempted: 0, correct: 0, totalMs: 0 };
+    const catAttempted = prevCat.attempted + attemptedDelta;
+    const catCorrect = Math.min(catAttempted, prevCat.correct + correctDelta);
+    nextByCategory[update.category] = {
+      attempted: catAttempted,
+      correct: catCorrect,
+      totalMs: prevCat.totalMs + clampedMs,
+    };
+  }
+
+  const next: MathDrillRecord = {
     bestStreak,
     bestSprintScore,
     totalAttempted,
     totalCorrect,
+  };
+  if (nextByCategory && Object.keys(nextByCategory).length > 0) {
+    next.byCategory = nextByCategory;
+  }
+  return next;
+}
+
+export type SprintAttemptVerdict = "exact" | "tolerance" | "close" | "wrong" | "revealed";
+
+export type SprintAttempt = {
+  questionId: string;
+  prompt: string;
+  category: DrillCategory;
+  categoryLabel: string;
+  unit: string;
+  userValue: number | null;
+  exactAnswer: number;
+  verdict: SprintAttemptVerdict;
+  correct: boolean;
+  revealed: boolean;
+  shortcut: string;
+  formula: string;
+  elapsedMs: number;
+};
+
+export type WeakestSprintCategory = {
+  category: DrillCategory;
+  label: string;
+  missed: number;
+  total: number;
+  accuracyPct: number;
+};
+
+/** Computes average response pace in seconds per question (1 decimal), or null if no attempts. */
+export function computeAveragePaceSeconds(totalMs: number, count: number): number | null {
+  if (!Number.isFinite(count) || count <= 0) return null;
+  if (!Number.isFinite(totalMs) || totalMs < 0) return null;
+  return roundClean(totalMs / count / 1000, 1);
+}
+
+/** Formats a pace in seconds using Spanish decimal formatting (e.g. "4,2 s"). */
+export function formatPaceSeconds(seconds: number): string {
+  return `${formatSpanishNumber(seconds, 1)} s`;
+}
+
+/** Sorts sprint attempts with missed and revealed items first, preserving order within each group. */
+export function sortSprintAttemptsForReview(attempts: readonly SprintAttempt[]): SprintAttempt[] {
+  const missedOrRevealed: SprintAttempt[] = [];
+  const correct: SprintAttempt[] = [];
+  for (const attempt of attempts) {
+    if (!attempt.correct || attempt.revealed) {
+      missedOrRevealed.push(attempt);
+    } else {
+      correct.push(attempt);
+    }
+  }
+  return [...missedOrRevealed, ...correct];
+}
+
+/**
+ * Identifies the weakest category from a completed sprint among categories with at least one
+ * missed or revealed problem. Tie-breaks by more misses, then slower average pace.
+ */
+export function findWeakestSprintCategory(
+  attempts: readonly SprintAttempt[],
+): WeakestSprintCategory | null {
+  const buckets = new Map<
+    DrillCategory,
+    { total: number; correct: number; missed: number; totalMs: number }
+  >();
+
+  for (const attempt of attempts) {
+    const entry = buckets.get(attempt.category) ?? {
+      total: 0,
+      correct: 0,
+      missed: 0,
+      totalMs: 0,
+    };
+    entry.total += 1;
+    if (attempt.correct && !attempt.revealed) {
+      entry.correct += 1;
+    } else {
+      entry.missed += 1;
+    }
+    entry.totalMs += clampQuestionElapsedMs(attempt.elapsedMs);
+    buckets.set(attempt.category, entry);
+  }
+
+  let weakest: {
+    category: DrillCategory;
+    accuracy: number;
+    missed: number;
+    total: number;
+    avgMs: number;
+  } | null = null;
+
+  for (const cat of ALL_CATEGORIES) {
+    const stats = buckets.get(cat);
+    if (!stats || stats.missed === 0) continue;
+    const accuracy = stats.correct / stats.total;
+    const avgMs = stats.totalMs / stats.total;
+    if (
+      !weakest ||
+      accuracy < weakest.accuracy - 1e-9 ||
+      (Math.abs(accuracy - weakest.accuracy) <= 1e-9 && stats.missed > weakest.missed) ||
+      (Math.abs(accuracy - weakest.accuracy) <= 1e-9 &&
+        stats.missed === weakest.missed &&
+        avgMs > weakest.avgMs)
+    ) {
+      weakest = {
+        category: cat,
+        accuracy,
+        missed: stats.missed,
+        total: stats.total,
+        avgMs,
+      };
+    }
+  }
+
+  if (!weakest) return null;
+  return {
+    category: weakest.category,
+    label: CATEGORY_LABELS[weakest.category],
+    missed: weakest.missed,
+    total: weakest.total,
+    accuracyPct: Math.round(weakest.accuracy * 100),
   };
 }
 
@@ -117,7 +328,7 @@ export function formatMathSprintShareText(input: {
 }): string {
   const pct = input.attempted > 0 ? Math.round((input.correct / input.attempted) * 100) : 0;
   return [
-    `He completado un sprint de 60 s de cálculo mental en Path: ${input.correct}/${input.attempted} aciertos (${pct} %), mejor racha ${input.bestStreak} en ${input.modeLabel} (${input.difficultyLabel}).`,
+    `He completado un contrarreloj de 60 s de cálculo mental en Path: ${input.correct}/${input.attempted} aciertos (${pct} %), mejor racha ${input.bestStreak} en ${input.modeLabel} (${input.difficultyLabel}).`,
     "Entrena cálculo rápido para entrevistas gratis y sin cuenta en https://pathcareers.app/preparacion/ejercicios",
   ].join("\n");
 }

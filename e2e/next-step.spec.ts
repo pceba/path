@@ -1,35 +1,28 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-// The "Siguiente paso" band (src/components/next-step). The resolver is unit-tested in
-// src/lib/next-step/resolve.test.ts; here we check what a visitor sees and where the links go.
+// The "Siguiente paso" band (src/components/next-step). Action presets and normalization are
+// unit-tested in src/lib/next-step/actions.test.ts and NextStepBand.test.tsx; here we check what
+// a visitor sees and where the links go.
 
-/** Pages that exist on `main` today. */
-const LIVE = [
+/** Active public pages that explicitly opt into `<NextStepBand />`. */
+const PAGES_WITH_BAND = [
   "/diagnostico",
   "/industrias",
+  "/preparacion/cv",
+  "/preparacion/cv/revisar",
+  "/estudio",
+  "/preparacion/preguntas",
+  "/preparacion/practica-ia",
   "/recursos",
   "/ofertas",
   "/encaje",
+  "/eventos",
   "/calendario",
   "/empresas",
   "/candidaturas",
-  "/contribuir",
-];
-
-/** Pages other sessions of the Phase 1 batch build; they are checked once they exist. */
-const SKELETON = [
   "/alertas",
-  "/preparacion/cv",
-  "/preparacion/cv/revisar",
-  "/preparacion/preguntas",
-  "/preparacion/practica-ia",
-  "/preparacion/guias/entrevistas-de-caso",
-  "/eventos",
-  "/comunidad/preguntas",
-  "/comunidad/practica-en-pareja",
-  "/comunidad/asociaciones",
-  "/comunidad/universidades",
+  "/contribuir",
 ];
 
 async function expectBand(page: Page) {
@@ -43,17 +36,9 @@ async function expectBand(page: Page) {
   return band;
 }
 
-for (const path of LIVE) {
+for (const path of PAGES_WITH_BAND) {
   test(`next step: band on ${path}`, async ({ page }) => {
     await page.goto(path);
-    await expectBand(page);
-  });
-}
-
-for (const path of SKELETON) {
-  test(`next step: band on ${path} (skeleton page)`, async ({ page }) => {
-    const res = await page.goto(path);
-    test.skip(res?.status() === 404, `${path} is built by another Phase 1 session`);
     await expectBand(page);
   });
 }
@@ -68,7 +53,7 @@ test("next step: sits between the page and the footer", async ({ page }) => {
   expect(band!.y + band!.height).toBeLessThanOrEqual(footer!.y + 1);
 });
 
-test("next step: pages without an entry, suppressed hubs, and industry chapters show no band", async ({
+test("next step: omitted routes, hubs, closing-band pages, stubs, and industry chapters show no band", async ({
   page,
 }) => {
   for (const path of [
@@ -78,7 +63,12 @@ test("next step: pages without an entry, suppressed hubs, and industry chapters 
     "/entrar",
     "/preparacion",
     "/preparacion/ejercicios",
+    "/preparacion/guias/entrevistas-de-caso",
     "/comunidad",
+    "/comunidad/asociaciones",
+    "/comunidad/practica-en-pareja",
+    "/comunidad/universidades",
+    "/comunidad/preguntas",
     "/industrias/consultoria",
     "/industrias/consultoria/como-funciona",
     "/industrias/banca-de-inversion/proceso",
@@ -86,6 +76,36 @@ test("next step: pages without an entry, suppressed hubs, and industry chapters 
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
     await expect(page.getByTestId("next-step"), path).toHaveCount(0);
+  }
+});
+
+test("next step: /preparacion/preguntas shows only no-AI exercises and never links to peer-practice stub", async ({
+  page,
+}) => {
+  await page.goto("/preparacion/preguntas");
+  const band = await expectBand(page);
+  const links = band.getByRole("link");
+  await expect(links).toHaveCount(1);
+  await expect(links.first()).toContainText("Hacer un ejercicio sin IA");
+  await expect(links.first()).toHaveAttribute("href", "/preparacion/ejercicios");
+  await expect(page.locator('a[href*="/comunidad/practica-en-pareja"]')).toHaveCount(0);
+});
+
+test("next step: /preparacion/cv preserves ?industria= on every CV review and fit CTA", async ({
+  page,
+}) => {
+  await page.goto("/preparacion/cv?industria=consultoria");
+  const main = page.getByRole("main");
+  const cvLinks = main.locator('a[href^="/preparacion/cv/revisar"]');
+  const fitLinks = main.locator('a[href^="/encaje"]');
+  expect(await cvLinks.count()).toBeGreaterThanOrEqual(2);
+  expect(await fitLinks.count()).toBeGreaterThanOrEqual(2);
+
+  for (const href of await cvLinks.evaluateAll((els) => els.map((e) => e.getAttribute("href")))) {
+    expect(href).toBe("/preparacion/cv/revisar?industria=consultoria");
+  }
+  for (const href of await fitLinks.evaluateAll((els) => els.map((e) => e.getAttribute("href")))) {
+    expect(href).toBe("/encaje?industria=consultoria");
   }
 });
 
@@ -100,7 +120,7 @@ test("next step: /alertas points to fit check and calendar without repeating /of
   expect(hrefs).toEqual(["/encaje", "/calendario"]);
 });
 
-test("next step: follows the pathname after in-app navigation", async ({ page }) => {
+test("next step: updates after in-app navigation", async ({ page }) => {
   await page.goto("/ofertas");
   const first = await expectBand(page);
   await expect(first.getByRole("link", { name: "Activar alertas" })).toHaveAttribute(
@@ -109,7 +129,6 @@ test("next step: follows the pathname after in-app navigation", async ({ page })
   );
   await first.getByRole("link", { name: "Abrir candidaturas" }).click();
   await expect(page).toHaveURL(/\/candidaturas$/);
-  // Same layout instance, new pathname: the band re-resolves instead of keeping /ofertas' actions.
   const band = page.getByTestId("next-step");
   await expect(band.getByRole("link", { name: "Ver el calendario" })).toBeVisible();
   await expect(band.getByRole("link", { name: "Activar alertas" })).toHaveCount(0);

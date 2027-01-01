@@ -1,11 +1,19 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useId, useMemo, useState, type SubmitEvent } from "react";
 import {
   InteractiveCaseShell,
   VerdictBanner,
+  type CaseShellDraftConfig,
   type SimulatorStepMeta,
 } from "@/components/exercises/InteractiveCaseShell";
+import {
+  isDraftRecord,
+  readDraftBoolean,
+  readDraftNullableString,
+  readDraftNumber,
+  readDraftString,
+} from "@/lib/exercises/simulator-draft";
 import {
   computeLboSensitivity,
   formatSpanishNumber,
@@ -248,6 +256,55 @@ function LboWaterfallSvg({
   );
 }
 
+type LboDraftPayload = {
+  entryEv: string;
+  entryDebt: string;
+  entryEquity: string;
+  s1Checked: boolean;
+  sweepInput: string;
+  exitDebtInput: string;
+  exitEquityInput: string;
+  s2Checked: boolean;
+  moicInput: string;
+  irrInput: string;
+  growthInput: string;
+  delevInput: string;
+  multInput: string;
+  s3Checked: boolean;
+  downEqInput: string;
+  downMoicInput: string;
+  committeeChoice: string | null;
+  s4Checked: boolean;
+  exitMultiple: number;
+  cashSweepPct: number;
+};
+
+function validateLboDraft(raw: unknown): LboDraftPayload | null {
+  if (!isDraftRecord(raw)) return null;
+  return {
+    entryEv: readDraftString(raw.entryEv),
+    entryDebt: readDraftString(raw.entryDebt),
+    entryEquity: readDraftString(raw.entryEquity),
+    s1Checked: readDraftBoolean(raw.s1Checked),
+    sweepInput: readDraftString(raw.sweepInput),
+    exitDebtInput: readDraftString(raw.exitDebtInput),
+    exitEquityInput: readDraftString(raw.exitEquityInput),
+    s2Checked: readDraftBoolean(raw.s2Checked),
+    moicInput: readDraftString(raw.moicInput),
+    irrInput: readDraftString(raw.irrInput),
+    growthInput: readDraftString(raw.growthInput),
+    delevInput: readDraftString(raw.delevInput),
+    multInput: readDraftString(raw.multInput),
+    s3Checked: readDraftBoolean(raw.s3Checked),
+    downEqInput: readDraftString(raw.downEqInput),
+    downMoicInput: readDraftString(raw.downMoicInput),
+    committeeChoice: readDraftNullableString(raw.committeeChoice),
+    s4Checked: readDraftBoolean(raw.s4Checked),
+    exitMultiple: readDraftNumber(raw.exitMultiple, 8.0, 5.0, 12.0),
+    cashSweepPct: readDraftNumber(raw.cashSweepPct, 40, 0, 100),
+  };
+}
+
 /** 4-step interactive Paper LBO simulator + live Exit Multiple / Cash Sweep sensitivity playground. */
 export function LboSimulator() {
   const uid = useId();
@@ -365,7 +422,7 @@ export function LboSimulator() {
     setAnnouncement("Simulador LBO reiniciado.");
   }
 
-  function submitStep1(e: FormEvent) {
+  function submitStep1(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setS1Checked(true);
     const ok =
@@ -379,7 +436,7 @@ export function LboSimulator() {
     );
   }
 
-  function submitStep2(e: FormEvent) {
+  function submitStep2(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setS2Checked(true);
     const ok =
@@ -393,7 +450,7 @@ export function LboSimulator() {
     );
   }
 
-  function submitStep3(e: FormEvent) {
+  function submitStep3(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setS3Checked(true);
     const ok =
@@ -409,7 +466,7 @@ export function LboSimulator() {
     );
   }
 
-  function submitStep4(e: FormEvent) {
+  function submitStep4(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setS4Checked(true);
     const ok =
@@ -423,9 +480,107 @@ export function LboSimulator() {
     );
   }
 
+  const draft = useMemo<CaseShellDraftConfig<LboDraftPayload>>(
+    () => ({
+      payload: {
+        entryEv,
+        entryDebt,
+        entryEquity,
+        s1Checked,
+        sweepInput,
+        exitDebtInput,
+        exitEquityInput,
+        s2Checked,
+        moicInput,
+        irrInput,
+        growthInput,
+        delevInput,
+        multInput,
+        s3Checked,
+        downEqInput,
+        downMoicInput,
+        committeeChoice,
+        s4Checked,
+        exitMultiple,
+        cashSweepPct,
+      },
+      hasProgress:
+        step > 0 ||
+        entryEv.trim().length > 0 ||
+        entryDebt.trim().length > 0 ||
+        entryEquity.trim().length > 0 ||
+        s1Checked ||
+        sweepInput.trim().length > 0 ||
+        exitDebtInput.trim().length > 0 ||
+        exitEquityInput.trim().length > 0 ||
+        s2Checked ||
+        moicInput.trim().length > 0 ||
+        irrInput.trim().length > 0 ||
+        growthInput.trim().length > 0 ||
+        delevInput.trim().length > 0 ||
+        multInput.trim().length > 0 ||
+        s3Checked ||
+        downEqInput.trim().length > 0 ||
+        downMoicInput.trim().length > 0 ||
+        committeeChoice !== null ||
+        s4Checked ||
+        exitMultiple !== 8.0 ||
+        cashSweepPct !== 40,
+      validatePayload: validateLboDraft,
+      onRestore(restoredStep, p) {
+        setStep(restoredStep);
+        setEntryEv(p.entryEv);
+        setEntryDebt(p.entryDebt);
+        setEntryEquity(p.entryEquity);
+        setS1Checked(p.s1Checked);
+        setSweepInput(p.sweepInput);
+        setExitDebtInput(p.exitDebtInput);
+        setExitEquityInput(p.exitEquityInput);
+        setS2Checked(p.s2Checked);
+        setMoicInput(p.moicInput);
+        setIrrInput(p.irrInput);
+        setGrowthInput(p.growthInput);
+        setDelevInput(p.delevInput);
+        setMultInput(p.multInput);
+        setS3Checked(p.s3Checked);
+        setDownEqInput(p.downEqInput);
+        setDownMoicInput(p.downMoicInput);
+        setCommitteeChoice(p.committeeChoice);
+        setS4Checked(p.s4Checked);
+        setExitMultiple(p.exitMultiple);
+        setCashSweepPct(p.cashSweepPct);
+        setAnnouncement("Sesión recuperada.");
+      },
+    }),
+    [
+      step,
+      entryEv,
+      entryDebt,
+      entryEquity,
+      s1Checked,
+      sweepInput,
+      exitDebtInput,
+      exitEquityInput,
+      s2Checked,
+      moicInput,
+      irrInput,
+      growthInput,
+      delevInput,
+      multInput,
+      s3Checked,
+      downEqInput,
+      downMoicInput,
+      committeeChoice,
+      s4Checked,
+      exitMultiple,
+      cashSweepPct,
+    ],
+  );
+
   return (
     <InteractiveCaseShell
       industrySlug="private-equity"
+      draft={draft}
       eyebrow="Simulador interactivo (datos ficticios para practicar)"
       title="Paper LBO en 4 pasos: Iberia Envases Industriales S.L."
       subtitle="Resuelve fuentes y usos, desapalancamiento, Returns Waterfall y downside a 6,5x. Al final desbloquearás la tabla interactiva de sensibilidad."

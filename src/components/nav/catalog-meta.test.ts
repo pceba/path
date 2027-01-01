@@ -26,6 +26,7 @@ const CLIENT_FILES_USING_CATALOG_META = [
   "../study/StudyCockpit.tsx",
   "../../lib/study/planner.ts",
   "../../lib/study/aggregate.ts",
+  "../../lib/study/backup.ts",
   "../calendar/CalendarView.tsx",
   "../../lib/calendar/tracker.ts",
   "../quiz/Quiz.tsx",
@@ -130,5 +131,14 @@ describe("client bundle import boundaries", () => {
     const source = readFileSync(new URL("../compare/CompareButton.tsx", import.meta.url), "utf8");
     expect(source).not.toMatch(/import\s+[^;]*from\s+["']\.\/CompareView["']/);
     expect(source).toMatch(/import\s*\(\s*["']\.\/CompareView["']\s*\)/);
+  });
+
+  it("keeps StudyCockpit.tsx from statically importing next/image, INDUSTRY_NOTES, or backup helpers", () => {
+    const source = readFileSync(new URL("../study/StudyCockpit.tsx", import.meta.url), "utf8");
+    expect(source).not.toMatch(/from\s+["']next\/image["']/);
+    expect(source).not.toMatch(/INDUSTRY_NOTES/);
+    expect(source).not.toMatch(/from\s+["']@\/components\/home\/industries\/notes["']/);
+    expect(source).not.toMatch(/import\s+(?!type\b)[^;]*from\s+["']@\/lib\/study\/backup["']/);
+    expect(source).toMatch(/import\s*\(\s*["']@\/lib\/study\/backup["']\s*\)/);
   });
 });

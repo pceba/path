@@ -9,6 +9,7 @@ import {
   deleteApplication,
   importApplications,
   moveApplication,
+  toggleChecklistStep,
   updateApplication,
 } from "@/lib/tracker/actions";
 import type { CompanyRef } from "@/lib/companies/match";
@@ -51,6 +52,18 @@ export function RemoteTracker({
           return SAVE_ERROR;
         }
       },
+      async importBatch(drafts) {
+        try {
+          const r = await importApplications(drafts);
+          if (r.error || !r.items) {
+            return { error: r.error ?? SAVE_ERROR, count: 0 };
+          }
+          setItems((cur) => [...cur, ...r.items!].sort(byCreated));
+          return { error: null, count: r.items.length };
+        } catch {
+          return { error: SAVE_ERROR, count: 0 };
+        }
+      },
       async update(id, draft) {
         try {
           const r = await updateApplication(id, draft);
@@ -63,6 +76,15 @@ export function RemoteTracker({
       async move(id, stage, appliedOn) {
         try {
           const r = await moveApplication(id, stage, appliedOn);
+          if (r.item) setItems((cur) => cur.map((a) => (a.id === id ? r.item! : a)));
+          return r.error;
+        } catch {
+          return SAVE_ERROR;
+        }
+      },
+      async toggleStep(id, itemId) {
+        try {
+          const r = await toggleChecklistStep(id, itemId);
           if (r.item) setItems((cur) => cur.map((a) => (a.id === id ? r.item! : a)));
           return r.error;
         } catch {

@@ -11,6 +11,7 @@ import {
   neighbours,
   SECTION_SLUGS,
 } from "../../../../content/catalog";
+import { ROUTES } from "@/components/ui/site-data";
 import { hubTools, withIndustry } from "./tools";
 
 const dir = (slug: string) => path.join(process.cwd(), "content", "industrias", slug);
@@ -103,12 +104,29 @@ describe("hub tools", () => {
       "CV y carta",
       "Banco de preguntas",
       "Práctica con IA",
-      "Preguntas y respuestas",
-      "Práctica en pareja",
       "Asociaciones",
+      "Reto Path",
+      "Contribuir",
     ]);
     for (const l of links) expect(l.href).toMatch(/\?industria=[a-z-]+$/);
     expect(links.find((l) => l.label === "Encaje")?.href).toBe("/encaje?industria=big-law");
+  });
+
+  it("never link to unlaunched community stubs and avoid em dashes or middle dots", () => {
+    const stubs = new Set<string>([ROUTES.communityQuestions, ROUTES.peerPractice]);
+    for (const i of INDUSTRIES) {
+      const links = hubTools(i).flatMap((g) => g.tools);
+      const community = hubTools(i).find((g) => g.id === "comunidad")?.tools ?? [];
+      expect(
+        community.map((l) => l.label),
+        i.slug,
+      ).toEqual(["Asociaciones", "Reto Path", "Contribuir"]);
+      for (const l of links) {
+        const pathname = l.href.split("?")[0] ?? "";
+        expect(stubs.has(pathname), `${i.slug} -> ${l.href}`).toBe(false);
+        expect(`${l.label} ${l.text}`, `${i.slug} -> ${l.label}`).not.toMatch(/[—·]/);
+      }
+    }
   });
 
   it("send Ofertas the engine's industry name, the only value it reads today", () => {

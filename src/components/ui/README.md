@@ -58,8 +58,9 @@ How a page is laid out since v9 (`docs/decisions.md` 013). Three pieces, always 
 - `KeyFacts`: the three or four figures to know first, each with an icon and its source.
 - `Block` (inside `BlockLayout` when there is an aside): one idea per surface, with an icon, a title,
   an optional note and an optional action. Never a block inside a block.
-- `SceneCards` (`src/components/art`): the overview of a section. The grid keeps its rows full, so
-  five cards make two plus three; do not hand-write another grid of links.
+- `LinkList`: the single link-index primitive for section overviews, sheets, and cross-links
+  (optional `eyebrow`, title, one sentence, hairline dividers, and `columns` mode for multi-column
+  hubs). Do not hand-write another grid of text links.
 
 A list of things is a list of cards with fixed zones (what, facts, actions), and the actions of a row
 line up at the foot. When a firm is named, show `CompanyLogo` and link its profile.

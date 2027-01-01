@@ -100,6 +100,7 @@ export function RadioQuestion<Id extends string>({
 
   return (
     <fieldset
+      role="radiogroup"
       className={styles.fieldset}
       aria-invalid={state === "bad" ? true : undefined}
       aria-describedby={state ? statusId : undefined}
@@ -133,6 +134,82 @@ export function RadioQuestion<Id extends string>({
               : value === null
                 ? "Selecciona una opción"
                 : "Revisa este campo"
+          }
+        />
+      ) : null}
+    </fieldset>
+  );
+}
+
+/** One multi-select question where each option is marked after grading. */
+export function CheckboxQuestion<Id extends string>({
+  id,
+  legend,
+  choices,
+  checked,
+  values,
+  onToggle,
+  statusText,
+}: {
+  id: string;
+  legend: string;
+  choices: readonly { id: Id; good: boolean; label: string }[];
+  checked: boolean;
+  values: readonly string[];
+  onToggle: (id: Id) => void;
+  statusText?: { good: string; bad: string };
+}) {
+  const groupGood = choices.every((choice) => values.includes(choice.id) === choice.good);
+  const groupState = mark(checked, groupGood);
+  const statusId = `${id}-status`;
+
+  return (
+    <fieldset className={styles.fieldset} aria-describedby={groupState ? statusId : undefined}>
+      <legend>{legend}</legend>
+      {choices.map((choice) => {
+        const selected = values.includes(choice.id);
+        const state: FieldState | undefined = checked
+          ? selected
+            ? choice.good
+              ? "good"
+              : "bad"
+            : choice.good
+              ? "bad"
+              : undefined
+          : undefined;
+        return (
+          <label key={choice.id} className={styles.option} data-state={state}>
+            <input
+              type="checkbox"
+              checked={selected}
+              aria-invalid={state === "bad" ? true : undefined}
+              onChange={() => onToggle(choice.id)}
+            />
+            <span className={styles.optionContent}>
+              <span>{choice.label}</span>
+              {state ? (
+                <span className={styles.optionCue} data-state={state}>
+                  <Icon
+                    name={state === "good" ? "success" : "danger"}
+                    size={14}
+                    className={styles.fieldStatusIcon}
+                  />
+                  <span>
+                    {state === "good" ? "Correcto" : selected ? "No incluir" : "Falta marcar"}
+                  </span>
+                </span>
+              ) : null}
+            </span>
+          </label>
+        );
+      })}
+      {groupState ? (
+        <FieldStatus
+          id={statusId}
+          state={groupState}
+          text={
+            statusText?.[groupState] ??
+            (groupState === "good" ? "Correcto" : "Revisa las opciones marcadas y las que faltan")
           }
         />
       ) : null}

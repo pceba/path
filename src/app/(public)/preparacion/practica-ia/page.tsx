@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { NextStepBand } from "@/components/next-step/NextStepBand";
 import { PracticeApp } from "@/components/practice/PracticeApp";
 import { Page } from "@/components/ui/Page";
 import { PageActionSlot } from "@/components/ui/PageAction";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ROUTES } from "@/components/ui/site-data";
+import { NEXT_STEP_ACTIONS } from "@/lib/next-step/actions";
 import styles from "./practica.module.css";
 
 export const metadata: Metadata = {
@@ -48,6 +50,7 @@ export default function PracticePage() {
       </Page>
       {/* Phones: Enviar / Detener stick above the bottom bar while a session is running. */}
       <PageActionSlot name="primary" label="Práctica" />
+      <NextStepBand actions={[NEXT_STEP_ACTIONS.questionBank, NEXT_STEP_ACTIONS.offers]} />
     </>
   );
 }

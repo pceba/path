@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NextStepBand } from "@/components/next-step/NextStepBand";
 import { Page } from "@/components/ui/Page";
 import { PageActionSlot } from "@/components/ui/PageAction";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -6,6 +7,7 @@ import { LocalTracker } from "@/components/tracker/LocalTracker";
 import { RemoteTracker } from "@/components/tracker/RemoteTracker";
 import { TrackerLoadError } from "@/components/tracker/TrackerLoadError";
 import { COMPANY_REFS } from "@/lib/companies/data";
+import { NEXT_STEP_ACTIONS } from "@/lib/next-step/actions";
 import { createClient } from "@/lib/supabase/server";
 import type { Application } from "@/lib/tracker/types";
 
@@ -28,7 +30,7 @@ async function loadRemote(): Promise<RemoteLoadResult> {
     const { data, error } = await supabase
       .from("applications")
       .select(
-        "id, firm, industry, role, stage, applied_on, next_step, next_step_on, url, notes, created_at, updated_at",
+        "id, firm, industry, role, stage, applied_on, next_step, next_step_on, checklist, url, notes, contact_name, contact_role, contact_url_or_email, created_at, updated_at",
       )
       .order("created_at");
     if (error) {
@@ -74,6 +76,7 @@ export default async function CandidaturasPage({
       </Page>
       {/* Phones: "Añadir candidatura" sticks above the bottom bar (registered by the tracker). */}
       <PageActionSlot name="primary" label="Candidaturas" />
+      <NextStepBand actions={[NEXT_STEP_ACTIONS.calendar, NEXT_STEP_ACTIONS.prep]} />
     </>
   );
 }

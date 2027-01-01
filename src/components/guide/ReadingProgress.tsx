@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { guideScrollCoordinator } from "./guideScrollCoordinator";
 import styles from "./guide.module.css";
 
 /**
@@ -13,28 +14,9 @@ export function ReadingProgress({ targetId = "guia-articulo" }: { targetId?: str
   const bar = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const target = document.getElementById(targetId);
     const el = bar.current;
-    if (!target || !el) return;
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const rect = target.getBoundingClientRect();
-      const total = rect.height - window.innerHeight * 0.6;
-      const done = total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 0;
-      el.style.setProperty("--read", String(done));
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
+    if (!el) return;
+    return guideScrollCoordinator.registerProgress(el, targetId);
   }, [targetId]);
 
   return (

@@ -105,6 +105,58 @@ test("profile: adding the firm puts it in the tracker of this browser", async ({
   await expect(page.getByRole("main").getByText("Garrigues").first()).toBeVisible();
 });
 
+test("follow: profile header toggles aria-pressed and persists in localStorage", async ({
+  page,
+}) => {
+  await page.goto("/empresas/mckinsey");
+  const followBtn = page
+    .getByRole("main")
+    .getByRole("button", { name: "Seguir empresa: McKinsey & Company" });
+  await expect(followBtn).toHaveAttribute("aria-pressed", "false");
+  await expect(followBtn).toHaveText("Seguir empresa");
+  await followBtn.click();
+
+  await expect(followBtn).toHaveAttribute("aria-pressed", "true");
+  await expect(followBtn).toHaveText("Siguiendo");
+  await expect(page.getByText(/Guardada en este navegador/)).toBeVisible();
+
+  await page.reload();
+  const reloadedBtn = page
+    .getByRole("main")
+    .getByRole("button", { name: "Seguir empresa: McKinsey & Company" });
+  await expect(reloadedBtn).toHaveAttribute("aria-pressed", "true");
+  await expect(reloadedBtn).toHaveText("Siguiendo");
+});
+
+test("follow: card toggle does not navigate and Solo seguidas filters and persists in URL", async ({
+  page,
+}) => {
+  await page.goto("/empresas");
+  const main = page.getByRole("main");
+
+  const cardBtn = main.getByRole("button", { name: "Seguir empresa: McKinsey & Company" });
+  await cardBtn.click();
+  await expect(page).toHaveURL(/\/empresas$/);
+  await expect(cardBtn).toHaveAttribute("aria-pressed", "true");
+  await expect(cardBtn).toHaveText("Siguiendo");
+
+  await openFilters(page);
+  await page
+    .getByRole("group", { name: "Seguimiento" })
+    .getByRole("button", { name: /Solo seguidas/ })
+    .click();
+  await closeFilters(page);
+
+  await expect(page).toHaveURL(/seguidas=1/);
+  await expect(main.getByRole("status")).toHaveText("1 empresa");
+  await expect(main.getByRole("link", { name: "McKinsey & Company" })).toBeVisible();
+
+  await page.reload();
+  await expect(page).toHaveURL(/seguidas=1/);
+  await expect(main.getByRole("status")).toHaveText("1 empresa");
+  await expect(main.getByRole("link", { name: "McKinsey & Company" })).toBeVisible();
+});
+
 test("an unknown firm is a 404", async ({ page }) => {
   const res = await page.goto("/empresas/no-existe");
   expect(res?.status()).toBe(404);

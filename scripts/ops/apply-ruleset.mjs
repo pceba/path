@@ -15,7 +15,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 export const DEFAULT_RULESET_PATH = ".github/rulesets/main.json";
-export const DEFAULT_REPO = "pceba/path";
+const DEFAULT_REPO = "pceba/path";
 
 const VALID_ENFORCEMENTS = new Set(["active", "evaluate", "disabled"]);
 const VALID_TARGETS = new Set(["branch", "tag", "push"]);

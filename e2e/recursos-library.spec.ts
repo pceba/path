@@ -51,7 +51,10 @@ test("/recursos: saved items persist, count and filter in the URL", async ({ pag
   await main.getByRole("button", { name: /^Guardados/ }).click();
   await expect(page).toHaveURL(/guardados=1/);
   await expect(main.locator("h2:not(aside h2, dialog h2, [role=dialog] h2)")).toHaveCount(1);
-  await expect(main.getByRole("button", { name: /^Quitar de guardados:/ })).toBeVisible();
+  const savedButton = main.getByRole("button", { name: /^Guardar:/ });
+  await expect(savedButton).toBeVisible();
+  await expect(savedButton).toHaveAttribute("aria-pressed", "true");
+  await expect(savedButton).toHaveText("Guardar");
 
   await page.reload();
   await expect(main.locator("h2:not(aside h2, dialog h2, [role=dialog] h2)")).toHaveCount(1);

@@ -197,7 +197,7 @@ export default function PageAsociaciones() {
           <div className={styles.detailsGroup}>
             <details className={styles.details}>
               <summary className={styles.summary}>
-                Checklist previo para la junta (15 minutos antes de empezar)
+                Lista previa para la junta (15 minutos antes de empezar)
               </summary>
               <div className={styles.detailsBody}>
                 <ul className={styles.detailsList}>

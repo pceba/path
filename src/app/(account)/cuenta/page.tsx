@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { assertOnboarded, requireAccountAuth } from "./onboarding";
 import { ButtonLink } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { Field, Input, Panel } from "@/components/ui/Form";
 import { LinkList } from "@/components/ui/LinkList";
 import { Notice } from "@/components/ui/Notice";
@@ -14,11 +13,16 @@ import { Heading } from "@/components/ui/Typography";
 import { EncajeCard } from "@/components/account/EncajeCard";
 import { IndustryCheckboxes } from "@/components/account/IndustryCheckboxes";
 import { OnboardingCard } from "@/components/account/OnboardingCard";
+import { normalizeTargetIndustries } from "@/lib/profile/target-industries";
+import { MAX_FOLLOWED } from "@/lib/saved/companies-types";
+import { validateFollowedCompany } from "@/lib/saved/companies-validate";
+import { MAX_SAVED } from "@/lib/saved/types";
 import { validateSaved } from "@/lib/saved/validate";
 import { groupByStage, localDate, upcomingSteps } from "@/lib/tracker/derive";
 import { deadlineStatus } from "@/lib/tracker/insights";
 import { STAGES, type Application } from "@/lib/tracker/types";
 import ui from "@/components/account/account-ui.module.css";
+import { getIndustryMeta, industryHref, type IndustryMeta } from "../../../../content/catalog-meta";
 import { deleteAccount, signOut, updateProfile } from "./actions";
 import styles from "../account.module.css";
 
@@ -39,7 +43,7 @@ export default async function CuentaPage({
   const { error, guardado } = await searchParams;
   const { supabase, user } = await requireAccountAuth("/cuenta");
 
-  // All four reads are RLS-scoped to this user. A failure on a secondary table (e.g. a table not
+  // All reads are RLS-scoped to this user. A failure on a secondary table (e.g. a table not
   // migrated yet) shows the empty state instead of breaking the hub.
   const [profileRes, appsRes, savedRes, alertsRes] = await Promise.all([
     supabase
@@ -50,10 +54,9 @@ export default async function CuentaPage({
     supabase.from("applications").select("id, firm, stage, next_step, next_step_on"),
     supabase
       .from("saved_items")
-      .select("ref, data", { count: "exact" })
-      .eq("kind", "posting")
+      .select("kind, ref, data")
       .order("created_at", { ascending: false })
-      .limit(3),
+      .limit(MAX_SAVED + MAX_FOLLOWED),
     supabase.from("alert_subscriptions").select("active").maybeSingle(),
   ]);
 
@@ -64,13 +67,26 @@ export default async function CuentaPage({
   const byStage = groupByStage(apps);
   const today = localDate();
   const upcoming = upcomingSteps(apps, today);
-  const savedCount = savedRes.count;
-  const saved = (savedRes.data ?? []).flatMap((row) => {
+  const savedRows = savedRes.data ?? [];
+  const savedPostings = savedRows.flatMap((row) => {
+    if (row.kind && row.kind !== "posting") return [];
     const checked = validateSaved(row);
     return checked.ok ? [checked.value] : [];
   });
+  const savedCount = savedPostings.length;
+  const saved = savedPostings.slice(0, 3);
+  const followedCount = savedRows.reduce((count, row) => {
+    if (row.kind !== "company") return count;
+    return validateFollowedCompany(row).ok ? count + 1 : count;
+  }, 0);
   const alerts = alertsRes.data;
-  const hasTargetIndustries = (profile.target_industries?.length ?? 0) > 0;
+  const savedSectors: IndustryMeta[] = normalizeTargetIndustries(
+    profile.target_industries,
+  ).slugs.flatMap((slug) => {
+    const meta = getIndustryMeta(slug);
+    return meta ? [meta] : [];
+  });
+  const hasTargetIndustries = savedSectors.length > 0;
   const greeting = profile.display_name ? `Hola, ${profile.display_name}` : "Hola";
 
   return (
@@ -84,27 +100,55 @@ export default async function CuentaPage({
       {guardado ? <Notice>Cambios guardados.</Notice> : null}
       {error && MESSAGES[error] ? <Notice tone="alert">{MESSAGES[error]}</Notice> : null}
 
-      <div className={ui.grid}>
+      <div className={ui.sections}>
         <OnboardingCard
           remoteApplications={apps.length}
           hasTargetIndustries={hasTargetIndustries}
         />
 
-        <div className={ui.wide}>
-          <Card
-            headingLevel="h2"
-            title="Candidaturas"
-            footer={
-              <div>
-                <ButtonLink
-                  href="/candidaturas"
-                  variant={apps.length === 0 ? "primary" : "secondary"}
-                >
-                  {apps.length === 0 ? "Añadir la primera" : "Abrir mi tablero"}
+        {savedSectors.length > 0 ? (
+          <section aria-labelledby="sectores-heading" className={ui.section}>
+            <div className={ui.sectionHead}>
+              <h2 id="sectores-heading" className={ui.sectionTitle}>
+                Tus sectores
+              </h2>
+            </div>
+            <div className={ui.sectionBody}>
+              <p className={ui.muted}>
+                Accesos directos a las guías de los sectores que elegiste. Puedes actualizarlos más
+                abajo en Mi perfil.
+              </p>
+              <ul className={ui.sectorList} aria-label="Guías de tus sectores">
+                {savedSectors.map((sector) => (
+                  <li key={sector.slug}>
+                    <Link href={industryHref(sector.slug)} className={ui.sectorLink}>
+                      {sector.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <div className={ui.row}>
+                <ButtonLink href="/ofertas?mis_sectores=1" variant="primary">
+                  Ver ofertas en tus sectores
+                </ButtonLink>
+                <ButtonLink href="/encaje" variant="secondary">
+                  Ver tu encaje
+                </ButtonLink>
+                <ButtonLink href="/cuenta/alertas" variant="secondary">
+                  {alerts ? "Gestionar alertas" : "Activar alertas"}
                 </ButtonLink>
               </div>
-            }
-          >
+            </div>
+          </section>
+        ) : null}
+
+        <section aria-labelledby="candidaturas-heading" className={ui.section}>
+          <div className={ui.sectionHead}>
+            <h2 id="candidaturas-heading" className={ui.sectionTitle}>
+              Candidaturas
+            </h2>
+          </div>
+          <div className={ui.sectionBody}>
             {apps.length === 0 ? (
               <p>
                 Aún no has añadido ninguna. Apunta a qué empresas te presentas y qué toca hacer cada
@@ -147,91 +191,101 @@ export default async function CuentaPage({
                 )}
               </>
             )}
-          </Card>
-        </div>
+          </div>
+          <div className={ui.row}>
+            <ButtonLink href="/candidaturas" variant={apps.length === 0 ? "primary" : "secondary"}>
+              {apps.length === 0 ? "Añadir la primera" : "Abrir mi tablero"}
+            </ButtonLink>
+          </div>
+        </section>
 
-        <Card
-          headingLevel="h2"
-          title="Guardadas"
-          footer={
-            <div>
-              <ButtonLink href="/cuenta/guardados" variant="secondary">
-                {(savedCount ?? 0) === 0 ? "Ver guardadas" : "Abrir mis guardadas"}
-              </ButtonLink>
-            </div>
-          }
-        >
-          {(savedCount ?? 0) === 0 ? (
-            <p>
-              Pulsa «Guardar oferta» en las ofertas que te interesen y las tendrás aquí, sin
-              apuntarlas todavía a tus candidaturas.
-            </p>
-          ) : (
-            <>
+        <section aria-labelledby="guardadas-heading" className={ui.section}>
+          <div className={ui.sectionHead}>
+            <h2 id="guardadas-heading" className={ui.sectionTitle}>
+              Guardadas
+            </h2>
+          </div>
+          <div className={ui.sectionBody}>
+            {savedCount === 0 && followedCount === 0 ? (
               <p>
-                <strong>{savedCount}</strong>{" "}
-                {savedCount === 1 ? "oferta guardada" : "ofertas guardadas"}.
+                Pulsa «Guardar oferta» en las ofertas que te interesen o «Seguir empresa» en las
+                fichas de empresas y las tendrás aquí, sin apuntarlas todavía a tus candidaturas.
               </p>
-              <ul className={ui.list} aria-label="Últimas guardadas">
-                {saved.map((item) => (
-                  <li key={item.ref}>
-                    <strong>{item.data.title}</strong>
-                    {item.data.company ? `, ${item.data.company}` : ""}
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </Card>
+            ) : (
+              <>
+                <p>
+                  <strong>{savedCount}</strong>{" "}
+                  {savedCount === 1 ? "oferta guardada" : "ofertas guardadas"} y{" "}
+                  <strong>{followedCount}</strong>{" "}
+                  {followedCount === 1 ? "empresa seguida" : "empresas seguidas"}.
+                </p>
+                {saved.length > 0 ? (
+                  <ul className={ui.list} aria-label="Últimas guardadas">
+                    {saved.map((item) => (
+                      <li key={item.ref}>
+                        <strong>{item.data.title}</strong>
+                        {item.data.company ? `, ${item.data.company}` : ""}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </>
+            )}
+          </div>
+          <div className={ui.row}>
+            <ButtonLink href="/cuenta/guardados" variant="secondary">
+              {savedCount === 0 && followedCount === 0 ? "Ver guardadas" : "Abrir mis guardadas"}
+            </ButtonLink>
+          </div>
+        </section>
 
-        <Card
-          headingLevel="h2"
-          title="Alertas"
-          footer={
-            <div>
-              <ButtonLink href="/cuenta/alertas" variant="secondary">
-                {alerts ? "Gestionar alertas" : "Activar alertas"}
-              </ButtonLink>
+        <section aria-labelledby="alertas-heading" className={ui.utilityRow}>
+          <div className={ui.utilityInfo}>
+            <div className={ui.row}>
+              <h2 id="alertas-heading" className={ui.utilityTitle}>
+                Alertas
+              </h2>
+              {alerts ? (
+                <Tag tone={alerts.active ? "success" : "muted"}>
+                  {alerts.active ? "Activas" : "En pausa"}
+                </Tag>
+              ) : null}
             </div>
-          }
-        >
-          {alerts ? (
-            <p>
-              <Tag tone={alerts.active ? "success" : "muted"}>
-                {alerts.active ? "Activas" : "En pausa"}
-              </Tag>
-            </p>
-          ) : (
-            <p>
-              Un resumen por semana como máximo, solo si hay ofertas nuevas que encajan contigo.
-            </p>
-          )}
-        </Card>
+            {!alerts ? (
+              <p className={ui.utilityText}>
+                Un resumen por semana como máximo, solo si hay ofertas nuevas que encajan contigo.
+              </p>
+            ) : null}
+          </div>
+          <div className={ui.row}>
+            <ButtonLink href="/cuenta/alertas" variant="secondary">
+              {alerts ? "Gestionar alertas" : "Activar alertas"}
+            </ButtonLink>
+          </div>
+        </section>
 
-        <div className={ui.wide}>
-          <EncajeCard />
-        </div>
+        <EncajeCard />
 
-        <div className={ui.wide}>
-          <Card
-            headingLevel="h2"
-            title="Tus datos"
-            footer={
-              <div className={ui.row}>
-                <a href="/cuenta/exportar" className={styles.download}>
-                  Descargar mis datos (JSON)
-                </a>
-                <form action={signOut}>
-                  <SubmitButton variant="secondary" pendingLabel="Cerrando sesión…">
-                    Cerrar sesión
-                  </SubmitButton>
-                </form>
-              </div>
-            }
-          >
-            <p>Descarga una copia de todo lo que guardamos sobre ti, o cierra la sesión.</p>
-          </Card>
-        </div>
+        <section aria-labelledby="tus-datos-heading" className={ui.utilityRow}>
+          <div className={ui.utilityInfo}>
+            <h2 id="tus-datos-heading" className={ui.utilityTitle}>
+              Tus datos
+            </h2>
+            <p className={ui.utilityText}>
+              Descarga una copia de todo lo que guardamos sobre ti, o cierra la sesión.
+            </p>
+          </div>
+          <div className={ui.row}>
+            <a href="/cuenta/exportar" className={styles.download}>
+              Descargar mis datos (JSON)
+            </a>
+            <form action={signOut}>
+              <SubmitButton variant="secondary" pendingLabel="Cerrando sesión…">
+                Cerrar sesión
+              </SubmitButton>
+            </form>
+          </div>
+        </section>
       </div>
 
       <section aria-labelledby="accesos-rapidos" className={styles.shortcuts}>
@@ -256,7 +310,10 @@ export default async function CuentaPage({
       </section>
 
       <div className={styles.stack}>
-        <Panel title="Mi perfil">
+        <section aria-labelledby="mi-perfil" className={styles.profileSection}>
+          <Heading level="h2" id="mi-perfil">
+            Mi perfil
+          </Heading>
           <form action={updateProfile} className={styles.form}>
             <Field id="display_name" label="Nombre">
               <Input
@@ -280,7 +337,7 @@ export default async function CuentaPage({
               <SubmitButton pendingLabel="Guardando…">Guardar cambios</SubmitButton>
             </div>
           </form>
-        </Panel>
+        </section>
 
         <Panel title="Eliminar mi cuenta" tone="danger">
           <p>
