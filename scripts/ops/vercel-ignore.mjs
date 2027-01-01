@@ -11,7 +11,6 @@
 
 import { execFileSync } from "node:child_process";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 const MAX_BUFFER = 50 * 1024 * 1024;
 const ZERO_SHA_RE = /^0+$/;
@@ -170,8 +169,7 @@ function runCli() {
   process.exit(result.exitCode);
 }
 
-const isMain =
-  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename;
 
 if (isMain) {
   try {

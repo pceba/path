@@ -4,12 +4,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { fileURLToPath } from "node:url";
 import { isIgnoredPath, shouldBuildFromFiles } from "./vercel-ignore.mjs";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = path.resolve(__dirname, "../..");
-const SCRIPT_PATH = path.join(__dirname, "vercel-ignore.mjs");
+const REPO_ROOT = path.resolve(import.meta.dirname, "../..");
+const SCRIPT_PATH = path.join(import.meta.dirname, "vercel-ignore.mjs");
 
 function git(cwd, args) {
   return execFileSync("git", args, {

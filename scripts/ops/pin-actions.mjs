@@ -12,7 +12,6 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 export const SHA40_RE = /^[0-9a-f]{40}$/;
 export const SHA256_RE = /^sha256:[0-9a-f]{64}$/;
@@ -318,8 +317,7 @@ async function runCli() {
   }
 }
 
-const isMain =
-  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename;
 
 if (isMain) {
   runCli().catch((error) => {
