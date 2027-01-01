@@ -1,4 +1,5 @@
-import type { ChatMessage } from "../byok/types";
+import { PROVIDER_IDS } from "../byok/providers";
+import type { ChatMessage, ProviderId } from "../byok/types";
 import { MODE_META, START_MESSAGE, type ModeId } from "./mode-meta";
 
 /**
@@ -16,6 +17,7 @@ export const DRAFT_MESSAGES_MAX = 200;
 
 export type SessionDraft = {
   mode: ModeId;
+  provider?: ProviderId;
   messages: ChatMessage[];
   /** Elapsed active seconds on the stopwatch when the draft was saved. */
   seconds: number;
@@ -26,6 +28,11 @@ export type SessionDraft = {
 };
 
 const MODE_IDS = new Set<string>(MODE_META.map((m) => m.id));
+const VALID_PROVIDER_IDS = new Set<string>(PROVIDER_IDS);
+
+function parseProvider(raw: unknown): ProviderId | undefined {
+  return typeof raw === "string" && VALID_PROVIDER_IDS.has(raw) ? (raw as ProviderId) : undefined;
+}
 
 function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
@@ -74,8 +81,9 @@ export function parseDraft(raw: string | null | undefined): SessionDraft | null 
     return null;
   }
   if (!isObject(data)) return null;
-  const { mode, messages, seconds, notes, savedAt } = data;
+  const { mode, provider, messages, seconds, notes, savedAt } = data;
   if (typeof mode !== "string" || !MODE_IDS.has(mode)) return null;
+  const cleanProvider = parseProvider(provider);
   const cleanMessages = parseMessages(messages);
   const cleanNotes = typeof notes === "string" ? notes.slice(0, DRAFT_NOTES_MAX) : "";
   if (!hasDraftProgress(cleanMessages, cleanNotes)) return null;
@@ -87,6 +95,7 @@ export function parseDraft(raw: string | null | undefined): SessionDraft | null 
     typeof savedAt === "string" && !Number.isNaN(Date.parse(savedAt)) ? savedAt : "";
   return {
     mode: mode as ModeId,
+    ...(cleanProvider ? { provider: cleanProvider } : {}),
     messages: cleanMessages,
     seconds: cleanSeconds,
     notes: cleanNotes,
@@ -95,8 +104,10 @@ export function parseDraft(raw: string | null | undefined): SessionDraft | null 
 }
 
 export function serializeDraft(draft: SessionDraft): string {
+  const cleanProvider = parseProvider(draft.provider);
   const clean: SessionDraft = {
     mode: draft.mode,
+    ...(cleanProvider ? { provider: cleanProvider } : {}),
     messages: draft.messages.slice(-DRAFT_MESSAGES_MAX),
     seconds: Math.max(0, Math.round(draft.seconds)),
     notes: draft.notes.slice(0, DRAFT_NOTES_MAX),
@@ -118,8 +129,10 @@ export function loadDraft(): SessionDraft | null {
 export function saveDraft(draft: Omit<SessionDraft, "savedAt"> & { savedAt?: string }): boolean {
   if (!hasDraftProgress(draft.messages, draft.notes)) return false;
   try {
+    const cleanProvider = parseProvider(draft.provider);
     const payload = serializeDraft({
       mode: draft.mode,
+      ...(cleanProvider ? { provider: cleanProvider } : {}),
       messages: draft.messages,
       seconds: draft.seconds,
       notes: draft.notes,

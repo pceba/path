@@ -501,7 +501,7 @@ test.describe("accessibility and layout", () => {
 });
 
 test.describe("session state hardening", () => {
-  test("locks KeyStep controls during chat and feedback phases and confirms reset inline", async ({
+  test("keeps KeyStep editable during idle chat, locks it in feedback, and confirms reset inline", async ({
     page,
   }) => {
     await mockGemini(page);
@@ -511,12 +511,15 @@ test.describe("session state hardening", () => {
     await expect(page.getByRole("log", { name: "Conversación" })).toContainText("gimnasio");
 
     const providerGroup = page.getByRole("radiogroup", { name: "Proveedor" });
-    await expect(providerGroup).toHaveAttribute("aria-disabled", "true");
+    await expect(providerGroup).not.toHaveAttribute("aria-disabled", "true");
     for (const radio of await providerGroup.getByRole("radio").all()) {
-      await expect(radio).toBeDisabled();
+      await expect(radio).toBeEnabled();
     }
-    await expect(page.getByRole("button", { name: "Borrar clave" })).toBeDisabled();
-    await expect(page.getByLabel("Modelo")).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Borrar clave" })).toBeEnabled();
+    await expect(page.getByLabel("Modelo")).toBeEnabled();
+    // ModePicker stays locked during chat.
+    await expect(page.getByRole("radiogroup", { name: "Tipo de práctica" })).toHaveCount(0);
+    await expect(page.getByText("Sesión en curso")).toBeVisible();
 
     // Clicking "Empezar de nuevo" asks for inline confirmation and restores focus on cancel.
     const resetTrigger = page.getByRole("button", { name: "Empezar de nuevo" });
@@ -534,7 +537,7 @@ test.describe("session state hardening", () => {
     await expect(resetTrigger).toBeFocused();
     await expect(page.getByRole("log", { name: "Conversación" })).toContainText("gimnasio");
 
-    // Complete one turn and move to feedback phase: KeyStep stays locked there too.
+    // Complete one turn and move to feedback phase: KeyStep locks in feedback.
     await page.getByLabel("Tu respuesta").fill("Separaría ingresos y costes.");
     await page.getByLabel("Tu respuesta").press("Enter");
     await expect(page.getByRole("log", { name: "Conversación" })).toContainText("Separaría");
@@ -641,19 +644,30 @@ test.describe("session state hardening", () => {
       "Mensaje que no debe quedar huérfano.",
     );
 
-    // KeyStep key input, remember checkbox, and save button remain disabled during chat.
-    await expect(page.getByLabel("Clave de Google Gemini")).toBeDisabled();
-    await expect(page.getByLabel("Recordar en este navegador")).toBeDisabled();
-    await expect(page.getByRole("button", { name: "Guardar clave" })).toBeDisabled();
+    // KeyStep remains editable during chat so the user can recover without losing the transcript.
+    const keyInput = page.getByLabel("Clave de Google Gemini");
+    await expect(keyInput).toBeEnabled();
+    await expect(page.getByLabel("Recordar en este navegador")).toBeEnabled();
+    const goToKeyBtn = page.getByRole("button", { name: "Ir a tu clave de IA" });
+    await expect(goToKeyBtn).toBeVisible();
+    await goToKeyBtn.click();
+    await expect(keyInput).toBeFocused();
 
     // Clicking "Terminar y pedir feedback" without a key also shows the Spanish alert notice.
     await page.getByRole("button", { name: "Terminar y pedir feedback" }).click();
     await expect(page.getByRole("main").getByText(/No hay ninguna clave/)).toBeVisible();
 
+    // Re-entering a key clears the missing-key alert automatically without wiping the conversation.
+    await saveKey(page);
+    await expect(page.getByRole("main").getByText(/No hay ninguna clave/)).toHaveCount(0);
+    await expect(page.getByRole("log", { name: "Conversación" })).toContainText(
+      "Primera respuesta válida.",
+    );
+
     // Confirming reset works from the inline group.
     await page.getByRole("button", { name: "Empezar de nuevo" }).click();
     await page.getByRole("button", { name: "Sí, empezar de nuevo" }).click();
-    await expect(page.getByRole("button", { name: "Empezar la práctica" })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Empezar la práctica" })).toBeEnabled();
   });
 });
 
@@ -769,6 +783,76 @@ test.describe("session recovery, rubric drawer, and history takeaways", () => {
     await banner.getByRole("button", { name: "Descartar borrador" }).click();
     await expect(banner).toHaveCount(0);
     expect(await page.evaluate((k) => sessionStorage.getItem(k), DRAFT_KEY)).toBeNull();
+  });
+
+  test("restores Anthropic provider on draft resume and ignores late ?pregunta= URL params", async ({
+    page,
+  }) => {
+    const anthropicCalls: { headers: Record<string, string>; body: string }[] = [];
+    await page.route("https://api.anthropic.com/**", async (route) => {
+      const req = route.request();
+      if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: CORS });
+      const body = req.postData() ?? "";
+      anthropicCalls.push({ headers: req.headers(), body });
+      const ev = (o: unknown) => `data: ${JSON.stringify(o)}\n\n`;
+      const replyText = body.includes("Transcripción de la sesión")
+        ? FEEDBACK
+        : "Perfecto, sigamos con el margen operativo.";
+      return route.fulfill({
+        status: 200,
+        headers: { ...CORS, "content-type": "text/event-stream" },
+        body:
+          ev({ type: "message_start" }) +
+          ev({ type: "content_block_delta", delta: { text: replyText } }) +
+          ev({ type: "message_stop" }),
+      });
+    });
+
+    await page.goto("/preparacion/practica-ia");
+    await page
+      .getByRole("radiogroup", { name: "Proveedor" })
+      .getByRole("radio", { name: "Claude" })
+      .click();
+    await page.getByLabel("Clave de Anthropic (Claude)").fill("sk-ant-recover-1234567890");
+    await page.getByRole("button", { name: "Guardar clave" }).click();
+    await page
+      .getByRole("radiogroup", { name: "Tipo de caso" })
+      .getByRole("radio", { name: "Beneficio" })
+      .click();
+    await page.getByRole("button", { name: "Empezar la práctica" }).click();
+    await expect(page.getByRole("log", { name: "Conversación" })).toContainText("margen operativo");
+
+    await page.getByLabel("Tu respuesta").fill("Dividiría el problema en ingresos y costes.");
+    await page.getByLabel("Tu respuesta").press("Enter");
+    await expect(page.getByRole("log", { name: "Conversación" })).toContainText("Dividiría");
+
+    // Draft stores provider without any API key.
+    const savedDraft = await page.evaluate((k) => sessionStorage.getItem(k), DRAFT_KEY);
+    expect(savedDraft).toContain('"provider":"anthropic"');
+    expect(savedDraft).not.toContain("sk-ant-recover");
+
+    // Navigate with a ?pregunta= param for a different mode; resume should keep rentabilidad & Claude.
+    page.once("dialog", async (dialog) => {
+      await dialog.accept();
+    });
+    await page.goto("/preparacion/practica-ia?pregunta=tecnica-dcf");
+    const banner = page.getByRole("region", { name: "Recuperar sesión anterior" });
+    await expect(banner).toBeVisible();
+    await banner.getByRole("button", { name: "Retomar sesión" }).click();
+
+    await expect(
+      page.getByRole("radiogroup", { name: "Proveedor" }).getByRole("radio", { name: "Claude" }),
+    ).toBeChecked();
+    await expect(page.getByText("Caso de rentabilidad")).toBeVisible();
+
+    const callsBefore = anthropicCalls.length;
+    await page.getByLabel("Tu respuesta").fill("Analizaría costes variables por cliente.");
+    await page.getByLabel("Tu respuesta").press("Enter");
+    await expect(page.getByRole("log", { name: "Conversación" })).toContainText("costes variables");
+    await expect.poll(() => anthropicCalls.length).toBeGreaterThan(callsBefore);
+    const lastCall = anthropicCalls.at(-1)!;
+    expect(lastCall.headers["x-api-key"]).toBe("sk-ant-recover-1234567890");
+    expect(lastCall.body).not.toContain("Flujos descontados");
   });
 
   test("expands past sessions in HistoryPanel for both rich takeaways and legacy score-only rows", async ({

@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
-import { useFocusOnTransition } from "@/lib/a11y/focus";
+import { useImperativeHandle, useRef, useState, type ReactNode, type RefObject } from "react";
+import { focusElement, isFocusableElement, useFocusOnTransition } from "@/lib/a11y/focus";
 import { maskKey, PROVIDER_IDS, PROVIDERS, type ProviderId } from "@/lib/byok";
 import { removeKey, storeKey, type StoredKey } from "@/lib/byok/use-key";
 import { Button } from "@/components/ui/Button";
@@ -16,6 +16,11 @@ const SHORT_LABEL: Record<ProviderId, string> = {
   gemini: "Gemini",
   anthropic: "Claude",
   openai: "OpenAI",
+};
+
+export type KeyStepHandle = {
+  /** Scrolls `KeyStep` into view and focuses the key input or active provider selector. */
+  focusKeyEntry: () => void;
 };
 
 /**
@@ -35,6 +40,7 @@ export function KeyStep({
   stored,
   disabled = false,
   cost,
+  focusRef,
 }: {
   n: number;
   /** `stack` is the narrow column: head above, short provider names. */
@@ -48,6 +54,8 @@ export function KeyStep({
   disabled?: boolean;
   /** Who pays and how much, in the words of the tool. */
   cost: ReactNode;
+  /** Optional imperative handle so callers can scroll to and focus key entry during recovery. */
+  focusRef?: RefObject<KeyStepHandle | null>;
 }) {
   const info = PROVIDERS[provider];
   const keyId = `${idPrefix}api-key`;
@@ -56,7 +64,30 @@ export function KeyStep({
   const [remember, setRemember] = useState(false);
   const deleteBtnRef = useRef<HTMLButtonElement>(null);
   const keyInputRef = useRef<HTMLInputElement>(null);
+  const segWrapRef = useRef<HTMLDivElement>(null);
   const pendingFocusRef = useRef(false);
+
+  useImperativeHandle(
+    focusRef,
+    () => ({
+      focusKeyEntry() {
+        const input = keyInputRef.current;
+        if (input && isFocusableElement(input)) {
+          input.scrollIntoView?.({ block: "center" });
+          focusElement(input);
+          return;
+        }
+        const radio = segWrapRef.current?.querySelector<HTMLElement>(
+          '[role="radio"][aria-checked="true"], [role="radio"]',
+        );
+        if (radio && isFocusableElement(radio)) {
+          radio.scrollIntoView?.({ block: "center" });
+          focusElement(radio);
+        }
+      },
+    }),
+    [],
+  );
 
   useFocusOnTransition(Boolean(stored), stored ? deleteBtnRef : keyInputRef, {
     shouldFocus: () => {
@@ -87,7 +118,7 @@ export function KeyStep({
       title="Tu clave de IA"
       note="Elige proveedor, pega tu clave de API y ajusta el modelo si quieres."
     >
-      <div className={styles.segWrap}>
+      <div className={styles.segWrap} ref={segWrapRef}>
         <Segmented
           label="Proveedor"
           options={PROVIDER_IDS.map((id) => ({

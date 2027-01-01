@@ -14,7 +14,7 @@ import { getModeMeta, START_MESSAGE, type ModeId, type ModeMeta } from "@/lib/pr
 import { loadModeRuntime } from "@/lib/practice/mode-runtime";
 import { formatClock } from "@/lib/practice/timer";
 import { recordSession, useHistory } from "@/lib/practice/use-history";
-import { KeyStep } from "@/components/byok/KeyStep";
+import { KeyStep, type KeyStepHandle } from "@/components/byok/KeyStep";
 import { Button } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { Tag } from "@/components/ui/Tag";
@@ -60,6 +60,37 @@ export async function downloadPracticeTranscript(
 
 type Phase = "setup" | "chat" | "feedback";
 type PracticeAction = "chat" | "feedback";
+
+export type PracticeError = { kind: "missing-key" } | { kind: "message"; text: string };
+
+/** Returns true when `KeyStep` controls should be locked (busy request or finished feedback). */
+export function isKeyStepDisabled(phase: Phase, busy: boolean): boolean {
+  return busy || phase === "feedback";
+}
+
+/** Returns true only when URL parameter sync is allowed to update setup mode or question. */
+export function shouldApplyUrlSync(phase: Phase, userPickedMode: boolean): boolean {
+  return phase === "setup" && !userPickedMode;
+}
+
+/** Formats the Spanish missing-key alert for `provider`. */
+export function formatMissingKeyMessage(provider: ProviderId): string {
+  return `No hay ninguna clave de ${PROVIDERS[provider].label} guardada en este navegador. Guarda tu clave para continuar.`;
+}
+
+/** Resolves the active alert message and whether it is a recoverable missing-key error. */
+export function resolvePracticeError(
+  errorState: PracticeError | null,
+  hasStoredKey: boolean,
+  provider: ProviderId,
+): { activeError: string | null; isMissingKeyError: boolean } {
+  if (!errorState) return { activeError: null, isMissingKeyError: false };
+  if (errorState.kind === "missing-key") {
+    if (hasStoredKey) return { activeError: null, isMissingKeyError: false };
+    return { activeError: formatMissingKeyMessage(provider), isMissingKeyError: true };
+  }
+  return { activeError: errorState.text, isMissingKeyError: false };
+}
 
 /** Serializable question selected from the question bank (`?pregunta=<id>`). */
 export type SelectedQuestion = {
@@ -119,23 +150,28 @@ export function PracticeApp({
     initialQuestion ?? null,
   );
   const userPickedMode = useRef(false);
+  const phaseRef = useRef<Phase>("setup");
+  const [phase, setPhase] = useState<Phase>("setup");
+  const updatePhase = useCallback((next: Phase) => {
+    phaseRef.current = next;
+    setPhase(next);
+  }, []);
   const handleUrlMode = useCallback((resolved: ModeId) => {
-    if (!userPickedMode.current) setMode(resolved);
+    if (shouldApplyUrlSync(phaseRef.current, userPickedMode.current)) setMode(resolved);
   }, []);
   const handleUrlQuestion = useCallback((question: SelectedQuestion) => {
-    if (!userPickedMode.current) {
+    if (shouldApplyUrlSync(phaseRef.current, userPickedMode.current)) {
       setMode(question.mode);
       setSelectedQuestion(question);
     }
   }, []);
-  const [phase, setPhase] = useState<Phase>("setup");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [streaming, setStreaming] = useState("");
   const [busy, setBusy] = useState(false);
   const [pendingAction, setPendingAction] = useState<PracticeAction | null>(null);
   const [failedAction, setFailedAction] = useState<PracticeAction | null>(null);
   const [confirmingReset, setConfirmingReset] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [errorState, setErrorState] = useState<PracticeError | null>(null);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [rawFeedback, setRawFeedback] = useState<string | null>(null);
   const [readAloud, setReadAloud] = useState(false);
@@ -150,6 +186,7 @@ export function PracticeApp({
   const voiceModuleRef = useRef<typeof import("@/lib/practice/voice") | null>(null);
   const mountedRef = useRef(true);
   const sessionRef = useRef(0);
+  const keyStepRef = useRef<KeyStepHandle | null>(null);
   const stageBodyRef = useRef<HTMLDivElement>(null);
   const resetTriggerRef = useRef<HTMLButtonElement>(null);
   const resetConfirmGroupRef = useRef<HTMLDivElement>(null);
@@ -165,6 +202,20 @@ export function PracticeApp({
   });
 
   const stored = useStoredKey(provider);
+  const hasStoredKey = Boolean(stored);
+  const [prevHasStoredKey, setPrevHasStoredKey] = useState(hasStoredKey);
+  if (hasStoredKey !== prevHasStoredKey) {
+    setPrevHasStoredKey(hasStoredKey);
+    if (hasStoredKey && errorState?.kind === "missing-key") {
+      setErrorState(null);
+      setFailedAction(null);
+    }
+  }
+  const { activeError, isMissingKeyError } = resolvePracticeError(
+    errorState,
+    hasStoredKey,
+    provider,
+  );
   const model = models[provider].trim() || PROVIDERS[provider].defaultModel;
   const modeInfo = getModeMeta(mode);
 
@@ -222,6 +273,7 @@ export function PracticeApp({
     draftMessages: ChatMessage[],
     draftSeconds = clock.read(),
     draftNotes = notesRef.current,
+    draftProvider: ProviderId = provider,
   ) {
     if (!hasDraftProgress(draftMessages, draftNotes)) {
       clearSessionDraft();
@@ -229,10 +281,18 @@ export function PracticeApp({
     }
     saveSessionDraft({
       mode: draftMode,
+      provider: draftProvider,
       messages: draftMessages,
       seconds: draftSeconds,
       notes: draftNotes,
     });
+  }
+
+  function handleProviderChange(nextProvider: ProviderId) {
+    setProvider(nextProvider);
+    if (phase === "chat") {
+      persistDraft(mode, messages, clock.read(), notesRef.current, nextProvider);
+    }
   }
 
   function handleNotesChange(next: string) {
@@ -246,6 +306,11 @@ export function PracticeApp({
   function resumeDraft() {
     if (!pendingDraft) return;
     sessionRef.current += 1;
+    userPickedMode.current = true;
+    setSelectedQuestion(null);
+    if (pendingDraft.provider) {
+      setProvider(pendingDraft.provider);
+    }
     setMode(pendingDraft.mode);
     setMessages(pendingDraft.messages);
     notesRef.current = pendingDraft.notes;
@@ -253,14 +318,14 @@ export function PracticeApp({
     setFeedback(null);
     setRawFeedback(null);
     setSaved(null);
-    setError(null);
+    setErrorState(null);
     setPendingAction(null);
     setFailedAction(null);
     setConfirmingReset(false);
     setDownloaded(false);
     stopSpeech();
     clock.restore(pendingDraft.seconds);
-    setPhase("chat");
+    updatePhase("chat");
     toast("Sesión recuperada");
   }
 
@@ -280,19 +345,15 @@ export function PracticeApp({
     return "No nos ha llegado respuesta del proveedor. Revisa tu conexión y vuelve a enviar.";
   }
 
-  function missingKeyMessage(): string {
-    return `No hay ninguna clave de ${PROVIDERS[provider].label} guardada en este navegador. Guarda tu clave para continuar.`;
-  }
-
   /** Asks the model for the next reply to `history` and appends it. */
   async function run(thread: ChatMessage[]) {
     if (!stored) {
-      setError(missingKeyMessage());
+      setErrorState({ kind: "missing-key" });
       setFailedAction("chat");
       return;
     }
     const sessionId = sessionRef.current;
-    setError(null);
+    setErrorState(null);
     setFailedAction(null);
     setPendingAction("chat");
     setBusy(true);
@@ -309,9 +370,10 @@ export function PracticeApp({
         streamChat = chat.streamChat;
       } catch {
         if (!controller.signal.aborted) {
-          setError(
-            "No se ha podido cargar el guion de esta sesión. Revisa tu conexión e inténtalo de nuevo.",
-          );
+          setErrorState({
+            kind: "message",
+            text: "No se ha podido cargar el guion de esta sesión. Revisa tu conexión e inténtalo de nuevo.",
+          });
           setFailedAction("chat");
         }
         return;
@@ -353,7 +415,7 @@ export function PracticeApp({
           persistDraft(mode, updated);
         }
       } else {
-        setError(describe(e));
+        setErrorState({ kind: "message", text: describe(e) });
         setFailedAction("chat");
       }
     } finally {
@@ -379,13 +441,13 @@ export function PracticeApp({
     setConfirmingReset(false);
     stopSpeech();
     clock.start();
-    setPhase("chat");
+    updatePhase("chat");
     void run(first);
   }
 
   function send(text: string): boolean {
     if (!stored) {
-      setError(missingKeyMessage());
+      setErrorState({ kind: "missing-key" });
       setFailedAction(null);
       return false;
     }
@@ -399,11 +461,11 @@ export function PracticeApp({
 
   async function finish() {
     if (!stored) {
-      setError(missingKeyMessage());
+      setErrorState({ kind: "missing-key" });
       setFailedAction("feedback");
       return;
     }
-    setError(null);
+    setErrorState(null);
     setFailedAction(null);
     setConfirmingReset(false);
     setPendingAction("feedback");
@@ -425,9 +487,10 @@ export function PracticeApp({
         streamChat = chat.streamChat;
       } catch {
         if (!controller.signal.aborted) {
-          setError(
-            "No se ha podido cargar el módulo de feedback. Revisa tu conexión e inténtalo de nuevo.",
-          );
+          setErrorState({
+            kind: "message",
+            text: "No se ha podido cargar el módulo de feedback. Revisa tu conexión e inténtalo de nuevo.",
+          });
           setFailedAction("feedback");
         }
         return;
@@ -448,10 +511,10 @@ export function PracticeApp({
       // Only scores and compact feedback takeaways are kept (never the conversation).
       const recorded = parsed ? recordSession(mode, parsed, clock.read(), userTurns) : null;
       setSaved(recorded === null ? null : recorded ? "yes" : "no");
-      setPhase("feedback");
+      updatePhase("feedback");
     } catch (e) {
       if (!controller.signal.aborted) {
-        setError(describe(e));
+        setErrorState({ kind: "message", text: describe(e) });
         setFailedAction("feedback");
       }
     } finally {
@@ -472,26 +535,27 @@ export function PracticeApp({
     setRubricOpen(false);
     setDownloaded(false);
     setSaved(null);
-    setPhase("setup");
+    updatePhase("setup");
     setMessages([]);
     setFeedback(null);
     setRawFeedback(null);
-    setError(null);
+    setErrorState(null);
     setPendingAction(null);
     setFailedAction(null);
     setConfirmingReset(false);
   }
 
   async function download() {
-    setError(null);
+    setErrorState(null);
     setFailedAction(null);
     const ok = await downloadPracticeTranscript(mode, modeInfo, messages, feedback);
     if (ok) {
       setDownloaded(true);
     } else {
-      setError(
-        "No se ha podido preparar la transcripción. Revisa tu conexión e inténtalo de nuevo.",
-      );
+      setErrorState({
+        kind: "message",
+        text: "No se ha podido preparar la transcripción. Revisa tu conexión e inténtalo de nuevo.",
+      });
     }
   }
 
@@ -509,11 +573,12 @@ export function PracticeApp({
             n={1}
             size="stack"
             provider={provider}
-            onProvider={setProvider}
+            onProvider={handleProviderChange}
             model={models[provider]}
             onModel={(m) => setModels((s) => ({ ...s, [provider]: m }))}
             stored={stored}
-            disabled={busy || phase !== "setup"}
+            disabled={isKeyStepDisabled(phase, busy)}
+            focusRef={keyStepRef}
             cost={
               <>
                 las llamadas las factura tu proveedor a ti, según el modelo y el uso. Una sesión son
@@ -723,21 +788,40 @@ export function PracticeApp({
                           : "El entrevistador está pensando…"}
                       </p>
                     ) : null}
-                    {error ? (
+                    {activeError ? (
                       <div className={styles.errorBox}>
-                        <Notice tone="alert">{error}</Notice>
-                        {failedAction === "feedback" ? (
-                          <Button variant="secondary" onClick={() => void finish()} disabled={busy}>
-                            Reintentar
-                          </Button>
-                        ) : failedAction === "chat" && lastIsUser ? (
-                          <Button
-                            variant="secondary"
-                            onClick={() => void run(messages)}
-                            disabled={busy}
-                          >
-                            Reintentar
-                          </Button>
+                        <Notice tone="alert">{activeError}</Notice>
+                        {isMissingKeyError ||
+                        failedAction === "feedback" ||
+                        (failedAction === "chat" && lastIsUser) ? (
+                          <div className={styles.errorActions}>
+                            {isMissingKeyError ? (
+                              <Button
+                                variant="secondary"
+                                onClick={() => keyStepRef.current?.focusKeyEntry()}
+                                disabled={busy}
+                              >
+                                Ir a tu clave de IA
+                              </Button>
+                            ) : null}
+                            {failedAction === "feedback" ? (
+                              <Button
+                                variant="secondary"
+                                onClick={() => void finish()}
+                                disabled={busy}
+                              >
+                                Reintentar
+                              </Button>
+                            ) : failedAction === "chat" && lastIsUser ? (
+                              <Button
+                                variant="secondary"
+                                onClick={() => void run(messages)}
+                                disabled={busy}
+                              >
+                                Reintentar
+                              </Button>
+                            ) : null}
+                          </div>
                         ) : null}
                       </div>
                     ) : null}
@@ -868,7 +952,7 @@ export function PracticeApp({
                 </div>
               </>
             ) : null}
-            {phase !== "chat" && error ? <Notice tone="alert">{error}</Notice> : null}
+            {phase !== "chat" && activeError ? <Notice tone="alert">{activeError}</Notice> : null}
           </div>
         </div>
       </div>
