@@ -585,3 +585,149 @@ test("job tailoring, Markdown export, multi-role saved history and v1 migration"
   );
   await axe(page, "saved-history-and-migration");
 });
+
+test("two-way link between /candidaturas and /preparacion/cv/revisar works end-to-end", async ({
+  page,
+}) => {
+  await mockGemini(page);
+  await page.addInitScript(() => {
+    if (localStorage.getItem("path.applications.v1")) return;
+    localStorage.setItem(
+      "path.applications.v1",
+      JSON.stringify({
+        version: 1,
+        items: [
+          {
+            id: "app-mck",
+            firm: "McKinsey & Company",
+            industry: "consulting",
+            role: "Business Analyst",
+            stage: "entrevista",
+            applied_on: "2026-12-10",
+            next_step: "Caso con socio",
+            next_step_on: null,
+            url: "https://mckinsey.test/jobs/ba",
+            notes: "Nota privada confidencial",
+          },
+          {
+            id: "app-gs",
+            firm: "Goldman Sachs",
+            industry: "investment-banking",
+            role: "Summer Analyst",
+            stage: "enviada",
+            applied_on: "2026-12-12",
+            next_step: null,
+            next_step_on: null,
+            url: null,
+            notes: null,
+          },
+        ],
+      }),
+    );
+  });
+
+  // 1. Tracker board & table show "Revisar CV" with mapped Spanish industry and no notes in URL.
+  await page.goto("/candidaturas");
+  const mckReviewLink = page.getByRole("link", { name: "Revisar CV para McKinsey & Company" });
+  await expect(mckReviewLink).toBeVisible();
+  const href = await mckReviewLink.getAttribute("href");
+  expect(href).toContain("candidatura=app-mck");
+  expect(href).toContain("industria=consultoria");
+  expect(href).not.toContain("confidencial");
+  await expect(
+    page.getByRole("link", { name: "Ver revisión de CV para McKinsey & Company" }),
+  ).toHaveCount(0);
+
+  // Switch to table view and confirm the row also has "Revisar CV".
+  await page.getByRole("radio", { name: "Tabla" }).click();
+  await expect(
+    page.getByRole("link", { name: "Revisar CV para McKinsey & Company" }),
+  ).toBeVisible();
+  await page.getByRole("radio", { name: "Tablero" }).click();
+
+  // 2. Launch CV review from McKinsey card -> prefilled sector, role label, expanded offer panel.
+  await page.getByRole("link", { name: "Revisar CV para McKinsey & Company" }).click();
+  await expect(page).toHaveURL(/\/preparacion\/cv\/revisar\?.*candidatura=app-mck/);
+  await expect(page.getByTestId("linked-application-banner")).toContainText("McKinsey & Company");
+
+  await loadCv(page);
+  await expect(page.getByRole("button", { name: "Consultoría", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.getByLabel("Nombre del puesto (opcional)")).toBeVisible();
+  await expect(page.getByLabel("Nombre del puesto (opcional)")).toHaveValue(
+    "Business Analyst en McKinsey & Company",
+  );
+  await expect(page.getByTestId("linked-application-chip")).toContainText("McKinsey & Company");
+
+  await saveKey(page);
+  await sendButton(page).click();
+  const mckResult = page.getByRole("region", {
+    name: /Tu revisión: Business Analyst en McKinsey & Company \(Consultoría\)/,
+  });
+  await expect(mckResult).toBeVisible();
+  await mckResult.getByRole("button", { name: "Guardar esta revisión en este navegador" }).click();
+
+  const storedAfterMck = await page.evaluate(() => localStorage.getItem("path.cvreview.v2"));
+  expect(storedAfterMck).toContain('"applicationId":"app-mck"');
+  expect(storedAfterMck).toContain('"firmLabel":"McKinsey & Company"');
+  expect(storedAfterMck).not.toMatch(/Lucia|example\.com|AIza|confidencial/i);
+
+  // 3. Pick Goldman Sachs from the Step 2 tracked-application picker -> switches sector & role.
+  await page.getByLabel("Vincular a una candidatura (opcional)").selectOption("app-gs");
+  await expect(
+    page.getByRole("button", { name: "Banca de inversión", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByLabel("Nombre del puesto (opcional)")).toHaveValue(
+    "Summer Analyst en Goldman Sachs",
+  );
+  await sendButton(page).click();
+  const gsResult = page.getByRole("region", {
+    name: /Tu revisión: Summer Analyst en Goldman Sachs \(Banca de inversión\)/,
+  });
+  await expect(gsResult).toBeVisible();
+  await gsResult.getByRole("button", { name: "Guardar esta revisión en este navegador" }).click();
+
+  // 4. Return to /candidaturas -> both board cards and table rows show "Ver revisión".
+  await page.goto("/candidaturas");
+  await expect(
+    page.getByRole("link", { name: "Ver revisión de CV para McKinsey & Company" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Ver revisión de CV para Goldman Sachs" }),
+  ).toBeVisible();
+  await axe(page, "tracker-with-saved-reviews");
+
+  // Table view also displays "Ver revisión".
+  await page.getByRole("radio", { name: "Tabla" }).click();
+  await expect(
+    page.getByRole("link", { name: "Ver revisión de CV para McKinsey & Company" }),
+  ).toBeVisible();
+
+  // 5. Clicking "Ver revisión" for the older McKinsey entry opens and selects it in SavedBlock.
+  await page.getByRole("link", { name: "Ver revisión de CV para McKinsey & Company" }).click();
+  await expect(page).toHaveURL(/\/preparacion\/cv\/revisar\?candidatura=app-mck/);
+  await expect(
+    page.getByRole("heading", {
+      name: /Tu última revisión guardada: Business Analyst en McKinsey & Company \(Consultoría\)/,
+    }),
+  ).toBeVisible();
+  await expect(page.getByTestId("saved-linked-chip")).toContainText("McKinsey & Company");
+  await axe(page, "cv-review-reopened-saved-block");
+
+  // 6. Unlinking in SavedBlock removes the tracker badge, and deleting an app does not break SavedBlock.
+  await page.getByRole("button", { name: "Desvincular revisión de McKinsey & Company" }).click();
+  await expect(page.getByTestId("saved-linked-chip")).toHaveCount(0);
+
+  await page.evaluate(() => {
+    localStorage.setItem("path.applications.v1", JSON.stringify({ version: 1, items: [] }));
+  });
+  await page.goto("/preparacion/cv/revisar?candidatura=app-gs");
+  await expect(
+    page.getByRole("heading", {
+      name: /Tu última revisión guardada: Summer Analyst en Goldman Sachs \(Banca de inversión\)/,
+    }),
+  ).toBeVisible();
+  await expect(page.getByTestId("saved-linked-chip")).toContainText("Goldman Sachs");
+});

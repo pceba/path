@@ -1,6 +1,12 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { INDUSTRIES } from "../../../content/catalog";
+import {
+  buildCvReviewHref,
+  buildSavedReviewHref,
+  formatApplicationRoleLabel,
+  parseCvReviewParams,
+} from "./application-link";
 import { formatReviewMarkdown, reviewFilename } from "./export";
 import { guideBySlug, industryOptions } from "./industries";
 import { buildPayload, MAX_JOB_DESCRIPTION_CHARS, sectionsToSend } from "./payload";
@@ -9,6 +15,8 @@ import { reviewPromptV2 } from "./prompts/review.v2";
 import { parseReview, sanitizeReview } from "./review";
 import {
   addSavedReview,
+  MAX_FIRM_LABEL,
+  MAX_ROLE_LABEL,
   MAX_SAVED_REVIEWS,
   parseSaved,
   parseSavedList,
@@ -16,6 +24,7 @@ import {
   resolveSavedStorage,
   serializeSaved,
   serializeSavedList,
+  updateSavedReviewLink,
   type SavedReview,
 } from "./saved";
 import { EMPTY_SECTIONS, hasText, parseSections, type SectionId } from "./sections";
@@ -485,5 +494,106 @@ describe("saved review history (path.cvreview.v2) and v1 migration", () => {
     expect(existing.items[0]!.id).toBe("rev-1");
 
     expect(resolveSavedStorage("{bad", "{also bad")).toEqual({ items: [], migrated: false });
+  });
+
+  it("persists sanitized applicationId and firmLabel while staying backward-compatible with v2", () => {
+    const linked = addSavedReview([], {
+      ...makeEntry(1),
+      applicationId: "  app-123  ",
+      firmLabel: `  ${"M".repeat(MAX_FIRM_LABEL + 20)}  `,
+    });
+    const raw = serializeSavedList(linked);
+    const parsed = parseSavedList(raw);
+    expect(parsed).toHaveLength(1);
+    expect(parsed[0]!.applicationId).toBe("app-123");
+    expect(parsed[0]!.firmLabel).toBe("M".repeat(MAX_FIRM_LABEL));
+
+    // Drops orphan firmLabel when applicationId is absent.
+    const orphanRaw = JSON.stringify({
+      v: 2,
+      items: [{ ...makeEntry(2), firmLabel: "Orphan Firm" }],
+    });
+    const orphanParsed = parseSavedList(orphanRaw);
+    expect(orphanParsed[0]!.applicationId).toBeUndefined();
+    expect(orphanParsed[0]!.firmLabel).toBeUndefined();
+
+    // Links and unlinks existing entries via updateSavedReviewLink without reordering.
+    const list = [makeEntry(2), makeEntry(1)];
+    const afterLink = updateSavedReviewLink(list, "rev-1", {
+      applicationId: "app-42",
+      firmLabel: "McKinsey",
+    });
+    expect(afterLink.map((x) => x.id)).toEqual(["rev-2", "rev-1"]);
+    expect(afterLink[1]).toMatchObject({ applicationId: "app-42", firmLabel: "McKinsey" });
+
+    const afterUnlink = updateSavedReviewLink(afterLink, "rev-1", null);
+    expect(afterUnlink[1]!.applicationId).toBeUndefined();
+    expect(afterUnlink[1]!.firmLabel).toBeUndefined();
+  });
+});
+
+describe("tracker-to-CV-review URL helpers", () => {
+  const allowedSlugs = new Set(OPTIONS.map((o) => o.slug));
+
+  it("maps Rust industry slugs to Spanish catalogue slugs and never leaks notes or offer URLs", () => {
+    const href = buildCvReviewHref({
+      id: "app-1",
+      firm: "McKinsey & Company",
+      role: "Business Analyst",
+      industry: "consulting",
+    });
+    const url = new URL(href, "https://path.test");
+    expect(url.pathname).toBe("/preparacion/cv/revisar");
+    expect(url.searchParams.get("candidatura")).toBe("app-1");
+    expect(url.searchParams.get("empresa")).toBe("McKinsey & Company");
+    expect(url.searchParams.get("puesto")).toBe("Business Analyst");
+    expect(url.searchParams.get("industria")).toBe("consultoria");
+
+    const ibHref = buildCvReviewHref({
+      id: "app-2",
+      firm: "Goldman Sachs",
+      role: null,
+      industry: "investment-banking",
+    });
+    const ibUrl = new URL(ibHref, "https://path.test");
+    expect(ibUrl.searchParams.get("industria")).toBe("banca-de-inversion");
+    expect(ibUrl.searchParams.has("puesto")).toBe(false);
+
+    expect(buildSavedReviewHref("app-1")).toBe("/preparacion/cv/revisar?candidatura=app-1");
+  });
+
+  it("parses URL params, accepts both Spanish and Rust industry slugs, clamps labels and ignores invalid values", () => {
+    const params = new URLSearchParams({
+      candidatura: "  app-9 ",
+      empresa: "BCG",
+      puesto: "A".repeat(MAX_ROLE_LABEL + 30),
+      industria: "ai",
+    });
+    const parsed = parseCvReviewParams(params, allowedSlugs);
+    expect(parsed.applicationId).toBe("app-9");
+    expect(parsed.firmLabel).toBe("BCG");
+    expect(parsed.roleLabel?.length).toBe(MAX_ROLE_LABEL);
+    expect(parsed.industrySlug).toBe("inteligencia-artificial");
+
+    const bad = parseCvReviewParams(
+      new URLSearchParams({ industria: "unknown-sector", empresa: "   " }),
+      allowedSlugs,
+    );
+    expect(bad).toEqual({
+      applicationId: null,
+      firmLabel: null,
+      roleLabel: null,
+      industrySlug: null,
+    });
+  });
+
+  it("formats concise role labels without duplicating firm names", () => {
+    expect(formatApplicationRoleLabel("McKinsey", "Business Analyst")).toBe(
+      "Business Analyst en McKinsey",
+    );
+    expect(formatApplicationRoleLabel("McKinsey", "McKinsey Business Analyst")).toBe(
+      "McKinsey Business Analyst",
+    );
+    expect(formatApplicationRoleLabel("McKinsey", null)).toBe("McKinsey");
   });
 });

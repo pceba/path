@@ -1,7 +1,8 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import { fetchTrackedRefs } from "./query";
+import { fetchTrackedApplications, fetchTrackedRefs } from "./query";
+import type { TrackedApplicationSummary } from "./tracked-applications";
 import type { TrackedRef } from "./tracked-refs";
 import { STAGE_SLUGS, type Application, type Stage } from "./types";
 import { isValidDate, validateDraft } from "./validate";
@@ -164,5 +165,22 @@ export async function listTrackedRefs(): Promise<TrackedRefsResult> {
   const supabase = await authed();
   if (!supabase) return { items: [], signedOut: true };
   const items = await fetchTrackedRefs(supabase);
+  return { items };
+}
+
+export type TrackedApplicationsResult = {
+  items: TrackedApplicationSummary[];
+  signedOut?: boolean;
+};
+
+/**
+ * Lightweight authenticated read for statically rendered tool routes (`/preparacion/cv/revisar`).
+ * Returns compact `(id, firm, role, industry, stage)` rows so candidates can link a CV review to
+ * a tracked application without making the route dynamic.
+ */
+export async function listTrackedApplications(): Promise<TrackedApplicationsResult> {
+  const supabase = await authed();
+  if (!supabase) return { items: [], signedOut: true };
+  const items = await fetchTrackedApplications(supabase);
   return { items };
 }

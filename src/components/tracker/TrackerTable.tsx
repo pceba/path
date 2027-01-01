@@ -5,6 +5,7 @@ import { CompanyLogo } from "@/components/companies/CompanyLogo";
 import { Icon } from "@/components/icons";
 import { Tag } from "@/components/ui/Tag";
 import { matchCompany, type CompanyRef } from "@/lib/companies/match";
+import { buildCvReviewHref, buildSavedReviewHref } from "@/lib/cv-review/application-link";
 import { INDUSTRY_LABELS } from "@/lib/postings/types";
 import { deadlineStatus } from "@/lib/tracker/insights";
 import { STAGES, STAGE_LABELS, type Application, type Stage } from "@/lib/tracker/types";
@@ -20,12 +21,14 @@ export function TrackerTable({
   items,
   today,
   companies,
+  savedReviewAppIds,
   onMove,
   onEdit,
 }: {
   items: readonly Application[];
   today: string;
   companies: readonly CompanyRef[];
+  savedReviewAppIds?: ReadonlySet<string>;
   onMove: (application: Application, stage: Stage) => void;
   onEdit: (id: string, opener: HTMLElement | null) => void;
 }) {
@@ -145,14 +148,34 @@ export function TrackerTable({
                   )}
                 </td>
                 <td className={styles.tableActionCell}>
-                  <button
-                    type="button"
-                    className={styles.edit}
-                    onClick={(e) => onEdit(a.id, e.currentTarget)}
-                    aria-label={`Editar ${a.firm}`}
-                  >
-                    <Icon name="pen" size={18} />
-                  </button>
+                  <div className={styles.tableActions}>
+                    {savedReviewAppIds?.has(a.id) ? (
+                      <Link
+                        href={buildSavedReviewHref(a.id)}
+                        className={styles.reviewBadge}
+                        aria-label={`Ver revisión de CV para ${a.firm}`}
+                      >
+                        <Icon name="check" size={14} />
+                        <span>Ver revisión</span>
+                      </Link>
+                    ) : null}
+                    <Link
+                      href={buildCvReviewHref(a)}
+                      className={styles.cvLink}
+                      aria-label={`Revisar CV para ${a.firm}`}
+                    >
+                      <Icon name="cv" size={14} />
+                      <span>Revisar CV</span>
+                    </Link>
+                    <button
+                      type="button"
+                      className={styles.edit}
+                      onClick={(e) => onEdit(a.id, e.currentTarget)}
+                      aria-label={`Editar ${a.firm}`}
+                    >
+                      <Icon name="pen" size={18} />
+                    </button>
+                  </div>
                 </td>
               </tr>
             );

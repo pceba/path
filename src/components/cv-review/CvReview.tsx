@@ -1,13 +1,20 @@
 "use client";
 
+import Link from "next/link";
 import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { resolveIndustryMeta } from "../../../content/catalog-meta";
 import { AiDisclosure } from "@/components/byok/AiDisclosure";
 import { KeyStep } from "@/components/byok/KeyStep";
+import { Icon } from "@/components/icons";
+import { useTrackedApplications } from "@/components/tracker/useTrackedApplications";
 import { useFocusOnTransition, useReturnFocus } from "@/lib/a11y/focus";
-import { useHydrated } from "@/lib/browser/use-hydrated";
 import { ByokError, PROVIDERS, streamChat, type ProviderId } from "@/lib/byok";
 import { useStoredKey } from "@/lib/byok/use-key";
 import { mapWasmError } from "@/lib/cv-wasm-errors";
+import {
+  formatApplicationRoleLabel,
+  type CvReviewUrlParams,
+} from "@/lib/cv-review/application-link";
 import type { IndustryOption } from "@/lib/cv-review/industries";
 import { formatReviewMarkdown, reviewFilename } from "@/lib/cv-review/export";
 import { buildPayload, MAX_JOB_DESCRIPTION_CHARS, sectionsToSend } from "@/lib/cv-review/payload";
@@ -17,10 +24,11 @@ import {
   addSavedReview,
   clearSavedReviews,
   createSavedId,
-  loadSavedReviews,
+  MAX_FIRM_LABEL,
   MAX_ROLE_LABEL,
   MAX_SAVED_REVIEWS,
   removeSavedReview,
+  updateSavedReviewLink,
   writeSavedReviews,
   type SavedReview,
 } from "@/lib/cv-review/saved";
@@ -32,17 +40,22 @@ import {
   type CvSections,
   type SectionId,
 } from "@/lib/cv-review/sections";
+import type { TrackedApplicationSummary } from "@/lib/tracker/tracked-applications";
+import { STAGE_LABELS } from "@/lib/tracker/types";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Checkbox, Field, Input } from "@/components/ui/Form";
+import { announce } from "@/components/ui/LiveRegion";
 import { Notice } from "@/components/ui/Notice";
+import { ROUTES } from "@/components/ui/site-data";
 import { Tag } from "@/components/ui/Tag";
 import { toast } from "@/components/ui/Toast";
 import { CvDrop } from "@/components/match/CvDrop";
 import { Step, Steps } from "@/components/tool-steps/Steps";
 import { ReviewResult } from "./ReviewResult";
 import { CvIndustryParamSync } from "./CvReviewFromParams";
+import { useSavedReviews } from "./useSavedReviews";
 import styles from "./cv-review.module.css";
 
 const MAX_CV_BYTES = 5 * 1024 * 1024;
@@ -113,6 +126,8 @@ export function CvReview({
 }) {
   const fileId = useId();
   const pasteId = useId();
+  const appPickerId = useId();
+  const resultLinkId = useId();
   const roleId = useId();
   const jobDescId = useId();
   const fileInput = useRef<HTMLInputElement>(null);
@@ -132,14 +147,49 @@ export function CvReview({
   const validInitialIndustry =
     initialIndustry && industries.some((i) => i.slug === initialIndustry) ? initialIndustry : null;
   const [industrySlug, setIndustrySlug] = useState<string | null>(validInitialIndustry);
-  const userPickedIndustry = useRef(false);
-  const handleUrlIndustry = useCallback((slug: string) => {
-    if (!userPickedIndustry.current) setIndustrySlug(slug);
-  }, []);
   const [roleLabel, setRoleLabel] = useState("");
   const [jobDescription, setJobDescription] = useState("");
+  const [offerOpen, setOfferOpen] = useState(false);
+  const [linkedApp, setLinkedApp] = useState<{ id: string; firmLabel: string } | null>(null);
+  const [urlApplicationId, setUrlApplicationId] = useState<string | null>(null);
+  const userPickedIndustry = useRef(false);
+  const userEditedRole = useRef(false);
+  const userChangedLink = useRef(false);
+  const userToggledOffer = useRef(false);
+  const handleUrlParams = useCallback((params: CvReviewUrlParams) => {
+    if (params.applicationId) {
+      setUrlApplicationId(params.applicationId);
+      if (!userChangedLink.current) {
+        setLinkedApp({
+          id: params.applicationId,
+          firmLabel: params.firmLabel ?? "",
+        });
+      }
+    }
+    if (params.industrySlug && !userPickedIndustry.current) {
+      setIndustrySlug(params.industrySlug);
+    }
+    if (params.roleLabel && !userEditedRole.current) {
+      setRoleLabel(params.roleLabel);
+    }
+    if ((params.roleLabel || params.applicationId) && !userToggledOffer.current) {
+      setOfferOpen(true);
+    }
+  }, []);
   const [include, setInclude] = useState<ReadonlySet<SectionId>>(new Set());
   const [redact, setRedact] = useState(true);
+
+  const { items: trackedApps } = useTrackedApplications();
+  const trackedById = useMemo(
+    () => new Map(trackedApps.map((app) => [app.id, app])),
+    [trackedApps],
+  );
+  const resolvedLinkedApp = useMemo(() => {
+    if (!linkedApp) return null;
+    const live = trackedById.get(linkedApp.id);
+    const firmLabel = (linkedApp.firmLabel || live?.firm || "").slice(0, MAX_FIRM_LABEL);
+    return { id: linkedApp.id, firmLabel };
+  }, [linkedApp, trackedById]);
 
   const [provider, setProvider] = useState<ProviderId>("gemini");
   const [models, setModels] = useState<Record<ProviderId, string>>({
@@ -156,12 +206,14 @@ export function CvReview({
   const [rawReply, setRawReply] = useState<string | null>(null);
   const [reviewedFor, setReviewedFor] = useState<IndustryOption | null>(null);
   const [reviewedRoleLabel, setReviewedRoleLabel] = useState("");
+  const [reviewedAppLink, setReviewedAppLink] = useState<{ id: string; firmLabel: string } | null>(
+    null,
+  );
   const [currentSavedId, setCurrentSavedId] = useState<string | null>(null);
-  const hydrated = useHydrated();
+  const storedSavedList = useSavedReviews();
   const [savedOverride, setSavedOverride] = useState<SavedReview[] | undefined>(undefined);
   const [selectedSavedId, setSelectedSavedId] = useState<string | null>(null);
-  const initialSavedList = useMemo(() => (hydrated ? loadSavedReviews() : []), [hydrated]);
-  const savedList = savedOverride === undefined ? initialSavedList : savedOverride;
+  const savedList = savedOverride === undefined ? storedSavedList : savedOverride;
 
   // Leaving the page cancels a request in flight.
   useEffect(() => () => abort.current?.abort(), []);
@@ -182,8 +234,12 @@ export function CvReview({
       const found = validSavedList.find((item) => item.id === selectedSavedId);
       if (found) return found;
     }
+    if (urlApplicationId) {
+      const matched = validSavedList.find((item) => item.applicationId === urlApplicationId);
+      if (matched) return matched;
+    }
     return validSavedList[0] ?? null;
-  }, [validSavedList, selectedSavedId]);
+  }, [validSavedList, selectedSavedId, urlApplicationId]);
   const activeSavedIndustry = activeSaved
     ? (industryBySlug.get(activeSaved.industry) ?? null)
     : null;
@@ -294,6 +350,7 @@ export function CvReview({
     const controller = new AbortController();
     abort.current = controller;
     const roleSnapshot = roleLabel.trim().slice(0, MAX_ROLE_LABEL);
+    const linkSnapshot = resolvedLinkedApp;
     try {
       const reply = await streamChat(
         {
@@ -311,6 +368,7 @@ export function CvReview({
       setRawReply(parsed ? null : reply);
       setReviewedFor(industry);
       setReviewedRoleLabel(roleSnapshot);
+      setReviewedAppLink(linkSnapshot);
     } catch (e) {
       if (controller.signal.aborted) {
         setStatus({ tone: "status", text: "Cancelado. No se ha guardado nada." });
@@ -335,6 +393,91 @@ export function CvReview({
     getFallback: () => pageRef.current,
   });
 
+  function selectTrackedApplication(appId: string) {
+    userChangedLink.current = true;
+    if (!appId) {
+      const prevFirm = resolvedLinkedApp?.firmLabel;
+      setLinkedApp(null);
+      announce(
+        prevFirm
+          ? `Candidatura de ${prevFirm} desvinculada.`
+          : "Vínculo con la candidatura quitado.",
+        "polite",
+      );
+      return;
+    }
+    const app = trackedById.get(appId);
+    if (!app) return;
+    setLinkedApp({ id: app.id, firmLabel: app.firm.slice(0, MAX_FIRM_LABEL) });
+    const mappedIndustry = app.industry ? resolveIndustryMeta(app.industry)?.slug : undefined;
+    if (mappedIndustry && industryBySlug.has(mappedIndustry)) {
+      userPickedIndustry.current = true;
+      setIndustrySlug(mappedIndustry);
+    }
+    const nextRole = formatApplicationRoleLabel(app.firm, app.role);
+    if (nextRole) {
+      userEditedRole.current = true;
+      setRoleLabel(nextRole);
+    }
+    userToggledOffer.current = true;
+    setOfferOpen(true);
+    announce(`Candidatura vinculada: ${app.firm}.`, "polite");
+  }
+
+  function changeResultLink(appId: string) {
+    if (!appId) {
+      const prevFirm = reviewedAppLink?.firmLabel;
+      setReviewedAppLink(null);
+      if (isSaved && currentSavedId) {
+        const nextList = updateSavedReviewLink(savedList, currentSavedId, null);
+        if (writeSavedReviews(nextList)) setSavedOverride(nextList);
+      }
+      announce(
+        prevFirm
+          ? `Revisión desvinculada de ${prevFirm}.`
+          : "Revisión desvinculada de la candidatura.",
+        "polite",
+      );
+      return;
+    }
+    const app = trackedById.get(appId);
+    if (!app) return;
+    const nextLink = { id: app.id, firmLabel: app.firm.slice(0, MAX_FIRM_LABEL) };
+    setReviewedAppLink(nextLink);
+    if (isSaved && currentSavedId) {
+      const nextList = updateSavedReviewLink(savedList, currentSavedId, {
+        applicationId: nextLink.id,
+        firmLabel: nextLink.firmLabel,
+      });
+      if (writeSavedReviews(nextList)) setSavedOverride(nextList);
+    }
+    announce(`Revisión vinculada a ${app.firm}.`, "polite");
+  }
+
+  function changeSavedLink(savedId: string, appId: string) {
+    setSelectedSavedId(savedId);
+    if (!appId) {
+      const existing = savedList.find((item) => item.id === savedId);
+      const nextList = updateSavedReviewLink(savedList, savedId, null);
+      if (writeSavedReviews(nextList)) setSavedOverride(nextList);
+      announce(
+        existing?.firmLabel
+          ? `Revisión desvinculada de ${existing.firmLabel}.`
+          : "Revisión desvinculada de la candidatura.",
+        "polite",
+      );
+      return;
+    }
+    const app = trackedById.get(appId);
+    if (!app) return;
+    const nextList = updateSavedReviewLink(savedList, savedId, {
+      applicationId: app.id,
+      firmLabel: app.firm,
+    });
+    if (writeSavedReviews(nextList)) setSavedOverride(nextList);
+    announce(`Revisión vinculada a ${app.firm}.`, "polite");
+  }
+
   function save() {
     if (!review || !reviewedFor) return;
     const trimmedRole = reviewedRoleLabel.trim().slice(0, MAX_ROLE_LABEL);
@@ -344,6 +487,12 @@ export function CvReview({
       savedAt: new Date().toISOString(),
       review,
       ...(trimmedRole ? { roleLabel: trimmedRole } : {}),
+      ...(reviewedAppLink
+        ? {
+            applicationId: reviewedAppLink.id,
+            ...(reviewedAppLink.firmLabel ? { firmLabel: reviewedAppLink.firmLabel } : {}),
+          }
+        : {}),
     };
     const nextList = addSavedReview(savedList, nextEntry);
     if (writeSavedReviews(nextList)) {
@@ -385,10 +534,40 @@ export function CvReview({
     <div className={styles.page} ref={pageRef} tabIndex={-1}>
       {syncFromUrl ? (
         <Suspense fallback={null}>
-          <CvIndustryParamSync industries={industries} onResolve={handleUrlIndustry} />
+          <CvIndustryParamSync industries={industries} onResolve={handleUrlParams} />
         </Suspense>
       ) : null}
       {!hasResult ? <AiDisclosure /> : null}
+      {resolvedLinkedApp &&
+      (!sections || !hasText(sections)) &&
+      activeSaved?.applicationId !== resolvedLinkedApp.id ? (
+        <div className={styles.linkedBar} data-testid="linked-application-banner">
+          <span className={styles.linkedChip}>
+            <Icon name="link" size={14} />
+            <span>
+              Candidatura vinculada:{" "}
+              <strong>{resolvedLinkedApp.firmLabel || "Candidatura guardada"}</strong>
+            </span>
+          </span>
+          <div className={styles.linkedActions}>
+            <Link href={ROUTES.tracker} className={styles.trackerBackLink}>
+              Ver candidaturas
+            </Link>
+            <Button
+              variant="ghost"
+              disabled={busy}
+              aria-label={
+                resolvedLinkedApp.firmLabel
+                  ? `Desvincular candidatura de ${resolvedLinkedApp.firmLabel}`
+                  : "Desvincular candidatura"
+              }
+              onClick={() => selectTrackedApplication("")}
+            >
+              Desvincular
+            </Button>
+          </div>
+        </div>
+      ) : null}
       <Steps label="Pasos de la revisión del CV">
         <Step n={1} title="Tu CV" note="Sube un PDF, DOCX o TXT, o pega el texto.">
           <p className={styles.privacy}>
@@ -491,7 +670,79 @@ export function CvReview({
                     : "Su guía está en preparación: el criterio será general y solo enlazaremos a su portada."}
                 </p>
               ) : null}
-              <details className={styles.how}>
+              <div className={styles.appLinkBlock}>
+                {resolvedLinkedApp ? (
+                  <div className={styles.linkedBar} data-testid="linked-application-chip">
+                    <span className={styles.linkedChip}>
+                      <Icon name="link" size={14} />
+                      <span>
+                        Candidatura vinculada:{" "}
+                        <strong>{resolvedLinkedApp.firmLabel || "Candidatura guardada"}</strong>
+                      </span>
+                    </span>
+                    <div className={styles.linkedActions}>
+                      <Link href={ROUTES.tracker} className={styles.trackerBackLink}>
+                        Ver candidaturas
+                      </Link>
+                      <Button
+                        variant="ghost"
+                        disabled={busy}
+                        aria-label={
+                          resolvedLinkedApp.firmLabel
+                            ? `Desvincular candidatura de ${resolvedLinkedApp.firmLabel}`
+                            : "Desvincular candidatura"
+                        }
+                        onClick={() => selectTrackedApplication("")}
+                      >
+                        Desvincular
+                      </Button>
+                    </div>
+                  </div>
+                ) : null}
+                {trackedApps.length > 0 ? (
+                  <Field
+                    id={appPickerId}
+                    label="Vincular a una candidatura (opcional)"
+                    hint="Rellena el sector y el puesto automáticamente para abrir esta revisión luego desde Candidaturas."
+                  >
+                    <select
+                      id={appPickerId}
+                      className={styles.select}
+                      value={
+                        resolvedLinkedApp && trackedById.has(resolvedLinkedApp.id)
+                          ? resolvedLinkedApp.id
+                          : ""
+                      }
+                      disabled={busy}
+                      onChange={(e) => selectTrackedApplication(e.target.value)}
+                    >
+                      <option value="">Sin vincular</option>
+                      {trackedApps.map((app) => (
+                        <option key={app.id} value={app.id}>
+                          {app.firm}
+                          {app.role ? ` (${app.role})` : ""}, {STAGE_LABELS[app.stage]}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                ) : (
+                  <p className={styles.muted}>
+                    ¿Llevas tus procesos en Path?{" "}
+                    <Link href={ROUTES.tracker} className={styles.trackerBackLink}>
+                      Añade candidaturas
+                    </Link>{" "}
+                    para vincular cada revisión a su empresa.
+                  </p>
+                )}
+              </div>
+              <details
+                className={styles.how}
+                open={offerOpen}
+                onToggle={(e) => {
+                  userToggledOffer.current = true;
+                  setOfferOpen(e.currentTarget.open);
+                }}
+              >
                 <summary>¿Quieres ajustarlo a una oferta concreta? (opcional)</summary>
                 <div className={styles.jobBox}>
                   <Field
@@ -506,7 +757,10 @@ export function CvReview({
                       placeholder="Ej. Analista junior de estrategia"
                       value={roleLabel}
                       disabled={busy}
-                      onChange={(e) => setRoleLabel(e.target.value)}
+                      onChange={(e) => {
+                        userEditedRole.current = true;
+                        setRoleLabel(e.target.value);
+                      }}
                     />
                   </Field>
                   <Field
@@ -678,7 +932,10 @@ export function CvReview({
             active={activeSaved}
             industry={activeSavedIndustry}
             industryBySlug={industryBySlug}
+            trackedApps={trackedApps}
+            trackedById={trackedById}
             onSelect={setSelectedSavedId}
+            onLinkChange={changeSavedLink}
             onForget={forgetSavedById}
             onForgetAll={forgetAllSaved}
           />
@@ -707,6 +964,64 @@ export function CvReview({
           {review ? (
             <>
               <ReviewResult review={review} industry={reviewedFor} headingId="cv-result-title" />
+              <div className={styles.linkPanel}>
+                {reviewedAppLink ? (
+                  <div className={styles.linkedBar} data-testid="result-linked-chip">
+                    <span className={styles.linkedChip}>
+                      <Icon name="link" size={14} />
+                      <span>
+                        Candidatura vinculada:{" "}
+                        <strong>
+                          {reviewedAppLink.firmLabel ||
+                            trackedById.get(reviewedAppLink.id)?.firm ||
+                            "Candidatura guardada"}
+                        </strong>
+                      </span>
+                    </span>
+                    <div className={styles.linkedActions}>
+                      <Link href={ROUTES.tracker} className={styles.trackerBackLink}>
+                        Ver candidaturas
+                      </Link>
+                      <Button
+                        variant="ghost"
+                        aria-label={
+                          reviewedAppLink.firmLabel
+                            ? `Desvincular revisión de ${reviewedAppLink.firmLabel}`
+                            : "Desvincular revisión de la candidatura"
+                        }
+                        onClick={() => changeResultLink("")}
+                      >
+                        Desvincular
+                      </Button>
+                    </div>
+                  </div>
+                ) : trackedApps.length > 0 ? (
+                  <Field
+                    id={resultLinkId}
+                    label="Vincular esta revisión a una candidatura"
+                    hint={
+                      isSaved
+                        ? "Se actualiza al instante en este navegador y aparecerá en Candidaturas."
+                        : "Se guardará vinculada cuando pulses «Guardar esta revisión en este navegador»."
+                    }
+                  >
+                    <select
+                      id={resultLinkId}
+                      className={styles.select}
+                      value=""
+                      onChange={(e) => changeResultLink(e.target.value)}
+                    >
+                      <option value="">Elige una candidatura…</option>
+                      {trackedApps.map((app) => (
+                        <option key={app.id} value={app.id}>
+                          {app.firm}
+                          {app.role ? ` (${app.role})` : ""}, {STAGE_LABELS[app.stage]}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                ) : null}
+              </div>
               <div className={styles.actions}>
                 <Button
                   variant="secondary"
@@ -796,7 +1111,10 @@ export function CvReview({
           active={activeSaved}
           industry={activeSavedIndustry}
           industryBySlug={industryBySlug}
+          trackedApps={trackedApps}
+          trackedById={trackedById}
           onSelect={setSelectedSavedId}
+          onLinkChange={changeSavedLink}
           onForget={forgetSavedById}
           onForgetAll={forgetAllSaved}
         />
@@ -811,7 +1129,10 @@ function SavedBlock({
   active,
   industry,
   industryBySlug,
+  trackedApps,
+  trackedById,
   onSelect,
+  onLinkChange,
   onForget,
   onForgetAll,
 }: {
@@ -819,16 +1140,24 @@ function SavedBlock({
   active: SavedReview;
   industry: IndustryOption;
   industryBySlug: ReadonlyMap<string, IndustryOption>;
+  trackedApps: readonly TrackedApplicationSummary[];
+  trackedById: ReadonlyMap<string, TrackedApplicationSummary>;
   onSelect: (id: string) => void;
+  onLinkChange: (savedId: string, applicationId: string) => void;
   onForget: (id: string) => void;
   onForgetAll: () => void;
 }) {
+  const savedLinkId = useId();
   const date = new Date(active.savedAt).toLocaleDateString("es-ES", {
     day: "numeric",
     month: "long",
     year: "numeric",
   });
   const titleLabel = active.roleLabel ? `${active.roleLabel} (${industry.title})` : industry.title;
+  const linkedLiveApp = active.applicationId ? trackedById.get(active.applicationId) : undefined;
+  const linkedFirmDisplay = active.applicationId
+    ? (linkedLiveApp?.firm ?? active.firmLabel ?? "Candidatura guardada")
+    : null;
   const markdown = formatReviewMarkdown({
     review: active.review,
     industryTitle: industry.title,
@@ -866,6 +1195,57 @@ function SavedBlock({
         Tu última revisión guardada: {titleLabel}
       </h2>
       <p className={styles.muted}>Guardada el {date} en este navegador (sin tu CV ni la oferta).</p>
+      <div className={styles.linkPanel}>
+        {active.applicationId && linkedFirmDisplay ? (
+          <div className={styles.linkedBar} data-testid="saved-linked-chip">
+            <span className={styles.linkedChip}>
+              <Icon name="link" size={14} />
+              <span>
+                Candidatura vinculada: <strong>{linkedFirmDisplay}</strong>
+              </span>
+            </span>
+            <div className={styles.linkedActions}>
+              <Link href={ROUTES.tracker} className={styles.trackerBackLink}>
+                Ver candidaturas
+              </Link>
+              <Button
+                variant="ghost"
+                aria-label={`Desvincular revisión de ${linkedFirmDisplay}`}
+                onClick={() => onLinkChange(active.id, "")}
+              >
+                Desvincular
+              </Button>
+            </div>
+          </div>
+        ) : trackedApps.length > 0 ? (
+          <Field
+            id={savedLinkId}
+            label="Vincular esta revisión a una candidatura"
+            hint="Así podrás abrirla directamente desde tu tabla o tablero de Candidaturas."
+          >
+            <select
+              id={savedLinkId}
+              className={styles.select}
+              value=""
+              onChange={(e) => onLinkChange(active.id, e.target.value)}
+            >
+              <option value="">Elige una candidatura…</option>
+              {trackedApps.map((app) => (
+                <option key={app.id} value={app.id}>
+                  {app.firm}
+                  {app.role ? ` (${app.role})` : ""}, {STAGE_LABELS[app.stage]}
+                </option>
+              ))}
+            </select>
+          </Field>
+        ) : (
+          <p className={styles.muted}>
+            <Link href={ROUTES.tracker} className={styles.trackerBackLink}>
+              Ir a candidaturas
+            </Link>
+          </p>
+        )}
+      </div>
       <ReviewResult review={active.review} industry={industry} headingId="cv-saved-title" />
       <div className={styles.actions}>
         <Button variant="secondary" onClick={() => void copyMarkdownToClipboard(markdown)}>

@@ -8,10 +8,22 @@ import { sanitizeReview, type Review } from "./review";
 
 export const SAVED_V1_KEY = "path.cvreview.v1";
 export const SAVED_V2_KEY = "path.cvreview.v2";
+export const SAVED_REVIEWS_EVENT = "path:cvreviews";
 export const MAX_SAVED_REVIEWS = 10;
 export const MAX_ROLE_LABEL = 80;
+export const MAX_FIRM_LABEL = 80;
 
 const SLUG = /^[a-z0-9-]{1,40}$/;
+
+function notifySavedReviewsChange(): void {
+  if (
+    typeof window !== "undefined" &&
+    typeof window.dispatchEvent === "function" &&
+    typeof Event === "function"
+  ) {
+    window.dispatchEvent(new Event(SAVED_REVIEWS_EVENT));
+  }
+}
 
 export type SavedReview = {
   /** Stable identifier for selecting or deleting an individual history entry. */
@@ -20,6 +32,10 @@ export type SavedReview = {
   industry: string;
   /** Optional short label for the target role (never the full job posting). */
   roleLabel?: string;
+  /** Optional ID of the tracked application this review is linked to. */
+  applicationId?: string;
+  /** Optional short firm name kept alongside `applicationId` for display even if the app is deleted. */
+  firmLabel?: string;
   /** ISO timestamp of when the person pressed "Guardar". */
   savedAt: string;
   review: Review;
@@ -33,10 +49,26 @@ function sanitizeRoleLabel(value: unknown): string | undefined {
   return trimmed.length > 0 ? trimmed : undefined;
 }
 
+function sanitizeFirmLabel(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim().slice(0, MAX_FIRM_LABEL);
+  return trimmed.length > 0 ? trimmed : undefined;
+}
+
 function sanitizeId(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const trimmed = value.trim().slice(0, 80);
   return trimmed.length > 0 ? trimmed : null;
+}
+
+function sanitizeApplicationLink(
+  applicationIdValue: unknown,
+  firmLabelValue: unknown,
+): { applicationId?: string; firmLabel?: string } {
+  const applicationId = sanitizeId(applicationIdValue);
+  if (!applicationId) return {};
+  const firmLabel = sanitizeFirmLabel(firmLabelValue);
+  return firmLabel ? { applicationId, firmLabel } : { applicationId };
 }
 
 function sanitizeEntry(value: unknown, requireId: boolean): SavedReview | null {
@@ -58,6 +90,9 @@ function sanitizeEntry(value: unknown, requireId: boolean): SavedReview | null {
   };
   const roleLabel = sanitizeRoleLabel(o.roleLabel);
   if (roleLabel) entry.roleLabel = roleLabel;
+  const link = sanitizeApplicationLink(o.applicationId, o.firmLabel);
+  if (link.applicationId) entry.applicationId = link.applicationId;
+  if (link.firmLabel) entry.firmLabel = link.firmLabel;
   return entry;
 }
 
@@ -124,6 +159,9 @@ export function serializeSavedList(items: readonly SavedReview[]): string {
     };
     const roleLabel = sanitizeRoleLabel(item.roleLabel);
     if (roleLabel) base.roleLabel = roleLabel;
+    const link = sanitizeApplicationLink(item.applicationId, item.firmLabel);
+    if (link.applicationId) base.applicationId = link.applicationId;
+    if (link.firmLabel) base.firmLabel = link.firmLabel;
     return base;
   });
   return JSON.stringify({ v: 2, items: clean });
@@ -132,14 +170,37 @@ export function serializeSavedList(items: readonly SavedReview[]): string {
 /** Pure: prepends a saved review (newest first), deduplicating by id and capping at 10. */
 export function addSavedReview(items: readonly SavedReview[], next: SavedReview): SavedReview[] {
   const roleLabel = sanitizeRoleLabel(next.roleLabel);
+  const link = sanitizeApplicationLink(next.applicationId, next.firmLabel);
   const entry: SavedReview = {
     id: next.id,
     industry: next.industry,
     savedAt: next.savedAt,
     review: next.review,
     ...(roleLabel ? { roleLabel } : {}),
+    ...link,
   };
   return [entry, ...items.filter((item) => item.id !== entry.id)].slice(0, MAX_SAVED_REVIEWS);
+}
+
+/** Pure: links or unlinks an existing saved review by id without changing its position. */
+export function updateSavedReviewLink(
+  items: readonly SavedReview[],
+  id: string,
+  link: { applicationId: string; firmLabel?: string } | null,
+): SavedReview[] {
+  const cleanLink = link ? sanitizeApplicationLink(link.applicationId, link.firmLabel) : {};
+  return items.map((item) => {
+    if (item.id !== id) return item;
+    const next: SavedReview = {
+      id: item.id,
+      industry: item.industry,
+      savedAt: item.savedAt,
+      review: item.review,
+      ...(item.roleLabel ? { roleLabel: item.roleLabel } : {}),
+      ...cleanLink,
+    };
+    return next;
+  });
 }
 
 /** Pure: removes one saved review by id. */
@@ -184,6 +245,7 @@ export function loadSavedReviews(): SavedReview[] {
     if (migrated) {
       localStorage.setItem(SAVED_V2_KEY, serializeSavedList(items));
       localStorage.removeItem(SAVED_V1_KEY);
+      notifySavedReviewsChange();
     }
     return items;
   } catch {
@@ -197,10 +259,12 @@ export function writeSavedReviews(items: readonly SavedReview[]): boolean {
     if (items.length === 0) {
       localStorage.removeItem(SAVED_V2_KEY);
       localStorage.removeItem(SAVED_V1_KEY);
+      notifySavedReviewsChange();
       return true;
     }
     localStorage.setItem(SAVED_V2_KEY, serializeSavedList(items));
     localStorage.removeItem(SAVED_V1_KEY);
+    notifySavedReviewsChange();
     return true;
   } catch {
     return false;
@@ -211,6 +275,7 @@ export function clearSavedReviews(): void {
   try {
     localStorage.removeItem(SAVED_V2_KEY);
     localStorage.removeItem(SAVED_V1_KEY);
+    notifySavedReviewsChange();
   } catch {
     /* nothing to clear */
   }

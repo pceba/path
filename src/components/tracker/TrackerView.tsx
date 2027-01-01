@@ -1,15 +1,19 @@
 "use client";
 
+import Link from "next/link";
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type DragEvent,
   type ReactNode,
   type RefObject,
 } from "react";
+import { useSavedReviews } from "@/components/cv-review/useSavedReviews";
 import { useReturnFocus } from "@/lib/a11y/focus";
+import { buildCvReviewHref, buildSavedReviewHref } from "@/lib/cv-review/application-link";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SearchField, SortSelect } from "@/components/ui/FilterBar";
@@ -112,6 +116,11 @@ export function TrackerView({
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<TrackerSort>("created");
   const [view, setView] = useState<TrackerViewMode>("board");
+  const savedReviews = useSavedReviews();
+  const savedReviewAppIds = useMemo(
+    () => new Set(savedReviews.flatMap((r) => (r.applicationId ? [r.applicationId] : []))),
+    [savedReviews],
+  );
   // The moved card remounts in its new column, so focus falls to <body>: put it back on its select.
   const focusId = useRef<string | null>(null);
   const searchAnnounceTimer = useRef<number | null>(null);
@@ -543,6 +552,7 @@ export function TrackerView({
               items={visible}
               today={today}
               companies={companies}
+              savedReviewAppIds={savedReviewAppIds}
               onMove={(a, stage) => void moveTo(a, stage)}
               onEdit={(id, opener) => openPanel(id, opener)}
             />
@@ -615,6 +625,26 @@ export function TrackerView({
                                   >
                                     <Icon name="pen" size={18} />
                                   </button>
+                                  <div className={styles.cvActions}>
+                                    <Link
+                                      href={buildCvReviewHref(a)}
+                                      className={styles.cvLink}
+                                      aria-label={`Revisar CV para ${a.firm}`}
+                                    >
+                                      <Icon name="cv" size={14} />
+                                      <span>Revisar CV</span>
+                                    </Link>
+                                    {savedReviewAppIds.has(a.id) ? (
+                                      <Link
+                                        href={buildSavedReviewHref(a.id)}
+                                        className={styles.reviewBadge}
+                                        aria-label={`Ver revisión de CV para ${a.firm}`}
+                                      >
+                                        <Icon name="check" size={14} />
+                                        <span>Ver revisión</span>
+                                      </Link>
+                                    ) : null}
+                                  </div>
                                 </>
                               }
                             />
