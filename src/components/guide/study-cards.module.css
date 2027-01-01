@@ -1,12 +1,12 @@
-/* Open, Ctrl+F-searchable study cards and responsive comparison tables for guide chapters.
-   Tokens only (src/styles/tokens.css). Sits inside the --color-surface reading sheet, so cards
-   and table frames use --color-bg with hairline --color-border edges for clear separation. */
+/* Open, Ctrl+F-searchable study entries and responsive comparison tables for guide chapters.
+   Tokens only (src/styles/tokens.css). Sits directly on the --color-bg paper ground, using
+   hairline --color-rule and --color-border dividers without nested boxes. */
 
 /* --- StudyCards: 2-column editorial grid on desktop, 1-column on mobile ---------------------- */
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-3);
+  gap: var(--space-6);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -15,7 +15,7 @@
 @media (min-width: 42rem) {
   .grid[data-columns="2"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-4);
+    gap: var(--space-6) var(--space-8);
   }
   /* When an odd count (3 or 5 cards) sits in 2 columns, span the final card across both tracks. */
   .grid[data-columns="2"] > .card:last-child:nth-child(odd) {
@@ -28,10 +28,8 @@
   align-content: start;
   gap: var(--space-2);
   min-width: 0;
-  padding: var(--space-4) var(--space-5);
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--color-rule);
   overflow-wrap: break-word;
 }
 
@@ -152,23 +150,21 @@
 
 .tbody {
   display: grid;
-  gap: var(--space-3);
+  gap: 0;
+  border-block-start: 1px solid var(--color-rule);
 }
 
 .row {
   display: grid;
   gap: var(--space-3);
   min-width: 0;
-  padding: var(--space-4);
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  padding-block: var(--space-4);
+  border-block-end: 1px solid var(--color-border);
 }
 
 .rowHead {
   display: block;
-  padding: 0 0 var(--space-2);
-  border-block-end: 1px solid var(--color-border);
+  padding: 0;
   text-align: start;
   font-family: var(--font-display);
   font-size: var(--text-lg);
@@ -209,13 +205,6 @@
 }
 
 @media (min-width: 42rem) {
-  .tableFrame {
-    background: var(--color-bg);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    overflow: clip;
-  }
-
   .table {
     display: table;
     table-layout: fixed;
@@ -231,11 +220,11 @@
     clip-path: none;
     white-space: normal;
     display: table-header-group;
-    background: var(--color-sunken);
   }
 
   .tbody {
     display: table-row-group;
+    border-block-start: 0;
   }
 
   .headRow {
@@ -245,6 +234,7 @@
   .colHead {
     display: table-cell;
     padding: var(--space-3) var(--space-4);
+    border-block-start: 1px solid var(--color-rule);
     border-block-end: 1px solid var(--color-rule);
     text-align: start;
     vertical-align: bottom;
@@ -255,25 +245,27 @@
 
   .colHead:first-child {
     inline-size: 26%;
+    padding-inline-start: 0;
+  }
+
+  .colHead:last-child {
+    padding-inline-end: 0;
   }
 
   .row {
     display: table-row;
     padding: 0;
-    background: transparent;
     border: 0;
-    border-radius: 0;
   }
 
-  .row + .row > .rowHead,
-  .row + .row > .cell {
-    border-block-start: 1px solid var(--color-border);
+  .row > .rowHead,
+  .row > .cell {
+    border-block-end: 1px solid var(--color-border);
   }
 
   .rowHead {
     display: table-cell;
-    padding: var(--space-4);
-    border-block-end: 0;
+    padding: var(--space-4) var(--space-4) var(--space-4) 0;
     vertical-align: top;
     font-size: var(--text-base);
   }
@@ -288,6 +280,10 @@
     display: table-cell;
     padding: var(--space-4);
     vertical-align: top;
+  }
+
+  .cell:last-child {
+    padding-inline-end: 0;
   }
 
   .cell::before {
