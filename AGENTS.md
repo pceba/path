@@ -55,8 +55,18 @@ Shared files (`package.json`, `tokens.css`, root layout) change only in WS0 or a
   `node scripts/check-rust-generated.mjs`). `cargo test --workspace` also regenerates TypeScript
   bindings in `src/lib/generated`, and `node scripts/check-rust-generated.mjs` automatically fails
   if `git status --porcelain -- src/lib/generated` is non-empty so CI's staleness check stays
-  green. To rebuild the committed browser WASM bundle and refresh `src/lib/wasm/INPUTS.sha256`,
-  stage your Rust/config inputs first, run `sh crates/cw-wasm/build.sh` (requires the
+  green. The WASM input stamp (`src/lib/wasm/INPUTS.sha256`) is computed by the shared routine
+  in `scripts/wasm-inputs-hash.mjs` (invoked by both `crates/cw-wasm/inputs-hash.sh` and
+  `scripts/check-wasm-stamp.mjs`): it hashes the tracked WASM crates, `Cargo.toml`, the three
+  embedded `config/` YAML files, and only the canonicalized `Cargo.lock` `[[package]]` entries
+  reachable from `cw-match-wasm`, `cw-cv-wasm`, and `cw-pdf-wasm` in the Git index. Native-only
+  `Cargo.lock` updates (such as `tokio` or `reqwest`, isolated in Dependabot's `native-crates`
+  group) keep the stamp valid without a WASM rebuild, whereas WASM-reachable lockfile updates
+  (isolated in Dependabot's `wasm-crates` group) fail the stamp check until rebuilt. Verify
+  locally with `sh crates/cw-wasm/inputs-hash.sh`, `node scripts/check-wasm-stamp.mjs`,
+  `node scripts/check-wasm-stamp.mjs --staged`, and `npm run test:scripts`. To rebuild the
+  committed browser WASM bundle and refresh `src/lib/wasm/INPUTS.sha256`, stage your
+  Rust/config inputs first, run `sh crates/cw-wasm/build.sh` (requires the
   `wasm32-unknown-unknown` target and `wasm-pack`), and then stage `src/lib/wasm/`.
   For local security parity with `.github/workflows/security.yml`, run:
   `gitleaks git --config=.gitleaks.toml --redact --verbose .` (secret scan),

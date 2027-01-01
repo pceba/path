@@ -1,9 +1,10 @@
 // Local twin of the CI "Committed WASM bundle is up to date" step: recomputes the hash of the
-// WASM inputs exactly like `crates/cw-wasm/inputs-hash.sh` (git index listing, sha256) and fails
-// if it differs from `src/lib/wasm/INPUTS.sha256`. Node instead of sh so it runs on Windows too.
+// WASM inputs using the shared routine in `scripts/wasm-inputs-hash.mjs` (also invoked by
+// `crates/cw-wasm/inputs-hash.sh`) and fails if it differs from `src/lib/wasm/INPUTS.sha256`.
+// Node built-ins only so it runs on Linux, macOS, and Windows.
 import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
+import { computeWasmInputsHash } from "./wasm-inputs-hash.mjs";
 
 const REQUIRED_ARTIFACTS = [
   "src/lib/wasm/cw_match_wasm.js",
@@ -26,29 +27,15 @@ for (const artifact of REQUIRED_ARTIFACTS) {
   }
 }
 
-const script = readFileSync("crates/cw-wasm/inputs-hash.sh", "utf8");
-// The path list is the `git ls-files -s -- ...` command, continued over backslash-newlines.
-const command = script
-  .slice(script.indexOf("git ls-files -s --"))
-  .split("|")[0]
-  .replace(/\\\r?\n/g, " ");
-const paths = command.replace("git ls-files -s --", "").trim().split(/\s+/);
-
-const listing = execFileSync("git", ["ls-files", "-s", "--", ...paths], { encoding: "utf8" })
-  .split("\n")
-  .filter(
-    (l) =>
-      l !== "" &&
-      !l.includes("/tests/") &&
-      !l.includes("inputs-hash.sh") &&
-      !l.includes("build.sh"),
-  )
-  .map((l) => `${l}\n`)
-  .join("");
-
 const staged = process.argv.includes("--staged");
 
-const actual = createHash("sha256").update(listing).digest("hex");
+let actual;
+try {
+  actual = computeWasmInputsHash();
+} catch (error) {
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exit(1);
+}
 
 let expected;
 if (staged) {
