@@ -23,7 +23,49 @@ updates:
       timezone: "Europe/Madrid"
     open-pull-requests-limit: 5
     groups:
-      minor-and-patch:
+      wasm-crates:
+        patterns:
+          - "flate2"
+          - "indexmap"
+          - "jiff"
+          - "jiff-*"
+          - "lopdf"
+          - "quick-xml"
+          - "serde"
+          - "serde-saphyr"
+          - "serde_*"
+          - "thiserror"
+          - "thiserror-*"
+          - "ts-rs"
+          - "ts-rs-*"
+          - "unicode-normalization"
+          - "wasm-bindgen"
+          - "wasm-bindgen-*"
+          - "zip"
+        update-types:
+          - "minor"
+          - "patch"
+      native-crates:
+        patterns:
+          - "*"
+        exclude-patterns:
+          - "flate2"
+          - "indexmap"
+          - "jiff"
+          - "jiff-*"
+          - "lopdf"
+          - "quick-xml"
+          - "serde"
+          - "serde-saphyr"
+          - "serde_*"
+          - "thiserror"
+          - "thiserror-*"
+          - "ts-rs"
+          - "ts-rs-*"
+          - "unicode-normalization"
+          - "wasm-bindgen"
+          - "wasm-bindgen-*"
+          - "zip"
         update-types:
           - "minor"
           - "patch"
