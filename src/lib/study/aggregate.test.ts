@@ -547,4 +547,92 @@ describe("parseStudyBackup and importAllStudyData", () => {
     expect(backing.map.get(ALL_STUDY_KEYS.exerciseDone)).toBe(initial[ALL_STUDY_KEYS.exerciseDone]);
     expect(backing.map.has(ALL_STUDY_KEYS.mathDrill)).toBe(false);
   });
+
+  it("aggregates per-category math accuracy and pace, identifies weakest category, and round-trips in version 1 backups", () => {
+    const storeWithCategories: Record<string, string> = {
+      ...fullValidStore,
+      [ALL_STUDY_KEYS.mathDrill]: JSON.stringify({
+        bestStreak: 7,
+        bestSprintScore: 12,
+        totalAttempted: 10,
+        totalCorrect: 7,
+        byCategory: {
+          margenes: { attempted: 4, correct: 4, totalMs: 16000 },
+          crecimiento: { attempted: 2, correct: 1, totalMs: 12000 },
+          breakeven: { attempted: 4, correct: 2, totalMs: 30000 },
+        },
+      }),
+    };
+
+    const snap = aggregateStudyState(storeWithCategories, {
+      todayIso: "2026-12-28",
+      nowMs: 1_798_500_000_000,
+    });
+
+    expect(snap.gym.mathByCategory).toEqual([
+      {
+        category: "margenes",
+        label: "Márgenes",
+        attempted: 4,
+        correct: 4,
+        accuracyPct: 100,
+        avgPaceSec: 4,
+      },
+      {
+        category: "crecimiento",
+        label: "Crecimiento",
+        attempted: 2,
+        correct: 1,
+        accuracyPct: 50,
+        avgPaceSec: 6,
+      },
+      {
+        category: "breakeven",
+        label: "Punto de equilibrio",
+        attempted: 4,
+        correct: 2,
+        accuracyPct: 50,
+        avgPaceSec: 7.5,
+      },
+    ]);
+    // Tie at 50 % accuracy breaks by slower average pace (7.5 s > 6 s).
+    expect(snap.gym.mathWeakestCategory?.category).toBe("breakeven");
+
+    // Export -> reset -> import round trip preserves byCategory cleanly.
+    const storage = createMemoryStorage(storeWithCategories);
+    const exported = exportAllStudyData(storage, "2026-12-28T16:00:00.000Z");
+    const parsed = parseStudyBackup(JSON.stringify(exported));
+    expect(parsed.ok).toBe(true);
+
+    resetAllStudyData(storage);
+    const imported = importAllStudyData(JSON.stringify(exported), storage);
+    expect(imported.ok).toBe(true);
+
+    const restoredSnap = aggregateStudyState(storage, {
+      todayIso: "2026-12-28",
+      nowMs: 1_798_500_000_000,
+    });
+    expect(restoredSnap.gym.mathByCategory).toEqual(snap.gym.mathByCategory);
+    expect(restoredSnap.gym.mathWeakestCategory).toEqual(snap.gym.mathWeakestCategory);
+
+    // Rejects malformed byCategory payloads in version 1 backups.
+    const invalidByCategoryPayloads = [
+      { ...(exported.keys[ALL_STUDY_KEYS.mathDrill] as Record<string, unknown>), byCategory: [] },
+      {
+        ...(exported.keys[ALL_STUDY_KEYS.mathDrill] as Record<string, unknown>),
+        byCategory: { unknownCat: { attempted: 1, correct: 1, totalMs: 1000 } },
+      },
+      {
+        ...(exported.keys[ALL_STUDY_KEYS.mathDrill] as Record<string, unknown>),
+        byCategory: { margenes: { attempted: -2, correct: 0, totalMs: 1000 } },
+      },
+    ];
+    for (const badMath of invalidByCategoryPayloads) {
+      const badBackup = {
+        ...exported,
+        keys: { ...exported.keys, [ALL_STUDY_KEYS.mathDrill]: badMath },
+      };
+      expect(parseStudyBackup(JSON.stringify(badBackup)).ok).toBe(false);
+    }
+  });
 });

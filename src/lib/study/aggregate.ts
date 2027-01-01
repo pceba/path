@@ -72,11 +72,24 @@ type SavedChapterEntry = {
   updatedAt: string;
 };
 
+export type MathDrillCategorySlug = "margenes" | "crecimiento" | "breakeven" | "estimacion";
+
+export type MathCategorySummary = {
+  category: MathDrillCategorySlug;
+  label: string;
+  attempted: number;
+  correct: number;
+  accuracyPct: number;
+  avgPaceSec: number | null;
+};
+
 type GymStats = {
   mathBestStreak: number;
   mathBestSprint: number;
   mathTotalAttempted: number;
   mathTotalCorrect: number;
+  mathByCategory?: MathCategorySummary[];
+  mathWeakestCategory?: MathCategorySummary | null;
   exhibitMastered: number;
   exhibitRounds: number;
   flashcardsMastered: number;
@@ -276,25 +289,93 @@ function parseFlashcards(raw: string | null, nowMs: number): ParsedFlashcards {
   return { mastered, reviewed, due, totalEntries };
 }
 
+const MATH_CATEGORY_ORDER: readonly MathDrillCategorySlug[] = [
+  "margenes",
+  "crecimiento",
+  "breakeven",
+  "estimacion",
+];
+
+const MATH_CATEGORY_LABELS: Record<MathDrillCategorySlug, string> = {
+  margenes: "Márgenes",
+  crecimiento: "Crecimiento",
+  breakeven: "Punto de equilibrio",
+  estimacion: "Estimación",
+};
+
+const VALID_MATH_CATEGORIES = new Set<string>(MATH_CATEGORY_ORDER);
+
 type ParsedMathDrill = {
   bestStreak: number;
   bestSprintScore: number;
   totalAttempted: number;
   totalCorrect: number;
+  byCategory: MathCategorySummary[];
+  weakestCategory: MathCategorySummary | null;
 };
 
 function parseMathDrill(raw: string | null): ParsedMathDrill {
   const parsed = safeJsonParse(raw);
   if (!isPlainObject(parsed)) {
-    return { bestStreak: 0, bestSprintScore: 0, totalAttempted: 0, totalCorrect: 0 };
+    return {
+      bestStreak: 0,
+      bestSprintScore: 0,
+      totalAttempted: 0,
+      totalCorrect: 0,
+      byCategory: [],
+      weakestCategory: null,
+    };
   }
   const totalAttempted = toNonNegInt(parsed.totalAttempted);
   const totalCorrect = Math.min(toNonNegInt(parsed.totalCorrect), totalAttempted || Infinity);
+
+  const byCategory: MathCategorySummary[] = [];
+  if (isPlainObject(parsed.byCategory)) {
+    for (const cat of MATH_CATEGORY_ORDER) {
+      if (!Object.prototype.hasOwnProperty.call(parsed.byCategory, cat)) continue;
+      const entry = parsed.byCategory[cat];
+      if (!isPlainObject(entry)) continue;
+      const attempted = toNonNegInt(entry.attempted);
+      if (attempted <= 0) continue;
+      const correct = Math.min(attempted, toNonNegInt(entry.correct));
+      const totalMs = toNonNegInt(entry.totalMs);
+      const accuracyPct = Math.round((correct / attempted) * 100);
+      const avgPaceSec = totalMs > 0 ? Math.round((totalMs / attempted / 1000) * 10) / 10 : null;
+      byCategory.push({
+        category: cat,
+        label: MATH_CATEGORY_LABELS[cat],
+        attempted,
+        correct,
+        accuracyPct,
+        avgPaceSec,
+      });
+    }
+  }
+
+  let weakestCategory: MathCategorySummary | null = null;
+  for (const item of byCategory) {
+    if (!weakestCategory) {
+      weakestCategory = item;
+      continue;
+    }
+    const itemRatio = item.correct / item.attempted;
+    const weakRatio = weakestCategory.correct / weakestCategory.attempted;
+    if (
+      itemRatio < weakRatio - 1e-9 ||
+      (Math.abs(itemRatio - weakRatio) <= 1e-9 &&
+        (item.avgPaceSec ?? 0) > (weakestCategory.avgPaceSec ?? 0))
+    ) {
+      weakestCategory = item;
+    }
+  }
+
   return {
     bestStreak: toNonNegInt(parsed.bestStreak),
     bestSprintScore: toNonNegInt(parsed.bestSprintScore),
     totalAttempted,
     totalCorrect: Number.isFinite(totalCorrect) ? totalCorrect : 0,
+    byCategory,
+    weakestCategory,
   };
 }
 
@@ -601,6 +682,12 @@ export function aggregateStudyState(
     mathBestSprint: mathDrill.bestSprintScore,
     mathTotalAttempted: mathDrill.totalAttempted,
     mathTotalCorrect: mathDrill.totalCorrect,
+    ...(mathDrill.byCategory.length > 0
+      ? {
+          mathByCategory: mathDrill.byCategory,
+          mathWeakestCategory: mathDrill.weakestCategory,
+        }
+      : {}),
     exhibitMastered: exhibitDrill.masteredIds.length,
     exhibitRounds: exhibitDrill.roundsCompleted,
     flashcardsMastered: flashcards.mastered,
@@ -766,6 +853,21 @@ function isValidKeyPayload(key: string, value: unknown): boolean {
       for (const field of numericFields) {
         if (value[field] !== undefined && !isNonNegFiniteNumber(value[field])) {
           return false;
+        }
+      }
+      if (value.byCategory !== undefined) {
+        if (!isPlainObject(value.byCategory)) return false;
+        for (const [catKey, catVal] of Object.entries(value.byCategory)) {
+          if (!VALID_MATH_CATEGORIES.has(catKey) || !isPlainObject(catVal)) return false;
+          if (catVal.attempted !== undefined && !isNonNegFiniteNumber(catVal.attempted)) {
+            return false;
+          }
+          if (catVal.correct !== undefined && !isNonNegFiniteNumber(catVal.correct)) {
+            return false;
+          }
+          if (catVal.totalMs !== undefined && !isNonNegFiniteNumber(catVal.totalMs)) {
+            return false;
+          }
         }
       }
       return true;

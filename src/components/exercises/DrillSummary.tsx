@@ -17,6 +17,7 @@ export function DrillSummary({
   title,
   text,
   stats,
+  details,
   shareText,
   onAnnounce,
   children,
@@ -27,6 +28,7 @@ export function DrillSummary({
   title: string;
   text: string;
   stats: readonly (readonly [label: string, value: string | number])[];
+  details?: ReactNode;
   shareText: string;
   /** Speaks through the drill's own live region. */
   onAnnounce: (message: string) => void;
@@ -63,6 +65,8 @@ export function DrillSummary({
           </div>
         ))}
       </dl>
+
+      {details}
 
       <div className={drill.shareBox} data-testid={shareTestId}>
         <p className={drill.shareLabel}>Comparte tu resultado sin rastreo ni cookies</p>

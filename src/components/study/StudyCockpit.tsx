@@ -771,7 +771,57 @@ export function StudyCockpit() {
                   {snapshot.gym.mathBestSprint}.
                   {mathAccuracy !== null ? ` Precisión: ${mathAccuracy} %.` : ""}
                 </dd>
+                {snapshot.gym.mathByCategory && snapshot.gym.mathByCategory.length > 0 ? (
+                  <dd className={styles.mathCatWrap}>
+                    <ul
+                      className={styles.mathCatList}
+                      aria-label="Desglose de cálculo mental por categoría"
+                      data-testid="cockpit-math-categories"
+                    >
+                      {snapshot.gym.mathByCategory.map((cat) => {
+                        const isWeakest =
+                          snapshot.gym.mathWeakestCategory?.category === cat.category;
+                        const paceText =
+                          cat.avgPaceSec !== null
+                            ? `${cat.avgPaceSec.toLocaleString("es-ES", {
+                                minimumFractionDigits: 0,
+                                maximumFractionDigits: 1,
+                              })} s/preg.`
+                            : null;
+                        return (
+                          <li
+                            key={cat.category}
+                            className={styles.mathCatItem}
+                            data-weakest={isWeakest ? "true" : undefined}
+                          >
+                            <span className={styles.mathCatName}>
+                              {cat.label}
+                              {isWeakest ? (
+                                <Tag tone="accent" variant="outline">
+                                  A reforzar
+                                </Tag>
+                              ) : null}
+                            </span>
+                            <span className={styles.mathCatStat}>
+                              {cat.accuracyPct} %{paceText ? ` (${paceText})` : ""}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </dd>
+                ) : null}
                 <dd className={styles.gymMetricAction}>
+                  {snapshot.gym.mathWeakestCategory ? (
+                    <Link
+                      href={`${ROUTES.exercises}?categoria=${snapshot.gym.mathWeakestCategory.category}#gimnasio-h`}
+                      className={styles.inlineLink}
+                      data-testid="cockpit-math-weakest-link"
+                    >
+                      Reforzar {snapshot.gym.mathWeakestCategory.label}{" "}
+                      <span aria-hidden="true">→</span>
+                    </Link>
+                  ) : null}
                   <Link href={`${ROUTES.exercises}#gimnasio-h`} className={styles.inlineLink}>
                     Abrir cálculo mental <span aria-hidden="true">→</span>
                   </Link>
