@@ -515,7 +515,6 @@ name = "cw-cv-wasm"
 version = "0.1.0"
 dependencies = [
  "cw-cv",
- "cw-domain",
  "cw-lexicon",
  "serde_json",
  "wasm-bindgen",
