@@ -403,3 +403,140 @@ test("phone: MobileGuideBar publishes --top-sticky-h so reverse-tabbing never ob
   );
   expect(homePad).toBeCloseTo(76, 0);
 });
+
+test("steady-state scrolling executes 0 getComputedStyle and 0 getBoundingClientRect calls", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const state = { recording: false, gcs: 0, gbcr: 0 };
+    const origGCS = window.getComputedStyle.bind(window);
+    window.getComputedStyle = (...args) => {
+      if (state.recording) state.gcs += 1;
+      return origGCS(...args);
+    };
+    const origGBCR = Element.prototype.getBoundingClientRect;
+    Element.prototype.getBoundingClientRect = function (...args) {
+      if (state.recording) state.gbcr += 1;
+      return origGBCR.apply(this, args);
+    };
+    (window as unknown as Record<string, unknown>).__guideScrollAudit = {
+      start: () => {
+        state.gcs = 0;
+        state.gbcr = 0;
+        state.recording = true;
+      },
+      stop: () => {
+        state.recording = false;
+        return { gcs: state.gcs, gbcr: state.gbcr };
+      },
+    };
+  });
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+
+  for (const path of ["/industrias/banca-de-inversion/ejercicio", "/preparacion/cv"]) {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(300);
+
+    const maxScroll = await page.evaluate(() =>
+      Math.max(0, document.documentElement.scrollHeight - window.innerHeight),
+    );
+    expect(maxScroll, path).toBeGreaterThan(200);
+
+    let totalGcs = 0;
+    let totalGbcr = 0;
+    for (let i = 1; i <= 8; i++) {
+      const y = Math.round((maxScroll * i) / 8);
+      await page.evaluate(() =>
+        (
+          window as unknown as { __guideScrollAudit: { start: () => void } }
+        ).__guideScrollAudit.start(),
+      );
+      await page.evaluate((top) => window.scrollTo(0, top), y);
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+          ),
+      );
+      const counts = await page.evaluate(() =>
+        (
+          window as unknown as {
+            __guideScrollAudit: { stop: () => { gcs: number; gbcr: number } };
+          }
+        ).__guideScrollAudit.stop(),
+      );
+      totalGcs += counts.gcs;
+      totalGbcr += counts.gbcr;
+    }
+
+    expect(totalGcs, `${path}: getComputedStyle during steady-state scroll`).toBe(0);
+    expect(totalGbcr, `${path}: getBoundingClientRect during steady-state scroll`).toBe(0);
+
+    const read = await page
+      .locator("[data-reading-progress]")
+      .evaluate((el) => Number(el.style.getPropertyValue("--read") || "0"));
+    expect(read, `${path}: reading progress at bottom`).toBeGreaterThan(0.9);
+
+    const activeHref = await page.evaluate(
+      () =>
+        document
+          .querySelector('nav[aria-label="En esta página"] a[aria-current="location"]')
+          ?.getAttribute("href") ?? null,
+    );
+    expect(activeHref, `${path}: active heading at bottom`).toBeTruthy();
+  }
+});
+
+test("cached scroll geometry refreshes after toggling reading size, focus mode, and notes", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "desktop study toolbar + sticky rail check");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1400, height: 800 });
+  await page.goto("/industrias/banca-de-inversion/ejercicio");
+  await page.waitForLoadState("networkidle");
+
+  // Toggle large reading text size and open chapter notes to shift heading offsets downward.
+  await page.getByRole("button", { name: "Tamaño de texto grande" }).click();
+  await page.getByRole("button", { name: /Guardar/ }).click();
+  await expect(page.getByRole("region", { name: "Notas y marcador del capítulo" })).toBeVisible();
+
+  // Allow ResizeObserver invalidation + rAF re-measurement to flush.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  );
+
+  // Scroll to the bottom and verify progress reaches ~1 and the final heading is active.
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const bar = page.locator("[data-reading-progress]");
+  await expect
+    .poll(() => bar.evaluate((el) => Number(el.style.getPropertyValue("--read") || "0")))
+    .toBeGreaterThan(0.9);
+
+  const rail = page.locator('nav[aria-label="En esta página"]').filter({ visible: true });
+  await expect(rail.getByRole("link").last()).toHaveAttribute("aria-current", "location");
+
+  // Scroll back to top and toggle focus mode on, then verify scrolling still updates progress.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect
+    .poll(() => bar.evaluate((el) => Number(el.style.getPropertyValue("--read") || "0")))
+    .toBeLessThan(0.05);
+
+  await page.getByRole("button", { name: "Foco" }).click();
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  );
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect
+    .poll(() => bar.evaluate((el) => Number(el.style.getPropertyValue("--read") || "0")))
+    .toBeGreaterThan(0.9);
+});

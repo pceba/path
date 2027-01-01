@@ -49,11 +49,7 @@ export function MobileGuideBar({
   useTopStickyInset(barRef);
 
   const { active, setActive } = useHeadingScrollSpy(toc, {
-    getMinOffset: () => {
-      const headerHeight = document.querySelector("header")?.getBoundingClientRect().height ?? 0;
-      const barHeight = barRef.current?.getBoundingClientRect().height ?? 0;
-      return headerHeight + barHeight + 24;
-    },
+    stickyBarRef: barRef,
   });
 
   const all = [...industry.sections, ...industry.segments];
