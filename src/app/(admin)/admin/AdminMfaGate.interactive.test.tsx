@@ -1,4 +1,4 @@
-import { isValidElement, type FormEvent, type ReactElement, type ReactNode } from "react";
+import { isValidElement, type ReactElement, type ReactNode, type SubmitEvent } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 interface ComponentSlot {
@@ -292,9 +292,9 @@ describe("AdminMfaGate interactive flows", () => {
     h.render();
 
     const form = findAllElements(h.tree(), (el) => el.type === "form")[0]!;
-    await (form.props.onSubmit as (e: FormEvent<HTMLFormElement>) => Promise<void>)({
+    await (form.props.onSubmit as (e: SubmitEvent<HTMLFormElement>) => Promise<void>)({
       preventDefault: vi.fn(),
-    } as unknown as FormEvent<HTMLFormElement>);
+    } as unknown as SubmitEvent<HTMLFormElement>);
     h.render();
 
     expect(fetchMock).toHaveBeenLastCalledWith(
@@ -335,9 +335,9 @@ describe("AdminMfaGate interactive flows", () => {
 
     // 1. Submit malformed code -> client-side validation notice, no network call
     const form1 = findAllElements(h.tree(), (el) => el.type === "form")[0]!;
-    await (form1.props.onSubmit as (e: FormEvent<HTMLFormElement>) => Promise<void>)({
+    await (form1.props.onSubmit as (e: SubmitEvent<HTMLFormElement>) => Promise<void>)({
       preventDefault: vi.fn(),
-    } as unknown as FormEvent<HTMLFormElement>);
+    } as unknown as SubmitEvent<HTMLFormElement>);
     h.render();
 
     expect(fetchMock).not.toHaveBeenCalled();
@@ -357,9 +357,9 @@ describe("AdminMfaGate interactive flows", () => {
     h.render();
 
     const form2 = findAllElements(h.tree(), (el) => el.type === "form")[0]!;
-    await (form2.props.onSubmit as (e: FormEvent<HTMLFormElement>) => Promise<void>)({
+    await (form2.props.onSubmit as (e: SubmitEvent<HTMLFormElement>) => Promise<void>)({
       preventDefault: vi.fn(),
-    } as unknown as FormEvent<HTMLFormElement>);
+    } as unknown as SubmitEvent<HTMLFormElement>);
     h.render();
 
     expect(getLiveRegions().assertive).toContain("El código no es válido");
@@ -377,9 +377,9 @@ describe("AdminMfaGate interactive flows", () => {
     h.render();
 
     const form3 = findAllElements(h.tree(), (el) => el.type === "form")[0]!;
-    await (form3.props.onSubmit as (e: FormEvent<HTMLFormElement>) => Promise<void>)({
+    await (form3.props.onSubmit as (e: SubmitEvent<HTMLFormElement>) => Promise<void>)({
       preventDefault: vi.fn(),
-    } as unknown as FormEvent<HTMLFormElement>);
+    } as unknown as SubmitEvent<HTMLFormElement>);
     h.render();
 
     expect(refreshMock).toHaveBeenCalledTimes(1);

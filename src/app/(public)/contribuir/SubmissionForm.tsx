@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Field, Input, Panel } from "@/components/ui/Form";
 import { Notice } from "@/components/ui/Notice";
@@ -57,7 +57,7 @@ export function SubmissionForm({ initialKind, contactEmail }: SubmissionFormProp
     });
   };
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting) return;
 

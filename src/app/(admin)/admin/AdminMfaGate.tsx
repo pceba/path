@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type SubmitEvent } from "react";
 import { Field, Input } from "@/components/ui/Form";
 import { Notice } from "@/components/ui/Notice";
 import { formatManualSecret, normalizeTotpCode, type AdminMfaGateMode } from "@/lib/admin/mfa";
@@ -119,7 +119,7 @@ export function AdminMfaGate({ initialMode, initialFactorId }: AdminMfaGateProps
     }
   }
 
-  async function handleVerify(event: FormEvent<HTMLFormElement>) {
+  async function handleVerify(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setFeedback(null);
 

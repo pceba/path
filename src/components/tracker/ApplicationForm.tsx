@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Form";
 import { Notice } from "@/components/ui/Notice";
@@ -42,7 +42,7 @@ export function ApplicationForm({
   const [deleting, setDeleting] = useState(false);
   const busy = submitting || deleting;
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy) return;
     const data = Object.fromEntries(new FormData(e.currentTarget).entries());

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useId, useState, type SubmitEvent } from "react";
 import {
   InteractiveCaseShell,
   type SimulatorStepMeta,
@@ -244,7 +244,7 @@ export function CaseSimulator({ initialStep = 0 }: { initialStep?: number } = {}
     setAnnouncement("Simulador reiniciado.");
   }
 
-  function handleCheckSubmit(e: FormEvent<HTMLFormElement>) {
+  function handleCheckSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setChecked(true);
     const nextResult = checkAnswer(answer, EXPECTED_COFFEES);

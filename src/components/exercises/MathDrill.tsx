@@ -6,8 +6,8 @@ import {
   useMemo,
   useRef,
   useState,
-  type FormEvent,
   type KeyboardEvent,
+  type SubmitEvent,
 } from "react";
 import { Button } from "@/components/ui/Button";
 import { Tag } from "@/components/ui/Tag";
@@ -321,7 +321,7 @@ export function MathDrill({ initialSeed = DEFAULT_INITIAL_SEED }: { initialSeed?
     resetQuestion(mode, difficulty, true);
   }
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     if (phase !== "idle") {
       handleNext();

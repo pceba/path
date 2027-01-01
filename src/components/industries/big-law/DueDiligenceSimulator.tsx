@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useId, useState, type SubmitEvent } from "react";
 import {
   InteractiveCaseShell,
   VerdictBanner,
@@ -334,7 +334,7 @@ export function DueDiligenceSimulator() {
     setS2Checked(false);
   }
 
-  function submitStep1(e: FormEvent) {
+  function submitStep1(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setS1Checked(true);
     const ok = riskLevel === "critical" && cocMech === "cp-waiver";
@@ -345,7 +345,7 @@ export function DueDiligenceSimulator() {
     );
   }
 
-  function submitStep2(e: FormEvent) {
+  function submitStep2(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setS2Checked(true);
     setAnnouncement(
@@ -355,7 +355,7 @@ export function DueDiligenceSimulator() {
     );
   }
 
-  function submitStep3(e: FormEvent) {
+  function submitStep3(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setS3Checked(true);
     const ok = spaIndemnity === "specific-outside-cap" && spaSecurity === "escrow";
@@ -366,7 +366,7 @@ export function DueDiligenceSimulator() {
     );
   }
 
-  function submitStep4(e: FormEvent) {
+  function submitStep4(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setS4Checked(true);
     const ok = memoOrder === "dealbreaker-first";

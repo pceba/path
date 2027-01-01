@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useId, useState, type SubmitEvent } from "react";
 import {
   InteractiveCaseShell,
   VerdictBanner,
@@ -297,7 +297,7 @@ export function AbTestSqlSimulator() {
     setAnnouncement("Simulador de SQL y test A/B reiniciado.");
   }
 
-  function submitStep1(e: FormEvent) {
+  function submitStep1(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setS1Checked(true);
     const ok = sqlJoin === "left-on" && sqlAgg === "distinct" && sqlMature === "mature-7d";
@@ -308,7 +308,7 @@ export function AbTestSqlSimulator() {
     );
   }
 
-  function submitStep2(e: FormEvent) {
+  function submitStep2(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setS2Checked(true);
     const ok =
@@ -322,7 +322,7 @@ export function AbTestSqlSimulator() {
     );
   }
 
-  function submitStep3(e: FormEvent) {
+  function submitStep3(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setS3Checked(true);
     setAnnouncement(
@@ -332,7 +332,7 @@ export function AbTestSqlSimulator() {
     );
   }
 
-  function submitStep4(e: FormEvent) {
+  function submitStep4(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setS4Checked(true);
     setAnnouncement(

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { FormEvent, MouseEvent } from "react";
+import type { MouseEvent, SubmitEvent } from "react";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -59,7 +59,7 @@ export function QuestionBank({
   const typeLabel = QUESTION_TYPES.find((t) => t.id === type)?.plural.toLowerCase();
 
   const handleSubmit = onSearchSubmit
-    ? (e: FormEvent<HTMLFormElement>) => {
+    ? (e: SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
         const raw = new FormData(e.currentTarget).get("q");
         const next = typeof raw === "string" ? raw.trim().slice(0, 80) : "";

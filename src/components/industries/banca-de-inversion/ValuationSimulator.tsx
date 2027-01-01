@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useId, useState, type SubmitEvent } from "react";
 import {
   InteractiveCaseShell,
   VerdictBanner,
@@ -333,7 +333,7 @@ export function ValuationSimulator({ initialStep = 0 }: { initialStep?: number }
     setAnnouncement("Simulador reiniciado.");
   }
 
-  function submitStep1(e: FormEvent) {
+  function submitStep1(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setStep1Checked(true);
     const ok = gradeNumeric(ebitdaInput, 18, 0.01).correct && ebitdaReason === "before-interest";
@@ -344,7 +344,7 @@ export function ValuationSimulator({ initialStep = 0 }: { initialStep?: number }
     );
   }
 
-  function submitStep2(e: FormEvent) {
+  function submitStep2(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setStep2Checked(true);
     const ok = gradeNumeric(multipleInput, 9.0, 0.01).correct && rangeChoice === "8-10";
@@ -355,7 +355,7 @@ export function ValuationSimulator({ initialStep = 0 }: { initialStep?: number }
     );
   }
 
-  function submitStep3(e: FormEvent) {
+  function submitStep3(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setStep3Checked(true);
     const ok =
@@ -369,7 +369,7 @@ export function ValuationSimulator({ initialStep = 0 }: { initialStep?: number }
     );
   }
 
-  function submitStep4(e: FormEvent) {
+  function submitStep4(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setStep4Checked(true);
     const ok =
