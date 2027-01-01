@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { fileURLToPath } from "node:url";
 import {
   DEFAULT_RULESET_PATH,
   applyRuleset,
@@ -13,7 +12,7 @@ import {
   validateRuleset,
 } from "./apply-ruleset.mjs";
 
-const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const REPO_ROOT = path.resolve(import.meta.dirname, "../..");
 
 function loadCommittedMainRuleset() {
   const raw = fs.readFileSync(path.join(REPO_ROOT, DEFAULT_RULESET_PATH), "utf8");

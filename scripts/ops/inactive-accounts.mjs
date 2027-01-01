@@ -13,7 +13,6 @@
  */
 
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 export const DEFAULT_MAX_BATCH = 50;
 export const DEFAULT_SITE_URL = "https://pathcareers.app";
@@ -417,8 +416,7 @@ async function runCli() {
   }
 }
 
-const isMain =
-  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename;
 
 if (isMain) {
   runCli().catch((error) => {

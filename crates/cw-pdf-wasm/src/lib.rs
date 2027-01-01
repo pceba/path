@@ -2,7 +2,7 @@
 //! `wasm-pack`.
 //!
 //! Lazily loaded only when a user uploads a PDF CV on `/encaje` or `/preparacion/cv/revisar`,
-//! keeping `lopdf` and its transitive dependencies out of the default `cw_cv_wasm` bundle.
+//! keeping PDF parsing out of the default `cw_cv_wasm` bundle.
 //!
 //! Privacy: nothing here touches the network or storage. The PDF bytes stay in WASM memory for
 //! the duration of the call.
@@ -29,6 +29,27 @@ mod tests {
         let err = run_extract_pdf_text(b"%PDF-1.4 garbage").unwrap_err();
         assert!(
             err.contains("could not read the Pdf file"),
+            "unexpected error: {err}"
+        );
+    }
+
+    #[test]
+    fn encrypted_pdf_returns_encryption_error_string() {
+        let pdf = b"%PDF-1.7\n\
+            1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n\
+            2 0 obj\n<< /Type /Pages /Kids [] /Count 0 >>\nendobj\n\
+            3 0 obj\n<< /Filter /Standard /V 2 /R 3 >>\nendobj\n\
+            xref\n0 4\n\
+            0000000000 65535 f \n\
+            0000000009 00000 n \n\
+            0000000058 00000 n \n\
+            0000000109 00000 n \n\
+            trailer\n<< /Size 4 /Root 1 0 R /Encrypt 3 0 R >>\n\
+            startxref\n158\n%%EOF\n";
+        let err = run_extract_pdf_text(pdf).unwrap_err();
+        assert!(
+            err.contains("could not read the Pdf file")
+                && err.to_ascii_lowercase().contains("encrypt"),
             "unexpected error: {err}"
         );
     }

@@ -23,7 +23,6 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { extractVisibleText, isAllowedByRobots, isLoginUrl } from "./fetch-page.mjs";
 
 export const USER_AGENT = "PathBot-Verify/1.0";
@@ -1087,8 +1086,7 @@ async function main() {
 }
 
 const isEntrypoint =
-  Boolean(process.argv[1]) &&
-  path.resolve(fileURLToPath(import.meta.url)) === path.resolve(process.argv[1]);
+  Boolean(process.argv[1]) && import.meta.filename === path.resolve(process.argv[1]);
 
 if (isEntrypoint) {
   main().catch((error) => {
