@@ -1,17 +1,18 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { toggleChecklistItem } from "./derive";
 import { fetchTrackedRefs } from "./query";
 import type { TrackedRef } from "./tracked-refs";
-import { STAGE_SLUGS, type Application, type Stage } from "./types";
-import { isValidDate, validateDraft } from "./validate";
+import { LIMITS, STAGE_SLUGS, type Application, type Stage } from "./types";
+import { isValidDate, validateChecklist, validateDraft } from "./validate";
 
 /** Result of a write. `item(s)` are the rows as stored, so the client shows what the DB holds. */
 type ItemResult = { error: string | null; item?: Application };
 type ItemsResult = { error: string | null; items?: Application[] };
 
 const COLUMNS =
-  "id, firm, industry, role, stage, applied_on, next_step, next_step_on, url, notes, created_at, updated_at";
+  "id, firm, industry, role, stage, applied_on, next_step, next_step_on, checklist, url, notes, created_at, updated_at";
 const MAX_IMPORT = 200;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -122,6 +123,40 @@ export async function moveApplication(
   const { data, error } = await supabase
     .from("applications")
     .update(patch)
+    .eq("id", id)
+    .select(COLUMNS)
+    .maybeSingle();
+  return error || !data ? { error: GENERIC } : { error: null, item: data as Application };
+}
+
+export async function toggleChecklistStep(id: string, itemId: string): Promise<ItemResult> {
+  const supabase = await authed();
+  if (!supabase) return { error: NOT_SIGNED_IN };
+  const cleanItemId = typeof itemId === "string" ? itemId.trim() : "";
+  if (!UUID_RE.test(id) || cleanItemId === "" || cleanItemId.length > LIMITS.checklistId) {
+    return { error: GENERIC };
+  }
+
+  const { data: current, error: lookupError } = await supabase
+    .from("applications")
+    .select("checklist")
+    .eq("id", id)
+    .maybeSingle();
+  if (lookupError || !current) return { error: GENERIC };
+
+  const checked = validateChecklist((current as { checklist?: unknown }).checklist);
+  if (!checked.ok) return { error: GENERIC };
+
+  const updated = toggleChecklistItem(checked.value, cleanItemId);
+  if (!updated.toggled) return { error: GENERIC };
+
+  const { data, error } = await supabase
+    .from("applications")
+    .update({
+      checklist: updated.checklist,
+      next_step: updated.next_step,
+      next_step_on: updated.next_step_on,
+    })
     .eq("id", id)
     .select(COLUMNS)
     .maybeSingle();

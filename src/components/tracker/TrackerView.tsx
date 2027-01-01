@@ -20,7 +20,13 @@ import { Segmented, type SegmentedOption } from "@/components/ui/Segmented";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { StatBar } from "@/components/ui/StatBar";
 import { Tag } from "@/components/ui/Tag";
-import { groupByStage, localDate, upcomingSteps } from "@/lib/tracker/derive";
+import {
+  activeChecklistItem,
+  groupByStage,
+  localDate,
+  toggleChecklistItem,
+  upcomingSteps,
+} from "@/lib/tracker/derive";
 import {
   computeStats,
   deadlineStatus,
@@ -54,6 +60,7 @@ export interface TrackerActions {
   add(draft: ApplicationDraft): Promise<string | null>;
   update(id: string, draft: ApplicationDraft): Promise<string | null>;
   move(id: string, stage: Stage, appliedOn?: string): Promise<string | null>;
+  toggleStep(id: string, itemId: string): Promise<string | null>;
   remove(id: string): Promise<string | null>;
 }
 
@@ -67,6 +74,7 @@ function toDraft(a: Application): ApplicationDraft {
     applied_on: a.applied_on,
     next_step: a.next_step,
     next_step_on: a.next_step_on,
+    checklist: a.checklist ?? [],
     url: a.url,
     notes: a.notes,
   };
@@ -116,6 +124,7 @@ export function TrackerView({
   const focusId = useRef<string | null>(null);
   const searchAnnounceTimer = useRef<number | null>(null);
   const [dragOver, setDragOver] = useState<Stage | null>(null);
+  const [togglingKey, setTogglingKey] = useState<string | null>(null);
   const [deleted, setDeleted] = useState<Application | null>(null);
   const undoButtonRef = useRef<HTMLButtonElement>(null);
   const deletingFocusUndoRef = useRef(false);
@@ -281,6 +290,32 @@ export function TrackerView({
         : `${a.firm} movida a ${STAGE_LABELS[stage]}.`,
       "polite",
     );
+  }
+
+  async function handleToggleStep(a: Application, itemId: string) {
+    const key = `${a.id}:${itemId}`;
+    if (togglingKey === key) return;
+    const preview = toggleChecklistItem(a.checklist ?? [], itemId);
+    if (!preview.toggled) return;
+    setTogglingKey(key);
+    try {
+      const message = await run(actions.toggleStep(a.id, itemId));
+      if (message) return;
+      cancelSearchAnnouncement();
+      if (preview.toggled.done) {
+        const nextActive = activeChecklistItem(preview.checklist);
+        announce(
+          nextActive
+            ? `Paso «${preview.toggled.text}» completado en ${a.firm}. Siguiente paso: ${nextActive.text}.`
+            : `Paso «${preview.toggled.text}» completado en ${a.firm}. Todos los pasos completados.`,
+          "polite",
+        );
+      } else {
+        announce(`Paso «${preview.toggled.text}» marcado como pendiente en ${a.firm}.`, "polite");
+      }
+    } finally {
+      setTogglingKey((cur) => (cur === key ? null : cur));
+    }
   }
 
   function onDragStart(e: DragEvent, a: Application) {
@@ -545,6 +580,8 @@ export function TrackerView({
               companies={companies}
               onMove={(a, stage) => void moveTo(a, stage)}
               onEdit={(id, opener) => openPanel(id, opener)}
+              onToggleStep={(a, itemId) => void handleToggleStep(a, itemId)}
+              togglingKey={togglingKey}
             />
           ) : (
             <div
@@ -591,6 +628,12 @@ export function TrackerView({
                               application={a}
                               companies={companies}
                               deadline={deadline}
+                              onToggleStep={(itemId) => void handleToggleStep(a, itemId)}
+                              togglingStepId={
+                                togglingKey?.startsWith(`${a.id}:`)
+                                  ? togglingKey.slice(a.id.length + 1)
+                                  : null
+                              }
                               actions={
                                 <>
                                   <label className={styles.stageLabel}>

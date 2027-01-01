@@ -280,3 +280,75 @@ test("search, sort, board/table toggle, note previews, focus preservation, and f
     page.viewportSize()!.width,
   );
 });
+
+test("checklist editor and inline card/table toggles sync next_step and persist", async ({
+  page,
+}) => {
+  await page.goto("/candidaturas");
+  await page.getByRole("button", { name: "Añadir la primera" }).click();
+
+  await page.getByLabel("Empresa *").fill("Bain & Company");
+  await page.getByLabel("Puesto o programa").fill("Associate Consultant");
+  await page.getByLabel("Sector").selectOption("consulting");
+
+  // Add two checklist steps with dates (second date earlier to verify earliest-dated derivation).
+  await page.getByRole("button", { name: "Añadir paso", exact: true }).click();
+  await page.getByLabel("Paso 1", { exact: true }).fill("Caso con socio");
+  await page.getByLabel("Fecha límite").nth(0).fill(day(6));
+
+  await page.getByRole("button", { name: "Añadir paso", exact: true }).click();
+  await page.getByLabel("Paso 2", { exact: true }).fill("Test online");
+  await page.getByLabel("Fecha límite").nth(1).fill(day(2));
+
+  await page.getByRole("button", { name: "Guardar", exact: true }).click();
+
+  const card = page.getByTestId("application").filter({ hasText: "Bain & Company" });
+  await expect(card).toBeVisible();
+  await expect(card.getByTestId("checklist-progress")).toHaveText("0/2 pasos");
+  await expect(card).toContainText("Test online");
+
+  // Complete the earliest-dated step inline from the board card.
+  await card
+    .getByRole("checkbox", { name: "Marcar «Test online» como hecho en Bain & Company" })
+    .click();
+  await expect(card.getByTestId("checklist-progress")).toHaveText("1/2 pasos");
+  await expect(card).toContainText("Caso con socio");
+  await expect(
+    page.getByRole("status").filter({
+      hasText: "Paso «Test online» completado en Bain & Company. Siguiente paso: Caso con socio.",
+    }),
+  ).toBeAttached();
+
+  // Search matches completed checklist step text too.
+  const search = page.getByLabel("Buscar candidaturas");
+  await search.fill("test online");
+  await expect(page.getByTestId("application")).toHaveCount(1);
+  await search.fill("");
+
+  // Switch to Tabla and complete the remaining step inline.
+  await page.getByRole("radio", { name: "Tabla" }).click();
+  const row = page
+    .locator("tbody tr[data-testid='application']")
+    .filter({ hasText: "Bain & Company" });
+  await expect(row.getByTestId("checklist-progress")).toHaveText("1/2 pasos");
+  await row
+    .getByRole("checkbox", { name: "Marcar «Caso con socio» como hecho en Bain & Company" })
+    .click();
+  await expect(row.getByTestId("checklist-progress")).toHaveText("2/2 pasos");
+  await expect(row).toContainText("Todos los pasos completados");
+  await expect(
+    page.getByRole("status").filter({
+      hasText: "Paso «Caso con socio» completado en Bain & Company. Todos los pasos completados.",
+    }),
+  ).toBeAttached();
+
+  // Reload persists checklist completion state.
+  await page.reload();
+  const reloadedCard = page.getByTestId("application").filter({ hasText: "Bain & Company" });
+  await expect(reloadedCard.getByTestId("checklist-progress")).toHaveText("2/2 pasos");
+  await expect(reloadedCard).toContainText("Todos los pasos completados");
+
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+    page.viewportSize()!.width,
+  );
+});

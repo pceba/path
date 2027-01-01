@@ -5,6 +5,7 @@ import { Icon } from "@/components/icons";
 import { Tag } from "@/components/ui/Tag";
 import { matchCompany, type CompanyRef } from "@/lib/companies/match";
 import { INDUSTRY_LABELS } from "@/lib/postings/types";
+import { activeChecklistItem, checklistProgress } from "@/lib/tracker/derive";
 import type { Deadline } from "@/lib/tracker/insights";
 import type { Application } from "@/lib/tracker/types";
 import styles from "./application-card.module.css";
@@ -16,7 +17,15 @@ export function formatDay(iso: string): string {
 
 type CardApplication = Pick<
   Application,
-  "firm" | "industry" | "role" | "applied_on" | "next_step" | "next_step_on" | "url" | "notes"
+  | "firm"
+  | "industry"
+  | "role"
+  | "applied_on"
+  | "next_step"
+  | "next_step_on"
+  | "checklist"
+  | "url"
+  | "notes"
 >;
 
 /**
@@ -30,6 +39,8 @@ export function ApplicationCard({
   deadline = null,
   headingLevel: Heading = "h3",
   actions,
+  onToggleStep,
+  togglingStepId = null,
 }: {
   application: CardApplication;
   /** Known firms, to show the logo and link to the profile. */
@@ -37,9 +48,15 @@ export function ApplicationCard({
   deadline?: Deadline;
   headingLevel?: "h3" | "h4";
   actions?: ReactNode;
+  onToggleStep?: (itemId: string) => void;
+  togglingStepId?: string | null;
 }) {
   const company = matchCompany(a.firm, companies);
-  const hasNext = Boolean(a.next_step || a.next_step_on);
+  const checklist = a.checklist ?? [];
+  const activeStep = activeChecklistItem(checklist);
+  const progress = checklistProgress(checklist);
+  const allStepsDone = progress.total > 0 && activeStep === null;
+  const hasNext = Boolean(activeStep || a.next_step || a.next_step_on);
   const notePreview = a.notes?.trim() ? a.notes.trim().replace(/\s+/g, " ") : null;
   return (
     <>
@@ -73,13 +90,48 @@ export function ApplicationCard({
       <div
         className={styles.next}
         data-deadline={deadline ?? undefined}
-        data-empty={!hasNext || undefined}
+        data-empty={(!hasNext && !allStepsDone) || undefined}
+        data-done={allStepsDone || undefined}
       >
-        <p className={styles.nextHead}>
-          <Icon name="flag" size={14} />
-          <span>Próximo paso</span>
-        </p>
-        {hasNext ? (
+        <div className={styles.nextHead}>
+          <span className={styles.nextHeadLabel}>
+            <Icon name="flag" size={14} />
+            <span>Próximo paso</span>
+          </span>
+          {progress.total > 0 ? (
+            <span
+              className={styles.progressBadge}
+              data-complete={allStepsDone || undefined}
+              data-testid="checklist-progress"
+            >
+              {progress.done}/{progress.total} {progress.total === 1 ? "paso" : "pasos"}
+            </span>
+          ) : null}
+        </div>
+        {activeStep && onToggleStep ? (
+          <label
+            className={styles.stepToggle}
+            draggable={false}
+            onPointerDown={(e) => e.stopPropagation()}
+          >
+            <input
+              type="checkbox"
+              className={styles.stepCheck}
+              checked={activeStep.done}
+              disabled={togglingStepId === activeStep.id}
+              aria-label={`Marcar «${activeStep.text}» como hecho en ${a.firm}`}
+              onChange={() => onToggleStep(activeStep.id)}
+            />
+            <span className={styles.nextText}>
+              {activeStep.due_on ? (
+                <time dateTime={activeStep.due_on}>{formatDay(activeStep.due_on)}</time>
+              ) : null}
+              <span>{activeStep.text}</span>
+            </span>
+          </label>
+        ) : allStepsDone ? (
+          <p className={styles.nextText}>Todos los pasos completados</p>
+        ) : hasNext ? (
           <p className={styles.nextText}>
             {a.next_step_on ? (
               <time dateTime={a.next_step_on}>{formatDay(a.next_step_on)}</time>

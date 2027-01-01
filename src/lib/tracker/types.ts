@@ -33,9 +33,19 @@ export const LIMITS = {
   firm: 120,
   role: 120,
   nextStep: 80,
+  checklistItems: 15,
+  checklistText: 80,
+  checklistId: 64,
   url: 500,
   notes: 2000,
 } as const;
+
+export interface ChecklistItem {
+  id: string;
+  text: string;
+  done: boolean;
+  due_on: string | null; // YYYY-MM-DD
+}
 
 /** What the user types / what is stored, minus bookkeeping. Empty optionals are `null`. */
 export interface ApplicationDraft {
@@ -46,6 +56,7 @@ export interface ApplicationDraft {
   applied_on: string | null; // YYYY-MM-DD
   next_step: string | null;
   next_step_on: string | null; // YYYY-MM-DD
+  checklist: ChecklistItem[];
   url: string | null;
   notes: string | null;
 }
@@ -64,6 +75,7 @@ export const EMPTY_DRAFT: ApplicationDraft = {
   applied_on: null,
   next_step: null,
   next_step_on: null,
+  checklist: [],
   url: null,
   notes: null,
 };

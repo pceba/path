@@ -81,6 +81,7 @@ export function postingToApplication(p: Posting, now: Date = new Date()): Applic
     applied_on: null,
     next_step: null,
     next_step_on: null,
+    checklist: [],
     url: p.source_url.length <= 500 ? p.source_url : null,
     notes: null,
     created_at: iso,

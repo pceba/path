@@ -1,5 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { groupByStage, upcomingSteps } from "./derive";
+import {
+  activeChecklistItem,
+  checklistProgress,
+  deriveNextStepFromChecklist,
+  groupByStage,
+  toggleChecklistItem,
+  upcomingSteps,
+} from "./derive";
 import { sanitizeStored } from "./store";
 import type { Application } from "./types";
 import { validateDraft } from "./validate";
@@ -7,7 +14,7 @@ import { validateDraft } from "./validate";
 const createClient = vi.fn();
 vi.mock("@/lib/supabase/server", () => ({ createClient: () => createClient() }));
 
-import { moveApplication } from "./actions";
+import { moveApplication, toggleChecklistStep } from "./actions";
 
 const base = { firm: "McKinsey", stage: "enviada" };
 
@@ -40,16 +47,91 @@ describe("validateDraft", () => {
   it("tolerates non-object input", () => {
     expect(validateDraft(null).ok).toBe(false);
   });
+  it("validates checklist bounds and syncs next_step/next_step_on from open items", () => {
+    const synced = validateDraft({
+      ...base,
+      next_step: "Legacy step",
+      checklist: [
+        { id: "s1", text: "Revisar CV", done: true, due_on: "2026-12-01" },
+        { id: "s2", text: "Preparar caso", done: false, due_on: null },
+        { id: "s3", text: "Test online", done: false, due_on: "2026-12-05" },
+      ],
+    });
+    expect(synced.ok).toBe(true);
+    if (synced.ok) {
+      expect(synced.value.next_step).toBe("Test online");
+      expect(synced.value.next_step_on).toBe("2026-12-05");
+      expect(synced.value.checklist).toHaveLength(3);
+    }
+
+    const allDone = validateDraft({
+      ...base,
+      next_step: "Old",
+      next_step_on: "2026-12-01",
+      checklist: [{ id: "s1", text: "Enviado", done: true, due_on: "2026-12-01" }],
+    });
+    expect(allDone.ok).toBe(true);
+    if (allDone.ok) {
+      expect(allDone.value.next_step).toBeNull();
+      expect(allDone.value.next_step_on).toBeNull();
+    }
+
+    const tooMany = validateDraft({
+      ...base,
+      checklist: Array.from({ length: 16 }, (_, i) => ({
+        id: `s${i}`,
+        text: `Paso ${i}`,
+        done: false,
+        due_on: null,
+      })),
+    });
+    expect(tooMany.ok).toBe(false);
+    if (!tooMany.ok) expect(tooMany.errors.checklist).toMatch(/15/);
+
+    const emptyText = validateDraft({
+      ...base,
+      checklist: [{ id: "s1", text: "   ", done: false, due_on: null }],
+    });
+    expect(emptyText.ok).toBe(false);
+    if (!emptyText.ok) expect(emptyText.errors.checklist).toBeTruthy();
+
+    const tooLong = validateDraft({
+      ...base,
+      checklist: [{ id: "s1", text: "a".repeat(81), done: false, due_on: null }],
+    });
+    expect(tooLong.ok).toBe(false);
+    if (!tooLong.ok) expect(tooLong.errors.checklist).toMatch(/80/);
+
+    const badDate = validateDraft({
+      ...base,
+      checklist: [{ id: "s1", text: "Caso", done: false, due_on: "2026-02-30" }],
+    });
+    expect(badDate.ok).toBe(false);
+    if (!badDate.ok) expect(badDate.errors.checklist).toMatch(/fecha/i);
+  });
 });
 
 describe("sanitizeStored", () => {
-  it("keeps valid entries, drops invalid ones, fills ids", () => {
+  it("keeps valid entries, drops invalid ones, fills ids and defaults missing checklist", () => {
     const items = sanitizeStored({
       version: 1,
-      items: [{ firm: "A" }, { firm: "" }, 3, { firm: "B", id: "x" }],
+      items: [
+        { firm: "A" },
+        { firm: "" },
+        3,
+        {
+          firm: "B",
+          id: "x",
+          checklist: [{ id: "c1", text: "Caso", done: false, due_on: "2026-12-10" }],
+        },
+      ],
     });
     expect(items.map((i) => i.firm)).toEqual(["A", "B"]);
+    expect(items[0]?.checklist).toEqual([]);
     expect(items[1]?.id).toBe("x");
+    expect(items[1]?.checklist).toHaveLength(1);
+    expect(items[1]?.next_step).toBe("Caso");
+    expect(items[1]?.next_step_on).toBe("2026-12-10");
     expect(items[0]?.id).toBeTruthy();
   });
   it("returns [] for garbage", () => {
@@ -67,6 +149,7 @@ const app = (over: Partial<Application>): Application => ({
   applied_on: null,
   next_step: "Llamada",
   next_step_on: null,
+  checklist: [],
   url: null,
   notes: null,
   created_at: "",
@@ -96,6 +179,33 @@ describe("derive", () => {
       "2026-12-01",
     );
     expect(list.map((i) => i.id)).toEqual(["d-old", "d", "b", "a", "f"]);
+  });
+  it("derives active step, progress, and toggles checklist items cleanly", () => {
+    const items = [
+      { id: "1", text: "Revisar CV", done: false, due_on: null },
+      { id: "2", text: "Test online", done: false, due_on: "2026-12-10" },
+      { id: "3", text: "Caso", done: false, due_on: "2026-12-05" },
+    ];
+    expect(activeChecklistItem(items)?.id).toBe("3");
+    expect(deriveNextStepFromChecklist(items)).toEqual({
+      next_step: "Caso",
+      next_step_on: "2026-12-05",
+    });
+    expect(checklistProgress(items)).toEqual({ done: 0, total: 3 });
+
+    const step1 = toggleChecklistItem(items, "3");
+    expect(step1.toggled?.done).toBe(true);
+    expect(step1.next_step).toBe("Test online");
+    expect(step1.next_step_on).toBe("2026-12-10");
+
+    const step2 = toggleChecklistItem(step1.checklist, "2");
+    expect(step2.next_step).toBe("Revisar CV");
+    expect(step2.next_step_on).toBeNull();
+
+    const step3 = toggleChecklistItem(step2.checklist, "1");
+    expect(step3.next_step).toBeNull();
+    expect(step3.next_step_on).toBeNull();
+    expect(checklistProgress(step3.checklist)).toEqual({ done: 3, total: 3 });
   });
 });
 
@@ -164,5 +274,77 @@ describe("moveApplication", () => {
     const otherStage = await moveApplication(validId, "entrevista", "2026-12-01");
     expect(otherStage.error).toBeNull();
     expect(patches).toEqual([{ stage: "entrevista" }]);
+  });
+});
+
+describe("toggleChecklistStep", () => {
+  const validId = "11111111-1111-4111-8111-111111111111";
+
+  function mockSupabase(initialChecklist: Application["checklist"]) {
+    const patches: Record<string, unknown>[] = [];
+    const client = {
+      auth: { getUser: async () => ({ data: { user: { id: "u1" } } }) },
+      from: () => ({
+        select: () => ({
+          eq: () => ({
+            maybeSingle: async () => ({ data: { checklist: initialChecklist }, error: null }),
+          }),
+        }),
+        update: (patch: Record<string, unknown>) => {
+          patches.push(patch);
+          return {
+            eq: () => ({
+              select: () => ({
+                maybeSingle: async () => ({
+                  data: app({
+                    id: validId,
+                    checklist: patch.checklist as Application["checklist"],
+                    next_step: patch.next_step as string | null,
+                    next_step_on: patch.next_step_on as string | null,
+                  }),
+                  error: null,
+                }),
+              }),
+            }),
+          };
+        },
+      }),
+    };
+    return { client, patches };
+  }
+
+  beforeEach(() => createClient.mockReset());
+
+  it("toggles an item by ID and promotes the next open step", async () => {
+    const { client, patches } = mockSupabase([
+      { id: "c1", text: "Test online", done: false, due_on: "2026-12-05" },
+      { id: "c2", text: "Caso práctico", done: false, due_on: "2026-12-10" },
+    ]);
+    createClient.mockResolvedValue(client);
+
+    const res = await toggleChecklistStep(validId, "c1");
+    expect(res.error).toBeNull();
+    expect(patches).toEqual([
+      {
+        checklist: [
+          { id: "c1", text: "Test online", done: true, due_on: "2026-12-05" },
+          { id: "c2", text: "Caso práctico", done: false, due_on: "2026-12-10" },
+        ],
+        next_step: "Caso práctico",
+        next_step_on: "2026-12-10",
+      },
+    ]);
+    expect(res.item?.next_step).toBe("Caso práctico");
+  });
+
+  it("rejects unknown item IDs and invalid application UUIDs", async () => {
+    const { client, patches } = mockSupabase([
+      { id: "c1", text: "Test online", done: false, due_on: null },
+    ]);
+    createClient.mockResolvedValue(client);
+
+    expect((await toggleChecklistStep("not-a-uuid", "c1")).error).toBeTruthy();
+    expect((await toggleChecklistStep(validId, "missing")).error).toBeTruthy();
+    expect(patches).toHaveLength(0);
   });
 });

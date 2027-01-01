@@ -22,6 +22,7 @@ export function programmeToApplication(p: Programme, now: Date = new Date()): Ap
     applied_on: null,
     next_step: p.closes ? "Presentar la solicitud" : null,
     next_step_on: p.closes,
+    checklist: [],
     url: safeTrackerUrl(p.source_url),
     notes: null,
     created_at: iso,

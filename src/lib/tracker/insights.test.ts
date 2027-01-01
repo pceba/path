@@ -21,6 +21,7 @@ const app = (over: Partial<Application>): Application => ({
   applied_on: null,
   next_step: null,
   next_step_on: null,
+  checklist: [],
   url: null,
   notes: null,
   created_at: "",
@@ -77,6 +78,22 @@ describe("normalizeSearchText and filterByQuery", () => {
     expect(filterByQuery(list, "sofia").map((a) => a.id)).toEqual(["3"]);
     expect(filterByQuery(list, "curriculum").map((a) => a.id)).toEqual(["3"]);
     expect(filterByQuery(list, "inexistente")).toEqual([]);
+  });
+
+  it("matches checklist step text case- and accent-insensitively", () => {
+    const list = [
+      app({
+        id: "1",
+        firm: "BCG",
+        checklist: [
+          { id: "s1", text: "Revisión de currículum", done: true, due_on: null },
+          { id: "s2", text: "Simulación técnica", done: false, due_on: "2026-12-12" },
+        ],
+      }),
+      app({ id: "2", firm: "Bain" }),
+    ];
+    expect(filterByQuery(list, "simulacion").map((a) => a.id)).toEqual(["1"]);
+    expect(filterByQuery(list, "curriculum").map((a) => a.id)).toEqual(["1"]);
   });
 
   it("combines sector and search filters", () => {
@@ -175,6 +192,24 @@ describe("toCsv", () => {
     expect(row).toContain("'=HYPERLINK(1)");
     expect(row).toContain("Inteligencia artificial");
     expect(row).toContain("Enviada");
+  });
+
+  it("exports checklist steps in the Pasos column", () => {
+    const csv = toCsv(
+      [
+        app({
+          firm: "McKinsey",
+          checklist: [
+            { id: "1", text: "Revisar CV", done: true, due_on: null },
+            { id: "2", text: "Test online", done: false, due_on: "2026-12-10" },
+          ],
+        }),
+      ],
+      () => "Consultoría",
+    );
+    const [header, row] = csv.trim().split("\r\n");
+    expect(header).toContain("Notas,Pasos");
+    expect(row).toContain("[x] Revisar CV | [ ] Test online (2026-12-10)");
   });
 });
 

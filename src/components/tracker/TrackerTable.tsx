@@ -6,6 +6,7 @@ import { Icon } from "@/components/icons";
 import { Tag } from "@/components/ui/Tag";
 import { matchCompany, type CompanyRef } from "@/lib/companies/match";
 import { INDUSTRY_LABELS } from "@/lib/postings/types";
+import { activeChecklistItem, checklistProgress } from "@/lib/tracker/derive";
 import { deadlineStatus } from "@/lib/tracker/insights";
 import { STAGES, STAGE_LABELS, type Application, type Stage } from "@/lib/tracker/types";
 import { formatDay } from "./ApplicationCard";
@@ -22,12 +23,16 @@ export function TrackerTable({
   companies,
   onMove,
   onEdit,
+  onToggleStep,
+  togglingKey = null,
 }: {
   items: readonly Application[];
   today: string;
   companies: readonly CompanyRef[];
   onMove: (application: Application, stage: Stage) => void;
   onEdit: (id: string, opener: HTMLElement | null) => void;
+  onToggleStep: (application: Application, itemId: string) => void;
+  togglingKey?: string | null;
 }) {
   return (
     <div className={styles.tableWrap} role="region" aria-label="Tabla de candidaturas" tabIndex={0}>
@@ -51,7 +56,11 @@ export function TrackerTable({
           {items.map((a) => {
             const company = matchCompany(a.firm, companies);
             const deadline = deadlineStatus(a, today);
-            const hasNext = Boolean(a.next_step || a.next_step_on);
+            const checklist = a.checklist ?? [];
+            const activeStep = activeChecklistItem(checklist);
+            const progress = checklistProgress(checklist);
+            const allStepsDone = progress.total > 0 && activeStep === null;
+            const hasNext = Boolean(activeStep || a.next_step || a.next_step_on);
             const notePreview = a.notes?.trim() ? a.notes.trim().replace(/\s+/g, " ") : null;
 
             return (
@@ -113,7 +122,49 @@ export function TrackerTable({
                   )}
                 </td>
                 <td className={styles.tableNextCell}>
-                  {hasNext ? (
+                  {activeStep ? (
+                    <div className={styles.tableNext}>
+                      <div className={styles.tableNextMeta}>
+                        <span className={styles.progressBadge} data-testid="checklist-progress">
+                          {progress.done}/{progress.total} {progress.total === 1 ? "paso" : "pasos"}
+                        </span>
+                        {activeStep.due_on ? (
+                          <time dateTime={activeStep.due_on} className={styles.tableNextDate}>
+                            {formatDay(activeStep.due_on)}
+                          </time>
+                        ) : null}
+                        {deadline ? (
+                          <Tag tone={deadline === "overdue" ? "danger" : "warning"}>
+                            {deadline === "overdue" ? "Vencido" : "Esta semana"}
+                          </Tag>
+                        ) : null}
+                      </div>
+                      <label className={styles.tableStepToggle}>
+                        <input
+                          type="checkbox"
+                          className={styles.stepCheck}
+                          checked={activeStep.done}
+                          disabled={togglingKey === `${a.id}:${activeStep.id}`}
+                          aria-label={`Marcar «${activeStep.text}» como hecho en ${a.firm}`}
+                          onChange={() => onToggleStep(a, activeStep.id)}
+                        />
+                        <span className={styles.tableNextText}>{activeStep.text}</span>
+                      </label>
+                    </div>
+                  ) : allStepsDone ? (
+                    <div className={styles.tableNext}>
+                      <div className={styles.tableNextMeta}>
+                        <span
+                          className={styles.progressBadge}
+                          data-complete="true"
+                          data-testid="checklist-progress"
+                        >
+                          {progress.done}/{progress.total} {progress.total === 1 ? "paso" : "pasos"}
+                        </span>
+                      </div>
+                      <span className={styles.tableMuted}>Todos los pasos completados</span>
+                    </div>
+                  ) : hasNext ? (
                     <div className={styles.tableNext}>
                       <div className={styles.tableNextMeta}>
                         {a.next_step_on ? (

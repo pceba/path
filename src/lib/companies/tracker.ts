@@ -17,6 +17,7 @@ export function firmToApplication(firm: TrackedFirm, now: Date = new Date()): Ap
     applied_on: null,
     next_step: "Buscar una vacante en su web",
     next_step_on: null,
+    checklist: [],
     url: firm.careers,
     notes: null,
     created_at: iso,

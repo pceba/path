@@ -9,6 +9,7 @@ import {
   deleteApplication,
   importApplications,
   moveApplication,
+  toggleChecklistStep,
   updateApplication,
 } from "@/lib/tracker/actions";
 import type { CompanyRef } from "@/lib/companies/match";
@@ -63,6 +64,15 @@ export function RemoteTracker({
       async move(id, stage, appliedOn) {
         try {
           const r = await moveApplication(id, stage, appliedOn);
+          if (r.item) setItems((cur) => cur.map((a) => (a.id === id ? r.item! : a)));
+          return r.error;
+        } catch {
+          return SAVE_ERROR;
+        }
+      },
+      async toggleStep(id, itemId) {
+        try {
+          const r = await toggleChecklistStep(id, itemId);
           if (r.item) setItems((cur) => cur.map((a) => (a.id === id ? r.item! : a)));
           return r.error;
         } catch {

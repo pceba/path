@@ -46,6 +46,7 @@ const sampleApp: Application = {
   applied_on: null,
   next_step: null,
   next_step_on: null,
+  checklist: [],
   url: "https://example.test/jobs/alantra-1",
   notes: null,
   created_at: "2026-12-30T10:00:00.000Z",

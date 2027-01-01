@@ -28,7 +28,7 @@ async function loadRemote(): Promise<RemoteLoadResult> {
     const { data, error } = await supabase
       .from("applications")
       .select(
-        "id, firm, industry, role, stage, applied_on, next_step, next_step_on, url, notes, created_at, updated_at",
+        "id, firm, industry, role, stage, applied_on, next_step, next_step_on, checklist, url, notes, created_at, updated_at",
       )
       .order("created_at");
     if (error) {
