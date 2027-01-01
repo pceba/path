@@ -553,13 +553,41 @@ test("job tailoring, Markdown export, multi-role saved history and v1 migration"
     .click();
   await expect(
     page.getByRole("heading", {
-      name: /Tu última revisión guardada: Analista junior de estrategia \(Consultoría\)/,
+      name: /^Revisión guardada: Analista junior de estrategia \(Consultoría\)$/,
     }),
   ).toBeVisible();
 
-  // Clear all saved reviews.
-  await page.getByRole("button", { name: "Borrar todas" }).click();
+  // Bulk delete requires inline confirmation; Cancelar and Escape preserve saved reviews and return focus.
+  const clearAllButton = page.getByRole("button", { name: "Borrar todas" });
+  await clearAllButton.click();
+  const confirmGroup = page.getByRole("group", {
+    name: "Confirmar borrado de revisiones guardadas",
+  });
+  await expect(confirmGroup).toBeVisible();
+  await expect(
+    confirmGroup.getByText(
+      "¿Borrar las 2 revisiones guardadas en este navegador? No se puede deshacer.",
+    ),
+  ).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("path.cvreview.v2"))).not.toBeNull();
+
+  await confirmGroup.getByRole("button", { name: "Cancelar" }).click();
+  await expect(confirmGroup).toHaveCount(0);
+  await expect(clearAllButton).toBeFocused();
+  expect(await page.evaluate(() => localStorage.getItem("path.cvreview.v2"))).not.toBeNull();
+
+  await clearAllButton.click();
+  await expect(confirmGroup).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(confirmGroup).toHaveCount(0);
+  await expect(clearAllButton).toBeFocused();
+  expect(await page.evaluate(() => localStorage.getItem("path.cvreview.v2"))).not.toBeNull();
+
+  // Confirming bulk deletion removes all saved reviews and moves focus to the empty-state heading.
+  await clearAllButton.click();
+  await confirmGroup.getByRole("button", { name: "Sí, borrar todas" }).click();
   expect(await page.evaluate(() => localStorage.getItem("path.cvreview.v2"))).toBeNull();
+  await expect(page.getByRole("heading", { name: "Aquí aparecerá tu revisión" })).toBeFocused();
 
   // Seed legacy path.cvreview.v1 and verify one-way migration on reload.
   await page.evaluate(() => {
@@ -578,6 +606,7 @@ test("job tailoring, Markdown export, multi-role saved history and v1 migration"
     );
   });
   await page.reload();
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await expect(page.getByText("Revisión migrada desde v1.")).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("path.cvreview.v1"))).toBeNull();
   expect(await page.evaluate(() => localStorage.getItem("path.cvreview.v2"))).toContain(

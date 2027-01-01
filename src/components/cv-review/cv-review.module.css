@@ -149,6 +149,18 @@
   align-items: center;
   gap: var(--space-3);
 }
+.confirmGroup {
+  flex-basis: 100%;
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  min-width: 0;
+}
+.confirmGroup:focus-visible {
+  outline: var(--focus-ring-w) solid var(--color-focus);
+  outline-offset: 4px;
+  border-radius: var(--radius-sm);
+}
 
 /* --- Result: not a box. The next thing to do comes first, then one hairline row per section --- */
 .resultPanel {

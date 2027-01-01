@@ -823,6 +823,19 @@ function SavedBlock({
   onForget: (id: string) => void;
   onForgetAll: () => void;
 }) {
+  const [confirmingForgetAll, setConfirmingForgetAll] = useState(false);
+  const forgetAllTriggerRef = useRef<HTMLButtonElement>(null);
+  const forgetAllConfirmRef = useRef<HTMLDivElement>(null);
+  const shouldReturnForgetAllFocusRef = useRef(false);
+
+  const isConfirmingForgetAll = confirmingForgetAll && savedList.length > 1;
+  const isLatest = active.id === savedList[0]?.id;
+
+  useReturnFocus(isConfirmingForgetAll, forgetAllTriggerRef, undefined, {
+    initialFocusRef: forgetAllConfirmRef,
+    shouldReturnFocus: () => shouldReturnForgetAllFocusRef.current,
+  });
+
   const date = new Date(active.savedAt).toLocaleDateString("es-ES", {
     day: "numeric",
     month: "long",
@@ -835,6 +848,16 @@ function SavedBlock({
     roleLabel: active.roleLabel,
     savedAt: active.savedAt,
   });
+
+  function cancelForgetAll() {
+    shouldReturnForgetAllFocusRef.current = true;
+    setConfirmingForgetAll(false);
+  }
+
+  function resetForgetAll() {
+    shouldReturnForgetAllFocusRef.current = false;
+    setConfirmingForgetAll(false);
+  }
 
   return (
     <section className={styles.resultPanel} aria-labelledby="cv-saved-title">
@@ -853,7 +876,10 @@ function SavedBlock({
                 <Chip
                   key={item.id}
                   pressed={item.id === active.id}
-                  onClick={() => onSelect(item.id)}
+                  onClick={() => {
+                    resetForgetAll();
+                    onSelect(item.id);
+                  }}
                 >
                   {baseLabel} ({shortDateEs(item.savedAt)})
                 </Chip>
@@ -863,7 +889,7 @@ function SavedBlock({
         </div>
       ) : null}
       <h2 id="cv-saved-title" className={styles.resultTitle}>
-        Tu última revisión guardada: {titleLabel}
+        {isLatest ? "Tu última revisión guardada" : "Revisión guardada"}: {titleLabel}
       </h2>
       <p className={styles.muted}>Guardada el {date} en este navegador (sin tu CV ni la oferta).</p>
       <ReviewResult review={active.review} industry={industry} headingId="cv-saved-title" />
@@ -882,13 +908,61 @@ function SavedBlock({
         >
           Descargar (.md)
         </Button>
-        <Button variant="secondary" onClick={() => onForget(active.id)}>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            resetForgetAll();
+            onForget(active.id);
+          }}
+        >
           Borrar copia guardada
         </Button>
         {savedList.length > 1 ? (
-          <Button variant="ghost" onClick={onForgetAll}>
-            Borrar todas
-          </Button>
+          isConfirmingForgetAll ? (
+            <div
+              ref={forgetAllConfirmRef}
+              tabIndex={-1}
+              role="group"
+              aria-label="Confirmar borrado de revisiones guardadas"
+              className={styles.confirmGroup}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  e.preventDefault();
+                  cancelForgetAll();
+                }
+              }}
+            >
+              <p className={styles.muted}>
+                ¿Borrar las {savedList.length} revisiones guardadas en este navegador? No se puede
+                deshacer.
+              </p>
+              <div className={styles.actions}>
+                <Button
+                  variant="danger"
+                  onClick={() => {
+                    resetForgetAll();
+                    onForgetAll();
+                  }}
+                >
+                  Sí, borrar todas
+                </Button>
+                <Button variant="ghost" onClick={cancelForgetAll}>
+                  Cancelar
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <Button
+              ref={forgetAllTriggerRef}
+              variant="ghost"
+              onClick={() => {
+                shouldReturnForgetAllFocusRef.current = false;
+                setConfirmingForgetAll(true);
+              }}
+            >
+              Borrar todas
+            </Button>
+          )
         ) : null}
       </div>
     </section>
