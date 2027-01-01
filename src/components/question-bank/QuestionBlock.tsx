@@ -1,11 +1,7 @@
 import Link from "next/link";
 import { Tag } from "@/components/ui/Tag";
-import {
-  practiceHref,
-  QUESTION_TYPES,
-  rubricOf,
-  type BankQuestion,
-} from "@/lib/question-bank/questions";
+import type { Criterion } from "@/lib/practice/mode-meta";
+import { practiceHref, QUESTION_TYPES, type ClientBankQuestion } from "@/lib/question-bank/helpers";
 import { QuestionRehearsal } from "./QuestionRehearsal";
 import styles from "./question-bank.module.css";
 
@@ -13,9 +9,16 @@ import styles from "./question-bank.module.css";
  * One question with what a good answer covers. On screen the rubric is a list; in print it is a
  * checklist with a 1 to 5 box per criterion, and the «Practicar con IA» link disappears.
  */
-export function QuestionBlock({ q, n }: { q: BankQuestion; n: number }) {
+export function QuestionBlock({
+  q,
+  n,
+  rubric,
+}: {
+  q: ClientBankQuestion;
+  n: number;
+  rubric: readonly Criterion[];
+}) {
   const type = QUESTION_TYPES.find((t) => t.id === q.type);
-  const rubric = rubricOf(q);
   return (
     <li id={q.id} className={styles.block}>
       <article aria-labelledby={`${q.id}-t`} className={styles.inner}>

@@ -2,26 +2,49 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const SOURCE = readFileSync(
-  join(process.cwd(), "src", "components", "question-bank", "QuestionRehearsal.tsx"),
-  "utf8",
-);
+const readSource = (...segments: string[]) =>
+  readFileSync(join(process.cwd(), ...segments), "utf8");
 
-const INTERACTIVE_SOURCE = readFileSync(
-  join(process.cwd(), "src", "components", "question-bank", "QuestionBankInteractive.tsx"),
-  "utf8",
-);
+const CLIENT_BOUNDARY_FILES: readonly { name: string; source: string }[] = [
+  {
+    name: "QuestionRehearsal.tsx",
+    source: readSource("src", "components", "question-bank", "QuestionRehearsal.tsx"),
+  },
+  {
+    name: "QuestionBankInteractive.tsx",
+    source: readSource("src", "components", "question-bank", "QuestionBankInteractive.tsx"),
+  },
+  {
+    name: "QuestionBank.tsx",
+    source: readSource("src", "components", "question-bank", "QuestionBank.tsx"),
+  },
+  {
+    name: "QuestionBankClient.tsx",
+    source: readSource("src", "components", "question-bank", "QuestionBankClient.tsx"),
+  },
+  {
+    name: "QuestionBlock.tsx",
+    source: readSource("src", "components", "question-bank", "QuestionBlock.tsx"),
+  },
+  {
+    name: "PracticeAppFromParams.tsx",
+    source: readSource("src", "components", "practice", "PracticeAppFromParams.tsx"),
+  },
+];
 
-describe("QuestionRehearsal client bundle boundary", () => {
-  it("does not import question-bank data or AI practice prompt modules", () => {
-    expect(SOURCE).not.toMatch(/from\s+["']@\/lib\/question-bank\/questions["']/);
-    expect(SOURCE).not.toMatch(/from\s+["']@\/lib\/practice\/modes["']/);
-    expect(SOURCE).not.toMatch(/from\s+["']@\/lib\/practice\/demo["']/);
-  });
+const FORBIDDEN_IMPORTS: readonly { label: string; pattern: RegExp }[] = [
+  { label: "@/lib/question-bank/questions", pattern: /@\/lib\/question-bank\/questions["']/ },
+  { label: "@/lib/practice/modes", pattern: /@\/lib\/practice\/modes["']/ },
+  { label: "@/lib/practice/demo", pattern: /@\/lib\/practice\/demo["']/ },
+  { label: "content/catalog", pattern: /content\/catalog["']/ },
+];
 
-  it("keeps QuestionBankInteractive free of question-bank data and AI practice prompt modules", () => {
-    expect(INTERACTIVE_SOURCE).not.toMatch(/from\s+["']@\/lib\/question-bank\/questions["']/);
-    expect(INTERACTIVE_SOURCE).not.toMatch(/from\s+["']@\/lib\/practice\/modes["']/);
-    expect(INTERACTIVE_SOURCE).not.toMatch(/from\s+["']@\/lib\/practice\/demo["']/);
-  });
+describe("Question bank client bundle boundaries", () => {
+  for (const { name, source } of CLIENT_BOUNDARY_FILES) {
+    it(`keeps ${name} free of server question-bank, AI practice prompt/demo, and full catalog modules`, () => {
+      for (const { label, pattern } of FORBIDDEN_IMPORTS) {
+        expect(source, `${name} must not import ${label}`).not.toMatch(pattern);
+      }
+    });
+  }
 });

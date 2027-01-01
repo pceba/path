@@ -10,22 +10,24 @@ import { Notice } from "@/components/ui/Notice";
 import { Page } from "@/components/ui/Page";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ROUTES } from "@/components/ui/site-data";
+import type { Criterion, ModeId } from "@/lib/practice/mode-meta";
 import {
   bankHref,
   countByType,
   filterQuestions,
   hasOwnQuestions,
   QUESTION_TYPES,
+  type ClientBankQuestion,
   type QuestionType,
-} from "@/lib/question-bank/questions";
-import { INDUSTRIES, industryHref, type Industry } from "../../../content/catalog";
+} from "@/lib/question-bank/helpers";
+import { INDUSTRY_META, industryHref, type IndustryMeta } from "../../../content/catalog-meta";
 import { QuestionBankInteractive } from "./QuestionBankInteractive";
 import { QuestionBlock } from "./QuestionBlock";
 import styles from "./question-bank.module.css";
 
 export type BankParams = { industria?: string; tipo?: string; q?: string };
 
-const label = (i: Industry) => i.short ?? i.title;
+const label = (i: IndustryMeta) => i.short ?? i.title;
 
 /**
  * The bank page body. Filter chips and search stay synced with `?industria=&tipo=&q=` on the
@@ -38,14 +40,18 @@ export function QuestionBank({
   industry,
   type,
   text,
+  questions: allQuestions,
+  rubricsByMode,
   onSelectIndustry,
   onSelectType,
   onSearchSubmit,
   onClearAll,
 }: {
-  industry?: Industry;
+  industry?: IndustryMeta;
   type?: QuestionType;
   text: string;
+  questions: readonly ClientBankQuestion[];
+  rubricsByMode: Record<ModeId, readonly Criterion[]>;
   onSelectIndustry?: (slug: string | undefined) => void;
   onSelectType?: (type: QuestionType | undefined) => void;
   onSearchSubmit?: (text: string) => void;
@@ -53,8 +59,8 @@ export function QuestionBank({
 }) {
   const base = ROUTES.questionBank;
   const active = { industria: industry?.slug, tipo: type, q: text || undefined };
-  const questions = filterQuestions({ industry: industry?.slug, type, text });
-  const counts = countByType(industry?.slug);
+  const questions = filterQuestions({ industry: industry?.slug, type, text }, allQuestions);
+  const counts = countByType(industry?.slug, allQuestions);
   const activeCount = [industry, type, text].filter(Boolean).length;
   const typeLabel = QUESTION_TYPES.find((t) => t.id === type)?.plural.toLowerCase();
 
@@ -92,11 +98,11 @@ export function QuestionBank({
       .filter((q) => q.type === t.id)
       .map((q) => ({
         id: q.id,
-        node: <QuestionBlock key={q.id} q={q} n={++n} />,
+        node: <QuestionBlock key={q.id} q={q} n={++n} rubric={rubricsByMode[q.mode]} />,
       })),
   })).filter((g) => g.items.length > 0);
 
-  const ownless = industry ? !hasOwnQuestions(industry.slug) : false;
+  const ownless = industry ? !hasOwnQuestions(industry.slug, allQuestions) : false;
 
   const searchForm = (
     <form
@@ -136,7 +142,7 @@ export function QuestionBank({
         >
           Todas
         </Chip>
-        {INDUSTRIES.map((i) => (
+        {INDUSTRY_META.map((i) => (
           <Chip
             key={i.slug}
             href={bankHref(base, { ...active, industria: i.slug })}
