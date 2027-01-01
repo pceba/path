@@ -1,8 +1,12 @@
+"use client";
+
 import Link from "next/link";
 import { guideBySlug, type IndustryOption } from "@/lib/cv-review/industries";
 import { LEVEL_LABELS, type Level, type Review } from "@/lib/cv-review/review";
 import { SECTION_LABELS } from "@/lib/cv-review/sections";
+import { Button } from "@/components/ui/Button";
 import { Tag, type TagTone } from "@/components/ui/Tag";
+import { toast } from "@/components/ui/Toast";
 import styles from "./cv-review.module.css";
 
 const LEVEL_TONE: Record<Level, TagTone> = {
@@ -10,6 +14,19 @@ const LEVEL_TONE: Record<Level, TagTone> = {
   improve: "warning",
   missing: "danger",
 };
+
+async function copyRewriteToClipboard(suggestion: string): Promise<void> {
+  if (typeof navigator === "undefined" || !navigator.clipboard?.writeText) {
+    toast("Tu navegador no permite copiar automáticamente. Selecciona el texto manualmente.");
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(suggestion);
+    toast("Sugerencia copiada al portapapeles");
+  } catch {
+    toast("No se ha podido copiar al portapapeles. Selecciona el texto manualmente.");
+  }
+}
 
 /** The review as one card per section: a level (always with its words), the why, concrete fixes. */
 export function ReviewResult({
@@ -92,6 +109,39 @@ export function ReviewResult({
                     <li key={f}>{f}</li>
                   ))}
                 </ul>
+              ) : null}
+              {s.rewrites?.length ? (
+                <div className={styles.rewrites}>
+                  <h4 className={styles.rewritesTitle}>Antes y después</h4>
+                  <ul className={styles.rewriteList}>
+                    {s.rewrites.map((rw, idx) => (
+                      <li key={`${rw.before}-${idx}`} className={styles.rewriteItem}>
+                        <div className={styles.rewriteGrid}>
+                          <div className={styles.rewriteBefore}>
+                            <p className={styles.rewriteBeforeLabel}>Antes</p>
+                            <p className={styles.rewriteText}>{rw.before}</p>
+                          </div>
+                          <div className={styles.rewriteAfter}>
+                            <p className={styles.rewriteAfterLabel}>Después</p>
+                            <p className={styles.rewriteTextStrong}>{rw.after}</p>
+                          </div>
+                        </div>
+                        <div className={styles.rewriteFooter}>
+                          <p className={styles.rewriteWhy}>
+                            <strong>Por qué mejora:</strong> {rw.why}
+                          </p>
+                          <Button
+                            variant="secondary"
+                            aria-label={`Copiar sugerencia ${idx + 1} de ${SECTION_LABELS[s.id]}`}
+                            onClick={() => void copyRewriteToClipboard(rw.after)}
+                          >
+                            Copiar sugerencia
+                          </Button>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ) : null}
               {guide ? (
                 <p className={styles.guideLink}>

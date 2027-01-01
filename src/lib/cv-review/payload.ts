@@ -4,7 +4,7 @@
  * request builder except the model name and your key, which goes in a header).
  */
 import type { IndustryOption } from "./industries";
-import { reviewPromptV2 } from "./prompts/review.v2";
+import { reviewPromptV3 } from "./prompts/review.v3";
 import { redactSections, type RedactionCounts, NO_REMOVALS } from "./redact";
 import { SECTION_IDS, SECTION_LABELS, type CvSections, type SectionId } from "./sections";
 
@@ -68,7 +68,7 @@ export function buildPayload(input: ReviewInput): ReviewPayload {
     : cvBlock;
 
   return {
-    system: reviewPromptV2(input.industry, { hasJobDescription }),
+    system: reviewPromptV3(input.industry, { hasJobDescription }),
     userText,
     sent,
     counts,

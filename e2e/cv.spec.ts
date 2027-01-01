@@ -585,3 +585,78 @@ test("job tailoring, Markdown export, multi-role saved history and v1 migration"
   );
   await axe(page, "saved-history-and-migration");
 });
+
+test("before-and-after bullet rewrites render, copy with toast feedback, persist across reload, and pass axe", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => {});
+  const reviewWithRewrites = {
+    ...REVIEW,
+    secciones: [
+      {
+        id: "formacion",
+        nivel: "bien",
+        comentario: "Formación clara y ordenada por fechas.",
+        mejoras: ["Añade la nota media solo si es alta."],
+        reescrituras: [],
+        guia: "proceso",
+      },
+      {
+        id: "experiencia",
+        nivel: "mejorable",
+        comentario: "«Limpieza y análisis con SQL y Python» no dice cuánto ni para qué.",
+        mejoras: ["Cuantifica el volumen de datos o el resultado."],
+        reescrituras: [
+          {
+            antes: "Limpieza y análisis con SQL y Python.",
+            despues:
+              "Depuré y analicé tablas operativas con SQL y Python para elaborar informes semanales del equipo.",
+            motivo: "Arranca con verbos de acción y aclara el entregable sin inventar cifras.",
+          },
+        ],
+        guia: "cv-y-carta",
+      },
+    ],
+  };
+
+  await mockGemini(page, { reply: JSON.stringify(reviewWithRewrites) });
+  await page.goto("/preparacion/cv/revisar");
+  await loadCv(page);
+  await pickConsulting(page);
+  await saveKey(page);
+  await sendButton(page).click();
+
+  const result = page.getByRole("region", { name: /Tu revisión: Consultoría/ });
+  await expect(result).toBeVisible();
+  // Only Experiencia has rewrites; Formación hides the rewrite block cleanly.
+  await expect(result.getByRole("heading", { level: 4, name: "Antes y después" })).toHaveCount(1);
+  await expect(result.getByText("Limpieza y análisis con SQL y Python.")).toBeVisible();
+  await expect(
+    result.getByText(
+      "Depuré y analicé tablas operativas con SQL y Python para elaborar informes semanales del equipo.",
+    ),
+  ).toBeVisible();
+  await expect(
+    result.getByText("Arranca con verbos de acción y aclara el entregable sin inventar cifras."),
+  ).toBeVisible();
+
+  // Copy button triggers accessible toast confirmation.
+  const copyBtn = result.getByRole("button", { name: /Copiar sugerencia 1 de Experiencia/ });
+  await copyBtn.click();
+  await expect(page.getByText("Sugerencia copiada al portapapeles")).toBeVisible();
+
+  // Save and reload: rewrites persist in path.cvreview.v2 and render cleanly.
+  await result.getByRole("button", { name: "Guardar esta revisión en este navegador" }).click();
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: /Tu última revisión guardada: Consultoría/ }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { level: 4, name: "Antes y después" })).toHaveCount(1);
+  await expect(
+    page.getByText(
+      "Depuré y analicé tablas operativas con SQL y Python para elaborar informes semanales del equipo.",
+    ),
+  ).toBeVisible();
+  await axe(page, "reviewed-with-rewrites");
+});
