@@ -318,7 +318,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Start local Supabase
-        run: npx supabase start
+        run: npx supabase start --exclude studio,mailpit,edge-runtime,logflare,vector,realtime,storage-api,imgproxy,postgres-meta,supavisor
       - name: Apply every migration from scratch
         run: npx supabase db reset
       - name: pgTAP (anon, user A vs user B, postings, erasure)
