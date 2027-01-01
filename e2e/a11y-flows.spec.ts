@@ -298,22 +298,18 @@ test.describe("interactive tools focus retention", () => {
 
   test("StudyCockpit local reset confirmation transfers and returns focus", async ({ page }) => {
     await page.goto("/estudio");
-    const resetTrigger = page.getByRole("button", { name: "Reiniciar estudio local" });
+    const resetTrigger = page.getByRole("button", { name: "Reiniciar estudio" });
     await resetTrigger.click();
     expect(await focusedName(page), "focus inside study reset confirmation").toBe(
       "Confirmar borrado local",
     );
 
     await page.getByRole("button", { name: "Cancelar" }).click();
-    expect(await focusedName(page), "focus after cancelling study reset").toBe(
-      "Reiniciar estudio local",
-    );
+    expect(await focusedName(page), "focus after cancelling study reset").toBe("Reiniciar estudio");
 
     await resetTrigger.click();
-    await page.getByRole("button", { name: "Sí, borrar estudio local" }).click();
-    expect(await focusedName(page), "focus after confirming study reset").toBe(
-      "Reiniciar estudio local",
-    );
+    await page.getByRole("button", { name: "Sí, borrar estudio" }).click();
+    expect(await focusedName(page), "focus after confirming study reset").toBe("Reiniciar estudio");
   });
 
   test("QuestionRehearsal inner close button returns focus to toggle button", async ({ page }) => {

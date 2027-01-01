@@ -13,7 +13,7 @@ import { resolveIndustryMeta } from "../../../../content/catalog-meta";
 export const metadata: Metadata = {
   title: "Tu encaje",
   description:
-    "Sube tu CV, lo leemos en tu navegador y te ordenamos las ofertas. Sin cuenta y sin subir nada.",
+    "Sube tu CV y te ordenamos las ofertas que mejor encajan contigo, sin subir tus archivos a ningún servidor.",
 };
 
 type Search = Promise<{ industria?: string | string[] }>;

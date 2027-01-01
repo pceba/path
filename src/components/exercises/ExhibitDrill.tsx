@@ -539,7 +539,7 @@ export function ExhibitDrill() {
           ) : null}
         </div>
         <span className={styles.localPill} data-testid="exhibit-local-progress">
-          Dominados en este navegador: {localProgress.masteredIds.length}/{EXHIBITS.length}
+          Dominados: {localProgress.masteredIds.length}/{EXHIBITS.length}
         </span>
       </div>
 

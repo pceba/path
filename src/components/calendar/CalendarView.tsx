@@ -418,7 +418,7 @@ function CalendarBody({
     if (result.watched) {
       if (result.persisted) {
         toast(
-          "Guardado solo en este navegador. Si quieres avisos por email, configura las alertas semanales.",
+          "Programa añadido a tu lista. Si quieres avisos por email, configura las alertas semanales.",
         );
       } else {
         toast(
@@ -431,10 +431,10 @@ function CalendarBody({
     }
     announce(
       nextCount === 0
-        ? "No sigues ningún programa en este navegador."
+        ? "No sigues ningún programa."
         : nextCount === 1
-          ? "Sigues 1 programa en este navegador."
-          : `Sigues ${nextCount} programas en este navegador.`,
+          ? "Sigues 1 programa."
+          : `Sigues ${nextCount} programas.`,
       "polite",
     );
   };
@@ -499,9 +499,7 @@ function CalendarBody({
           <div className={styles.watchBar} role="region" aria-label="Programas seguidos">
             <div className={styles.watchCopy}>
               <p className={styles.watchSummary}>
-                {watchedCount === 1
-                  ? "Sigues 1 programa en este navegador."
-                  : `Sigues ${watchedCount} programas en este navegador.`}
+                {watchedCount === 1 ? "Sigues 1 programa." : `Sigues ${watchedCount} programas.`}
               </p>
               <p className={styles.watchHint}>
                 Esta lista se guarda solo en tu navegador y no envía correos. Al configurar las

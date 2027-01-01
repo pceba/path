@@ -267,7 +267,7 @@ test("bookmarks persist across reloads, announce status, and filter under Guarda
   const savedBtn = first.getByRole("button", { name: "Guardada", exact: true });
   await expect(savedBtn).toHaveAttribute("data-bookmarked", "true");
   await expect(savedBtn).not.toHaveAttribute("aria-pressed");
-  await expect(polite).toHaveText("Pregunta guardada en este navegador.");
+  await expect(polite).toHaveText("Pregunta guardada.");
   await expect(page.getByTestId("readiness-bookmarked-count")).toHaveText("Guardadas: 1");
 
   await page.reload();

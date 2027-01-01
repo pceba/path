@@ -100,10 +100,7 @@ export function QuestionRehearsal({
 
   function handleToggleBookmark() {
     const nextBookmarked = toggleQuestionBookmark(questionId);
-    announce(
-      nextBookmarked ? "Pregunta guardada en este navegador." : "Pregunta quitada de guardadas.",
-      "polite",
-    );
+    announce(nextBookmarked ? "Pregunta guardada." : "Pregunta quitada de guardadas.", "polite");
   }
 
   function handleResetTimer() {
@@ -122,7 +119,7 @@ export function QuestionRehearsal({
     if (!result) return;
     setRunning(false);
     setJustSaved(true);
-    announce("Autoevaluación guardada en este navegador.", "polite");
+    announce("Autoevaluación guardada.", "polite");
   }
 
   const ratedValues = rubric
@@ -203,7 +200,7 @@ export function QuestionRehearsal({
 
           <div className={styles.notesBlock}>
             <label htmlFor={notesId} className={styles.notesLabel}>
-              Tu esquema rápido (privado, solo en esta pestaña)
+              Tu esquema rápido
             </label>
             <textarea
               id={notesId}
@@ -261,9 +258,7 @@ export function QuestionRehearsal({
             </Button>
           </div>
 
-          {justSaved ? (
-            <p className={styles.savedNote}>Autoevaluación guardada en este navegador.</p>
-          ) : null}
+          {justSaved ? <p className={styles.savedNote}>Autoevaluación guardada.</p> : null}
         </div>
       ) : null}
     </div>

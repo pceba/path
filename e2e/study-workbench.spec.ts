@@ -242,14 +242,14 @@ test.describe("active learning reading workbench and /estudio cockpit", () => {
 
     // Download JSON backup.
     const downloadPromise = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Descargar copia local (JSON)" }).click();
+    await page.getByRole("button", { name: "Descargar copia (JSON)" }).click();
     const download = await downloadPromise;
     const downloadPath = await download.path();
     expect(downloadPath).toBeTruthy();
 
     // Reset local data.
-    await page.getByRole("button", { name: "Reiniciar estudio local" }).click();
-    await page.getByRole("button", { name: "Sí, borrar estudio local" }).click();
+    await page.getByRole("button", { name: "Reiniciar estudio" }).click();
+    await page.getByRole("button", { name: "Sí, borrar estudio" }).click();
     await expect(page.getByText("0 de 9 pasos completados")).toBeVisible();
     await expect(page.getByText("Apunte restaurable de consultoría")).toBeHidden();
 
@@ -273,9 +273,7 @@ test.describe("active learning reading workbench and /estudio cockpit", () => {
     await expect(restoreRegion.getByText("Capítulos leídos", { exact: true })).toBeVisible();
     await restoreRegion.getByRole("button", { name: "Sí, restaurar copia" }).click();
 
-    await expect(
-      page.getByRole("status").filter({ hasText: /Copia local restaurada/i }),
-    ).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: /Copia restaurada/i })).toBeVisible();
     await expect(page.getByText("6 de 6 pasos completados")).toBeVisible();
     await expect(page.getByText("Apunte restaurable de consultoría")).toBeVisible();
   });

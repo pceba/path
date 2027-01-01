@@ -56,7 +56,7 @@ const COLLABORATION_FORMATS = [
   {
     index: "4",
     title: "Piloto de primavera",
-    body: "Formato de prueba sin coste esta primavera para cinco organizaciones seleccionadas. Publicamos tu programa o evento etiquetado, medimos el resultado en servidor y cerramos con un informe agregado.",
+    body: "Formato de prueba sin coste esta primavera para cinco organizaciones seleccionadas. Publicamos tu programa o evento etiquetado y cerramos con un informe agregado.",
     detail:
       "Las tarifas públicas de la siguiente temporada se publicarán aquí tras evaluar los pilotos.",
   },
@@ -80,11 +80,11 @@ const REPORT_DELIVERABLES = [
   {
     index: "1",
     title: "Vistas agregadas de la página de industria",
-    body: "Recuento agregado en servidor de las visitas a la página donde ha aparecido tu bloque patrocinado, sin cookies ni seguimiento individual.",
+    body: "Recuento agregado de las visitas a la página donde ha aparecido tu bloque patrocinado.",
   },
   {
     index: "2",
-    title: "Clics al enlace oficial medidos en servidor",
+    title: "Clics al enlace oficial",
     body: "Número total de clics hacia tu página oficial de convocatoria o evento, medidos de forma transparente en el salto saliente.",
   },
   {
@@ -110,7 +110,7 @@ export default function ParaEmpresasPage() {
       <PageHeader
         eyebrow="Para empresas y organizaciones"
         title="Llega a estudiantes que preparan tus procesos en España"
-        lead="Path es una guía gratuita y con fuentes para empezar una carrera. Los estudiantes leen y practican siempre gratis; las empresas y organizaciones financian el proyecto con visibilidad contextual, etiquetada y separada del contenido editorial, sin cookies ni rastreo."
+        lead="Path es una guía gratuita y con fuentes para empezar una carrera. Los estudiantes leen y practican siempre gratis; las empresas y organizaciones financian el proyecto con visibilidad contextual, etiquetada y separada del contenido editorial."
         actions={
           <>
             {mailtoHref ? (
@@ -154,9 +154,8 @@ export default function ParaEmpresasPage() {
             </h2>
             <p className={styles.industriesNote}>
               No publicamos estimaciones ni cifras infladas. Durante la llamada del piloto
-              compartimos contigo los contadores agregados en servidor de cada industria y el
-              volumen de suscriptores que han declarado interés en tu sector, sin perfilado ni venta
-              de datos.
+              compartimos contigo las visitas agregadas de cada industria y el volumen de
+              suscriptores que han declarado interés en tu sector.
             </p>
           </div>
           <ul className={styles.industryList}>
@@ -300,8 +299,7 @@ export default function ParaEmpresasPage() {
               </h2>
               <p className={styles.ctaLead}>
                 Revisamos contigo las cifras agregadas vigentes de tu industria, valoramos si encaja
-                un piloto gratuito esta primavera y respondemos cualquier duda sobre cómo medimos
-                sin rastreo.
+                un piloto gratuito esta primavera y resolvemos cualquier duda sobre el formato.
               </p>
             </div>
 

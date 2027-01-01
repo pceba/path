@@ -281,7 +281,7 @@ export function PracticeApp({
   }
 
   function missingKeyMessage(): string {
-    return `No hay ninguna clave de ${PROVIDERS[provider].label} guardada en este navegador. Guarda tu clave para continuar.`;
+    return `No hay ninguna clave de ${PROVIDERS[provider].label} guardada. Guarda tu clave para continuar.`;
   }
 
   /** Asks the model for the next reply to `history` and appends it. */
@@ -852,8 +852,8 @@ export function PracticeApp({
                 )}
                 {saved === "yes" ? (
                   <p className={styles.muted} role="status">
-                    Puntuaciones guardadas en este navegador (sin la conversación). Las ves y las
-                    borras en «Tu progreso», más abajo.
+                    Puntuaciones guardadas (sin la conversación). Las ves y las borras en «Tu
+                    progreso», más abajo.
                   </p>
                 ) : saved === "no" ? (
                   <p className={styles.muted} role="status">

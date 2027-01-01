@@ -372,9 +372,7 @@ export function ChapterNotesPanel({ noteKey, title, href }: StudyToolbarProps) {
 
       <div className={styles.panelFooter}>
         <p className={styles.status} role="status" aria-live="polite">
-          {showSavedStatus
-            ? "Guardado en este navegador"
-            : "Tus notas se guardan solo en este navegador"}
+          {showSavedStatus ? "Guardado" : "Tus notas se guardan solo en este navegador"}
         </p>
 
         <div className={styles.panelActions}>

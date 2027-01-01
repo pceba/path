@@ -328,7 +328,7 @@ export function Encaje({
       setStatus({
         tone: "status",
         text: found
-          ? "Hemos leído tu CV en este navegador. Revisa lo detectado y corrígelo."
+          ? "Hemos leído tu CV. Revisa lo detectado y corrígelo."
           : "No hemos detectado nada en el CV. Si es un PDF escaneado, prueba con un DOCX o TXT, o rellena los campos a mano.",
       });
     } catch (error) {
@@ -366,9 +366,7 @@ export function Encaje({
     setFileName(null);
     setStatus({
       tone: "status",
-      text: many
-        ? "Hemos borrado tus perfiles de este navegador."
-        : "Hemos borrado tu perfil de este navegador.",
+      text: many ? "Hemos borrado tus perfiles." : "Hemos borrado tu perfil.",
     });
   }
 
@@ -490,8 +488,8 @@ export function Encaje({
       >
         <p className={styles.privacy}>
           <strong>Tu CV no sale de tu navegador.</strong> Lo leemos aquí mismo, en tu dispositivo, y
-          no se envía ni se guarda en ningún servidor. Solo guardamos en este navegador los datos
-          del perfil que ves abajo, y puedes borrarlos cuando quieras.
+          no se envía ni se guarda en ningún servidor. Solo guardamos los datos del perfil que ves
+          abajo, y puedes borrarlos cuando quieras.
         </p>
         <CvDrop
           id={fileId}
@@ -503,7 +501,7 @@ export function Encaje({
         />
         {readingCv ? (
           <p className={styles.help} role="status">
-            Leyendo tu CV en este navegador…
+            Leyendo tu CV…
           </p>
         ) : status ? (
           <Notice tone={status.tone}>{status.text}</Notice>
@@ -615,8 +613,8 @@ export function Encaje({
           >
             <p className={styles.help}>
               {book.profiles.length > 1
-                ? `¿Borrar tus ${book.profiles.length} perfiles de este navegador? No se puede deshacer.`
-                : "¿Borrar tu perfil de este navegador? No se puede deshacer."}
+                ? `¿Borrar tus ${book.profiles.length} perfiles? No se puede deshacer.`
+                : "¿Borrar tu perfil? No se puede deshacer."}
             </p>
             <div className={styles.actions}>
               <Button type="button" variant="danger" onClick={forget}>
@@ -645,8 +643,8 @@ export function Encaje({
               onClick={() => setConfirmingForget(true)}
             >
               {book.profiles.length > 1
-                ? `Borrar mis ${book.profiles.length} perfiles de este navegador`
-                : "Borrar mi perfil de este navegador"}
+                ? `Borrar mis ${book.profiles.length} perfiles`
+                : "Borrar mi perfil"}
             </Button>
           </div>
         )}
@@ -708,7 +706,7 @@ export function Encaje({
         ) : null}
         {!loadError && !engineError && ranking ? (
           <p className={styles.help} role="status">
-            Ordenando las ofertas en tu navegador…
+            Ordenando las ofertas…
           </p>
         ) : null}
         {!loadError && !engineError && postings.length === 0 ? (
@@ -783,13 +781,11 @@ export function Encaje({
         <p className={styles.meta}>
           {signedIn ? (
             <>
-              Tu perfil se guarda solo en este navegador. Desde tu cuenta puedes{" "}
-              <Link href="/cuenta/alertas">activar alertas</Link> y{" "}
+              Desde tu cuenta puedes <Link href="/cuenta/alertas">activar alertas</Link> y{" "}
               <Link href="/candidaturas">sincronizar tus candidaturas</Link>.
             </>
           ) : (
             <>
-              Tu perfil se guarda solo en este navegador.{" "}
               <Link href="/entrar?modo=crear">Crea una cuenta</Link> gratis para activar alertas de
               ofertas y sincronizar tus candidaturas.
             </>

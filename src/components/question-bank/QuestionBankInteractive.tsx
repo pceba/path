@@ -31,7 +31,7 @@ const STATUS_EMPTY_COPY: Record<
 > = {
   "sin-ensayar": {
     title: "Ya has ensayado todas estas preguntas",
-    body: "Todas las preguntas de esta lista tienen ya una autoevaluación guardada en este navegador.",
+    body: "Todas las preguntas de esta lista tienen ya una autoevaluación guardada.",
   },
   "por-repasar": {
     title: "No tienes preguntas por repasar",

@@ -10,7 +10,7 @@ import styles from "./empezar.module.css";
 export const metadata: Metadata = {
   title: "¿En qué punto estás?",
   description:
-    "Cuéntanos en qué punto estás y te llevamos a la página que te sirve: diagnóstico, encaje con tu CV, preparación o comunidad. Sin cuenta y sin guardar nada.",
+    "Cuéntanos en qué punto estás y te llevamos a la página que te sirve: diagnóstico, encaje con tu CV, preparación o comunidad.",
 };
 
 /**
@@ -22,13 +22,13 @@ const EXITS: readonly SceneCard[] = [
   {
     title: "No sé qué industria encaja conmigo",
     eyebrow: "Diagnóstico",
-    text: "Ocho preguntas para ordenar las industrias según tú. No guardamos tus respuestas.",
+    text: "Ocho preguntas para ordenar las industrias según tú.",
     href: ROUTES.diagnostic,
   },
   {
     title: "Ya tengo CV y busco ofertas",
     eyebrow: "Encaje",
-    text: "Tu CV frente a industrias y ofertas. Se procesa en tu navegador y no sale de él.",
+    text: "Compara tu CV con las industrias y ofertas activas.",
     href: ROUTES.fit,
   },
   {
@@ -46,7 +46,7 @@ const EXITS: readonly SceneCard[] = [
   {
     title: "Quiero un plan de estudio por fechas",
     eyebrow: "Mi estudio",
-    text: "Elige tu industria, fija la fecha objetivo y guarda tu avance en este navegador.",
+    text: "Elige tu industria, fija tu fecha objetivo y organiza tu avance.",
     href: ROUTES.study,
   },
 ];

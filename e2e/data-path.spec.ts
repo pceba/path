@@ -29,7 +29,7 @@ test("/encaje ranks real-shaped rows and explains each one", async ({ page }) =>
   const cv = path.join(__dirname, "fixtures", "cv_lucia_ficticia.txt");
   await page.getByLabel("Archivo PDF, DOCX o TXT").setInputFiles(cv);
   await expect(
-    page.getByRole("main").getByText("Hemos leído tu CV en este navegador"),
+    page.getByRole("main").getByText("Hemos leído tu CV. Revisa lo detectado y corrígelo."),
   ).toBeVisible();
   await page.getByLabel("Puestos que buscas").fill("analyst");
 

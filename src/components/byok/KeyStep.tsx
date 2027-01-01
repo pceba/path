@@ -74,7 +74,7 @@ export function KeyStep({
     const persisted = storeKey(provider, key, remember);
     setDraft("");
     if (persisted) {
-      toast(remember ? "Clave guardada en este navegador" : "Clave guardada para esta pestaña");
+      toast(remember ? "Clave guardada para próximas visitas" : "Clave guardada para esta pestaña");
     } else {
       toast("Tu navegador no deja guardar la clave. Funcionará hasta que recargues.");
     }
@@ -108,7 +108,7 @@ export function KeyStep({
             Clave guardada <code>{maskKey(stored.key)}</code>
             <span className={styles.muted}>
               {stored.storage === "local"
-                ? ", recordada en este navegador"
+                ? ", recordada entre visitas"
                 : stored.storage === "memory"
                   ? ", solo hasta que recargues"
                   : ", solo en esta pestaña"}
@@ -121,7 +121,7 @@ export function KeyStep({
             onClick={() => {
               pendingFocusRef.current = true;
               removeKey(provider);
-              toast("Clave borrada de este navegador");
+              toast("Clave borrada");
             }}
           >
             Borrar clave
@@ -159,7 +159,7 @@ export function KeyStep({
             disabled={disabled}
             onChange={(e) => setRemember(e.target.checked)}
           >
-            Recordar en este navegador
+            Recordar entre visitas
           </Checkbox>
           <Button onClick={save} disabled={disabled || !draft.trim()}>
             Guardar clave

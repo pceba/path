@@ -212,7 +212,7 @@ test.describe("case types and one choose-one pattern", () => {
     await expect(page.getByRole("heading", { name: "Feedback de la sesión" })).toBeVisible();
     expect(calls.some((c) => c.includes("diagnostico"))).toBe(true);
 
-    await expect(page.getByText("Puntuaciones guardadas en este navegador")).toBeVisible();
+    await expect(page.getByText("Puntuaciones guardadas (sin la conversación).")).toBeVisible();
     const stored = JSON.parse(
       (await page.evaluate((k) => localStorage.getItem(k), HISTORY_KEY)) ?? "[]",
     );
@@ -643,7 +643,7 @@ test.describe("session state hardening", () => {
 
     // KeyStep key input, remember checkbox, and save button remain disabled during chat.
     await expect(page.getByLabel("Clave de Google Gemini")).toBeDisabled();
-    await expect(page.getByLabel("Recordar en este navegador")).toBeDisabled();
+    await expect(page.getByLabel("Recordar entre visitas")).toBeDisabled();
     await expect(page.getByRole("button", { name: "Guardar clave" })).toBeDisabled();
 
     // Clicking "Terminar y pedir feedback" without a key also shows the Spanish alert notice.

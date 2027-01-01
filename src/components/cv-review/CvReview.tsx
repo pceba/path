@@ -222,7 +222,7 @@ export function CvReview({
     setError(null);
     setStatus(
       hasText(next)
-        ? { tone: "status", text: "Hemos leído tu CV en este navegador. No se ha enviado nada." }
+        ? { tone: "status", text: "Hemos leído tu CV. No se ha enviado nada." }
         : {
             tone: "alert",
             text: "No hemos encontrado texto. Si es un PDF escaneado, prueba con un DOCX o TXT, o pega el texto.",
@@ -353,7 +353,7 @@ export function CvReview({
       toast(
         savedList.length >= MAX_SAVED_REVIEWS
           ? `Revisión guardada (se mantienen las ${MAX_SAVED_REVIEWS} más recientes)`
-          : "Revisión guardada en este navegador",
+          : "Revisión guardada",
       );
     } else {
       toast("Tu navegador no deja guardar. La revisión sigue aquí hasta que cierres la página.");
@@ -366,7 +366,7 @@ export function CvReview({
     setSavedOverride(nextList);
     if (currentSavedId === id) setCurrentSavedId(null);
     if (selectedSavedId === id) setSelectedSavedId(nextList[0]?.id ?? null);
-    toast("Revisión borrada de este navegador");
+    toast("Revisión borrada");
   }
 
   function forgetAllSaved() {
@@ -433,7 +433,7 @@ export function CvReview({
           </details>
           {readingCv ? (
             <p className={styles.muted} role="status">
-              Leyendo tu CV en este navegador…
+              Leyendo tu CV…
             </p>
           ) : status ? (
             <Notice tone={status.tone}>{status.text}</Notice>
@@ -631,8 +631,8 @@ export function CvReview({
                   </details>
                   <p className={styles.sendTo}>
                     <strong>Destino:</strong> {providerLabel} (
-                    <code>{PROVIDERS[provider].host}</code>), modelo <code>{model}</code>. Va
-                    directo desde tu navegador, con tu clave; Path no lo ve.
+                    <code>{PROVIDERS[provider].host}</code>), modelo <code>{model}</code>. Se envía
+                    con tu clave; Path no lo ve.
                   </p>
                 </>
               ) : (
@@ -764,13 +764,13 @@ export function CvReview({
                   </>
                 ) : (
                   <Button ref={saveBtnRef} variant="secondary" onClick={save}>
-                    Guardar esta revisión en este navegador
+                    Guardar esta revisión
                   </Button>
                 )}
               </div>
               {isSaved ? (
                 <p className={styles.muted} role="status">
-                  Guardada solo en este navegador (sin tu CV ni la oferta).
+                  Guardada (sin tu CV ni la oferta).
                 </p>
               ) : (
                 <p className={styles.muted}>
@@ -865,7 +865,7 @@ function SavedBlock({
       <h2 id="cv-saved-title" className={styles.resultTitle}>
         Tu última revisión guardada: {titleLabel}
       </h2>
-      <p className={styles.muted}>Guardada el {date} en este navegador (sin tu CV ni la oferta).</p>
+      <p className={styles.muted}>Guardada el {date} (sin tu CV ni la oferta).</p>
       <ReviewResult review={active.review} industry={industry} headingId="cv-saved-title" />
       <div className={styles.actions}>
         <Button variant="secondary" onClick={() => void copyMarkdownToClipboard(markdown)}>

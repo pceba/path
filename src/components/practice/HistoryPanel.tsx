@@ -119,7 +119,7 @@ export function HistoryPanel({ history }: { history: HistoryEntry[] }) {
     clearHistory();
     setExpandedIds(new Set());
     setConfirming(false);
-    toast("Historial borrado de este navegador");
+    toast("Historial borrado");
   }
 
   return (
@@ -129,9 +129,8 @@ export function HistoryPanel({ history }: { history: HistoryEntry[] }) {
           Tu progreso
         </h2>
         <p className={styles.muted}>
-          Puntuaciones de 1 a 5 que puso la IA al final de cada sesión. Se guardan solo en este
-          navegador y sin la conversación; las tendencias comparan cada criterio con la sesión
-          anterior del mismo tipo.
+          Puntuaciones de 1 a 5 que puso la IA al final de cada sesión (sin la conversación). Las
+          tendencias comparan cada criterio con la sesión anterior del mismo tipo.
         </p>
       </div>
 
@@ -279,7 +278,7 @@ export function HistoryPanel({ history }: { history: HistoryEntry[] }) {
               >
                 <p className={styles.muted}>
                   ¿Borrar las {history.length} {history.length === 1 ? "sesión" : "sesiones"}{" "}
-                  guardadas en este navegador? No se puede deshacer.
+                  guardadas? No se puede deshacer.
                 </p>
                 <Button variant="danger" onClick={removeAll}>
                   Sí, borrar todo

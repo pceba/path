@@ -93,11 +93,9 @@ function watchOwnOrigin(page: Page) {
 async function loadCv(page: Page) {
   await page.getByLabel("Archivo PDF, DOCX o TXT").setInputFiles(CV);
   // The first read downloads and compiles the WASM engine: allow for a cold start.
-  await expect(page.getByRole("main").getByText("Hemos leído tu CV en este navegador")).toBeVisible(
-    {
-      timeout: 20_000,
-    },
-  );
+  await expect(page.getByRole("main").getByText("Hemos leído tu CV.")).toBeVisible({
+    timeout: 20_000,
+  });
 }
 
 async function pickConsulting(page: Page) {
@@ -128,7 +126,7 @@ test("without a CV it explains itself and offers nothing to send", async ({ page
   const own = watchOwnOrigin(page);
   await page.goto("/preparacion/cv/revisar");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Revisar CV con IA");
-  await expect(page.getByText("Tu CV no se sube a Path.")).toBeVisible();
+  await expect(page.getByText("Tu CV se lee en este navegador y no se sube a Path.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Aquí aparecerá tu revisión" })).toBeVisible();
   // The key panel and the send button only appear once there is a CV to review.
   await expect(page.getByLabel("Clave de Google Gemini")).toHaveCount(0);
@@ -297,7 +295,7 @@ test("full review: cards, only real guide links, save, reload, delete; key and C
 
   // Nothing is stored until the user asks.
   expect(await page.evaluate(() => localStorage.getItem("path.cvreview.v2"))).toBeNull();
-  await page.getByRole("button", { name: "Guardar esta revisión en este navegador" }).click();
+  await page.getByRole("button", { name: "Guardar esta revisión" }).click();
   const saved = await page.evaluate(() => localStorage.getItem("path.cvreview.v2"));
   expect(saved).toContain("Formación clara");
   expect(saved).not.toMatch(/Lucia|example\.com|AIza/i);
@@ -387,9 +385,7 @@ test("a reply that is not JSON is shown as plain text, never as broken cards", a
     page.getByRole("main").getByText("No hemos podido convertir la respuesta en tarjetas."),
   ).toBeVisible();
   await expect(page.getByText("Tu CV está bien, pero no puedo darte JSON.")).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Guardar esta revisión en este navegador" }),
-  ).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Guardar esta revisión" })).toHaveCount(0);
 });
 
 test("all 7 industries have live guides available for CV review", async ({ page }) => {
@@ -520,7 +516,7 @@ test("job tailoring, Markdown export, multi-role saved history and v1 migration"
   );
 
   // Save first review and verify raw job posting body is NOT persisted.
-  await result.getByRole("button", { name: "Guardar esta revisión en este navegador" }).click();
+  await result.getByRole("button", { name: "Guardar esta revisión" }).click();
   const storedAfterFirst = await page.evaluate(() => localStorage.getItem("path.cvreview.v2"));
   expect(storedAfterFirst).toContain("Analista junior de estrategia");
   expect(storedAfterFirst).not.toContain("Buscamos perfil con SQL");
@@ -534,9 +530,7 @@ test("job tailoring, Markdown export, multi-role saved history and v1 migration"
     name: /Tu revisión: Analista M&A \(Banca de inversión\)/,
   });
   await expect(secondResult).toBeVisible();
-  await secondResult
-    .getByRole("button", { name: "Guardar esta revisión en este navegador" })
-    .click();
+  await secondResult.getByRole("button", { name: "Guardar esta revisión" }).click();
 
   // Reload and verify history switcher shows both reviews and switches between them.
   await page.reload();

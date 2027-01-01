@@ -9,7 +9,7 @@ import styles from "@/components/study/study-cockpit.module.css";
 export const metadata: Metadata = {
   title: "Mi estudio",
   description:
-    "Tu espacio local de estudio en Path: plan de preparación con fecha de entrevista, avance por industria, apuntes guardados y progreso del gimnasio sin cuenta ni cookies.",
+    "Tu espacio local de estudio en Path: plan de preparación con fecha de entrevista, avance por industria, apuntes guardados y progreso del gimnasio.",
 };
 
 export default function StudyPage() {

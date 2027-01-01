@@ -337,7 +337,7 @@ export function StudyCockpit() {
     setPendingRestore(null);
     setStatusFeedback({
       tone: "info",
-      text: "Copia local restaurada. Tu progreso y tu plan ya están actualizados en este navegador.",
+      text: "Copia restaurada. Tu progreso y tu plan ya están actualizados.",
     });
   }
 
@@ -348,7 +348,7 @@ export function StudyCockpit() {
     setPendingRestore(null);
     setStatusFeedback({
       tone: "info",
-      text: "Se han borrado todos tus datos locales de estudio en este navegador.",
+      text: "Se han borrado todos tus datos de estudio.",
     });
   }
 
@@ -405,9 +405,7 @@ export function StudyCockpit() {
               label: "Repasos pendientes",
               value: snapshot.reviewQueueCount,
               hint:
-                snapshot.reviewQueueCount === 0
-                  ? "Todo al día en este navegador"
-                  : "Conceptos, tarjetas y preguntas",
+                snapshot.reviewQueueCount === 0 ? "Todo al día" : "Conceptos, tarjetas y preguntas",
             },
           ]}
         />
@@ -519,9 +517,7 @@ export function StudyCockpit() {
                     </button>
                   ) : null}
                 </div>
-                <p className={styles.controlHint}>
-                  Solo sirve para mostrar la cuenta atrás en este navegador.
-                </p>
+                <p className={styles.controlHint}>Solo sirve para mostrar la cuenta atrás.</p>
               </div>
             </div>
           </div>
@@ -842,16 +838,16 @@ export function StudyCockpit() {
 
         <div className={styles.dataPanel}>
           <div className={styles.dataCopy}>
-            <h3 className={styles.dataTitle}>Tus datos en este navegador</h3>
+            <h3 className={styles.dataTitle}>Tus datos de estudio</h3>
             <p className={styles.dataText}>
-              Descarga una copia completa en JSON antes de cambiar de dispositivo, restáurala en
-              otro navegador sin crear cuenta o empieza de cero cuando termines un proceso.
+              Descarga una copia completa en JSON antes de cambiar de dispositivo, restáurala cuando
+              quieras o empieza de cero al terminar un proceso.
             </p>
           </div>
 
           <div className={styles.dataActions}>
             <Button variant="secondary" onClick={handleDownloadBackup}>
-              Descargar copia local (JSON)
+              Descargar copia (JSON)
             </Button>
             <Button
               ref={restoreTriggerRef}
@@ -861,7 +857,7 @@ export function StudyCockpit() {
                 fileInputRef.current?.click();
               }}
             >
-              Restaurar copia local (JSON)
+              Restaurar copia (JSON)
             </Button>
             <input
               ref={fileInputRef}
@@ -881,7 +877,7 @@ export function StudyCockpit() {
                   setConfirmingReset(true);
                 }}
               >
-                Reiniciar estudio local
+                Reiniciar estudio
               </Button>
             ) : null}
           </div>
@@ -896,7 +892,7 @@ export function StudyCockpit() {
             >
               <p className={styles.confirmText}>
                 Vas a restaurar la copia <strong>{pendingRestore.fileName}</strong>. Esto sustituirá
-                tu plan, capítulos leídos, apuntes y resultados actuales en este navegador.
+                tu plan, capítulos leídos, apuntes y resultados actuales.
               </p>
               <dl className={styles.restoreSummary}>
                 <div className={styles.restoreStat}>
@@ -939,12 +935,12 @@ export function StudyCockpit() {
               aria-label="Confirmar borrado local"
             >
               <p className={styles.confirmText}>
-                Esto borrará tu plan, capítulos leídos, apuntes, tarjetas y resultados del gimnasio
-                en este navegador. Esta acción no se puede deshacer.
+                Esto borrará tu plan, capítulos leídos, apuntes, tarjetas y resultados del gimnasio.
+                Esta acción no se puede deshacer.
               </p>
               <div className={styles.confirmActions}>
                 <Button variant="danger" onClick={handleConfirmReset}>
-                  Sí, borrar estudio local
+                  Sí, borrar estudio
                 </Button>
                 <Button variant="secondary" onClick={() => setConfirmingReset(false)}>
                   Cancelar
