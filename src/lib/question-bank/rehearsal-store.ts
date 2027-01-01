@@ -9,6 +9,7 @@ import { recordStudyActivity } from "@/lib/study/activity";
 export const QUESTION_PRACTICE_KEY = "path:question-practice.v1";
 export const QUESTION_PRACTICE_EVENT = "path:question-practice-change";
 export const REVIEW_SCORE_THRESHOLD = 3.5;
+export const MAX_OUTLINE_LENGTH = 4000;
 
 export type QuestionPracticeRecord = {
   avgScore?: number;
@@ -16,6 +17,7 @@ export type QuestionPracticeRecord = {
   practicedAt?: string;
   attempts?: number;
   bookmarked?: boolean;
+  outline?: string;
 };
 
 export type PracticedQuestionRecord = QuestionPracticeRecord & {
@@ -70,6 +72,13 @@ function sanitizeScores(raw: unknown): Record<string, number> {
     }
   }
   return clean;
+}
+
+function sanitizeOutline(raw: unknown): string | undefined {
+  if (typeof raw !== "string") return undefined;
+  const trimmed = raw.trim();
+  if (trimmed.length === 0) return undefined;
+  return trimmed.length > MAX_OUTLINE_LENGTH ? trimmed.slice(0, MAX_OUTLINE_LENGTH) : trimmed;
 }
 
 /** True when a record contains a valid saved self-assessment. */
@@ -178,6 +187,7 @@ export function parseQuestionPractice(raw: string | null | undefined): QuestionP
   for (const [questionId, entry] of Object.entries(parsed)) {
     if (!questionId || !isRecord(entry)) continue;
     const bookmarked = entry.bookmarked === true;
+    const outline = sanitizeOutline(entry.outline);
     const scores = sanitizeScores(entry.scores);
     const values = Object.values(scores);
     const practicedAt =
@@ -190,22 +200,20 @@ export function parseQuestionPractice(raw: string | null | undefined): QuestionP
       const attempts =
         Number.isFinite(attemptsNum) && attemptsNum >= 1 ? Math.floor(attemptsNum) : 1;
       const avgScore = roundOneDecimal(values.reduce((sum, n) => sum + n, 0) / values.length);
-      clean[questionId] = bookmarked
-        ? {
-            avgScore,
-            scores,
-            practicedAt,
-            attempts,
-            bookmarked: true,
-          }
-        : {
-            avgScore,
-            scores,
-            practicedAt,
-            attempts,
-          };
-    } else if (bookmarked) {
-      clean[questionId] = { bookmarked: true };
+      const record: PracticedQuestionRecord = {
+        avgScore,
+        scores,
+        practicedAt,
+        attempts,
+      };
+      if (bookmarked) record.bookmarked = true;
+      if (outline) record.outline = outline;
+      clean[questionId] = record;
+    } else if (bookmarked || outline) {
+      const record: QuestionPracticeRecord = {};
+      if (bookmarked) record.bookmarked = true;
+      if (outline) record.outline = outline;
+      clean[questionId] = record;
     }
   }
   return clean;
@@ -285,12 +293,14 @@ export function subscribeQuestionPractice(listener: () => void): () => void {
 
 /**
  * Saves one self-assessment for `questionId`, incrementing attempts, preserving any bookmark flag,
- * and storing the rounded average. Returns null if `scores` contains no valid ratings (1..5).
+ * storing the rounded average, and updating or preserving the written outline.
+ * Returns null if `scores` contains no valid ratings (1..5).
  */
 export function saveQuestionPractice(
   questionId: string,
   scores: Record<string, number>,
   now: Date = new Date(),
+  outline?: string,
 ): PracticedQuestionRecord | null {
   if (!questionId) return null;
   const cleanScores = sanitizeScores(scores);
@@ -299,15 +309,20 @@ export function saveQuestionPractice(
 
   const current = getQuestionPracticeSnapshot();
   const prev = current[questionId];
-  const baseRecord: PracticedQuestionRecord = {
+  const record: PracticedQuestionRecord = {
     avgScore: roundOneDecimal(values.reduce((sum, n) => sum + n, 0) / values.length),
     scores: cleanScores,
     practicedAt: now.toISOString(),
     attempts: (prev?.attempts ?? 0) + 1,
   };
-  const record: PracticedQuestionRecord = isQuestionBookmarked(prev)
-    ? { ...baseRecord, bookmarked: true }
-    : baseRecord;
+  if (isQuestionBookmarked(prev)) {
+    record.bookmarked = true;
+  }
+  const cleanOutline =
+    outline !== undefined ? sanitizeOutline(outline) : sanitizeOutline(prev?.outline);
+  if (cleanOutline) {
+    record.outline = cleanOutline;
+  }
 
   const next: QuestionPracticeMap = {
     ...current,
@@ -324,7 +339,48 @@ export function saveQuestionPractice(
 }
 
 /**
- * Toggles the local bookmark flag for `questionId` without altering any saved rehearsal scores.
+ * Saves or clears the written outline for `questionId` without altering rubric scores or bookmarks.
+ * Deletes the entry when clearing an outline leaves an unpracticed, unbookmarked question.
+ * Returns the sanitized outline string, or null when cleared or invalid.
+ */
+export function saveQuestionOutline(questionId: string, rawOutline: string): string | null {
+  if (!questionId) return null;
+  const cleanOutline = sanitizeOutline(rawOutline);
+
+  const current = getQuestionPracticeSnapshot();
+  const prev = current[questionId];
+  const next: QuestionPracticeMap = { ...current };
+
+  if (cleanOutline) {
+    next[questionId] = prev ? { ...prev, outline: cleanOutline } : { outline: cleanOutline };
+  } else if (isQuestionPracticed(prev)) {
+    const record: PracticedQuestionRecord = {
+      avgScore: prev.avgScore,
+      scores: prev.scores,
+      practicedAt: prev.practicedAt,
+      attempts: prev.attempts,
+    };
+    if (isQuestionBookmarked(prev)) {
+      record.bookmarked = true;
+    }
+    next[questionId] = record;
+  } else if (isQuestionBookmarked(prev)) {
+    next[questionId] = { bookmarked: true };
+  } else {
+    if (!prev) return null;
+    delete next[questionId];
+  }
+
+  if (typeof window !== "undefined") {
+    writePracticeMap(next);
+    emitChange();
+  }
+
+  return cleanOutline ?? null;
+}
+
+/**
+ * Toggles the local bookmark flag for `questionId` without altering saved rehearsal scores or outlines.
  * Returns the new bookmarked state.
  */
 export function toggleQuestionBookmark(questionId: string): boolean {
@@ -338,12 +394,18 @@ export function toggleQuestionBookmark(questionId: string): boolean {
   if (nextBookmarked) {
     next[questionId] = prev ? { ...prev, bookmarked: true } : { bookmarked: true };
   } else if (isQuestionPracticed(prev)) {
-    next[questionId] = {
+    const record: PracticedQuestionRecord = {
       avgScore: prev.avgScore,
       scores: prev.scores,
       practicedAt: prev.practicedAt,
       attempts: prev.attempts,
     };
+    if (prev.outline) {
+      record.outline = prev.outline;
+    }
+    next[questionId] = record;
+  } else if (prev?.outline) {
+    next[questionId] = { outline: prev.outline };
   } else {
     delete next[questionId];
   }

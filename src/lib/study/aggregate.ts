@@ -72,6 +72,13 @@ type SavedChapterEntry = {
   updatedAt: string;
 };
 
+export type SavedRehearsalOutline = {
+  questionId: string;
+  outline: string;
+  avgScore: number | null;
+  practicedAt: string;
+};
+
 type GymStats = {
   mathBestStreak: number;
   mathBestSprint: number;
@@ -104,6 +111,7 @@ export type StudySnapshot = {
   hasAnyProgress: boolean;
   byIndustry: IndustryStudyProgress[];
   savedChapters: SavedChapterEntry[];
+  rehearsalOutlines: SavedRehearsalOutline[];
   gym: GymStats;
   plan: StudyPlanState | null;
   resumeTarget: ResumeTarget | null;
@@ -379,17 +387,21 @@ function parseQuickCheck(raw: string | null): ParsedQuickCheck {
   return { mastered, review };
 }
 
+const MAX_REHEARSAL_OUTLINE_LENGTH = 4000;
+
 type ParsedQuestionPractice = {
   practicedCount: number;
   pendingReviewCount: number;
+  outlines: SavedRehearsalOutline[];
 };
 
 function parseQuestionPractice(raw: string | null): ParsedQuestionPractice {
   const parsed = safeJsonParse(raw);
-  if (!isPlainObject(parsed)) return { practicedCount: 0, pendingReviewCount: 0 };
+  if (!isPlainObject(parsed)) return { practicedCount: 0, pendingReviewCount: 0, outlines: [] };
 
   let practicedCount = 0;
   let pendingReviewCount = 0;
+  const outlines: SavedRehearsalOutline[] = [];
 
   for (const [key, value] of Object.entries(parsed)) {
     if (!isSafeKey(key) || !isPlainObject(value)) continue;
@@ -397,6 +409,21 @@ function parseQuestionPractice(raw: string | null): ParsedQuestionPractice {
     const avgScore =
       typeof value.avgScore === "number" && Number.isFinite(value.avgScore) ? value.avgScore : null;
     const hasScores = isPlainObject(value.scores) && Object.keys(value.scores).length > 0;
+    const practicedAt = typeof value.practicedAt === "string" ? value.practicedAt : "";
+
+    const rawOutline = typeof value.outline === "string" ? value.outline.trim() : "";
+    if (rawOutline.length > 0) {
+      outlines.push({
+        questionId: key,
+        outline:
+          rawOutline.length > MAX_REHEARSAL_OUTLINE_LENGTH
+            ? rawOutline.slice(0, MAX_REHEARSAL_OUTLINE_LENGTH)
+            : rawOutline,
+        avgScore,
+        practicedAt,
+      });
+    }
+
     if (attempts === 0 && avgScore === null && !hasScores) continue;
 
     practicedCount += 1;
@@ -405,7 +432,13 @@ function parseQuestionPractice(raw: string | null): ParsedQuestionPractice {
     }
   }
 
-  return { practicedCount, pendingReviewCount };
+  outlines.sort((a, b) => {
+    const timeDiff = (Date.parse(b.practicedAt) || 0) - (Date.parse(a.practicedAt) || 0);
+    if (timeDiff !== 0) return timeDiff;
+    return a.questionId.localeCompare(b.questionId);
+  });
+
+  return { practicedCount, pendingReviewCount, outlines };
 }
 
 function parsePracticeHistoryCount(raw: string | null): number {
@@ -651,6 +684,7 @@ export function aggregateStudyState(
     hasAnyProgress,
     byIndustry,
     savedChapters,
+    rehearsalOutlines: questionPractice.outlines,
     gym,
     plan,
     resumeTarget,
@@ -844,6 +878,7 @@ function isValidKeyPayload(key: string, value: unknown): boolean {
           return false;
         }
         if (entry.scores !== undefined && !isPlainObject(entry.scores)) return false;
+        if (entry.outline !== undefined && typeof entry.outline !== "string") return false;
       }
       return true;
     }
@@ -1120,7 +1155,7 @@ export function exportStudyNotesMarkdown(
     "",
   ];
 
-  if (snapshot.savedChapters.length === 0) {
+  if (snapshot.savedChapters.length === 0 && snapshot.rehearsalOutlines.length === 0) {
     lines.push("Todavía no tienes capítulos guardados ni apuntes personales en este navegador.");
     lines.push("");
     return lines.join("\n");
@@ -1140,6 +1175,28 @@ export function exportStudyNotesMarkdown(
       lines.push(entry.note);
     }
     lines.push("");
+  }
+
+  if (snapshot.rehearsalOutlines.length > 0) {
+    lines.push("## Esquemas de ensayo");
+    lines.push("");
+    for (const item of snapshot.rehearsalOutlines) {
+      lines.push(`### ${item.questionId}`);
+      lines.push("");
+      if (item.avgScore !== null) {
+        const formattedScore = (Math.round(item.avgScore * 10) / 10).toFixed(1).replace(".", ",");
+        lines.push(`- Autoevaluación: ${formattedScore}/5`);
+      }
+      const practicedDay = formatIsoDay(item.practicedAt);
+      if (practicedDay) {
+        lines.push(`- Actualizado: ${practicedDay}`);
+      }
+      if (item.avgScore !== null || practicedDay) {
+        lines.push("");
+      }
+      lines.push(item.outline);
+      lines.push("");
+    }
   }
 
   return lines.join("\n");

@@ -12,13 +12,31 @@ import {
   getQuestionPracticeSnapshot,
   isQuestionBookmarked,
   isQuestionPracticed,
+  MAX_OUTLINE_LENGTH,
+  saveQuestionOutline,
   saveQuestionPractice,
   subscribeQuestionPractice,
   toggleQuestionBookmark,
 } from "@/lib/question-bank/rehearsal-store";
 import styles from "./question-rehearsal.module.css";
 
-const REHEARSAL_SECONDS = 120;
+type TimerPreset = {
+  seconds: number;
+  label: string;
+  announcement: string;
+};
+
+const DEFAULT_PRESET: TimerPreset = {
+  seconds: 120,
+  label: "2 min",
+  announcement: "2 minutos",
+};
+
+const TIMER_PRESETS: readonly TimerPreset[] = [
+  { seconds: 30, label: "30 s", announcement: "30 segundos" },
+  DEFAULT_PRESET,
+  { seconds: 180, label: "3 min", announcement: "3 minutos" },
+];
 const SCORE_STEPS = [1, 2, 3, 4, 5] as const;
 
 type RehearsalCriterion = { id: string; label: string };
@@ -58,12 +76,15 @@ export function QuestionRehearsal({
 
   const [open, setOpen] = useState(false);
   const toggleBtnRef = useRef<HTMLButtonElement>(null);
-  const [secondsLeft, setSecondsLeft] = useState(REHEARSAL_SECONDS);
+  const [preset, setPreset] = useState<TimerPreset>(DEFAULT_PRESET);
+  const [secondsLeft, setSecondsLeft] = useState(DEFAULT_PRESET.seconds);
   const [running, setRunning] = useState(false);
-  const [notes, setNotes] = useState("");
+  const [notesDraft, setNotesDraft] = useState<string | null>(null);
   const [scores, setScores] = useState<Record<string, number>>({});
-  const [justSaved, setJustSaved] = useState(false);
+  const [savedMessage, setSavedMessage] = useState<string | null>(null);
   const expiredAnnounced = useRef(false);
+
+  const notes = notesDraft ?? saved?.outline ?? "";
 
   useReturnFocus(open, toggleBtnRef);
 
@@ -75,14 +96,14 @@ export function QuestionRehearsal({
         setRunning(false);
         if (!expiredAnnounced.current) {
           expiredAnnounced.current = true;
-          announce("Tiempo terminado. Han pasado 2 minutos.", "polite");
+          announce(`Tiempo terminado. Han pasado ${preset.announcement}.`, "polite");
         }
       } else {
         setSecondsLeft((prev) => Math.max(0, prev - 1));
       }
     }, 1000);
     return () => window.clearTimeout(id);
-  }, [open, running, secondsLeft]);
+  }, [open, running, secondsLeft, preset.announcement]);
 
   function handleToggleOpen() {
     setOpen((prev) => {
@@ -91,8 +112,12 @@ export function QuestionRehearsal({
         setScores(practiced.scores);
       }
       if (!next) {
+        if (notesDraft !== null) {
+          saveQuestionOutline(questionId, notesDraft);
+          setNotesDraft(null);
+        }
         setRunning(false);
-        setJustSaved(false);
+        setSavedMessage(null);
       }
       return next;
     });
@@ -106,23 +131,48 @@ export function QuestionRehearsal({
     );
   }
 
+  function handleSelectPreset(nextPreset: TimerPreset) {
+    setPreset(nextPreset);
+    setRunning(false);
+    setSecondsLeft(nextPreset.seconds);
+    expiredAnnounced.current = false;
+  }
+
   function handleResetTimer() {
     setRunning(false);
-    setSecondsLeft(REHEARSAL_SECONDS);
+    setSecondsLeft(preset.seconds);
     expiredAnnounced.current = false;
   }
 
   function handleScore(criterionId: string, value: number) {
-    setJustSaved(false);
+    setSavedMessage(null);
     setScores((prev) => ({ ...prev, [criterionId]: value }));
   }
 
+  function handleNotesBlur() {
+    if (notesDraft === null) return;
+    saveQuestionOutline(questionId, notesDraft);
+    setNotesDraft(null);
+  }
+
+  function handleSaveOutline() {
+    const savedOutline = saveQuestionOutline(questionId, notes);
+    setNotesDraft(null);
+    const message = savedOutline
+      ? "Esquema guardado en este navegador."
+      : "Esquema borrado de este navegador.";
+    setSavedMessage(message);
+    announce(message, "polite");
+  }
+
   function handleSave() {
-    const result = saveQuestionPractice(questionId, scores);
+    const result = saveQuestionPractice(questionId, scores, new Date(), notes);
     if (!result) return;
+    setNotesDraft(null);
     setRunning(false);
-    setJustSaved(true);
-    announce("Autoevaluación guardada en este navegador.", "polite");
+    const message = "Autoevaluación guardada en este navegador.";
+    setSavedMessage(message);
+    announce(message, "polite");
   }
 
   const ratedValues = rubric
@@ -143,7 +193,7 @@ export function QuestionRehearsal({
           data-testid={`rehearsal-toggle-${questionId}`}
           onClick={handleToggleOpen}
         >
-          {open ? "Cerrar ensayo" : "Ensayar sin IA (2 min)"}
+          {open ? "Cerrar ensayo" : `Ensayar sin IA (${preset.label})`}
         </button>
 
         <button
@@ -181,13 +231,26 @@ export function QuestionRehearsal({
                 {formatTimer(secondsLeft)}
               </span>
             </div>
+            <div className={styles.presetGroup} role="group" aria-label="Duración del cronómetro">
+              {TIMER_PRESETS.map((option) => (
+                <button
+                  key={option.seconds}
+                  type="button"
+                  className={styles.presetBtn}
+                  aria-pressed={preset.seconds === option.seconds}
+                  onClick={() => handleSelectPreset(option)}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
             <div className={styles.timerActions}>
               <Button
                 type="button"
                 variant="secondary"
                 onClick={() => {
                   if (secondsLeft === 0) {
-                    setSecondsLeft(REHEARSAL_SECONDS);
+                    setSecondsLeft(preset.seconds);
                     expiredAnnounced.current = false;
                   }
                   setRunning((prev) => !prev);
@@ -203,15 +266,20 @@ export function QuestionRehearsal({
 
           <div className={styles.notesBlock}>
             <label htmlFor={notesId} className={styles.notesLabel}>
-              Tu esquema rápido (privado, solo en esta pestaña)
+              Tu esquema rápido (guardado en este navegador)
             </label>
             <textarea
               id={notesId}
               className={styles.textarea}
               rows={3}
+              maxLength={MAX_OUTLINE_LENGTH}
               placeholder="Apunta tu estructura en 3 puntos, cifras clave o la conclusión con la que abrirías..."
               value={notes}
-              onChange={(e) => setNotes(e.target.value)}
+              onChange={(e) => {
+                setSavedMessage(null);
+                setNotesDraft(e.target.value);
+              }}
+              onBlur={handleNotesBlur}
             />
           </div>
 
@@ -256,14 +324,15 @@ export function QuestionRehearsal({
             <Button type="button" variant="primary" disabled={!canSave} onClick={handleSave}>
               Guardar autoevaluación
             </Button>
+            <Button type="button" variant="secondary" onClick={handleSaveOutline}>
+              Guardar esquema
+            </Button>
             <Button type="button" variant="ghost" onClick={handleToggleOpen}>
               Cerrar ensayo
             </Button>
           </div>
 
-          {justSaved ? (
-            <p className={styles.savedNote}>Autoevaluación guardada en este navegador.</p>
-          ) : null}
+          {savedMessage ? <p className={styles.savedNote}>{savedMessage}</p> : null}
         </div>
       ) : null}
     </div>

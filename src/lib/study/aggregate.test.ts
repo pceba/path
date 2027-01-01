@@ -330,6 +330,77 @@ describe("exportAllStudyData, exportStudyNotesMarkdown, and resetAllStudyData", 
     expect(populatedMd).toContain("## Consultoría: Ejercicio");
     expect(populatedMd).toContain("- Ruta: /industrias/consultoria/ejercicio");
     expect(populatedMd).toContain("Estructurar primero ingresos y costes.");
+    expect(populatedMd).not.toContain("## Esquemas de ensayo");
+  });
+
+  it("collects rehearsal outlines without changing practiced counts and includes them in Markdown exports", () => {
+    const store = {
+      [ALL_STUDY_KEYS.studyNotes]: JSON.stringify({
+        "consultoria/caso": {
+          bookmarked: true,
+          note: "Estructurar primero ingresos y costes.",
+          title: "Consultoría: Ejercicio",
+          href: "/industrias/consultoria/ejercicio",
+          updatedAt: "2026-12-28T10:00:00.000Z",
+        },
+      }),
+      [ALL_STUDY_KEYS.questionPractice]: JSON.stringify({
+        "fit-historia": {
+          outline: "  1. Situación 2. Acción 3. Resultado cuantificado  ",
+        },
+        "tecnica-dcf": {
+          avgScore: 4.5,
+          scores: { precision: 5, claridad: 4 },
+          practicedAt: "2026-12-28T09:00:00.000Z",
+          attempts: 1,
+          outline: "FCF a 5 años + valor terminal descontado al WACC.",
+        },
+        "invalid-outline": {
+          outline: 42,
+        },
+      }),
+    };
+
+    const snap = aggregateStudyState(store, { todayIso: "2026-12-28", nowMs: 1_798_500_000_000 });
+    expect(snap.gym.questionsPracticed).toBe(1);
+    expect(snap.reviewQueueCount).toBe(0);
+    expect(snap.rehearsalOutlines).toEqual([
+      {
+        questionId: "tecnica-dcf",
+        outline: "FCF a 5 años + valor terminal descontado al WACC.",
+        avgScore: 4.5,
+        practicedAt: "2026-12-28T09:00:00.000Z",
+      },
+      {
+        questionId: "fit-historia",
+        outline: "1. Situación 2. Acción 3. Resultado cuantificado",
+        avgScore: null,
+        practicedAt: "",
+      },
+    ]);
+
+    const md = exportStudyNotesMarkdown(store, "2026-12-28T12:00:00.000Z");
+    expect(md).toContain("## Consultoría: Ejercicio");
+    expect(md).toContain("## Esquemas de ensayo");
+    expect(md).toContain("### tecnica-dcf");
+    expect(md).toContain("- Autoevaluación: 4,5/5");
+    expect(md).toContain("FCF a 5 años + valor terminal descontado al WACC.");
+    expect(md).toContain("### fit-historia");
+    expect(md).toContain("1. Situación 2. Acción 3. Resultado cuantificado");
+
+    // Outlines-only export (no chapter notes) still exports the rehearsal outlines section
+    const outlinesOnlyMd = exportStudyNotesMarkdown(
+      {
+        [ALL_STUDY_KEYS.questionPractice]: JSON.stringify({
+          "fit-apertura": { outline: "Tesis en 30 segundos." },
+        }),
+      },
+      "2026-12-28T12:00:00.000Z",
+    );
+    expect(outlinesOnlyMd).not.toContain("Todavía no tienes capítulos guardados");
+    expect(outlinesOnlyMd).toContain("## Esquemas de ensayo");
+    expect(outlinesOnlyMd).toContain("### fit-apertura");
+    expect(outlinesOnlyMd).toContain("Tesis en 30 segundos.");
   });
 
   it("resets all 11 localStorage study keys without touching unrelated keys", () => {
@@ -385,7 +456,12 @@ describe("parseStudyBackup and importAllStudyData", () => {
     }),
     [ALL_STUDY_KEYS.studyActivity]: JSON.stringify(["2026-12-27", "2026-12-28"]),
     [ALL_STUDY_KEYS.questionPractice]: JSON.stringify({
-      "qb-1": { avgScore: 4, scores: { estructura: 4 }, attempts: 1 },
+      "qb-1": {
+        avgScore: 4,
+        scores: { estructura: 4 },
+        attempts: 1,
+        outline: "Estructura en tres bloques: mercado, cliente y margen.",
+      },
     }),
     [ALL_STUDY_KEYS.practiceHistory]: JSON.stringify([
       { id: "ai-1", mode: "case", date: "2026-12-28T10:00:00Z", scores: { claridad: 5 } },
@@ -510,6 +586,13 @@ describe("parseStudyBackup and importAllStudyData", () => {
       JSON.stringify({
         ...validBackup,
         keys: { ...validBackup.keys, [ALL_STUDY_KEYS.practiceHistory]: [{ mode: "case" }] },
+      }),
+      JSON.stringify({
+        ...validBackup,
+        keys: {
+          ...validBackup.keys,
+          [ALL_STUDY_KEYS.questionPractice]: { "qb-1": { outline: 123 } },
+        },
       }),
     ];
 
