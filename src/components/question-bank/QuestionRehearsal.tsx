@@ -37,10 +37,12 @@ function formatTimer(seconds: number): string {
  */
 export function QuestionRehearsal({
   questionId,
+  topic,
   rubric,
   children,
 }: {
   questionId: string;
+  topic: string;
   rubric: readonly RehearsalCriterion[];
   children?: ReactNode;
 }) {
@@ -131,6 +133,9 @@ export function QuestionRehearsal({
   const canSave = ratedValues.length > 0;
   const draftAvg = canSave ? ratedValues.reduce((sum, n) => sum + n, 0) / ratedValues.length : null;
 
+  const trimmedTopic = topic.trim();
+  const topicContext = trimmedTopic ? ` esta pregunta: ${trimmedTopic}` : " esta pregunta";
+
   return (
     <div className={styles.root}>
       <div className={styles.triggerRow}>
@@ -144,17 +149,20 @@ export function QuestionRehearsal({
           onClick={handleToggleOpen}
         >
           {open ? "Cerrar ensayo" : "Ensayar sin IA (2 min)"}
+          <span className="sr-only">{topicContext}</span>
         </button>
 
         <button
           type="button"
           className={styles.bookmarkBtn}
+          aria-pressed={bookmarked}
           data-bookmarked={bookmarked ? "true" : undefined}
           data-testid={`bookmark-toggle-${questionId}`}
           onClick={handleToggleBookmark}
         >
           <Icon name={bookmarked ? "bookmark-filled" : "bookmark"} size={16} />
-          {bookmarked ? "Guardada" : "Guardar"}
+          Guardar
+          <span className="sr-only">{topicContext}</span>
         </button>
 
         {practiced ? (

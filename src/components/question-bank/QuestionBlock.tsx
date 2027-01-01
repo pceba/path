@@ -49,6 +49,7 @@ export function QuestionBlock({ q, n }: { q: BankQuestion; n: number }) {
         <div className={`${styles.actions} ${styles.noPrint}`}>
           <QuestionRehearsal
             questionId={q.id}
+            topic={q.topic}
             rubric={rubric.map(({ id, label }) => ({ id, label }))}
           >
             <Link href={practiceHref(q)} className={styles.practiceLink}>
