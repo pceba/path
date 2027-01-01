@@ -83,11 +83,6 @@ const PRACTICE_AI: NextAction = {
   label: "Practicar con IA",
   text: "Entrevistas simuladas con tu propia clave.",
 };
-const PEER_PRACTICE: NextAction = {
-  href: ROUTES.peerPractice,
-  label: "Buscar pareja de práctica",
-  text: "Ensaya con otra persona. Solo para mayores de 18.",
-};
 const ASSOCIATIONS: NextAction = {
   href: ROUTES.associations,
   label: "Ver asociaciones",
@@ -197,7 +192,7 @@ const MAP: Entry[] = [
   { pattern: ROUTES.cvReview, actions: [FIT, OFFERS] },
   { pattern: `${ROUTES.prep}/guias/[guia]`, actions: [EXERCISES, PRACTICE_AI] },
   { pattern: ROUTES.study, actions: [EXERCISES, QUESTION_BANK] },
-  { pattern: ROUTES.questionBank, actions: [PRACTICE_AI, PEER_PRACTICE] },
+  { pattern: ROUTES.questionBank, actions: [PRACTICE_AI, EXERCISES] },
   { pattern: ROUTES.practiceAi, actions: [QUESTION_BANK, OFFERS] },
   { pattern: ROUTES.resources, actions: [PREP, OFFERS] },
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ROUTES } from "@/components/ui/site-data";
 import { INDUSTRIES } from "../../../content/catalog";
 import { INDUSTRY_NAMES, MAX_ACTIONS, NEXT_STEP_PATTERNS, resolveNextSteps } from "./resolve";
 
@@ -16,7 +17,7 @@ describe("resolveNextSteps", () => {
     expect(hrefs("/preparacion/cv/revisar")).toEqual(["/encaje", "/ofertas"]);
     expect(hrefs("/preparacion/preguntas")).toEqual([
       "/preparacion/practica-ia",
-      "/comunidad/practica-en-pareja",
+      "/preparacion/ejercicios",
     ]);
     expect(hrefs("/encaje")).toEqual(["/candidaturas", "/alertas"]);
     expect(hrefs("/ofertas")).toEqual(["/alertas", "/candidaturas"]);
@@ -98,6 +99,23 @@ describe("resolveNextSteps", () => {
         expect(a.label + a.text).not.toMatch(/[—·]/);
       }
       expect(new Set(actions.map((a) => a.href)).size, path).toBe(actions.length);
+    }
+  });
+
+  it("never recommends unlaunched community stubs", () => {
+    const stubs = new Set<string>([ROUTES.communityQuestions, ROUTES.peerPractice]);
+    const samples = NEXT_STEP_PATTERNS.map((p) =>
+      p.replace("[slug]", "consultoria").replace("[seccion]", "proceso").replace("[guia]", "x"),
+    );
+    for (const industry of INDUSTRIES) {
+      for (const s of industry.sections) {
+        samples.push(`/industrias/${industry.slug}/${s.slug}`);
+      }
+    }
+    for (const path of samples) {
+      for (const a of resolveNextSteps(path)) {
+        expect(stubs.has(a.href), `${path} must not recommend ${a.href}`).toBe(false);
+      }
     }
   });
 
