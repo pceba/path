@@ -56,8 +56,10 @@ export function ReviewResult({
                 </div>
                 <ul className={styles.keywordTags}>
                   {review.jobMatch.missingKeywords.map((kw) => (
-                    <li key={kw} className={styles.keywordTag}>
-                      {kw}
+                    <li key={kw}>
+                      <Tag tone="warning" wrap>
+                        {kw}
+                      </Tag>
                     </li>
                   ))}
                 </ul>

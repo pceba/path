@@ -107,22 +107,18 @@
 .readinessStats {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
+  align-items: baseline;
+  gap: var(--space-1) var(--space-4);
 }
 .readinessStat {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-full);
-  background: var(--color-sunken);
-  color: var(--color-text);
-  font: 600 var(--text-xs) / 1.2 var(--font-sans);
+  font: 500 var(--text-xs) / 1.3 var(--font-sans);
   font-variant-numeric: var(--numeric-tabular);
+  color: var(--color-text-muted);
 }
 .readinessStat[data-highlight="true"] {
-  background: var(--color-support);
-  color: var(--color-support-contrast);
+  color: var(--color-text);
+  font-weight: 600;
+  border-block-end: 2px solid var(--color-support);
 }
 .readinessTrack {
   display: block;

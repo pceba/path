@@ -1,3 +1,4 @@
+import { Tag } from "@/components/ui/Tag";
 import type { TimelineStep } from "@/components/ui/Timeline";
 import styles from "./guide-visuals.module.css";
 
@@ -15,7 +16,11 @@ export function CareerLadder({ steps }: { steps: TimelineStep[] }) {
           <div className={styles.rungCard}>
             <p className={styles.rungLabel}>
               {s.label}
-              {i === 0 ? <span className={styles.entry}>Entras aquí</span> : null}
+              {i === 0 ? (
+                <Tag tone="accent" variant="solid">
+                  Entras aquí
+                </Tag>
+              ) : null}
             </p>
             <h3 className={styles.rungTitle}>{s.title}</h3>
             {s.content ? <div className={styles.rungText}>{s.content}</div> : null}

@@ -43,15 +43,6 @@
   text-decoration: none;
 }
 
-.badge {
-  font-size: var(--text-caption);
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-sm);
-  border: var(--border-w) solid var(--color-border);
-  color: var(--color-text-muted);
-  background: var(--color-bg);
-}
-
 .headerNav {
   margin-left: auto;
   display: flex;
@@ -179,14 +170,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-}
-
-.tag {
-  font-size: var(--text-caption);
-  padding: 2px var(--space-2);
-  border-radius: var(--radius-sm);
-  border: var(--border-w) solid var(--color-border);
-  background: var(--color-bg);
 }
 
 .cardTitle {

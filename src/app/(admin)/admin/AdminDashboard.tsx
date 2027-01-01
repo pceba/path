@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Field, Input } from "@/components/ui/Form";
 import { Notice } from "@/components/ui/Notice";
 import { Tabs } from "@/components/ui/Tabs";
+import { Tag } from "@/components/ui/Tag";
 import { focusElement, focusHeadingFallback, useListRemovalFocus } from "@/lib/a11y/focus";
 import {
   formatAdminRole,
@@ -379,14 +380,10 @@ export function AdminDashboard({
                         className={styles.card}
                       >
                         <div className={styles.cardTop}>
-                          <span className={styles.tag}>{SUBMISSION_KIND_LABELS[item.kind]}</span>
-                          <span className={styles.tag}>
-                            {SUBMISSION_STATUS_LABELS[item.status]}
-                          </span>
+                          <Tag>{SUBMISSION_KIND_LABELS[item.kind]}</Tag>
+                          <Tag>{SUBMISSION_STATUS_LABELS[item.status]}</Tag>
                           {item.industry_slug ? (
-                            <span className={styles.tag}>
-                              {formatIndustrySlug(item.industry_slug)}
-                            </span>
+                            <Tag>{formatIndustrySlug(item.industry_slug)}</Tag>
                           ) : null}
                           <span className={styles.meta}>{formatDateTime(item.created_at)}</span>
                         </div>
@@ -486,11 +483,9 @@ export function AdminDashboard({
                       className={styles.card}
                     >
                       <div className={styles.cardTop}>
-                        <span className={styles.tag}>
-                          {formatReportTargetType(report.target_type)}
-                        </span>
-                        <span className={styles.tag}>{formatReportCategory(report.category)}</span>
-                        <span className={styles.tag}>{formatReportStatus(report.status)}</span>
+                        <Tag>{formatReportTargetType(report.target_type)}</Tag>
+                        <Tag>{formatReportCategory(report.category)}</Tag>
+                        <Tag>{formatReportStatus(report.status)}</Tag>
                         <span className={styles.meta}>{formatDateTime(report.created_at)}</span>
                       </div>
                       <p className={styles.meta}>Objetivo: {report.target_id}</p>
@@ -612,7 +607,7 @@ export function AdminDashboard({
                           <td>{sp.sponsor}</td>
                           <td>{sp.title}</td>
                           <td>
-                            <span className={styles.tag}>{sp.disclosure_label}</span>
+                            <Tag>{sp.disclosure_label}</Tag>
                           </td>
                           <td>{sp.industry_slugs.map(formatIndustrySlug).join(", ")}</td>
                           <td>
