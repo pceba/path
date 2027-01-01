@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SITE } from "@/lib/site";
-import { failure, readJsonObject, success } from "./json";
+import { failure, readJsonObject, success, validateJsonRequest } from "./json";
 
 const post = (body: string, headers: Record<string, string> = {}, url = "http://localhost/api") =>
   new Request(url, {
@@ -39,11 +39,47 @@ describe("API JSON answers", () => {
 
   it("reads an object and answers 400 to anything else", async () => {
     expect(await readJsonObject(post('{"a":1}'))).toEqual({ ok: true, body: { a: 1 } });
-    for (const bad of ["{", "null", '"texto"', "7", ""]) {
+    for (const bad of ["{", "null", '"texto"', "7", "[]", ""]) {
       const read = await readJsonObject(post(bad));
       expect(read.ok, bad).toBe(false);
       if (!read.ok) expect(read.response.status, bad).toBe(400);
     }
+  });
+
+  it("validates bodyless JSON requests via validateJsonRequest", () => {
+    const validEmpty = new Request("http://localhost:3000/api/admin/mfa/enroll", {
+      method: "POST",
+      headers: {
+        origin: "http://localhost:3000",
+        "sec-fetch-site": "same-origin",
+        "content-type": "application/json",
+      },
+    });
+    expect(validateJsonRequest(validEmpty)).toBeNull();
+
+    const crossOrigin = new Request("http://localhost:3000/api/admin/mfa/enroll", {
+      method: "POST",
+      headers: {
+        origin: "https://untrusted.example",
+        "sec-fetch-site": "cross-site",
+        "content-type": "application/json",
+      },
+    });
+    const crossOriginRes = validateJsonRequest(crossOrigin);
+    expect(crossOriginRes?.status).toBe(403);
+    expect(crossOriginRes?.headers.get("referrer-policy")).toBe("no-referrer");
+
+    const plainText = new Request("http://localhost:3000/api/admin/mfa/enroll", {
+      method: "POST",
+      headers: {
+        origin: "http://localhost:3000",
+        "content-type": "text/plain",
+      },
+    });
+    const plainTextRes = validateJsonRequest(plainText);
+    expect(plainTextRes?.status).toBe(415);
+    expect(plainTextRes?.headers.get("cache-control")).toBe("no-store");
+    expect(plainTextRes?.headers.get("referrer-policy")).toBe("no-referrer");
   });
 
   it("accepts application/json with charset parameters and rejects other Content-Type values with 415", async () => {

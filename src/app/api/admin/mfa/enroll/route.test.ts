@@ -1,3 +1,4 @@
+import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { createClientMock } = vi.hoisted(() => ({
@@ -10,9 +11,41 @@ vi.mock("@/lib/supabase/server", () => ({
 
 import { POST } from "./route";
 
+function makeRequest(headers: Record<string, string> = {}) {
+  return new NextRequest("https://path.example/api/admin/mfa/enroll", {
+    method: "POST",
+    headers: {
+      origin: "https://path.example",
+      "content-type": "application/json",
+      ...headers,
+    },
+  });
+}
+
 describe("POST /api/admin/mfa/enroll", () => {
   beforeEach(() => {
     createClientMock.mockReset();
+  });
+
+  it("rejects cross-origin requests with 403 before touching Supabase", async () => {
+    const res = await POST(
+      makeRequest({
+        origin: "https://untrusted.example",
+        "sec-fetch-site": "cross-site",
+      }),
+    );
+    expect(res.status).toBe(403);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(res.headers.get("referrer-policy")).toBe("no-referrer");
+    expect(createClientMock).not.toHaveBeenCalled();
+  });
+
+  it("rejects non-JSON Content-Type requests with 415 before touching Supabase", async () => {
+    const res = await POST(makeRequest({ "content-type": "text/plain" }));
+    expect(res.status).toBe(415);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(res.headers.get("referrer-policy")).toBe("no-referrer");
+    expect(createClientMock).not.toHaveBeenCalled();
   });
 
   it("returns 401 when the user is not signed in", async () => {
@@ -22,9 +55,46 @@ describe("POST /api/admin/mfa/enroll", () => {
       },
     });
 
-    const res = await POST();
+    const res = await POST(makeRequest());
     expect(res.status).toBe(401);
     expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(res.headers.get("referrer-policy")).toBe("no-referrer");
+  });
+
+  it("returns 403 when the signed-in user does not hold an admin role", async () => {
+    const listFactors = vi.fn();
+    const rpc = vi.fn().mockResolvedValue({ data: false, error: null });
+    createClientMock.mockResolvedValue({
+      auth: {
+        getUser: vi.fn().mockResolvedValue({ data: { user: { id: "u-non-admin" } }, error: null }),
+        mfa: { listFactors },
+      },
+      rpc,
+    });
+
+    const res = await POST(makeRequest());
+    expect(res.status).toBe(403);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(res.headers.get("referrer-policy")).toBe("no-referrer");
+    expect(rpc).toHaveBeenCalledWith("has_admin_role");
+    expect(listFactors).not.toHaveBeenCalled();
+  });
+
+  it("returns 500 when the admin role check fails", async () => {
+    const listFactors = vi.fn();
+    createClientMock.mockResolvedValue({
+      auth: {
+        getUser: vi.fn().mockResolvedValue({ data: { user: { id: "u-1" } }, error: null }),
+        mfa: { listFactors },
+      },
+      rpc: vi.fn().mockResolvedValue({ data: null, error: { message: "db error" } }),
+    });
+
+    const res = await POST(makeRequest());
+    expect(res.status).toBe(500);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(res.headers.get("referrer-policy")).toBe("no-referrer");
+    expect(listFactors).not.toHaveBeenCalled();
   });
 
   it("returns verify mode if a verified TOTP factor already exists", async () => {
@@ -55,10 +125,13 @@ describe("POST /api/admin/mfa/enroll", () => {
           enroll,
         },
       },
+      rpc: vi.fn().mockResolvedValue({ data: true, error: null }),
     });
 
-    const res = await POST();
+    const res = await POST(makeRequest());
     expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(res.headers.get("referrer-policy")).toBe("no-referrer");
     expect(await res.json()).toEqual({
       ok: true,
       mode: "verify",
@@ -101,11 +174,13 @@ describe("POST /api/admin/mfa/enroll", () => {
           enroll,
         },
       },
+      rpc: vi.fn().mockResolvedValue({ data: true, error: null }),
     });
 
-    const res = await POST();
+    const res = await POST(makeRequest());
     expect(res.status).toBe(200);
     expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(res.headers.get("referrer-policy")).toBe("no-referrer");
     expect(unenroll).toHaveBeenCalledTimes(2);
     expect(unenroll).toHaveBeenNthCalledWith(1, { factorId: "stale-1" });
     expect(unenroll).toHaveBeenNthCalledWith(2, { factorId: "stale-2" });

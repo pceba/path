@@ -39,6 +39,7 @@ select is(
     'bump_metric',
     'confirm_newsletter',
     'delete_my_account',
+    'has_admin_role',
     'is_admin_aal2',
     'is_adult_declared',
     'is_eligible_practice_recipient',

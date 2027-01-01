@@ -67,6 +67,10 @@ select throws_ok(
   $$select * from public.admin_metrics_summary(7)$$,
   '42501', null, 'anon cannot call admin_metrics_summary'
 );
+select throws_ok(
+  $$select public.has_admin_role()$$,
+  '42501', null, 'anon cannot call has_admin_role'
+);
 select ok(
   (select count(*) from public.feature_flags) >= 4,
   'anon can read seeded feature_flags'
@@ -91,6 +95,7 @@ select set_config(
 select is((select count(*) from public.submissions), 0::bigint, 'normal user sees 0 submissions');
 select is((select count(*) from public.audit_log), 0::bigint, 'normal user sees 0 audit_log rows');
 select is((select count(*) from public.admin_roles), 0::bigint, 'normal user sees 0 admin_roles');
+select is(public.has_admin_role(), false, 'normal user has_admin_role() returns false');
 select throws_ok(
   $$select * from public.admin_metrics_summary(7)$$,
   '42501', null, 'normal user cannot call admin_metrics_summary'
@@ -117,6 +122,7 @@ select set_config(
 
 select is((select count(*) from public.submissions), 0::bigint, 'owner at aal1 sees 0 submissions');
 select is((select count(*) from public.audit_log), 0::bigint, 'owner at aal1 sees 0 audit_log rows');
+select is(public.has_admin_role(), true, 'owner at aal1 has_admin_role() returns true');
 select throws_ok(
   $$select * from public.admin_metrics_summary(7)$$,
   '42501', null, 'owner at aal1 cannot call admin_metrics_summary'
@@ -197,6 +203,7 @@ select ok(
   (select count(*) from public.admin_metrics_summary(7) where key = 'page:/industrias/consultoria') = 1,
   'owner at aal2 can read admin_metrics_summary'
 );
+select is(public.has_admin_role(), true, 'owner at aal2 has_admin_role() returns true');
 
 select throws_ok(
   $$delete from public.audit_log$$,
