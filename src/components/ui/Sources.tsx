@@ -26,6 +26,16 @@ function isoDay(iso: string | undefined): string | null {
 /** Value of `reviewer` in `content/` while no professional has signed the page. */
 const NO_REVIEWER = "pendiente";
 
+/** Maps internal editorial role slugs to plain Spanish display labels. */
+const REVIEWER_ROLE_LABELS: Record<string, string> = {
+  founder: "el equipo fundador",
+};
+
+export function formatReviewerLabel(reviewer: string): string {
+  const trimmed = reviewer.trim();
+  return REVIEWER_ROLE_LABELS[trimmed.toLowerCase()] ?? trimmed;
+}
+
 /**
  * "Revisado por X el DD/MM/AAAA" badge; dates are ISO strings from front matter. Without a named
  * reviewer it says what did happen (the sources were read that day) and what is still missing,
@@ -47,6 +57,7 @@ export function ReviewedBy({
   const currentDay = isoDay(today);
   const overdue = Boolean(nextDay && currentDay && nextDay < currentDay);
   const pending = reviewer.trim().toLowerCase() === NO_REVIEWER;
+  const reviewerLabel = formatReviewerLabel(reviewer);
 
   return (
     <p className={styles.reviewed}>
@@ -58,7 +69,7 @@ export function ReviewedBy({
           <>Fuentes leídas el </>
         ) : (
           <>
-            Revisado por <strong>{reviewer}</strong> el{" "}
+            Revisado por <strong>{reviewerLabel}</strong> el{" "}
           </>
         )}
         <time dateTime={reviewedAt}>{formatDate(reviewedAt)}</time>

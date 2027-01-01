@@ -10,7 +10,7 @@
  * (or import it directly where consents are written: `src/app/(account)/cuenta/actions.ts`).
  */
 export const LEGAL_VERSIONS = {
-  privacy: "2026-12-03",
+  privacy: "2027-01-01",
   terms: "2026-12-03",
 } as const;
 
@@ -24,7 +24,7 @@ export const OTHER_LEGAL_VERSIONS = {
 
 /** Human-readable "last updated" dates, same day as the version string. */
 export const LEGAL_DATES = {
-  privacy: "3 de diciembre de 2026",
+  privacy: "1 de enero de 2027",
   terms: "3 de diciembre de 2026",
   cookies: "31 de diciembre de 2026",
   legalNotice: "3 de diciembre de 2026",

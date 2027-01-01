@@ -103,7 +103,7 @@ export const ICON_LABELS: Record<IconName, string> = {
   "type-book": "Libro",
   "type-course": "Curso",
   "type-podcast": "Podcast",
-  "type-newsletter": "Newsletter",
+  "type-newsletter": "Boletín",
   "type-community": "Comunidad",
   danger: "Peligro",
   check: "Comprobado",

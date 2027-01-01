@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
+import { requireSignedInSupabase } from "@/lib/admin/api";
 import { normalizeTotpQrCode } from "@/lib/admin/mfa";
 import { failure, success, validateJsonRequest } from "@/lib/http/json";
-import { createClient } from "@/lib/supabase/server";
 
 /**
  * Starts inline TOTP enrollment for a signed-in admin at the `/admin` gate.
@@ -12,15 +12,9 @@ export async function POST(request: NextRequest) {
   const guardResponse = validateJsonRequest(request);
   if (guardResponse) return guardResponse;
 
-  const supabase = await createClient();
-  if (!supabase) {
-    return failure(503, "El servicio de acceso no está disponible en este entorno.");
-  }
-
-  const { data: userData, error: userError } = await supabase.auth.getUser();
-  if (userError || !userData.user) {
-    return failure(401, "Tu sesión ha caducado. Vuelve a iniciar sesión para continuar.");
-  }
+  const auth = await requireSignedInSupabase();
+  if (!auth.ok) return auth.response;
+  const { supabase } = auth;
 
   const { data: hasAdminRole, error: roleError } = await supabase.rpc("has_admin_role");
   if (roleError) {

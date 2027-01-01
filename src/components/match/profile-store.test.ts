@@ -1,9 +1,28 @@
 import { describe, expect, it } from "vitest";
-import { parseList, sanitizeProfile } from "./profile-store";
+import { parseList, resolveInitialIndustries, sanitizeProfile } from "./profile-store";
 
 describe("parseList", () => {
   it("splits, trims and de-duplicates", () => {
     expect(parseList("SQL, Python ,, SQL;\nPower BI")).toEqual(["SQL", "Python", "Power BI"]);
+  });
+});
+
+describe("resolveInitialIndustries", () => {
+  it("prioritizes an explicit URL industry over saved onboarding sectors", () => {
+    expect(resolveInitialIndustries("consulting", ["ai", "investment-banking"])).toEqual([
+      "consulting",
+    ]);
+  });
+
+  it("uses deduplicated saved onboarding sectors when URL industry is absent", () => {
+    expect(
+      resolveInitialIndustries(undefined, ["consulting", "investment-banking", "consulting"]),
+    ).toEqual(["consulting", "investment-banking"]);
+  });
+
+  it("returns an empty array when neither URL nor saved sectors are present", () => {
+    expect(resolveInitialIndustries(undefined, [])).toEqual([]);
+    expect(resolveInitialIndustries(undefined)).toEqual([]);
   });
 });
 

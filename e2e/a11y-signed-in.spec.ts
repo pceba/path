@@ -416,7 +416,8 @@ test.describe("signed in", () => {
   test("/cuenta/guardados lists the saves with their actions", async ({ page }) => {
     await seedSaved(TWO);
     await page.goto("/cuenta/guardados");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("guardadas");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Guardados");
+    await expect(page.getByRole("heading", { level: 2, name: "Ofertas guardadas" })).toBeVisible();
     await expect(page.getByTestId("saved-item")).toHaveCount(2);
     const first = page.getByTestId("saved-item").filter({ hasText: "Business Analyst Intern" });
     await expect(first.getByRole("link", { name: /Business Analyst Intern/ })).toHaveAttribute(
@@ -560,7 +561,7 @@ test.describe("signed in", () => {
 
   test("/alertas points a signed-in visitor straight to their alerts", async ({ page }) => {
     await page.goto("/alertas");
-    await expect(page.getByRole("link", { name: "Gestionar alertas" })).toHaveAttribute(
+    await expect(page.getByRole("link", { name: "Activar alertas" })).toHaveAttribute(
       "href",
       "/cuenta/alertas",
     );
@@ -639,7 +640,12 @@ test.describe("admin accessibility", () => {
     // Invalid code keeps the operator on the verification step with an accessible Spanish notice.
     await page.getByLabel("Código de verificación").fill("000000");
     await page.getByRole("button", { name: "Verificar y entrar" }).click();
-    await expect(page.locator('[data-live-region="assertive"]')).toContainText(/no es válido/i);
+    // `Field` owns this alert, so it must be linked to the input and not repeated in the shared region.
+    const codeInput = page.getByLabel("Código de verificación");
+    await expect(page.getByRole("alert").filter({ hasText: /no es válido/i })).toBeVisible();
+    await expect(codeInput).toHaveAttribute("aria-invalid", "true");
+    await expect(codeInput).toHaveAccessibleDescription(/no es válido/i);
+    await expect(page.locator('[data-live-region="assertive"]')).toBeEmpty();
 
     // Valid code upgrades the session and opens AdminDashboard immediately.
     await page.getByLabel("Código de verificación").fill(totpCode(anaTotpSecret));

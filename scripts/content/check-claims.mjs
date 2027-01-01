@@ -16,7 +16,6 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { cacheFilenameForUrl } from "./fetch-page.mjs";
 
 const DEFAULT_CACHE_DIR = ".cache/claims";
@@ -394,7 +393,7 @@ export function validateClaims(claims, options = {}) {
     const label = typeof entry?.id === "string" && entry.id ? entry.id : `entry[${idx}]`;
 
     for (const field of REQUIRED_FIELDS) {
-      if (!Object.prototype.hasOwnProperty.call(entry, field)) {
+      if (!Object.hasOwn(entry, field)) {
         errors.push(`${label}: missing required field "${field}".`);
       } else if (field !== "reviewed_by") {
         const val = entry[field];
@@ -580,8 +579,7 @@ function main() {
 }
 
 const isEntrypoint =
-  Boolean(process.argv[1]) &&
-  path.resolve(fileURLToPath(import.meta.url)) === path.resolve(process.argv[1]);
+  Boolean(process.argv[1]) && import.meta.filename === path.resolve(process.argv[1]);
 
 if (isEntrypoint) {
   main();

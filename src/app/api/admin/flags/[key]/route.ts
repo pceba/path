@@ -1,28 +1,22 @@
 import { revalidateTag } from "next/cache";
-import { getAdminSession } from "@/lib/admin/session";
+import { requireAdminJsonMutation } from "@/lib/admin/api";
 import { isValidFlagKey, validateFlagUpdate } from "@/lib/admin/validation";
 import { COMMUNITY_FLAGS_CACHE_TAG } from "@/lib/community/flags";
-import { failure, readJsonObject, success } from "@/lib/http/json";
+import { failure, success } from "@/lib/http/json";
 
 export const dynamic = "force-dynamic";
 
 export async function PATCH(request: Request, context: { params: Promise<{ key: string }> }) {
   const { key } = await context.params;
   if (!isValidFlagKey(key)) {
-    return failure(400, "Clave de flag no válida.");
+    return failure(400, "Clave de indicador no válida.");
   }
 
-  const session = await getAdminSession(["owner"]);
-  if (!session.ok) {
-    const status =
-      session.reason === "unconfigured" ? 503 : session.reason === "unauthenticated" ? 401 : 403;
-    return failure(status, "Acceso denegado.", { reason: session.reason });
-  }
+  const guard = await requireAdminJsonMutation(request, ["owner"]);
+  if (!guard.ok) return guard.response;
+  const { session, body } = guard;
 
-  const read = await readJsonObject(request);
-  if (!read.ok) return read.response;
-
-  const validation = validateFlagUpdate(read.body);
+  const validation = validateFlagUpdate(body);
   if (!validation.ok) {
     return failure(400, validation.error);
   }
@@ -43,11 +37,11 @@ export async function PATCH(request: Request, context: { params: Promise<{ key: 
     .maybeSingle();
 
   if (error) {
-    return failure(500, "No se pudo actualizar el flag.");
+    return failure(500, "No se pudo actualizar el indicador.");
   }
 
   if (!data) {
-    return failure(404, "Flag no encontrado.");
+    return failure(404, "Indicador no encontrado.");
   }
 
   revalidateTag(COMMUNITY_FLAGS_CACHE_TAG, { expire: 0 });

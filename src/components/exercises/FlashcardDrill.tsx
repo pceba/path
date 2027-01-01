@@ -236,8 +236,7 @@ export function FlashcardDrill() {
       className={styles.confirmGroup}
     >
       <p className={styles.confirmText}>
-        ¿Reiniciar todo el progreso de las {FLASHCARDS.length} tarjetas en este navegador? No se
-        puede deshacer.
+        ¿Reiniciar todo el progreso de las {FLASHCARDS.length} tarjetas? No se puede deshacer.
       </p>
       <div className={styles.confirmActions}>
         <Button type="button" variant="danger" onClick={handleResetProgress}>
@@ -326,8 +325,8 @@ export function FlashcardDrill() {
           </h3>
           <p className={styles.completeText}>
             Has repasado {sessionReviewed} tarjetas en esta sesión y dominas {masteredCount} de{" "}
-            {FLASHCARDS.length} conceptos en este navegador. Las tarjetas volverán automáticamente
-            cuando toque repasarlas.
+            {FLASHCARDS.length} conceptos. Las tarjetas volverán automáticamente cuando toque
+            repasarlas.
           </p>
           <div className={drill.actions}>
             <Button type="button" variant="primary" onClick={handleReviewAll}>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NextStepBand } from "@/components/next-step/NextStepBand";
 import { Page } from "@/components/ui/Page";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Reveal } from "@/components/ui/Reveal";
@@ -8,6 +9,7 @@ import { IndustryCard } from "@/components/marketing/IndustryCard";
 import { IndustryProgressBadge } from "@/components/study/IndustryProgressBadge";
 import { ResumeStudyBanner } from "@/components/study/ResumeStudyBanner";
 import { INDUSTRY_NOTES } from "@/components/home/industries/notes";
+import { NEXT_STEP_ACTIONS } from "@/lib/next-step/actions";
 import { INDUSTRIES, PREP_GUIDES } from "../../../../content/catalog";
 import styles from "./hub.module.css";
 
@@ -58,33 +60,36 @@ export default function IndustriesPage() {
   });
 
   return (
-    <Page wide>
-      <PageHeader
-        eyebrow="El mapa"
-        title="Las industrias, paso a paso"
-        lead="Cada industria tiene su propia página con los mismos diez capítulos, en el mismo orden, para que puedas compararlas."
-      />
-      <ResumeStudyBanner />
-      <Reveal>
-        <section aria-label="Industrias" className={styles.block}>
-          <ul className={styles.grid}>
-            {items.map((i) => (
-              <li key={i.slug}>{i.card}</li>
-            ))}
-          </ul>
+    <>
+      <Page wide>
+        <PageHeader
+          eyebrow="El mapa"
+          title="Las industrias, paso a paso"
+          lead="Cada industria tiene su propia página con los mismos diez capítulos, en el mismo orden, para que puedas compararlas."
+        />
+        <ResumeStudyBanner />
+        <Reveal>
+          <section aria-label="Industrias" className={styles.block}>
+            <ul className={styles.grid}>
+              {items.map((i) => (
+                <li key={i.slug}>{i.card}</li>
+              ))}
+            </ul>
+          </section>
+        </Reveal>
+        <section aria-labelledby="comparar-titulo" className={styles.compare}>
+          <header className={styles.compareHead}>
+            <h2 id="comparar-titulo" className={styles.compareTitle}>
+              Compara dos o tres industrias
+            </h2>
+            <p className={styles.lead}>
+              Elige las que te interesen. Cada dato enlaza a la página de la guía que lo cita.
+            </p>
+          </header>
+          <LazyCompareView />
         </section>
-      </Reveal>
-      <section aria-labelledby="comparar-titulo" className={styles.compare}>
-        <header className={styles.compareHead}>
-          <h2 id="comparar-titulo" className={styles.compareTitle}>
-            Compara dos o tres industrias
-          </h2>
-          <p className={styles.lead}>
-            Elige las que te interesen. Cada dato enlaza a la página de la guía que lo cita.
-          </p>
-        </header>
-        <LazyCompareView />
-      </section>
-    </Page>
+      </Page>
+      <NextStepBand actions={[NEXT_STEP_ACTIONS.diagnostic, NEXT_STEP_ACTIONS.fit]} />
+    </>
   );
 }

@@ -4,6 +4,7 @@
 //! `resend` and `store` do the I/O, and `run` ties them together. Dry run is the default: mail
 //! only leaves when a Resend key is present.
 
+pub mod companies;
 pub mod demo;
 pub mod digest;
 pub mod model;

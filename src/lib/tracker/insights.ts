@@ -45,12 +45,20 @@ export function normalizeSearchText(value: string): string {
   return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
 }
 
-/** Matches `query` against firm, role, next step and notes without extra network calls. */
+/** Matches `query` against firm, role, next step, checklist steps, notes and contact fields without extra network calls. */
 export function filterByQuery(items: readonly Application[], query: string): Application[] {
   const needle = normalizeSearchText(query);
   if (!needle) return [...items];
   return items.filter((a) => {
-    const fields = [a.firm, a.role, a.next_step, a.notes];
+    const fields = [
+      a.firm,
+      a.role,
+      a.next_step,
+      a.notes,
+      a.contact_name,
+      a.contact_role,
+      ...(a.checklist ?? []).map((item) => item.text),
+    ];
     return fields.some((field) => field !== null && normalizeSearchText(field).includes(needle));
   });
 }
@@ -172,8 +180,22 @@ const CSV_HEADER = [
   "Próximo paso",
   "Fecha del paso",
   "Enlace",
+  "Nombre del contacto",
+  "Rol o relación",
+  "Correo o perfil",
   "Notas",
+  "Pasos",
 ];
+
+function formatChecklistCsv(items: Application["checklist"]): string | null {
+  if (!items || items.length === 0) return null;
+  return items
+    .map(
+      (item) =>
+        `${item.done ? "[x]" : "[ ]"} ${item.text}${item.due_on ? ` (${item.due_on})` : ""}`,
+    )
+    .join(" | ");
+}
 
 export function toCsv(items: readonly Application[], sectorLabel: (i: Industry) => string): string {
   const rows = items.map((a) =>
@@ -186,7 +208,11 @@ export function toCsv(items: readonly Application[], sectorLabel: (i: Industry) 
       a.next_step,
       a.next_step_on,
       a.url,
+      a.contact_name,
+      a.contact_role,
+      a.contact_url_or_email,
       a.notes,
+      formatChecklistCsv(a.checklist),
     ]
       .map(csvCell)
       .join(","),

@@ -32,6 +32,7 @@ jobs:
       docs: ${{ steps.filter.outputs.docs }}
       rust: ${{ steps.filter.outputs.rust }}
       supabase: ${{ steps.filter.outputs.supabase }}
+      e2e_specs: ${{ steps.filter.outputs.e2e_specs }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -53,6 +54,7 @@ jobs:
               echo "docs=false"
               echo "rust=false"
               echo "supabase=false"
+              echo "e2e_specs="
             } >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -64,32 +66,28 @@ jobs:
             HEAD="${GITHUB_SHA}"
             LAST_RUN_SHA=""
             if runs_json="$(gh api -H "Accept: application/vnd.github+json" \
-              "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?branch=main&event=push&status=completed&per_page=100")"; then
+              "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=100")"; then
               LAST_RUN_SHA="$(printf '%s\n' "$runs_json" | jq -r --arg run_id "${GITHUB_RUN_ID:-}" '
                 [.workflow_runs[]?
                   | select(
                       .status == "completed"
-                      and .conclusion != null
-                      and .conclusion != "cancelled"
-                      and .conclusion != "skipped"
-                      and .conclusion != "startup_failure"
-                      and .conclusion != "stale"
+                      and .conclusion == "success"
                       and ((.id | tostring) != $run_id)
                     )
                 ][0].head_sha // empty
               ' || true)"
             else
-              echo "Warning: failed to query completed CI runs; falling back to github.event.before."
+              echo "Warning: failed to query successful CI runs; falling back to full CI verification."
             fi
 
             if [[ "$LAST_RUN_SHA" =~ ^[0-9a-fA-F]{40}$ ]] \
               && git cat-file -e "${LAST_RUN_SHA}^{commit}" 2>/dev/null \
               && git merge-base --is-ancestor "$LAST_RUN_SHA" "$HEAD" 2>/dev/null; then
               BASE="$LAST_RUN_SHA"
-              echo "Resolved main push diff base from last completed CI run: BASE=$BASE HEAD=$HEAD"
+              echo "Resolved main push diff base from last successful CI run: BASE=$BASE HEAD=$HEAD"
             else
-              BASE="$EVENT_BEFORE"
-              echo "Falling back to github.event.before for main push diff base: BASE=$BASE HEAD=$HEAD (API candidate: ${LAST_RUN_SHA:-none})"
+              BASE=""
+              echo "No valid successful CI run base found for main push; running all CI jobs (API candidate: ${LAST_RUN_SHA:-none})."
             fi
           else
             BASE="$EVENT_BEFORE"
@@ -105,6 +103,7 @@ jobs:
               echo "docs=false"
               echo "rust=true"
               echo "supabase=true"
+              echo "e2e_specs="
             } >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -125,16 +124,39 @@ jobs:
               crates/*|config/*|.cargo/*|Cargo.toml|Cargo.lock|deny.toml|rust-toolchain.toml|src/lib/wasm/*|src/lib/generated/*|.github/workflows/ci.yml) rust=true ;;
             esac
             case "$file" in
-              supabase/*|src/lib/supabase/*|src/lib/admin/*|src/lib/community/*|src/app/\(account\)/*|src/proxy.ts|src/app/api/*|e2e/a11y-signed-in.spec.ts|package.json|package-lock.json|.github/workflows/ci.yml) supabase=true ;;
+              supabase/* | \
+                src/lib/supabase/* | src/lib/admin/* | src/lib/community/* | \
+                src/lib/alerts/* | src/lib/saved/* | src/lib/tracker/* | \
+                src/app/\(account\)/* | src/app/\(admin\)/* | \
+                src/app/\(public\)/alertas/* | src/app/\(public\)/candidaturas/* | \
+                src/components/account/* | src/components/alerts/* | src/components/tracker/* | \
+                src/components/postings/SavedImportBanner.tsx | \
+                src/components/postings/SavedList.tsx | \
+                src/components/postings/useLocalSaved.ts | \
+                src/components/postings/postings.module.css | \
+                src/proxy.ts | src/app/api/* | e2e/a11y-signed-in.spec.ts | \
+                package.json | package-lock.json | .github/workflows/ci.yml)
+                supabase=true
+                ;;
             esac
           done < <(git -c core.quotePath=false diff --name-only "$BASE" "$HEAD")
 
-          echo "Changed outputs: web=$web docs=$docs rust=$rust supabase=$supabase"
+          e2e_specs=()
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            if [[ "$file" =~ ^e2e/[A-Za-z0-9._-]+\.spec\.ts$ ]] && [ "$file" != "e2e/a11y-signed-in.spec.ts" ]; then
+              e2e_specs+=("$file")
+            fi
+          done < <(git -c core.quotePath=false diff --name-only --diff-filter=ACMR "$BASE" "$HEAD")
+          e2e_specs_str="${e2e_specs[*]:-}"
+
+          echo "Changed outputs: web=$web docs=$docs rust=$rust supabase=$supabase e2e_specs=$e2e_specs_str"
           {
             echo "web=$web"
             echo "docs=$docs"
             echo "rust=$rust"
             echo "supabase=$supabase"
+            echo "e2e_specs=$e2e_specs_str"
           } >> "$GITHUB_OUTPUT"
 
   check:
@@ -166,6 +188,8 @@ jobs:
       - run: npm run build
       - name: Bundle budget (First Load JS ≤ 200 kB, CSS ≤ 35 kB gzip per route, WASM only on /encaje)
         run: node scripts/bundle-budget.mjs
+      - name: Spanish UI copy guardrail
+        run: node scripts/ops/check-spanish-copy.mjs
       - name: Sponsorship disclosure, expiry, flag, and RLS guardrails
         run: node scripts/ops/check-sponsorships.mjs
       - name: GitHub Actions SHA pinning guardrail
@@ -230,6 +254,19 @@ jobs:
       - name: Playwright smoke (PRs)
         if: ${{ github.event_name == 'pull_request' }}
         run: npm run e2e:smoke
+      - name: Playwright changed specs (PRs)
+        if: ${{ github.event_name == 'pull_request' && needs.changes.outputs.e2e_specs != '' }}
+        env:
+          CHANGED_E2E_SPECS: ${{ needs.changes.outputs.e2e_specs }}
+        run: npm run e2e:changed
+      - name: Upload Playwright failure traces (PRs)
+        if: ${{ failure() && github.event_name == 'pull_request' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-smoke-traces
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore
 
   format-docs:
     needs: changes
@@ -288,6 +325,14 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Playwright full suite (${{ matrix.project }})
         run: npm run e2e -- --project=${{ matrix.project }}
+      - name: Upload Playwright E2E traces (${{ matrix.project }})
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-e2e-${{ matrix.project }}-traces
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore
 
   # Row-level security against a real local Postgres (Docker, started by the Supabase CLI that is
   # already a devDependency). No project secrets: the local stack uses the CLI's fixed dev keys.
@@ -306,7 +351,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Start local Supabase
-        run: npx supabase start
+        run: npx supabase start --exclude studio,mailpit,edge-runtime,logflare,vector,realtime,storage-api,imgproxy,postgres-meta,supavisor
       - name: Apply every migration from scratch
         run: npx supabase db reset
       - name: pgTAP (anon, user A vs user B, postings, erasure)
@@ -354,6 +399,14 @@ jobs:
           BASE_URL=http://localhost:3000 SUPABASE_E2E=1 SUPABASE_E2E_URL="$API_URL" \
             SUPABASE_E2E_ANON_KEY="$ANON_KEY" SUPABASE_E2E_SERVICE_KEY="$SERVICE_ROLE_KEY" \
             npx playwright test e2e/a11y-signed-in.spec.ts --workers=1
+      - name: Upload Playwright signed-in accessibility traces
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-supabase-rls-traces
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Stop local Supabase
         if: always()
         run: npx supabase stop --no-backup
@@ -420,10 +473,10 @@ jobs:
           pdf_size="$(gzip -9 -c "$RUNNER_TEMP/wasm-pdf/cw_pdf_wasm_bg.wasm" | wc -c)"
           echo "gzipped cw_match_wasm: $match_size bytes (cap 163840)"
           echo "gzipped cw_cv_wasm:    $cv_size bytes (cap 256000)"
-          echo "gzipped cw_pdf_wasm:   $pdf_size bytes (cap 716800)"
+          echo "gzipped cw_pdf_wasm:   $pdf_size bytes (cap 153600)"
           [ "$match_size" -lt 163840 ]
           [ "$cv_size" -lt 256000 ]
-          [ "$pdf_size" -lt 716800 ]
+          [ "$pdf_size" -lt 153600 ]
 
   # Always-run aggregator gate so branch protection can require a single status check without
   # stalling pull requests that legitimately skip conditional jobs.

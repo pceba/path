@@ -1411,5 +1411,74 @@ select throws_ok(
 );
 reset role;
 
+-- ---------------------------------------------------------------------------------------------
+-- 11b. Direct RPC calls to is_eligible_practice_recipient require peer_practice flag and 18+
+-- ---------------------------------------------------------------------------------------------
+update public.practice_profiles
+set active = true, status = 'visible'
+where user_id = '00000000-0000-0000-0000-00000000c003';
+
+update public.feature_flags set enabled = true where key = 'peer_practice';
+
+-- Minor (c001) receives false even when peer_practice is enabled and target (c003) is eligible
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c001","role":"authenticated"}',
+  true
+);
+select is(
+  public.is_eligible_practice_recipient('00000000-0000-0000-0000-00000000c003'),
+  false,
+  'minor receives false from direct is_eligible_practice_recipient RPC'
+);
+reset role;
+
+-- Undeclared adult (c002) receives false even when peer_practice is enabled and target (c003) is eligible
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c002","role":"authenticated"}',
+  true
+);
+select is(
+  public.is_eligible_practice_recipient('00000000-0000-0000-0000-00000000c003'),
+  false,
+  'undeclared adult receives false from direct is_eligible_practice_recipient RPC'
+);
+reset role;
+
+-- Declared adult (c004) receives false when peer_practice is disabled
+update public.feature_flags set enabled = false where key = 'peer_practice';
+
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c004","role":"authenticated"}',
+  true
+);
+select is(
+  public.is_eligible_practice_recipient('00000000-0000-0000-0000-00000000c003'),
+  false,
+  'declared adult receives false from direct is_eligible_practice_recipient RPC when peer_practice is false'
+);
+reset role;
+
+-- Declared adult (c004) receives true when peer_practice is enabled and target (c003) is eligible
+update public.feature_flags set enabled = true where key = 'peer_practice';
+
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-0000-0000-00000000c004","role":"authenticated"}',
+  true
+);
+select is(
+  public.is_eligible_practice_recipient('00000000-0000-0000-0000-00000000c003'),
+  true,
+  'declared adult receives true from direct is_eligible_practice_recipient RPC when peer_practice is true'
+);
+reset role;
+
 select * from finish();
 rollback;

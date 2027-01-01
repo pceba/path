@@ -128,10 +128,34 @@ fn project_root(url: &str) -> &str {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use std::io::Write;
+
+    use flate2::Compression;
+    use flate2::write::GzEncoder;
     use serde_json::Value;
-    use wiremock::matchers::{header, method, path};
+    use wiremock::matchers::{header, header_exists, method, path};
     use wiremock::{Mock, MockServer, ResponseTemplate};
+
+    use super::*;
+
+    fn gzip_bytes(input: &[u8]) -> Vec<u8> {
+        let mut encoder = GzEncoder::new(Vec::new(), Compression::default());
+        encoder.write_all(input).unwrap();
+        encoder.finish().unwrap()
+    }
+
+    fn assert_accept_encoding(header_value: &str) {
+        let encodings: Vec<&str> = header_value
+            .split(',')
+            .map(|part| part.split(';').next().unwrap_or("").trim())
+            .collect();
+        for expected in ["gzip", "deflate", "br"] {
+            assert!(
+                encodings.contains(&expected),
+                "expected Accept-Encoding to advertise {expected}, got {header_value:?}"
+            );
+        }
+    }
 
     #[test]
     fn project_root_accepts_rest_suffix() {
@@ -202,6 +226,89 @@ mod tests {
         Mock::given(method("GET"))
             .and(path("/rest/v1/postings"))
             .respond_with(ResponseTemplate::new(200).set_body_string("not-json"))
+            .mount(&server)
+            .await;
+
+        let client = PostgrestClient::new(&server.uri(), "service-key").unwrap();
+        let response = client
+            .send(client.get("postings").query(&[("secret", "hidden-token")]))
+            .await
+            .unwrap();
+        let error = PostgrestClient::json::<Value>(response).await.unwrap_err();
+        assert!(matches!(error, PostgrestError::Transport(_)));
+        let text = error.to_string();
+        assert!(!text.contains("service-key"));
+        assert!(!text.contains("hidden-token"));
+    }
+
+    #[tokio::test]
+    async fn negotiates_compression_and_decodes_gzipped_json() {
+        let server = MockServer::start().await;
+        let payload = serde_json::json!([
+            {"id": "p-1", "title": "Software Engineer", "company": "Acme"}
+        ]);
+        let raw = serde_json::to_vec(&payload).unwrap();
+        let compressed = gzip_bytes(&raw);
+
+        Mock::given(method("GET"))
+            .and(path("/rest/v1/postings"))
+            .and(header("apikey", "service-key"))
+            .and(header("authorization", "Bearer service-key"))
+            .and(header_exists("accept-encoding"))
+            .respond_with(
+                ResponseTemplate::new(200)
+                    .insert_header("content-encoding", "gzip")
+                    .set_body_raw(compressed, "application/json"),
+            )
+            .expect(1)
+            .mount(&server)
+            .await;
+
+        let client = PostgrestClient::new(&server.uri(), "service-key").unwrap();
+        let response = client.send(client.get("postings")).await.unwrap();
+        let value: Value = PostgrestClient::json(response).await.unwrap();
+        assert_eq!(value, payload);
+
+        let requests = server.received_requests().await.unwrap();
+        let accept_encoding = requests[0]
+            .headers
+            .get("accept-encoding")
+            .expect("Accept-Encoding header should be present")
+            .to_str()
+            .unwrap();
+        assert_accept_encoding(accept_encoding);
+    }
+
+    #[tokio::test]
+    async fn accepts_plain_json_when_server_ignores_accept_encoding() {
+        let server = MockServer::start().await;
+        let payload = serde_json::json!([{"id": "p-2", "title": "Product Analyst"}]);
+
+        Mock::given(method("GET"))
+            .and(path("/rest/v1/postings"))
+            .and(header_exists("accept-encoding"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(&payload))
+            .expect(1)
+            .mount(&server)
+            .await;
+
+        let client = PostgrestClient::new(&server.uri(), "service-key").unwrap();
+        let response = client.send(client.get("postings")).await.unwrap();
+        let value: Value = PostgrestClient::json(response).await.unwrap();
+        assert_eq!(value, payload);
+    }
+
+    #[tokio::test]
+    async fn corrupt_gzip_body_redacts_url_and_key() {
+        let server = MockServer::start().await;
+        Mock::given(method("GET"))
+            .and(path("/rest/v1/postings"))
+            .respond_with(
+                ResponseTemplate::new(200)
+                    .insert_header("content-encoding", "gzip")
+                    .set_body_raw(b"not-valid-gzip".to_vec(), "application/json"),
+            )
+            .expect(1)
             .mount(&server)
             .await;
 

@@ -1,4 +1,4 @@
-import { isValidElement, type FormEvent, type ReactElement, type ReactNode } from "react";
+import { isValidElement, type ReactElement, type ReactNode, type SubmitEvent } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 interface ComponentSlot {
@@ -101,6 +101,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: refreshMock }),
 }));
 
+import { Field } from "@/components/ui/Form";
 import { clearAnnouncements, LiveRegionHost } from "@/components/ui/LiveRegion";
 import { Notice } from "@/components/ui/Notice";
 import { AdminMfaGate, type AdminMfaGateProps } from "./AdminMfaGate";
@@ -161,6 +162,23 @@ function getLiveRegions(): { polite: string; assertive: string } {
     polite: textOf(polite?.props.children),
     assertive: textOf(assertive?.props.children),
   };
+}
+
+function getRenderedCodeField(tree: ReactNode) {
+  const fieldEl = findAllElements(
+    tree,
+    (el) => el.type === Field && el.props.id === "admin-totp-code",
+  )[0]!;
+  const rendered = Field(fieldEl.props as Parameters<typeof Field>[0]);
+  const input = findAllElements(
+    rendered,
+    (el) => el.props.id === "admin-totp-code" && el.props.name === "code",
+  )[0]!;
+  const errorEl = findAllElements(
+    rendered,
+    (el) => el.type === "p" && el.props.id === "admin-totp-code-error",
+  )[0];
+  return { input, errorEl };
 }
 
 function createHarness(props: AdminMfaGateProps) {
@@ -271,6 +289,24 @@ describe("AdminMfaGate interactive flows", () => {
 
     const secretCode = findAllElements(h.tree(), (el) => el.type === "code")[0];
     expect(textOf(secretCode?.props.children)).toBe("JBSW Y3DP EHPK 3PXP");
+    expect(secretCode?.props["aria-labelledby"]).toBeUndefined();
+    expect(secretCode?.props["aria-label"]).toBeUndefined();
+
+    const secretGroup = findAllElements(
+      h.tree(),
+      (el) =>
+        el.type === "div" &&
+        el.props.role === "group" &&
+        el.props["aria-labelledby"] === "admin-totp-secret-label",
+    )[0];
+    expect(secretGroup).toBeDefined();
+    expect(
+      findAllElements(
+        secretGroup,
+        (el) => el.type === "p" && el.props.id === "admin-totp-secret-label",
+      ),
+    ).toHaveLength(1);
+    expect(findAllElements(secretGroup, (el) => el.type === "code")).toHaveLength(1);
 
     const copyBtn = findAllElements(
       h.tree(),
@@ -292,9 +328,9 @@ describe("AdminMfaGate interactive flows", () => {
     h.render();
 
     const form = findAllElements(h.tree(), (el) => el.type === "form")[0]!;
-    await (form.props.onSubmit as (e: FormEvent<HTMLFormElement>) => Promise<void>)({
+    await (form.props.onSubmit as (e: SubmitEvent<HTMLFormElement>) => Promise<void>)({
       preventDefault: vi.fn(),
-    } as unknown as FormEvent<HTMLFormElement>);
+    } as unknown as SubmitEvent<HTMLFormElement>);
     h.render();
 
     expect(fetchMock).toHaveBeenLastCalledWith(
@@ -333,20 +369,27 @@ describe("AdminMfaGate interactive flows", () => {
     });
     h.render();
 
-    // 1. Submit malformed code -> client-side validation notice, no network call
+    // 1. Submit malformed code -> client-side Field error, no network call
     const form1 = findAllElements(h.tree(), (el) => el.type === "form")[0]!;
-    await (form1.props.onSubmit as (e: FormEvent<HTMLFormElement>) => Promise<void>)({
+    await (form1.props.onSubmit as (e: SubmitEvent<HTMLFormElement>) => Promise<void>)({
       preventDefault: vi.fn(),
-    } as unknown as FormEvent<HTMLFormElement>);
+    } as unknown as SubmitEvent<HTMLFormElement>);
     h.render();
 
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(getLiveRegions().assertive).toBe(
+    const malformedField = getRenderedCodeField(h.tree());
+    expect(malformedField.errorEl?.props.role).toBe("alert");
+    expect(textOf(malformedField.errorEl?.props.children)).toBe(
       "Introduce un código de 6 dígitos de tu aplicación de autenticación.",
     );
+    expect(malformedField.input.props["aria-invalid"]).toBe(true);
+    expect(malformedField.input.props["aria-describedby"]).toBe(
+      "admin-totp-code-error admin-totp-code-hint",
+    );
+    expect(getLiveRegions().assertive).toBe("");
     expect(h.inputFocus).toHaveBeenCalledTimes(1);
 
-    // 2. Submit invalid 6-digit code -> server error notice, stays on verify step
+    // 2. Editing the input clears the field error; submitting an invalid 6-digit code shows the server error
     const input1 = findAllElements(
       h.tree(),
       (el) => el.props.id === "admin-totp-code" && el.props.name === "code",
@@ -356,13 +399,25 @@ describe("AdminMfaGate interactive flows", () => {
     });
     h.render();
 
+    const clearedField = getRenderedCodeField(h.tree());
+    expect(clearedField.errorEl).toBeUndefined();
+    expect(clearedField.input.props["aria-invalid"]).toBeUndefined();
+    expect(clearedField.input.props["aria-describedby"]).toBe("admin-totp-code-hint");
+
     const form2 = findAllElements(h.tree(), (el) => el.type === "form")[0]!;
-    await (form2.props.onSubmit as (e: FormEvent<HTMLFormElement>) => Promise<void>)({
+    await (form2.props.onSubmit as (e: SubmitEvent<HTMLFormElement>) => Promise<void>)({
       preventDefault: vi.fn(),
-    } as unknown as FormEvent<HTMLFormElement>);
+    } as unknown as SubmitEvent<HTMLFormElement>);
     h.render();
 
-    expect(getLiveRegions().assertive).toContain("El código no es válido");
+    const rejectedField = getRenderedCodeField(h.tree());
+    expect(rejectedField.errorEl?.props.role).toBe("alert");
+    expect(textOf(rejectedField.errorEl?.props.children)).toContain("El código no es válido");
+    expect(rejectedField.input.props["aria-invalid"]).toBe(true);
+    expect(rejectedField.input.props["aria-describedby"]).toBe(
+      "admin-totp-code-error admin-totp-code-hint",
+    );
+    expect(getLiveRegions().assertive).toBe("");
     expect(refreshMock).not.toHaveBeenCalled();
     expect(h.inputFocus).toHaveBeenCalledTimes(2);
 
@@ -376,12 +431,54 @@ describe("AdminMfaGate interactive flows", () => {
     });
     h.render();
 
+    const retryField = getRenderedCodeField(h.tree());
+    expect(retryField.errorEl).toBeUndefined();
+    expect(retryField.input.props["aria-invalid"]).toBeUndefined();
+
     const form3 = findAllElements(h.tree(), (el) => el.type === "form")[0]!;
-    await (form3.props.onSubmit as (e: FormEvent<HTMLFormElement>) => Promise<void>)({
+    await (form3.props.onSubmit as (e: SubmitEvent<HTMLFormElement>) => Promise<void>)({
       preventDefault: vi.fn(),
-    } as unknown as FormEvent<HTMLFormElement>);
+    } as unknown as SubmitEvent<HTMLFormElement>);
     h.render();
 
     expect(refreshMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the code input valid when copying the manual secret fails", async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error("denied"));
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
+
+    const fetchMock = vi.fn().mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        ok: true,
+        mode: "enroll",
+        factorId: "00000000-0000-4000-8000-000000000033",
+        qrCode: "data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=",
+        secret: "JBSWY3DPEHPK3PXP",
+      }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const h = createHarness({ initialMode: "enroll", initialFactorId: null });
+    h.render();
+    await Promise.resolve();
+    await Promise.resolve();
+    h.render();
+
+    const copyBtn = findAllElements(
+      h.tree(),
+      (el) => el.type === "button" && textOf(el.props.children) === "Copiar clave",
+    )[0]!;
+    await (copyBtn.props.onClick as () => Promise<void>)();
+    h.render();
+
+    expect(getLiveRegions().assertive).toBe(
+      "No hemos podido copiarla automáticamente. Selecciona y copia la clave a mano.",
+    );
+    const field = getRenderedCodeField(h.tree());
+    expect(field.errorEl).toBeUndefined();
+    expect(field.input.props["aria-invalid"]).toBeUndefined();
+    expect(field.input.props["aria-describedby"]).toBe("admin-totp-code-hint");
   });
 });

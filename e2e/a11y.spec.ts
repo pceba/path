@@ -150,7 +150,7 @@ test.describe("keyboard and focus", () => {
     const announcement = page.getByRole("complementary", { name: "Aviso destacado" });
     await expect(announcement).toBeVisible();
 
-    await announcement.getByRole("link", { name: /Tracker de candidaturas/ }).click();
+    await announcement.getByRole("link", { name: /^Candidaturas/ }).click();
     await expect(page).toHaveURL(/\/candidaturas$/);
     await expect(announcement).toHaveCount(0);
     await expect(

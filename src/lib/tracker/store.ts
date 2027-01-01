@@ -49,10 +49,18 @@ export function sanitizeStored(value: unknown): Application[] {
   return out;
 }
 
+export function parseStored(raw: string | null): Application[] {
+  if (!raw) return [];
+  try {
+    return sanitizeStored(JSON.parse(raw));
+  } catch {
+    return [];
+  }
+}
+
 export function loadLocal(): Application[] {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    return raw ? sanitizeStored(JSON.parse(raw)) : [];
+    return parseStored(window.localStorage.getItem(STORAGE_KEY));
   } catch {
     return [];
   }

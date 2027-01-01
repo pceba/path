@@ -20,6 +20,14 @@ describe("PullQuote", () => {
     const Quote = uiMdxComponents.blockquote as React.ComponentType<{ children: React.ReactNode }>;
     expect(html(<Quote>Texto</Quote>)).toContain("<figure");
   });
+
+  it("omits unused and sparse widgets from uiMdxComponents so their CSS does not hoist globally", () => {
+    expect(uiMdxComponents.Tabs).toBeUndefined();
+    expect(uiMdxComponents.Stat).toBeUndefined();
+    expect(uiMdxComponents.Tag).toBeUndefined();
+    expect(uiMdxComponents.Timeline).toBeUndefined();
+    expect(uiMdxComponents.Accordion).toBeUndefined();
+  });
 });
 
 describe("Callout", () => {

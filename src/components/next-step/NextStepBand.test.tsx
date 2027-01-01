@@ -1,70 +1,47 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
-
-const pathnameMock = vi.fn<() => string>();
-
-vi.mock("next/navigation", () => ({
-  usePathname: () => pathnameMock(),
-}));
-
-import { isIndustryChapterPath, NextStepBand } from "./NextStepBand";
-
-describe("isIndustryChapterPath", () => {
-  it("matches industry chapter routes, including trailing slashes and queries", () => {
-    expect(isIndustryChapterPath("/industrias/consultoria/como-funciona")).toBe(true);
-    expect(isIndustryChapterPath("/industrias/banca-de-inversion/proceso/")).toBe(true);
-    expect(isIndustryChapterPath("/industrias/private-equity/ejercicio?x=1#top")).toBe(true);
-    expect(isIndustryChapterPath("/industrias/big-law/personas")).toBe(true);
-  });
-
-  it("does not match industry hubs, the index, or other routes", () => {
-    expect(isIndustryChapterPath("/")).toBe(false);
-    expect(isIndustryChapterPath("/industrias")).toBe(false);
-    expect(isIndustryChapterPath("/industrias/consultoria")).toBe(false);
-    expect(isIndustryChapterPath("/industrias/consultoria/")).toBe(false);
-    expect(isIndustryChapterPath("/preparacion/guias/entrevistas-de-caso")).toBe(false);
-    expect(isIndustryChapterPath("/ofertas")).toBe(false);
-  });
-});
+import { describe, expect, it } from "vitest";
+import { NEXT_STEP_ACTIONS } from "@/lib/next-step/actions";
+import { NextStepBand } from "./NextStepBand";
 
 describe("NextStepBand", () => {
-  it("renders nothing on industry chapter pages (handled by ChapterEnd)", () => {
-    pathnameMock.mockReturnValue("/industrias/consultoria/como-funciona");
-    expect(renderToStaticMarkup(<NextStepBand />)).toBe("");
-
-    pathnameMock.mockReturnValue("/industrias/private-equity/ejercicio");
-    expect(renderToStaticMarkup(<NextStepBand />)).toBe("");
+  it("renders nothing when given an empty actions list", () => {
+    expect(renderToStaticMarkup(<NextStepBand actions={[]} />)).toBe("");
   });
 
-  it("renders nothing on suppressed hub and exercises pages", () => {
-    for (const path of [
-      "/preparacion",
-      "/preparacion/ejercicios",
-      "/comunidad",
-      "/industrias/consultoria",
-    ]) {
-      pathnameMock.mockReturnValue(path);
-      expect(renderToStaticMarkup(<NextStepBand />), path).toBe("");
-    }
+  it("renders a single action with default heading and landmark attributes", () => {
+    const html = renderToStaticMarkup(<NextStepBand actions={[NEXT_STEP_ACTIONS.exercises]} />);
+    expect(html).toContain('data-testid="next-step"');
+    expect(html).toContain('aria-labelledby="next-step-title"');
+    expect(html).toContain('id="next-step-title"');
+    expect(html).toContain("Siguiente paso");
+    expect(html).toContain('href="/preparacion/ejercicios"');
+    expect(html).toContain("Hacer un ejercicio sin IA");
+    expect(html).toContain("Practica sin cuenta ni clave.");
   });
 
-  it("still renders the band on active tool, directory, and alerts pages", () => {
-    pathnameMock.mockReturnValue("/ofertas");
-    const offersHtml = renderToStaticMarkup(<NextStepBand />);
-    expect(offersHtml).toContain('data-testid="next-step"');
-    expect(offersHtml).toContain("Siguiente paso");
-    expect(offersHtml).toContain("/alertas");
+  it("supports a custom heading title", () => {
+    const html = renderToStaticMarkup(
+      <NextStepBand actions={[NEXT_STEP_ACTIONS.fit]} title="Sigue practicando" />,
+    );
+    expect(html).toContain("Sigue practicando");
+    expect(html).not.toContain("Siguiente paso");
+  });
 
-    pathnameMock.mockReturnValue("/alertas");
-    const alertsHtml = renderToStaticMarkup(<NextStepBand />);
-    expect(alertsHtml).toContain('data-testid="next-step"');
-    expect(alertsHtml).toContain("/encaje");
-    expect(alertsHtml).toContain("/calendario");
-    expect(alertsHtml).not.toContain('href="/ofertas"');
-
-    pathnameMock.mockReturnValue("/industrias");
-    const industriesHtml = renderToStaticMarkup(<NextStepBand />);
-    expect(industriesHtml).toContain('data-testid="next-step"');
-    expect(industriesHtml).toContain("/diagnostico");
+  it("deduplicates by href and caps output at two unique actions", () => {
+    const html = renderToStaticMarkup(
+      <NextStepBand
+        actions={[
+          NEXT_STEP_ACTIONS.alerts,
+          { ...NEXT_STEP_ACTIONS.alerts, label: "Repetida" },
+          NEXT_STEP_ACTIONS.tracker,
+          NEXT_STEP_ACTIONS.calendar,
+        ]}
+      />,
+    );
+    expect(html).toContain('href="/alertas"');
+    expect(html).toContain('href="/candidaturas"');
+    expect(html).not.toContain("Repetida");
+    expect(html).not.toContain('href="/calendario"');
+    expect(html.match(/<li\b/g)).toHaveLength(2);
   });
 });

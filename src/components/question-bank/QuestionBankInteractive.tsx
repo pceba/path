@@ -1,11 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
+import {
+  useCallback,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FilterBar, FilterGroup } from "@/components/ui/FilterBar";
+import { Progress } from "@/components/ui/Progress";
+import { resolveDismissFallback, useDismissFocus, useListRemovalFocus } from "@/lib/a11y/focus";
 import {
   countByQuestionStatus,
   getQuestionPracticeServerSnapshot,
@@ -17,6 +26,7 @@ import {
   type QuestionStatusFilter,
 } from "@/lib/question-bank/rehearsal-store";
 import { PrintButton } from "./PrintButton";
+import { QuestionListUnbookmarkContext } from "./QuestionListFocusContext";
 import styles from "./question-bank.module.css";
 
 export type QuestionGroupSlot = {
@@ -31,7 +41,7 @@ const STATUS_EMPTY_COPY: Record<
 > = {
   "sin-ensayar": {
     title: "Ya has ensayado todas estas preguntas",
-    body: "Todas las preguntas de esta lista tienen ya una autoevaluación guardada en este navegador.",
+    body: "Todas las preguntas de esta lista tienen ya una autoevaluación guardada.",
   },
   "por-repasar": {
     title: "No tienes preguntas por repasar",
@@ -74,6 +84,9 @@ export function QuestionBankInteractive({
   onClearServerFilters?: (e: MouseEvent<HTMLAnchorElement>) => void;
 }) {
   const [status, setStatus] = useState<QuestionStatusFilter>("todas");
+  const controlsRef = useRef<HTMLDivElement>(null);
+  const statusGroupRef = useRef<HTMLDivElement>(null);
+  const emptyResetBtnRef = useRef<HTMLButtonElement>(null);
   const practiceMap = useSyncExternalStore(
     subscribeQuestionPractice,
     getQuestionPracticeSnapshot,
@@ -95,13 +108,58 @@ export function QuestionBankInteractive({
           }))
           .filter((g) => g.items.length > 0);
 
-  const visibleCount = visibleGroups.reduce((sum, g) => sum + g.items.length, 0);
+  const visibleIds = visibleGroups.flatMap((g) => g.items.map((item) => item.id));
+  const visibleCount = visibleIds.length;
   const activeCount = serverActiveCount + (status !== "todas" ? 1 : 0);
   const activeStatusLabel = QUESTION_STATUS_OPTIONS.find((opt) => opt.id === status)?.label;
 
+  const resolveStatusGroupFocus = useCallback(
+    () =>
+      resolveDismissFallback({
+        root: statusGroupRef.current,
+        selectors: ["button:not([disabled])"],
+        includeHeadingFallback: false,
+      }) ??
+      resolveDismissFallback({
+        root: controlsRef.current,
+        selectors: ['input:not([disabled]):not([type="hidden"])', "button:not([disabled])"],
+        includeHeadingFallback: true,
+      }),
+    [],
+  );
+
+  const { markDismissed: markStatusReset } = useDismissFocus(status !== "todas", undefined, {
+    getFallback: resolveStatusGroupFocus,
+  });
+
+  const { recordRemoval } = useListRemovalFocus(
+    visibleIds,
+    (id) => {
+      if (typeof document === "undefined") return null;
+      return (
+        document.querySelector<HTMLElement>(`[data-testid="bookmark-toggle-${id}"]`) ??
+        document.getElementById(id)
+      );
+    },
+    emptyResetBtnRef,
+    {
+      preventScroll: true,
+      getFallback: resolveStatusGroupFocus,
+    },
+  );
+
+  const handleBeforeUnbookmark = useCallback(
+    (questionId: string) => {
+      if (status === "guardadas") {
+        recordRemoval(questionId);
+      }
+    },
+    [status, recordRemoval],
+  );
+
   return (
-    <>
-      <div className={`${styles.controls} ${styles.noPrint}`}>
+    <QuestionListUnbookmarkContext.Provider value={handleBeforeUnbookmark}>
+      <div className={`${styles.controls} ${styles.noPrint}`} ref={controlsRef}>
         <FilterBar
           label="Filtros del banco"
           landmark="navigation"
@@ -109,18 +167,20 @@ export function QuestionBankInteractive({
           search={searchForm}
         >
           {serverFilterGroups}
-          <FilterGroup label="Estado">
-            {QUESTION_STATUS_OPTIONS.map((opt) => (
-              <Chip
-                key={opt.id}
-                pressed={status === opt.id}
-                count={statusCounts[opt.id]}
-                onClick={() => setStatus(opt.id)}
-              >
-                {opt.label}
-              </Chip>
-            ))}
-          </FilterGroup>
+          <div ref={statusGroupRef}>
+            <FilterGroup label="Estado">
+              {QUESTION_STATUS_OPTIONS.map((opt) => (
+                <Chip
+                  key={opt.id}
+                  pressed={status === opt.id}
+                  count={statusCounts[opt.id]}
+                  onClick={() => setStatus(opt.id)}
+                >
+                  {opt.label}
+                </Chip>
+              ))}
+            </FilterGroup>
+          </div>
         </FilterBar>
 
         <div className={styles.summary}>
@@ -136,6 +196,7 @@ export function QuestionBankInteractive({
                   href={baseHref}
                   className={styles.clear}
                   onClick={(e) => {
+                    markStatusReset();
                     setStatus("todas");
                     onClearServerFilters(e);
                   }}
@@ -143,12 +204,26 @@ export function QuestionBankInteractive({
                   Quitar filtros
                 </a>
               ) : (
-                <Link href={baseHref} className={styles.clear} onClick={() => setStatus("todas")}>
+                <Link
+                  href={baseHref}
+                  className={styles.clear}
+                  onClick={() => {
+                    markStatusReset();
+                    setStatus("todas");
+                  }}
+                >
                   Quitar filtros
                 </Link>
               )
             ) : status !== "todas" ? (
-              <button type="button" className={styles.clearBtn} onClick={() => setStatus("todas")}>
+              <button
+                type="button"
+                className={styles.clearBtn}
+                onClick={() => {
+                  markStatusReset();
+                  setStatus("todas");
+                }}
+              >
                 Quitar filtros
               </button>
             ) : null}
@@ -182,19 +257,11 @@ export function QuestionBankInteractive({
                 </span>
               </div>
             </div>
-            <div
-              className={styles.readinessTrack}
-              role="progressbar"
-              aria-label="Progreso de preguntas ensayadas"
-              aria-valuemin={0}
-              aria-valuemax={readiness.total}
-              aria-valuenow={readiness.practiced}
-            >
-              <div
-                className={styles.readinessFill}
-                style={{ inlineSize: `${readiness.percent}%` }}
-              />
-            </div>
+            <Progress
+              value={readiness.practiced}
+              max={readiness.total}
+              label="Progreso de preguntas ensayadas"
+            />
           </section>
         ) : null}
 
@@ -209,7 +276,15 @@ export function QuestionBankInteractive({
             title={STATUS_EMPTY_COPY[status].title}
             headingLevel="h2"
             action={
-              <Button type="button" variant="secondary" onClick={() => setStatus("todas")}>
+              <Button
+                ref={emptyResetBtnRef}
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  markStatusReset();
+                  setStatus("todas");
+                }}
+              >
                 Ver todas las preguntas
               </Button>
             }
@@ -227,6 +302,6 @@ export function QuestionBankInteractive({
           </section>
         ))
       )}
-    </>
+    </QuestionListUnbookmarkContext.Provider>
   );
 }

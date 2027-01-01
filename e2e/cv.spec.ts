@@ -93,11 +93,9 @@ function watchOwnOrigin(page: Page) {
 async function loadCv(page: Page) {
   await page.getByLabel("Archivo PDF, DOCX o TXT").setInputFiles(CV);
   // The first read downloads and compiles the WASM engine: allow for a cold start.
-  await expect(page.getByRole("main").getByText("Hemos leído tu CV en este navegador")).toBeVisible(
-    {
-      timeout: 20_000,
-    },
-  );
+  await expect(page.getByRole("main").getByText("Hemos leído tu CV.")).toBeVisible({
+    timeout: 20_000,
+  });
 }
 
 async function pickConsulting(page: Page) {
@@ -128,7 +126,7 @@ test("without a CV it explains itself and offers nothing to send", async ({ page
   const own = watchOwnOrigin(page);
   await page.goto("/preparacion/cv/revisar");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Revisar CV con IA");
-  await expect(page.getByText("Tu CV no se sube a Path.")).toBeVisible();
+  await expect(page.getByText("Tu CV se lee en este navegador y no se sube a Path.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Aquí aparecerá tu revisión" })).toBeVisible();
   // The key panel and the send button only appear once there is a CV to review.
   await expect(page.getByLabel("Clave de Google Gemini")).toHaveCount(0);
@@ -297,7 +295,7 @@ test("full review: cards, only real guide links, save, reload, delete; key and C
 
   // Nothing is stored until the user asks.
   expect(await page.evaluate(() => localStorage.getItem("path.cvreview.v2"))).toBeNull();
-  await page.getByRole("button", { name: "Guardar esta revisión en este navegador" }).click();
+  await page.getByRole("button", { name: "Guardar esta revisión" }).click();
   const saved = await page.evaluate(() => localStorage.getItem("path.cvreview.v2"));
   expect(saved).toContain("Formación clara");
   expect(saved).not.toMatch(/Lucia|example\.com|AIza/i);
@@ -387,9 +385,7 @@ test("a reply that is not JSON is shown as plain text, never as broken cards", a
     page.getByRole("main").getByText("No hemos podido convertir la respuesta en tarjetas."),
   ).toBeVisible();
   await expect(page.getByText("Tu CV está bien, pero no puedo darte JSON.")).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Guardar esta revisión en este navegador" }),
-  ).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Guardar esta revisión" })).toHaveCount(0);
 });
 
 test("all 7 industries have live guides available for CV review", async ({ page }) => {
@@ -412,6 +408,15 @@ test("keyboard: the whole flow is reachable and the sector chips are real button
   await page.keyboard.press("Enter");
   await expect(chip).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByTestId("cv-preview")).toHaveAttribute("tabindex", "0");
+  await expect(page.getByTestId("cv-preview")).toHaveAttribute("role", "region");
+  await expect(page.getByTestId("cv-preview")).toHaveAttribute(
+    "aria-labelledby",
+    "cv-preview-label",
+  );
+  await page.getByText("También enviamos estas instrucciones").click();
+  const instructionsPreview = page.getByRole("region", { name: "Instrucciones para la IA" });
+  await expect(instructionsPreview).toBeVisible();
+  await expect(instructionsPreview).toHaveAttribute("tabindex", "0");
 });
 
 test.describe("axe", () => {
@@ -422,6 +427,8 @@ test.describe("axe", () => {
     await loadCv(page);
     await pickConsulting(page);
     await saveKey(page);
+    await page.getByText("También enviamos estas instrucciones").click();
+    await expect(page.getByRole("region", { name: "Instrucciones para la IA" })).toBeVisible();
     await axe(page, `loaded`);
     await sendButton(page).click();
     await expect(page.getByRole("heading", { name: /Tu revisión/ })).toBeVisible();
@@ -520,7 +527,7 @@ test("job tailoring, Markdown export, multi-role saved history and v1 migration"
   );
 
   // Save first review and verify raw job posting body is NOT persisted.
-  await result.getByRole("button", { name: "Guardar esta revisión en este navegador" }).click();
+  await result.getByRole("button", { name: "Guardar esta revisión" }).click();
   const storedAfterFirst = await page.evaluate(() => localStorage.getItem("path.cvreview.v2"));
   expect(storedAfterFirst).toContain("Analista junior de estrategia");
   expect(storedAfterFirst).not.toContain("Buscamos perfil con SQL");
@@ -534,9 +541,7 @@ test("job tailoring, Markdown export, multi-role saved history and v1 migration"
     name: /Tu revisión: Analista M&A \(Banca de inversión\)/,
   });
   await expect(secondResult).toBeVisible();
-  await secondResult
-    .getByRole("button", { name: "Guardar esta revisión en este navegador" })
-    .click();
+  await secondResult.getByRole("button", { name: "Guardar esta revisión" }).click();
 
   // Reload and verify history switcher shows both reviews and switches between them.
   await page.reload();
@@ -553,13 +558,41 @@ test("job tailoring, Markdown export, multi-role saved history and v1 migration"
     .click();
   await expect(
     page.getByRole("heading", {
-      name: /Tu última revisión guardada: Analista junior de estrategia \(Consultoría\)/,
+      name: /^Revisión guardada: Analista junior de estrategia \(Consultoría\)$/,
     }),
   ).toBeVisible();
 
-  // Clear all saved reviews.
-  await page.getByRole("button", { name: "Borrar todas" }).click();
+  // Bulk delete requires inline confirmation; Cancelar and Escape preserve saved reviews and return focus.
+  const clearAllButton = page.getByRole("button", { name: "Borrar todas" });
+  await clearAllButton.click();
+  const confirmGroup = page.getByRole("group", {
+    name: "Confirmar borrado de revisiones guardadas",
+  });
+  await expect(confirmGroup).toBeVisible();
+  await expect(
+    confirmGroup.getByText(
+      "¿Borrar las 2 revisiones guardadas en este navegador? No se puede deshacer.",
+    ),
+  ).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("path.cvreview.v2"))).not.toBeNull();
+
+  await confirmGroup.getByRole("button", { name: "Cancelar" }).click();
+  await expect(confirmGroup).toHaveCount(0);
+  await expect(clearAllButton).toBeFocused();
+  expect(await page.evaluate(() => localStorage.getItem("path.cvreview.v2"))).not.toBeNull();
+
+  await clearAllButton.click();
+  await expect(confirmGroup).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(confirmGroup).toHaveCount(0);
+  await expect(clearAllButton).toBeFocused();
+  expect(await page.evaluate(() => localStorage.getItem("path.cvreview.v2"))).not.toBeNull();
+
+  // Confirming bulk deletion removes all saved reviews and moves focus to the empty-state heading.
+  await clearAllButton.click();
+  await confirmGroup.getByRole("button", { name: "Sí, borrar todas" }).click();
   expect(await page.evaluate(() => localStorage.getItem("path.cvreview.v2"))).toBeNull();
+  await expect(page.getByRole("heading", { name: "Aquí aparecerá tu revisión" })).toBeFocused();
 
   // Seed legacy path.cvreview.v1 and verify one-way migration on reload.
   await page.evaluate(() => {
@@ -578,10 +611,232 @@ test("job tailoring, Markdown export, multi-role saved history and v1 migration"
     );
   });
   await page.reload();
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await expect(page.getByText("Revisión migrada desde v1.")).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("path.cvreview.v1"))).toBeNull();
   expect(await page.evaluate(() => localStorage.getItem("path.cvreview.v2"))).toContain(
     "Revisión migrada desde v1.",
   );
   await axe(page, "saved-history-and-migration");
+});
+
+test("before-and-after bullet rewrites render, copy with toast feedback, persist across reload, and pass axe", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => {});
+  const reviewWithRewrites = {
+    ...REVIEW,
+    secciones: [
+      {
+        id: "formacion",
+        nivel: "bien",
+        comentario: "Formación clara y ordenada por fechas.",
+        mejoras: ["Añade la nota media solo si es alta."],
+        reescrituras: [],
+        guia: "proceso",
+      },
+      {
+        id: "experiencia",
+        nivel: "mejorable",
+        comentario: "«Limpieza y análisis con SQL y Python» no dice cuánto ni para qué.",
+        mejoras: ["Cuantifica el volumen de datos o el resultado."],
+        reescrituras: [
+          {
+            antes: "Limpieza y análisis con SQL y Python.",
+            despues:
+              "Depuré y analicé tablas operativas con SQL y Python para elaborar informes semanales del equipo.",
+            motivo: "Arranca con verbos de acción y aclara el entregable sin inventar cifras.",
+          },
+        ],
+        guia: "cv-y-carta",
+      },
+    ],
+  };
+
+  await mockGemini(page, { reply: JSON.stringify(reviewWithRewrites) });
+  await page.goto("/preparacion/cv/revisar");
+  await loadCv(page);
+  await pickConsulting(page);
+  await saveKey(page);
+  await sendButton(page).click();
+
+  const result = page.getByRole("region", { name: /Tu revisión: Consultoría/ });
+  await expect(result).toBeVisible();
+  // Only Experiencia has rewrites; Formación hides the rewrite block cleanly.
+  await expect(result.getByRole("heading", { level: 4, name: "Antes y después" })).toHaveCount(1);
+  await expect(result.getByText("Limpieza y análisis con SQL y Python.")).toBeVisible();
+  await expect(
+    result.getByText(
+      "Depuré y analicé tablas operativas con SQL y Python para elaborar informes semanales del equipo.",
+    ),
+  ).toBeVisible();
+  await expect(
+    result.getByText("Arranca con verbos de acción y aclara el entregable sin inventar cifras."),
+  ).toBeVisible();
+
+  // Copy button triggers accessible toast confirmation.
+  const copyBtn = result.getByRole("button", { name: /Copiar sugerencia 1 de Experiencia/ });
+  await copyBtn.click();
+  await expect(page.getByText("Sugerencia copiada al portapapeles")).toBeVisible();
+
+  // Save and reload: rewrites persist in path.cvreview.v2 and render cleanly.
+  await result.getByRole("button", { name: "Guardar esta revisión" }).click();
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: /Tu última revisión guardada: Consultoría/ }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { level: 4, name: "Antes y después" })).toHaveCount(1);
+  await expect(
+    page.getByText(
+      "Depuré y analicé tablas operativas con SQL y Python para elaborar informes semanales del equipo.",
+    ),
+  ).toBeVisible();
+  await axe(page, "reviewed-with-rewrites");
+});
+
+test("two-way link between /candidaturas and /preparacion/cv/revisar works end-to-end", async ({
+  page,
+}) => {
+  await mockGemini(page);
+  await page.addInitScript(() => {
+    if (localStorage.getItem("path.applications.v1")) return;
+    localStorage.setItem(
+      "path.applications.v1",
+      JSON.stringify({
+        version: 1,
+        items: [
+          {
+            id: "app-mck",
+            firm: "McKinsey & Company",
+            industry: "consulting",
+            role: "Business Analyst",
+            stage: "entrevista",
+            applied_on: "2026-12-10",
+            next_step: "Caso con socio",
+            next_step_on: null,
+            url: "https://mckinsey.test/jobs/ba",
+            notes: "Nota privada confidencial",
+          },
+          {
+            id: "app-gs",
+            firm: "Goldman Sachs",
+            industry: "investment-banking",
+            role: "Summer Analyst",
+            stage: "enviada",
+            applied_on: "2026-12-12",
+            next_step: null,
+            next_step_on: null,
+            url: null,
+            notes: null,
+          },
+        ],
+      }),
+    );
+  });
+
+  // 1. Tracker board & table show "Revisar CV" with mapped Spanish industry and no notes in URL.
+  await page.goto("/candidaturas");
+  const mckReviewLink = page.getByRole("link", { name: "Revisar CV para McKinsey & Company" });
+  await expect(mckReviewLink).toBeVisible();
+  const href = await mckReviewLink.getAttribute("href");
+  expect(href).toContain("candidatura=app-mck");
+  expect(href).toContain("industria=consultoria");
+  expect(href).not.toContain("confidencial");
+  await expect(
+    page.getByRole("link", { name: "Ver revisión de CV para McKinsey & Company" }),
+  ).toHaveCount(0);
+
+  // Switch to table view and confirm the row also has "Revisar CV".
+  await page.getByRole("radio", { name: "Tabla" }).click();
+  await expect(
+    page.getByRole("link", { name: "Revisar CV para McKinsey & Company" }),
+  ).toBeVisible();
+  await page.getByRole("radio", { name: "Tablero" }).click();
+
+  // 2. Launch CV review from McKinsey card -> prefilled sector, role label, expanded offer panel.
+  await page.getByRole("link", { name: "Revisar CV para McKinsey & Company" }).click();
+  await expect(page).toHaveURL(/\/preparacion\/cv\/revisar\?.*candidatura=app-mck/);
+  await expect(page.getByTestId("linked-application-banner")).toContainText("McKinsey & Company");
+
+  await loadCv(page);
+  await expect(page.getByRole("button", { name: "Consultoría", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.getByLabel("Nombre del puesto (opcional)")).toBeVisible();
+  await expect(page.getByLabel("Nombre del puesto (opcional)")).toHaveValue(
+    "Business Analyst en McKinsey & Company",
+  );
+  await expect(page.getByTestId("linked-application-chip")).toContainText("McKinsey & Company");
+
+  await saveKey(page);
+  await sendButton(page).click();
+  const mckResult = page.getByRole("region", {
+    name: /Tu revisión: Business Analyst en McKinsey & Company \(Consultoría\)/,
+  });
+  await expect(mckResult).toBeVisible();
+  await mckResult.getByRole("button", { name: "Guardar esta revisión" }).click();
+
+  const storedAfterMck = await page.evaluate(() => localStorage.getItem("path.cvreview.v2"));
+  expect(storedAfterMck).toContain('"applicationId":"app-mck"');
+  expect(storedAfterMck).toContain('"firmLabel":"McKinsey & Company"');
+  expect(storedAfterMck).not.toMatch(/Lucia|example\.com|AIza|confidencial/i);
+
+  // 3. Pick Goldman Sachs from the Step 2 tracked-application picker -> switches sector & role.
+  await page.getByLabel("Vincular a una candidatura (opcional)").selectOption("app-gs");
+  await expect(
+    page.getByRole("button", { name: "Banca de inversión", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByLabel("Nombre del puesto (opcional)")).toHaveValue(
+    "Summer Analyst en Goldman Sachs",
+  );
+  await sendButton(page).click();
+  const gsResult = page.getByRole("region", {
+    name: /Tu revisión: Summer Analyst en Goldman Sachs \(Banca de inversión\)/,
+  });
+  await expect(gsResult).toBeVisible();
+  await gsResult.getByRole("button", { name: "Guardar esta revisión" }).click();
+
+  // 4. Return to /candidaturas -> both board cards and table rows show "Ver revisión".
+  await page.goto("/candidaturas");
+  await expect(
+    page.getByRole("link", { name: "Ver revisión de CV para McKinsey & Company" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Ver revisión de CV para Goldman Sachs" }),
+  ).toBeVisible();
+  await axe(page, "tracker-with-saved-reviews");
+
+  // Table view also displays "Ver revisión".
+  await page.getByRole("radio", { name: "Tabla" }).click();
+  await expect(
+    page.getByRole("link", { name: "Ver revisión de CV para McKinsey & Company" }),
+  ).toBeVisible();
+
+  // 5. Clicking "Ver revisión" for the older McKinsey entry opens and selects it in SavedBlock.
+  await page.getByRole("link", { name: "Ver revisión de CV para McKinsey & Company" }).click();
+  await expect(page).toHaveURL(/\/preparacion\/cv\/revisar\?candidatura=app-mck/);
+  await expect(
+    page.getByRole("heading", {
+      name: /Revisión guardada: Business Analyst en McKinsey & Company \(Consultoría\)/,
+    }),
+  ).toBeVisible();
+  await expect(page.getByTestId("saved-linked-chip")).toContainText("McKinsey & Company");
+  await axe(page, "cv-review-reopened-saved-block");
+
+  // 6. Unlinking in SavedBlock removes the tracker badge, and deleting an app does not break SavedBlock.
+  await page.getByRole("button", { name: "Desvincular revisión de McKinsey & Company" }).click();
+  await expect(page.getByTestId("saved-linked-chip")).toHaveCount(0);
+
+  await page.evaluate(() => {
+    localStorage.setItem("path.applications.v1", JSON.stringify({ version: 1, items: [] }));
+  });
+  await page.goto("/preparacion/cv/revisar?candidatura=app-gs");
+  await expect(
+    page.getByRole("heading", {
+      name: /Tu última revisión guardada: Summer Analyst en Goldman Sachs \(Banca de inversión\)/,
+    }),
+  ).toBeVisible();
+  await expect(page.getByTestId("saved-linked-chip")).toContainText("Goldman Sachs");
 });

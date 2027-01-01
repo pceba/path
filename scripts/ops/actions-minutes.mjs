@@ -6,7 +6,6 @@
 
 import { execFileSync } from "node:child_process";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 const MS_PER_MINUTE = 60_000;
 
@@ -174,8 +173,7 @@ function runCli() {
   console.log(formatSummaryTable(summary, { days }));
 }
 
-const isMain =
-  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename;
 
 if (isMain) {
   try {

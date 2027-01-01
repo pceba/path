@@ -4,7 +4,6 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, describe, it } from "node:test";
-import { fileURLToPath } from "node:url";
 import { findDisallowedDepChanges, parseDepsApproved } from "./check-deps.mjs";
 import {
   extractFrontMatter,
@@ -13,9 +12,8 @@ import {
   parseOwnedGlobs,
 } from "./check-ownership.mjs";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const OWNERSHIP_CLI = path.join(__dirname, "check-ownership.mjs");
-const DEPS_CLI = path.join(__dirname, "check-deps.mjs");
+const OWNERSHIP_CLI = path.join(import.meta.dirname, "check-ownership.mjs");
+const DEPS_CLI = path.join(import.meta.dirname, "check-deps.mjs");
 
 describe("parseOwnedGlobs", () => {
   it("parses owned globs, strips inline comments, and stops at next key", () => {

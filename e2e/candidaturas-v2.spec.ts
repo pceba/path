@@ -109,16 +109,85 @@ test("CSV and .ics exports, delete with undo", async ({ page }) => {
   );
 });
 
-test("Exportar CSV is disabled when the tracker has zero applications", async ({ page }) => {
+test("toolbar actions stay hidden when the tracker has zero applications", async ({ page }) => {
   await page.goto("/candidaturas");
   await page.getByRole("button", { name: "Añadir la primera" }).click();
 
-  const csvBtn = page.getByRole("button", { name: "Exportar CSV" });
-  await expect(csvBtn).toBeDisabled();
-  await expect(csvBtn).toHaveAttribute("title", "Añade al menos una candidatura");
+  await expect(page.getByRole("heading", { name: "Añadir candidatura" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Añadir candidatura" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Exportar CSV" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Añadir pasos al calendario" })).toHaveCount(0);
 
+  // Once an undated application exists, Exportar CSV enables and the calendar button stays disabled with its tooltip.
+  await page.getByLabel("Empresa").fill("McKinsey & Company");
+  await page.getByRole("button", { name: "Guardar" }).click();
+
+  await expect(page.getByRole("button", { name: "Exportar CSV" })).toBeEnabled();
   const calendarBtn = page.getByRole("button", { name: "Añadir pasos al calendario" });
+  await expect(calendarBtn).toBeVisible();
   await expect(calendarBtn).toBeDisabled();
+  await expect(calendarBtn).toHaveAttribute("title", "Añade fechas a tus próximos pasos");
+});
+
+test("desktop empty column badges stay inside column bounds and toolbar labels align vertically", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "desktop board and toolbar layout only");
+  await page.addInitScript(() => {
+    if (!localStorage.getItem("path.applications.v1")) {
+      localStorage.setItem(
+        "path.applications.v1",
+        JSON.stringify({
+          version: 1,
+          items: [{ id: "m1", firm: "McKinsey & Company", stage: "interes" }],
+        }),
+      );
+    }
+  });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/candidaturas");
+
+  // All four toolbar labels share the same top baseline.
+  const labelLocators = [
+    page.locator("label").filter({ hasText: "Buscar candidaturas" }).locator("span").first(),
+    page.locator("label").filter({ hasText: "Filtrar por sector" }).locator("span").first(),
+    page.locator("label").filter({ hasText: "Ordenar por" }).locator("span").first(),
+    page.locator("main span").filter({ hasText: /^Vista$/ }),
+  ];
+  const labelTops = await Promise.all(
+    labelLocators.map(async (loc) => {
+      await expect(loc).toBeVisible();
+      const box = await loc.boundingBox();
+      expect(box).not.toBeNull();
+      return box!.y;
+    }),
+  );
+  const [firstTop, ...otherTops] = labelTops;
+  expect(firstTop).toBeDefined();
+  for (const top of otherTops) {
+    expect(Math.abs(top - firstTop!)).toBeLessThanOrEqual(1);
+  }
+
+  // Every empty column badge stays inside its column bounds (including longer Spanish labels).
+  const checkEmptyColumnBadges = async (expectedEmptyStages: string[]) => {
+    for (const stage of expectedEmptyStages) {
+      const section = page.getByRole("region", { name: new RegExp(`^${stage}\\b`) });
+      await expect(section).toBeVisible();
+      const colBox = await section.boundingBox();
+      const badge = section.locator("h2 span");
+      const badgeBox = await badge.boundingBox();
+      expect(colBox).not.toBeNull();
+      expect(badgeBox).not.toBeNull();
+      expect(badgeBox!.x).toBeGreaterThanOrEqual(colBox!.x);
+      expect(badgeBox!.x + badgeBox!.width).toBeLessThanOrEqual(colBox!.x + colBox!.width + 0.5);
+    }
+  };
+
+  await checkEmptyColumnBadges(["Enviada", "Pruebas", "Entrevista", "Oferta", "Descartada"]);
+
+  // Move the card to Enviada so Me interesa is also checked as an empty column.
+  await page.getByLabel("Fase de McKinsey & Company").selectOption("enviada");
+  await checkEmptyColumnBadges(["Me interesa", "Pruebas", "Entrevista", "Oferta", "Descartada"]);
 });
 
 test("desktop board region is keyboard-focusable and scrolls horizontally with ArrowRight", async ({
@@ -276,6 +345,78 @@ test("search, sort, board/table toggle, note previews, focus preservation, and f
   ).toBeAttached();
 
   // No horizontal overflow on the page itself (table scrolls inside its own container).
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+    page.viewportSize()!.width,
+  );
+});
+
+test("checklist editor and inline card/table toggles sync next_step and persist", async ({
+  page,
+}) => {
+  await page.goto("/candidaturas");
+  await page.getByRole("button", { name: "Añadir la primera" }).click();
+
+  await page.getByLabel("Empresa *").fill("Bain & Company");
+  await page.getByLabel("Puesto o programa").fill("Associate Consultant");
+  await page.getByLabel("Sector").selectOption("consulting");
+
+  // Add two checklist steps with dates (second date earlier to verify earliest-dated derivation).
+  await page.getByRole("button", { name: "Añadir paso", exact: true }).click();
+  await page.getByLabel("Paso 1", { exact: true }).fill("Caso con socio");
+  await page.getByLabel("Fecha límite").nth(0).fill(day(6));
+
+  await page.getByRole("button", { name: "Añadir paso", exact: true }).click();
+  await page.getByLabel("Paso 2", { exact: true }).fill("Test online");
+  await page.getByLabel("Fecha límite").nth(1).fill(day(2));
+
+  await page.getByRole("button", { name: "Guardar", exact: true }).click();
+
+  const card = page.getByTestId("application").filter({ hasText: "Bain & Company" });
+  await expect(card).toBeVisible();
+  await expect(card.getByTestId("checklist-progress")).toHaveText("0/2 pasos");
+  await expect(card).toContainText("Test online");
+
+  // Complete the earliest-dated step inline from the board card.
+  await card
+    .getByRole("checkbox", { name: "Marcar «Test online» como hecho en Bain & Company" })
+    .click();
+  await expect(card.getByTestId("checklist-progress")).toHaveText("1/2 pasos");
+  await expect(card).toContainText("Caso con socio");
+  await expect(
+    page.getByRole("status").filter({
+      hasText: "Paso «Test online» completado en Bain & Company. Siguiente paso: Caso con socio.",
+    }),
+  ).toBeAttached();
+
+  // Search matches completed checklist step text too.
+  const search = page.getByLabel("Buscar candidaturas");
+  await search.fill("test online");
+  await expect(page.getByTestId("application")).toHaveCount(1);
+  await search.fill("");
+
+  // Switch to Tabla and complete the remaining step inline.
+  await page.getByRole("radio", { name: "Tabla" }).click();
+  const row = page
+    .locator("tbody tr[data-testid='application']")
+    .filter({ hasText: "Bain & Company" });
+  await expect(row.getByTestId("checklist-progress")).toHaveText("1/2 pasos");
+  await row
+    .getByRole("checkbox", { name: "Marcar «Caso con socio» como hecho en Bain & Company" })
+    .click();
+  await expect(row.getByTestId("checklist-progress")).toHaveText("2/2 pasos");
+  await expect(row).toContainText("Todos los pasos completados");
+  await expect(
+    page.getByRole("status").filter({
+      hasText: "Paso «Caso con socio» completado en Bain & Company. Todos los pasos completados.",
+    }),
+  ).toBeAttached();
+
+  // Reload persists checklist completion state.
+  await page.reload();
+  const reloadedCard = page.getByTestId("application").filter({ hasText: "Bain & Company" });
+  await expect(reloadedCard.getByTestId("checklist-progress")).toHaveText("2/2 pasos");
+  await expect(reloadedCard).toContainText("Todos los pasos completados");
+
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
     page.viewportSize()!.width,
   );

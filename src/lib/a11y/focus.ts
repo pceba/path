@@ -37,6 +37,47 @@ export function focusElement(
   return true;
 }
 
+export interface FocusableHeadingElement extends FocusableElement {
+  tabIndex?: number;
+  hasAttribute?(qualifiedName: string): boolean;
+  setAttribute?(qualifiedName: string, value: string): void;
+}
+
+/**
+ * Programmatically focuses a heading element, ensuring `tabindex="-1"` when its `tabIndex` is
+ * negative and no `tabindex` attribute exists so it can receive focus without entering sequential
+ * `Tab` order. Returns true when focus was invoked. SSR-safe.
+ */
+export function focusHeading(
+  el: FocusableHeadingElement | null | undefined,
+  options?: FocusOptions,
+): boolean {
+  if (!isFocusableElement(el)) return false;
+  if (
+    typeof el.hasAttribute === "function" &&
+    typeof el.setAttribute === "function" &&
+    !el.hasAttribute("tabindex") &&
+    typeof el.tabIndex === "number" &&
+    el.tabIndex < 0
+  ) {
+    el.setAttribute("tabindex", "-1");
+  }
+  return focusElement(el, options);
+}
+
+function ensureProgrammaticallyFocusable(el: HTMLElement): HTMLElement {
+  if (
+    typeof el.hasAttribute === "function" &&
+    typeof el.setAttribute === "function" &&
+    !el.hasAttribute("tabindex") &&
+    typeof el.tabIndex === "number" &&
+    el.tabIndex < 0
+  ) {
+    el.setAttribute("tabindex", "-1");
+  }
+  return el;
+}
+
 /**
  * Fallback for server-rendered pages (e.g. PageHeader h1) when no explicit React ref was passed.
  * Ensures the heading is programmatically focusable (`tabindex="-1"`) without altering tab order.
@@ -45,10 +86,52 @@ export function focusHeadingFallback(): HTMLElement | null {
   if (typeof document === "undefined") return null;
   const heading = document.querySelector<HTMLElement>("main h1, h1");
   if (!heading) return null;
-  if (!heading.hasAttribute("tabindex") && heading.tabIndex < 0) {
-    heading.setAttribute("tabindex", "-1");
+  return ensureProgrammaticallyFocusable(heading);
+}
+
+export interface ResolveDismissFallbackOptions {
+  /** Optional container to scope `selectors` queries (defaults to `document`). */
+  root?: ParentNode | null;
+  /** CSS selectors tried in order before `fallbackIds` and `focusHeadingFallback()`. */
+  selectors?: readonly string[];
+  /** Element IDs tried in order via `document.getElementById(id)`. */
+  fallbackIds?: readonly string[];
+  /** Whether to fall back to `focusHeadingFallback()` at the end. Defaults to `true`. */
+  includeHeadingFallback?: boolean;
+}
+
+/**
+ * Resolves the next logical focus target when a self-unmounting control or banner disappears:
+ * tries `selectors` in order (within `root` or `document`), then `fallbackIds`, and finally
+ * `focusHeadingFallback()`. Ensures non-interactive fallback containers receive `tabindex="-1"`.
+ * SSR-safe in Node.
+ */
+export function resolveDismissFallback(
+  options: ResolveDismissFallbackOptions = {},
+): HTMLElement | null {
+  const { root, selectors = [], fallbackIds = [], includeHeadingFallback = true } = options;
+  const hasDocument = typeof document !== "undefined";
+  const queryRoot = root ?? (hasDocument ? document : null);
+
+  if (queryRoot && typeof queryRoot.querySelector === "function") {
+    for (const selector of selectors) {
+      const match = queryRoot.querySelector<HTMLElement>(selector);
+      if (match && isFocusableElement(match)) {
+        return ensureProgrammaticallyFocusable(match);
+      }
+    }
   }
-  return heading;
+
+  if (hasDocument && typeof document.getElementById === "function") {
+    for (const id of fallbackIds) {
+      const el = document.getElementById(id);
+      if (el && isFocusableElement(el)) {
+        return ensureProgrammaticallyFocusable(el);
+      }
+    }
+  }
+
+  return includeHeadingFallback ? focusHeadingFallback() : null;
 }
 
 /**
@@ -226,6 +309,56 @@ export function useReturnFocus(
       restore();
     }
   }, [isOpen]);
+}
+
+export interface DismissFocusOptions {
+  /** Passed to `element.focus()`. Defaults to `true` to prevent viewport jumps on dismiss. */
+  preventScroll?: boolean;
+  /** Lazy fallback resolver when `targetRef` is omitted or unavailable. */
+  getFallback?: () => HTMLElement | null;
+}
+
+/**
+ * Wraps `useReturnFocus` for self-unmounting controls and dismissible banners that should only
+ * transfer focus after explicit user activation. Call `markDismissed()` inside the click/activate
+ * handler right before hiding the element; background or route-driven hides stay a no-op.
+ */
+export function useDismissFocus(
+  isVisible: boolean,
+  targetRef?: FocusRef,
+  options?: DismissFocusOptions,
+): {
+  markDismissed: () => void;
+  cancelDismiss: () => void;
+} {
+  const emptyRef = useRef<HTMLElement>(null);
+  const dismissedByUserRef = useRef(false);
+
+  const markDismissed = useCallback(() => {
+    dismissedByUserRef.current = true;
+  }, []);
+
+  const cancelDismiss = useCallback(() => {
+    dismissedByUserRef.current = false;
+  }, []);
+
+  useReturnFocus(isVisible, targetRef ?? emptyRef, undefined, {
+    preventScroll: options?.preventScroll ?? true,
+    shouldReturnFocus: () => {
+      if (!dismissedByUserRef.current) return false;
+      dismissedByUserRef.current = false;
+      return true;
+    },
+    getFallback: options?.getFallback,
+  });
+
+  useEffect(() => {
+    if (isVisible) {
+      dismissedByUserRef.current = false;
+    }
+  }, [isVisible]);
+
+  return { markDismissed, cancelDismiss };
 }
 
 export interface ListRemovalFocusOptions {

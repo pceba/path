@@ -4,11 +4,18 @@
  * request builder except the model name and your key, which goes in a header).
  */
 import type { IndustryOption } from "./industries";
-import { reviewPromptV2 } from "./prompts/review.v2";
+import { reviewPromptV3 } from "./prompts/review.v3";
 import { redactSections, type RedactionCounts, NO_REMOVALS } from "./redact";
-import { SECTION_IDS, SECTION_LABELS, type CvSections, type SectionId } from "./sections";
+import {
+  MAX_JOB_DESCRIPTION_CHARS,
+  SECTION_IDS,
+  SECTION_LABELS,
+  sectionsToSend,
+  type CvSections,
+  type SectionId,
+} from "./sections";
 
-export const MAX_JOB_DESCRIPTION_CHARS = 12_000;
+export { MAX_JOB_DESCRIPTION_CHARS, sectionsToSend };
 
 type ReviewInput = {
   sections: CvSections;
@@ -42,11 +49,6 @@ function sanitizeJobDescription(raw: string | undefined): string {
     .trim();
 }
 
-/** Sections that exist and are ticked: the ones the model is asked about. */
-export function sectionsToSend(sections: CvSections, include: ReadonlySet<SectionId>): SectionId[] {
-  return SECTION_IDS.filter((id) => include.has(id) && sections[id].length > 0);
-}
-
 export function buildPayload(input: ReviewInput): ReviewPayload {
   const { sections: cleaned, counts } = input.redact
     ? redactSections(input.sections)
@@ -68,7 +70,7 @@ export function buildPayload(input: ReviewInput): ReviewPayload {
     : cvBlock;
 
   return {
-    system: reviewPromptV2(input.industry, { hasJobDescription }),
+    system: reviewPromptV3(input.industry, { hasJobDescription }),
     userText,
     sent,
     counts,

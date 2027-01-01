@@ -43,15 +43,6 @@
   text-decoration: none;
 }
 
-.badge {
-  font-size: var(--text-caption);
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-sm);
-  border: var(--border-w) solid var(--color-border);
-  color: var(--color-text-muted);
-  background: var(--color-bg);
-}
-
 .headerNav {
   margin-left: auto;
   display: flex;
@@ -96,18 +87,36 @@
   font-size: var(--text-sm);
 }
 
-.summaryGrid {
+.statBar {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4);
+  padding-block: var(--space-4);
+  border-block: var(--border-w) solid var(--color-border);
   margin-bottom: var(--space-6);
 }
 
-.statCard {
-  background: var(--color-surface);
-  border: var(--border-w) solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: var(--pad-card-compact);
+.statItem {
+  min-width: 0;
+}
+
+@media (min-width: 48rem) {
+  .statBar {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  .statItem {
+    padding-inline: var(--space-5);
+  }
+
+  .statItem:first-child {
+    padding-inline-start: 0;
+  }
+
+  .statItem + .statItem {
+    border-inline-start: var(--border-w) solid var(--color-border);
+  }
 }
 
 .statLabel {
@@ -155,38 +164,49 @@
 .list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: 0;
 }
 
-.card {
-  background: var(--color-surface);
-  border: var(--border-w) solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: var(--pad-card);
+.queueItem {
+  padding-block: var(--space-5);
+  border-block-end: var(--border-w) solid var(--color-border);
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
 }
 
-.card:focus-visible,
+.queueItem:first-of-type {
+  border-block-start: var(--border-w) solid var(--color-border);
+}
+
+.queueItem:focus-visible,
 .meta:focus-visible {
   outline: var(--focus-ring-w) solid var(--color-focus);
   outline-offset: var(--focus-ring-offset);
+  border-radius: var(--radius-xs);
 }
 
-.cardTop {
+.metaLine {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--text-caption);
+  color: var(--color-text-muted);
 }
 
-.tag {
+.metaItem + .metaItem {
+  padding-inline-start: var(--space-2);
+  border-inline-start: var(--border-w) solid var(--color-border);
+}
+
+.statusBadge {
   font-size: var(--text-caption);
-  padding: 2px var(--space-2);
+  font-weight: 600;
+  padding: var(--space-0-5) var(--space-2);
   border-radius: var(--radius-sm);
-  border: var(--border-w) solid var(--color-border);
-  background: var(--color-bg);
+  background: var(--color-sunken);
+  color: var(--color-text);
 }
 
 .cardTitle {
@@ -201,6 +221,32 @@
   margin: 0;
 }
 
+.metaLine {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  font-size: var(--text-caption);
+  color: var(--color-text-muted);
+}
+
+.metaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.metaItem + .metaItem::before {
+  content: "";
+  inline-size: 0.2rem;
+  block-size: 0.2rem;
+  border-radius: var(--radius-full);
+  background: currentcolor;
+  opacity: 0.65;
+  flex: none;
+}
+
 .details {
   margin: 0;
   font-size: var(--text-base);
@@ -212,8 +258,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding-top: var(--space-3);
-  border-top: var(--border-w) solid var(--color-border);
+  padding-top: var(--space-2);
 }
 
 .actions {
@@ -260,14 +305,16 @@
 
 .tableWrap {
   overflow-x: auto;
-  background: var(--color-surface);
-  border: var(--border-w) solid var(--color-border);
-  border-radius: var(--radius-md);
+}
+
+.list > .tableWrap {
+  margin-top: var(--space-6);
 }
 
 .tableWrap:focus-visible {
   outline: var(--focus-ring-w) solid var(--color-focus);
   outline-offset: var(--focus-ring-offset);
+  border-radius: var(--radius-xs);
 }
 
 .table {
@@ -282,6 +329,18 @@
   padding: var(--space-3) var(--space-4);
   border-bottom: var(--border-w) solid var(--color-border);
   vertical-align: top;
+}
+
+.table :is(th, td):first-child {
+  padding-inline-start: 0;
+}
+
+.table :is(th, td):last-child {
+  padding-inline-end: 0;
+}
+
+.table thead th {
+  border-top: var(--border-w) solid var(--color-border);
 }
 
 .table th {

@@ -171,7 +171,12 @@ describe("AdminDashboard Field labels and hints", () => {
     );
 
     // Header role
-    expect(out).toContain("Sesión MFA verificada (Editor, editor@example.org)");
+    expect(out).toContain("Verificación en dos pasos activa (Editor, editor@example.org)");
+    expect(out).not.toContain("Sesión MFA verificada");
+    expect(out).toContain("Indicadores activos");
+    expect(out).toContain("Indicadores (1)");
+    expect(out).not.toContain("Flags activos");
+    expect(out).not.toContain("Flags (1)");
 
     // Moderation badges and history in Spanish
     expect(out).toContain("Perfil de práctica");
@@ -198,5 +203,42 @@ describe("AdminDashboard Field labels and hints", () => {
     expect(out).toContain("Indicador de funcionalidad");
     expect(out).not.toContain("feature_flags:");
     expect(out).not.toContain("flag.update");
+  });
+
+  it("renders one semantic status Tag per submission and DSA moderation card with inline metadata", () => {
+    const reports: CommunityReportRecord[] = [
+      {
+        id: "rep-2",
+        target_type: "practice_profile",
+        target_id: "profile-2",
+        category: "minor_safety",
+        details: "Reporte de prueba.",
+        status: "open",
+        created_at: "2026-12-02T11:00:00Z",
+      },
+    ];
+
+    const out = html(
+      <AdminDashboard
+        role="owner"
+        email="owner@example.org"
+        initialSubmissions={SUBMISSIONS}
+        initialFlags={[]}
+        initialMetrics={[]}
+        initialAudit={[]}
+        initialReports={reports}
+        initialModActions={[]}
+        initialSponsorships={[]}
+      />,
+    );
+
+    // One semantic Tag per cardTop (1 pending submission + 1 open DSA report = 2 warning tags).
+    expect(out.match(/class="[^"]*tag[^"]*warning[^"]*"/g)).toHaveLength(2);
+    // Passive metadata is rendered as inline .metaItem text, not monochrome .tag boxes.
+    expect(out).toContain("Evento o convocatoria");
+    expect(out).toContain("Consultoría");
+    expect(out).toContain("Perfil de práctica");
+    expect(out).toContain("Seguridad de menores");
+    expect(out.match(/metaItem/g)?.length).toBeGreaterThanOrEqual(6);
   });
 });

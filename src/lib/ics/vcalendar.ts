@@ -1,4 +1,4 @@
-export interface VAlarm {
+interface VAlarm {
   /** RFC-5545 duration trigger (e.g. `"-P1D"` for one day before). */
   trigger: string;
   description: string;

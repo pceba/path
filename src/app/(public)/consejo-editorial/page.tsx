@@ -185,7 +185,7 @@ export default function ConsejoEditorialPage() {
             ))}
           </div>
 
-          <Callout title="Qué nunca aceptamos como fuente" variant="panel">
+          <Callout title="Qué nunca aceptamos como fuente" variant="inline">
             Foros anónimos, publicaciones sin atribución verificable, blogs de academias de
             preparación usados como prueba o respuestas generadas por modelos de IA. Si una pista
             aparece en esos canales, solo sirve para ir a buscar el documento oficial original.

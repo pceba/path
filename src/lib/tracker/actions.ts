@@ -1,18 +1,19 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import { fetchTrackedRefs } from "./query";
+import { toggleChecklistItem } from "./derive";
+import { fetchTrackedApplications, fetchTrackedRefs } from "./query";
+import type { TrackedApplicationSummary } from "./tracked-applications";
 import type { TrackedRef } from "./tracked-refs";
-import { STAGE_SLUGS, type Application, type Stage } from "./types";
-import { isValidDate, validateDraft } from "./validate";
+import { LIMITS, MAX_IMPORT, STAGE_SLUGS, type Application, type Stage } from "./types";
+import { isValidDate, validateChecklist, validateDraft } from "./validate";
 
 /** Result of a write. `item(s)` are the rows as stored, so the client shows what the DB holds. */
 type ItemResult = { error: string | null; item?: Application };
 type ItemsResult = { error: string | null; items?: Application[] };
 
 const COLUMNS =
-  "id, firm, industry, role, stage, applied_on, next_step, next_step_on, url, notes, created_at, updated_at";
-const MAX_IMPORT = 200;
+  "id, firm, industry, role, stage, applied_on, next_step, next_step_on, checklist, url, notes, contact_name, contact_role, contact_url_or_email, created_at, updated_at";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const NOT_SIGNED_IN = "Inicia sesión para guardar en tu cuenta.";
@@ -128,6 +129,40 @@ export async function moveApplication(
   return error || !data ? { error: GENERIC } : { error: null, item: data as Application };
 }
 
+export async function toggleChecklistStep(id: string, itemId: string): Promise<ItemResult> {
+  const supabase = await authed();
+  if (!supabase) return { error: NOT_SIGNED_IN };
+  const cleanItemId = typeof itemId === "string" ? itemId.trim() : "";
+  if (!UUID_RE.test(id) || cleanItemId === "" || cleanItemId.length > LIMITS.checklistId) {
+    return { error: GENERIC };
+  }
+
+  const { data: current, error: lookupError } = await supabase
+    .from("applications")
+    .select("checklist")
+    .eq("id", id)
+    .maybeSingle();
+  if (lookupError || !current) return { error: GENERIC };
+
+  const checked = validateChecklist((current as { checklist?: unknown }).checklist);
+  if (!checked.ok) return { error: GENERIC };
+
+  const updated = toggleChecklistItem(checked.value, cleanItemId);
+  if (!updated.toggled) return { error: GENERIC };
+
+  const { data, error } = await supabase
+    .from("applications")
+    .update({
+      checklist: updated.checklist,
+      next_step: updated.next_step,
+      next_step_on: updated.next_step_on,
+    })
+    .eq("id", id)
+    .select(COLUMNS)
+    .maybeSingle();
+  return error || !data ? { error: GENERIC } : { error: null, item: data as Application };
+}
+
 export async function deleteApplication(id: string): Promise<{ error: string | null }> {
   const supabase = await authed();
   if (!supabase) return { error: NOT_SIGNED_IN };
@@ -164,5 +199,22 @@ export async function listTrackedRefs(): Promise<TrackedRefsResult> {
   const supabase = await authed();
   if (!supabase) return { items: [], signedOut: true };
   const items = await fetchTrackedRefs(supabase);
+  return { items };
+}
+
+export type TrackedApplicationsResult = {
+  items: TrackedApplicationSummary[];
+  signedOut?: boolean;
+};
+
+/**
+ * Lightweight authenticated read for statically rendered tool routes (`/preparacion/cv/revisar`).
+ * Returns compact `(id, firm, role, industry, stage)` rows so candidates can link a CV review to
+ * a tracked application without making the route dynamic.
+ */
+export async function listTrackedApplications(): Promise<TrackedApplicationsResult> {
+  const supabase = await authed();
+  if (!supabase) return { items: [], signedOut: true };
+  const items = await fetchTrackedApplications(supabase);
   return { items };
 }

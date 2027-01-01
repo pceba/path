@@ -77,19 +77,19 @@ export function hubTools(industry: Industry): HubToolGroup[] {
       title: "Comunidad",
       tools: [
         {
-          href: withIndustry(ROUTES.communityQuestions, slug),
-          label: "Preguntas y respuestas",
-          text: `Dudas de otros estudiantes sobre ${name}.`,
-        },
-        {
-          href: withIndustry(ROUTES.peerPractice, slug),
-          label: "Práctica en pareja",
-          text: "Simula entrevistas con otra persona. Solo mayores de 18.",
-        },
-        {
           href: withIndustry(ROUTES.associations, slug),
           label: "Asociaciones",
           text: `Clubes y comunidades relacionados con ${name}.`,
+        },
+        {
+          href: withIndustry(ROUTES.retoPath, slug),
+          label: "Reto Path",
+          text: "Competiciones de casos co-organizadas con clubes.",
+        },
+        {
+          href: withIndustry(ROUTES.contribute, slug),
+          label: "Contribuir",
+          text: "Revisa guías o propón fuentes, clubes y eventos.",
         },
       ],
     },

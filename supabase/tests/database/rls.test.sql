@@ -191,6 +191,18 @@ select lives_ok(
     on conflict (user_id, kind, ref) do nothing$$,
   'the import path (on conflict do nothing) skips duplicates without error'
 );
+select lives_ok(
+  $$insert into public.saved_items (user_id, kind, ref, data)
+    values ('00000000-0000-0000-0000-00000000aa01', 'company', 'mckinsey',
+            '{"name": "McKinsey & Company", "kind": "Consultoría estratégica"}')$$,
+  'A can follow a company in saved_items with kind = company'
+);
+select throws_ok(
+  $$insert into public.saved_items (user_id, kind, ref, data)
+    values ('00000000-0000-0000-0000-00000000aa01', 'company', 'mckinsey',
+            '{"name": "McKinsey & Company", "kind": "Consultoría estratégica"}')$$,
+  '23505', null, 'following the same company twice is a unique violation'
+);
 with u as (
   update public.applications set firm = 'pwned'
   where user_id = '00000000-0000-0000-0000-00000000bb02' returning 1
@@ -268,7 +280,8 @@ select lives_ok(
   'A can subscribe with their own opt-in consent'
 );
 select lives_ok(
-  $$update public.alert_subscriptions set active = false$$, 'A can edit their preferences'
+  $$update public.alert_subscriptions set active = false, include_followed_companies = false$$,
+  'A can edit their preferences including include_followed_companies'
 );
 select throws_ok(
   $$update public.alert_subscriptions set last_sent_at = now()$$, '42501', null,

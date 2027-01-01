@@ -26,7 +26,6 @@ test("CV guide renders heading, sections, before/after examples, sector cards, l
     "Qué cambia según el sector",
     "España frente a Londres o procesos en inglés",
     "Plantillas listas para copiar o descargar",
-    "Último paso antes de enviar",
   ]) {
     await expect(article.getByRole("heading", { level: 2, name: heading })).toBeVisible();
   }
@@ -50,17 +49,14 @@ test("CV guide renders heading, sections, before/after examples, sector cards, l
     await expect(article.locator(`a[href="${href}"]`)).toBeVisible();
   }
 
-  // Quick links and final CTA links to CV review and fit checker.
-  await expect(main.locator('a[href="/preparacion/cv/revisar"]').first()).toBeVisible();
-  await expect(main.locator('a[href="/encaje"]').first()).toBeVisible();
-  await expect(article.getByRole("link", { name: /^Revisar CV/ })).toHaveAttribute(
-    "href",
-    "/preparacion/cv/revisar",
-  );
-  await expect(article.getByRole("link", { name: /^Encaje/ })).toHaveAttribute("href", "/encaje");
+  // The "Siguiente paso" band closes the page with the CV review and fit checker links.
+  const nextStep = main.getByTestId("next-step");
+  await expect(nextStep.getByRole("heading", { level: 2, name: "Siguiente paso" })).toBeVisible();
+  await expect(nextStep.locator('a[href="/preparacion/cv/revisar"]')).toBeVisible();
+  await expect(nextStep.locator('a[href="/encaje"]')).toBeVisible();
 
   // Review metadata and error report strip inside article footer.
-  await expect(article.getByText(/Revisado por founder/i)).toBeVisible();
+  await expect(article.getByText(/Revisado por el equipo fundador/i)).toBeVisible();
   const errorReport = article.locator('aside[aria-label="Informar de un error"]');
   await expect(errorReport).toBeVisible();
   await expect(errorReport.getByRole("link", { name: "Avisar de un error" })).toBeVisible();

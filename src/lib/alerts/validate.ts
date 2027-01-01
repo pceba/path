@@ -11,6 +11,7 @@ interface Preferences {
   skills: string[];
   locations: string[];
   remote: RemotePref;
+  include_followed_companies: boolean;
 }
 
 /** "SQL, Python ,, " -> ["SQL", "Python"]; splits on commas, semicolons and new lines. */
@@ -32,6 +33,7 @@ export function validatePreferences(input: {
   skills: string;
   locations: string;
   remote: string;
+  include_followed_companies?: boolean;
 }): PreferencesResult {
   const industries = toDbIndustries(input.industries);
   const roles = splitList(input.roles);
@@ -51,7 +53,14 @@ export function validatePreferences(input: {
 
   return {
     ok: true,
-    value: { industries, roles, skills, locations, remote: input.remote as RemotePref },
+    value: {
+      industries,
+      roles,
+      skills,
+      locations,
+      remote: input.remote as RemotePref,
+      include_followed_companies: input.include_followed_companies ?? true,
+    },
   };
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 
 export type AnnouncementTone = "polite" | "assertive";
 
@@ -82,13 +82,6 @@ export function clearAnnouncements() {
   if (state.polite === "" && state.assertive === "") return;
   state = EMPTY;
   emit();
-}
-
-/** Memoized hook wrapper around `announce`. */
-export function useAnnounce() {
-  return useCallback((message: string, tone: AnnouncementTone = "polite") => {
-    announce(message, tone);
-  }, []);
 }
 
 /**
