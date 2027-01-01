@@ -32,6 +32,7 @@ jobs:
       docs: ${{ steps.filter.outputs.docs }}
       rust: ${{ steps.filter.outputs.rust }}
       supabase: ${{ steps.filter.outputs.supabase }}
+      e2e_specs: ${{ steps.filter.outputs.e2e_specs }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -53,6 +54,7 @@ jobs:
               echo "docs=false"
               echo "rust=false"
               echo "supabase=false"
+              echo "e2e_specs="
             } >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -101,6 +103,7 @@ jobs:
               echo "docs=false"
               echo "rust=true"
               echo "supabase=true"
+              echo "e2e_specs="
             } >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -138,12 +141,22 @@ jobs:
             esac
           done < <(git -c core.quotePath=false diff --name-only "$BASE" "$HEAD")
 
-          echo "Changed outputs: web=$web docs=$docs rust=$rust supabase=$supabase"
+          e2e_specs=()
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            if [[ "$file" =~ ^e2e/[A-Za-z0-9._-]+\.spec\.ts$ ]] && [ "$file" != "e2e/a11y-signed-in.spec.ts" ]; then
+              e2e_specs+=("$file")
+            fi
+          done < <(git -c core.quotePath=false diff --name-only --diff-filter=ACMR "$BASE" "$HEAD")
+          e2e_specs_str="${e2e_specs[*]:-}"
+
+          echo "Changed outputs: web=$web docs=$docs rust=$rust supabase=$supabase e2e_specs=$e2e_specs_str"
           {
             echo "web=$web"
             echo "docs=$docs"
             echo "rust=$rust"
             echo "supabase=$supabase"
+            echo "e2e_specs=$e2e_specs_str"
           } >> "$GITHUB_OUTPUT"
 
   check:
@@ -239,7 +252,12 @@ jobs:
       - name: Playwright smoke (PRs)
         if: ${{ github.event_name == 'pull_request' }}
         run: npm run e2e:smoke
-      - name: Upload Playwright smoke traces
+      - name: Playwright changed specs (PRs)
+        if: ${{ github.event_name == 'pull_request' && needs.changes.outputs.e2e_specs != '' }}
+        env:
+          CHANGED_E2E_SPECS: ${{ needs.changes.outputs.e2e_specs }}
+        run: npm run e2e:changed
+      - name: Upload Playwright failure traces (PRs)
         if: ${{ failure() && github.event_name == 'pull_request' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

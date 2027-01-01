@@ -34,11 +34,14 @@ Shared files (`package.json`, `tokens.css`, root layout) change only in WS0 or a
   When editing shell scripts or workflows, also run
   `shellcheck .githooks/pre-commit .githooks/pre-push crates/cw-wasm/build.sh crates/cw-wasm/inputs-hash.sh`
   and `actionlint .github/workflows/*.yml` (both run in CI's `check` job).
-  Run `npm run verify:full` (adds `next build`, bundle budget, and `e2e:smoke`) or a targeted
-  `npx playwright test e2e/<spec>.spec.ts` only when changing routes, build config, or critical
-  UI flows. CI runs `e2e:smoke` on PRs, skips the 2-shard `e2e` suite on `push` to `main`, and
-  runs the full `e2e` suite nightly (`37 2 * * *` UTC) or via `workflow_dispatch`
-  (`full_e2e: true`). `ci.yml` cancels superseded `pull_request` runs
+  Run `npm run verify:full` (adds `next build`, bundle budget, and `e2e:smoke`),
+  `npm run e2e:changed -- e2e/<spec>.spec.ts` (runs changed non-smoke specs on both `desktop` and
+  `mobile-375`, starting `:3100` or `:3250`/`:3259` only when required), or a targeted
+  `npx playwright test e2e/<spec>.spec.ts` when changing routes, build config, E2E specs, or
+  critical UI flows. CI runs `e2e:smoke` plus any added or modified non-smoke `e2e/*.spec.ts`
+  specs (excluding `e2e/a11y-signed-in.spec.ts`, covered by `supabase-rls`) on both `desktop` and
+  `mobile-375` on PRs, skips the 2-shard `e2e` suite on `push` to `main`, and runs the full `e2e`
+  suite nightly (`37 2 * * *` UTC) or via `workflow_dispatch` (`full_e2e: true`). `ci.yml` cancels superseded `pull_request` runs
   (`cancel-in-progress: ${{ github.event_name == 'pull_request' }}`) while queuing `push` runs on
   `main` (and `schedule`/`workflow_dispatch`) so in-flight `main` runs finish to completion; on
   `push` to `main`, the `changes` job (with read-only `actions: read`) resolves its diff base from
