@@ -32,6 +32,7 @@ import {
   type Posting,
 } from "@/lib/postings/types";
 import {
+  buildAlertsHref,
   buildHref,
   DENSITY_KEY,
   isCompanyBoard,
@@ -233,6 +234,11 @@ export function PostingsBrowser({
     filters.industry || filters.level || filters.city || filters.remote || onlySaved,
   );
   const searching = query.trim() !== "";
+  const hasSearchFilters = Boolean(
+    filters.industry || filters.level || filters.city || filters.remote || searching,
+  );
+  const emptyNoSaves = onlySaved && saves.refs.size === 0 && !searching;
+  const alertsHref = buildAlertsHref({ ...filters, q: query });
 
   const prevStatusKey = useRef<string | null>(null);
   const prevQuery = useRef(query.trim());
@@ -502,9 +508,20 @@ export function PostingsBrowser({
             }
             action={
               filtered || searching ? (
-                <Link href="/ofertas" className={styles.reset} onClick={() => setQuery("")}>
-                  Quitar filtros
-                </Link>
+                emptyNoSaves ? (
+                  <Link href="/ofertas" className={styles.reset} onClick={() => setQuery("")}>
+                    Quitar filtros
+                  </Link>
+                ) : (
+                  <div className={styles.emptyFilterActions}>
+                    <ButtonLink href={alertsHref} variant="primary">
+                      Crear alerta para esta búsqueda
+                    </ButtonLink>
+                    <Link href="/ofertas" className={styles.reset} onClick={() => setQuery("")}>
+                      Quitar filtros
+                    </Link>
+                  </div>
+                )
               ) : (
                 <div className={styles.emptyActions}>
                   <ButtonLink href="/alertas" variant="primary">
@@ -543,15 +560,22 @@ export function PostingsBrowser({
                   ? `Las ${pageSize} más recientes`
                   : `${shown.length} ${shown.length === 1 ? "oferta" : "ofertas"}`}
               </p>
-              <Segmented<Density>
-                label="Densidad de la lista"
-                value={density}
-                onChange={chooseDensity}
-                options={[
-                  { value: "comfortable", label: "Cómodo" },
-                  { value: "compact", label: "Compacto" },
-                ]}
-              />
+              <div className={styles.listHeadActions}>
+                <Link href={alertsHref} className={styles.alertLink}>
+                  {hasSearchFilters
+                    ? "Recibe avisos de esta búsqueda"
+                    : "Activar alertas semanales"}
+                </Link>
+                <Segmented<Density>
+                  label="Densidad de la lista"
+                  value={density}
+                  onChange={chooseDensity}
+                  options={[
+                    { value: "comfortable", label: "Cómodo" },
+                    { value: "compact", label: "Compacto" },
+                  ]}
+                />
+              </div>
             </div>
             <ul className={density === "compact" ? styles.rows : styles.list}>
               {shown.map((p) => {

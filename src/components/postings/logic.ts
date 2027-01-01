@@ -1,7 +1,9 @@
 /** Pure helpers for the postings browser: no React, so they are unit-tested directly. */
+import { toUiIndustry } from "@/lib/alerts/industries";
+import { LIMITS } from "@/lib/alerts/validate";
 import { newId } from "@/lib/tracker/store";
 import { INDUSTRY_SLUGS, type Application } from "@/lib/tracker/types";
-import { SOURCES, type Filters, type Posting } from "@/lib/postings/types";
+import { CITIES, LEVELS, SOURCES, type Filters, type Posting } from "@/lib/postings/types";
 
 export type SortMode = "recientes" | "encaje";
 
@@ -67,6 +69,31 @@ export function buildHref(
   if (state.sort === "encaje") q.set("orden", "encaje");
   const s = q.toString();
   return s ? `${base}?${s}` : base;
+}
+
+/**
+ * Builds the `/alertas` link carrying active `/ofertas` search filters so students can turn
+ * their current search into a weekly email alert. Returns `base` cleanly when no filters apply.
+ */
+export function buildAlertsHref(state: Filters & { q?: string }, base = "/alertas"): string {
+  const params = new URLSearchParams();
+  const industry = state.industry ? toUiIndustry(state.industry) : null;
+  const city = state.city && CITIES.some((c) => c.value === state.city) ? state.city : null;
+  const trimmedQ = state.q?.trim() ?? "";
+  const levelLabel = state.level && Object.hasOwn(LEVELS, state.level) ? LEVELS[state.level] : "";
+  const rawRole = trimmedQ || levelLabel;
+  const role = rawRole ? rawRole.slice(0, LIMITS.item).trim() : "";
+
+  if (!industry && !city && !state.remote && !role) {
+    return base;
+  }
+
+  params.set("origen", "ofertas");
+  if (industry) params.set("industria", industry);
+  if (city) params.set("ciudad", city);
+  if (state.remote) params.set("remoto", "1");
+  if (role) params.set("puesto", role);
+  return `${base}?${params.toString()}`;
 }
 
 /** A tracker entry for a posting, in the stage "Me interesa". */

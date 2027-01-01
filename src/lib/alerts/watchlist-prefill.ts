@@ -107,10 +107,22 @@ export function mergeAlertPrefill({
 
   const values: AlertFormValues = {
     industries: mergedIndustries,
-    roles: profile ? profile.roles.join(", ") : initial.roles,
-    skills: profile ? profile.skills.join(", ") : initial.skills,
-    locations: profile ? profile.locations.join(", ") : initial.locations,
-    remote: profile ? profile.remote : initial.remote,
+    roles: initial.roles.trim()
+      ? initial.roles
+      : profile
+        ? profile.roles.join(", ")
+        : initial.roles,
+    skills: initial.skills.trim()
+      ? initial.skills
+      : profile
+        ? profile.skills.join(", ")
+        : initial.skills,
+    locations: initial.locations.trim()
+      ? initial.locations
+      : profile
+        ? profile.locations.join(", ")
+        : initial.locations,
+    remote: initial.remote !== "any" ? initial.remote : profile ? profile.remote : initial.remote,
   };
 
   const source: PrefillSource =

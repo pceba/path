@@ -65,8 +65,50 @@ describe("PostingsBrowser", () => {
     expect(out).toContain("Densidad de la lista");
     expect(out).toContain("Cómodo");
     expect(out).toContain("Compacto");
+    expect(out).toContain("Activar alertas semanales");
+    expect(out).toContain('href="/alertas"');
     expect(out.match(/data-testid="posting"/g)).toHaveLength(2);
     expect(out).not.toContain('aria-live="polite"');
+  });
+
+  it("shows a contextual search alert link in listHead when filters or keywords are active", () => {
+    const out = render([row(1)], { industry: "ai", city: "Madrid", remote: true }, "analista");
+    expect(out).toContain("Recibe avisos de esta búsqueda");
+    expect(out).toContain(
+      'href="/alertas?origen=ofertas&amp;industria=inteligencia-artificial&amp;ciudad=Madrid&amp;remoto=1&amp;puesto=analista"',
+    );
+  });
+
+  it("shows Crear alerta para esta búsqueda alongside Quitar filtros on filtered or keyword zero-result searches", () => {
+    const filteredOut = render([], { industry: "consulting", city: "Madrid", remote: true });
+    expect(filteredOut).toContain("Crear alerta para esta búsqueda");
+    expect(filteredOut).toContain("Quitar filtros");
+    expect(filteredOut).toContain(
+      'href="/alertas?origen=ofertas&amp;industria=consultoria&amp;ciudad=Madrid&amp;remoto=1"',
+    );
+
+    const searchOut = render([], {}, "analista");
+    expect(searchOut).toContain("Crear alerta para esta búsqueda");
+    expect(searchOut).toContain("Quitar filtros");
+    expect(searchOut).toContain('href="/alertas?origen=ofertas&amp;puesto=analista"');
+  });
+
+  it("omits the search-filter alert CTA on zero saved postings when no search query is active", () => {
+    const out = renderToStaticMarkup(
+      <PostingsBrowser
+        postings={[row(1)]}
+        filters={{}}
+        initialQuery=""
+        initialSort="recientes"
+        pageSize={60}
+        signedIn
+        savedRefs={[]}
+        onlySaved
+      />,
+    );
+    expect(out).toContain("Aún no has guardado ninguna oferta");
+    expect(out).toContain("Quitar filtros");
+    expect(out).not.toContain("Crear alerta para esta búsqueda");
   });
 
   it("shows the tracked stage badge and /candidaturas link for already-tracked postings", () => {

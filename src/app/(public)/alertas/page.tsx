@@ -4,7 +4,12 @@ import { Notice } from "@/components/ui/Notice";
 import { Page } from "@/components/ui/Page";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Heading, Text } from "@/components/ui/Typography";
-import { toUiIndustry } from "@/lib/alerts/industries";
+import {
+  formatAlertCriteria,
+  hasOfferCriteria,
+  parseAlertSearchParams,
+  toAlertSearchParams,
+} from "@/lib/alerts/search-params";
 import { createClient } from "@/lib/supabase/server";
 import styles from "@/components/alerts/alerts.module.css";
 
@@ -30,21 +35,15 @@ async function loadState(): Promise<{ signedIn: boolean; hasAlerts: boolean }> {
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
-function firstParam(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value;
-}
-
 export default async function AlertasPublicPage({ searchParams }: { searchParams: Search }) {
   const [sp, { signedIn, hasAlerts }] = await Promise.all([searchParams, loadState()]);
   const live = process.env.ALERTS_LIVE === "true";
-  const fromCalendar = firstParam(sp.origen) === "calendario";
-  const rawIndustry = firstParam(sp.industria);
-  const industrySlug = rawIndustry ? toUiIndustry(rawIndustry) : null;
+  const alertQuery = parseAlertSearchParams(sp);
+  const fromCalendar = alertQuery.origin === "calendario";
+  const fromOffers = alertQuery.origin === "ofertas" && hasOfferCriteria(alertQuery);
+  const offerCriteria = fromOffers ? formatAlertCriteria(alertQuery) : [];
 
-  const accountParams = new URLSearchParams();
-  if (fromCalendar) accountParams.set("origen", "calendario");
-  if (industrySlug) accountParams.set("industria", industrySlug);
-  const qs = accountParams.toString();
+  const qs = toAlertSearchParams(alertQuery).toString();
   const accountHref = qs ? `/cuenta/alertas?${qs}` : "/cuenta/alertas";
   const ctaHref = signedIn
     ? accountHref
@@ -66,6 +65,12 @@ export default async function AlertasPublicPage({ searchParams }: { searchParams
           <Notice>
             Al configurar las alertas, preseleccionaremos las industrias de los programas que sigues
             en este navegador.
+          </Notice>
+        ) : null}
+        {fromOffers ? (
+          <Notice>
+            Al configurar las alertas, preseleccionaremos tu búsqueda de ofertas:{" "}
+            {offerCriteria.join(", ")}.
           </Notice>
         ) : null}
 

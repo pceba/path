@@ -9,6 +9,13 @@ import { Tag } from "@/components/ui/Tag";
 import { DeleteSubscription } from "@/components/alerts/DeleteSubscription";
 import { PreferencesForm, type FormValues } from "@/components/alerts/PreferencesForm";
 import { toUiIndustry } from "@/lib/alerts/industries";
+import {
+  alertCityLabel,
+  formatAlertCriteria,
+  hasOfferCriteria,
+  parseAlertSearchParams,
+  toAlertSearchParams,
+} from "@/lib/alerts/search-params";
 import { loadProgrammes } from "@/lib/calendar/programmes";
 import { programmeKey } from "@/lib/calendar/watchlist";
 import {
@@ -35,16 +42,19 @@ const DONE: Record<string, string> = {
   eliminada: "Suscripción eliminada.",
 };
 
-type Search = Promise<Record<string, string | undefined>>;
+type Search = Promise<Record<string, string | string[] | undefined>>;
+
+function firstParam(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
 
 export default async function AlertasPage({ searchParams }: { searchParams: Search }) {
   const sp = await searchParams;
-  const fromCalendar = sp.origen === "calendario";
-  const requestedIndustry = sp.industria ? toUiIndustry(sp.industria) : null;
-  const contextParams = new URLSearchParams();
-  if (fromCalendar) contextParams.set("origen", "calendario");
-  if (requestedIndustry) contextParams.set("industria", requestedIndustry);
-  const contextQs = contextParams.toString();
+  const alertQuery = parseAlertSearchParams(sp);
+  const fromCalendar = alertQuery.origin === "calendario";
+  const fromOffers = alertQuery.origin === "ofertas" && hasOfferCriteria(alertQuery);
+  const offerCriteria = fromOffers ? formatAlertCriteria(alertQuery) : [];
+  const contextQs = toAlertSearchParams(alertQuery).toString();
   const nextPath = contextQs ? `/cuenta/alertas?${contextQs}` : "/cuenta/alertas";
 
   const { supabase } = await requireOnboardedAccount(nextPath);
@@ -55,23 +65,30 @@ export default async function AlertasPage({ searchParams }: { searchParams: Sear
     .maybeSingle();
 
   const live = process.env.ALERTS_LIVE === "true";
-  const error = sp.error ? (ERRORS[sp.error] ?? null) : null;
-  const done = Object.keys(DONE).find((k) => sp[k]);
+  const rawError = firstParam(sp.error);
+  const error = rawError ? (ERRORS[rawError] ?? null) : null;
+  const done = Object.keys(DONE).find((k) => firstParam(sp[k]));
+  const step = firstParam(sp.paso);
+  const cityLabel = alertCityLabel(alertQuery.city);
 
-  const initial: FormValues = {
-    industries: sub
-      ? (sub.industries ?? []).flatMap((i: string) => toUiIndustry(i) ?? [])
-      : requestedIndustry
-        ? [requestedIndustry]
-        : [],
-    roles: (sub?.roles ?? []).join(", "),
-    skills: (sub?.skills ?? []).join(", "),
-    locations: (sub?.locations ?? []).join(", "),
-    remote: (sub?.remote as FormValues["remote"]) ?? "any",
-  };
+  const initial: FormValues = sub
+    ? {
+        industries: (sub.industries ?? []).flatMap((i: string) => toUiIndustry(i) ?? []),
+        roles: (sub.roles ?? []).join(", "),
+        skills: (sub.skills ?? []).join(", "),
+        locations: (sub.locations ?? []).join(", "),
+        remote: (sub.remote as FormValues["remote"]) ?? "any",
+      }
+    : {
+        industries: alertQuery.industry ? [alertQuery.industry] : [],
+        roles: alertQuery.role ?? "",
+        skills: "",
+        locations: cityLabel ?? "",
+        remote: alertQuery.remote ? "remote" : "any",
+      };
 
   const calendarProgrammes =
-    !sub && sp.paso === "2"
+    !sub && step === "2"
       ? loadProgrammes().programmes.map((p) => ({
           key: programmeKey(p),
           firm: p.firm,
@@ -91,6 +108,13 @@ export default async function AlertasPage({ searchParams }: { searchParams: Sear
         {!live ? <Notice>Los envíos aún están en pruebas.</Notice> : null}
         {error ? <Notice tone="alert">{error}</Notice> : null}
         {done ? <Notice>{DONE[done]}</Notice> : null}
+        {sub && fromOffers ? (
+          <Notice>
+            Ya tienes una suscripción de avisos y no hemos cambiado tus preferencias guardadas.
+            Filtros traídos desde ofertas: {offerCriteria.join(", ")}. Si quieres, añádelos abajo y
+            guarda los cambios.
+          </Notice>
+        ) : null}
 
         {sub ? (
           <>
@@ -123,7 +147,7 @@ export default async function AlertasPage({ searchParams }: { searchParams: Sear
               <DeleteSubscription action={deleteSubscription} />
             </Panel>
           </>
-        ) : sp.paso === "2" ? (
+        ) : step === "2" ? (
           <Panel title="Paso 2: qué quieres recibir">
             <PreferencesForm
               action={subscribe}
@@ -142,15 +166,30 @@ export default async function AlertasPage({ searchParams }: { searchParams: Sear
                 en este navegador.
               </p>
             ) : null}
+            {fromOffers ? (
+              <p className={styles.note}>
+                En el siguiente paso preseleccionaremos tu búsqueda de ofertas:{" "}
+                {offerCriteria.join(", ")}.
+              </p>
+            ) : null}
             <ul className={styles.points}>
               <li>Un email por semana como máximo, y solo con ofertas nuevas que encajan.</li>
               <li>Usamos únicamente tus preferencias de aviso, nunca tu CV.</li>
               <li>Puedes pausar o borrar la suscripción cuando quieras.</li>
             </ul>
             <form action={giveConsent} className={styles.form}>
-              {fromCalendar ? <input type="hidden" name="origen" value="calendario" /> : null}
-              {requestedIndustry ? (
-                <input type="hidden" name="industria" value={requestedIndustry} />
+              {alertQuery.origin ? (
+                <input type="hidden" name="origen" value={alertQuery.origin} />
+              ) : null}
+              {alertQuery.industry ? (
+                <input type="hidden" name="industria" value={alertQuery.industry} />
+              ) : null}
+              {alertQuery.city ? (
+                <input type="hidden" name="ciudad" value={alertQuery.city} />
+              ) : null}
+              {alertQuery.remote ? <input type="hidden" name="remoto" value="1" /> : null}
+              {alertQuery.role ? (
+                <input type="hidden" name="puesto" value={alertQuery.role} />
               ) : null}
               <Checkbox name="opt_in" required>
                 Quiero recibir avisos por email con ofertas nuevas.

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Posting } from "@/lib/postings/types";
 import {
+  buildAlertsHref,
   buildHref,
   isCompanyBoard,
   isNew,
@@ -63,6 +64,42 @@ describe("buildHref", () => {
     expect(buildHref({ saved: true })).toBe("/ofertas?guardadas=1");
     expect(buildHref({ saved: true, level: "intern" })).toBe("/ofertas?nivel=intern&guardadas=1");
     expect(buildHref({ saved: false })).toBe("/ofertas");
+  });
+});
+
+describe("buildAlertsHref", () => {
+  it("returns clean /alertas when no search filters are active", () => {
+    expect(buildAlertsHref({})).toBe("/alertas");
+    expect(buildAlertsHref({ q: "   " })).toBe("/alertas");
+  });
+
+  it("maps industry, city, remote, and trimmed keywords into /alertas query params", () => {
+    expect(
+      buildAlertsHref({
+        industry: "consulting",
+        city: "Madrid",
+        remote: true,
+        q: "  analista  ",
+      }),
+    ).toBe("/alertas?origen=ofertas&industria=consultoria&ciudad=Madrid&remoto=1&puesto=analista");
+  });
+
+  it("maps level label to puesto when q is empty and prefers q when both are present", () => {
+    expect(buildAlertsHref({ industry: "ai", level: "intern" })).toBe(
+      "/alertas?origen=ofertas&industria=inteligencia-artificial&puesto=Pr%C3%A1cticas+%2F+becario",
+    );
+    expect(buildAlertsHref({ level: "junior", q: "data analyst" })).toBe(
+      "/alertas?origen=ofertas&puesto=data+analyst",
+    );
+  });
+
+  it("caps puesto at 80 characters and drops invalid cities", () => {
+    const longQuery = "a".repeat(100);
+    const href = buildAlertsHref({ city: "Atlantis", q: longQuery });
+    const parsed = new URL(href, "https://path.local");
+    expect(parsed.searchParams.get("origen")).toBe("ofertas");
+    expect(parsed.searchParams.get("ciudad")).toBeNull();
+    expect(parsed.searchParams.get("puesto")).toBe("a".repeat(80));
   });
 });
 
