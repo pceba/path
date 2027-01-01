@@ -1,4 +1,4 @@
-// Build regression gate: verifies that all six migrated public pages stay statically
+// Build regression gate: verifies that all migrated public pages stay statically
 // prerendered in `.next/prerender-manifest.json` and emit `.html` files under `.next/server/app/`.
 //
 // Usage: node scripts/check-static-routes.mjs [nextDir]
@@ -14,6 +14,7 @@ export const STATIC_PUBLIC_ROUTES = [
   "/recursos",
   "/preparacion/preguntas",
   "/eventos",
+  "/alertas",
 ];
 
 /**

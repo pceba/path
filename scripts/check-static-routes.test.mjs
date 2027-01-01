@@ -18,7 +18,8 @@ function makeTempBuild(routesToInclude, htmlRoutes = routesToInclude) {
 }
 
 describe("verifyStaticRoutes", () => {
-  it("passes when all six target routes are in prerender-manifest.json with static HTML", () => {
+  it("passes when all seven target routes including /alertas are in prerender-manifest.json with static HTML", () => {
+    assert.ok(STATIC_PUBLIC_ROUTES.includes("/alertas"));
     const dir = makeTempBuild(STATIC_PUBLIC_ROUTES);
     try {
       assert.deepEqual(verifyStaticRoutes(dir), []);
@@ -27,14 +28,16 @@ describe("verifyStaticRoutes", () => {
     }
   });
 
-  it("fails if any route is missing from prerender-manifest.json", () => {
-    const dir = makeTempBuild(STATIC_PUBLIC_ROUTES.filter((r) => r !== "/eventos"));
-    try {
-      const errors = verifyStaticRoutes(dir);
-      assert.equal(errors.length, 1);
-      assert.match(errors[0], /\/eventos.*prerender-manifest\.json/);
-    } finally {
-      fs.rmSync(dir, { recursive: true, force: true });
+  it("fails if /alertas or any other route is missing from prerender-manifest.json", () => {
+    for (const missing of ["/eventos", "/alertas"]) {
+      const dir = makeTempBuild(STATIC_PUBLIC_ROUTES.filter((r) => r !== missing));
+      try {
+        const errors = verifyStaticRoutes(dir);
+        assert.equal(errors.length, 1);
+        assert.match(errors[0], new RegExp(`${missing}.*prerender-manifest\\.json`));
+      } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+      }
     }
   });
 

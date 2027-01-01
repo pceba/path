@@ -32,7 +32,7 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
     const url = request.nextUrl.clone();
     url.pathname = "/entrar";
     url.search = "";
-    url.searchParams.set("next", request.nextUrl.pathname);
+    url.searchParams.set("next", `${request.nextUrl.pathname}${request.nextUrl.search}`);
     return NextResponse.redirect(url);
   }
   return response;

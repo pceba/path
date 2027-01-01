@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
+import { AlertasCalendarNotice, AlertasCtaButton } from "@/components/alerts/PublicAlertsQuery";
 import { ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { Page } from "@/components/ui/Page";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Heading, Text } from "@/components/ui/Typography";
-import { toUiIndustry } from "@/lib/alerts/industries";
-import { createClient } from "@/lib/supabase/server";
 import styles from "@/components/alerts/alerts.module.css";
 
 export const metadata: Metadata = {
@@ -15,42 +14,12 @@ export const metadata: Metadata = {
 };
 
 /**
- * Public explainer for the email alerts. It reads the session only to point the button at the right
- * place: signed out goes through sign-in and lands on the preferences; signed in goes straight there.
- * Nothing here needs an account to read.
+ * Public explainer for the email alerts. Rendered statically with zero session or database calls;
+ * clicking the primary CTA routes through `/cuenta/alertas` (which redirects anonymous visitors
+ * through `/entrar?next=...` with query parameters intact).
  */
-async function loadState(): Promise<{ signedIn: boolean; hasAlerts: boolean }> {
-  const supabase = await createClient();
-  if (!supabase) return { signedIn: false, hasAlerts: false };
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return { signedIn: false, hasAlerts: false };
-  const { data: sub } = await supabase.from("alert_subscriptions").select("active").maybeSingle();
-  return { signedIn: true, hasAlerts: Boolean(sub) };
-}
-
-type Search = Promise<Record<string, string | string[] | undefined>>;
-
-function firstParam(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value;
-}
-
-export default async function AlertasPublicPage({ searchParams }: { searchParams: Search }) {
-  const [sp, { signedIn, hasAlerts }] = await Promise.all([searchParams, loadState()]);
+export default function AlertasPublicPage() {
   const live = process.env.ALERTS_LIVE === "true";
-  const fromCalendar = firstParam(sp.origen) === "calendario";
-  const rawIndustry = firstParam(sp.industria);
-  const industrySlug = rawIndustry ? toUiIndustry(rawIndustry) : null;
-
-  const accountParams = new URLSearchParams();
-  if (fromCalendar) accountParams.set("origen", "calendario");
-  if (industrySlug) accountParams.set("industria", industrySlug);
-  const qs = accountParams.toString();
-  const accountHref = qs ? `/cuenta/alertas?${qs}` : "/cuenta/alertas";
-  const ctaHref = signedIn
-    ? accountHref
-    : qs
-      ? `/entrar?next=${encodeURIComponent(accountHref)}`
-      : "/entrar?next=/cuenta/alertas";
 
   return (
     <Page wide>
@@ -62,12 +31,7 @@ export default async function AlertasPublicPage({ searchParams }: { searchParams
 
       <div className={styles.stack}>
         {!live ? <Notice>Los envíos aún están en pruebas.</Notice> : null}
-        {fromCalendar ? (
-          <Notice>
-            Al configurar las alertas, preseleccionaremos las industrias de los programas que sigues
-            en este navegador.
-          </Notice>
-        ) : null}
+        <AlertasCalendarNotice />
 
         <section aria-labelledby="como-funcionan" className={styles.infoSection}>
           <Heading level="h2" id="como-funcionan">
@@ -98,9 +62,7 @@ export default async function AlertasPublicPage({ searchParams }: { searchParams
         </section>
 
         <div className={styles.actions}>
-          <ButtonLink href={ctaHref} variant="primary">
-            {hasAlerts ? "Gestionar alertas" : "Activar alertas"}
-          </ButtonLink>
+          <AlertasCtaButton />
           <ButtonLink href="/ofertas" variant="secondary">
             Ver las ofertas
           </ButtonLink>
