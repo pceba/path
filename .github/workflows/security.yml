@@ -80,7 +80,7 @@ jobs:
         id: osv
         continue-on-error: true
         run: osv-scanner scan source --config=.osv-scanner.toml --lockfile=package-lock.json --lockfile=Cargo.lock
-      - uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2
+      - uses: taiki-e/install-action@72c3ce8c13229c05980c8b8d810f42bc12148908 # v2
         with:
           tool: cargo-deny
       - name: Check advisories, licenses, and sources
