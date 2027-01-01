@@ -1,9 +1,11 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Field, Input, Panel } from "@/components/ui/Form";
 import { Notice } from "@/components/ui/Notice";
+import { ROUTES } from "@/components/ui/site-data";
 import {
   SUBMISSION_KINDS,
   SUBMISSION_KIND_LABELS,
@@ -28,12 +30,35 @@ const TITLE_PLACEHOLDERS: Record<SubmissionKind, string> = {
   patrocinio: "Ej.: Colaboración en Reto Path o Path Semanal",
 };
 
+const FIELD_CONTROL_IDS: readonly (readonly [keyof SubmissionFieldErrors, string])[] = [
+  ["kind", "sub-kind"],
+  ["industrySlug", "sub-industry"],
+  ["title", "sub-title"],
+  ["details", "sub-details"],
+  ["organization", "sub-organization"],
+  ["url", "sub-url"],
+  ["contactEmail", "sub-email"],
+];
+
+function focusFirstInvalidField(form: HTMLFormElement | null, errors: SubmissionFieldErrors): void {
+  if (!form) return;
+  for (const [field, controlId] of FIELD_CONTROL_IDS) {
+    if (!errors[field]) continue;
+    const control = form.querySelector<HTMLElement>(`#${controlId}`);
+    if (control) {
+      control.focus();
+      return;
+    }
+  }
+}
+
 interface SubmissionFormProps {
   initialKind: SubmissionKind;
   contactEmail?: string;
 }
 
 export function SubmissionForm({ initialKind, contactEmail }: SubmissionFormProps) {
+  const formRef = useRef<HTMLFormElement>(null);
   const [kind, setKind] = useState<SubmissionKind>(initialKind);
   const [title, setTitle] = useState("");
   const [details, setDetails] = useState("");
@@ -77,8 +102,10 @@ export function SubmissionForm({ initialKind, contactEmail }: SubmissionFormProp
 
     const validation = validateSubmissionInput(payload);
     if (!validation.ok) {
-      setFieldErrors((validation.fieldErrors ?? {}) as SubmissionFieldErrors);
+      const nextFieldErrors = (validation.fieldErrors ?? {}) as SubmissionFieldErrors;
+      setFieldErrors(nextFieldErrors);
       setFormError(validation.error);
+      focusFirstInvalidField(formRef.current, nextFieldErrors);
       return;
     }
 
@@ -112,6 +139,7 @@ export function SubmissionForm({ initialKind, contactEmail }: SubmissionFormProp
       } else {
         setFieldErrors(outcome.fieldErrors);
         setFormError(outcome.error);
+        focusFirstInvalidField(formRef.current, outcome.fieldErrors);
       }
     } catch {
       setFormError(
@@ -123,13 +151,13 @@ export function SubmissionForm({ initialKind, contactEmail }: SubmissionFormProp
   }
 
   return (
-    <Panel title="Enviar una propuesta o corrección">
+    <Panel>
       <p>
         Todos los envíos entran en la bandeja de revisión editorial. No hace falta tener cuenta ni
         dejar correo, salvo que quieras que te respondamos.
       </p>
 
-      <form className={styles.form} onSubmit={handleSubmit} noValidate>
+      <form ref={formRef} className={styles.form} onSubmit={handleSubmit} noValidate>
         <div className={styles.honeypot} aria-hidden="true">
           <label htmlFor="sub-website">Sitio web</label>
           <input
@@ -272,7 +300,12 @@ export function SubmissionForm({ initialKind, contactEmail }: SubmissionFormProp
         <Field
           id="sub-email"
           label="Correo de contacto (opcional)"
-          hint="Solo lo usamos para responderte o confirmar la atribución."
+          hint={
+            <>
+              Solo lo usamos para responderte o confirmar la atribución. Consulta la{" "}
+              <Link href={ROUTES.privacy}>política de privacidad</Link>.
+            </>
+          }
           error={fieldErrors.contactEmail}
         >
           <Input

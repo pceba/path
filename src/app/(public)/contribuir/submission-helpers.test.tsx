@@ -92,4 +92,12 @@ describe("SubmissionForm SSR markup", () => {
     expect(html).toContain('name="website"');
     expect(html).toContain('tabindex="-1"');
   });
+
+  it("links /legal/privacidad outside <label> and renders no panel <h2>", () => {
+    const html = renderToStaticMarkup(<SubmissionForm initialKind="correccion" />);
+    expect(html).toContain('href="/legal/privacidad"');
+    expect(html).toMatch(/id="sub-email-hint"[^>]*>[\s\S]*href="\/legal\/privacidad"/);
+    expect(html).not.toMatch(/<label\b[^>]*>[\s\S]*href="\/legal\/privacidad"[\s\S]*<\/label>/);
+    expect(html).not.toContain("<h2");
+  });
 });
